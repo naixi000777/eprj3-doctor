@@ -18,3 +18,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -k "not ValidateSourceIntegrationTest" -v
+      - name: Run eprj3-doctor check on official fixture
+        env:
+          PYTHONPATH: src
+        run: python -m eprj3_doctor.cli check tests/fixtures/eprj3-example --no-color --json-out report.json --md-out report.md
