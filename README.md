@@ -13,10 +13,12 @@
 ```bash
 git clone https://github.com/naixi000777/eprj3-doctor.git
 cd eprj3-doctor && pip install .
-python -m unittest tests.test_parser.UnitsTest tests.test_parser.LogParserConsistencyTest tests.test_parser.ExampleProjectParserTest tests.test_rules tests.test_fixtures_suite -v
+python -m unittest discover -s tests -v
 ```
 
-> 仅使用 Python 3.10+ 标准库，无第三方依赖；安装后可直接使用全局命令 `eprj3-doctor`。
+> 仅使用 Python 3.10+ 标准库，无第三方 Python 依赖；安装后可直接使用全局命令 `eprj3-doctor`。
+> 注：全量 16 项测试中包含 3 项 `ValidateSourceIntegrationTest`（需本机安装 Node.js 并从 [easyeda-format-skill](https://github.com/easyeda/easyeda-format-skill) 获取 `validate-source.js` 放在上级目录 `../easyeda-format-skill` 或通过 `EPRJ3_VALIDATE_SOURCE_JS` 指定）；GitHub Actions CI 已配置 Node.js 环境并运行全部 **16** 项测试。若本地无 Node.js，可运行纯 Python 的 13 项测试：
+> `python -m unittest tests.test_parser.UnitsTest tests.test_parser.LogParserConsistencyTest tests.test_parser.ExampleProjectParserTest tests.test_rules tests.test_fixtures_suite -v`
 
 ---
 
@@ -44,8 +46,8 @@ eprj3-doctor check --help
 
 ### 退出码约定（方便接 CI）
 
-- `0`：无 `error` 级问题（`--strict` 模式下要求 `warning` 也为 `0`）。
-- `1`：存在 `error` 级问题（或 `--strict` 模式下存在 `warning`）。
+- `0`：无 `error` 级问题（仅存在 `warning` 时默认仍返回 `0`）。
+- `1`：存在 `error > 0`；或显式传入 `--strict` 且 `warning > 0`。
 
 ---
 
@@ -73,7 +75,7 @@ eprj3-doctor check --help
 | `tests/fixtures/good-board` | `python tests/fixtures/good-board/run.py` | `0` | 好板：6 项规则全部通过，`error=0, warning=0` |
 | `tests/fixtures/floating-net` | `python tests/fixtures/floating-net/run.py` | `1` | 坏板：检出 `E001`（`R1` 引脚脱离导线悬空，`error=2`） |
 | `tests/fixtures/dup-refdes` | `python tests/fixtures/dup-refdes/run.py` | `1` | 坏板：检出 `E002`（`P1` 中存在两个 `R1`，`error=2`） |
-| `tests/fixtures/silk-over-pad` | `python tests/fixtures/silk-over-pad/run.py` | `1`（`--strict`） | 坏板：检出 `W001`（`C1` 丝印压焊盘，`warning=1`） |
+| `tests/fixtures/silk-over-pad` | `python tests/fixtures/silk-over-pad/run.py` | `1`（因 `expected.json` 配了 `strict:true`） | 坏板：检出 `W001`（`C1` 丝印压焊盘，`warning=1, error=0`）；不加 `--strict` 时退出码为 `0` |
 
 ---
 

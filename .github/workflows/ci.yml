@@ -14,14 +14,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Fetch official format-skill validator (for ValidateSourceIntegrationTest)
+        run: git clone --depth 1 https://github.com/easyeda/easyeda-format-skill.git ../easyeda-format-skill
       - name: Install eprj3-doctor via pip
         run: pip install .
       - name: Verify CLI entrypoint
         run: |
           eprj3-doctor --help
           eprj3-doctor check --help
-      - name: Run unit and fixture test suites
-        run: python -m unittest tests.test_parser.UnitsTest tests.test_parser.LogParserConsistencyTest tests.test_parser.ExampleProjectParserTest tests.test_rules tests.test_fixtures_suite -v
+      - name: Run all 16 unit and integration tests
+        run: python -m unittest discover -s tests -v
       - name: Run 4 fixture cases explicitly
         run: |
           python tests/fixtures/good-board/run.py
