@@ -1,0 +1,619 @@
+"""`.eprj3` 文件夹工程解析与结构化中间 JSON 生成模块。"""
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .log_parser import DocumentSection, parse_log_file
+from .units import pcb_to_mil, pcb_to_mm, sch_to_mil, sch_to_mm
+
+
+@dataclass(slots=True)
+class ParsedProject:
+    """解析后的 `.eprj3` 工程中间模型。"""
+
+    project_dir: Path
+    index_file: Path
+    index_data: dict[str, Any]
+    source_files: list[Path] = field(default_factory=list)
+    config_files: list[Path] = field(default_factory=list)
+    variant_files: list[Path] = field(default_factory=list)
+    data: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        """返回可直接序列化为 JSON 的结构化字典。"""
+        return self.data
+
+    def dumps(self, indent: int = 2) -> str:
+        """序列化为 UTF-8 JSON 字符串。"""
+        return json.dumps(self.data, ensure_ascii=False, indent=indent)
+
+
+def _find_index_file(project_dir: Path) -> Path:
+    """在工程根目录查找 `.eprj3` 索引文件。"""
+    candidates = sorted(project_dir.glob("*.eprj3"))
+    if not candidates:
+        raise FileNotFoundError(f"未在目录中找到 .eprj3 索引文件: {project_dir}")
+    preferred = project_dir / f"{project_dir.name}.eprj3"
+    return preferred if preferred in candidates else candidates[0]
+
+
+def _parse_json_list_id(raw_id: str) -> list[Any] | None:
+    """解析如 '["NET","VCC"]' 的复合 ID。"""
+    if not raw_id.startswith("["):
+        return None
+    try:
+        val = json.loads(raw_id)
+        return val if isinstance(val, list) else None
+    except json.JSONDecodeError:
+        return None
+
+
+def _index_attrs_by_parent(section: DocumentSection) -> dict[str, dict[str, Any]]:
+    """按 parentId 聚合当前文档段内有效的 ATTR 键值对。"""
+    result: dict[str, dict[str, Any]] = {}
+    for atom in section.active_atoms("ATTR"):
+        if not isinstance(atom.data, dict):
+            continue
+        parent_id = atom.data.get("parentId")
+        key = atom.data.get("key")
+        if isinstance(parent_id, str) and isinstance(key, str):
+            result.setdefault(parent_id, {})[key] = atom.data.get("value")
+    return result
+
+
+def _parse_device_name_attr(raw_val: Any) -> tuple[str, str]:
+    """从 attrs.DeviceName 解析 (device_uuid, device_name)。"""
+    if isinstance(raw_val, str) and raw_val.startswith("{"):
+        try:
+            obj = json.loads(raw_val)
+            if isinstance(obj, dict):
+                return str(obj.get("uuid") or ""), str(obj.get("name") or "")
+        except json.JSONDecodeError:
+            pass
+    return "", ""
+
+
+def _transform_local_point(
+    local_x: float, local_y: float, origin_x: float, origin_y: float, angle_deg: float
+) -> tuple[float, float]:
+    """将封装局部坐标绕原点逆时针旋转 angle_deg 并平移到 PCB 坐标。"""
+    rad = math.radians(angle_deg)
+    cos_a = math.cos(rad)
+    sin_a = math.sin(rad)
+    rx = local_x * cos_a - local_y * sin_a
+    ry = local_x * sin_a + local_y * cos_a
+    return origin_x + rx, origin_y + ry
+
+
+def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
+    """离线解析完整 `.eprj3` 工程目录，输出结构化中间模型。"""
+    path = Path(project_path).resolve()
+    if path.is_file() and path.suffix.lower() == ".eprj3":
+        index_file = path
+        project_dir = path.parent
+    elif path.is_dir():
+        project_dir = path
+        index_file = _find_index_file(project_dir)
+    else:
+        raise FileNotFoundError(f"无效的 .eprj3 工程路径: {project_path}")
+
+    index_data = json.loads(index_file.read_text(encoding="utf-8"))
+
+    sch_files = sorted((project_dir / "sch").rglob("*.esch2")) if (project_dir / "sch").exists() else []
+    ecfg_files = sorted((project_dir / "sch").rglob("*.ecfg")) if (project_dir / "sch").exists() else []
+    evar_files = sorted((project_dir / "sch").rglob("*.evar")) if (project_dir / "sch").exists() else []
+    pcb_files = sorted((project_dir / "pcb").rglob("*.epcb2")) if (project_dir / "pcb").exists() else []
+    panel_files = sorted((project_dir / "panel").rglob("*.epan2")) if (project_dir / "panel").exists() else []
+
+    source_files = [*sch_files, *pcb_files, *panel_files]
+
+    # 库索引（按文档段 uuid 存储）
+    symbols_by_uuid: dict[str, dict[str, Any]] = {}
+    footprints_by_uuid: dict[str, dict[str, Any]] = {}
+    devices_by_uuid: dict[str, dict[str, Any]] = {}
+
+    # 原理图与 PCB 解析容器
+    sch_pages: list[dict[str, Any]] = []
+    sch_components: list[dict[str, Any]] = []
+    sch_nets_map: dict[str, dict[str, Any]] = {}
+
+    pcb_docs: list[dict[str, Any]] = []
+    pcb_components: list[dict[str, Any]] = []
+    pcb_pads: list[dict[str, Any]] = []
+    pcb_tracks: list[dict[str, Any]] = []
+    pcb_nets_map: dict[str, dict[str, Any]] = {}
+
+    # 1. 解析所有原理图文件（含模拟原理图与普通原理图）
+    for fpath in sch_files:
+        sections = parse_log_file(fpath)
+        for sec in sections:
+            if sec.deleted:
+                continue
+            if sec.doc_type == "SYMBOL" and sec.uuid:
+                meta = next((a.data for a in sec.active_atoms("META") if isinstance(a.data, dict)), {})
+                symbols_by_uuid[sec.uuid] = {"uuid": sec.uuid, "meta": meta}
+            elif sec.doc_type == "FOOTPRINT" and sec.uuid:
+                footprints_by_uuid[sec.uuid] = _extract_footprint_info(sec)
+            elif sec.doc_type == "DEVICE" and sec.uuid:
+                meta = next((a.data for a in sec.active_atoms("META") if isinstance(a.data, dict)), {})
+                devices_by_uuid[sec.uuid] = {"uuid": sec.uuid, "meta": meta}
+            elif sec.doc_type == "SCH_PAGE":
+                page_info, page_comps, page_nets = _extract_sch_page(sec, fpath, project_dir)
+                sch_pages.append(page_info)
+                sch_components.extend(page_comps)
+                for net_name in page_nets:
+                    entry = sch_nets_map.setdefault(net_name, {"name": net_name, "sources": set(), "pages": set()})
+                    entry["sources"].add("schematic")
+                    entry["pages"].add(page_info["title"])
+
+    # 2. 解析所有 PCB 文件（先收集库段再解析 PCB 主段）
+    pcb_sections_all: list[tuple[Path, list[DocumentSection]]] = []
+    for fpath in pcb_files:
+        sections = parse_log_file(fpath)
+        pcb_sections_all.append((fpath, sections))
+        for sec in sections:
+            if sec.deleted:
+                continue
+            if sec.doc_type == "SYMBOL" and sec.uuid:
+                meta = next((a.data for a in sec.active_atoms("META") if isinstance(a.data, dict)), {})
+                symbols_by_uuid[sec.uuid] = {"uuid": sec.uuid, "meta": meta}
+            elif sec.doc_type == "FOOTPRINT" and sec.uuid:
+                footprints_by_uuid[sec.uuid] = _extract_footprint_info(sec)
+            elif sec.doc_type == "DEVICE" and sec.uuid:
+                meta = next((a.data for a in sec.active_atoms("META") if isinstance(a.data, dict)), {})
+                devices_by_uuid[sec.uuid] = {"uuid": sec.uuid, "meta": meta}
+
+    for fpath, sections in pcb_sections_all:
+        for sec in sections:
+            if sec.deleted or sec.doc_type != "PCB":
+                continue
+            pcb_info, comps, pads, tracks, net_names = _extract_pcb_section(
+                sec, fpath, project_dir, footprints_by_uuid
+            )
+            pcb_docs.append(pcb_info)
+            pcb_components.extend(comps)
+            pcb_pads.extend(pads)
+            pcb_tracks.extend(tracks)
+            for net_name in net_names:
+                entry = pcb_nets_map.setdefault(
+                    net_name,
+                    {"name": net_name, "sources": set(), "pad_count": 0, "track_count": 0},
+                )
+                entry["sources"].add("pcb")
+
+    # 统计每个网络上的焊盘数与走线数
+    for pad in pcb_pads:
+        net_name = pad.get("net_name")
+        if net_name:
+            entry = pcb_nets_map.setdefault(
+                net_name,
+                {"name": net_name, "sources": {"pcb"}, "pad_count": 0, "track_count": 0},
+            )
+            entry["pad_count"] += 1
+
+    for trk in pcb_tracks:
+        net_name = trk.get("net_name")
+        if net_name:
+            entry = pcb_nets_map.setdefault(
+                net_name,
+                {"name": net_name, "sources": {"pcb"}, "pad_count": 0, "track_count": 0},
+            )
+            entry["track_count"] += 1
+
+    # 合并原理图与 PCB 网络清单
+    all_net_names = sorted(set(sch_nets_map.keys()) | set(pcb_nets_map.keys()))
+    nets_list: list[dict[str, Any]] = []
+    for net_name in all_net_names:
+        s_entry = sch_nets_map.get(net_name)
+        p_entry = pcb_nets_map.get(net_name)
+        sources = sorted(
+            (s_entry["sources"] if s_entry else set()) | (p_entry["sources"] if p_entry else set())
+        )
+        nets_list.append(
+            {
+                "name": net_name,
+                "sources": sources,
+                "schematic_pages": sorted(s_entry["pages"]) if s_entry else [],
+                "pcb_pad_count": p_entry["pad_count"] if p_entry else 0,
+                "pcb_track_count": p_entry["track_count"] if p_entry else 0,
+            }
+        )
+
+    sch_device_components = [c for c in sch_components if c["kind"] == "device"]
+
+    data: dict[str, Any] = {
+        "schema_version": "eprj3-doctor.ir/v1",
+        "project": {
+            "name": index_data.get("name") or project_dir.name,
+            "format": index_data.get("format") or "folder",
+            "root_dir": str(project_dir),
+            "index_file": str(index_file),
+            "files": {
+                "sch_pages": [str(p.relative_to(project_dir)) for p in sch_files],
+                "sch_configs": [str(p.relative_to(project_dir)) for p in ecfg_files],
+                "sch_variants": [str(p.relative_to(project_dir)) for p in evar_files],
+                "pcbs": [str(p.relative_to(project_dir)) for p in pcb_files],
+                "panels": [str(p.relative_to(project_dir)) for p in panel_files],
+            },
+        },
+        "units": {
+            "schematic_raw": "10mil (0.01 inch)",
+            "pcb_raw": "mil",
+            "normalized": "mm / mil",
+        },
+        "summary": {
+            "schematic_pages": len(sch_pages),
+            "schematic_device_components": len(sch_device_components),
+            "schematic_raw_components": len(sch_components),
+            "schematic_nets": len(sch_nets_map),
+            "pcb_documents": len(pcb_docs),
+            "pcb_components": len(pcb_components),
+            "pcb_pads": len(pcb_pads),
+            "pcb_tracks": len(pcb_tracks),
+            "pcb_nets": len(pcb_nets_map),
+            "total_unique_nets": len(nets_list),
+        },
+        "schematics": {
+            "pages": sch_pages,
+            "components": sch_components,
+        },
+        "pcb": {
+            "documents": pcb_docs,
+            "components": pcb_components,
+            "pads": pcb_pads,
+            "tracks": pcb_tracks,
+        },
+        "nets": nets_list,
+    }
+
+    return ParsedProject(
+        project_dir=project_dir,
+        index_file=index_file,
+        index_data=index_data,
+        source_files=source_files,
+        config_files=ecfg_files,
+        variant_files=evar_files,
+        data=data,
+    )
+
+
+def _extract_footprint_info(sec: DocumentSection) -> dict[str, Any]:
+    """提取 FOOTPRINT 文档段中的焊盘定义（局部坐标单位：mil）。"""
+    meta = next((a.data for a in sec.active_atoms("META") if isinstance(a.data, dict)), {})
+    pads_by_id: dict[str, dict[str, Any]] = {}
+    for atom in sec.active_atoms("PAD"):
+        if isinstance(atom.data, dict):
+            pads_by_id[atom.id] = atom.data
+    return {"uuid": sec.uuid, "meta": meta, "pads_by_id": pads_by_id}
+
+
+def _extract_sch_page(
+    sec: DocumentSection, fpath: Path, project_dir: Path
+) -> tuple[dict[str, Any], list[dict[str, Any]], set[str]]:
+    """提取单张 SCH_PAGE 原理图页的数据（坐标单位：10 mil -> mil / mm）。"""
+    meta = next((a.data for a in sec.active_atoms("META") if isinstance(a.data, dict)), {})
+    page_title = str(meta.get("title") or fpath.stem)
+    attrs_by_parent = _index_attrs_by_parent(sec)
+
+    components: list[dict[str, Any]] = []
+    nets: set[str] = set()
+
+    for atom in sec.active_atoms("COMPONENT"):
+        if not isinstance(atom.data, dict):
+            continue
+        comp_attrs = attrs_by_parent.get(atom.id, {})
+        raw_attrs = atom.data.get("attrs") if isinstance(atom.data.get("attrs"), dict) else {}
+        designator = comp_attrs.get("Designator")
+        global_net = comp_attrs.get("Global Net Name")
+        dev_uuid, dev_name = _parse_device_name_attr(raw_attrs.get("DeviceName"))
+
+        if isinstance(designator, str) and designator.strip():
+            kind = "device"
+        elif isinstance(global_net, str) and global_net.strip():
+            kind = "net_flag"
+            nets.add(global_net.strip())
+        elif "Border" in comp_attrs or "Title Block" in comp_attrs or "Page Size" in comp_attrs:
+            kind = "drawing_frame"
+        else:
+            kind = "other"
+
+        x_raw = atom.data.get("x") or 0
+        y_raw = atom.data.get("y") or 0
+        components.append(
+            {
+                "id": atom.id,
+                "kind": kind,
+                "page": page_title,
+                "page_uuid": sec.uuid,
+                "designator": designator if isinstance(designator, str) else None,
+                "name": comp_attrs.get("Name") or dev_name or None,
+                "device_uuid": comp_attrs.get("Device") or dev_uuid or None,
+                "symbol_uuid": comp_attrs.get("Symbol") or None,
+                "footprint_uuid": comp_attrs.get("Footprint") or None,
+                "global_net_name": global_net if isinstance(global_net, str) else None,
+                "x_mil": sch_to_mil(x_raw),
+                "y_mil": sch_to_mil(y_raw),
+                "x_mm": sch_to_mm(x_raw),
+                "y_mm": sch_to_mm(y_raw),
+                "rotation": atom.data.get("rotation") or 0,
+                "is_mirror": bool(atom.data.get("isMirror", False)),
+            }
+        )
+
+    # 提取原理图 NETLABEL / PORT 网络
+    for nl in sec.active_atoms("NETLABEL"):
+        if isinstance(nl.data, dict):
+            val = nl.data.get("net") or nl.data.get("name") or nl.data.get("text")
+            if isinstance(val, str) and val.strip():
+                nets.add(val.strip())
+    for pt in sec.active_atoms("PORT"):
+        if isinstance(pt.data, dict):
+            val = pt.data.get("net") or pt.data.get("name")
+            if isinstance(val, str) and val.strip():
+                nets.add(val.strip())
+
+    # 原理图导线线段（LINE 在 SCH_PAGE 中是导线或图形线，严禁混入 PCB 走线）
+    wire_groups = {w.id for w in sec.active_atoms("WIRE")}
+    sch_wire_lines: list[dict[str, Any]] = []
+    for line in sec.active_atoms("LINE"):
+        if not isinstance(line.data, dict):
+            continue
+        lg = line.data.get("lineGroup") or ""
+        sch_wire_lines.append(
+            {
+                "id": line.id,
+                "kind": "schematic_wire_line" if lg in wire_groups else "schematic_graphic_line",
+                "line_group": lg,
+                "start_x_mm": sch_to_mm(line.data.get("startX") or 0),
+                "start_y_mm": sch_to_mm(line.data.get("startY") or 0),
+                "end_x_mm": sch_to_mm(line.data.get("endX") or 0),
+                "end_y_mm": sch_to_mm(line.data.get("endY") or 0),
+            }
+        )
+
+    page_info = {
+        "uuid": sec.uuid,
+        "title": page_title,
+        "file": str(fpath.relative_to(project_dir)),
+        "wire_group_count": len(wire_groups),
+        "line_count": len(sch_wire_lines),
+        "device_component_count": sum(1 for c in components if c["kind"] == "device"),
+        "raw_component_count": len(components),
+    }
+    return page_info, components, nets
+
+
+def _extract_pcb_section(
+    sec: DocumentSection,
+    fpath: Path,
+    project_dir: Path,
+    footprints_by_uuid: dict[str, dict[str, Any]],
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], set[str]]:
+    """提取 PCB 文档段数据（坐标单位：mil -> mil / mm）。"""
+    meta = next((a.data for a in sec.active_atoms("META") if isinstance(a.data, dict)), {})
+    pcb_title = str(meta.get("title") or fpath.stem)
+    attrs_by_parent = _index_attrs_by_parent(sec)
+
+    # 提取 PCB NET 记录
+    net_names: set[str] = set()
+    for net_atom in sec.active_atoms("NET"):
+        parsed_id = _parse_json_list_id(net_atom.id)
+        if parsed_id and len(parsed_id) >= 2 and isinstance(parsed_id[1], str):
+            net_names.add(parsed_id[1])
+
+    # 提取 PAD_NET 映射: (component_id, fp_pad_id, pad_num) -> net_name
+    pad_net_by_comp_fp: dict[tuple[str, str], str] = {}
+    for pn in sec.active_atoms("PAD_NET"):
+        parsed_id = _parse_json_list_id(pn.id)
+        if parsed_id and len(parsed_id) >= 4 and isinstance(pn.data, dict):
+            comp_id = str(parsed_id[1])
+            fp_pad_id = str(parsed_id[3])
+            pad_net = pn.data.get("padNet")
+            if isinstance(pad_net, str) and pad_net.strip():
+                pad_net_by_comp_fp[(comp_id, fp_pad_id)] = pad_net.strip()
+                net_names.add(pad_net.strip())
+
+    components: list[dict[str, Any]] = []
+    pads: list[dict[str, Any]] = []
+
+    for atom in sec.active_atoms("COMPONENT"):
+        if not isinstance(atom.data, dict):
+            continue
+        comp_attrs = attrs_by_parent.get(atom.id, {})
+        raw_attrs = atom.data.get("attrs") if isinstance(atom.data.get("attrs"), dict) else {}
+        designator = comp_attrs.get("Designator")
+        footprint_uuid = comp_attrs.get("Footprint") or ""
+        device_uuid = comp_attrs.get("Device") or ""
+        dev_uuid_raw, dev_name = _parse_device_name_attr(raw_attrs.get("DeviceName"))
+
+        cx = float(atom.data.get("x") or 0)
+        cy = float(atom.data.get("y") or 0)
+        angle = float(atom.data.get("angle") or 0)
+
+        components.append(
+            {
+                "id": atom.id,
+                "pcb": pcb_title,
+                "pcb_uuid": sec.uuid,
+                "designator": designator if isinstance(designator, str) else None,
+                "name": dev_name or None,
+                "device_uuid": device_uuid or dev_uuid_raw or None,
+                "footprint_uuid": footprint_uuid or None,
+                "layer_id": atom.data.get("layerId"),
+                "x_mil": pcb_to_mil(cx),
+                "y_mil": pcb_to_mil(cy),
+                "x_mm": pcb_to_mm(cx),
+                "y_mm": pcb_to_mm(cy),
+                "angle": angle,
+            }
+        )
+
+        # 展开元件关联封装中的焊盘
+        fp_info = footprints_by_uuid.get(footprint_uuid)
+        if fp_info:
+            for fp_pad_id, fp_pad in fp_info["pads_by_id"].items():
+                lx = float(fp_pad.get("centerX") or 0)
+                ly = float(fp_pad.get("centerY") or 0)
+                gx, gy = _transform_local_point(lx, ly, cx, cy, angle)
+                net_name = pad_net_by_comp_fp.get((atom.id, fp_pad_id)) or fp_pad.get("netName") or None
+                pads.append(
+                    _build_pad_entry(
+                        pad_id=f"{atom.id}:{fp_pad_id}",
+                        pad_data=fp_pad,
+                        cx=gx,
+                        cy=gy,
+                        net_name=net_name,
+                        component_id=atom.id,
+                        component_designator=designator if isinstance(designator, str) else None,
+                        source="footprint_instance",
+                    )
+                )
+
+    # 顶层独立 PAD
+    for atom in sec.active_atoms("PAD"):
+        if not isinstance(atom.data, dict):
+            continue
+        cx = float(atom.data.get("centerX") or 0)
+        cy = float(atom.data.get("centerY") or 0)
+        net_name = atom.data.get("netName") or None
+        if isinstance(net_name, str) and net_name.strip():
+            net_names.add(net_name.strip())
+        pads.append(
+            _build_pad_entry(
+                pad_id=atom.id,
+                pad_data=atom.data,
+                cx=cx,
+                cy=cy,
+                net_name=net_name,
+                component_id=None,
+                component_designator=None,
+                source="standalone",
+            )
+        )
+
+    # PCB 走线（LINE / ARC / VIA）
+    tracks: list[dict[str, Any]] = []
+    for line in sec.active_atoms("LINE"):
+        if not isinstance(line.data, dict):
+            continue
+        net_name = line.data.get("netName") or None
+        if isinstance(net_name, str) and net_name.strip():
+            net_names.add(net_name.strip())
+        sx = float(line.data.get("startX") or 0)
+        sy = float(line.data.get("startY") or 0)
+        ex = float(line.data.get("endX") or 0)
+        ey = float(line.data.get("endY") or 0)
+        width = float(line.data.get("width") or 0)
+        tracks.append(
+            {
+                "id": line.id,
+                "type": "LINE",
+                "pcb": pcb_title,
+                "net_name": net_name,
+                "layer_id": line.data.get("layerId"),
+                "start_x_mil": pcb_to_mil(sx),
+                "start_y_mil": pcb_to_mil(sy),
+                "end_x_mil": pcb_to_mil(ex),
+                "end_y_mil": pcb_to_mil(ey),
+                "start_x_mm": pcb_to_mm(sx),
+                "start_y_mm": pcb_to_mm(sy),
+                "end_x_mm": pcb_to_mm(ex),
+                "end_y_mm": pcb_to_mm(ey),
+                "width_mil": pcb_to_mil(width),
+                "width_mm": pcb_to_mm(width),
+            }
+        )
+
+    for arc in sec.active_atoms("ARC"):
+        if not isinstance(arc.data, dict):
+            continue
+        net_name = arc.data.get("netName") or None
+        if isinstance(net_name, str) and net_name.strip():
+            net_names.add(net_name.strip())
+        width = float(arc.data.get("width") or 0)
+        tracks.append(
+            {
+                "id": arc.id,
+                "type": "ARC",
+                "pcb": pcb_title,
+                "net_name": net_name,
+                "layer_id": arc.data.get("layerId"),
+                "start_x_mm": pcb_to_mm(arc.data.get("startX") or 0),
+                "start_y_mm": pcb_to_mm(arc.data.get("startY") or 0),
+                "end_x_mm": pcb_to_mm(arc.data.get("endX") or 0),
+                "end_y_mm": pcb_to_mm(arc.data.get("endY") or 0),
+                "angle": arc.data.get("angle") or 0,
+                "width_mil": pcb_to_mil(width),
+                "width_mm": pcb_to_mm(width),
+            }
+        )
+
+    for via in sec.active_atoms("VIA"):
+        if not isinstance(via.data, dict):
+            continue
+        net_name = via.data.get("netName") or None
+        if isinstance(net_name, str) and net_name.strip():
+            net_names.add(net_name.strip())
+        tracks.append(
+            {
+                "id": via.id,
+                "type": "VIA",
+                "pcb": pcb_title,
+                "net_name": net_name,
+                "center_x_mm": pcb_to_mm(via.data.get("centerX") or 0),
+                "center_y_mm": pcb_to_mm(via.data.get("centerY") or 0),
+                "hole_diameter_mm": pcb_to_mm(via.data.get("holeDiameter") or 0),
+                "via_diameter_mm": pcb_to_mm(via.data.get("viaDiameter") or 0),
+            }
+        )
+
+    pcb_info = {
+        "uuid": sec.uuid,
+        "title": pcb_title,
+        "file": str(fpath.relative_to(project_dir)),
+        "component_count": len(components),
+        "pad_count": len(pads),
+        "track_count": len(tracks),
+        "net_count": len(net_names),
+    }
+    return pcb_info, components, pads, tracks, net_names
+
+
+def _build_pad_entry(
+    pad_id: str,
+    pad_data: dict[str, Any],
+    cx: float,
+    cy: float,
+    net_name: str | None,
+    component_id: str | None,
+    component_designator: str | None,
+    source: str,
+) -> dict[str, Any]:
+    """构建结构化焊盘字典。"""
+    hole = pad_data.get("hole") if isinstance(pad_data.get("hole"), dict) else None
+    default_pad = pad_data.get("defaultPad") if isinstance(pad_data.get("defaultPad"), dict) else {}
+    return {
+        "id": pad_id,
+        "num": pad_data.get("num"),
+        "source": source,
+        "component_id": component_id,
+        "component_designator": component_designator,
+        "net_name": net_name,
+        "layer_id": pad_data.get("layerId"),
+        "pad_type": pad_data.get("padType"),
+        "shape": default_pad.get("padType"),
+        "width_mm": pcb_to_mm(default_pad.get("width") or 0),
+        "height_mm": pcb_to_mm(default_pad.get("height") or 0),
+        "hole_width_mm": pcb_to_mm(hole.get("width") or 0) if hole else 0.0,
+        "hole_height_mm": pcb_to_mm(hole.get("height") or 0) if hole else 0.0,
+        "center_x_mil": pcb_to_mil(cx),
+        "center_y_mil": pcb_to_mil(cy),
+        "center_x_mm": pcb_to_mm(cx),
+        "center_y_mm": pcb_to_mm(cy),
+        "plated": bool(pad_data.get("plated", True)),
+    }
