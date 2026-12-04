@@ -2,40 +2,99 @@
 
 #嘉立创EDA AI生态热身赛
 
-**eprj3-doctor** 是一个面向嘉立创 EDA 专业版 `.eprj3` 工程的**离线静态解析与工程体检 CLI 工具**，无需启动 EDA 客户端即可直接解析磁盘上的 `.eprj3` 文件夹工程，输出结构化体检报告（终端摘要 / JSON / Markdown），方便本地自检与 CI/CD 流水线集成。
+**eprj3-doctor** 是一个面向嘉立创 EDA 专业版 `.eprj3` 工程的**离线静态解析与工程体检 CLI 工具**，无需启动 EDA 客户端即可直接解析磁盘上的 `.eprj3` 文件夹工程，输出结构化体检报告（彩色终端 / JSON / Markdown），方便本地自检与 CI/CD 流水线集成。
 
-## 项目定位（工具生态赛道）
+> **社区提前试用已开放！** 欢迎直接安装并在你的 `.eprj3` 工程上试用，任何规则误报、漏报、格式兼容问题或新规则建议，请提交至 [GitHub Issues](https://github.com/naixi000777/eprj3-doctor/issues)（附上脱敏工程片段或报错输出即可）。
 
-- **完全离线**：直接读取 `.eprj3` 文件夹中的 V3 日志文档（`||` 分隔的双 JSON 记录）与工程元信息，不依赖在线服务或客户端 GUI。
-- **CI 友好**：支持非零退出码（Exit Code）、机器可读 JSON 报告与人类可读诊断摘要，可直接接入 GitHub Actions / GitLab CI。
-- **确定性体检**：基于嘉立创 EDA 专业版官方 V3 格式规范与 `.eprj3` 目录结构，对工程完整性、最终一致性日志、原理图/PCB 基础规范与常见低级失误进行静态检查。
+---
+
+## 快速上手（3 条命令跑通）
+
+```bash
+git clone https://github.com/naixi000777/eprj3-doctor.git
+cd eprj3-doctor && pip install .
+python -m unittest discover -s tests -k "not ValidateSourceIntegrationTest" -v
+```
+
+> 仅使用 Python 3.10+ 标准库，无第三方依赖；安装后可直接使用全局命令 `eprj3-doctor`。
+
+---
+
+## 常用 CLI 命令
+
+```bash
+# 1. 对 .eprj3 工程执行 6 项离线体检（彩色终端输出）
+eprj3-doctor check tests/fixtures/good-board/project
+
+# 2. 输出 JSON 或 Markdown 报告
+eprj3-doctor check tests/fixtures/good-board/project --format json
+eprj3-doctor check tests/fixtures/good-board/project --format markdown --md-out report.md
+
+# 3. 使用自定义规则配置（阈值 / 开关可改）与严格模式（warning 也返回非零退出码）
+eprj3-doctor check <工程目录> --config rules.json --strict
+
+# 4. 单独运行离线解析（输出中间 JSON）或官方格式校验
+eprj3-doctor parse tests/fixtures/good-board/project -o ir.json
+eprj3-doctor validate tests/fixtures/good-board/project --lenient
+
+# 5. 查看完整帮助
+eprj3-doctor --help
+eprj3-doctor check --help
+```
+
+### 退出码约定（方便接 CI）
+
+- `0`：无 `error` 级问题（`--strict` 模式下要求 `warning` 也为 `0`）。
+- `1`：存在 `error` 级问题（或 `--strict` 模式下存在 `warning`）。
+
+---
+
+## 6 个体检项说明
+
+| 规则编号 | 体检项 | 默认严重度 | 检查内容 |
+| --- | --- | --- | --- |
+| `E001` | ① 未连接网络 / 悬空引脚 | `error` | 原理图器件引脚是否连接到导线或网络标识；PCB 焊盘是否缺失网络；单端网络检测 |
+| `E002` | ② 位号重复 / 缺失 | `error` | 原理图器件与 PCB 元件中是否存在重复位号、空位号或 `R?` 等未编号占位符 |
+| `E003` | ③ 封装缺失 | `error` | 原理图与 PCB 元件是否缺少有效 `Footprint`（尊重 `Convert to PCB = no`） |
+| `W001` | ④ 丝印压焊盘 / 丝印出板框 | `warning` | 按丝印 `origin` 与 `angle` 计算包围盒，检测丝印是否压住同面焊盘或超出 `BOARD_OUTLINE` |
+| `E004` | ⑤ 走线宽度与电流不匹配 | `error` | 根据可配置网络规则（如 `VCC/5V/12V` 默认 `>= 0.300mm`）或 IPC-2221 估算检查 PCB 走线线宽 |
+| `W002` | ⑥ BOM 汇总与 LCSC C 号缺失 | `warning` | 汇总全部 BOM 器件型号与数量，检出缺失立创商城 `C\d+` 编号的器件清单 |
+
+每条体检结果均附带完整定位信息：`designator`（位号）、`net_name`（网络名）、`x_mm / y_mm`（毫米坐标）、`file`（相对文件路径）与 `line`（文件行号）。
+
+---
+
+## 测试集与各案例预期结果
+
+[tests/fixtures/](tests/fixtures/) 内置 4 个可独立运行的对照案例（均含输入工程、`expected.json` 与一键验证脚本 `run.py`）：
+
+| 案例目录 | 一条命令运行 | 预期退出码 | 预期结果 |
+| --- | --- | --- | --- |
+| `tests/fixtures/good-board` | `python tests/fixtures/good-board/run.py` | `0` | 好板：6 项规则全部通过，`error=0, warning=0` |
+| `tests/fixtures/floating-net` | `python tests/fixtures/floating-net/run.py` | `1` | 坏板：检出 `E001`（`R1` 引脚脱离导线悬空，`error=2`） |
+| `tests/fixtures/dup-refdes` | `python tests/fixtures/dup-refdes/run.py` | `1` | 坏板：检出 `E002`（`P1` 中存在两个 `R1`，`error=2`） |
+| `tests/fixtures/silk-over-pad` | `python tests/fixtures/silk-over-pad/run.py` | `1`（`--strict`） | 坏板：检出 `W001`（`C1` 丝印压焊盘，`warning=1`） |
+
+---
 
 ## 仓库结构
 
 ```text
 eprj3-doctor/
-├── README.md                 # 项目说明
+├── README.md                 # 项目说明与试用指南
 ├── ACCEPTANCE.md             # 14 项目标验收表
 ├── LICENSE                   # MIT 开源协议
-├── pyproject.toml            # Python 包配置与 CLI 入口
-├── .github/
-│   └── workflows/
-│       └── ci.yml            # CI 工作流骨架
-├── src/
-│   └── eprj3_doctor/         # 核心包目录（阶段 0 仅占位）
-│       └── __init__.py
-├── tests/
-│   └── fixtures/             # .eprj3 测试样本目录
-└── docs/                     # 设计与格式参考文档
+├── pyproject.toml            # pip 安装与 console_scripts 入口配置
+├── .github/workflows/ci.yml  # GitHub Actions CI 工作流
+├── src/eprj3_doctor/         # 核心包（解析器、单位换算、校验封装、规则引擎、报告、CLI）
+└── tests/
+    ├── fixtures/             # good-board / floating-net / dup-refdes / silk-over-pad
+    ├── test_parser.py        # 阶段 1 解析与一致性单测
+    ├── test_rules.py         # 阶段 2 规则引擎单测
+    └── test_fixtures_suite.py# 阶段 3 4 案例端到端测试集
 ```
 
-## 当前进度
+## 社区反馈
 
-- [x] **阶段 0**：环境与权限修复、`lceda-pro` CLI 链路验证、GitHub 公开仓库初始化与验收基线建立
-- [ ] **阶段 1**：`.eprj3` 离线解析器与 V3 日志最终一致性还原引擎
-- [ ] **阶段 2**：核心体检规则集与多格式报告输出（Text / JSON / Markdown）
-- [ ] **阶段 3**：CI 集成示例、样本测试与文档完善
-
-## 验收标准
-
-详见 [ACCEPTANCE.md](./ACCEPTANCE.md)。
+- 遇到任何解析异常、规则误报或希望新增体检项，欢迎在 [GitHub Issues](https://github.com/naixi000777/eprj3-doctor/issues) 提交反馈。
+- 目标验收清单见 [ACCEPTANCE.md](./ACCEPTANCE.md)。
