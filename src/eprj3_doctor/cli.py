@@ -40,9 +40,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     chk_cmd = subparsers.add_parser("check", help="对 .eprj3 工程执行 6 项离线体检并输出报告")
     chk_cmd.add_argument("target", help=".eprj3 工程目录或 .eprj3 索引文件路径")
+    chk_cmd.add_argument(
+        "-f",
+        "--format",
+        choices=("text", "json", "markdown"),
+        default="text",
+        help="标准输出报告格式：text（默认彩色终端）/ json / markdown",
+    )
     chk_cmd.add_argument("-c", "--config", help="自定义规则配置文件路径（JSON）")
-    chk_cmd.add_argument("--json-out", help="输出 JSON 体检报告文件路径")
-    chk_cmd.add_argument("--md-out", help="输出 Markdown 体检报告文件路径")
+    chk_cmd.add_argument("--json-out", help="额外输出 JSON 体检报告文件路径")
+    chk_cmd.add_argument("--md-out", help="额外输出 Markdown 体检报告文件路径")
     chk_cmd.add_argument("--strict", action="store_true", help="严格模式：存在 warning 也返回非零退出码")
     chk_cmd.add_argument("--no-color", action="store_true", help="禁用终端 ANSI 彩色输出")
 
@@ -92,8 +99,13 @@ def main(argv: list[str] | None = None) -> int:
         cfg = load_rules_config(args.config)
         report = run_rules(parsed.to_dict(), cfg)
 
-        use_color = (not args.no_color) and sys.stdout.isatty()
-        sys.stdout.write(render_terminal_report(report, use_color=use_color) + "\n")
+        if args.format == "json":
+            sys.stdout.write(render_json_report(report) + "\n")
+        elif args.format == "markdown":
+            sys.stdout.write(render_markdown_report(report))
+        else:
+            use_color = (not args.no_color) and sys.stdout.isatty()
+            sys.stdout.write(render_terminal_report(report, use_color=use_color) + "\n")
 
         if args.json_out:
             Path(args.json_out).write_text(render_json_report(report), encoding="utf-8")
