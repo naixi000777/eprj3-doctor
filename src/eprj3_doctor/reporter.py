@@ -1,0 +1,123 @@
+"""体检报告格式化模块：终端彩色输出、JSON 报告与 Markdown 报告。"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+
+def _ansi(text: str, code: str, use_color: bool) -> str:
+    if not use_color:
+        return text
+    return f"\033[{code}m{text}\033[0m"
+
+
+def _fmt_location(loc: dict[str, Any]) -> str:
+    parts: list[str] = []
+    if loc.get("designator"):
+        parts.append(f"位号={loc['designator']}")
+    if loc.get("net_name"):
+        parts.append(f"网络={loc['net_name']}")
+    if loc.get("x_mm") is not None and loc.get("y_mm") is not None:
+        parts.append(f"坐标=({loc['x_mm']:.3f}, {loc['y_mm']:.3f})mm")
+    if loc.get("file"):
+        line = loc.get("line")
+        parts.append(f"{loc['file']}:{line}" if line else str(loc["file"]))
+    return " | ".join(parts) if parts else "-"
+
+
+def render_terminal_report(report: dict[str, Any], *, use_color: bool = True) -> str:
+    """生成终端可读（支持 ANSI 彩色）体检报告。"""
+    proj = report.get("project", {})
+    summary = report.get("summary", {})
+    findings = report.get("findings", [])
+    bom = report.get("bom", [])
+
+    lines: list[str] = []
+    title = f"eprj3-doctor 工程体检报告 - {proj.get('name', 'unknown')}"
+    lines.append(_ansi(title, "1;36", use_color))
+    lines.append(
+        f"总问题: {summary.get('total_findings', 0)} "
+        f"({_ansi('error=' + str(summary.get('error', 0)), '31', use_color)}, "
+        f"{_ansi('warning=' + str(summary.get('warning', 0)), '33', use_color)}, "
+        f"info={summary.get('info', 0)})"
+    )
+
+    if not findings:
+        lines.append(_ansi("✔ 所有已启用体检项均通过，未发现异常。", "32", use_color))
+    else:
+        lines.append("")
+        for idx, item in enumerate(findings, start=1):
+            sev = str(item.get("severity", "info")).upper()
+            sev_color = "31" if sev == "ERROR" else ("33" if sev == "WARNING" else "36")
+            badge = _ansi(f"[{sev}][{item.get('rule_id')}]", sev_color, use_color)
+            lines.append(f"{idx}. {badge} {item.get('message')}")
+            lines.append(f"   {_ansi('定位:', '90', use_color)} {_fmt_location(item.get('location') or {})}")
+
+    if bom:
+        lines.append("")
+        lines.append(_ansi(f"BOM 汇总（{len(bom)} 种物料）:", "1", use_color))
+        for b in bom:
+            lcsc = b.get("lcsc_part") or _ansi("缺失", "33", use_color)
+            des_str = ", ".join(b.get("designators") or [])
+            lines.append(f"  - {b.get('device_title')} | 数量={b.get('quantity')} | LCSC={lcsc} | 位号={des_str}")
+
+    return "\n".join(lines)
+
+
+def render_markdown_report(report: dict[str, Any]) -> str:
+    """生成 Markdown 格式体检报告。"""
+    proj = report.get("project", {})
+    summary = report.get("summary", {})
+    findings = report.get("findings", [])
+    bom = report.get("bom", [])
+
+    status = "通过 (PASS)" if summary.get("passed") else "未通过 (FAIL)"
+    lines: list[str] = [
+        f"# eprj3-doctor 工程体检报告：{proj.get('name', 'unknown')}",
+        "",
+        f"- **结论**：{status}",
+        f"- **总问题数**：{summary.get('total_findings', 0)}（Error: {summary.get('error', 0)}，Warning: {summary.get('warning', 0)}，Info: {summary.get('info', 0)}）",
+        "",
+        "## 问题明细",
+        "",
+    ]
+
+    if not findings:
+        lines.append("未发现体检问题。")
+    else:
+        lines.append("| 严重度 | 规则 | 问题描述 | 位号 | 网络 | 坐标 (mm) | 文件与行号 |")
+        lines.append("| --- | --- | --- | --- | --- | --- | --- |")
+        for item in findings:
+            loc = item.get("location") or {}
+            coord = (
+                f"({loc['x_mm']:.3f}, {loc['y_mm']:.3f})"
+                if loc.get("x_mm") is not None and loc.get("y_mm") is not None
+                else "-"
+            )
+            file_loc = f"`{loc['file']}:{loc['line']}`" if loc.get("file") and loc.get("line") else (loc.get("file") or "-")
+            lines.append(
+                f"| {str(item.get('severity', '')).upper()} | `{item.get('rule_id')}` {item.get('rule_name')} | "
+                f"{item.get('message')} | {loc.get('designator') or '-'} | {loc.get('net_name') or '-'} | "
+                f"{coord} | {file_loc} |"
+            )
+
+    lines.extend(["", "## BOM 汇总", ""])
+    if not bom:
+        lines.append("无 BOM 器件记录。")
+    else:
+        lines.append("| 器件型号 | 规格值 | LCSC C 号 | 数量 | 位号 |")
+        lines.append("| --- | --- | --- | --- | --- |")
+        for b in bom:
+            lines.append(
+                f"| {b.get('device_title') or '-'} | {b.get('value') or '-'} | "
+                f"{b.get('lcsc_part') or '缺失'} | {b.get('quantity', 0)} | "
+                f"{', '.join(b.get('designators') or [])} |"
+            )
+
+    return "\n".join(lines) + "\n"
+
+
+def render_json_report(report: dict[str, Any], *, indent: int = 2) -> str:
+    """序列化结构化 JSON 体检报告。"""
+    return json.dumps(report, ensure_ascii=False, indent=indent)

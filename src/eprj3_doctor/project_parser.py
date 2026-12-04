@@ -757,6 +757,8 @@ def _extract_pcb_section(
                 x=x,
                 y=y,
                 font_size_mil=fsize,
+                angle=float(st.data.get("angle") or 0),
+                origin=str(st.data.get("origin") or "LEFT_BOTTOM"),
                 component_designator=None,
                 pcb_title=pcb_title,
                 file=rel_file,
@@ -785,6 +787,8 @@ def _extract_pcb_section(
                 x=float(x_val),
                 y=float(y_val),
                 font_size_mil=fsize,
+                angle=float(attr.data.get("angle") or 0),
+                origin=str(attr.data.get("origin") or "LEFT_BOTTOM"),
                 component_designator=comp_designator_by_id.get(parent_id),
                 pcb_title=pcb_title,
                 file=rel_file,
@@ -831,18 +835,40 @@ def _build_silkscreen_entry(
     x: float,
     y: float,
     font_size_mil: float,
+    angle: float,
+    origin: str,
     component_designator: str | None,
     pcb_title: str,
     file: str,
     line: int,
 ) -> dict[str, Any]:
-    """构建 PCB 丝印文本条目及估算包围盒（单位：mil / mm）。"""
+    """构建 PCB 丝印文本条目及按 origin + angle 旋转后的包围盒（单位：mil / mm）。"""
     height = max(font_size_mil, 10.0)
     width = max(len(text) * height * 0.55, height)
-    min_x = x
-    max_x = x + width
-    min_y = y
-    max_y = y + height
+
+    origin_upper = origin.upper()
+    if "RIGHT" in origin_upper:
+        lx0, lx1 = -width, 0.0
+    elif "CENTER" in origin_upper:
+        lx0, lx1 = -width / 2.0, width / 2.0
+    else:
+        lx0, lx1 = 0.0, width
+
+    if "TOP" in origin_upper:
+        ly0, ly1 = -height, 0.0
+    elif "MIDDLE" in origin_upper:
+        ly0, ly1 = -height / 2.0, height / 2.0
+    else:
+        ly0, ly1 = 0.0, height
+
+    corners = [
+        _transform_local_point(lx, ly, x, y, angle)
+        for lx, ly in ((lx0, ly0), (lx1, ly0), (lx1, ly1), (lx0, ly1))
+    ]
+    min_x = min(c[0] for c in corners)
+    max_x = max(c[0] for c in corners)
+    min_y = min(c[1] for c in corners)
+    max_y = max(c[1] for c in corners)
     return {
         "id": item_id,
         "pcb": pcb_title,
