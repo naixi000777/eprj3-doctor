@@ -13,7 +13,7 @@
 ```bash
 git clone https://github.com/naixi000777/eprj3-doctor.git
 cd eprj3-doctor && pip install .
-python -m unittest discover -s tests -k "not ValidateSourceIntegrationTest" -v
+python -m unittest tests.test_parser.UnitsTest tests.test_parser.LogParserConsistencyTest tests.test_parser.ExampleProjectParserTest tests.test_rules tests.test_fixtures_suite -v
 ```
 
 > 仅使用 Python 3.10+ 标准库，无第三方依赖；安装后可直接使用全局命令 `eprj3-doctor`。
