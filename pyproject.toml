@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eprj3-doctor"
+version = "0.0.1"
+description = "离线解析嘉立创 EDA 专业版 .eprj3 工程并输出体检报告的 CLI 工具"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+eprj3-doctor = "eprj3_doctor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
