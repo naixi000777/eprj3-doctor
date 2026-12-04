@@ -54,11 +54,15 @@ def resolve_validate_source_js(explicit_path: str | Path | None = None) -> Path:
         candidates.append(Path(env_path))
 
     repo_root = Path(__file__).resolve().parents[2]
+    cwd = Path.cwd()
     candidates.extend(
         [
             repo_root / "tools" / "validate-source.js",
             repo_root.parent / "_ref_format_skill" / "validate-source.js",
             repo_root.parent / "easyeda-format-skill" / "validate-source.js",
+            cwd / "tools" / "validate-source.js",
+            cwd.parent / "_ref_format_skill" / "validate-source.js",
+            cwd.parent / "easyeda-format-skill" / "validate-source.js",
         ]
     )
 

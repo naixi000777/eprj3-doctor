@@ -26,6 +26,8 @@ jobs:
           eprj3-doctor --help
           eprj3-doctor check --help
       - name: Run all 16 unit and integration tests
+        env:
+          EPRJ3_VALIDATE_SOURCE_JS: ${{ github.workspace }}/../easyeda-format-skill/validate-source.js
         run: python -m unittest discover -s tests -v
       - name: Run 4 fixture cases explicitly
         run: |
