@@ -1,0 +1,1034 @@
+"""「查 → 改 → 验」Agent 标准工具契约：确定性修复建议与「工程语义 Diff 修复验收」。
+
+- suggest_fixes(report, ir)：把体检 findings 映射为结构化修复动作（纯确定性几何 /
+  集合运算，不调用 AI，不修改任何文件）。risk_level 语义：
+  * safe   —— 参数齐全、可由 Agent 经嘉立创 EDA CLI 自动执行（仍建议先备份工程）；
+  * manual —— 涉及电气意图 / 选型 / 人为决策，必须弹窗询问用户，不得自动执行。
+- finding_fid(finding)：稳定 finding 身份键（rule_id:subtype:object_identity），
+  不含行号与中文 message，跨快照 / 行号漂移仍可对齐。
+- semantic_diff(before_ir, after_ir, allowed_changes)：工程语义 Diff，逐类别列出
+  对象增删与字段变化、网络拓扑指纹对比，并按白名单给出 unexpected_changes。
+- verify_fix(...)：在 finding 多集差（resolved/remaining/new/zeroed/scoped_zeroed）
+  之上叠加语义 Diff、验证上下文一致性与覆盖度回归，输出四态 verdict
+  （PASS / PASS_WITH_REMAINING / FAIL / INCONCLUSIVE），独立判断「工程是否真被修好」，
+  拦截「告警归零但设计改坏」的假修复。
+
+本模块只读：输入均为已解析的 report / IR 字典，输出均为可 JSON 序列化的字典。
+契约全文见 docs/VERIFIED_FIX.md。
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from collections import Counter
+from typing import Any
+
+# 丝印平移余量（mm）：大于 rules.py 默认 pad_margin_mm=0.05，保证移动后 W001 必然消除。
+CLEARANCE_MM = 0.1
+
+# 语义 Diff 容差：坐标 / 宽度 / 孔径等线性量 0.001mm；角度 0.001°（归一化到 [0,360)）。
+GEOM_TOL_MM = 0.001
+ANGLE_TOL_DEG = 0.001
+
+# finding 身份键中 extra 对象 id 的优先顺序（与契约文档一致）。
+_OBJECT_ID_KEYS = ("component_id", "pad_id", "track_id", "object_id")
+
+# finding 稳定子类型候选键（按序取第一个非空值；无则 "-"）。
+_SUBTYPE_KEYS = ("scope", "issue", "pin_number", "kind", "pcb")
+
+# 线性几何字段（mm），按 GEOM_TOL_MM 容差比较；None 视为 0。
+_MM_FIELDS = frozenset(
+    {
+        "x_mm", "y_mm", "center_x_mm", "center_y_mm", "width_mm", "height_mm",
+        "hole_width_mm", "hole_height_mm", "hole_diameter_mm", "via_diameter_mm",
+        "start_x_mm", "start_y_mm", "end_x_mm", "end_y_mm",
+        "min_x_mm", "min_y_mm", "max_x_mm", "max_y_mm",
+    }
+)
+# 角度字段（度），按 ANGLE_TOL_DEG 容差并归一化比较。
+_ANGLE_FIELDS = frozenset({"angle", "rotation"})
+
+# 各类别参与字段级 Diff 的字段（缺失字段两侧同为 None 时不产生变化）。
+_COMPONENT_PCB_FIELDS = (
+    "designator", "device_uuid", "footprint_uuid", "layer_id", "angle", "x_mm", "y_mm",
+)
+_COMPONENT_SCH_FIELDS = (
+    "kind", "designator", "device_uuid", "footprint_uuid", "rotation", "is_mirror", "x_mm", "y_mm",
+)
+_PAD_FIELDS = (
+    "num", "component_id", "net_name", "layer_id", "pad_type", "shape", "plated",
+    "center_x_mm", "center_y_mm", "width_mm", "height_mm", "hole_width_mm", "hole_height_mm",
+)
+_TRACK_FIELDS = (
+    "type", "net_name", "layer_id", "start_x_mm", "start_y_mm", "end_x_mm", "end_y_mm",
+    "width_mm", "angle", "center_x_mm", "center_y_mm", "hole_diameter_mm", "via_diameter_mm",
+)
+_SILK_FIELDS = (
+    "text", "layer_id", "angle", "font_size_mil", "x_mm", "y_mm",
+    "min_x_mm", "min_y_mm", "max_x_mm", "max_y_mm",
+)
+_SILK_BBOX_FIELDS = ("min_x_mm", "min_y_mm", "max_x_mm", "max_y_mm")
+
+
+def _boxes_overlap(
+    ax1: float, ay1: float, ax2: float, ay2: float, bx1: float, by1: float, bx2: float, by2: float
+) -> bool:
+    """与 rules._boxes_overlap 相同的严格相交判定（边界相切不算相交）。"""
+    return not (ax2 <= bx1 or ax1 >= bx2 or ay2 <= by1 or ay1 >= by2)
+
+
+def _pad_box(pad: dict[str, Any], margin: float) -> tuple[float, float, float, float]:
+    """焊盘外扩 margin 后的包围盒（与 rules 的丝印压焊盘判定同构）。"""
+    pw = max(float(pad.get("width_mm") or 0), 0.1) / 2.0 + margin
+    ph = max(float(pad.get("height_mm") or 0), 0.1) / 2.0 + margin
+    px = float(pad["center_x_mm"])
+    py = float(pad["center_y_mm"])
+    return px - pw, py - ph, px + pw, py + ph
+
+
+def _layer_conflict(silk_layer: Any, pad_layer: Any) -> bool:
+    """丝印层与焊盘层是否可能冲突（TopSilk 3→Top 1/Multi 12；BottomSilk 4→Bottom 2/Multi 12）。"""
+    if pad_layer == 12:
+        return True
+    if silk_layer == 3:
+        return pad_layer == 1
+    if silk_layer == 4:
+        return pad_layer == 2
+    return True
+
+
+def _compute_silk_move(silk: dict[str, Any], ir: dict[str, Any]) -> tuple[float, float] | None:
+    """计算丝印的最小平移 (dx_mm, dy_mm)：不压任何同层焊盘且在所有板框内，留 CLEARANCE_MM 余量。
+
+    候选方向来自每个压到的焊盘的四条边（左/右/上/下逃逸）与板框夹逼偏移，
+    再做 dx×dy 组合以应对多焊盘场景；在全部可行候选中取位移欧氏范数最小者
+    （平手时按 |dx|+|dy|、dx、dy 确定性排序）。无可行平移时返回 None。
+    """
+    pcb = ir.get("pcb", {})
+    sx1 = float(silk["min_x_mm"])
+    sy1 = float(silk["min_y_mm"])
+    sx2 = float(silk["max_x_mm"])
+    sy2 = float(silk["max_y_mm"])
+    s_layer = silk.get("layer_id")
+
+    pads = [p for p in pcb.get("pads", []) if _layer_conflict(s_layer, p.get("layer_id"))]
+    outlines = [
+        (float(ob["min_x_mm"]), float(ob["min_y_mm"]), float(ob["max_x_mm"]), float(ob["max_y_mm"]))
+        for ob in pcb.get("board_outlines", [])
+    ]
+
+    def feasible(dx: float, dy: float, clearance: float) -> bool:
+        x1, y1, x2, y2 = sx1 + dx, sy1 + dy, sx2 + dx, sy2 + dy
+        for pad in pads:
+            if _boxes_overlap(x1, y1, x2, y2, *_pad_box(pad, clearance)):
+                return False
+        for ox1, oy1, ox2, oy2 in outlines:
+            if x1 < ox1 + clearance or y1 < oy1 + clearance or x2 > ox2 - clearance or y2 > oy2 - clearance:
+                return False
+        return True
+
+    dxs: set[float] = set()
+    dys: set[float] = set()
+    for pad in pads:
+        box = _pad_box(pad, CLEARANCE_MM)
+        if not _boxes_overlap(sx1, sy1, sx2, sy2, *box):
+            continue
+        bx1, by1, bx2, by2 = box
+        dxs.add(bx1 - sx2)  # 向左逃逸
+        dxs.add(bx2 - sx1)  # 向右逃逸
+        dys.add(by1 - sy2)  # 向下逃逸
+        dys.add(by2 - sy1)  # 向上逃逸
+    for ox1, oy1, ox2, oy2 in outlines:
+        if sx1 < ox1 + CLEARANCE_MM:
+            dxs.add(ox1 + CLEARANCE_MM - sx1)
+        if sx2 > ox2 - CLEARANCE_MM:
+            dxs.add(ox2 - CLEARANCE_MM - sx2)
+        if sy1 < oy1 + CLEARANCE_MM:
+            dys.add(oy1 + CLEARANCE_MM - sy1)
+        if sy2 > oy2 - CLEARANCE_MM:
+            dys.add(oy2 - CLEARANCE_MM - sy2)
+
+    candidates: set[tuple[float, float]] = {(0.0, 0.0)}
+    candidates.update((dx, 0.0) for dx in dxs)
+    candidates.update((0.0, dy) for dy in dys)
+    candidates.update((dx, dy) for dx in dxs for dy in dys)
+
+    feasible_candidates = [c for c in sorted(candidates) if feasible(c[0], c[1], CLEARANCE_MM)]
+    if not feasible_candidates:
+        return None
+    best = min(
+        feasible_candidates,
+        key=lambda d: (math.hypot(d[0], d[1]), abs(d[0]) + abs(d[1]), d[0], d[1]),
+    )
+    # 圆整到 0.0001mm 便于 EDA CLI 使用；圆整后仍须保留 ≥0.099mm 余量（>规则阈值 0.05）。
+    rdx, rdy = round(best[0], 4), round(best[1], 4)
+    if feasible(rdx, rdy, CLEARANCE_MM - 0.001):
+        return rdx, rdy
+    return best
+
+
+def _finding_object_id(finding: dict[str, Any]) -> Any:
+    extra = finding.get("extra") or {}
+    for key in _OBJECT_ID_KEYS:
+        val = extra.get(key)
+        if val is not None and val != "":
+            return val
+    return None
+
+
+def _base_action(
+    finding: dict[str, Any],
+    *,
+    action: str,
+    risk_level: str,
+    params: dict[str, Any],
+    expected_effect: str,
+    precondition: str,
+    object_id: Any = None,
+) -> dict[str, Any]:
+    loc = finding.get("location") or {}
+    return {
+        "action_id": "",  # 由 suggest_fixes 统一编号
+        "rule_id": finding.get("rule_id"),
+        "severity": finding.get("severity"),
+        "risk_level": risk_level,
+        "action": action,
+        "target": {
+            "file": loc.get("file"),
+            "line": loc.get("line"),
+            "designator": loc.get("designator"),
+            "net_name": loc.get("net_name"),
+            "object_id": object_id if object_id is not None else _finding_object_id(finding),
+            "x_mm": loc.get("x_mm"),
+            "y_mm": loc.get("y_mm"),
+        },
+        "params": params,
+        "expected_effect": expected_effect,
+        "precondition": precondition,
+        "verify_hint": {"rule_id": finding.get("rule_id"), "designator": loc.get("designator")},
+    }
+
+
+def _designator_prefix(
+    finding: dict[str, Any], comp: dict[str, Any] | None, ir: dict[str, Any]
+) -> str:
+    """按位号前缀推断建议位号的字母部分：finding 位号 → message → 器件库 Designator → 'U'。"""
+    des = (finding.get("location") or {}).get("designator")
+    if isinstance(des, str):
+        m = re.match(r"^([A-Za-z]+)", des.strip())
+        if m:
+            return m.group(1).upper()
+    m = re.search(r"([A-Za-z]+)\?", str(finding.get("message") or ""))
+    if m:
+        return m.group(1).upper()
+    if comp:
+        dev = ir.get("devices", {}).get(comp.get("device_uuid") or "") or {}
+        lib_des = (dev.get("attributes") or {}).get("Designator")
+        if isinstance(lib_des, str):
+            m = re.match(r"^([A-Za-z]+)", lib_des.strip())
+            if m:
+                return m.group(1).upper()
+    return "U"
+
+
+def _next_designator(prefix: str, used: set[str]) -> str:
+    """在已用位号集合（含本批次已建议位号）中取同前缀 max+1。"""
+    pat = re.compile(re.escape(prefix) + r"(\d+)$", re.IGNORECASE)
+    max_n = 0
+    for des in used:
+        m = pat.fullmatch(des.strip())
+        if m:
+            max_n = max(max_n, int(m.group(1)))
+    n = max_n + 1
+    while f"{prefix}{n}" in used:
+        n += 1
+    suggested = f"{prefix}{n}"
+    used.add(suggested)
+    return suggested
+
+
+def _silk_for_finding(
+    finding: dict[str, Any], silks: list[dict[str, Any]]
+) -> dict[str, Any] | None:
+    """按 file+line 精确定位丝印对象，回退到 text+锚点坐标匹配。"""
+    loc = finding.get("location") or {}
+    extra = finding.get("extra") or {}
+    for silk in silks:
+        if silk.get("file") == loc.get("file") and silk.get("line") == loc.get("line"):
+            return silk
+    for silk in silks:
+        if (
+            silk.get("text") == extra.get("silk_text")
+            and silk.get("x_mm") == loc.get("x_mm")
+            and silk.get("y_mm") == loc.get("y_mm")
+        ):
+            return silk
+    return None
+
+
+def suggest_fixes(report: dict[str, Any], ir: dict[str, Any]) -> list[dict[str, Any]]:
+    """把体检报告 findings 映射为结构化修复动作列表（纯确定性，只读，不调用 AI）。
+
+    同一丝印对象的 silk_on_pad / silk_out_of_board 两条 finding 合并为一个
+    move_silkscreen 动作（一次平移同时解决压焊盘与出板框）。
+    未知 / 新增 rule_id 一律兜底为 manual 的 review_finding 通用动作，
+    不崩溃、不静默丢弃。
+    """
+    actions: list[dict[str, Any]] = []
+    pcb = ir.get("pcb", {})
+    silks = pcb.get("silkscreens", [])
+    comps_by_id: dict[str, dict[str, Any]] = {}
+    for comp in ir.get("schematics", {}).get("components", []):
+        comps_by_id[comp.get("id")] = comp
+    for comp in pcb.get("components", []):
+        comps_by_id[comp.get("id")] = comp
+    used_designators: set[str] = {
+        c["designator"].strip()
+        for c in comps_by_id.values()
+        if isinstance(c.get("designator"), str) and c["designator"].strip()
+    }
+    moved_silks: set[str] = set()
+
+    for finding in report.get("findings", []):
+        rule_id = finding.get("rule_id")
+        loc = finding.get("location") or {}
+        extra = finding.get("extra") or {}
+        action: dict[str, Any] | None = None
+
+        if rule_id == "W001":
+            silk = _silk_for_finding(finding, silks)
+            if silk is None or silk.get("id") in moved_silks:
+                continue
+            moved_silks.add(silk.get("id"))
+            move = _compute_silk_move(silk, ir)
+            if move is not None:
+                dx, dy = move
+                params = {
+                    "object_id": silk.get("id"),
+                    "dx_mm": dx,
+                    "dy_mm": dy,
+                    "clearance_mm": CLEARANCE_MM,
+                    "from_x_mm": silk.get("x_mm"),
+                    "from_y_mm": silk.get("y_mm"),
+                    "to_x_mm": round(float(silk.get("x_mm") or 0) + dx, 6),
+                    "to_y_mm": round(float(silk.get("y_mm") or 0) + dy, 6),
+                }
+                action = _base_action(
+                    finding,
+                    action="move_silkscreen",
+                    risk_level="safe",
+                    params=params,
+                    expected_effect=(
+                        f"丝印 '{silk.get('text')}' 平移 ({dx:+.4f}, {dy:+.4f}) mm 后"
+                        f"不再压焊盘且回到板框内（保留 {CLEARANCE_MM}mm 余量），W001 消除"
+                    ),
+                    precondition=(
+                        "备份工程文件；确认丝印对象仍存在且坐标未变；"
+                        "按 object_id 定位 STRING/ATTR 图元后修改其 x/y（PCB 坐标单位 mil，1mm=1/0.0254mil）"
+                    ),
+                    object_id=silk.get("id"),
+                )
+            else:
+                action = _base_action(
+                    finding,
+                    action="move_silkscreen",
+                    risk_level="manual",
+                    params={
+                        "object_id": silk.get("id"),
+                        "guidance": (
+                            f"未找到满足 {CLEARANCE_MM}mm 余量的可行平移（焊盘/板框约束过紧），"
+                            "请人工调整丝印位置、缩小字号或改用隐藏丝印"
+                        ),
+                    },
+                    expected_effect="人工重排丝印后 W001 消除",
+                    precondition="备份工程文件；人工确认丝印可读性与装配辨识度",
+                    object_id=silk.get("id"),
+                )
+
+        elif rule_id == "E004":
+            track_id = extra.get("track_id")
+            required = extra.get("required_min_width_mm")
+            if track_id is not None and required is not None:
+                width = float(required)
+                action = _base_action(
+                    finding,
+                    action="set_track_width",
+                    risk_level="safe",
+                    params={"track_id": track_id, "width_mm": width},
+                    expected_effect=(
+                        f"网络 '{loc.get('net_name') or '(无网络)'}' 走线加宽至 {width}mm，"
+                        "满足最小线宽/载流要求，E004 消除"
+                    ),
+                    precondition=(
+                        "备份工程文件；确认走线仍存在；加宽后复核与相邻走线/焊盘的间距是否仍满足 DRC"
+                    ),
+                    object_id=track_id,
+                )
+            else:
+                action = _base_action(
+                    finding,
+                    action="set_track_width",
+                    risk_level="manual",
+                    params={"guidance": "finding 缺少 track_id/required_min_width_mm，请人工定位走线并按载流要求加宽"},
+                    expected_effect="走线加宽后 E004 消除",
+                    precondition="备份工程文件",
+                )
+
+        elif rule_id == "E002" and "缺失" in str(finding.get("message") or ""):
+            comp_id = extra.get("component_id")
+            comp = comps_by_id.get(comp_id)
+            prefix = _designator_prefix(finding, comp, ir)
+            suggested = _next_designator(prefix, used_designators)
+            action = _base_action(
+                finding,
+                action="assign_designator",
+                risk_level="safe",
+                params={"component_id": comp_id, "suggested_designator": suggested},
+                expected_effect=f"为未编号器件分配位号 {suggested}，E002 缺失项消除",
+                precondition=(
+                    "备份工程文件；原理图改号后需同步 PCB（更新 PCB 元件位号或重新导入变更），"
+                    "否则会引入 E005 不一致"
+                ),
+                object_id=comp_id,
+            )
+
+        elif rule_id == "E002":
+            action = _base_action(
+                finding,
+                action="rename_designator_decision",
+                risk_level="manual",
+                params={
+                    "component_id": extra.get("component_id"),
+                    "designator": loc.get("designator"),
+                    "count": extra.get("count"),
+                    "guidance": (
+                        "位号重复需人工决策：确认哪个器件沿用原位号，其余按同类前缀顺延重编号，"
+                        "并同时同步原理图与 PCB，避免引入 E005"
+                    ),
+                },
+                expected_effect="重复位号经人工重命名后 E002 消除",
+                precondition="备份工程文件；人工确认重命名方案后再执行",
+            )
+
+        elif rule_id == "E001":
+            if extra.get("pin_number") is not None:
+                guidance = (
+                    "引脚悬空：在原理图中把该引脚连接到目标网络（导线/网络标签/电源端口），"
+                    "或确认无需连接并放置 NC 标记"
+                )
+            elif extra.get("pad_count") == 1:
+                guidance = (
+                    f"单端网络 '{loc.get('net_name')}'：确认该网络应连接的其他焊盘并补全布线，"
+                    "或合并/删除孤立网络"
+                )
+            else:
+                guidance = (
+                    "焊盘未分配网络：在 PCB 中为该焊盘指定网络，"
+                    "或确认其为机械安装孔并设置为非金属化孔"
+                )
+            params: dict[str, Any] = {"guidance": guidance}
+            for key in ("pin_number", "pad_id", "pad_num", "page", "pad_count"):
+                if extra.get(key) is not None:
+                    params[key] = extra[key]
+            if loc.get("net_name"):
+                params["net_name"] = loc["net_name"]
+            action = _base_action(
+                finding,
+                action="connect_pin_or_net",
+                risk_level="manual",
+                params=params,
+                expected_effect="引脚/焊盘/网络按电气意图连通后 E001 消除",
+                precondition="备份工程文件；连接关系必须由人工确认电气意图，不得自动改网",
+            )
+
+        elif rule_id == "E003":
+            action = _base_action(
+                finding,
+                action="bind_footprint",
+                risk_level="manual",
+                params={
+                    "designator": loc.get("designator"),
+                    "footprint_uuid": extra.get("footprint_uuid"),
+                    "scope": extra.get("scope"),
+                    "guidance": (
+                        "在器件属性中绑定有效封装（从库中选择或新建），"
+                        "确认封装焊盘数/引脚映射与符号一致后同步到 PCB"
+                    ),
+                },
+                expected_effect="器件绑定有效封装后 E003 消除",
+                precondition="备份工程文件；封装选型须人工确认（尺寸/引脚/极性）",
+            )
+
+        elif rule_id == "E005":
+            scope_kind = extra.get("scope")
+            if scope_kind == "missing_in_pcb":
+                guidance = (
+                    "原理图器件未出现在 PCB：执行『设计 → 更新/同步到 PCB』导入变更；"
+                    "若为位号不一致，先统一两侧位号再同步"
+                )
+            else:
+                guidance = (
+                    "PCB 元件在原理图中无对应器件：确认是多余元件（删除）还是位号漂移"
+                    "（改回与原理图一致），再重新同步"
+                )
+            action = _base_action(
+                finding,
+                action="sync_sch_pcb",
+                risk_level="manual",
+                params={
+                    "component_id": extra.get("component_id"),
+                    "designator": loc.get("designator"),
+                    "scope": scope_kind,
+                    "guidance": guidance,
+                },
+                expected_effect="原理图与 PCB 位号重新一致后 E005 消除",
+                precondition="备份工程文件；同步方向与删改决策须人工确认",
+            )
+
+        elif rule_id == "W002":
+            action = _base_action(
+                finding,
+                action="select_lcsc_part",
+                risk_level="manual",
+                params={
+                    "device_title": extra.get("device_title"),
+                    "supplier_part": extra.get("supplier_part"),
+                    "guidance": (
+                        "在立创商城搜索匹配型号并绑定有效 LCSC C 号（Supplier Part），"
+                        "或确认该器件不入库（Add into BOM=no）"
+                    ),
+                },
+                expected_effect="器件绑定有效 C 号后 W002 消除，BOM 可直供 SMT 下单",
+                precondition="备份工程文件；物料选型须人工确认（库存/价格/封装）",
+            )
+
+        elif rule_id == "W003":
+            action = _base_action(
+                finding,
+                action="draw_board_outline",
+                risk_level="manual",
+                params={
+                    "pcb": extra.get("pcb"),
+                    "guidance": (
+                        "在 PCB 板框层（BOARD_OUTLINE）绘制闭合板框；"
+                        "板框确定后重跑体检以启用丝印出板框等检查"
+                    ),
+                },
+                expected_effect="板框绘制完成后 W003 消除，丝印出板框检查恢复可用",
+                precondition="备份工程文件；板框尺寸/形状须人工确认（结构/装配约束）",
+            )
+
+        else:
+            # 未知 / 新增规则兜底（如并行扩充的 E006/W004/W005）：不崩溃、不静默丢弃，
+            # 一律降级为 manual 通用审阅动作，交由人工决策。
+            action = _base_action(
+                finding,
+                action="review_finding",
+                risk_level="manual",
+                params={
+                    "rule_id": rule_id,
+                    "message": finding.get("message"),
+                    "location": dict(loc),
+                    "guidance": (
+                        f"规则 {rule_id} 暂无自动修复映射：请人工审阅该 finding"
+                        f"（{finding.get('message')}）并决定处理方式"
+                    ),
+                },
+                expected_effect="人工处理后该 finding 消除",
+                precondition="备份工程文件",
+            )
+
+        if action is not None:
+            action["action_id"] = f"A{len(actions) + 1:03d}"
+            actions.append(action)
+
+    return actions
+
+
+def _finding_subtype(finding: dict[str, Any]) -> str:
+    """稳定子类型：按序取 extra.scope/issue/pin_number/kind/pcb 的第一个非空值，无则 "-"。"""
+    extra = finding.get("extra") or {}
+    for key in _SUBTYPE_KEYS:
+        val = extra.get(key)
+        if val is not None and val != "":
+            return str(val)
+    return "-"
+
+
+def _finding_object_identity(finding: dict[str, Any]) -> str:
+    """对象身份：优先 extra 对象 id；否则 (file, designator, pin_number/num)。
+
+    绝不使用行号与中文 message，保证跨快照 / 行号漂移稳定。
+    """
+    obj_id = _finding_object_id(finding)
+    if obj_id is not None:
+        return str(obj_id)
+    loc = finding.get("location") or {}
+    extra = finding.get("extra") or {}
+    file = loc.get("file") or "-"
+    des = loc.get("designator") or "-"
+    pin = extra.get("pin_number")
+    if pin is None or pin == "":
+        pin = extra.get("pad_num")
+    if pin is None or pin == "":
+        pin = loc.get("pin_number")
+    pin = "-" if pin is None or pin == "" else str(pin)
+    return f"{file}|{des}|{pin}"
+
+
+def finding_fid(finding: dict[str, Any]) -> str:
+    """稳定 finding 身份键 fid = rule_id:subtype:object_identity。"""
+    return f"{finding.get('rule_id')}:{_finding_subtype(finding)}:{_finding_object_identity(finding)}"
+
+
+def _finding_key(finding: dict[str, Any]) -> tuple[str, str, str]:
+    """兼容旧身份键（内部已改用 finding_fid，此函数仅为向后兼容保留）。"""
+    loc = finding.get("location") or {}
+    obj_id = _finding_object_id(finding)
+    if obj_id is None:
+        obj_id = f"{loc.get('file')}:{loc.get('line')}"
+    return (str(finding.get("rule_id")), loc.get("designator") or "", str(obj_id))
+
+
+def _in_scope(finding: dict[str, Any], scope: dict[str, Any]) -> bool:
+    """scope 过滤：命中 rule_ids 或 designators 任一即视为在范围内；两者皆空=不限。"""
+    rule_ids = scope.get("rule_ids") or []
+    designators = scope.get("designators") or []
+    if not rule_ids and not designators:
+        return True
+    loc = finding.get("location") or {}
+    return finding.get("rule_id") in rule_ids or loc.get("designator") in designators
+
+
+# ---------------------------------------------------------------------------
+# 语义 Diff
+# ---------------------------------------------------------------------------
+
+
+def _norm_angle(val: Any) -> float:
+    """角度归一化到 [0,360)；None 视为 0。"""
+    try:
+        v = float(val or 0)
+    except (TypeError, ValueError):
+        v = 0.0
+    return v % 360.0
+
+
+def _field_differ(field: str, before: Any, after: Any) -> bool:
+    """按字段类型选择容差比较：线性 mm / 角度 / 其余精确比较。"""
+    if field in _MM_FIELDS:
+        try:
+            b = float(before or 0)
+            a = float(after or 0)
+        except (TypeError, ValueError):
+            return before != after
+        return abs(a - b) > GEOM_TOL_MM
+    if field in _ANGLE_FIELDS:
+        diff = abs(_norm_angle(before) - _norm_angle(after))
+        diff = min(diff, 360.0 - diff)
+        return diff > ANGLE_TOL_DEG
+    return before != after
+
+
+def _index_by_id(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {str(it.get("id")): it for it in items if it.get("id") is not None}
+
+
+def _object_label(category: str, obj: dict[str, Any]) -> Any:
+    """deleted/added 条目中便于人读的身份标签（位号 / 标题 / 网络）。"""
+    if category == "components":
+        return obj.get("designator")
+    if category == "pads":
+        return obj.get("component_designator") or obj.get("num")
+    if category == "documents":
+        return obj.get("title")
+    if category in ("tracks", "silkscreens"):
+        return obj.get("net_name") or obj.get("text")
+    return None
+
+
+def _diff_collection(
+    category: str,
+    before_items: list[dict[str, Any]],
+    after_items: list[dict[str, Any]],
+    fields: tuple[str, ...],
+    changes: list[dict[str, Any]],
+    deleted: list[dict[str, Any]],
+    added: list[dict[str, Any]],
+) -> None:
+    """对一组带 id 对象做增删 + 字段级 Diff，结果追加到 changes/deleted/added。"""
+    before_by_id = _index_by_id(before_items)
+    after_by_id = _index_by_id(after_items)
+    for oid, b in before_by_id.items():
+        a = after_by_id.get(oid)
+        if a is None:
+            deleted.append({"category": category, "object_id": oid, "designator": _object_label(category, b)})
+            continue
+        for field in fields:
+            bv, av = b.get(field), a.get(field)
+            if _field_differ(field, bv, av):
+                changes.append(
+                    {"category": category, "object_id": oid, "field": field, "before": bv, "after": av}
+                )
+    for oid, a in after_by_id.items():
+        if oid not in before_by_id:
+            added.append({"category": category, "object_id": oid, "designator": _object_label(category, a)})
+
+
+def _net_fingerprints(ir: dict[str, Any]) -> tuple[list[tuple[str, str]], list[tuple[str, ...]]]:
+    """PCB 焊盘→网络映射指纹 + 按网络连通分区指纹（pad id 集合，兼容自动改名）。"""
+    pads = ir.get("pcb", {}).get("pads", [])
+    mapping = sorted((str(p.get("id")), str(p.get("net_name") or "")) for p in pads)
+    groups: dict[str, list[str]] = {}
+    for p in pads:
+        net = p.get("net_name")
+        if isinstance(net, str) and net.strip():
+            groups.setdefault(net.strip(), []).append(str(p.get("id")))
+    partition = sorted(tuple(sorted(ids)) for ids in groups.values())
+    return mapping, partition
+
+
+def _validate_allowed_changes(allowed_changes: Any) -> dict[str, set[str]]:
+    """校验并归一白名单为 {object_id: set(fields)}；fields 可含字段名 / add / delete / *。"""
+    if allowed_changes is None:
+        return {}
+    if not isinstance(allowed_changes, list):
+        raise ValueError("allowed_changes 必须是对象数组")
+    result: dict[str, set[str]] = {}
+    for entry in allowed_changes:
+        if not isinstance(entry, dict):
+            raise ValueError("allowed_changes 每项必须是对象 {object_id, fields}")
+        oid = entry.get("object_id")
+        fields = entry.get("fields")
+        if not isinstance(oid, str) or not oid:
+            raise ValueError("allowed_changes.object_id 必须是非空字符串")
+        if not isinstance(fields, list) or not all(isinstance(f, str) for f in fields):
+            raise ValueError("allowed_changes.fields 必须是字符串数组")
+        result.setdefault(oid, set()).update(fields)
+    return result
+
+
+def semantic_diff(
+    before_ir: dict[str, Any],
+    after_ir: dict[str, Any],
+    allowed_changes: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """工程语义 Diff：逐类别列出对象增删与字段变化，并给出网络拓扑一致性与白名单外变化。
+
+    类别：components / pads / net_topology / tracks / silkscreens / outlines / documents。
+    容差：坐标 / 宽度 / 孔径 0.001mm，角度 0.001°（归一化），拓扑 / ID 0 容差。
+    白名单 allowed_changes=[{object_id, fields:[...]}]：fields 内字段变化不算 unexpected；
+    fields 含 "add"/"delete" 才允许该对象增删；"*" 通配字段但不含增删。
+    任何对象增删、网络拓扑（连通分区）变化一律 unexpected，除非白名单显式允许。
+    纯网络改名（连通分区不变）会列出 net_name 变化但不计入 unexpected（兼容自动改名）。
+    """
+    whitelist = _validate_allowed_changes(allowed_changes)
+    changes: list[dict[str, Any]] = []
+    deleted: list[dict[str, Any]] = []
+    added: list[dict[str, Any]] = []
+
+    b_pcb = before_ir.get("pcb", {})
+    a_pcb = after_ir.get("pcb", {})
+    b_sch = before_ir.get("schematics", {})
+    a_sch = after_ir.get("schematics", {})
+
+    _diff_collection("components", b_pcb.get("components", []), a_pcb.get("components", []),
+                     _COMPONENT_PCB_FIELDS, changes, deleted, added)
+    _diff_collection("components", b_sch.get("components", []), a_sch.get("components", []),
+                     _COMPONENT_SCH_FIELDS, changes, deleted, added)
+    _diff_collection("pads", b_pcb.get("pads", []), a_pcb.get("pads", []),
+                     _PAD_FIELDS, changes, deleted, added)
+    _diff_collection("tracks", b_pcb.get("tracks", []), a_pcb.get("tracks", []),
+                     _TRACK_FIELDS, changes, deleted, added)
+    _diff_collection("silkscreens", b_pcb.get("silkscreens", []), a_pcb.get("silkscreens", []),
+                     _SILK_FIELDS, changes, deleted, added)
+    _diff_collection("documents", b_pcb.get("documents", []), a_pcb.get("documents", []),
+                     (), changes, deleted, added)
+    _diff_collection("documents", b_sch.get("pages", []), a_sch.get("pages", []),
+                     (), changes, deleted, added)
+
+    # 板框：bbox 集合比较（量化到 0.001mm）。
+    def _bbox_set(ir: dict[str, Any]) -> list[tuple[float, float, float, float]]:
+        return sorted(
+            (
+                round(float(o.get("min_x_mm") or 0), 3), round(float(o.get("min_y_mm") or 0), 3),
+                round(float(o.get("max_x_mm") or 0), 3), round(float(o.get("max_y_mm") or 0), 3),
+            )
+            for o in ir.get("pcb", {}).get("board_outlines", [])
+        )
+
+    b_bbox, a_bbox = _bbox_set(before_ir), _bbox_set(after_ir)
+    if b_bbox != a_bbox:
+        changes.append(
+            {"category": "outlines", "object_id": "board_outlines", "field": "bbox_set",
+             "before": [list(t) for t in b_bbox], "after": [list(t) for t in a_bbox]}
+        )
+
+    # 网络拓扑：映射指纹 + 连通分区指纹。
+    b_map, b_part = _net_fingerprints(before_ir)
+    a_map, a_part = _net_fingerprints(after_ir)
+    net_topology_equal = b_part == a_part
+    rename_only = (b_map != a_map) and net_topology_equal
+    b_net_by_pad = dict(b_map)
+    a_net_by_pad = dict(a_map)
+    for pad_id in sorted(set(b_net_by_pad) & set(a_net_by_pad)):
+        bn, an = b_net_by_pad[pad_id], a_net_by_pad[pad_id]
+        if bn != an:
+            changes.append(
+                {"category": "net_topology", "object_id": pad_id, "field": "net_name",
+                 "before": bn or None, "after": an or None, "rename_only": rename_only}
+            )
+
+    # unexpected：白名单外的字段变化 + 未显式允许的增删 + 非纯改名的拓扑变化。
+    unexpected: list[dict[str, Any]] = []
+    for ch in changes:
+        oid, field = ch["object_id"], ch["field"]
+        allowed = whitelist.get(oid, set())
+        if field in allowed or "*" in allowed:
+            continue
+        if ch["category"] == "net_topology" and ch.get("rename_only"):
+            continue  # 纯网络改名：连通分区不变，兼容自动改名
+        unexpected.append(ch)
+    for obj in deleted:
+        allowed = whitelist.get(obj["object_id"], set())
+        if "delete" not in allowed:
+            unexpected.append(
+                {"category": obj["category"], "object_id": obj["object_id"], "field": "delete",
+                 "before": obj.get("designator"), "after": None}
+            )
+    for obj in added:
+        allowed = whitelist.get(obj["object_id"], set())
+        if "add" not in allowed:
+            unexpected.append(
+                {"category": obj["category"], "object_id": obj["object_id"], "field": "add",
+                 "before": None, "after": obj.get("designator")}
+            )
+
+    return {
+        "changes": changes,
+        "deleted_objects": deleted,
+        "added_objects": added,
+        "net_topology_equal": net_topology_equal,
+        "unexpected_changes": unexpected,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 修复意图豁免：已消除 finding 的修复目标对象的「预期内」字段变化不算 unexpected。
+# ---------------------------------------------------------------------------
+
+
+def _fix_intent_exemptions(
+    resolved: list[dict[str, Any]],
+    before_ir: dict[str, Any],
+    after_ir: dict[str, Any],
+) -> dict[tuple[str, str], dict[str, Any]]:
+    """由已消除 finding 推导修复目标对象的豁免字段（仅几何/位号等修复动作会改的字段）。
+
+    - W001：目标为丝印对象，豁免 x/y；bbox 仅在与锚点平移一致时豁免（防借平移改字号/角度）。
+    - E004：目标为走线，豁免 width_mm。
+    - E002：目标为器件，豁免 designator。
+    其余规则（电气意图/增删）不自动豁免，须显式白名单。
+    """
+    exemptions: dict[tuple[str, str], dict[str, Any]] = {}
+    before_silks = before_ir.get("pcb", {}).get("silkscreens", [])
+    after_silks = _index_by_id(after_ir.get("pcb", {}).get("silkscreens", []))
+    for finding in resolved:
+        rule_id = finding.get("rule_id")
+        extra = finding.get("extra") or {}
+        if rule_id == "W001":
+            silk = _silk_for_finding(finding, before_silks)
+            if silk is None:
+                continue
+            oid = str(silk.get("id"))
+            entry = exemptions.setdefault(("silkscreens", oid), {"fields": {"x_mm", "y_mm"}})
+            a_silk = after_silks.get(oid)
+            if a_silk is not None:
+                dx = float(a_silk.get("x_mm") or 0) - float(silk.get("x_mm") or 0)
+                dy = float(a_silk.get("y_mm") or 0) - float(silk.get("y_mm") or 0)
+                entry["translation"] = (dx, dy)
+        elif rule_id == "E004":
+            tid = extra.get("track_id")
+            if tid is not None:
+                exemptions.setdefault(("tracks", str(tid)), {"fields": {"width_mm"}})
+        elif rule_id == "E002":
+            cid = extra.get("component_id")
+            if cid is not None:
+                exemptions.setdefault(("components", str(cid)), {"fields": {"designator"}})
+    return exemptions
+
+
+def _is_exempt(change: dict[str, Any], exemptions: dict[tuple[str, str], dict[str, Any]]) -> bool:
+    """判断某 unexpected 变化是否属于已消除 finding 的预期修复动作。"""
+    key = (change.get("category"), str(change.get("object_id")))
+    entry = exemptions.get(key)
+    if entry is None:
+        return False
+    field = change.get("field")
+    if field in entry.get("fields", set()):
+        return True
+    if field in _SILK_BBOX_FIELDS and "translation" in entry:
+        dx, dy = entry["translation"]
+        expected = dx if field in ("min_x_mm", "max_x_mm") else dy
+        try:
+            delta = float(change.get("after") or 0) - float(change.get("before") or 0)
+        except (TypeError, ValueError):
+            return False
+        return abs(delta - expected) <= GEOM_TOL_MM
+    return False
+
+
+# ---------------------------------------------------------------------------
+# verify_fix：finding 多集差 + 语义 Diff + 上下文一致性 + 覆盖度回归 → verdict
+# ---------------------------------------------------------------------------
+
+
+def _context_equal(context_before: dict[str, Any] | None, context_after: dict[str, Any] | None) -> bool | None:
+    """两侧验证上下文是否一致（config_sha256 与 enabled_rules 集）；缺上下文返回 None。"""
+    if not context_before or not context_after:
+        return None
+    return (
+        context_before.get("config_sha256") == context_after.get("config_sha256")
+        and set(context_before.get("enabled_rules") or []) == set(context_after.get("enabled_rules") or [])
+    )
+
+
+def _coverage_regression(context_before: dict[str, Any] | None, context_after: dict[str, Any] | None) -> bool:
+    """after 的 documents_parsed / rules_executed 少于 before → True；缺失容忍为 False。"""
+    if not context_before or not context_after:
+        return False
+    for key in ("documents_parsed", "rules_executed"):
+        b, a = context_before.get(key), context_after.get(key)
+        if isinstance(b, (int, float)) and isinstance(a, (int, float)) and a < b:
+            return True
+    return False
+
+
+def verify_fix(
+    before_ir_report: dict[str, Any],
+    after_ir_report: dict[str, Any],
+    scope: dict[str, Any] | None = None,
+    *,
+    before_ir: dict[str, Any] | None = None,
+    after_ir: dict[str, Any] | None = None,
+    allowed_changes: list[dict[str, Any]] | None = None,
+    context_before: dict[str, Any] | None = None,
+    context_after: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """修复验收：在 finding 多集差之上叠加工程语义 Diff，输出四态 verdict。
+
+    兼容旧字段 resolved/remaining/new/zeroed/scoped_zeroed（身份键升级为 finding_fid）。
+    给定 before_ir/after_ir 才做语义 Diff（MCP 工具总是给）；缺 IR 时 completeness="findings_only"，
+    verdict 仅基于 findings（若此时仍提供 allowed_changes 表明确需语义验证，则 INCONCLUSIVE）。
+
+    verdict：
+    - FAIL：unexpected_changes 非空 / new 非空 / 上下文不等 / 覆盖度回归 / 网络拓扑不等（未白名单）
+      / 给定 scope 但 scoped_zeroed=False（声称修复范围内仍有问题）。
+    - PASS：归零且无上述问题、无 remaining。
+    - PASS_WITH_REMAINING：remaining 非空但无上述问题。
+    - INCONCLUSIVE：缺 IR 且调用方声明需要语义验证。
+    """
+    if scope is not None:
+        if not isinstance(scope, dict):
+            raise ValueError("scope 必须是 JSON 对象")
+        for key in ("rule_ids", "designators"):
+            val = scope.get(key)
+            if val is not None and (not isinstance(val, list) or not all(isinstance(v, str) for v in val)):
+                raise ValueError(f"scope.{key} 必须是字符串数组")
+
+    before_findings = before_ir_report.get("findings", [])
+    after_findings = after_ir_report.get("findings", [])
+    before_counts = Counter(finding_fid(f) for f in before_findings)
+    after_counts = Counter(finding_fid(f) for f in after_findings)
+
+    resolved_quota = {k: max(0, n - after_counts.get(k, 0)) for k, n in before_counts.items()}
+    remaining_quota = {k: min(n, after_counts.get(k, 0)) for k, n in before_counts.items()}
+    new_quota = {k: max(0, n - before_counts.get(k, 0)) for k, n in after_counts.items()}
+
+    resolved: list[dict[str, Any]] = []
+    for finding in before_findings:
+        key = finding_fid(finding)
+        if resolved_quota.get(key, 0) > 0:
+            resolved.append(finding)
+            resolved_quota[key] -= 1
+
+    remaining: list[dict[str, Any]] = []
+    new: list[dict[str, Any]] = []
+    for finding in after_findings:
+        key = finding_fid(finding)
+        if remaining_quota.get(key, 0) > 0:
+            remaining.append(finding)
+            remaining_quota[key] -= 1
+        elif new_quota.get(key, 0) > 0:
+            new.append(finding)
+            new_quota[key] -= 1
+
+    after_summary = after_ir_report.get("summary", {})
+    zeroed = after_summary.get("error", 0) == 0 and after_summary.get("warning", 0) == 0
+    if scope is None:
+        scoped_zeroed = zeroed
+    else:
+        scoped_zeroed = not any(
+            f.get("severity") in ("error", "warning") and _in_scope(f, scope) for f in after_findings
+        )
+
+    has_ir = before_ir is not None and after_ir is not None
+    semantic_changes: list[dict[str, Any]] = []
+    unexpected: list[dict[str, Any]] = []
+    deleted_objects: list[dict[str, Any]] = []
+    added_objects: list[dict[str, Any]] = []
+    net_topology_equal: bool | None = None
+    if has_ir:
+        diff = semantic_diff(before_ir, after_ir, allowed_changes)
+        semantic_changes = diff["changes"]
+        deleted_objects = diff["deleted_objects"]
+        added_objects = diff["added_objects"]
+        net_topology_equal = diff["net_topology_equal"]
+        exemptions = _fix_intent_exemptions(resolved, before_ir, after_ir)
+        unexpected = [ch for ch in diff["unexpected_changes"] if not _is_exempt(ch, exemptions)]
+
+    context_equal = _context_equal(context_before, context_after)
+    coverage_regression = _coverage_regression(context_before, context_after)
+
+    topology_unexpected = any(ch.get("category") == "net_topology" for ch in unexpected)
+    hard_fail = (
+        bool(unexpected)
+        or bool(new)
+        or context_equal is False
+        or coverage_regression
+        or topology_unexpected
+    )
+    scope_unmet = scope is not None and not scoped_zeroed
+
+    if not has_ir and allowed_changes is not None:
+        verdict = "INCONCLUSIVE"
+        completeness = "findings_only"
+    elif hard_fail or scope_unmet:
+        verdict = "FAIL"
+        completeness = "full" if has_ir else "findings_only"
+    elif remaining:
+        verdict = "PASS_WITH_REMAINING"
+        completeness = "full" if has_ir else "findings_only"
+    else:
+        verdict = "PASS"
+        completeness = "full" if has_ir else "findings_only"
+
+    return {
+        "resolved": resolved,
+        "remaining": remaining,
+        "new": new,
+        "before_summary": before_ir_report.get("summary", {}),
+        "after_summary": after_summary,
+        "zeroed": zeroed,
+        "scoped_zeroed": scoped_zeroed,
+        "verdict": verdict,
+        "completeness": completeness,
+        "verification_context_equal": context_equal,
+        "coverage_regression": coverage_regression,
+        "semantic_changes": semantic_changes,
+        "unexpected_changes": unexpected,
+        "deleted_objects": deleted_objects,
+        "added_objects": added_objects,
+        "net_topology_equal": net_topology_equal,
+    }

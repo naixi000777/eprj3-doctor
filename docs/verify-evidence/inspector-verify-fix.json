@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"resolved\": [{\"rule_id\": \"W001\", \"rule_key\": \"silkscreen_clearance\", \"rule_name\": \"丝印压焊盘 / 丝印出板框\", \"severity\": \"warning\", \"message\": \"丝印 'C1' 压到焊盘 C1:2\", \"location\": {\"designator\": \"C1\", \"net_name\": \"VCC\", \"x_mm\": 7.337781, \"y_mm\": 7.221982, \"x_mil\": 288.889, \"y_mil\": 284.33, \"file\": \"pcb/PCB1.epcb2\", \"line\": 361}, \"extra\": {\"issue\": \"silk_on_pad\", \"silk_text\": \"C1\", \"pad_id\": \"af904f310668056e:e15\"}}], \"remaining\": [], \"new\": [], \"before_summary\": {\"total_findings\": 1, \"error\": 0, \"warning\": 1, \"info\": 0, \"by_rule\": {\"silkscreen_clearance\": 1}, \"passed\": true}, \"after_summary\": {\"total_findings\": 0, \"error\": 0, \"warning\": 0, \"info\": 0, \"by_rule\": {}, \"passed\": true}, \"zeroed\": true, \"scoped_zeroed\": true}"
+    }
+  ],
+  "isError": false
+}

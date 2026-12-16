@@ -102,7 +102,7 @@ def _result_text(response: dict[str, Any]) -> str:
 
 
 class McpStdioSessionTest(unittest.TestCase):
-    """MCP stdio 协议与 4 个工具的端到端会话测试。"""
+    """MCP stdio 协议与 6 个工具的端到端会话测试。"""
 
     def test_initialize_notification_and_tools_list(self) -> None:
         messages = _run_session(
@@ -124,10 +124,17 @@ class McpStdioSessionTest(unittest.TestCase):
         self.assertIn("tools", init["capabilities"])
 
         tools = by_id[2]["result"]["tools"]
-        self.assertEqual(len(tools), 4)
+        self.assertEqual(len(tools), 6)
         self.assertEqual(
             {tool["name"] for tool in tools},
-            {"check_project", "parse_project", "validate_project", "list_rules"},
+            {
+                "check_project",
+                "parse_project",
+                "validate_project",
+                "list_rules",
+                "suggest_fixes",
+                "verify_fix",
+            },
         )
         for tool in tools:
             self.assertTrue(tool["description"])
@@ -248,6 +255,143 @@ class McpStdioSessionTest(unittest.TestCase):
         self.assertIsNone(by_id[None]["id"])
         self.assertEqual(by_id[92]["error"]["code"], -32602)
         self.assertEqual(by_id[93]["error"]["code"], -32602)
+
+
+class McpFixToolsSessionTest(unittest.TestCase):
+    """suggest_fixes / verify_fix「查 → 改 → 验」工具的端到端会话测试。"""
+
+    def test_tools_list_contains_six_tools(self) -> None:
+        messages = _run_session([_initialize(1), _request(2, "tools/list")])
+        by_id = _by_id(messages)
+        tools = by_id[2]["result"]["tools"]
+        self.assertEqual(len(tools), 6)
+        self.assertEqual(
+            {t["name"] for t in tools},
+            {
+                "check_project",
+                "parse_project",
+                "validate_project",
+                "list_rules",
+                "suggest_fixes",
+                "verify_fix",
+            },
+        )
+        by_name = {t["name"]: t for t in tools}
+        suggest = by_name["suggest_fixes"]
+        self.assertIs(suggest["inputSchema"]["additionalProperties"], False)
+        self.assertEqual(suggest["inputSchema"]["required"], ["project_path"])
+        self.assertEqual(suggest["inputSchema"]["properties"]["rule_ids"]["items"]["type"], "string")
+        self.assertIn("safe", suggest["description"])
+        self.assertIn("manual", suggest["description"])
+        verify = by_name["verify_fix"]
+        self.assertIs(verify["inputSchema"]["additionalProperties"], False)
+        self.assertEqual(set(verify["inputSchema"]["required"]), {"before_path", "after_path"})
+        self.assertIs(verify["inputSchema"]["properties"]["scope"]["additionalProperties"], False)
+
+    def test_suggest_fixes_silk_over_pad_session(self) -> None:
+        messages = _run_session(
+            [
+                _call(100, "suggest_fixes", {"project_path": str(SILK_OVER_PAD)}),
+                _call(101, "suggest_fixes", {"project_path": str(SILK_OVER_PAD), "rule_ids": ["E004"]}),
+            ]
+        )
+        by_id = _by_id(messages)
+        result = by_id[100]["result"]
+        self.assertFalse(result["isError"])
+        payload = json.loads(_result_text(by_id[100]))
+        actions = payload["actions"]
+        self.assertGreaterEqual(len(actions), 1)
+        move = next(a for a in actions if a["action"] == "move_silkscreen")
+        self.assertEqual(move["risk_level"], "safe")
+        self.assertTrue(move["params"]["dx_mm"] != 0 or move["params"]["dy_mm"] != 0)
+        self.assertEqual(payload["summary"]["total_actions"], len(actions))
+        self.assertGreaterEqual(payload["summary"]["safe"], 1)
+        # rule_ids 过滤：silk-over-pad 无 E004 → 空列表且 isError=false。
+        filtered = by_id[101]["result"]
+        self.assertFalse(filtered["isError"])
+        self.assertEqual(json.loads(_result_text(by_id[101]))["actions"], [])
+
+    def test_verify_fix_good_board_session(self) -> None:
+        messages = _run_session(
+            [_call(110, "verify_fix", {"before_path": str(GOOD_BOARD), "after_path": str(GOOD_BOARD)})]
+        )
+        self.assertEqual(len(messages), 1)
+        result = messages[0]["result"]
+        self.assertFalse(result["isError"])
+        payload = json.loads(_result_text(messages[0]))
+        self.assertTrue(payload["zeroed"])
+        self.assertTrue(payload["scoped_zeroed"])
+        self.assertEqual(payload["resolved"], [])
+        self.assertEqual(payload["remaining"], [])
+        self.assertEqual(payload["new"], [])
+
+    def test_verify_fix_resolved_and_scope_session(self) -> None:
+        messages = _run_session(
+            [
+                _call(120, "verify_fix", {"before_path": str(SILK_OVER_PAD), "after_path": str(GOOD_BOARD)}),
+                _call(
+                    121,
+                    "verify_fix",
+                    {
+                        "before_path": str(SILK_OVER_PAD),
+                        "after_path": str(SILK_OVER_PAD),
+                        "scope": {"rule_ids": ["E004"]},
+                    },
+                ),
+                _call(
+                    122,
+                    "verify_fix",
+                    {
+                        "before_path": str(SILK_OVER_PAD),
+                        "after_path": str(SILK_OVER_PAD),
+                        "scope": {"rule_ids": ["W001"]},
+                    },
+                ),
+            ]
+        )
+        by_id = _by_id(messages)
+        self.assertFalse(by_id[120]["result"]["isError"])
+        payload = json.loads(_result_text(by_id[120]))
+        self.assertTrue(any(f["rule_id"] == "W001" for f in payload["resolved"]))
+        self.assertTrue(payload["zeroed"])
+        # 未修复但 scope 只看 E004 → scoped_zeroed=true，isError=false。
+        self.assertFalse(by_id[121]["result"]["isError"])
+        self.assertTrue(json.loads(_result_text(by_id[121]))["scoped_zeroed"])
+        # scope 命中 W001 且未修复 → isError=true。
+        self.assertTrue(by_id[122]["result"]["isError"])
+        self.assertFalse(json.loads(_result_text(by_id[122]))["scoped_zeroed"])
+
+    def test_fix_tools_error_paths(self) -> None:
+        missing = REPO_ROOT / "tests" / "fixtures" / "no-such-project"
+        messages = _run_session(
+            [
+                _call(130, "suggest_fixes", {}),
+                _call(131, "suggest_fixes", {"project_path": str(SILK_OVER_PAD), "rule_ids": "W001"}),
+                _call(132, "suggest_fixes", {"project_path": str(SILK_OVER_PAD), "rule_ids": [1]}),
+                _call(133, "verify_fix", {"before_path": str(GOOD_BOARD)}),
+                _call(
+                    134,
+                    "verify_fix",
+                    {
+                        "before_path": str(GOOD_BOARD),
+                        "after_path": str(GOOD_BOARD),
+                        "scope": {"bogus": []},
+                    },
+                ),
+                _call(135, "suggest_fixes", {"project_path": str(missing)}),
+            ]
+        )
+        by_id = _by_id(messages)
+        self.assertEqual(by_id[130]["error"]["code"], -32602)
+        self.assertEqual(by_id[131]["error"]["code"], -32602)
+        self.assertEqual(by_id[132]["error"]["code"], -32602)
+        self.assertEqual(by_id[133]["error"]["code"], -32602)
+        # scope 未知键 → 工具内部 ValueError → isError 文本（而非 JSON-RPC error）。
+        self.assertIn("result", by_id[134])
+        self.assertTrue(by_id[134]["result"]["isError"])
+        self.assertIn("scope", _result_text(by_id[134]))
+        self.assertTrue(by_id[135]["result"]["isError"])
+        self.assertIn("执行失败", _result_text(by_id[135]))
 
 
 if __name__ == "__main__":
