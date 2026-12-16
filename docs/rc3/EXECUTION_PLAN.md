@@ -64,7 +64,7 @@
 - [~] 官方网表交叉：headless 与可见渲染会话 getNetlist 均返回空、源网表 API 未实现 → 如实记录局限（official-crosscheck/）。
 - [x] 基线敏感性处理：BOM 修复改变语义快照 → 重生成演示基线（rc3-demo/rc3-demo-flagship）+ 文档化信任锚点行为；优化后旗舰 FAIL 2/3、主演示 FAIL 5/6 验证不变。
 
-### M5 真实验证及比赛交付 — 🔧 进行中
+### M5 真实验证及比赛交付 — ✅ 正式发布完成（开发阶段结束）
 - [x] wheel 净室安装浏览器验证（P0-1）；全量回归绿；Agent 独立使用实证（自然语言闭环 + A/B/C）。
 - [x] 第六轮冻结准备：wheel 复验含全部新模块（material_snapshot/pin_topology/component_review/impact 净室导入+功能正确）；
       真实社区工程浏览器验收（STM32Ruler 异形板/RealPassKeyBand，0错误）；官方制造文件导出路径研究（headless 不可用，如实记录）；
@@ -72,12 +72,26 @@
 - [x] 旗舰演示候选：采购物料三方不一致真实反例（C23189↔0603WAF5101T5E）+ J1 机械位置约束（DEMO_SCRIPT）。
 - [x] 中文 README RC3 概述 + 评委指南 JUDGES_GUIDE_RC3.md（30秒/3分钟/3可运行案例/验收索引/真实限制）。
 - [x] 演示脚本 DEMO_SCRIPT.md（4分钟反向设计 + 表述纪律）。
-- [ ] 负责人录主视频 + 社区首帖 + 核对表单正式提交（待本人指示，M5 唯一用户 gated 阻断项）。
-- [ ] 统一模型兼容性回归（RC3 稳定后，开发期不反复付费矩阵）。
-### M5 真实验证及比赛交付 — 待启动（独立工程验证/全回归/Agent 独立使用/净室/演示案例/文档一致性/RC3 候选）
+- [x] 三个评审 P0（电气量纲/小电容精度/物料快照跨机器）修复 + 独立复测；统一 Decimal 量纲比较器。
+- [x] 候选冻结 + 独立复现（src tree 799e7b03）；一键自包含演示入口；文档一致性（537/536/1skip/零失败）。
+- [x] RC3 模型矩阵同版本重跑 12 组/3 厂商（Qwen/Kimi/Gemini，免钥反代+agy 订阅，支出¥0，1 重试）。
+- [x] PR #2 合并 main（0270307）；main CI 全绿；rc3 annotated tag；GitHub Release（Pre-release）；公开 rc3 标签净室冒烟 ALL_PASS。
+- [ ] 负责人录 4 分钟主视频 + 社区短视频 + 社区技术文章 + 正式提交参赛表单（官网报名已完成，无答辩；待本人执行）。
+- [ ] 模型矩阵补齐 DeepSeek/GLM/MiniMax（待本人配置可用通道+确认预算；同一冻结版本/fixture/prompt/验收条件；未确认前不付费、不反复试缺失密钥、不读他项目密钥）。
 
-## 当前进行中
-- M1 已完成。准备推进 M2（MCP 只读工具接入 + Agent 端到端实验）。
+## 最终发布状态（开发阶段验收通过，转维护待命）
+- 正式发布：main **027030790f47238a6ea4ee0c93398bfb267fe8b6**；rc3 annotated tag（object 3a121539）→0270307；
+  Release（Pre-release）https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3 ；PR https://github.com/naixi000777/eprj3-doctor/pull/2（MERGED）。
+- 源码冻结 src tree **799e7b03f987052ca19a9c63fa86daef99050c6a**；候选 commit 704abfb 保留；RC1/RC2/RC3 标签与全部历史证据保留。
+- 测试 537/536 通过/1 平台 skip/零失败；18 断言/13 MCP 工具。
+- 已知限制：官方完整 pin-pad 映射+在线网表交叉为可选增强（headless API 空/未实现）；引脚拓扑可靠子集；离线 DFM 有限几何预检查。
+- 待本人决策：录视频/发帖/提交表单/联系用户；模型矩阵补测预算与通道；Pre-release 转正式。
+- 独立 Project REAL 真实工程实验由另一全新会话开展，本窗口不干预其修改 Agent/实验设计/首次验收；如发现真实缺陷另行提交最小复现+修复。
+
+## 当前状态：产品维护与参赛交付待命
+- 不启动 RC4、不主动扩展功能、不反复技术评审。仅响应：真实用户反馈/可复现缺陷、RC3 安装问题、真实工程兼容性、赛事规则变化、
+  模型矩阵补测（授权后）、演示视频/社区素材、独立实验反馈的真实问题、本人明确任务。
+- 未经本人明确指示不代发消息/不公开发布/不提交赛事表单。
 
 ## 已知缺陷/限制
 - 板框曲线/未知轮廓 → board_outline_unchanged INCONCLUSIVE（已显式披露）。
