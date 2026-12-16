@@ -1,0 +1,33 @@
+{
+  "work": "C:\\Users\\Osaka\\AppData\\Local\\Temp\\rc3-release-smoke-z05xaqjn",
+  "clone": {
+    "exit": 0,
+    "head": "027030790f47238a6ea4ee0c93398bfb267fe8b6",
+    "src_tree": "799e7b03f987052ca19a9c63fa86daef99050c6a"
+  },
+  "cli_version": "eprj3-doctor 0.1.0",
+  "import_path": "C:\\Users\\Osaka\\AppData\\Local\\Temp\\rc3-release-smoke-z05xaqjn\\venv\\Lib\\site-packages\\eprj3_doctor\\__init__.py",
+  "verify": {
+    "exit": 0,
+    "summary": [
+      "[SUITE] offline: discovered=534 passed=533 failed=0 errors=0 inconclusive=0 skipped=1",
+      "[PASS] Offline suite (parser/rules/fixtures/MCP/AI-mock/encoding/apply-fix) — discovered=534 passed=533 failed=0 errors=0 inconclusive=0 skipped=1",
+      "[SUITE] official-validator: discovered=3 passed=3 failed=0 errors=0 inconclusive=0 skipped=0",
+      "[PASS] Official validator integration — D:\\dshwork\\easyeda-format-skill\\skill_zh-cn\\validate-source.js; discovered=3 passed=3 failed=0 errors=0 inconclusive=0 skipped=0",
+      "Test buckets (all suites): discovered=537 passed=536 failed=0 errors=0 inconclusive=0 skipped=1",
+      "Offline verification: PASS"
+    ]
+  },
+  "demo_prepare": {
+    "exit": 0
+  },
+  "demo_before": {
+    "exit": 0,
+    "overall": "PASS"
+  },
+  "demo_after_moved": {
+    "exit": 1,
+    "overall": "FAIL"
+  },
+  "all_pass": true
+}

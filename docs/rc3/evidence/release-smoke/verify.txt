@@ -1,0 +1,235 @@
+EPRJ3-DOCTOR RELEASE VERIFICATION
+
+[PASS] Installation and CLI entrypoint — version 0.1.0
+[PASS] CLI --version — eprj3-doctor 0.1.0
+eprj3-doctor 工程体检报告 - eprj3-example
+总问题: 0 (error=0, warning=0, info=0)
+✔ 所有已启用体检项均通过，未发现异常。
+
+BOM 汇总（3 种物料）:
+  - CR0201-FW-4701GLF | 数量=6 | LCSC=C2107912 | 位号=R1, R2, R5, R6, R3, R4
+  - UMK105CG181JV-F | 数量=3 | LCSC=C2176712 | 位号=C1, C3, C2
+  - SMMS0850-100M | 数量=3 | LCSC=C2977795 | 位号=L1, L3, L2
+
+覆盖率: FULL (unknown=0, skipped=0, warnings=0; 文档 68/68)
+eprj3-doctor 工程体检报告 - eprj3-example
+总问题: 1 (error=1, warning=0, info=0)
+
+1. [ERROR][E004] 网络 'VCC' 走线线宽 0.127mm 小于要求最小线宽 0.300mm（对应载流 1.0A）
+   定位: 网络=VCC | 坐标=(7.620, 7.620)mm | pcb/PCB1.epcb2:566
+
+BOM 汇总（3 种物料）:
+  - CR0201-FW-4701GLF | 数量=6 | LCSC=C2107912 | 位号=R1, R2, R5, R6, R3, R4
+  - UMK105CG181JV-F | 数量=3 | LCSC=C2176712 | 位号=C1, C3, C2
+  - SMMS0850-100M | 数量=3 | LCSC=C2977795 | 位号=L1, L3, L2
+
+覆盖率: FULL (unknown=0, skipped=0, warnings=0; 文档 68/68)
+eprj3-doctor 工程体检报告 - eprj3-example
+总问题: 0 (error=0, warning=0, info=0)
+✔ 所有已启用体检项均通过，未发现异常。
+
+BOM 汇总（3 种物料）:
+  - CR0201-FW-4701GLF | 数量=6 | LCSC=C2107912 | 位号=R1, R2, R5, R6, R3, R4
+  - UMK105CG181JV-F | 数量=3 | LCSC=C2176712 | 位号=C1, C3, C2
+  - SMMS0850-100M | 数量=3 | LCSC=C2977795 | 位号=L1, L3, L2
+
+覆盖率: FULL (unknown=0, skipped=0, warnings=0; 文档 68/68)
+[baseline] 已写入 C:\Users\Osaka\AppData\Local\Temp\tmpi6simr0_\baseline.json
+  semantic_sha256=c7c2bf0b64a44238c84e199f56f164f1e49d47ff1fa07199e8a1d94448d75cba
+  器件 12 / 焊盘 25 / 走线 2 / 网络 2
+{
+  "schema_version": "eprj3-doctor.baseline/v1",
+  "tool_version": "0.1.0",
+  "created_at": "2026-12-16T16:50:14Z",
+  "project": {
+    "name": "eprj3-example",
+    "boards": [
+      {
+        "uuid": "31fcc6617aca97ff",
+        "title": "PCB1"
+      }
+    ],
+    "files": {
+      "sch_pages": [
+        "sch\\Schematic1\\P1.esch2",
+        "sch\\Schematic1\\P2.esch2",
+        "sch\\Schematic1\\P3.esch2",
+        "sch\\Simulation1\\Simulide1.esch2",
+        "sch\\Simulation2\\NGspice1.esch2"
+      ],
+      "sch_configs": [
+        "sch\\Schematic1\\schematic1.ecfg",
+        "sch\\Simulation1\\Simulation1.ecfg",
+        "sch\\Simulation2\\Simulation2.ecfg"
+      ],
+      "sch_variants": [
+        "sch\\Schematic1\\Schematic1.evar"
+      ],
+      "pcbs": [
+        "pcb\\PCB1.epcb2"
+      ],
+      "panels": [
+        "panel\\Panel1.epan2"
+      ]
+    }
+  },
+  "semantic_sha256": "c7c2bf0b64a44238c84e199f56f164f1e49d47ff1fa07199e8a1d94448d75cba",
+  "source": {
+    "project_tree_sha256": "18cd4f9a6fe22fd740f98b41570fc0a34c71dc3b29ada9213fc5a74963f2b583",
+    "file_hashes": {
+      "eprj3-example.eprj3": "ffa09628574487bf78e8df9b7921747dac331d4d0c183cd1f919b68767d5d3cf",
+      "panel/Panel1.epan2": "11e2927b0db1549ff1932fd4190945c54d0037ef8eaf79d4f3f4b636bf10d120",
+      "pcb/PCB1.epcb2": "1677ee414708664f24042834c198720596552db914db84eb6ede23cc14b973b2",
+      "sch/Schematic1/P1.esch2": "dd90ff6c46cad93f7edcccb9d7818d568a7eefed48a5c01832510964e513ef7b",
+      "sch/Schematic1/P2.esch2": "c2e40ca68392bc482f2563d717a16cf9949cce413b0b3ce72b1f32747fd6aa1d",
+      "sch/Schematic1/P3.esch2": "a3cb1dd4b2bcbc68853468bef316cbbc1b353fce10c9d5b9fa1d15f71df6db22",
+      "sch/Schematic1/Schematic1.evar": "3ff0c1d813f7ba5d2d09b8360ff8c6f9320b2d3ef549f0ddd4f08141d35da799",
+      "sch/Schematic1/schematic1.ecfg": "4ac90e90f4da3d3515f2de7f9addba98ab4249528a0cb6c1c57255cd2666e72b",
+      "sch/Simulation1/Simulation1.ecfg": "cee0e89f555f6310bc7329b3eac5f1749ca0eb1ebebef6fea8864e661806b1d5",
+      "sch/Simulation1/Simulide1.esch2": "b3c269867199a9ddc860437709db61b5656491c68a82ad670adcbccf99d90970",
+      "sch/Simulation2/NGspice1.esch2": "628f7a9cc00188b622eb8e6e90ed38e2d18839e9d5fdd32b424ca8e457536456",
+      "sch/Simulation2/Simulation2.ecfg": "c6b7e1fb573ca658249b39d98848d9415afcb21c8726d5cb7639611fcc041230"
+    }
+  },
+  "counts": {
+    "components": 12,
+    "pads": 25,
+    "tracks": 2,
+    "outlines": 1,
+    "silkscreens": 12,
+    "nets": 2
+  },
+  "config": {
+    "config_sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+    "profile": null,
+    "enabled_rules": [
+      "annular_ring",
+      "board_outline_missing",
+      "bom_and_lcsc_part",
+      "clearance",
+      "duplicate_or_missing_designator",
+      "missing_footprint",
+      "sch_pcb_consistency",
+      "silkscreen_clearance",
+      "track_width_current",
+      "unconnected_net_or_pin"
+    ],
+    "disabled_rules": [
+      "testpoint_coverage"
+    ]
+  },
+  "coverage": {
+    "coverage_status": "FULL",
+    "documents_parsed": 68,
+    "records_recognized": 2215,
+    "unknown_record_types": {},
+    "skipped_objects_count": 0
+  },
+  "limits": [
+    "板框曲线/贝塞尔轮廓标记为 curve/unknown，board_outline_unchanged 对其返回 INCONCLUSIVE",
+    "原理图连通性为受保护子集（sch_electrical_guard），非完整网表等价",
+    "铺铜/REGION/POUR 等未建模对象不参与语义快照",
+    "基线不判定历史设计决策正确性，仅冻结当时语义"
+  ]
+}
+[spec] 已生成 C:\Users\Osaka\AppData\Local\Temp\tmpi6simr0_\spec.json（2 条测试）
+{
+  "ok": true,
+  "errors": []
+}
+设计测试验收: PASS  (退出码 0)
+  通过 2 / 失败 0 / 未知 0 / 错误 0 / 跳过 0  (共 2)
+  ✔ [PASS] T001 position_unchanged 目标=R1 原因=position_within_tolerance
+  ✔ [PASS] T002 no_new_findings 目标=* 原因=no_new_findings
+{
+  "schema_version": "eprj3-doctor.design-test-result/v1",
+  "overall_status": "PASS",
+  "exit_code": 0,
+  "strict": false,
+  "baseline_warnings": [],
+  "counts": {
+    "total": 2,
+    "pass": 2,
+    "fail": 0,
+    "inconclusive": 0,
+    "error": 0,
+    "skip": 0
+  },
+  "coverage_status": "FULL",
+  "after_summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "by_rule": {},
+    "passed": true
+  },
+  "results": [
+    {
+      "id": "T001",
+      "name": "不允许非预期删除器件",
+      "status": "PASS",
+      "assertion": "no_unexpected_deletions",
+      "target": "*",
+      "expected": null,
+      "actual": {
+        "checked_scope": "components"
+      },
+      "reason": "no_unexpected_deletions",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "T002",
+      "name": "禁止新增错误",
+      "status": "PASS",
+      "assertion": "no_new_findings",
+      "target": "*",
+      "expected": null,
+      "actual": {
+        "new_count": 0,
+        "config_changed": false
+      },
+      "reason": "no_new_findings",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    }
+  ]
+}
+{
+  "ok": false,
+  "errors": [
+    "空测试集不得返回虚假成功（tests 为空）"
+  ]
+}
+[SKIP] test_verified_fix.VerifiedFixMcpTest.test_guard_symlink_escape — 当前环境不支持创建符号链接
+[SUITE] offline: discovered=534 passed=533 failed=0 errors=0 inconclusive=0 skipped=1
+[PASS] Offline suite (parser/rules/fixtures/MCP/AI-mock/encoding/apply-fix) — discovered=534 passed=533 failed=0 errors=0 inconclusive=0 skipped=1
+[PASS] fixture client-native-minimal (object-level assertions) — [PASS] client-native-minimal: exit=1, error=5, warning=1, rules=['E001', 'E002', 'W003']
+[PASS] fixture dfm-annular (object-level assertions) — [PASS] dfm-annular: exit=0, error=0, warning=1, rules=['W004']
+[PASS] fixture dfm-clearance (object-level assertions) — [PASS] dfm-clearance: exit=1, error=1, warning=0, rules=['E006']
+[PASS] fixture dfm-testpoint (object-level assertions) — [PASS] dfm-testpoint: exit=0, error=0, warning=0, rules=['W005']
+[PASS] fixture dup-refdes (object-level assertions) — [PASS] dup-refdes: exit=1, error=3, warning=0, rules=['E002', 'E005']
+[PASS] fixture floating-net (object-level assertions) — [PASS] floating-net: exit=1, error=2, warning=0, rules=['E001']
+[PASS] fixture good-board (object-level assertions) — [PASS] good-board: exit=0, error=0, warning=0, rules=[]
+[PASS] fixture multiboard-scope (object-level assertions) — [PASS] multiboard-scope: exit=1, error=3, warning=0, rules=['E002', 'E005']
+[PASS] fixture nc-minimal (object-level assertions) — [PASS] nc-minimal: exit=1, error=4, warning=1, rules=['E001', 'E002', 'W003']
+[PASS] fixture no-outline (object-level assertions) — [PASS] no-outline: exit=0, error=0, warning=1, rules=['W003']
+[PASS] fixture sch-pcb-mismatch (object-level assertions) — [PASS] sch-pcb-mismatch: exit=1, error=2, warning=0, rules=['E005']
+[PASS] fixture silk-over-pad (object-level assertions) — [PASS] silk-over-pad: exit=1, error=0, warning=1, rules=['W001']
+[SUITE] official-validator: discovered=3 passed=3 failed=0 errors=0 inconclusive=0 skipped=0
+[PASS] Official validator integration — D:\dshwork\easyeda-format-skill\skill_zh-cn\validate-source.js; discovered=3 passed=3 failed=0 errors=0 inconclusive=0 skipped=0
+[NOT RUN] Evidence integrity / live probes — use --all
+
+===== SUMMARY =====
+Test buckets (all suites): discovered=537 passed=536 failed=0 errors=0 inconclusive=0 skipped=1
+Offline verification: PASS
+Live integration: see above
+Non-test FAIL records: 0
+Exit code driven by failed/errors + FAIL records only; SKIP/INCONCLUSIVE/NOT RUN/ARCHIVED never affect it.
