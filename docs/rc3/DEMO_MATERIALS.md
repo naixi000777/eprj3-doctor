@@ -55,18 +55,20 @@
 > 开源工具 EPRJ3 Doctor Studio RC3：把硬件设计要求写成声明式测试，AI 每次改板都能被独立验收。
 > 离线解析嘉立创 .eprj3，确定性算法判定（模型不决定 PASS/FAIL），Studio 可视化定位失败对象。
 > 旗舰反例：连接器偏移 2mm 常规体检无新增 error 却被设计约束捕获；采购物料三方不一致独立核实。
-> 净室 wheel 安装即用，537 测试全绿。欢迎试用反馈误报/漏报/兼容问题。#嘉立创EDA AI生态热身赛
+> 净室 wheel 安装即用，537 项测试、536 通过、1 平台跳过、零失败。欢迎试用反馈误报/漏报/兼容问题。#嘉立创EDA AI生态热身赛
 > 仓库：https://github.com/naixi000777/eprj3-doctor （rc3-dev 分支）
 
 ## 可直接运行的演示命令
 ```bash
 pip install .                                   # 净室 wheel，前端资源随包分发
-python scripts/verify.py --offline              # 全量离线回归
-python scripts/rc3_crossdoc_experiment.py       # 自包含 A/B/C/D 物料实验（MIT fixture）
+# 一键演示（自包含：生成 before/after + baseline + spec，可选启动 Studio；无需 EDA/模型/外部工程）
+python scripts/rc3_demo_prepare.py --out ../rc3-demo --studio
+python scripts/verify.py --offline              # 全量离线回归：537 项/536 通过/1 平台跳过/零失败
+python scripts/rc3_crossdoc_experiment.py       # 自包含 A/B/C/D 物料实验（独立输出 ../rc3-crossdoc-repro，不改写正式证据）
 python scripts/rc3_p03_crossdir_replay.py       # 跨目录 wheel 仓外重放
-python scripts/rc3_demo_prepare.py --out <demo> # 生成 J1 偏移最小复现演示
-eprj3-doctor studio <demo>/before --compare <demo>/after-moved --spec <demo>/design-tests.json --baseline <demo>/baseline.json
 ```
+> 受控脚本构造的 after-moved/after-deleted 为**实验性质**错误案例（provenance.json 明确标注）。
+> 2mm 偏移是 0.05mm 允许值的 **40 倍**；1.2mm 是 24 倍。
 
 ## 演示工程恢复方式
 - 演示副本由脚本从署名 MIT fixture（tests/fixtures/typec-breath-led）派生到仓库外工作目录，原始 fixture 只读。

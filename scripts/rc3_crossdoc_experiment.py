@@ -64,6 +64,18 @@ def _files(proj):
 
 
 def main():
+    global OUT
+    import argparse
+    ap = argparse.ArgumentParser(description="跨文档 A/B/C/D 物料一致性实验（自包含）")
+    ap.add_argument("--out", type=Path, default=REPO.parent / "rc3-crossdoc-repro",
+                    help="独立复现输出目录（默认仓库外，不改写提交的正式证据归档）")
+    ap.add_argument("--archive", action="store_true",
+                    help="写入正式证据归档目录 docs/rc3/evidence/crossdoc-abcd-experiment（仅维护者刷新证据时用）")
+    args = ap.parse_args()
+    if args.archive:
+        OUT = REPO / "docs" / "rc3" / "evidence" / "crossdoc-abcd-experiment"
+    else:
+        OUT = args.out.resolve()
     OUT.mkdir(parents=True, exist_ok=True)
     from eprj3_doctor.project_parser import parse_eprj3_project
     from eprj3_doctor.baseline import create_baseline

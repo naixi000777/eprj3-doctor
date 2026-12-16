@@ -15,7 +15,7 @@
   },
   "model": "gemini-4-hydrogen-high",
   "api_base": "https://api.openai.com/v1",
-  "requested_at": "2026-12-16T12:36:07+00:00",
+  "requested_at": "2026-12-16T16:39:53+00:00",
   "project_name": "eprj3-example",
   "summary": {
     "total_findings": 0,
@@ -29,18 +29,18 @@
   "response_body": {
     "provider": "agy-cli",
     "returncode": 0,
-    "raw": "{\"conversation_id\":\"78d75d42-80c4-4ae5-91db-e05706e1094b\",\"status\":\"SUCCESS\",\"response\":\"**体检结论：体检通过。**\\n工程 `eprj3-example`（`format: folder`）的体检汇总结果为 `passed: true`，`total_findings: 0`（`error: 0`、`warning: 0`、`info: 0`），问题明细为空（`[]`）。\\n\\n---\\n\\n### 1) 根因分析与规则覆盖说明\\n\\n1. **已启用规则均未检出异常**\\n   - 规则目录中共有 10 条规则处于 `enabled: true` 状态，全部通过且无命中的规则（`by_rule: {}`）：\\n     - `error` 级（6 条）：`E001`（未连接网络 / 悬空引脚）、`E002`（位号重复 / 缺失）、`E003`（封装缺失）、`E004`（走线宽度与电流不匹配）、`E005`（原理图与 PCB 位号不一致）、`E006`（走线铜边间距预检查）。\\n     - `warning` 级（4 条）：`W001`（丝印压焊盘 / 丝印出板框）、`W002`（BOM 汇总与 LCSC C 号缺失）、`W003`（PCB 板框缺失）、`W004`（孔环不足）。\\n   - 上述检查针对报告所列设计文件（包括 `sch\\\\Schematic1\\\\P1.esch2`、`sch\\\\Schematic1\\\\P2.esch2`、`sch\\\\Schematic1\\\\P3.esch2`、`pcb\\\\PCB1.epcb2` 等）未发现静态规则违规。\\n\\n2. **未启用规则带来的覆盖盲区**\\n   - `W005`（`测试点覆盖统计建议`，`severity: info`）处于 `enabled: false` 状态，未参与本次体检，因此本次结果不能代表测试点覆盖率已满足可测试性（DFT）要求。\\n\\n3. **多模块工程结构注意点**\\n   - 报告中的工程文件同时包含原理图主设计（`sch\\\\Schematic1\\\\P1.esch2`~`P3.esch2`、`sch\\\\Schematic1\\\\schematic1.ecfg`）、仿真文件（`sch\\\\Simulation1\\\\Simulide1.esch2`、`sch\\\\Simulation2\\\\NGspice1.esch2` 及其 `.ecfg`）、变体配置（`sch\\\\Schematic1\\\\Schematic1.evar`）、PCB（`pcb\\\\PCB1.epcb2`）与拼板（`panel\\\\Panel1.epan2`），投板前需关注主设计、变体与拼板文件之间的同步关系。\\n\\n---\\n\\n### 2) 优先级修复清单\\n\\n当前 `error`（0 条）、`warning`（0 条）、`info`（0 条）均无待修复问题，修复清单为空。\\n\\n- **可选补充项（按需执行）**：若需要评估生产测试覆盖率，可在静态规则配置中将 `W005`（`测试点覆盖统计建议`）设为 `enabled: true` 后重跑一次体检，并按结果决定是否补充测试点。\\n\\n---\\n\\n### 3) 通用 DFM 建议\\n\\n1. **软件原生规则全量复核**\\n   - 在嘉立创 EDA 专业版中分别打开 `sch\\\\Schematic1\\\\P1.esch2`~`P3.esch2` 与 `pcb\\\\PCB1.epcb2`，运行内置 ERC 与 DRC（含铜皮间距、阻焊桥、孔到孔/孔到线等实时检查），确保静态预检之外的几何规则同样通过。\\n   - 使用嘉立创下单/DFM 分析工具对导出的生产文件做二次工艺匹配核对，确认与目标板厂当前工艺能力一致。\\n\\n2. **变体与仿真文件隔离确认**\\n   - 核对 `sch\\\\Schematic1\\\\Schematic1.evar` 对应的各装配变体，确认导出 BOM、坐标文件（Pick \\u0026 Place）及贴片不贴装（DNP）状态与目标生产版本一致。\\n   - 确认仿真页（`sch\\\\Simulation1\\\\Simulide1.esch2`、`sch\\\\Simulation2\\\\NGspice1.esch2`）未混入用于生产网表、BOM 汇总或采购清单。\\n\\n3. **拼板与制板输出检查**\\n   - 打开 `panel\\\\Panel1.epan2`，确认引用的是最新版本的 `pcb\\\\PCB1.epcb2`，并检查拼板工艺边、定位孔、光学定位点（Mark 点）、V-Cut 或邮票孔分板结构的完整性。\\n   - 导出 Gerber、钻孔文件（Excellon）与钢网文件后，使用独立的 Gerber 查看器核对各铜层、阻焊层、丝印层、钻孔层及板框层，确认无偏位、漏层或反相问题。\\n\",\"duration_seconds\":18.8187695,\"num_turns\":1,\"usage\":{\"input_tokens\":15553,\"output_tokens\":3024,\"thinking_tokens\":1935,\"cache_read_tokens\":0,\"total_tokens\":18577}}\n",
+    "raw": "{\"conversation_id\":\"ed78a073-57bf-4dd4-acf3-19f0c1c38a70\",\"status\":\"SUCCESS\",\"response\":\"### 体检结论\\n\\n**体检通过**。根据提供的体检汇总报告，工程 `eprj3-example`（`format: folder`）共检测出 `total_findings: 0`（`error: 0`、`warning: 0`、`info: 0`），`passed` 为 `true`。所有已启用的静态规则均未发现违规项。\\n\\n---\\n\\n### 1. 根因分析（按规则归类）\\n\\n- **已启用规则（`E001`–`E006`、`W001`–`W004`，共 10 条）**：`by_rule` 为 `{}`，问题明细为空（`[]`）。表明当前工程在静态规则覆盖范围内不存在未连接网络/悬空引脚、位号重复或缺失、封装缺失、线宽电流不匹配、原理图与 PCB 位号不一致、走线铜边间距异常、丝印压焊盘/出板框、LCSC C 号缺失、板框缺失及孔环不足等问题。\\n- **未启用规则（`W005`，共 1 条）**：规则 `W005`（测试点覆盖统计建议，`severity: info`）在规则目录中为 `\\\"enabled\\\": false`，本次体检未执行该项评估，测试点覆盖情况尚未经该规则验证。\\n\\n---\\n\\n### 2. 修复清单与通用 DFM 建议（按优先级排序）\\n\\n当前工程无待修复的违规明细：\\n- **Error 级修复项**：无（0 条）。\\n- **Warning 级修复项**：无（0 条）。\\n- **Info 级 / 通用 DFM 核查建议**（基于报告内工程文件结构提供通用可制造性核对步骤）：\\n\\n1. **开启并复核测试点覆盖（对应 `W005`，`info` 级）**\\n   - 若量产阶段涉及 ICT/飞针测试或上电调试，建议在静态检查配置中将 `W005` 置为 `enabled: true` 重新运行体检，并在 `pcb\\\\PCB1.epcb2` 中核查关键信号与电源网络是否已预留可探测的测试焊盘或过孔。\\n2. **核对拼版（`panel\\\\Panel1.epan2`）与单板（`pcb\\\\PCB1.epcb2`）的制造规范**\\n   - 静态规则主要面向单板基础电气与工艺预检；导出 Gerber 前，请在嘉立创 EDA 专业版中对 `pcb\\\\PCB1.epcb2` 和 `panel\\\\Panel1.epan2` 分别执行内置完整 DRC，重点确认工艺边、光学定位点（Mark 点）、定位孔、V-CUT/邮票孔连接位及拼版后板边净距是否符合板厂制程能力。\\n3. **确认变体配置（`sch\\\\Schematic1\\\\Schematic1.evar`）与生产 BOM 一致性**\\n   - 工程存在变体文件，导出生产 BOM、贴片坐标文件及下单前，需在 EDA 软件中切换至目标量产变体再生成输出物，确保贴装/不贴装（DNP）状态与实际打样或贴片需求一致。\\n4. **隔离仿真原理图与生产输出**\\n   - 工程包含主原理图（`sch\\\\Schematic1\\\\P1.esch2`、`P2.esch2`、`P3.esch2`）及仿真页（`sch\\\\Simulation1\\\\Simulide1.esch2`、`sch\\\\Simulation2\\\\NGspice1.esch2`），导出网表、BOM 及投板资料时请核对范围仅包含 `Schematic1`，防止仿真专用配置（`Simulation1.ecfg`、`Simulation2.ecfg`）或辅助器件进入生产文件。\\n5. **投板前 Gerber 与钻孔图形复检**\\n   - 生成 Gerber 及钻孔文件后，建议通过独立 Gerber 查看器或板厂 DFM 工具核对阻焊开窗、外框闭合线型、槽孔/金属化孔属性及丝印与焊盘间距的实际出图效果，确认无误后再提交制板与 SMT。\\n\",\"duration_seconds\":21.3256617,\"num_turns\":1,\"usage\":{\"input_tokens\":15552,\"output_tokens\":2733,\"thinking_tokens\":1813,\"cache_read_tokens\":0,\"total_tokens\":18285}}\n",
     "adapter_meta": {
-      "conversation_id": "78d75d42-80c4-4ae5-91db-e05706e1094b",
+      "conversation_id": "ed78a073-57bf-4dd4-acf3-19f0c1c38a70",
       "status": "SUCCESS",
-      "duration_seconds": 18.8187695,
+      "duration_seconds": 21.3256617,
       "num_turns": 1,
       "usage": {
-        "input_tokens": 15553,
-        "output_tokens": 3024,
-        "thinking_tokens": 1935,
+        "input_tokens": 15552,
+        "output_tokens": 2733,
+        "thinking_tokens": 1813,
         "cache_read_tokens": 0,
-        "total_tokens": 18577
+        "total_tokens": 18285
       }
     },
     "requested_model": "gemini-4-hydrogen-high",

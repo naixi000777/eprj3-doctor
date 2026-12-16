@@ -1,40 +1,50 @@
 #!/usr/bin/env python3
-"""RC3 旗舰演示工程准备：从公开 MIT 样本生成 before / after-moved / after-deleted 副本。
+"""RC3 一键演示入口：从仓库内署名 MIT fixture 生成完整可复现演示（无需 EDA/模型 API/外部工程/开发机路径）。
 
-来源（不 vendor 进仓库，仅记录溯源）：
-  agent-eda-flow / case1-555-typec-breath-led（MIT, Jeason Liu）
-  https://github.com/easyeda/agent-eda-flow
+默认样例输入：tests/fixtures/typec-breath-led（MIT, Jeason Liu / agent-eda-flow）。
+输出到独立新建演示工作目录（默认仓库外 ../rc3-demo），不覆盖/删除用户已有工程（需 --force 才覆盖）。
 
-派生副本写到仓库外的工作目录（默认 D:\\dshwork\\rc3-demo），保持原始样本只读。
-- before        : 原始工程副本（基线）
-- after-moved   : J1 连接器沿 +X 平移 1.2mm（违反 0.05mm 机械位置容差，常规体检无新增告警）
-- after-deleted : 删除 R4（演示 no_unexpected_deletions 拦截）
+生成：
+- before / after-moved（J1 +X 平移，默认 1.2mm）/ after-deleted（删 R4）
+- baseline.json（before 语义基线）
+- design-tests.json（position_unchanged J1 容差 0.05mm + no_new_findings error，绑定基线）
+- provenance.json（溯源）
 
 用法：
-  python scripts/rc3_demo_prepare.py [--source SRC] [--out OUT] [--move-mm 1.2]
+  python scripts/rc3_demo_prepare.py                       # 一键生成到 ../rc3-demo
+  python scripts/rc3_demo_prepare.py --out ../review-demo  # 指定独立输出目录
+  python scripts/rc3_demo_prepare.py --studio              # 生成后自动启动 Studio（before vs after-moved）
+  python scripts/rc3_demo_prepare.py --move-mm 2.0         # 自定义偏移
 """
 from __future__ import annotations
 
 import argparse
 import json
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
-DEFAULT_SOURCE = Path(r"D:\dshwork\real-projects-rc2\agent-eda-flow\examples\case1-555-typec-breath-led\board_eprj3")
-DEFAULT_OUT = Path(r"D:\dshwork\rc3-demo")
-J1_ID = "57492103ba51e62b"
-R4_ID = "5184ec1b14f26999"
+REPO = Path(__file__).resolve().parents[1]
+DEFAULT_SOURCE = REPO / "tests" / "fixtures" / "typec-breath-led"
+DEFAULT_OUT = REPO.parent / "rc3-demo"
 MIL_TO_MM = 0.0254
 
 
+def _resolve_ids(source: Path) -> tuple[str, str]:
+    from eprj3_doctor.project_parser import parse_eprj3_project
+    ir = parse_eprj3_project(source).to_dict()
+    comps = {c.get("designator"): c["id"] for c in ir["pcb"]["components"]}
+    if "J1" not in comps or "R4" not in comps:
+        raise SystemExit("样例工程缺少 J1 或 R4 器件")
+    return comps["J1"], comps["R4"]
+
+
 def _copy_tree(src: Path, dst: Path) -> None:
-    if dst.exists():
-        shutil.rmtree(dst)
     shutil.copytree(src, dst)
 
 
 def _move_component(epcb: Path, comp_id: str, dx_mm: float) -> dict:
-    """在 COMPONENT 记录行内就地修改 x（mil），保留其余字段。返回修改信息。"""
     lines = epcb.read_text(encoding="utf-8").splitlines(keepends=True)
     info = {}
     for i, line in enumerate(lines):
@@ -46,15 +56,14 @@ def _move_component(epcb: Path, comp_id: str, dx_mm: float) -> dict:
         old_x = data.get("x", 0)
         data["x"] = round(old_x + dx_mm / MIL_TO_MM, 6)
         lines[i] = head + "||" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + sep + tail
-        info = {"line": i + 1, "old_x_mil": old_x, "new_x_mil": data["x"],
-                "old_x_mm": round(old_x * MIL_TO_MM, 6), "new_x_mm": round(data["x"] * MIL_TO_MM, 6)}
+        info = {"line": i + 1, "old_x_mm": round(old_x * MIL_TO_MM, 6),
+                "new_x_mm": round(data["x"] * MIL_TO_MM, 6), "displacement_mm": dx_mm}
         break
     epcb.write_text("".join(lines), encoding="utf-8")
     return info
 
 
 def _delete_component(epcb: Path, comp_id: str) -> dict:
-    """删除指定 COMPONENT 记录行（其焊盘随 COMPONENT 展开而消失）。"""
     lines = epcb.read_text(encoding="utf-8").splitlines(keepends=True)
     kept, removed = [], 0
     for line in lines:
@@ -67,35 +76,67 @@ def _delete_component(epcb: Path, comp_id: str) -> dict:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap = argparse.ArgumentParser(description="RC3 一键演示入口（自包含，无需外部工程）")
+    ap.add_argument("--source", type=Path, default=DEFAULT_SOURCE, help="样例工程（默认仓库内 MIT fixture）")
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help="独立演示工作目录（默认仓库外 ../rc3-demo）")
     ap.add_argument("--move-mm", type=float, default=1.2)
+    ap.add_argument("--force", action="store_true", help="允许覆盖已存在的输出目录（默认拒绝以保护用户文件）")
+    ap.add_argument("--studio", action="store_true", help="生成后自动启动 Studio（before vs after-moved）")
+    ap.add_argument("--port", type=int, default=8765)
     args = ap.parse_args()
     if not args.source.is_dir():
-        raise SystemExit(f"样本源不存在: {args.source}")
-    args.out.mkdir(parents=True, exist_ok=True)
-    before = args.out / "before"
-    moved = args.out / "after-moved"
-    deleted = args.out / "after-deleted"
+        raise SystemExit(f"样例源不存在: {args.source}")
+    out = args.out.resolve()
+    if out.exists() and any(out.iterdir()):
+        if not args.force:
+            raise SystemExit(f"输出目录已存在且非空: {out}\n为保护用户文件，请用新目录或加 --force 显式覆盖。")
+        shutil.rmtree(out)
+    out.mkdir(parents=True, exist_ok=True)
+    j1_id, r4_id = _resolve_ids(args.source)
+    before, moved, deleted = out / "before", out / "after-moved", out / "after-deleted"
     _copy_tree(args.source, before)
     _copy_tree(args.source, moved)
     _copy_tree(args.source, deleted)
-    move_info = _move_component(moved / "pcb" / "PCB1.epcb2", J1_ID, args.move_mm)
-    del_info = _delete_component(deleted / "pcb" / "PCB1.epcb2", R4_ID)
+    move_info = _move_component(moved / "pcb" / "PCB1.epcb2", j1_id, args.move_mm)
+    del_info = _delete_component(deleted / "pcb" / "PCB1.epcb2", r4_id)
+
+    # 自动生成 baseline.json + design-tests.json（一键，无需手动命令链）
+    from eprj3_doctor.baseline import create_baseline
+    bl = create_baseline(before)
+    (out / "baseline.json").write_text(json.dumps(bl, ensure_ascii=False, indent=2), encoding="utf-8")
+    spec = {"schema_version": "1.0", "tests": [
+        {"id": "T001", "name": "J1 连接器位置保持不变", "assert": "position_unchanged",
+         "target": {"designator": "J1"}, "tolerance_mm": 0.05},
+        {"id": "T002", "name": "无新增错误级问题", "assert": "no_new_findings", "severity": ["error"]},
+    ], "baseline": {"file": "baseline.json", "sha256": bl["semantic_sha256"]}}
+    (out / "design-tests.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
+
     provenance = {
+        "source": str(args.source),
         "source_url": "https://github.com/easyeda/agent-eda-flow",
-        "subdir": "examples/case1-555-typec-breath-led/board_eprj3",
         "license": "MIT (Jeason Liu / linxi27667)",
-        "note": "第三方样本不 vendor 进仓库；派生副本位于仓库外工作目录",
+        "note": "默认从仓库内署名 MIT fixture 派生；副本位于独立工作目录，原始 fixture 只读",
+        "experimental": "after-moved/after-deleted 为受控脚本构造的错误案例（实验性质）",
         "variants": {
             "before": str(before),
             "after-moved": {"path": str(moved), "J1": move_info, "move_mm": args.move_mm},
             "after-deleted": {"path": str(deleted), "R4": del_info},
         },
+        "generated": ["baseline.json", "design-tests.json"],
+        "next_commands": {
+            "test_pass": f"eprj3-doctor test {before} --spec {out / 'design-tests.json'} --baseline {out / 'baseline.json'}",
+            "test_fail": f"eprj3-doctor test {moved} --spec {out / 'design-tests.json'} --baseline {out / 'baseline.json'}",
+            "studio": f"eprj3-doctor studio {before} --compare {moved} --spec {out / 'design-tests.json'} --baseline {out / 'baseline.json'}",
+        },
     }
-    (args.out / "provenance.json").write_text(json.dumps(provenance, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "provenance.json").write_text(json.dumps(provenance, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(provenance, ensure_ascii=False, indent=2))
+    if args.studio:
+        cli = shutil.which("eprj3-doctor") or str(REPO / ".venv" / "Scripts" / "eprj3-doctor.exe")
+        print(f"\n启动 Studio: http://127.0.0.1:{args.port}")
+        subprocess.run([cli, "studio", str(before), "--compare", str(moved),
+                        "--spec", str(out / "design-tests.json"), "--baseline", str(out / "baseline.json"),
+                        "--port", str(args.port)])
     return 0
 
 

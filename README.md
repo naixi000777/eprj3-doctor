@@ -8,7 +8,7 @@
 
 ---
 
-## RC3 旗舰版本：EPRJ3 Doctor Studio（开发中，rc3-dev 分支）
+## RC3 旗舰版本：EPRJ3 Doctor Studio（候选冻结，rc3-dev 分支）
 
 > **让 PCB 像软件一样拥有自动化测试；让 AI 每一次改板都能被独立验收。**
 > RC3 在 RC2 稳定内核之上，新增**声明式硬件设计测试框架** + **本地可视化工作台 Studio** + **AI Agent 原生测试能力**。
@@ -26,11 +26,17 @@
 **RC3 快速上手**
 ```bash
 pip install .                                   # 前端资源随 wheel 分发（已净室验证）
+# 一键演示（自包含，无需 EDA/模型 API/外部工程；从仓库内署名 MIT fixture 派生到独立目录）
+python scripts/rc3_demo_prepare.py --out ../rc3-demo --studio   # 生成 before/after + baseline + spec 并启动 Studio
 eprj3-doctor baseline create <工程> -o baseline.json
 eprj3-doctor spec init <工程> -o design-tests.json --designator J1 --lock position --baseline baseline.json
 eprj3-doctor test <工程> --spec design-tests.json --baseline baseline.json   # 退出码 0=PASS 1=FAIL 2=规格错 3=未知/错误
 eprj3-doctor studio <工程> --compare <修改后> --spec design-tests.json --baseline baseline.json   # 浏览器打开工作台
 ```
+
+**RC3 测试统计**：`python scripts/verify.py --integration` → **537 项测试、536 通过、1 平台跳过、零失败**
+（offline 534/533/1 环境 skip；官方格式集成 3/3）。相比 RC2 新增 161 项；18 种设计断言、13 个 MCP 工具。
+> RC2 稳定内核资料见下方历史章节（明确标注）；RC3 当前版本以 docs/rc3/ 为准。
 
 **RC3 文档**：[架构](docs/rc3/ARCHITECTURE.md) · [执行计划](docs/rc3/EXECUTION_PLAN.md) · [设计测试规范](docs/rc3/DESIGN_TEST_SPEC.md) ·
 [基线格式](docs/rc3/BASELINE_FORMAT.md) · [Studio 指南](docs/rc3/STUDIO_GUIDE.md) · [验收表](docs/rc3/ACCEPTANCE.md) ·

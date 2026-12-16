@@ -34,10 +34,10 @@ REPO = Path(__file__).resolve().parents[1]
 FIXTURES = ["good-board", "sch-pcb-mismatch", "client-native-minimal", "silk-over-pad"]
 
 VENDORS = {
-    "deepseek": {"model": "deepseek-v4.1-flash-1214", "base": "https://uuapi.io/v1", "key_env": "EPRJ3_KEY_DEEPSEEK", "channel": "openai-proxy(uuapi)"},
-    "zhipu": {"model": "glm-5.4", "base": "https://uuapi.io/v1", "key_env": "EPRJ3_KEY_ZHIPU", "channel": "openai-proxy(uuapi)"},
-    "moonshot": {"model": "kimi-k3.1-pro", "base": "https://uuapi.io/v1", "key_env": "EPRJ3_KEY_MOONSHOT", "channel": "openai-proxy(uuapi)"},
-    "minimax": {"model": "minimax-m4", "base": "https://uuapi.io/v1", "key_env": "EPRJ3_KEY_MINIMAX", "channel": "openai-proxy(uuapi)"},
+    "deepseek": {"model": "deepseek-v4.1-flash-1214", "base": os.environ.get("EPRJ3_DEEPSEEK_BASE", "https://uuapi.io/v1"), "key_env": "EPRJ3_KEY_DEEPSEEK", "channel": "openai-proxy(uuapi)"},
+    "zhipu": {"model": "glm-5.4", "base": os.environ.get("EPRJ3_ZHIPU_BASE", "https://uuapi.io/v1"), "key_env": "EPRJ3_KEY_ZHIPU", "channel": "openai-proxy(uuapi)"},
+    "moonshot": {"model": "kimi-k3.1-pro", "base": os.environ.get("EPRJ3_MOONSHOT_BASE", "https://uuapi.io/v1"), "key_env": "EPRJ3_KEY_MOONSHOT", "channel": "openai-proxy(uuapi)"},
+    "minimax": {"model": "minimax-m4", "base": os.environ.get("EPRJ3_MINIMAX_BASE", "https://uuapi.io/v1"), "key_env": "EPRJ3_KEY_MINIMAX", "channel": "openai-proxy(uuapi)"},
     "qwen": {"model": "qwen4-max", "base": os.environ.get("EPRJ3_QWEN_BASE", "https://dashscope.aliyuncs.com/compatible-mode/v1"), "key_env": "EPRJ3_KEY_QWEN", "channel": "openai-compatible"},
     "google": {"model": "gemini-4-hydrogen-high", "base": None, "key_env": None, "channel": "cli-adapter(agy)"},
 }

@@ -16,12 +16,16 @@
 ```bash
 git clone https://github.com/naixi000777/eprj3-doctor.git
 cd eprj3-doctor && git checkout rc3-dev && pip install .
-python scripts/verify.py --offline        # 全量离线回归（纯 Python，无外网）
-python scripts/rc3_demo_prepare.py        # 生成旗舰演示副本（仓库外，MIT 样本）
-eprj3-doctor studio <demo>\before --compare <demo>\after-moved \
-  --spec <demo>\design-tests.json --baseline <demo>\baseline.json
-# 浏览器自动打开 http://127.0.0.1:8765 → 点「运行测试」→ 点 T001 失败 → 画布定位 J1 + 位移箭头
+python scripts/verify.py --offline        # 全量离线回归（纯 Python，无外网）：537 项/536 通过/1 平台跳过/零失败
+# 一键演示：从仓库内署名 MIT fixture 自动生成 before/after-moved/after-deleted + baseline.json + design-tests.json，并启动 Studio
+python scripts/rc3_demo_prepare.py --out ../rc3-demo --studio
+# 浏览器自动打开 http://127.0.0.1:8765 → 点「运行测试」→ 点 T001 失败 → 画布定位 J1 + 位移箭头（1.2mm，超 0.05mm 容差 24 倍）
 ```
+> 无需 EDA 客户端、无需模型 API、无需额外工程源、无开发机路径即可独立复现。
+> 输出到独立新建目录（默认仓库外 ../rc3-demo），不覆盖用户已有工程（需 --force 才覆盖）。
+> 手动命令链（等价）：`rc3_demo_prepare.py --out ../review-demo` → `baseline create ../review-demo/before -o ../review-demo/baseline.json`
+> → `spec init ../review-demo/before --designator J1 --lock position --baseline ../review-demo/baseline.json -o ../review-demo/design-tests.json`
+> → `test ../review-demo/after-moved --spec ../review-demo/design-tests.json --baseline ../review-demo/baseline.json`（FAIL exit1）。
 
 > **路径占位符**：`<repo>`=克隆的仓库根目录；`<demo>`/`<flagship>`=演示工程工作目录（仓库外，由脚本生成，不 vendor 进仓库）。
 > `python scripts/rc3_demo_prepare.py --out <demo>` 从署名 MIT fixture 生成最小复现演示（J1 连接器偏移）；
