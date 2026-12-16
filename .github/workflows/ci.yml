@@ -25,13 +25,15 @@ jobs:
         run: |
           eprj3-doctor --help
           eprj3-doctor check --help
-      - name: Run all 16 unit and integration tests
+      - name: Run full unit and integration test suite
         env:
-          EPRJ3_VALIDATE_SOURCE_JS: ${{ github.workspace }}/../easyeda-format-skill/validate-source.js
+          EPRJ3_VALIDATE_SOURCE_JS: ${{ github.workspace }}/../easyeda-format-skill
         run: python -m unittest discover -s tests -v
-      - name: Run 4 fixture cases explicitly
+      - name: Run all fixture cases explicitly
         run: |
-          python tests/fixtures/good-board/run.py
-          python tests/fixtures/floating-net/run.py
-          python tests/fixtures/dup-refdes/run.py
-          python tests/fixtures/silk-over-pad/run.py
+          for d in tests/fixtures/*/; do
+            if [ -f "$d/run.py" ]; then
+              echo "== $d =="
+              python "$d/run.py"
+            fi
+          done

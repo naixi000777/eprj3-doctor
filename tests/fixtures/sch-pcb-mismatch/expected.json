@@ -1,0 +1,10 @@
+{
+  "case": "sch-pcb-mismatch",
+  "description": "坏板：PCB 中 C3 位号被改为 C99，原理图侧 C3 缺失 + PCB 侧 C99 多余，触发 E005 两条 error 并返回非零退出码",
+  "expected_exit_code": 1,
+  "expected_error": 2,
+  "expected_warning": 0,
+  "expected_rule_ids": [
+    "E005"
+  ]
+}

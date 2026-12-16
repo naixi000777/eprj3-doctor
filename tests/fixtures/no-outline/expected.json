@@ -1,0 +1,10 @@
+{
+  "case": "no-outline",
+  "description": "坏板：删除唯一的 BOARD_OUTLINE 板框记录，触发 W003 板框缺失 warning；非 strict 模式退出码仍为 0",
+  "expected_exit_code": 0,
+  "expected_error": 0,
+  "expected_warning": 1,
+  "expected_rule_ids": [
+    "W003"
+  ]
+}
