@@ -1,0 +1,11 @@
+{
+  "expected": "violation",
+  "pair_ids": [
+    "c08_a",
+    "c08_b"
+  ],
+  "geometry_note": "层1 异网 VCC 横 × GND 竖，十字交叉，铜边间隙0 < 要求",
+  "truth_source": "human_constructed",
+  "requirement_mm": 0.102,
+  "gap_mm": 0.0
+}

@@ -1,0 +1,11 @@
+{
+  "expected": "clean",
+  "pair_ids": [
+    "c03_a",
+    "c03_b"
+  ],
+  "geometry_note": "层1 同网 VCC 平行，间隙2mil；同网放行（双方均不判异网间距）",
+  "truth_source": "human_constructed",
+  "requirement_mm": 0.102,
+  "gap_mm": 0.0508
+}

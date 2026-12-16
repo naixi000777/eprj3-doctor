@@ -1,0 +1,11 @@
+{
+  "expected": "violation",
+  "pair_ids": [
+    "c10_a",
+    "c10_b"
+  ],
+  "geometry_note": "层1 异网共线，端点铜边间隙2mil(0.0508mm) < 要求（端点接近场景）",
+  "truth_source": "human_constructed",
+  "requirement_mm": 0.102,
+  "gap_mm": 0.0508
+}

@@ -1,0 +1,11 @@
+{
+  "expected": "clean",
+  "pair_ids": [
+    "c04_a",
+    "c04_b"
+  ],
+  "geometry_note": "层1 VCC 横线 × 层2 GND 竖线，投影相交但层不相交 → 无间距违规",
+  "truth_source": "human_constructed",
+  "requirement_mm": 0.102,
+  "gap_mm": 0.0
+}

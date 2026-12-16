@@ -1,0 +1,11 @@
+{
+  "expected": "boundary",
+  "pair_ids": [
+    "c06_a",
+    "c06_b"
+  ],
+  "geometry_note": "层1 平行异网，间隙=要求0.102mm（官方精确阈值0.10199878mm，落在±0.0005mm边界带）；记录官方判定，不硬断言方向",
+  "truth_source": "human_constructed",
+  "requirement_mm": 0.102,
+  "gap_mm": 0.102
+}

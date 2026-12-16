@@ -1,0 +1,11 @@
+{
+  "expected": "out_of_scope",
+  "pair_ids": [
+    "c11_arc",
+    "c11_line"
+  ],
+  "geometry_note": "层1 GND ARC(90°) 与 VCC LINE 贴近（端点铜边重叠）；E006 仅 LINE↔LINE，ARC 不在支持范围",
+  "truth_source": "human_constructed",
+  "requirement_mm": 0.102,
+  "gap_mm": 0.0
+}
