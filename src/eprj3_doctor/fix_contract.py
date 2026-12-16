@@ -928,6 +928,7 @@ def verify_fix(
     - PASS：归零且无上述问题、无 remaining。
     - PASS_WITH_REMAINING：remaining 非空但无上述问题。
     - INCONCLUSIVE：缺 IR 且调用方声明需要语义验证。
+    - INCONCLUSIVE（原理图保护）：未建模的原理图电气记录发生无法归因/白名单覆盖的变化。
     """
     if scope is not None:
         if not isinstance(scope, dict):
@@ -991,6 +992,18 @@ def verify_fix(
     context_equal = _context_equal(context_before, context_after)
     coverage_regression = _coverage_regression(context_before, context_after)
 
+    guard: dict[str, Any] = {
+        "sch_electrical_changes": [],
+        "unverified_electrical_changes": [],
+        "informational_text_changes": [],
+        "verification_scope": {
+            "pcb_semantics": "covered" if has_ir else "not_provided",
+            "sch_connectivity": "guarded_not_reconstructed" if has_ir else "not_provided",
+        },
+    }
+    if has_ir:
+        guard = sch_electrical_guard(before_ir, after_ir, resolved, allowed_changes)
+
     topology_unexpected = any(ch.get("category") == "net_topology" for ch in unexpected)
     hard_fail = (
         bool(unexpected)
@@ -1007,6 +1020,9 @@ def verify_fix(
     elif hard_fail or scope_unmet:
         verdict = "FAIL"
         completeness = "full" if has_ir else "findings_only"
+    elif guard["unverified_electrical_changes"]:
+        verdict = "INCONCLUSIVE"
+        completeness = "partial_sch_guarded"
     elif remaining:
         verdict = "PASS_WITH_REMAINING"
         completeness = "full" if has_ir else "findings_only"
@@ -1031,4 +1047,135 @@ def verify_fix(
         "deleted_objects": deleted_objects,
         "added_objects": added_objects,
         "net_topology_equal": net_topology_equal,
+        "sch_electrical_changes": guard["sch_electrical_changes"],
+        "unverified_electrical_changes": guard["unverified_electrical_changes"],
+        "informational_text_changes": guard["informational_text_changes"],
+        "verification_scope": guard["verification_scope"],
+        "verification_completeness": (
+            "partial_sch_guarded" if verdict == "INCONCLUSIVE" and has_ir
+            else ("pcb_full_sch_guarded" if has_ir else "findings_only")
+        ),
+    }
+
+
+def _sch_electrical_fingerprint(ir: dict[str, Any]) -> tuple[dict[tuple, dict[str, Any]], dict[tuple, dict[str, Any]]]:
+    """原理图电气相关记录指纹（IR 级）：键=(类别, page_uuid, object_id)，值=canonical 字段。
+
+    排除一致性噪声（ticket/client/记录顺序——IR 已归并）。非电气（图形线/图框）单列。
+    """
+    fp: dict[tuple, dict[str, Any]] = {}
+    info: dict[tuple, dict[str, Any]] = {}
+    for page in ir.get("schematics", {}).get("pages", []):
+        pu = page.get("uuid", "")
+        for wl in page.get("wire_lines", []):
+            key = ("wire", pu, wl.get("id"))
+            rec = {
+                "kind": wl.get("kind"),
+                "line_group": wl.get("line_group"),
+                "start_x_raw": wl.get("start_x_raw"),
+                "start_y_raw": wl.get("start_y_raw"),
+                "end_x_raw": wl.get("end_x_raw"),
+                "end_y_raw": wl.get("end_y_raw"),
+            }
+            if wl.get("kind") == "schematic_wire_line":
+                fp[key] = rec
+            else:
+                info[key] = rec
+        for nl in page.get("net_labels", []):
+            fp[("netlabel", pu, nl.get("id"))] = {
+                "net_name": nl.get("net_name"),
+                "x_raw": nl.get("x_raw"),
+                "y_raw": nl.get("y_raw"),
+            }
+        for pt in page.get("ports", []):
+            fp[("port", pu, pt.get("id"))] = {
+                "net": pt.get("net"),
+                "x_raw": pt.get("x_raw"),
+                "y_raw": pt.get("y_raw"),
+            }
+    for comp in ir.get("schematics", {}).get("components", []):
+        key = ("component", comp.get("page_uuid", ""), comp.get("id"))
+        rec = {
+            "kind": comp.get("kind"),
+            "designator": comp.get("designator"),
+            "device_uuid": comp.get("device_uuid"),
+            "symbol_uuid": comp.get("symbol_uuid"),
+            "footprint_uuid": comp.get("footprint_uuid"),
+            "global_net_name": comp.get("global_net_name"),
+            "x_mil": comp.get("x_mil"),
+            "y_mil": comp.get("y_mil"),
+            "rotation": comp.get("rotation"),
+            "is_mirror": comp.get("is_mirror"),
+        }
+        if comp.get("kind") in ("device", "net_flag"):
+            fp[key] = rec
+        else:
+            info[key] = rec
+    for page in ir.get("schematics", {}).get("pages", []):
+        for pin in page.get("pins", []):
+            fp[("pin", page.get("uuid", ""), f"{pin.get('component_id')}:{pin.get('pin_number')}")] = {
+                "pin_name": pin.get("pin_name"),
+                "x_raw": pin.get("x_raw"),
+                "y_raw": pin.get("y_raw"),
+            }
+    return fp, info
+
+
+def sch_electrical_guard(
+    before_ir: dict[str, Any],
+    after_ir: dict[str, Any],
+    resolved_findings: list[dict[str, Any]],
+    allowed_changes: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """原理图连通性保守保护：未建模电气记录变化无法归因时 → unverified（调用方判 INCONCLUSIVE）。
+
+    归因豁免：E002 位号赋值（resolved finding 的 component_id 与 after 位号一致）；
+    白名单 allowed_changes=[{object_id, fields:[...]}] 显式覆盖。
+    非电气变化（图形线/图框）记 informational，不触发 INCONCLUSIVE。
+    """
+    before_fp, before_info = _sch_electrical_fingerprint(before_ir)
+    after_fp, after_info = _sch_electrical_fingerprint(after_ir)
+    whitelist = {w.get("object_id"): set(w.get("fields") or []) for w in (allowed_changes or [])}
+    assigned = {
+        (f.get("extra") or {}).get("component_id"): f
+        for f in resolved_findings
+        if f.get("rule_id") == "E002" and (f.get("extra") or {}).get("component_id")
+    }
+
+    changes: list[dict[str, Any]] = []
+    unverified: list[dict[str, Any]] = []
+    for key in sorted(set(before_fp) | set(after_fp), key=lambda k: tuple(str(x) for x in k)):
+        b, a = before_fp.get(key), after_fp.get(key)
+        if b == a:
+            continue
+        if b is None:
+            ch = {"category": key[0], "object_id": key[2], "change": "added", "after": a}
+        elif a is None:
+            ch = {"category": key[0], "object_id": key[2], "change": "deleted", "before": b}
+        else:
+            fields = sorted(k for k in set(b) | set(a) if b.get(k) != a.get(k))
+            ch = {"category": key[0], "object_id": key[2], "change": "modified", "fields": fields, "before": b, "after": a}
+        changes.append(ch)
+        oid = key[2]
+        if oid in whitelist:
+            allowed_fields = whitelist[oid]
+            if not allowed_fields or "*" in allowed_fields:
+                continue
+            if ch["change"] == "modified" and set(ch.get("fields") or []) <= allowed_fields:
+                continue
+        if ch["change"] == "modified" and ch["category"] == "component" and ch.get("fields") == ["designator"]:
+            f = assigned.get(oid)
+            if f is not None and (a or {}).get("designator"):
+                continue  # 已覆盖的 E002 位号赋值修复意图
+        unverified.append(ch)
+
+    informational: list[dict[str, Any]] = []
+    for key in sorted(set(before_info) | set(after_info), key=lambda k: tuple(str(x) for x in k)):
+        if before_info.get(key) != after_info.get(key):
+            informational.append({"category": key[0], "object_id": key[2], "change": "modified_or_added_deleted"})
+    return {
+        "sch_electrical_changes": changes,
+        "unverified_electrical_changes": unverified,
+        "informational_text_changes": informational,
+        "verification_scope": {"pcb_semantics": "covered", "sch_connectivity": "guarded_not_reconstructed"},
     }

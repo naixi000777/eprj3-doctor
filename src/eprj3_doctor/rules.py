@@ -111,6 +111,8 @@ def _check_unconnected_net_or_pin(ir: dict[str, Any], cfg: dict[str, Any]) -> li
             flags = net_flags_by_page.get(page.get("uuid", ""), [])
 
             for idx, pin in enumerate(pins):
+                if pin.get("nc"):
+                    continue  # 显式 No Connect 标记豁免（非 NC 空网络仍报）
                 px = float(pin.get("x_raw") or 0)
                 py = float(pin.get("y_raw") or 0)
                 connected = False
@@ -270,7 +272,8 @@ def _check_duplicate_or_missing_designator(ir: dict[str, Any], cfg: dict[str, An
                 )
             )
         else:
-            sch_seen[des.strip()].append(comp)
+            scope = comp.get("board_uuid") or f"unk:{comp.get('page_uuid')}"
+            sch_seen[f"{scope}|{des.strip()}"].append(comp)
 
     for des, items in sorted(sch_seen.items()):
         if len(items) > 1:
@@ -281,8 +284,8 @@ def _check_duplicate_or_missing_designator(ir: dict[str, Any], cfg: dict[str, An
                         rule_key="duplicate_or_missing_designator",
                         rule_name=rule_name,
                         severity=sev,
-                        message=f"原理图位号 '{des}' 重复出现 {len(items)} 次（页 {item.get('page')}）",
-                        designator=des,
+                        message=f"原理图位号 '{des.split('|', 1)[-1]}' 重复出现 {len(items)} 次（页 {item.get('page')}）",
+                        designator=des.split("|", 1)[-1],
                         x_mm=item.get("x_mm"),
                         y_mm=item.get("y_mm"),
                         x_mil=item.get("x_mil"),
@@ -316,7 +319,8 @@ def _check_duplicate_or_missing_designator(ir: dict[str, Any], cfg: dict[str, An
                 )
             )
         else:
-            pcb_seen[des.strip()].append(comp)
+            scope = comp.get("board_uuid") or f"unk:{comp.get('pcb_uuid')}"
+            pcb_seen[f"{scope}|{des.strip()}"].append(comp)
 
     for des, items in sorted(pcb_seen.items()):
         if len(items) > 1:
@@ -327,8 +331,8 @@ def _check_duplicate_or_missing_designator(ir: dict[str, Any], cfg: dict[str, An
                         rule_key="duplicate_or_missing_designator",
                         rule_name=rule_name,
                         severity=sev,
-                        message=f"PCB 位号 '{des}' 重复出现 {len(items)} 次",
-                        designator=des,
+                        message=f"PCB 位号 '{des.split('|', 1)[-1]}' 重复出现 {len(items)} 次",
+                        designator=des.split("|", 1)[-1],
                         x_mm=item.get("x_mm"),
                         y_mm=item.get("y_mm"),
                         x_mil=item.get("x_mil"),
@@ -673,7 +677,8 @@ def _check_sch_pcb_consistency(ir: dict[str, Any], cfg: dict[str, Any]) -> list[
             return None
         return s
 
-    sch_by_des: dict[str, dict[str, Any]] = {}
+    # Board 级作用域（评审 P1.4）：按板关联比较；关联不明的器件不参与跨板误比
+    sch_by_board: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
     for comp in ir.get("schematics", {}).get("components", []):
         if comp.get("kind") != "device":
             continue
@@ -684,55 +689,62 @@ def _check_sch_pcb_consistency(ir: dict[str, Any], cfg: dict[str, Any]) -> list[
             dev_attrs = (devices.get(comp.get("device_uuid") or "") or {}).get("attributes") or {}
             if str(dev_attrs.get("Convert to PCB") or "yes").lower() == "no":
                 continue
-        sch_by_des.setdefault(des, comp)
+        board = comp.get("board_uuid")
+        if board:
+            sch_by_board[board].setdefault(des, comp)
 
-    pcb_by_des: dict[str, dict[str, Any]] = {}
+    pcb_by_board: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
     for comp in pcb.get("components", []):
         des = valid_des(comp.get("designator"))
         if des is not None:
-            pcb_by_des.setdefault(des, comp)
+            board = comp.get("board_uuid")
+            if board:
+                pcb_by_board[board].setdefault(des, comp)
 
-    if cfg.get("check_missing_in_pcb", True):
-        for des in sorted(set(sch_by_des) - set(pcb_by_des)):
-            comp = sch_by_des[des]
-            findings.append(
-                Finding(
-                    rule_id=rule_id,
-                    rule_key="sch_pcb_consistency",
-                    rule_name=rule_name,
-                    severity=sev,
-                    message=f"原理图器件 {des} 未出现在 PCB 中（漏同步或位号不一致）",
-                    designator=des,
-                    x_mm=comp.get("x_mm"),
-                    y_mm=comp.get("y_mm"),
-                    x_mil=comp.get("x_mil"),
-                    y_mil=comp.get("y_mil"),
-                    file=comp.get("file"),
-                    line=comp.get("line"),
-                    extra={"scope": "missing_in_pcb", "component_id": comp.get("id")},
+    for board in sorted(set(sch_by_board) | set(pcb_by_board)):
+        sch_by_des = sch_by_board.get(board, {})
+        pcb_by_des = pcb_by_board.get(board, {})
+        if cfg.get("check_missing_in_pcb", True):
+            for des in sorted(set(sch_by_des) - set(pcb_by_des)):
+                comp = sch_by_des[des]
+                findings.append(
+                    Finding(
+                        rule_id=rule_id,
+                        rule_key="sch_pcb_consistency",
+                        rule_name=rule_name,
+                        severity=sev,
+                        message=f"原理图器件 {des} 未出现在 PCB 中（漏同步或位号不一致）",
+                        designator=des,
+                        x_mm=comp.get("x_mm"),
+                        y_mm=comp.get("y_mm"),
+                        x_mil=comp.get("x_mil"),
+                        y_mil=comp.get("y_mil"),
+                        file=comp.get("file"),
+                        line=comp.get("line"),
+                        extra={"scope": "missing_in_pcb", "component_id": comp.get("id"), "board": board},
+                    )
                 )
-            )
 
-    if cfg.get("check_extra_in_pcb", True):
-        for des in sorted(set(pcb_by_des) - set(sch_by_des)):
-            comp = pcb_by_des[des]
-            findings.append(
-                Finding(
-                    rule_id=rule_id,
-                    rule_key="sch_pcb_consistency",
-                    rule_name=rule_name,
-                    severity=sev,
-                    message=f"PCB 元件 {des} 在原理图中没有对应器件（多余元件或位号不一致）",
-                    designator=des,
-                    x_mm=comp.get("x_mm"),
-                    y_mm=comp.get("y_mm"),
-                    x_mil=comp.get("x_mil"),
-                    y_mil=comp.get("y_mil"),
-                    file=comp.get("file"),
-                    line=comp.get("line"),
-                    extra={"scope": "extra_in_pcb", "component_id": comp.get("id")},
+        if cfg.get("check_extra_in_pcb", True):
+            for des in sorted(set(pcb_by_des) - set(sch_by_des)):
+                comp = pcb_by_des[des]
+                findings.append(
+                    Finding(
+                        rule_id=rule_id,
+                        rule_key="sch_pcb_consistency",
+                        rule_name=rule_name,
+                        severity=sev,
+                        message=f"PCB 元件 {des} 在原理图中没有对应器件（多余元件或位号不一致）",
+                        designator=des,
+                        x_mm=comp.get("x_mm"),
+                        y_mm=comp.get("y_mm"),
+                        x_mil=comp.get("x_mil"),
+                        y_mil=comp.get("y_mil"),
+                        file=comp.get("file"),
+                        line=comp.get("line"),
+                        extra={"scope": "extra_in_pcb", "component_id": comp.get("id"), "board": board},
+                    )
                 )
-            )
 
     return findings
 

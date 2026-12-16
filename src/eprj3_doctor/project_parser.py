@@ -190,6 +190,11 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
         raise FileNotFoundError(f"无效的 .eprj3 工程路径: {project_path}")
 
     index_data = json.loads(index_file.read_text(encoding="utf-8"))
+    profile = index_data.get("profile") or {}
+    sch_to_board = {u: (s or {}).get("board") for u, s in (profile.get("schematics") or {}).items()}
+    sheet_to_sch = {u: (s or {}).get("schematic_uuid") for u, s in (profile.get("sheets") or {}).items()}
+    pcb_to_board = {u: (s or {}).get("board") for u, s in (profile.get("pcbs") or {}).items()}
+    known_boards = set((profile.get("boards") or {}).keys())
 
     sch_files = sorted((project_dir / "sch").rglob("*.esch2")) if (project_dir / "sch").exists() else []
     ecfg_files = sorted((project_dir / "sch").rglob("*.ecfg")) if (project_dir / "sch").exists() else []
@@ -337,6 +342,27 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
 
     sch_device_components = [c for c in sch_components if c["kind"] == "device"]
 
+    # Board 级作用域关联（评审 P1.4）：页→schematic→board；PCB→board；关联不明单列
+    unknown_assoc: list[str] = []
+    for page in sch_pages:
+        sch_uuid = sheet_to_sch.get(page.get("uuid"))
+        board = sch_to_board.get(sch_uuid) if sch_uuid else None
+        page["schematic_uuid"] = sch_uuid
+        page["board_uuid"] = board
+        if not board or board not in known_boards:
+            unknown_assoc.append(f"sheet:{page.get('uuid')}")
+    for comp in sch_components:
+        page = next((p for p in sch_pages if p.get("uuid") == comp.get("page_uuid")), None)
+        comp["board_uuid"] = (page or {}).get("board_uuid")
+    for doc in pcb_docs:
+        board = pcb_to_board.get(doc.get("uuid"))
+        doc["board_uuid"] = board
+        if not board or board not in known_boards:
+            unknown_assoc.append(f"pcb:{doc.get('uuid')}")
+    for comp in pcb_components:
+        doc = next((d for d in pcb_docs if d.get("uuid") == comp.get("pcb_uuid")), None)
+        comp["board_uuid"] = (doc or {}).get("board_uuid")
+
     # 覆盖率统计（仅新增披露字段，不改变上方任何既有语义/计数）。
     # documents_parsed：被日志引擎成功分段并归并、且非 deleted/orphan 的文档段
     # （含 SYMBOL/FOOTPRINT/DEVICE 库段与 SCH/SIMULATION 等容器段——它们无规则可检
@@ -452,6 +478,11 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
         "nets": nets_list,
         "parse_warnings": list(_PARSE_WARNINGS),
         "parse_stats": parse_stats,
+        "board_association": {
+            "schematic_to_board": sch_to_board,
+            "pcb_to_board": pcb_to_board,
+            "unknown": unknown_assoc,
+        },
     }
 
     return ParsedProject(
@@ -512,6 +543,13 @@ def _extract_sch_page(
     rel_file = _rel_path(fpath, project_dir)
     _PARSE_CONTEXT["file"] = rel_file
     attrs_by_parent = _index_attrs_by_parent(sec)
+
+    # 显式 No Connect 标记（官方格式：ATTR key="NO_CONNECT"，parentId 为引脚 id/派生 id）
+    nc_parent_ids = {
+        a.data.get("parentId")
+        for a in sec.active_atoms("ATTR")
+        if isinstance(a.data, dict) and a.data.get("key") == "NO_CONNECT" and a.data.get("parentId")
+    }
 
     components: list[dict[str, Any]] = []
     pins_abs: list[dict[str, Any]] = []
@@ -578,6 +616,7 @@ def _extract_sch_page(
                 lx = -sp["x"] if is_mirror else sp["x"]
                 ly = sp["y"]
                 gx, gy = _transform_local_point(lx, ly, x_raw, y_raw, rot)
+                derived_ids = {sp.get("id"), f"{sym_uuid}{sp.get('id')}", f"{sym_uuid}-{sp.get('id')}"}
                 pins_abs.append(
                     {
                         "component_id": atom.id,
@@ -585,6 +624,8 @@ def _extract_sch_page(
                         "pin_number": sp.get("pin_number"),
                         "pin_name": sp.get("pin_name"),
                         "pin_type": sp.get("pin_type"),
+                        "symbol_pin_id": sp.get("id"),
+                        "nc": bool(derived_ids & nc_parent_ids),
                         "x_raw": round(gx, 4),
                         "y_raw": round(gy, 4),
                         "x_mil": sch_to_mil(gx),
@@ -598,6 +639,7 @@ def _extract_sch_page(
 
     # 提取原理图 NETLABEL / PORT 网络
     net_labels: list[dict[str, Any]] = []
+    ports: list[dict[str, Any]] = []
     for nl in sec.active_atoms("NETLABEL"):
         if isinstance(nl.data, dict):
             _PARSE_CONTEXT.update(line=nl.winner.file_line, object_id=nl.id)
@@ -621,6 +663,16 @@ def _extract_sch_page(
             val = pt.data.get("net") or pt.data.get("name")
             if isinstance(val, str) and val.strip():
                 nets.add(val.strip())
+                ports.append(
+                    {
+                        "id": pt.id,
+                        "net": val.strip(),
+                        "x_raw": float(pt.data.get("x") or 0),
+                        "y_raw": float(pt.data.get("y") or 0),
+                        "file": rel_file,
+                        "line": pt.winner.file_line,
+                    }
+                )
 
     # 原理图导线线段（LINE 在 SCH_PAGE 中是导线或图形线，严禁混入 PCB 走线）
     wire_groups = {w.id for w in sec.active_atoms("WIRE")}
@@ -663,6 +715,7 @@ def _extract_sch_page(
         "pins": pins_abs,
         "wire_lines": sch_wire_lines,
         "net_labels": net_labels,
+        "ports": ports,
     }
     return page_info, components, nets
 

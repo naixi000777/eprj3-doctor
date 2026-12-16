@@ -1,0 +1,15 @@
+{
+  "case": "nc-minimal",
+  "description": "客户端原生最小工程 + 显式 NO_CONNECT 标记 pin1：pin1 豁免悬空、pin2 仍报（E001 pin×1）；独立焊盘单端网络×2、未标注位号 E002×1、缺板框 W003×1",
+  "expected_exit_code": 1,
+  "expected_error": 4,
+  "expected_warning": 1,
+  "expected_rule_ids": ["E001", "E002", "W003"],
+  "findings": [
+    {"rule_id": "E001", "designator": null, "kind": "pad"},
+    {"rule_id": "E001", "designator": null, "kind": "pad"},
+    {"rule_id": "E001", "designator": null, "kind": "pin"},
+    {"rule_id": "E002", "designator": null, "kind": "schematic"},
+    {"rule_id": "W003", "designator": null, "kind": "-"}
+  ]
+}

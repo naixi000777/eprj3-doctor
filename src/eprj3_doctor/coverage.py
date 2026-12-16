@@ -103,10 +103,14 @@ def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, di
                 "objects_checked": 0,
             }
         else:
+            assoc = (ir.get("board_association") or {}).get("unknown") or []
+            reason = "已执行"
+            if key == "sch_pcb_consistency" and assoc:
+                reason = f"已执行（板级作用域；关联不明对象未参与比较: {len(assoc)}）"
             rules[key] = {
                 "rule_id": rule_id,
                 "status": "executed",
-                "reason": "已执行",
+                "reason": reason,
                 "objects_checked": count,
             }
     return rules
@@ -176,6 +180,7 @@ def build_coverage(
     warnings = ir.get("parse_warnings", [])
     skipped = stats.get("skipped_objects", [])
     unknown = stats.get("unknown_record_types", {})
+    assoc_unknown = (ir.get("board_association") or {}).get("unknown") or []
 
     discovered = int(stats.get("documents_discovered", 0))
     parsed = int(stats.get("documents_parsed", 0))
@@ -183,7 +188,7 @@ def build_coverage(
 
     if parsed == 0 or recognized == 0:
         status = "MINIMAL"
-    elif parsed == discovered and not unknown and not skipped and not warnings:
+    elif parsed == discovered and not unknown and not skipped and not warnings and not assoc_unknown:
         status = "FULL"
     else:
         status = "PARTIAL"
@@ -203,6 +208,7 @@ def build_coverage(
         "skipped_objects": list(skipped),
         "rules": _build_rules_status(ir, cfg),
         "coverage_status": status,
+        "board_association_unknown": list(assoc_unknown),
         "effective_config": _effective_config(ir, cfg, profile=profile, config_path=config_path),
     }
 

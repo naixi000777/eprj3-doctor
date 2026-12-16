@@ -258,3 +258,25 @@ python -m unittest discover -s tests
 
 Windows PowerShell 下 unittest 进度走 stderr，`2>&1` 合并会触发 NativeCommandError 提示，
 以末尾 `OK` 与 `$LASTEXITCODE=0` 为准。
+# 原理图连通性保护（P1.6，2026-12-16 追加）
+
+## 语义边界
+
+- `verification_scope.pcb_semantics="covered"`：PCB 侧对象/拓扑/走线/丝印/板框/文档由 semantic_diff 覆盖。
+- `verification_scope.sch_connectivity="guarded_not_reconstructed"`：**原理图引脚→网络连通图未重建**；以 IR 级电气记录指纹（WIRE/wire-LINE/NETLABEL/PORT/器件电气 ATTR/引脚位置）做保守保护。
+- 「已覆盖语义一致」≠「整个工程电气语义完全一致」；后者需客户端网表导出对照（RTV 阶段 B）。
+
+## 触发与豁免
+
+- 电气记录增删改无法归因 → `unverified_electrical_changes` 非空 → **verdict=INCONCLUSIVE**（completeness=partial_sch_guarded）。
+- 豁免：①已覆盖修复意图（E002 位号赋值与 resolved finding 的 component_id 对应）；②`allowed_changes=[{object_id, fields}]` 显式白名单（`*` 通配）。
+- 噪声排除：ticket/client 外层元数据、段内记录顺序（IR 已归并）；非电气变化（图形线/图框）记 `informational_text_changes`，不触发 INCONCLUSIVE。
+- hard_fail（删器件/改网络/上下文不等/新增 finding）优先于 INCONCLUSIVE 判 FAIL。
+
+## 测试
+
+`tests/test_connectivity_guard.py` 八用例：加 WIRE/改 NETLABEL/删 PORT → INCONCLUSIVE；图形线 → informational；ticket bump+段内乱序 → 不误判；位号赋值豁免；白名单允许删 WIRE；好板自比 PASS+scope。
+
+## 局限
+
+PORT/NC 的 IR 暴露随 parser 演进；铺铜/层次网络/总线/多单元器件语义仍不覆盖（KNOWN_LIMITATIONS）。

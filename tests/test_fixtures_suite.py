@@ -1,4 +1,4 @@
-"""阶段 3 测试集：批量执行 tests/fixtures 下 7 个可运行对照案例。"""
+"""阶段 3 测试集：批量执行 tests/fixtures 下 12 个可运行对照案例。"""
 
 from __future__ import annotations
 
@@ -17,6 +17,8 @@ CASES = (
     "sch-pcb-mismatch",
     "no-outline",
     "client-native-minimal",
+    "multiboard-scope",
+    "nc-minimal",
 )
 
 

@@ -1,0 +1,13 @@
+{
+  "case": "multiboard-scope",
+  "description": "合成双板工程（Board1/Board2 各含 R1，跨板不报重复）；Board1 内 R2→R1 制造同板重复（E002×2）并连锁 E005（PCB 侧 R2 多余）×1；Board2 自身一致无告警",
+  "expected_exit_code": 1,
+  "expected_error": 3,
+  "expected_warning": 0,
+  "expected_rule_ids": ["E002", "E005"],
+  "findings": [
+    {"rule_id": "E002", "designator": "R1", "kind": "schematic"},
+    {"rule_id": "E002", "designator": "R1", "kind": "schematic"},
+    {"rule_id": "E005", "designator": "R2", "kind": "extra_in_pcb"}
+  ]
+}
