@@ -47,6 +47,8 @@
 
 ## 3. 支持范围内 precision / recall（仅已断言范围内案例，排除 boundary/out_of_scope/inconclusive）
 
+> **对外统一口径**：12 个案例 = 9 个进入支持范围内二分类统计（5 正确检出 + 4 正确排除）+ 1 边界案例 + 2 范围外案例。**不宣传为普遍准确率 100%**；本节 precision/recall 仅描述已断言的支持范围内子集。
+
 - 纳入案例数：9
 - TP=5，FP=0，FN=0
 - **precision** = 5/5 = 1.000
