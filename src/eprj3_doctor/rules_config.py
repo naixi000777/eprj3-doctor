@@ -65,6 +65,21 @@ DEFAULT_RULES_CONFIG: dict[str, Any] = {
             "lcsc_pattern": r"^C\d+$",
             "respect_add_into_bom": True,
         },
+        "sch_pcb_consistency": {
+            "id": "E005",
+            "name": "原理图与 PCB 位号不一致",
+            "enabled": True,
+            "severity": "error",
+            "respect_convert_to_pcb": True,
+            "check_missing_in_pcb": True,
+            "check_extra_in_pcb": True,
+        },
+        "board_outline_missing": {
+            "id": "W003",
+            "name": "PCB 板框缺失",
+            "enabled": True,
+            "severity": "warning",
+        },
     }
 }
 

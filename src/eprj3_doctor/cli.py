@@ -52,7 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     val_cmd.add_argument("--no-schema", action="store_true", help="跳过 JSON Schema 字段检查")
     val_cmd.add_argument("--quiet", action="store_true", help="忽略 info 级信息")
 
-    chk_cmd = subparsers.add_parser("check", help="对 .eprj3 工程执行 6 项离线体检并输出报告")
+    chk_cmd = subparsers.add_parser("check", help="对 .eprj3 工程执行 8 项离线体检并输出报告")
     chk_cmd.add_argument("target", help=".eprj3 工程目录或 .eprj3 索引文件路径")
     chk_cmd.add_argument(
         "-f",

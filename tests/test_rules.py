@@ -174,6 +174,36 @@ class RulesGoodAndBadCasesTest(unittest.TestCase):
         self.assertEqual(len(hits), 3)  # C1, C2, C3
         self.assertEqual({h["location"]["designator"] for h in hits}, {"C1", "C2", "C3"})
 
+    def test_bad_07_sch_pcb_designator_mismatch(self) -> None:
+        bad = _copy_good_board(self.tmp_dir, "bad_07")
+        # PCB 中 C3 的位号属性改为 C99：原理图侧 C3 缺失 + PCB 侧 C99 多余
+        _mutate_file_lines(
+            bad / "pcb" / "PCB1.epcb2",
+            lambda ls: [
+                l.replace('"value":"C3"', '"value":"C99"') if '"id":"28ce0dbf19655c97e18"' in l else l
+                for l in ls
+            ],
+        )
+        report = run_rules(parse_eprj3_project(bad).to_dict())
+        hits = [f for f in report["findings"] if f["rule_key"] == "sch_pcb_consistency"]
+        self.assertEqual(len(hits), 2)
+        self.assertEqual({h["extra"]["scope"] for h in hits}, {"missing_in_pcb", "extra_in_pcb"})
+        self.assertEqual({h["location"]["designator"] for h in hits}, {"C3", "C99"})
+        self.assertTrue(all(h["location"]["file"] and h["location"]["line"] for h in hits))
+
+    def test_bad_08_missing_board_outline(self) -> None:
+        bad = _copy_good_board(self.tmp_dir, "bad_08")
+        # 删除唯一的 BOARD_OUTLINE POLY 记录
+        _mutate_file_lines(
+            bad / "pcb" / "PCB1.epcb2",
+            lambda ls: [l for l in ls if '"id":"06bf6d5071462681"' not in l],
+        )
+        report = run_rules(parse_eprj3_project(bad).to_dict())
+        hits = [f for f in report["findings"] if f["rule_key"] == "board_outline_missing"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["severity"], "warning")
+        self.assertEqual(hits[0]["location"]["file"], "pcb/PCB1.epcb2")
+
     def test_custom_config_override_and_cli_reports_and_exit_codes(self) -> None:
         # 1) 好板 CLI check -> 退出码 0，产出 JSON 与 Markdown 报告
         json_out = self.tmp_dir / "good_report.json"
