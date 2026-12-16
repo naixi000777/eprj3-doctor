@@ -115,7 +115,15 @@
     "unexpected_changes": [],
     "deleted_objects": [],
     "added_objects": [],
-    "net_topology_equal": null
+    "net_topology_equal": null,
+    "sch_electrical_changes": [],
+    "unverified_electrical_changes": [],
+    "informational_text_changes": [],
+    "verification_scope": {
+      "pcb_semantics": "not_provided",
+      "sch_connectivity": "not_provided"
+    },
+    "verification_completeness": "findings_only"
   },
   "after_summary": {
     "total_findings": 0,

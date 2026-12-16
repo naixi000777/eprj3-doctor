@@ -28,7 +28,7 @@ REPO = Path(__file__).resolve().parents[1]
 AI_RUNS = REPO / "docs" / "ai-runs"
 OUT = REPO / "docs" / "compat-manifest.json"
 SCHEMA_VERSION = 1
-FREEZE_CODE_COMMIT = "184bad7"  # 赛事冻结代码版本（锚点常量，非统计结果）
+FREEZE_CODE_COMMIT = "c17ba74"  # RC1 冻结代码版本（锚点常量，非统计结果）
 
 # 模型快照前缀 → 厂商名（同一家厂商只计一次）。
 VENDOR_BY_MODEL_PREFIX: tuple[tuple[str, str], ...] = (
@@ -37,12 +37,14 @@ VENDOR_BY_MODEL_PREFIX: tuple[tuple[str, str], ...] = (
     ("glm", "智谱 GLM"),
     ("kimi", "Moonshot Kimi"),
     ("minimax", "MiniMax"),
+    ("qwen", "Qwen (Alibaba)"),
 )
 
 # 通道类型披露键（顺序即文档展示顺序）。
 CHANNEL_PROXY = "third_party_openai_compatible_proxy"
 CHANNEL_CLI = "local_cli_adapter"
 CHANNEL_DIRECT = "official_direct"
+CHANNEL_LOCAL_PROXY = "local_reverse_proxy"
 PROXY_HOST_MARKER = "uuapi.io"
 
 
@@ -76,8 +78,18 @@ def channel_of(d: dict) -> str:
     prov = d.get("provider")
     if prov == "agy-cli":
         return CHANNEL_CLI
+    if prov is None:
+        resp = d.get("response_body") or {}
+        if isinstance(resp, dict) and (resp.get("adapter_meta") or resp.get("provider") == "agy-cli"):
+            return CHANNEL_CLI
+        base = str(d.get("api_base", ""))
+        if "127.0.0.1" in base or "localhost" in base:
+            return CHANNEL_LOCAL_PROXY
+        return CHANNEL_PROXY if PROXY_HOST_MARKER in base else CHANNEL_DIRECT
     if prov == "openai-compatible":
         base = str(d.get("api_base", ""))
+        if "127.0.0.1" in base or "localhost" in base:
+            return CHANNEL_LOCAL_PROXY
         # 经 uuapi.io 的 OpenAI 兼容端点一律记为第三方代理；其余 OpenAI 兼容端点
         # 视为官方直连（当前归档中不存在，故 official_direct 计算结果为 0）。
         return CHANNEL_PROXY if PROXY_HOST_MARKER in base else CHANNEL_DIRECT
@@ -220,6 +232,12 @@ def build_manifest() -> dict:
             "endpoint": "厂商官方 API（本矩阵未使用）",
             "vendors": chan_vendors(CHANNEL_DIRECT),
             "runs": len(direct),
+        },
+        CHANNEL_LOCAL_PROXY: {
+            "label": "本地反向代理",
+            "endpoint": "http://127.0.0.1:8787/v1（免钥，模型身份以返回 model 字段为准）",
+            "vendors": chan_vendors(CHANNEL_LOCAL_PROXY),
+            "runs": len(chan_runs(CHANNEL_LOCAL_PROXY)),
         },
     }
 

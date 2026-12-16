@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "freeze_code_commit": "184bad7",
+  "freeze_code_commit": "c17ba74",
   "generated_from": "docs/ai-runs/*.json",
   "counting_rule": "共同基准=覆盖全部 fixture 的(厂商,模型)运行；额外模型补充=其余运行；厂商按家计一次",
   "channel_types": {
@@ -28,6 +28,14 @@
       "endpoint": "厂商官方 API（本矩阵未使用）",
       "vendors": [],
       "runs": 0
+    },
+    "local_reverse_proxy": {
+      "label": "本地反向代理",
+      "endpoint": "http://127.0.0.1:8787/v1（免钥，模型身份以返回 model 字段为准）",
+      "vendors": [
+        "Qwen (Alibaba)"
+      ],
+      "runs": 4
     }
   },
   "vendors": [
@@ -43,9 +51,9 @@
           "file": "docs/ai-runs/deepseek-v4-pro-0813-client-native-minimal.json",
           "fixture": "client-native-minimal",
           "model": "deepseek-v4-pro-0813",
-          "requested_at": "2026-12-16T06:18:24+00:00",
+          "requested_at": "2026-12-16T07:31:04+00:00",
           "prompt_sha12": "4bc64f7d8a6b",
-          "request_id": "chatcmpl-e5333140b8cf45f684cdb363",
+          "request_id": "chatcmpl-3be3e62645dd4fe782ecc7b5",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -53,9 +61,9 @@
           "file": "docs/ai-runs/deepseek-v4-pro-0813-sch-pcb-mismatch.json",
           "fixture": "sch-pcb-mismatch",
           "model": "deepseek-v4-pro-0813",
-          "requested_at": "2026-12-16T06:17:42+00:00",
-          "prompt_sha12": "cbc8e33302a6",
-          "request_id": "chatcmpl-dcee1309f665483a890bb454",
+          "requested_at": "2026-12-16T07:25:18+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "chatcmpl-a446d04a0e4945e29a8f211b",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -63,9 +71,9 @@
           "file": "docs/ai-runs/deepseek-v4.1-flash-1214-client-native-minimal.json",
           "fixture": "client-native-minimal",
           "model": "deepseek-v4.1-flash-1214",
-          "requested_at": "2026-12-16T06:15:32+00:00",
+          "requested_at": "2026-12-16T07:13:24+00:00",
           "prompt_sha12": "4bc64f7d8a6b",
-          "request_id": "f495a375-8f87-43e3-a45e-573d45e403cd",
+          "request_id": "39f61279-3689-4871-8002-81aeb8a5b08b",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -73,9 +81,9 @@
           "file": "docs/ai-runs/deepseek-v4.1-flash-1214-good-board.json",
           "fixture": "good-board",
           "model": "deepseek-v4.1-flash-1214",
-          "requested_at": "2026-12-16T06:14:17+00:00",
+          "requested_at": "2026-12-16T07:12:55+00:00",
           "prompt_sha12": "9fd7ba74902e",
-          "request_id": "c15c0c98-689d-491f-b5e6-6cdf96bf8df2",
+          "request_id": "2f021721-a4d1-4924-b7e9-4544b8d0d2da",
           "static_exit": 0,
           "fact_check": "OK"
         },
@@ -83,9 +91,9 @@
           "file": "docs/ai-runs/deepseek-v4.1-flash-1214-sch-pcb-mismatch.json",
           "fixture": "sch-pcb-mismatch",
           "model": "deepseek-v4.1-flash-1214",
-          "requested_at": "2026-12-16T06:14:50+00:00",
-          "prompt_sha12": "cbc8e33302a6",
-          "request_id": "05ad543a-a572-43f1-ae14-d0085b548bd6",
+          "requested_at": "2026-12-16T07:13:04+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "b707ef70-15f6-4fd3-bc4e-9788d4ad22ba",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -93,9 +101,9 @@
           "file": "docs/ai-runs/deepseek-v4.1-flash-1214-silk-over-pad.json",
           "fixture": "silk-over-pad",
           "model": "deepseek-v4.1-flash-1214",
-          "requested_at": "2026-12-16T06:16:42+00:00",
+          "requested_at": "2026-12-16T07:13:47+00:00",
           "prompt_sha12": "bec1fa4d61f3",
-          "request_id": "3ef4c20b-3b2c-44c8-b3c8-d3b1499bc085",
+          "request_id": "5f0920cc-1727-4e4d-adb8-f7a21f050a3d",
           "static_exit": 0,
           "fact_check": "OK"
         }
@@ -112,9 +120,9 @@
           "file": "docs/ai-runs/google-gemini-4-hydrogen-high-client-native-minimal.json",
           "fixture": "client-native-minimal",
           "model": "gemini-4-hydrogen-high",
-          "requested_at": "2026-12-16T06:16:05+00:00",
+          "requested_at": "2026-12-16T07:14:56+00:00",
           "prompt_sha12": "4bc64f7d8a6b",
-          "request_id": "e5b92523-1fe7-43b6-9685-3e0187cca8d6",
+          "request_id": "bd982019-024e-42fb-95e5-21ea95387317",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -122,9 +130,9 @@
           "file": "docs/ai-runs/google-gemini-4-hydrogen-high-good-board.json",
           "fixture": "good-board",
           "model": "gemini-4-hydrogen-high",
-          "requested_at": "2026-12-16T06:14:30+00:00",
+          "requested_at": "2026-12-16T07:14:03+00:00",
           "prompt_sha12": "9fd7ba74902e",
-          "request_id": "debc0178-2607-4356-b26b-daec11a31cd7",
+          "request_id": "b2850685-96bf-480f-bc31-03c240ae9e67",
           "static_exit": 0,
           "fact_check": "OK"
         },
@@ -132,9 +140,9 @@
           "file": "docs/ai-runs/google-gemini-4-hydrogen-high-sch-pcb-mismatch.json",
           "fixture": "sch-pcb-mismatch",
           "model": "gemini-4-hydrogen-high",
-          "requested_at": "2026-12-16T06:15:10+00:00",
-          "prompt_sha12": "cbc8e33302a6",
-          "request_id": "8908caa4-ab0c-4ddd-be49-f5ad3dee609c",
+          "requested_at": "2026-12-16T07:14:25+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "f45fe739-799f-46d1-b1b2-f7e650bef0b1",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -142,9 +150,9 @@
           "file": "docs/ai-runs/google-gemini-4-hydrogen-high-silk-over-pad.json",
           "fixture": "silk-over-pad",
           "model": "gemini-4-hydrogen-high",
-          "requested_at": "2026-12-16T06:16:58+00:00",
+          "requested_at": "2026-12-16T07:15:35+00:00",
           "prompt_sha12": "bec1fa4d61f3",
-          "request_id": "e3cd63da-0493-4599-8b44-2a90ba261703",
+          "request_id": "58d41d89-445a-4102-abce-8b5d7df9505d",
           "static_exit": 0,
           "fact_check": "OK"
         }
@@ -161,9 +169,9 @@
           "file": "docs/ai-runs/minimax-m4-client-native-minimal.json",
           "fixture": "client-native-minimal",
           "model": "minimax-m4",
-          "requested_at": "2026-12-16T06:33:13+00:00",
+          "requested_at": "2026-12-16T07:18:55+00:00",
           "prompt_sha12": "4bc64f7d8a6b",
-          "request_id": "098125603d4f4df0a8a24f1421d27c54",
+          "request_id": "b4d3ad7124e54b82b68bfa2efcca09c0",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -171,9 +179,9 @@
           "file": "docs/ai-runs/minimax-m4-good-board.json",
           "fixture": "good-board",
           "model": "minimax-m4",
-          "requested_at": "2026-12-16T06:32:19+00:00",
+          "requested_at": "2026-12-16T07:18:12+00:00",
           "prompt_sha12": "9fd7ba74902e",
-          "request_id": "e9cb8002d11040bebefe2f3d2f6105cf",
+          "request_id": "5808737c4745452b82bad21388e22336",
           "static_exit": 0,
           "fact_check": "OK"
         },
@@ -181,9 +189,9 @@
           "file": "docs/ai-runs/minimax-m4-sch-pcb-mismatch.json",
           "fixture": "sch-pcb-mismatch",
           "model": "minimax-m4",
-          "requested_at": "2026-12-16T06:32:37+00:00",
-          "prompt_sha12": "cbc8e33302a6",
-          "request_id": "6898fc6183784be1819150717a9103ae",
+          "requested_at": "2026-12-16T07:18:36+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "efdae88ef8e142d7be0f9e530a0f8044",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -191,9 +199,9 @@
           "file": "docs/ai-runs/minimax-m4-silk-over-pad.json",
           "fixture": "silk-over-pad",
           "model": "minimax-m4",
-          "requested_at": "2026-12-16T06:33:41+00:00",
+          "requested_at": "2026-12-16T07:19:25+00:00",
           "prompt_sha12": "bec1fa4d61f3",
-          "request_id": "e49da8ac71f94b77b39255646ce0d800",
+          "request_id": "8fba1fe13c404d8e937cd2cb854cf8f0",
           "static_exit": 0,
           "fact_check": "OK"
         }
@@ -210,9 +218,9 @@
           "file": "docs/ai-runs/moonshot-kimi-k3.1-pro-client-native-minimal.json",
           "fixture": "client-native-minimal",
           "model": "kimi-k3.1-pro",
-          "requested_at": "2026-12-16T06:31:39+00:00",
+          "requested_at": "2026-12-16T07:17:18+00:00",
           "prompt_sha12": "4bc64f7d8a6b",
-          "request_id": "chatcmpl-6187df08148e4fe9b423f20e",
+          "request_id": "chatcmpl-3668b17ad25d44e285a77ab6",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -220,9 +228,9 @@
           "file": "docs/ai-runs/moonshot-kimi-k3.1-pro-good-board.json",
           "fixture": "good-board",
           "model": "kimi-k3.1-pro",
-          "requested_at": "2026-12-16T06:31:16+00:00",
+          "requested_at": "2026-12-16T07:16:25+00:00",
           "prompt_sha12": "9fd7ba74902e",
-          "request_id": "chatcmpl-0c79aa67f8be4150a59660da",
+          "request_id": "chatcmpl-1b2a5c58679841f793c86705",
           "static_exit": 0,
           "fact_check": "OK"
         },
@@ -230,9 +238,9 @@
           "file": "docs/ai-runs/moonshot-kimi-k3.1-pro-sch-pcb-mismatch.json",
           "fixture": "sch-pcb-mismatch",
           "model": "kimi-k3.1-pro",
-          "requested_at": "2026-12-16T06:31:24+00:00",
-          "prompt_sha12": "cbc8e33302a6",
-          "request_id": "chatcmpl-3b1e6db28ad643c5af264e37",
+          "requested_at": "2026-12-16T07:16:42+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "chatcmpl-f5cdfcdc6d104ccca4d2c75c",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -240,9 +248,58 @@
           "file": "docs/ai-runs/moonshot-kimi-k3.1-pro-silk-over-pad.json",
           "fixture": "silk-over-pad",
           "model": "kimi-k3.1-pro",
-          "requested_at": "2026-12-16T06:32:06+00:00",
+          "requested_at": "2026-12-16T07:17:53+00:00",
           "prompt_sha12": "bec1fa4d61f3",
-          "request_id": "chatcmpl-c095df94ed2e435c95f7bd46",
+          "request_id": "chatcmpl-ad49e96f5ce5465fbdb07aa6",
+          "static_exit": 0,
+          "fact_check": "OK"
+        }
+      ]
+    },
+    {
+      "name": "Qwen (Alibaba)",
+      "channel": "local_reverse_proxy",
+      "models": [
+        "qwen4-max"
+      ],
+      "runs": [
+        {
+          "file": "docs/ai-runs/qwen-qwen4-max-client-native-minimal.json",
+          "fixture": "client-native-minimal",
+          "model": "qwen4-max",
+          "requested_at": "2026-12-16T07:20:22+00:00",
+          "prompt_sha12": "4bc64f7d8a6b",
+          "request_id": "chatcmpl-b8816a57-9096-9ded-958b-546bf62e1efb",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/qwen-qwen4-max-good-board.json",
+          "fixture": "good-board",
+          "model": "qwen4-max",
+          "requested_at": "2026-12-16T07:18:30+00:00",
+          "prompt_sha12": "9fd7ba74902e",
+          "request_id": "chatcmpl-802a2961-8e00-9ebc-9e0c-0f1d25bb782e",
+          "static_exit": 0,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/qwen-qwen4-max-sch-pcb-mismatch.json",
+          "fixture": "sch-pcb-mismatch",
+          "model": "qwen4-max",
+          "requested_at": "2026-12-16T07:19:08+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "chatcmpl-94b3dd4d-c861-98ec-9026-7789b2a44988",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/qwen-qwen4-max-silk-over-pad.json",
+          "fixture": "silk-over-pad",
+          "model": "qwen4-max",
+          "requested_at": "2026-12-16T07:21:16+00:00",
+          "prompt_sha12": "bec1fa4d61f3",
+          "request_id": "chatcmpl-9fb96821-75fa-93d6-ba45-727da9e054fc",
           "static_exit": 0,
           "fact_check": "OK"
         }
@@ -259,9 +316,9 @@
           "file": "docs/ai-runs/zhipu-glm-5.4-client-native-minimal.json",
           "fixture": "client-native-minimal",
           "model": "glm-5.4",
-          "requested_at": "2026-12-16T06:30:56+00:00",
+          "requested_at": "2026-12-16T07:16:10+00:00",
           "prompt_sha12": "4bc64f7d8a6b",
-          "request_id": "chatcmpl-8e78ace3f2424a86b0e55142",
+          "request_id": "chatcmpl-d61ed88789d94e8aae25a822",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -269,9 +326,9 @@
           "file": "docs/ai-runs/zhipu-glm-5.4-good-board.json",
           "fixture": "good-board",
           "model": "glm-5.4",
-          "requested_at": "2026-12-16T06:30:42+00:00",
+          "requested_at": "2026-12-16T07:15:59+00:00",
           "prompt_sha12": "9fd7ba74902e",
-          "request_id": "chatcmpl-024ae4c0d2eb421c8e8fb59c",
+          "request_id": "chatcmpl-62843b6166264101a854d2e8",
           "static_exit": 0,
           "fact_check": "OK"
         },
@@ -279,9 +336,9 @@
           "file": "docs/ai-runs/zhipu-glm-5.4-sch-pcb-mismatch.json",
           "fixture": "sch-pcb-mismatch",
           "model": "glm-5.4",
-          "requested_at": "2026-12-16T06:30:48+00:00",
-          "prompt_sha12": "cbc8e33302a6",
-          "request_id": "chatcmpl-4e522c11e57144ca83068b08",
+          "requested_at": "2026-12-16T07:16:04+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "chatcmpl-65a403fc22484b878c40fac4",
           "static_exit": 1,
           "fact_check": "OK"
         },
@@ -289,9 +346,9 @@
           "file": "docs/ai-runs/zhipu-glm-5.4-silk-over-pad.json",
           "fixture": "silk-over-pad",
           "model": "glm-5.4",
-          "requested_at": "2026-12-16T06:31:09+00:00",
+          "requested_at": "2026-12-16T07:16:18+00:00",
           "prompt_sha12": "bec1fa4d61f3",
-          "request_id": "chatcmpl-86f060b989de478ab2ea647e",
+          "request_id": "chatcmpl-64c031245e444dc68ffbede2",
           "static_exit": 0,
           "fact_check": "OK"
         }
@@ -299,11 +356,11 @@
     }
   ],
   "totals": {
-    "vendors": 5,
-    "models": 6,
-    "common_benchmark_runs": 20,
+    "vendors": 6,
+    "models": 7,
+    "common_benchmark_runs": 24,
     "extra_model_runs": 2,
-    "total_runs": 22
+    "total_runs": 26
   },
   "fixtures": [
     "client-native-minimal",
@@ -314,7 +371,7 @@
   "prompt_sha_per_fixture": {
     "client-native-minimal": "4bc64f7d8a6b",
     "good-board": "9fd7ba74902e",
-    "sch-pcb-mismatch": "cbc8e33302a6",
+    "sch-pcb-mismatch": "3e322f0f11c1",
     "silk-over-pad": "bec1fa4d61f3"
   }
 }

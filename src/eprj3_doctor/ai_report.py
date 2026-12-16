@@ -73,7 +73,11 @@ def resolve_ai_config(
     eff_base = eff_base.rstrip("/")
 
     missing: list[str] = []
-    if provider not in ("agy", "agy-cli") and not api_key:
+    loopback = (
+        (urlsplit(eff_base).hostname or "") in ("localhost", "127.0.0.1", "::1")
+        and os.environ.get("EPRJ3_AI_LOCAL_NO_KEY") == "1"
+    )
+    if provider not in ("agy", "agy-cli") and not api_key and not loopback:
         missing.append("EPRJ3_AI_API_KEY（API 密钥，仅从环境变量读取）")
     if not eff_model:
         missing.append("EPRJ3_AI_MODEL 或 --ai-model（厂商与模型版本，赛事要求注明，无默认值）")
@@ -279,10 +283,11 @@ def request_ai_analysis(
     req = urllib.request.Request(
         url,
         data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-        },
+        headers=(
+            {"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"}
+            if api_key
+            else {"Content-Type": "application/json"}
+        ),
         method="POST",
     )
 

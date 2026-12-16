@@ -50,22 +50,29 @@ def main() -> int:
             print(f"[SKIP] {name}: unknown vendor")
             continue
         key = os.environ.get(v["key_env"]) if v["key_env"] else None
-        if v["key_env"] and not key:
+        loopback = v["base"] and ("127.0.0.1" in v["base"] or "localhost" in v["base"])
+        if v["key_env"] and not key and not loopback:
             print(f"[SKIP] {name}: credential env {v['key_env']} absent（不计入兼容性结果）")
             results.append((name, "SKIP", 0))
             continue
+        if not key and loopback:
+            key = ""  # 本地反代免钥
+            env_base["EPRJ3_AI_LOCAL_NO_KEY"] = "1"
         ok = 0
         for fx in FIXTURES:
             env = {**env_base}
             env.pop("EPRJ3_AI_PROVIDER", None)
             cmd = [sys.executable, "-m", "eprj3_doctor.cli", "check", str(REPO / "tests" / "fixtures" / fx / "project"),
                    "--ai-report", "--ai-model", v["model"], "--ai-timeout", "240",
-                   "--ai-log", str(REPO / "docs" / "ai-runs" / f"{name}-{v['model']}-{fx}.json"),
-                   "--format", "markdown", "--md-out", str(REPO / "docs" / "ai-runs" / f"{name}-{v['model']}-{fx}.md")]
+                   "--ai-log", str(REPO / "docs" / "ai-runs" / f"{v['model']}-{fx}.json"),
+                   "--format", "markdown", "--md-out", str(REPO / "docs" / "ai-runs" / f"{v['model']}-{fx}.md")]
             if name == "google":
                 env["EPRJ3_AI_PROVIDER"] = "agy"
             else:
-                env["EPRJ3_AI_API_KEY"] = key
+                if key:
+                    env["EPRJ3_AI_API_KEY"] = key
+                else:
+                    env.pop("EPRJ3_AI_API_KEY", None)
                 cmd += ["--ai-api-base", v["base"]]
             r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", env=env, cwd=REPO)
             expected = 0 if fx in ("good-board", "silk-over-pad") else 1

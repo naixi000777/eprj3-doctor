@@ -52,44 +52,53 @@
 
 ## AI 诊断建议（模型：gemini-4-hydrogen-high）
 
-### 1. 根因分析
-
-本次工程 `eprj3-example`（`format: folder`）共检出 `2` 项问题（`error: 2`、`warning: 0`、`info: 0`，`passed: false`），全部集中在规则 `E005`（`sch_pcb_consistency`：原理图与 PCB 位号不一致）；其余已启用的规则（`E001`~`E004`、`E006`、`W001`~`W004`）均未触发问题，`W005`（`info`）处于 `enabled: false` 未启用状态。
-
-#### 规则 `E005`（`sch_pcb_consistency` / 原理图与 PCB 位号不一致）— 2 项 `error`
-
-1. **涉事对象与位置**：
-   - PCB 侧多出元件：`C99`（`component_id: 28ce0dbf19655c97`），位于 `pcb/PCB1.epcb2` 第 `371` 行，坐标 `(16.211697 mm, 3.010225 mm)` / `(638.2558 mil, 118.5128 mil)`，`net_name: null`，判定范围为 `scope: extra_in_pcb`。
-   - 原理图侧缺失对应 PCB 元件：`C3`（`component_id: 878b7700aa00b06f`），位于 `sch/Schematic1/P2.esch2` 第 `374` 行，坐标 `(147.32 mm, -102.87 mm)` / `(5800.0 mil, -4050.0 mil)`，`net_name: null`，判定范围为 `scope: missing_in_pcb`。
-
-2. **可能的工程成因**：
-   - **单侧改位号未执行 ECO 同步**：在 `pcb/PCB1.epcb2` 中直接将原器件手动重命名为 `C99`，或在 `sch/Schematic1/P2.esch2` 中将原器件重新编号/修改为 `C3` 后，未执行“更新/转换原理图到 PCB”或“从 PCB 更新到原理图”，导致 `C3` 与 `C99` 失配（两者 `component_id` 不同，分别为 `878b7700aa00b06f` 与 `28ce0dbf19655c97`，提示可能是各自独立修改或替换器件所致）。
-   - **单侧增删器件**：在原理图 `sch/Schematic1/P2.esch2` 新增或保留了 `C3` 但未同步导入 `pcb/PCB1.epcb2`；同时在 `pcb/PCB1.epcb2` 中直接放置了无原理图来源的 `C99`（或从原理图删除了原器件后未同步删除 PCB 上对应元件）。
-   - **变体或子图范围差异**：工程包含 `sch\Schematic1\Schematic1.evar`（`sch_variants`）以及 `Simulation1`、`Simulation2` 等仿真原理图文件，若在修改位号或筛选同步对象时未以 `Schematic1` 主原理图与 `PCB1.epcb2` 完整双向校验，也会产生单侧孤立位号。
+**结论**：工程 `eprj3-example`（`format: "folder"`）体检未通过（`passed: false`），共检出 2 条 `error`（`warning: 0`，`info: 0`），全部集中在规则 `E005`（`sch_pcb_consistency` / 原理图与 PCB 位号不一致）。
 
 ---
 
-### 2. 修复清单（按优先级排序）
+### 一、根因分析
 
-当前仅存在 `error` 级别问题（`warning: 0`，`info: 0`）。
+#### 规则 `E005`（`sch_pcb_consistency` — 原理图与 PCB 位号不一致，共 2 条 `error`）
 
-#### 优先级 P0（`error`）
+两条问题均关联同一块板卡 `board: "b928e3404d112d89"`，且 `net_name` 均为 `null`：
+1. **PCB 侧多余元件（`scope: "extra_in_pcb"`）**：`pcb/PCB1.epcb2` 第 `371` 行存在位号 `C99`（`component_id: "28ce0dbf19655c97"`），位于 `(16.211697 mm, 3.010225 mm)` / `(638.2558 mil, 118.5128 mil)`，在原理图中无对应器件。
+2. **PCB 侧缺失元件（`scope: "missing_in_pcb"`）**：`sch/Schematic1/P2.esch2` 第 `374` 行存在位号 `C3`（`component_id: "878b7700aa00b06f"`），位于 `(147.32 mm, -102.87 mm)` / `(5800.0 mil, -4050.0 mil)`，未出现在 `pcb/PCB1.epcb2` 中。
 
-1. **修复 `E005` — 处理 PCB 多余元件 `C99`（`scope: extra_in_pcb`）**
-   - **定位**：打开 `pcb/PCB1.epcb2`，跳转至坐标 `(16.211697 mm, 3.010225 mm)` / `(638.2558 mil, 118.5128 mil)`（对应文件第 `371` 行，`component_id: 28ce0dbf19655c97`），选中位号 `C99`。
-   - **核对与修改**：
-     - 情况 A（`C99` 实际对应原理图中的 `C3`）：若确认两者为同一颗物料的位号错位，先在嘉立创 EDA 专业版中统一目标位号（例如将 PCB 中 `C99` 改为 `C3`，或以原理图为准通过元件关联/重新匹配 `component_id` 后执行同步）。
-     - 情况 B（`C99` 为 PCB 侧误放或已废弃的元件）：确认其所属网络与焊盘连接关系（报告中 `net_name` 为 `null`），在 `pcb/PCB1.epcb2` 中直接删除 `C99`。
-     - 情况 C（`C99` 确需保留在板级设计中，如测试/预留器件）：在 `sch/Schematic1/` 对应原理图页补画该器件并赋予位号 `C99`，使其纳入原理图网表与 BOM 管理。
+**可能的工程成因**：
+- **原理图或 PCB 单侧改动后未执行双向同步**：在 `sch/Schematic1/P2.esch2` 中新增、替换或重命名了 `C3` 后，未执行「更新到 PCB」；或者在 `pcb/PCB1.epcb2` 中直接手动放置/修改了 `C99` 的位号，未反向同步至原理图。
+- **器件被删除重放导致内部 ID 失配**：`C99`（`28ce0dbf19655c97`）与 `C3`（`878b7700aa00b06f`）的 `component_id` 不同。若原计划为同一颗电容，可能是在原理图中删除旧器件并重新放置（生成新 `component_id` 并编号为 `C3`），或对原理图执行了重新编号，而 PCB 端仍保留旧器件 `C99`。
+- **多页原理图或变体配置同步遗漏**：工程包含 `sch\Schematic1\P1.esch2`、`P2.esch2`、`P3.esch2` 及变体文件 `sch\Schematic1\Schematic1.evar`，若仅针对部分上下文做过变更或未全量导入变更，容易导致 `P2.esch2` 中的 `C3` 漏同步。
+- **DFM / 制造风险**：位号与实物焊盘不匹配会导致 BOM 清单与坐标文件（CPL）/ PCB 丝印冲突，SMT 贴片或手工焊接时会出现 `C3` 无处贴装、`C99` 无 BOM 物料对应的装配错误；若 `panel\Panel1.epan2` 引用了该 PCB，问题会进一步带入拼板投产文件。
 
-2. **修复 `E005` — 处理原理图漏同步元件 `C3`（`scope: missing_in_pcb`）**
-   - **定位**：打开 `sch/Schematic1/P2.esch2`，跳转至坐标 `(147.32 mm, -102.87 mm)` / `(5800.0 mil, -4050.0 mil)`（对应文件第 `374` 行，`component_id: 878b7700aa00b06f`），选中位号 `C3`。
-   - **核对与修改**：
-     - 若上一步未将 `C99` 合并为 `C3`，且 `C3` 属于需要投板焊接的原理图器件：确认 `C3` 已正确分配封装与网络后，在原理图界面执行“设计 -> 更新/转换原理图到 PCB”，将其导入 `pcb/PCB1.epcb2` 并完成布局布线。
-     - 若 `C3` 为冗余或已取消器件：从 `sch/Schematic1/P2.esch2` 中删除 `C3`（若该器件仅用于仿真且不应进 PCB，应将其移至仿真工程页或按工程规范处理，避免留在主原理图 `Schematic1` 中），随后保存工程。
+*(注：规则目录中已启用的 `E001`–`E004`、`E006`、`W001`–`W004` 均未检出问题；`W005`「测试点覆盖统计建议」当前 `enabled: false`。)*
 
-3. **全量复检与后续关联文件确认**
-   - 执行一次“原理图更新到 PCB”的差异预览，确认 `C3` 与 `C99` 的差异项完全消失，且未引入 `E001`（未连接网络 / 悬空引脚）、`E002`（位号重复 / 缺失）或 `E003`（封装缺失）等新错误。
-   - 由于工程包含拼板文件 `panel\Panel1.epan2`，在 `pcb/PCB1.epcb2` 修改完成后，同步刷新/更新 `panel\Panel1.epan2` 并重新运行静态规则体检，确认 `total_findings` 降为 `0`、`passed: true`。
+---
 
-> 补充说明：规则 `W005`（`测试点覆盖统计建议`，`severity: info`）当前处于 `enabled: false` 状态，若量产阶段需要评估测试点覆盖率，可在体检配置中启用该规则后再做一轮检查。
+### 二、修复清单（按优先级排序）
+
+#### 优先级 1：`error`（必须修复，共 2 条）
+
+1. **核对并处理 `E005`（`C99` 多余与 `C3` 缺失 — `board: "b928e3404d112d89"`）**
+   - **步骤 1（定位核实）**：
+     - 在嘉立创 EDA 专业版中打开 `sch/Schematic1/P2.esch2`，定位坐标 `(147.32 mm, -102.87 mm)`（对应 `5800.0 mil, -4050.0 mil`，第 `374` 行）处的 `C3`（`component_id: "878b7700aa00b06f"`），确认其器件属性、所在子电路及设计意图。
+     - 打开 `pcb/PCB1.epcb2`，定位坐标 `(16.211697 mm, 3.010225 mm)`（对应 `638.2558 mil, 118.5128 mil`，第 `371` 行）处的 `C99`（`component_id: "28ce0dbf19655c97"`），检查其当前连接状态、布局位置与 `net_name` 为 `null` 的原因。
+   - **步骤 2（按实际设计意图二选一修复）**：
+     - **情况 A：`C99` 与 `C3` 实为同一器件（位号或 ID 漂移）**
+       1. 若以原理图 `C3` 为准：先记录 `pcb/PCB1.epcb2` 中 `C99` 的精确坐标 `(16.211697 mm, 3.010225 mm)` 与角度，删除 `pcb/PCB1.epcb2` 中多余的 `C99`，在原理图 `Schematic1` 中执行「设计 → 更新/转换原理图到 PCB」，将 `C3` 导入 `pcb/PCB1.epcb2` 后移回原位并重新连线覆铜。
+       2. 若以 PCB 位号 `C99` 为准：先检查原理图是否存在重名冲突，在 `sch/Schematic1/P2.esch2` 将 `C3` 改为 `C99`（或通过 PCB 反标 / 重新关联唯一 ID 同步），确认两者 `component_id` 与位号完全一致。
+     - **情况 B：`C99` 为废弃/误放元件，`C3` 为新增漏同步元件**
+       1. 在 `pcb/PCB1.epcb2` 中删除冗余元件 `C99`（坐标 `16.211697 mm, 3.010225 mm`）。
+       2. 在 `Schematic1` 执行「更新/转换原理图到 PCB」，将 `sch/Schematic1/P2.esch2` 的 `C3` 同步导入 `pcb/PCB1.epcb2`，完成布局、布线及丝印调整。
+   - **步骤 3（变体与拼板联动刷新）**：
+     - 若工程使用 `sch\Schematic1\Schematic1.evar` 装配变体，检查 `C3` 在变体中的贴装/位号状态是否一致。
+     - 保存原理图与 `pcb/PCB1.epcb2` 后，同步刷新 `panel\Panel1.epan2`（避免拼板引用旧版 PCB 数据）。
+   - **步骤 4（复检验证）**：
+     - 重新运行工程体检工具，确认 `E005` 清零且 `total_findings: 0`、`passed: true`。
+
+#### 优先级 2：`warning`（0 条）
+
+- 当前报告无 `warning` 级别问题，无需操作。
+
+#### 优先级 3：`info`（0 条）
+
+- 当前报告无 `info` 级别问题；`W005`（测试点覆盖统计建议，`severity: "info"`）当前为 `enabled: false`，如后续进入量产测试/治具评估阶段，可按需开启该规则以补充测试点覆盖率统计。

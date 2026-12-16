@@ -1,0 +1,62 @@
+{
+  "request_body": {
+    "model": "qwen4-max",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"eprj3-example\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\P1.esch2\",\n      \"sch\\\\Schematic1\\\\P2.esch2\",\n      \"sch\\\\Schematic1\\\\P3.esch2\",\n      \"sch\\\\Simulation1\\\\Simulide1.esch2\",\n      \"sch\\\\Simulation2\\\\NGspice1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\",\n      \"sch\\\\Simulation1\\\\Simulation1.ecfg\",\n      \"sch\\\\Simulation2\\\\Simulation2.ecfg\"\n    ],\n    \"sch_variants\": [\n      \"sch\\\\Schematic1\\\\Schematic1.evar\"\n    ],\n    \"pcbs\": [\n      \"pcb\\\\PCB1.epcb2\"\n    ],\n    \"panels\": [\n      \"panel\\\\Panel1.epan2\"\n    ]\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 1,\n  \"error\": 0,\n  \"warning\": 1,\n  \"info\": 0,\n  \"by_rule\": {\n    \"silkscreen_clearance\": 1\n  },\n  \"passed\": true\n}\n\n【问题明细】（共 1 条，全部展示）\n[\n  {\n    \"rule_id\": \"W001\",\n    \"rule_key\": \"silkscreen_clearance\",\n    \"rule_name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"message\": \"丝印 'C1' 压到焊盘 C1:2\",\n    \"location\": {\n      \"designator\": \"C1\",\n      \"net_name\": \"VCC\",\n      \"x_mm\": 7.337781,\n      \"y_mm\": 7.221982,\n      \"x_mil\": 288.889,\n      \"y_mil\": 284.33,\n      \"file\": \"pcb/PCB1.epcb2\",\n      \"line\": 361\n    },\n    \"extra\": {\n      \"issue\": \"silk_on_pad\",\n      \"silk_text\": \"C1\",\n      \"pad_id\": \"af904f310668056e:e15\"\n    }\n  }\n]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "qwen4-max",
+  "api_base": "http://127.0.0.1:8787/v1",
+  "requested_at": "2026-12-16T07:21:16+00:00",
+  "project_name": "eprj3-example",
+  "summary": {
+    "total_findings": 1,
+    "error": 0,
+    "warning": 1,
+    "info": 0,
+    "by_rule": {
+      "silkscreen_clearance": 1
+    },
+    "passed": true
+  },
+  "provider": "openai-compatible",
+  "response_body": {
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": "Let me analyze the report. Only 1 warning: W001 silkscreen on pad, C1 text overlapping pad C1:2, net VCC, location x 7.337781mm y 7.221982mm, file pcb/PCB1.epcb2 line 361, pad_id af904f310668056e:e15.\n\nProvide root cause analysis and prioritized fix list. No errors. passed: true. Should note overall pass but one warning to fix. Give concrete steps in 嘉立创EDA专业版: 移动位号丝印、调整字号/线宽、旋转、使用\"丝印检查\"/DRC、批量位号重排、封装库层面修改、注意不要改焊盘、注意 panel\\Panel1.epan2 拼版需同步、重新导出 Gerber 检查丝印层。\n\nAlso mention other rules enabled passed: E001-E006, W002, W003, W004 no findings; W005 disabled (info) — suggest enabling test point coverage optionally. Careful: don't fabricate. W005 disabled true? enabled: false. Yes.\n\nAlso note simulation pages exist (Simulation1 Simulide1, Simulation2 NGspice1) — general advice: 仿真页不参与 PCB 网表，注意不要混入 BOM。That's general DFM advice, referencing report files which exist. Fine but keep as general suggestion, not fabricating problems.\n\nStructure:\n1. 结论概览\n2. 根因分析（按规则归类）\n   - W001 silk_on_pad 机理：位号文本默认放置在封装中心/上方，焊盘2位置与文本重叠；可能成因：封装库丝印框绘制不当、手动布局后位号未重排、字号过大、旋转/镜像后位号未跟随、器件密集。\n   - 制造影响：丝印油墨印到焊盘上导致可焊性差、虚焊、AOI/印刷偏移；嘉立创通常会自动移除焊盘上丝印（可能删除位号导致标识丢失）。\n3. 修复清单（优先级）\n   - P1: W001 具体步骤，定位坐标、line 361、pad_id。\n   - 验证步骤：重跑体检、DRC、Gerber 检查。\n   - P2: 通用建议（无其他 finding）：W005 未启用可考虑开启；拼版文件同步；仿真页管理。\n4. 回归验证清单 & 注意事项（不要动焊盘/网络 VCC）\n\nInclude a table. Keep 简体中文.\n\nNote: 坐标单位 mm/mil 给出，用于定位。x_mil 288.889, y_mil 284.33.\n\nAlso caution: 报告中未给出丝印字号、层、旋转角等参数，需在编辑器中确认，不可臆断。\n\nLet me write.",
+          "content": "# 嘉立创 EDA 专业版工程体检分析报告\n\n**工程：eprj3-example（folder 格式）**\n**体检结论：`passed = true`，总计 1 条问题（error 0 / warning 1 / info 0）**\n\n---\n\n## 一、总体判定\n\n| 项目 | 结果 |\n|---|---|\n| 阻断性问题（error） | **0 条**，E001/E002/E003/E004/E005/E006 均未命中 |\n| 可制造性警告（warning） | **1 条**，全部来自 `silkscreen_clearance`（W001） |\n| 提示类（info） | 0 条（注意 W005 在规则目录中 `enabled = false`，本次未参与检查） |\n| 是否可放行投产 | 电气与结构层面无阻断项；**建议修复该条丝印警告后再出 Gerber** |\n\n也就是说：网表连接、位号唯一性、封装完整性、线宽/电流、原理图-PCB 一致性、铜边间距这几类\"硬伤\"本次均未报出，工程主体是健康的。唯一需要处理的是一处**丝印与焊盘的几何干涉**。\n\n---\n\n## 二、根因分析（按规则归类）\n\n### 规则 W001 — 丝印压焊盘 / 丝印出板框（warning，1 条）\n\n**报告原文事实（全部可溯源）：**\n\n- `message`：丝印 'C1' 压到焊盘 C1:2\n- `extra.issue`：`silk_on_pad`（属于\"丝印压焊盘\"子类，**不是**\"丝印出板框\"子类）\n- `extra.silk_text`：`C1`；`extra.pad_id`：`af904f310668056e:e15`\n- `location.designator`：`C1`；`location.net_name`：`VCC`\n- 坐标：`x_mm = 7.337781`，`y_mm = 7.221982`（`x_mil = 288.889`，`y_mil = 284.33`）\n- 文件定位：`pcb/PCB1.epcb2`，`line = 361`\n\n**问题性质：**\n这是**纯几何层叠干涉**，不涉及电气连接。位号文本 `C1` 的字符外框与器件 C1 的 2 号焊盘铜箔区域发生了重叠。该焊盘所在网络为 `VCC`，属于电源网络，焊接质量对整板供电稳定性影响较大，因此虽为 warning，实际优先级应高于普通信号焊盘上的丝印干涉。\n\n**可能的工程成因（按经验概率排序，需在编辑器中核实，报告未给出字号/层/旋转角等参数）：**\n\n1. **封装库自带的位号默认摆放位置不合理**：多数贴片电容封装把 Reference 文本默认放在封装体中心或紧邻焊盘一侧，两焊盘间距小的 0402/0603 类封装尤其容易压到焊盘。\n2. **布局后未做位号重排**：器件在布局阶段被旋转/镜像/密集摆放，位号文本跟随器件变换后落到了焊盘上，而设计者未执行\"位号自动重排/丝印整理\"。\n3. **位号字号（字高/字宽/线宽）偏大**：文本外框尺寸超过封装本体可用的空白丝印区域。\n4. **手工微调位号时误拖动**：把 `C1` 拖到了焊盘 2 上方以求\"看起来对齐\"。\n\n**制造侧后果（为什么必须修）：**\n\n- 丝印油墨落在焊盘上 → 该处**可焊性下降**，回流/波峰焊易出现虚焊、少锡、立碑；对 `VCC` 焊盘尤其不可接受。\n- 板厂 CAM 通常会做\"焊盘上丝印自动裁除（silk clipping）\"，结果是 **`C1` 字符被切掉一部分甚至整体消失**，产线插件/维修/调试时找不到位号，AOI 与人工目检也失去参照。\n- 两种结果都不可控，属于典型的\"设计端 5 秒能改、制造端返工代价高\"的 DFM 问题。\n\n---\n\n## 三、修复清单（按优先级排序）\n\n> 排序原则：error > warning > info。本工程 error 为 0，故 P1 即唯一的 warning。\n\n### 🔴 P1 — W001：消除丝印 `C1` 对焊盘 `C1:2` 的干涉（warning，必改）\n\n**目标文件：** `pcb/PCB1.epcb2`（报告定位行 `361`）\n**目标对象：** 位号文本 `C1`；参照物：焊盘 `C1:2`（`pad_id: af904f310668056e:e15`，网络 `VCC`）\n\n**可执行步骤：**\n\n1. **打开 PCB 并精确定位**\n   打开 `pcb/PCB1.epcb2`，用编辑器的坐标跳转/查找功能定位到 **X = 7.337781 mm，Y = 7.221982 mm**（若当前单位为 mil，则跳转到 **X = 288.889 mil，Y = 284.33 mil**）。确认视野中心为器件 **C1**。\n\n2. **隔离显示，确认干涉范围**\n   在层管理中临时只保留**顶层/底层丝印层 + 焊盘（铜）层 + 板框层**，关闭走线与铺铜显示，放大观察 `C1` 文本与 2 号焊盘的重叠边界，判断是\"整字压盘\"还是\"字符边角压盘\"。\n   *（报告未给出该文本所在层与旋转角，请以编辑器实际显示为准。）*\n\n3. **优先方案 A：平移位号文本（推荐，改动最小）**\n   仅选中位号文本 `C1`（**不要选中整个器件，避免连带移动焊盘与走线**），将其拖到 C1 封装本体外的空白丝印区域，与所有焊盘铜箔边缘保持**不小于 0.15 mm（约 6 mil）的安全间隙**（嘉立创常规工艺能力建议值，可按贵司规范取 0.2 mm 更稳妥）。\n\n4. **备选方案 B：缩小字号**\n   若周边器件密集、无处可挪，则选中文本后在属性面板中减小字高/字宽/线宽。嘉立创丝印可辨识下限建议 **字高 ≥ 0.8 mm、线宽 ≥ 0.15 mm**，不要为了避让而把字缩到产线看不清。\n\n5. **备选方案 C：旋转位号**\n   将文本旋转 90°，沿封装长边方向摆放，通常可避开两端焊盘。注意保持全板位号方向尽量一致（便于目检）。\n\n6. **禁止的\"假修复\"**\n   - ❌ 不要移动/缩小焊盘 `C1:2` 来避让丝印 —— 会破坏封装与焊接可靠性。\n   - ❌ 不要直接删除 `C1` 位号文本 —— 会丢失装配标识，且可能触发位号相关的后续检查。\n   - ❌ 不要改动 C1 的网络连接（`VCC`）—— 本次 E001/E005 均通过，勿引入新问题。\n\n7. **举一反三（同批次封装排查）**\n   若确认根因是\"封装库默认位号位置不合理\"，请在**封装库层面**修正该封装的 Reference 摆放，再更新到 PCB，避免同型号其他器件在下一版重复出现同类干涉。同时对全板执行一次\"位号自动重排 / 丝印整理\"，再人工复核密集区域。\n\n8. **回归验证**\n   - 重新运行本工程体检，确认 `by_rule.silkscreen_clearance` 归零、`total_findings = 0`。\n   - 在 PCB 编辑器中跑一次 DRC，确认未因移动文本引入新的间距违规。\n   - 导出 Gerber 后，用 CAM/Gerber 查看器单独打开**丝印层叠焊盘层**目视复核该位置，确认字符完整且无压盘。\n\n---\n\n### 🟡 P2 — 流程性建议（非报告问题，属通用 DFM 提醒）\n\n以下**不是本次检出的缺陷**，仅为基于工程结构与规则配置给出的通用建议：\n\n1. **拼版文件同步**\n   工程含 `panel/Panel1.epan2`。若该拼版引用了 `pcb/PCB1.epcb2`，修改丝印后请**重新生成/刷新拼版并重新导出拼版 Gerber**，否则交付给板厂的仍是旧丝印。\n\n2. **考虑启用 W005（测试点覆盖统计建议，info）**\n   规则目录中 W005 当前 `enabled = false`。本次唯一告警涉及 `VCC` 网络焊盘，建议在下一轮体检中开启该规则，评估电源/关键网络的测试点覆盖情况，便于 ICT/飞针与产线调试。开启后如产生 info，按最低优先级处理即可。\n\n3. **仿真页与生产数据隔离**\n   工程 `sch_pages` 中同时存在设计页（`P1/P2/P3.esch2`）与仿真页（`Simulation1/Simulide1.esch2`、`Simulation2/NGspice1.esch2`），并有对应的 `Simulation1.ecfg` / `Simulation2.ecfg` 配置。请在导出 BOM / 网表 / 坐标文件时，确认输出范围仅覆盖生产用的 `Schematic1`，避免仿真专用元件混入制造数据。本次 W002（BOM 与 LCSC C 号）未报问题，保持现状即可。\n\n4. **变体管理**\n   工程存在 `sch/Schematic1/Schematic1.evar`。若后续启用多变体生产，请确保每个变体单独跑一次体检与 Gerber 导出，丝印修复需覆盖所有实际投产变体。\n\n5. **常规收尾检查（本次规则集未覆盖或已通过的部分）**\n   出板前建议再人工确认：板框闭合与倒角、Mark 点与工艺边、拼版 V-CUT/邮票孔位置是否避开器件与丝印、阻焊桥宽度、以及 Gerber 与钻孔文件的版本一致性。\n\n---\n\n## 四、验收标准\n\n- [ ] `pcb/PCB1.epcb2` 中位号 `C1` 与焊盘 `C1:2`（`af904f310668056e:e15`）无重叠，间隙 ≥ 0.15 mm\n- [ ] 重跑体检：`total_findings = 0`，`error = 0`，`warning = 0`\n- [ ] C1 的封装、焊盘尺寸、`VCC` 网络连接均未改动\n- [ ] `panel/Panel1.epan2` 已同步刷新，导出 Gerber 丝印层目视复核通过\n\n---\n\n**一句话总结：** 本工程无阻断性错误，体检整体通过；唯一需处理的是 `pcb/PCB1.epcb2`（行 361，坐标 7.337781 / 7.221982 mm）处位号 `C1` 压在 `VCC` 网络焊盘 `C1:2` 上的丝印干涉，**移动或缩小该位号文本即可闭环**，随后同步拼版并回归体检。"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1797405672,
+    "id": "chatcmpl-9fb96821-75fa-93d6-ba45-727da9e054fc",
+    "model": "qwen4-max",
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 1313,
+      "total_tokens": 4671,
+      "completion_tokens": 3358,
+      "prompt_tokens_details": {
+        "cached_tokens": 256,
+        "text_tokens": 1313
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 665
+      }
+    }
+  },
+  "request_id": "chatcmpl-9fb96821-75fa-93d6-ba45-727da9e054fc"
+}

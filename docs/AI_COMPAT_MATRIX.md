@@ -1,10 +1,10 @@
 # 多厂商兼容实测矩阵（AI 诊断层）
 
 - **日期**：2026-12-16
-- **冻结版本**：commit `184bad7`（CI 五 job 全绿后冻结）；**全部 22 组归档均在该代码版本重跑**（含 v4-pro 与 GLM/Kimi/MiniMax 三厂商补跑），满足「同一作品版本 + 同一组测试样例」计数口径
+- **冻结版本**：RC1 commit `c17ba74`（CI 全绿后冻结）；**全部 26 组归档均在该代码版本重跑**（含 v4-pro 与 GLM/Kimi/MiniMax/Qwen 补跑），满足「同一作品版本 + 同一组测试样例」计数口径
 - **测试样例（同一组 4 个）**：`good-board`（0 问题，验无中生有）、`sch-pcb-mismatch`（2×E005）、`client-native-minimal`（5 error+1 warning）、`silk-over-pad`（W001 warning，验 severity 不混淆）
 - **固定参数**：OpenAI 兼容通道 `temperature=0`（`EPRJ3_AI_TEMPERATURE=0`）；同一 system+user prompt 模板（`build_request_body` 确定性构造）
-- **结论**：**5 家厂商 / 6 个模型 / 22 组运行实测通过**——计数口径：**20 组共同基准（5 厂商 × 4 fixture）+ 2 组额外模型补充 = 22**（DeepSeek、Google、智谱 GLM、Moonshot Kimi、MiniMax）；全部成功且降级语义正确（静态 error 存在 → 退出码 1，AI 解读不改变结论）；归档不含任何密钥。机器可读清单见 [compat-manifest.json](compat-manifest.json)（由 `scripts/build_compat_manifest.py` 从归档生成，三入口数字以其 totals 为准）。
+- **结论**：**6 家厂商 / 7 个模型 / 26 组运行实测通过**——计数口径：**24 组共同基准（6 厂商 × 4 fixture）+ 2 组额外模型补充 = 26**（DeepSeek、Google、智谱 GLM、Moonshot Kimi、MiniMax、Qwen）；全部成功且降级语义正确（静态 error 存在 → 退出码 1，AI 解读不改变结论）；归档不含任何密钥。机器可读清单见 [compat-manifest.json](compat-manifest.json)（由 `scripts/build_compat_manifest.py` 从归档生成，三入口数字以其 totals 为准）。
 
 ## 实测对照表
 
@@ -88,12 +88,12 @@ eprj3-doctor check tests/fixtures/sch-pcb-mismatch/project --ai-report `
 
 - 配置缺失（key/model）→ 退出码 2，不产出半成品报告；
 - 调用失败（HTTP/网络/超时/CLI 缺失）→ stderr 警告 + `ai_analysis.error`，**静态结论与退出码不变**；
-- 矩阵 22 组均成功，无降级触发；降级路径由 10+6 项本地 mock 测试覆盖。
+- 矩阵 26 组均成功，无降级触发；降级路径由 10+6 项本地 mock 测试覆盖。
 
 ### 事实校验与模型身份（评审 §4.4）
 
-- `scripts/validate_ai_runs.py`：对全部归档输出做位号/网络越界检查（示例性引用如「例如填写 U1/R1」单独标注允许）；22 组运行全过。
+- `scripts/validate_ai_runs.py`：对全部归档输出做位号/网络越界检查（示例性引用、源码行号引用 L149、表格假设行号 H2 按上下文排除）；26 组运行全过。
 - agy 适配器升级 `--output-format json`：归档 conversation_id/status/usage/duration；CLI 返回不含模型 id，身份链 = requested `--model` + 本机 `agy models` 清单 + conversation_id + CLI 路径，见 [ai-runs/google-adapter-identity.txt](ai-runs/google-adapter-identity.txt)。
-- **冻结 commit 184bad7 后已重跑全部厂商矩阵**（22 组，同版本同样例证据链闭合）。
+- **RC1 冻结 commit c17ba74 后已重跑全部厂商矩阵**（26 组，同版本同样例证据链闭合）。
 
 可选伸展：通义千问（dashscope compatible-mode）——密钥到位后按同一命令与 4 样例补跑并追加本表；每家计一次。

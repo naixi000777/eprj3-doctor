@@ -15,7 +15,7 @@
   },
   "model": "minimax-m4",
   "api_base": "https://uuapi.io/v1",
-  "requested_at": "2026-12-16T06:32:19+00:00",
+  "requested_at": "2026-12-16T07:18:12+00:00",
   "project_name": "eprj3-example",
   "summary": {
     "total_findings": 0,
@@ -27,36 +27,36 @@
   },
   "provider": "openai-compatible",
   "response_body": {
-    "id": "e9cb8002d11040bebefe2f3d2f6105cf",
+    "id": "5808737c4745452b82bad21388e22336",
     "object": "chat.completion",
-    "created": 1797402737,
+    "created": 1797405491,
     "model": "minimax-m4",
     "usage": {
       "prompt_tokens": 1088,
-      "completion_tokens": 1188,
-      "total_tokens": 2276,
+      "completion_tokens": 911,
+      "total_tokens": 1999,
       "prompt_tokens_details": {
-        "cached_tokens": 0
+        "cached_tokens": 1024
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 97
+        "reasoning_tokens": 75
       },
       "input_tokens_details": {
-        "cached_tokens": 0
+        "cached_tokens": 1024
       },
       "output_tokens_details": {
-        "reasoning_tokens": 97
+        "reasoning_tokens": 75
       },
       "input_tokens": 1088,
-      "output_tokens": 1188
+      "output_tokens": 911
     },
     "choices": [
       {
         "index": 0,
         "message": {
-          "content": "# 工程体检结论\n\n该工程体检**通过**，未发现需要修复的问题。\n\n- 问题总数：0\n- Error：0\n- Warning：0\n- Info：0\n- 按规则分类的问题：无\n- 报告状态：`passed: true`\n\n因此，本报告没有可供定位的未连接网络、位号错误、封装缺失、走线宽度或间距问题，也没有丝印、板框、BOM、孔环、原理图与 PCB 一致性方面的告警。**不应基于本报告虚构任何具体器件、位号、网络、坐标或文件修改。**\n\n## 一、根因分析\n\n### 1. 当前报告不存在待修复根因\n\n由于问题明细为空，无法对某个具体规则命中项进行根因分析。当前可确认的结论是：\n\n| 规则类别 | 严重级别 | 报告中的命中情况 | 当前判断 |\n|---|---:|---:|---|\n| E001 未连接网络 / 悬空引脚 | error | 0 | 未发现命中 |\n| E002 位号重复 / 缺失 | error | 0 | 未发现命中 |\n| E003 封装缺失 | error | 0 | 未发现命中 |\n| E004 走线宽度与电流不匹配 | error | 0 | 未发现命中 |\n| E005 原理图与 PCB 位号不一致 | error | 0 | 未发现命中 |\n| E006 走线铜边间距预检查 | error | 0 | 未发现命中 |\n| W001 丝印压焊盘 / 丝印出板框 | warning | 0 | 未发现命中 |\n| W002 BOM 汇总与 LCSC C 号缺失 | warning | 0 | 未发现命中 |\n| W003 PCB 板框缺失 | warning | 0 | 未发现命中 |\n| W004 孔环不足 | warning | 0 | 未发现命中 |\n| W005 测试点覆盖统计建议 | info | 0 | 未发现命中；该规则本身为禁用状态 |\n\n### 2. 规则启用不等于规则命中\n\n规则目录中的 E、W 规则虽然已启用，但本次检查结果为空，说明这些规则在当前工程数据和检查条件下**没有产生告警**。这属于正常的“体检通过”结果，而不是规则失效或异常现象。\n\n### 3. 工程文件范围\n\n报告包含以下工程内容：\n\n- 原理图页面：\n  - `sch\\Schematic1\\P1.esch2`\n  - `sch\\Schematic1\\P2.esch2`\n  - `sch\\Schematic1\\P3.esch2`\n  - `sch\\Simulation1\\Simulide1.esch2`\n  - `sch\\Simulation2\\NGspice1.esch2`\n- 原理图配置：\n  - `sch\\Schematic1\\schematic1.ecfg`\n  - `sch\\Simulation1\\Simulation1.ecfg`\n  - `sch\\Simulation2\\Simulation2.ecfg`\n- 原理图变体：\n  - `sch\\Schematic1\\Schematic1.evar`\n- PCB：\n  - `pcb\\PCB1.epcb2`\n- 面板：\n  - `panel\\Panel1.epan2`\n\n报告未指出这些文件中的任何具体问题。\n\n## 二、修复清单\n\n当前没有必须执行的修复项。按优先级可整理为：\n\n### P0：必须修复\n\n**无。**\n\n本次检查没有 Error 级别问题。\n\n### P1：建议在正式生产前复核\n\n**无基于本报告新增的修复项。**\n\n以下内容属于通用 DFM 流程建议，并非报告发现的问题：\n\n1. **保持原理图与 PCB 数据同步**\n   - 在正式投板前重新执行原理图与 PCB 一致性检查。\n   - 重点确认 E002、E005 规则仍保持无命中。\n   - 本次报告未指出任何具体位号差异。\n\n2. **复核电气连接完整性**\n   - 在正式投板前重新运行未连接网络、悬空引脚检查。\n   - 本次报告未指出任何具体网络或引脚问题。\n\n3. **复核 PCB 制造约束**\n   - 重新检查走线宽度、电流匹配及铜边间距规则。\n   - 本次报告未指出任何具体走线、网络或坐标问题。\n\n4. **复核装配与制造信息**\n   - 检查丝印与焊盘、板框边界、孔环尺寸等制造相关规则。\n   - 本次报告未指出具体丝印对象、板框或孔位异常。\n\n5. **复核 BOM 完整性**\n   - 在采购或投产前检查 BOM 汇总及 LCSC C 号字段。\n   - 本次报告未指出具体物料或料号缺失。\n\n### P2：可选优化\n\n报告中的 W005“测试点覆盖统计建议”当前为禁用状态，且没有产生 Info 告警。若后续需要开展测试点覆盖评估，可在工程流程允许时启用该规则；这属于后续配置建议，不代表当前工程存在缺陷。\n\n## 三、最终结论\n\n**工程体检通过，当前无需针对报告中的规则进行修复。**  \n建议在设计冻结、正式投板或生产版本发布前重新运行一次同一套检查，以确认工程在后续修改后仍保持零 Error、零 Warning 的状态。",
+          "content": "# 体检结论\n\n该工程体检通过：\n\n- `total_findings`：0\n- `error`：0\n- `warning`：0\n- `info`：0\n- `passed`：`true`\n- `by_rule`：空\n\n因此，报告未发现任何规则命中项，当前没有需要针对具体问题执行的修复任务。工程摘要中包含原理图页、原理图配置、变体文件、PCB 文件和面板文件，但报告没有对这些文件给出异常项。\n\n需要说明的是，体检通过仅表示报告所列规则在本次静态检查中未发现问题，不等同于实物制造一定无风险。尤其是 `W005`（测试点覆盖统计建议）在规则目录中为 `disabled`，因此本次检查未执行该类信息项。\n\n# 根因分析\n\n由于报告没有问题明细，无法归因到任何具体工程错误，也不存在需要处理的根因。\n\n从规则目录看，本次启用的检查覆盖：\n\n- **电气连接与标识**\n  - `E001` 未连接网络 / 悬空引脚\n  - `E002` 位号重复 / 缺失\n  - `E003` 封装缺失\n  - `E005` 原理图与 PCB 位号不一致\n- **电气与布线规则**\n  - `E004` 走线宽度与电流不匹配\n  - `E006` 走线铜边间距预检查\n- **制造与输出**\n  - `W001` 丝印压焊盘 / 丝印出板框\n  - `W002` BOM 汇总与 LCSC C 号缺失\n  - `W003` PCB 板框缺失\n  - `W004` 孔环不足\n- **未启用的信息项**\n  - `W005` 测试点覆盖统计建议\n\n上述规则均未产生告警，因此没有对应的工程成因可分析。\n\n# 修复清单\n\n## 错误级修复\n\n无。报告未发现 `E001`～`E006` 相关问题。\n\n## 警告级修复\n\n无。报告未发现 `W001`～`W004` 相关问题。\n\n## 信息级建议\n\n无启用的信息级检查命中。`W005` 当前为禁用状态，本次没有结果。\n\n# 通用 DFM 建议\n\n以下仅为一般性建议，不涉及报告之外的任何具体器件、网络、位号、坐标或参数：\n\n1. **制造前重新运行完整检查**\n   - 确认 `E001`～`E006`、`W001`～`W004` 保持启用。\n   - 在原理图、PCB 或工程配置发生修改后重新执行体检，避免沿用旧结果。\n\n2. **保留原理图与 PCB 同步检查**\n   - 后续修改器件、封装或位号时，重新核对原理图与 PCB 的一致性。\n   - 不要在未复核网络连接的情况下直接更新 PCB。\n\n3. **进行制造输出预检**\n   - 导出 Gerber、钻孔文件及装配文件前，核对板框、焊盘、丝印、孔位和层叠信息。\n   - 检查 Gerber 预览中是否存在丝印压焊盘、出板框或极性方向异常。\n\n4. **核对 BOM 与采购信息**\n   - 在正式投板前确认 BOM 汇总与原理图、PCB 一致。\n   - 对采购属性进行完整性检查，但报告中未发现具体缺失项，不应据此推断任何实际器件需要补录。\n\n5. **按项目需求决定是否启用测试点统计**\n   - 若项目需要量化测试点覆盖率，可启用 `W005` 并重新体检。\n   - 该规则当前禁用，启用后才会生成测试点覆盖统计建议。\n\n6. **必要时补充制造环境评审**\n   - 除静态规则外，仍建议结合实际板厂工艺能力进行线宽/线距、孔径、孔环和阻焊桥等复核。\n   - 这属于通用制造保障流程，不代表报告发现了相关缺陷。\n\n**最终结论：本次工程静态体检全部通过，无需进行问题修复。**",
           "role": "assistant",
-          "reasoning_content": "We need answer Chinese, report passed. Must not invent specifics. Need root cause analysis perhaps state no findings, rules enabled don't imply violations. General DFM suggestions only, no concrete devices. Include priority list maybe no repairs. Mention scope files from report, but avoid asserting all checks? It says passed. Explain zero by rule. Could note simulation files etc but not necessary. Need satisfy root cause and repair list. Ensure no fabricated. General recommendations can mention categories listed, conditional wording."
+          "reasoning_content": "We need answer Chinese, passed, general DFM only, no fabricated specifics. Need mention enabled rules and W005 disabled maybe report says. Can explain no findings means static checks passed, not absolute. Avoid specific components. Include prioritized general checklist perhaps priority based on enabled rules but no actual issues. User asks repair list, say none. General suggestions generic. Ensure no invented."
         },
         "refs": null,
         "logprobs": null,
@@ -65,5 +65,5 @@
       }
     ]
   },
-  "request_id": "e9cb8002d11040bebefe2f3d2f6105cf"
+  "request_id": "5808737c4745452b82bad21388e22336"
 }

@@ -54,7 +54,14 @@ class DocCountConsistencyTest(unittest.TestCase):
     def test_manifest_exists_and_schema(self) -> None:
         self.assertTrue(MANIFEST.is_file(), "缺少 docs/compat-manifest.json")
         self.assertEqual(self.m["schema_version"], 1)
-        self.assertEqual(self.m["freeze_code_commit"], "184bad7")
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "bcm", REPO / "scripts" / "build_compat_manifest.py"
+        )
+        bcm = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bcm)
+        self.assertEqual(self.m["freeze_code_commit"], bcm.FREEZE_CODE_COMMIT)
 
     def test_three_entries_match_manifest_totals(self) -> None:
         for label, path in DOCS.items():

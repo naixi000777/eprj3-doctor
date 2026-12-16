@@ -85,7 +85,7 @@ eprj3-doctor check tests/fixtures/good-board/project --ai-report \
 
 配置、多厂商 base url、完整示例与归档约定见 [docs/AI_REPORT.md](docs/AI_REPORT.md)。
 
-**真实厂商实测已归档（冻结代码版本 `184bad7`）**：**5 家厂商 / 6 个模型 / 22 组运行**（20 组共同基准（5 厂商 × 4 fixture）+ 2 组额外模型补充）——DeepSeek（`deepseek-v4.1-flash-1214`、`deepseek-v4-pro-0813`）、Google（`gemini-4-hydrogen-high`）、智谱 GLM（`glm-5.4`）、Moonshot Kimi（`kimi-k3.1-pro`）、MiniMax（`minimax-m4`）。**通道类型如实披露**：DeepSeek / 智谱 GLM / Moonshot Kimi / MiniMax 经第三方 OpenAI 兼容代理（uuapi.io，18 组），Google 经本机 CLI 适配器（agy，4 组），**官方直连 0 组**。逐 fixture prompt SHA 跨厂商一致；完整请求/响应见 [docs/ai-runs/](docs/ai-runs/)，对照表见 [docs/AI_COMPAT_MATRIX.md](docs/AI_COMPAT_MATRIX.md)，机器可读清单见 [docs/compat-manifest.json](docs/compat-manifest.json)（由 `scripts/build_compat_manifest.py` 从归档生成），复现命令见 [docs/AI_REPORT.md](docs/AI_REPORT.md)。
+**真实厂商实测已归档（RC1 冻结代码版本 `c17ba74`）**：**6 家厂商 / 7 个模型 / 26 组运行**（24 组共同基准（6 厂商 × 4 fixture）+ 2 组额外模型补充）——DeepSeek（`deepseek-v4.1-flash-1214`、`deepseek-v4-pro-0813`）、Google（`gemini-4-hydrogen-high`）、智谱 GLM（`glm-5.4`）、Moonshot Kimi（`kimi-k3.1-pro`）、MiniMax（`minimax-m4`）、Qwen（`qwen4-max`）。**通道类型如实披露**：DeepSeek / 智谱 GLM / Moonshot Kimi / MiniMax 经第三方 OpenAI 兼容代理（uuapi.io，18 组），Google 经本机 CLI 适配器（agy，4 组），Qwen 经本地反向代理（127.0.0.1:8787，4 组），**官方直连 0 组**。逐 fixture prompt SHA 跨厂商一致；完整请求/响应见 [docs/ai-runs/](docs/ai-runs/)，对照表见 [docs/AI_COMPAT_MATRIX.md](docs/AI_COMPAT_MATRIX.md)，机器可读清单见 [docs/compat-manifest.json](docs/compat-manifest.json)（由 `scripts/build_compat_manifest.py` 从归档生成），复现命令见 [docs/AI_REPORT.md](docs/AI_REPORT.md)。
 
 ---
 

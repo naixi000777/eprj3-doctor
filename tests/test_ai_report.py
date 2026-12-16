@@ -301,6 +301,17 @@ class AiReportCliTest(unittest.TestCase):
 class AiPromptBuildTest(unittest.TestCase):
     """请求体构造的纯本地单测：截断注明与反幻觉约束。"""
 
+    def setUp(self) -> None:
+        import os
+
+        self._saved_temp = os.environ.pop("EPRJ3_AI_TEMPERATURE", None)
+
+    def tearDown(self) -> None:
+        import os
+
+        if self._saved_temp is not None:
+            os.environ["EPRJ3_AI_TEMPERATURE"] = self._saved_temp
+
     def test_prompt_truncation_and_grounding(self) -> None:
         findings = [
             {

@@ -1,0 +1,60 @@
+{
+  "request_body": {
+    "model": "qwen4-max",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"eprj3-example\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\P1.esch2\",\n      \"sch\\\\Schematic1\\\\P2.esch2\",\n      \"sch\\\\Schematic1\\\\P3.esch2\",\n      \"sch\\\\Simulation1\\\\Simulide1.esch2\",\n      \"sch\\\\Simulation2\\\\NGspice1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\",\n      \"sch\\\\Simulation1\\\\Simulation1.ecfg\",\n      \"sch\\\\Simulation2\\\\Simulation2.ecfg\"\n    ],\n    \"sch_variants\": [\n      \"sch\\\\Schematic1\\\\Schematic1.evar\"\n    ],\n    \"pcbs\": [\n      \"pcb\\\\PCB1.epcb2\"\n    ],\n    \"panels\": [\n      \"panel\\\\Panel1.epan2\"\n    ]\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 0,\n  \"error\": 0,\n  \"warning\": 0,\n  \"info\": 0,\n  \"by_rule\": {},\n  \"passed\": true\n}\n\n【问题明细】（共 0 条，全部展示）\n[]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "qwen4-max",
+  "api_base": "http://127.0.0.1:8787/v1",
+  "requested_at": "2026-12-16T07:18:30+00:00",
+  "project_name": "eprj3-example",
+  "summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "by_rule": {},
+    "passed": true
+  },
+  "provider": "openai-compatible",
+  "response_body": {
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": "The report shows zero findings, passed: true. So I must state the check passed, give general DFM advice, no fabricated components. Also note W005 disabled (info, test point coverage) — that's a real fact from the report, so I can mention coverage gap. Also note the project structure: 3 schematic pages, 2 simulation schematics (Simulide1, NGspice1), variants file, one PCB, one panel. I can comment on structural observations without fabricating findings — e.g., simulation pages typically excluded from BOM/netlist, variant management, panel considerations. Must be careful not to invent problems; frame as general suggestions/verification items, not findings.\n\nLet me structure:\n\n1. 结论：体检通过（0 findings, error/warning/info 全 0，by_rule 空，passed true）。\n2. 根因分析：无问题可归因；说明\"零发现\"的含义与边界——规则目录中 11 条规则，10 条 enabled，W005 disabled（info 级测试点覆盖统计未参与本次检查），因此测试点覆盖属于本次未覆盖范围，不能视为已验证通过。另外静态规则引擎覆盖范围有限：不校验电气功能正确性、仿真收敛、阻抗/叠层、热、EMC、DFM 动态项等（这些不在规则目录中，属于未覆盖）。\n3. 工程结构观察（仅基于摘要文件清单，不作问题判定）：Schematic1 三页 P1/P2/P3；Simulation1/Simulide1、Simulation2/NGspice1 为仿真图；Schematic1.evar 变体；PCB1；Panel1。给出通用建议：确认仿真页不参与 PCB 网表/BOM；变体输出一致性；拼板与实际板框/工艺边。\n4. 修复清单：无待修项（0 条）。给出\"优先级排序的通用 DFM 建议清单\"，明确标注为建议非报告发现。按 error 类规则对应的复核项 → warning → info（含 disabled W005）。\n5. 复检建议：修改后重跑，启用 W005 等。\n\nKeep it clean, use tables. No fabricated designators/nets/values. Avoid specific numbers like 0.2mm trace? Generic DFM advice may include typical process capability numbers, but instructions say don't fabricate parameters not in report. Safer: refer to \"以嘉立创对应工艺能力文档为准\" without asserting specific numbers as project values. I can give generic industry guidance but frame clearly as general, not project data. I'll avoid concrete numeric claims tied to the project; may mention \"按所选板厂工艺能力（最小线宽/线距、最小孔环、最小阻焊桥）设定 DRC\" without numbers.\n\nWrite in Chinese, moderately detailed.",
+          "content": "# 嘉立创 EDA 专业版工程体检报告分析\n\n## 一、总体结论：体检通过\n\n| 指标 | 报告值 |\n|---|---|\n| 工程名称 | `eprj3-example` |\n| 工程格式 | `folder`（文件夹式工程） |\n| 发现总数 | `total_findings = 0` |\n| error / warning / info | `0 / 0 / 0` |\n| 按规则分布 | `by_rule = {}`（空） |\n| 问题明细 | `[]`（0 条） |\n| 判定 | `passed = true` |\n\n**本次静态规则体检未发现任何 error、warning 或 info 级问题，工程判定为通过。** 因此不存在需要归因的缺陷，也不存在需要执行的修复项。下文仅给出通用 DFM 建议与复检建议，**不涉及任何具体器件、位号、网络、坐标或封装参数**（报告中不存在这些信息，不作推断）。\n\n---\n\n## 二、根因分析（针对\"零发现\"的解读）\n\n由于明细为空，无法做缺陷根因归类。这里改为分析\"零发现\"这一结论的**成立边界**，避免把\"未报错\"误读为\"设计已完全可制造\"。\n\n### 1. 规则覆盖边界：有 1 条规则未参与本次检查\n规则目录共 11 条，其中 10 条 `enabled = true`，唯独：\n\n- **W005「测试点覆盖统计建议」（severity: info，enabled: false）**\n\n该规则被禁用，意味着**测试点覆盖情况本次未被评估**。它既没有\"通过\"，也没有\"失败\"，属于**检查盲区**。这是当前报告中唯一可确认的覆盖缺口，建议后续开启后复检。\n\n### 2. 已启用规则的通过含义\n以下 10 条已启用规则均未产生条目，可理解为在静态规则引擎的判定口径下未发现异常：\n\n| 类别 | 规则 | 通过含义（限于静态检查口径） |\n|---|---|---|\n| 连接性 | E001 未连接网络 / 悬空引脚 | 未检出悬空引脚类问题 |\n| 标识一致性 | E002 位号重复 / 缺失、E005 原理图与 PCB 位号不一致 | 未检出位号冲突与图板不同步 |\n| 封装完整性 | E003 封装缺失 | 未检出封装缺失 |\n| 载流与铜箔 | E004 走线宽度与电流不匹配、E006 走线铜边间距预检查 | 未检出线宽/铜边间距预检查异常 |\n| 工艺可制造性 | W001 丝印压焊盘 / 丝印出板框、W003 PCB 板框缺失、W004 孔环不足 | 未检出丝印、板框、孔环类问题 |\n| 供应链 | W002 BOM 汇总与 LCSC C 号缺失 | 未检出 BOM 汇总与 C 号缺失问题 |\n\n### 3. 静态规则引擎的固有盲区（不属于本次报告结论）\n以下方面**不在规则目录内**，本次报告未做任何判定，不能视为已验证：电气功能与拓扑正确性、仿真收敛与结果、叠层与阻抗控制、时序/信号完整性、热设计、EMC、爬电间隙与安规、拼板工艺边与 V-CUT/邮票孔细节、阻焊桥与钢网开口比例等。这些需通过 ERC/仿真/板厂 DFM 与人工评审补充。\n\n### 4. 工程结构观察（仅基于文件清单，非问题判定）\n从摘要可确认的结构事实：\n\n- 主原理图 `Schematic1` 含 3 页：`P1.esch2`、`P2.esch2`、`P3.esch2`；\n- 另有两个仿真图页：`Simulation1\\Simulide1.esch2`、`Simulation2\\NGspice1.esch2`，并各自带 `.ecfg` 配置；\n- 存在变体文件 `Schematic1\\Schematic1.evar`；\n- PCB 仅 1 个：`pcb\\PCB1.epcb2`；拼板 1 个：`panel\\Panel1.epan2`。\n\n**这是一个\"多图页 + 双仿真环境 + 变体 + 拼板\"的工程形态**，其典型风险点在于\"输出物取错了源\"，而非规则本身能覆盖的连通性问题。相关通用注意事项见下节。\n\n---\n\n## 三、修复清单（按优先级排序）\n\n### 3.1 待修复项：无\n\n> 报告 error = 0、warning = 0、info = 0，**没有任何需要修复的条目**。以下内容为通用 DFM/流程建议，**不是报告发现，不构成整改要求**，请按项目实际情况取舍。\n\n### 3.2 通用建议清单（优先级：对齐 error 类规则 → warning 类 → info 类）\n\n#### 优先级 A｜对齐 error 类规则的人工复核（连接性 / 一致性 / 载流）\n\n1. **多图页跨页连接复核（对应 E001 口径）**\n   在 `Schematic1` 的 `P1/P2/P3` 三页之间，人工确认跨页网络标号/端口的命名与配对一致，重点检查\"仅出现在一页的孤立标号\"。静态规则通过不代表跨页语义符合设计意图。\n2. **仿真图页与生产图页隔离（结构性建议）**\n   确认 `Simulation1\\Simulide1.esch2` 与 `Simulation2\\NGspice1.esch2` 仅用于仿真，**不被纳入 PCB 网表与生产 BOM 的取数范围**；仿真专用激励源/理想元件不应流入贴片清单。\n3. **变体输出一致性（结构性建议）**\n   工程存在 `Schematic1.evar`。发布前明确本次投产对应的变体，并确认 PCB 网表、BOM、坐标文件三者取自**同一变体**，避免\"图按 A 变体、BOM 按 B 变体\"的错配。\n4. **图板同步复核（对应 E002 / E005 口径）**\n   在 `PCB1.epcb2` 上执行一次\"从原理图更新/导入变更\"，确认无待同步差异后再出 Gerber；位号重排后务必回灌原理图。\n5. **关键路径载流与间距的人工确认（对应 E004 / E006 口径）**\n   规则引擎的线宽/铜边间距为**预检查**。电源主干、大电流回路、高压隔离带请依据实际电流、铜厚、温升目标与所选板厂工艺能力单独复核，不要仅依赖预检查通过。\n\n#### 优先级 B｜对齐 warning 类规则的工艺复核\n\n6. **板框与拼板一致性（对应 W003 口径 + 结构建议）**\n   确认 `Panel1.epan2` 的拼板阵列、工艺边、定位孔/Mark 点与 `PCB1.epcb2` 的实际板框一致；板框改动后拼板需同步更新，并复核 V-CUT / 邮票孔位置是否避开元件与走线。\n7. **丝印可读性人工目检（对应 W001 口径）**\n   规则可判\"压焊盘/出板框\"，但**字号过小、方向混乱、位号被器件本体遮挡**需人工在 3D/丝印层单独目检，确保贴片与返修可辨识。\n8. **孔环与钻孔工艺（对应 W004 口径）**\n   按所选板厂的最小孔环、最小孔径、孔到铜间距能力设定 DRC 后重跑；插件孔与过孔的工艺余量建议留足，而非贴限值设计。\n9. **BOM 与供应链闭环（对应 W002 口径）**\n   即使 C 号未缺失，仍建议人工核对：封装与实物一致、极性器件方向标注、关键料的可替代性与库存、位号数量与 BOM 数量一致。\n\n#### 优先级 C｜info 类与检查覆盖度\n\n10. **启用 W005 并复检（唯一可确认的覆盖缺口）**\n    将 **W005「测试点覆盖统计建议」** 由 `enabled: false` 改为 `true`，重新运行体检，获取测试点覆盖统计。关键电源轨、通信总线、复位/使能等信号建议预留可探测点，便于 ICT/飞针与调试。\n11. **补充规则引擎之外的验证**\n    安排 ERC、必要的仿真验证（工程已具备 Simulide 与 NGspice 两套环境）、以及板厂侧 DFM 回检，形成\"静态规则 + 电气验证 + 板厂 DFM\"三重闭环。\n\n---\n\n## 四、复检与发布建议\n\n1. **保持当前基线**：本次 `passed = true` 可作为发布前的一个合格基线，建议归档该报告。\n2. **开启 W005 后重跑一次**，补齐 info 级覆盖统计。\n3. **任何改动后必须重跑体检**：尤其是板框、拼板、封装替换、位号重排、变体切换这四类改动，最容易引入 E002/E003/E005/W003 类问题。\n4. **发布物一致性检查**：Gerber/钻孔、BOM、坐标文件、装配图须来自同一版本、同一变体、同一 PCB（`PCB1.epcb2`）与同一拼板（`Panel1.epan2`）。\n\n---\n\n**一句话总结：本工程本次体检 0 error / 0 warning / 0 info，判定通过，无需修复；唯一可确认的不足是 W005（测试点覆盖统计，info 级）被禁用导致该项未评估，建议开启后复检，并按上述通用 DFM 清单做人工补充评审。**"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1797405506,
+    "id": "chatcmpl-802a2961-8e00-9ebc-9e0c-0f1d25bb782e",
+    "model": "qwen4-max",
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 1043,
+      "total_tokens": 3919,
+      "completion_tokens": 2876,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 1043
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 612
+      }
+    }
+  },
+  "request_id": "chatcmpl-802a2961-8e00-9ebc-9e0c-0f1d25bb782e"
+}
