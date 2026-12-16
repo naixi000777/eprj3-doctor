@@ -114,7 +114,11 @@ class McpStructuredContentTest(unittest.TestCase):
     def test_tools_list_output_schema(self) -> None:
         resp = mcp_server._handle_message({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         tools = resp["result"]["tools"]
-        self.assertEqual(len(tools), 6)  # 只读六工具契约保持
+        # RC3：原六工具契约保留 + 5 个独立只读设计测试工具 = 11，均带 outputSchema。
+        self.assertEqual(len(tools), 13)
+        names = {t["name"] for t in tools}
+        self.assertTrue({"check_project", "parse_project", "validate_project",
+                         "list_rules", "suggest_fixes", "verify_fix"} <= names)
         for t in tools:
             self.assertIn("outputSchema", t)
             self.assertEqual(t["outputSchema"]["type"], "object")
