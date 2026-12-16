@@ -1,0 +1,85 @@
+{
+  "board": "prompt-badge-4layer (before)",
+  "default_threshold_mm": 0.15,
+  "total_findings": 448,
+  "error": 68,
+  "warning": 380,
+  "w004_count": 380,
+  "w004_pad": 0,
+  "w004_via": 380,
+  "all_via_count": 380,
+  "via_ring_distribution_mm": {
+    "min": 0.108,
+    "max": 0.108,
+    "median": 0.108,
+    "histogram": {
+      "<0.125": 380
+    }
+  },
+  "via_hole_diameter_hist": {
+    "<0.35": 380
+  },
+  "via_outer_diameter_hist": {
+    "<0.6": 380
+  },
+  "warn_ring_histogram": {
+    "<0.125": 380
+  },
+  "via_spec_combinations_top": [
+    {
+      "outer_mm": 0.5207,
+      "hole_mm": 0.3048,
+      "count": 380,
+      "ring_mm": 0.108
+    }
+  ],
+  "representative_via_samples": [
+    {
+      "kind": "via",
+      "id": "f089b4f6b702e8a4",
+      "via_diameter_mm": 0.5207,
+      "hole_diameter_mm": 0.3048,
+      "via_diameter_mil": 20.5,
+      "hole_diameter_mil": 12.0,
+      "ring_mm": 0.108
+    },
+    {
+      "kind": "via",
+      "id": "8a74fd52dbe87521",
+      "via_diameter_mm": 0.5207,
+      "hole_diameter_mm": 0.3048,
+      "via_diameter_mil": 20.5,
+      "hole_diameter_mil": 12.0,
+      "ring_mm": 0.108
+    },
+    {
+      "kind": "via",
+      "id": "a4074e9c6eb7c00c",
+      "via_diameter_mm": 0.5207,
+      "hole_diameter_mm": 0.3048,
+      "via_diameter_mil": 20.5,
+      "hole_diameter_mil": 12.0,
+      "ring_mm": 0.108
+    },
+    {
+      "kind": "via",
+      "id": "575961805376e65c",
+      "via_diameter_mm": 0.5207,
+      "hole_diameter_mm": 0.3048,
+      "via_diameter_mil": 20.5,
+      "hole_diameter_mil": 12.0,
+      "ring_mm": 0.108
+    },
+    {
+      "kind": "via",
+      "id": "2fe4e5f24dc095e3",
+      "via_diameter_mm": 0.5207,
+      "hole_diameter_mm": 0.3048,
+      "via_diameter_mil": 20.5,
+      "hole_diameter_mil": 12.0,
+      "ring_mm": 0.108
+    }
+  ],
+  "conclusion": "配置不匹配为主：全板 380 过孔环宽中位数 0.1080mm < 默认阈值 0.15mm。告警 380 条（过孔 380/焊盘 0）。过孔为单一/少数规格批量（见 via_spec_combinations），环宽集中且略低于 0.15mm 默认值，属默认工艺阈值与该板实际过孔设计不匹配，而非解析单位错误（mil→mm 换算经代表样本核对一致）。不得直接放宽阈值压低告警；应由用户按实际工艺规则配置 min_annular_ring_mm，或确认为真实违规。",
+  "recommendation": "1) 代表样本单位核对一致，排除 mil/mm 换算错误；2) 告警集中于批量小环宽过孔，属阈值与工艺配置匹配问题；3) 建议以工程级 .eprj3doctor.json 按实际工艺设定 min_annular_ring_mm（用户决策），工具不自动放宽；4) 若用户确认 0.15mm 为目标工艺，则这些为真实违规，保留告警。"
+}

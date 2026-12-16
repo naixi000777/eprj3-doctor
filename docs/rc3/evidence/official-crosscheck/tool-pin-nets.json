@@ -1,0 +1,126 @@
+{
+  "J1": {
+    "1": {
+      "net": "VBUS5V",
+      "status": "resolved"
+    },
+    "2": {
+      "net": "GND",
+      "status": "resolved"
+    }
+  },
+  "R1": {
+    "2": {
+      "net": "PWR_LED_A",
+      "status": "resolved"
+    },
+    "1": {
+      "net": "VBUS5V",
+      "status": "resolved"
+    }
+  },
+  "D1": {
+    "1": {
+      "net": "PWR_LED_A",
+      "status": "resolved"
+    },
+    "2": {
+      "net": "GND",
+      "status": "resolved"
+    }
+  },
+  "U1": {
+    "1": {
+      "net": "GND",
+      "status": "resolved"
+    },
+    "3": {
+      "net": "PWM_OUT",
+      "status": "resolved"
+    },
+    "5": {
+      "net": "CTRL_CAP",
+      "status": "resolved"
+    },
+    "7": {
+      "net": "DISCH_N",
+      "status": "resolved"
+    },
+    "2": {
+      "net": "TIM_RC",
+      "status": "resolved"
+    },
+    "4": {
+      "net": "VBUS5V",
+      "status": "resolved"
+    },
+    "6": {
+      "net": "TIM_RC",
+      "status": "resolved"
+    },
+    "8": {
+      "net": "VBUS5V",
+      "status": "resolved"
+    }
+  },
+  "R2": {
+    "2": {
+      "net": "DISCH_N",
+      "status": "resolved"
+    },
+    "1": {
+      "net": "VBUS5V",
+      "status": "resolved"
+    }
+  },
+  "R3": {
+    "2": {
+      "net": "TIM_RC",
+      "status": "resolved"
+    },
+    "1": {
+      "net": "DISCH_N",
+      "status": "resolved"
+    }
+  },
+  "C1": {
+    "1": {
+      "net": "TIM_RC",
+      "status": "resolved"
+    },
+    "2": {
+      "net": "GND",
+      "status": "resolved"
+    }
+  },
+  "C2": {
+    "1": {
+      "net": "CTRL_CAP",
+      "status": "resolved"
+    },
+    "2": {
+      "net": "GND",
+      "status": "resolved"
+    }
+  },
+  "R4": {
+    "2": {
+      "net": "BREATH_LED_A",
+      "status": "resolved"
+    },
+    "1": {
+      "net": "PWM_OUT",
+      "status": "resolved"
+    }
+  },
+  "D2": {
+    "1": {
+      "net": "BREATH_LED_A",
+      "status": "resolved"
+    },
+    "2": {
+      "net": "GND",
+      "status": "resolved"
+    }
+  }
+}

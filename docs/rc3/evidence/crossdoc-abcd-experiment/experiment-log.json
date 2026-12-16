@@ -1,0 +1,125 @@
+{
+  "material_source": {
+    "value": "10kΩ",
+    "manufacturer_part": "0603WAF1002T5E",
+    "supplier_part": "C25804"
+  },
+  "material_source_note": "同工程 R2 既有 10k 物料（C25804/0603WAF1002T5E），工程内已验证，非捏造",
+  "ids": {
+    "sch_r1": "eb1ae846ee83c62c",
+    "pcb_r1": "699b6f3504f08517",
+    "pcb_j1": "57492103ba51e62b"
+  },
+  "steps": [
+    {
+      "variant": "A",
+      "overall": "FAIL",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "PASS",
+        "T003": "FAIL",
+        "T004": "PASS",
+        "T005": "PASS",
+        "T006": "PASS",
+        "T007": "FAIL"
+      },
+      "sch_value": "5.1kΩ",
+      "pcb_value": "5.1kΩ",
+      "procurement_risk": false
+    },
+    {
+      "variant": "B",
+      "overall": "FAIL",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "FAIL",
+        "T003": "FAIL",
+        "T004": "PASS",
+        "T005": "PASS",
+        "T006": "PASS",
+        "T007": "FAIL"
+      },
+      "sch_value": "5.1kΩ",
+      "pcb_value": "10kΩ",
+      "procurement_risk": true
+    },
+    {
+      "variant": "C",
+      "overall": "FAIL",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "PASS",
+        "T003": "PASS",
+        "T004": "PASS",
+        "T005": "PASS",
+        "T006": "PASS",
+        "T007": "FAIL"
+      },
+      "sch_value": "10kΩ",
+      "pcb_value": "10kΩ",
+      "procurement_risk": false
+    },
+    {
+      "variant": "D",
+      "overall": "PASS",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "PASS",
+        "T003": "PASS",
+        "T004": "PASS",
+        "T005": "PASS",
+        "T006": "PASS",
+        "T007": "PASS"
+      },
+      "sch_value": "10kΩ",
+      "pcb_value": "10kΩ",
+      "procurement_risk": false
+    },
+    {
+      "variant": "control",
+      "overall": "FAIL",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "PASS",
+        "T003": "FAIL",
+        "T004": "PASS",
+        "T005": "PASS",
+        "T006": "PASS",
+        "T007": "FAIL"
+      },
+      "sch_value": "5.1kΩ",
+      "pcb_value": "5.1kΩ",
+      "procurement_risk": false
+    }
+  ],
+  "file_diffs": {
+    "B": {
+      "pcb_value_line": 554
+    },
+    "C": {
+      "sch_value_line": 863,
+      "pcb_value_line": 554
+    },
+    "D": {
+      "sch_Value_line": 863,
+      "sch_Manufacturer Part_line": 862,
+      "sch_Supplier Part_line": 861,
+      "pcb_Value_line": 554,
+      "pcb_Manufacturer Part_line": 553,
+      "pcb_Supplier Part_line": 552
+    }
+  },
+  "conclusion": {
+    "B_single_side_fail": true,
+    "C_electrical_value_pass": true,
+    "C_procurement_spec_fail": true,
+    "C_procurement_change_risk_core": true,
+    "A_original_procurement_spec_fail": true,
+    "D_all_pass": true,
+    "D_procurement_spec_pass": true,
+    "control_fail": true,
+    "D_fingerprint_differs_A": true,
+    "spec_unmodified": true,
+    "crossdoc_closed_loop": true
+  }
+}

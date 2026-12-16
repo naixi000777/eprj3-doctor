@@ -1,0 +1,20 @@
+{
+  "work": "C:\\Users\\Osaka\\AppData\\Local\\Temp\\rc3-pkg-kcb8b3cs",
+  "wheel": "eprj3_doctor-0.1.0-py3-none-any.whl",
+  "packaged": [
+    "app.js",
+    "canvas.js",
+    "index.html",
+    "style.css"
+  ],
+  "http": {
+    "/": 200,
+    "/static/app.js": 200,
+    "/static/canvas.js": 200,
+    "/static/style.css": 200,
+    "/api/health": 200
+  },
+  "all_200": true,
+  "home_ok": true,
+  "port": 8799
+}

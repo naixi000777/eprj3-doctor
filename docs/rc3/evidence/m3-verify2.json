@@ -1,0 +1,14 @@
+{
+  "runState": {
+    "run": "ERROR",
+    "res": "0/3"
+  },
+  "ctx": {
+    "visible": true,
+    "title": "约束 J1",
+    "sxp": 398.7875,
+    "syp": 578.1125
+  },
+  "lockCount": 10,
+  "errors": []
+}

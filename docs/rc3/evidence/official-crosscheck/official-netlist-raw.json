@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "value": {
+    "tries": {
+      "sch_Protel2": {
+        "len": 0,
+        "sample": ""
+      },
+      "sch_JLCEDA": {
+        "len": 0,
+        "sample": ""
+      },
+      "pcb_Protel2": {
+        "len": 0,
+        "sample": ""
+      },
+      "pcb_JLCEDA": {
+        "len": 0,
+        "sample": ""
+      }
+    }
+  },
+  "logs": [],
+  "durationMs": 1650
+}

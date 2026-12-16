@@ -1,0 +1,117 @@
+{
+  "A": {
+    "sch_value": "5.1kΩ",
+    "pcb_value": "5.1kΩ",
+    "bom": {
+      "value": "5.1kΩ",
+      "lcsc_part": "C23189",
+      "manufacturer_part": "0603WAF5101T5E",
+      "device_title": "RES"
+    },
+    "value_status": "consistent",
+    "supplier_part": {
+      "status": "consistent",
+      "sch": "C23189",
+      "pcb": "C23189"
+    },
+    "manufacturer_part": {
+      "status": "consistent",
+      "sch": "0603WAF5101T5E",
+      "pcb": "0603WAF5101T5E"
+    },
+    "procurement_risk": false,
+    "procurement_change_risk": false
+  },
+  "B": {
+    "sch_value": "5.1kΩ",
+    "pcb_value": "10kΩ",
+    "bom": {
+      "value": "5.1kΩ",
+      "lcsc_part": "C23189",
+      "manufacturer_part": "0603WAF5101T5E",
+      "device_title": "RES"
+    },
+    "value_status": "confirmed_inconsistent",
+    "supplier_part": {
+      "status": "consistent",
+      "sch": "C23189",
+      "pcb": "C23189"
+    },
+    "manufacturer_part": {
+      "status": "consistent",
+      "sch": "0603WAF5101T5E",
+      "pcb": "0603WAF5101T5E"
+    },
+    "procurement_risk": true,
+    "procurement_change_risk": true
+  },
+  "C": {
+    "sch_value": "10kΩ",
+    "pcb_value": "10kΩ",
+    "bom": {
+      "value": "10kΩ",
+      "lcsc_part": "C23189",
+      "manufacturer_part": "0603WAF5101T5E",
+      "device_title": "RES"
+    },
+    "value_status": "consistent",
+    "supplier_part": {
+      "status": "consistent",
+      "sch": "C23189",
+      "pcb": "C23189"
+    },
+    "manufacturer_part": {
+      "status": "consistent",
+      "sch": "0603WAF5101T5E",
+      "pcb": "0603WAF5101T5E"
+    },
+    "procurement_risk": false,
+    "procurement_change_risk": true
+  },
+  "D": {
+    "sch_value": "10kΩ",
+    "pcb_value": "10kΩ",
+    "bom": {
+      "value": "10kΩ",
+      "lcsc_part": "C25804",
+      "manufacturer_part": "0603WAF1002T5E",
+      "device_title": "RES"
+    },
+    "value_status": "consistent",
+    "supplier_part": {
+      "status": "consistent",
+      "sch": "C25804",
+      "pcb": "C25804"
+    },
+    "manufacturer_part": {
+      "status": "consistent",
+      "sch": "0603WAF1002T5E",
+      "pcb": "0603WAF1002T5E"
+    },
+    "procurement_risk": false,
+    "procurement_change_risk": false
+  },
+  "control": {
+    "sch_value": "5.1kΩ",
+    "pcb_value": "5.1kΩ",
+    "bom": {
+      "value": "5.1kΩ",
+      "lcsc_part": "C23189",
+      "manufacturer_part": "0603WAF5101T5E",
+      "device_title": "RES"
+    },
+    "value_status": "consistent",
+    "supplier_part": {
+      "status": "consistent",
+      "sch": "C23189",
+      "pcb": "C23189"
+    },
+    "manufacturer_part": {
+      "status": "consistent",
+      "sch": "0603WAF5101T5E",
+      "pcb": "0603WAF5101T5E"
+    },
+    "procurement_risk": false,
+    "procurement_change_risk": false
+  }
+}

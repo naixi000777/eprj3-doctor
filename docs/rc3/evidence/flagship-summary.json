@@ -1,0 +1,21 @@
+{
+  "ready": {
+    "name": "prompt-badge-4layer",
+    "cw": 661,
+    "ch": 759
+  },
+  "runState": {
+    "run": "未运行",
+    "results": "0"
+  },
+  "summary": {
+    "project": "prompt-badge-4layer",
+    "coverage": "覆盖 FULL",
+    "run": "FAIL",
+    "coord": "X — Y —",
+    "zoom": "缩放 495% · 63.3px/mm",
+    "compCount": "295/295",
+    "netCount": "75"
+  },
+  "errors": []
+}

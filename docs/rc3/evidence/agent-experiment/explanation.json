@@ -1,0 +1,45 @@
+{
+  "found": true,
+  "id": "T003",
+  "assertion": "position_unchanged",
+  "status": "FAIL",
+  "target": "J1",
+  "reason_code": "position_out_of_tolerance",
+  "reason_zh": "器件位移超过允许容差",
+  "expected": {
+    "max_displacement_mm": 0.05,
+    "x_mm": 5.588,
+    "y_mm": 6.096
+  },
+  "actual": {
+    "displacement_mm": 1.2,
+    "dx_mm": 1.2,
+    "dy_mm": 0.0,
+    "x_mm": 6.788,
+    "y_mm": 6.096
+  },
+  "location": {
+    "file": "pcb/PCB1.epcb2",
+    "line": 488,
+    "x_mm": 6.788,
+    "y_mm": 6.096,
+    "board_uuid": "2fc63e381df6ae5d",
+    "pcb": "PCB1",
+    "object_id": "57492103ba51e62b"
+  },
+  "evidence": [
+    {
+      "kind": "displacement_vector",
+      "from": [
+        5.588,
+        6.096
+      ],
+      "to": [
+        6.788,
+        6.096
+      ],
+      "mm": 1.2
+    }
+  ],
+  "suggestion": "恢复连接器原始位置（位移 1.200mm 超过容差 0.050mm）"
+}

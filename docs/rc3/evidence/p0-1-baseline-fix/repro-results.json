@@ -1,0 +1,43 @@
+{
+  "valid_baseline_real_violation": {
+    "overall": "FAIL",
+    "exit": 1,
+    "counts": {
+      "total": 6,
+      "pass": 5,
+      "fail": 1,
+      "inconclusive": 0,
+      "error": 0,
+      "skip": 0
+    }
+  },
+  "repro_a_wrong_binding_strict": {
+    "overall": "ERROR",
+    "exit": 2,
+    "trust_errors": [
+      "binding_sha256_mismatch"
+    ],
+    "blocked": true
+  },
+  "repro_b_tampered_snapshot": {
+    "overall": "ERROR",
+    "exit": 2,
+    "registered_sha": "5bb7c1d29a1dae3f",
+    "recomputed_sha": "9a86137be67c34fd",
+    "content_differs": true,
+    "trust_errors": [
+      "baseline_content_hash_mismatch",
+      "binding_sha256_mismatch"
+    ],
+    "blocked": true
+  },
+  "ci_expected_sha_correct": {
+    "overall": "FAIL",
+    "exit": 1
+  },
+  "ci_expected_sha_wrong": {
+    "overall": "ERROR",
+    "exit": 2,
+    "blocked": true
+  }
+}

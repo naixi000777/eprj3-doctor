@@ -1,0 +1,15 @@
+{
+  "board": "prompt-badge-4layer",
+  "timings_ms": {
+    "parse": 850.45159999936,
+    "run_rules": 444.195200001559,
+    "build_coverage": 2.041099996858975,
+    "semantic_snapshot": 4.532800001470605,
+    "parse_after": 905.6526000022131,
+    "semantic_diff": 15.326400000049034,
+    "verify_fix": 25.98980000038864,
+    "run_design_tests": 113.24039999817614,
+    "run_design_tests_repeat": 123.31689999700757
+  },
+  "ir_mb": 2.7
+}

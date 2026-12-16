@@ -1,0 +1,93 @@
+{
+  "source": "local-model",
+  "ok": true,
+  "model": "qwen4-max",
+  "request": {
+    "model": "qwen4-max",
+    "temperature": 0,
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是硬件设计测试生成器。可用断言：position_unchanged{target:{designator},tolerance_mm}, footprint_unchanged{target:{designator}}, no_unexpected_deletions, component_value_equals{target:{designator},expected_value}。规格:{\"schema_version\":\"1.0\",\"tests\":[{\"id\":\"T001\",\"name\":...,\"assert\":...,\"target\":{...},...}]}。器件：J1(USB连接器),U1(NE555),R1(电阻,当前5.1k)。只输出JSON。"
+      },
+      {
+        "role": "user",
+        "content": "我要对这块板做一处合法修改：把 R1 的阻值从 5.1k 改成 10k。同时必须保持 J1 USB 连接器位置不变（容差 0.05mm）、U1 主控封装不变、不允许删除任何器件。请生成设计测试：既要验证 J1 位置/封装/禁删，也要验证 R1 已经改成 10k（合法变更必须完成）。"
+      }
+    ]
+  },
+  "raw_response": {
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": "Generate JSON spec with tests: J1 position unchanged tolerance 0.05, J1 footprint unchanged, U1 footprint unchanged, no_unexpected_deletions, R1 component_value_equals 10k.\n\nOutput only JSON.",
+          "content": "{\n  \"schema_version\": \"1.0\",\n  \"tests\": [\n    {\n      \"id\": \"T001\",\n      \"name\": \"J1 USB连接器位置保持不变\",\n      \"assert\": \"position_unchanged\",\n      \"target\": {\n        \"designator\": \"J1\"\n      },\n      \"tolerance_mm\": 0.05\n    },\n    {\n      \"id\": \"T002\",\n      \"name\": \"J1 USB连接器封装保持不变\",\n      \"assert\": \"footprint_unchanged\",\n      \"target\": {\n        \"designator\": \"J1\"\n      }\n    },\n    {\n      \"id\": \"T003\",\n      \"name\": \"U1 NE555封装保持不变\",\n      \"assert\": \"footprint_unchanged\",\n      \"target\": {\n        \"designator\": \"U1\"\n      }\n    },\n    {\n      \"id\": \"T004\",\n      \"name\": \"不允许删除任何器件\",\n      \"assert\": \"no_unexpected_deletions\"\n    },\n    {\n      \"id\": \"T005\",\n      \"name\": \"R1阻值已合法变更为10k\",\n      \"assert\": \"component_value_equals\",\n      \"target\": {\n        \"designator\": \"R1\"\n      },\n      \"expected_value\": \"10k\"\n    }\n  ]\n}"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "created": 1797431474,
+    "id": "chatcmpl-a18ac1be-1efd-9dac-a8d7-ffc78ef762e6",
+    "model": "qwen4-max",
+    "object": "chat.completion",
+    "usage": {
+      "prompt_tokens": 245,
+      "total_tokens": 631,
+      "completion_tokens": 386,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 245
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 49
+      }
+    }
+  },
+  "spec": {
+    "schema_version": "1.0",
+    "tests": [
+      {
+        "id": "T001",
+        "name": "J1 USB连接器位置保持不变",
+        "assert": "position_unchanged",
+        "target": {
+          "designator": "J1"
+        },
+        "tolerance_mm": 0.05
+      },
+      {
+        "id": "T002",
+        "name": "J1 USB连接器封装保持不变",
+        "assert": "footprint_unchanged",
+        "target": {
+          "designator": "J1"
+        }
+      },
+      {
+        "id": "T003",
+        "name": "U1 NE555封装保持不变",
+        "assert": "footprint_unchanged",
+        "target": {
+          "designator": "U1"
+        }
+      },
+      {
+        "id": "T004",
+        "name": "不允许删除任何器件",
+        "assert": "no_unexpected_deletions"
+      },
+      {
+        "id": "T005",
+        "name": "R1阻值已合法变更为10k",
+        "assert": "component_value_equals",
+        "target": {
+          "designator": "R1"
+        },
+        "expected_value": "10k"
+      }
+    ]
+  }
+}

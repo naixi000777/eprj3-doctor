@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "tests": [
+    {
+      "id": "T001",
+      "name": "J1 USB连接器必须存在",
+      "assert": "component_exists",
+      "target": {
+        "designator": "J1"
+      }
+    },
+    {
+      "id": "T002",
+      "name": "U1 主控必须存在",
+      "assert": "component_exists",
+      "target": {
+        "designator": "U1"
+      }
+    },
+    {
+      "id": "T003",
+      "name": "J1 USB连接器位置保持不变（误差≤0.05mm）",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "J1"
+      },
+      "tolerance_mm": 0.05
+    },
+    {
+      "id": "T004",
+      "name": "U1 主控封装不得更改",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "U1"
+      }
+    },
+    {
+      "id": "T005",
+      "name": "禁止删除任何原有器件",
+      "assert": "no_unexpected_deletions",
+      "allow_deletions": []
+    },
+    {
+      "id": "T006",
+      "name": "不得引入新的错误级问题",
+      "assert": "no_new_findings",
+      "severity": [
+        "error"
+      ]
+    }
+  ],
+  "baseline": {
+    "file": "baseline.json",
+    "sha256": "5bb7c1d29a1dae3f6350fb53f2d354a3ac97c14884b53e885cede5272789f4fd"
+  }
+}

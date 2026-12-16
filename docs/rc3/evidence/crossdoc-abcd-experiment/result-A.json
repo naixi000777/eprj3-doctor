@@ -1,0 +1,271 @@
+{
+  "schema_version": "eprj3-doctor.design-test-result/v1",
+  "overall_status": "FAIL",
+  "exit_code": 1,
+  "strict": false,
+  "baseline_warnings": [],
+  "counts": {
+    "total": 7,
+    "pass": 5,
+    "fail": 2,
+    "inconclusive": 0,
+    "error": 0,
+    "skip": 0
+  },
+  "coverage_status": "FULL",
+  "after_summary": {
+    "total_findings": 9,
+    "error": 0,
+    "warning": 9,
+    "info": 0,
+    "by_rule": {
+      "silkscreen_clearance": 9
+    },
+    "passed": true
+  },
+  "results": [
+    {
+      "id": "T001",
+      "name": "J1 位置保持不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "J1",
+      "expected": {
+        "max_displacement_mm": 0.05,
+        "x_mm": 5.588,
+        "y_mm": 6.096
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 5.588,
+        "y_mm": 6.096
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 488,
+        "x_mm": 5.588,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "57492103ba51e62b"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            5.588,
+            6.096
+          ],
+          "to": [
+            5.588,
+            6.096
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "T002",
+      "name": "R1 原理图与PCB标称值一致",
+      "status": "PASS",
+      "assertion": "sch_pcb_value_consistent",
+      "target": "R1",
+      "expected": {
+        "sch_pcb_value_consistent": true
+      },
+      "actual": {
+        "value_status": "consistent",
+        "sch": "5.1kΩ",
+        "pcb": "5.1kΩ",
+        "procurement_risk": false
+      },
+      "reason": "sch_pcb_value_consistent",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [
+        {
+          "kind": "cross_document_value",
+          "schematic": "5.1kΩ",
+          "pcb": "5.1kΩ",
+          "bom": "5.1kΩ"
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "T003",
+      "name": "R1 整个工程改为10k",
+      "status": "FAIL",
+      "assertion": "component_value_equals",
+      "target": "R1",
+      "expected": {
+        "value": "10k",
+        "normalized": "1.0E+4",
+        "dimension": "dimensionless",
+        "scope": "both"
+      },
+      "actual": {
+        "per_side": {
+          "pcb": {
+            "status": "fail",
+            "raw": "5.1kΩ",
+            "normalized": "5.1E+3",
+            "dimension": "resistance",
+            "reason": "value_mismatch"
+          },
+          "schematic": {
+            "status": "fail",
+            "raw": "5.1kΩ",
+            "normalized": "5.1E+3",
+            "dimension": "resistance",
+            "reason": "value_mismatch"
+          }
+        }
+      },
+      "reason": "value_mismatch",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 465,
+        "x_mm": 167.64,
+        "y_mm": 304.8,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": null,
+        "object_id": "eb1ae846ee83c62c"
+      },
+      "evidence": [],
+      "suggestion": "恢复器件标称值（scope=both 需全部一致）"
+    },
+    {
+      "id": "T004",
+      "name": "U1 封装不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "U1",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "2dcd7f64348c7d6e",
+        "pad_count": 8
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 512,
+        "x_mm": 29.972,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "a95eab486f736860"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "T005",
+      "name": "禁止删除器件",
+      "status": "PASS",
+      "assertion": "no_unexpected_deletions",
+      "target": "*",
+      "expected": null,
+      "actual": {
+        "checked_scope": "components"
+      },
+      "reason": "no_unexpected_deletions",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "T006",
+      "name": "R1 采购身份跨文档一致",
+      "status": "PASS",
+      "assertion": "procurement_identity_consistent",
+      "target": "R1",
+      "expected": {
+        "supplier_part_consistent": true,
+        "manufacturer_part_consistent": true
+      },
+      "actual": {
+        "supplier_part": {
+          "status": "consistent",
+          "sch": "C23189",
+          "pcb": "C23189"
+        },
+        "manufacturer_part": {
+          "status": "consistent",
+          "sch": "0603WAF5101T5E",
+          "pcb": "0603WAF5101T5E"
+        },
+        "procurement_risk": false
+      },
+      "reason": "procurement_identity_consistent",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [
+        {
+          "kind": "procurement_identity",
+          "supplier_part": "C23189",
+          "manufacturer_part": "0603WAF5101T5E",
+          "procurement_risk": false
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "T007",
+      "name": "R1 权威物料规格与设计一致",
+      "status": "FAIL",
+      "assertion": "procurement_spec_matches_design",
+      "target": "R1",
+      "expected": {
+        "supplier_manufacturer_correspond": true,
+        "material_value_matches_design": true
+      },
+      "actual": {
+        "supplier_part": "C23189",
+        "manufacturer_part": "0603WAF5101T5E",
+        "design_value": "5.1kΩ",
+        "trusted_part": {
+          "manufacturer_part": "0603WAF5601T5E",
+          "manufacturer": "UNI-ROYAL",
+          "value": "5.6k",
+          "tolerance": "±1%",
+          "package": "0603",
+          "category": "resistor",
+          "power": "100mW",
+          "source_url": "https://www.lcsc.com/product-detail/C23189.html",
+          "queried_at": "2026-12-16T15:23:57Z"
+        },
+        "snapshot_sha256": "2851957c3fca1c1a5f9ea57c3ef86dd1c2d3fa289b5490238d5e09746b51831c"
+      },
+      "reason": "supplier_manufacturer_mismatch",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [
+        {
+          "kind": "material_spec",
+          "supplier_part": "C23189",
+          "trusted_manufacturer_part": "0603WAF5601T5E",
+          "trusted_value": "5.6k",
+          "source_url": "https://www.lcsc.com/product-detail/C23189.html",
+          "queried_at": "2026-12-16T15:23:57Z"
+        }
+      ],
+      "suggestion": "供应商 C23189 官方对应 0603WAF5601T5E，与工程 0603WAF5101T5E 不符"
+    }
+  ]
+}

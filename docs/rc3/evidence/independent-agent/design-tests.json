@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "project": "typec_555_breath_led",
+  "tests": [
+    {
+      "id": "T001",
+      "name": "J1 位置保持不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "J1"
+      },
+      "tolerance_mm": 0.05
+    },
+    {
+      "id": "T002",
+      "name": "禁止新增错误",
+      "assert": "no_new_findings",
+      "severity": [
+        "error"
+      ]
+    }
+  ],
+  "baseline": {
+    "file": "baseline-before.json",
+    "sha256": "ebeca51d2baa49647bfc9694f324a531e684642832a82e5c2a34bb0faef7adc1"
+  }
+}

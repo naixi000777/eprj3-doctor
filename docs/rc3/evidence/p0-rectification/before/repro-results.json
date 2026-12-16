@@ -1,0 +1,33 @@
+{
+  "p01_10kF": {
+    "exit": 3,
+    "overall": "INCONCLUSIVE",
+    "per_test": {
+      "T001": "PASS",
+      "T002": "PASS",
+      "T003": "INCONCLUSIVE",
+      "T004": "PASS",
+      "T005": "PASS",
+      "T006": "PASS",
+      "T007": "PASS"
+    }
+  },
+  "p02_100pF_vs_470pF": {
+    "exit": 1,
+    "overall": "FAIL",
+    "per_test": {
+      "C": {
+        "status": "FAIL",
+        "reason": "value_mismatch"
+      }
+    }
+  },
+  "original_formula_bug": {
+    "isclose_100pF_470pF": true,
+    "abs_tol_1e-9_F_in_pF": 1000.0000000000001,
+    "isclose_10kF_10k_numeric": true,
+    "category_10kF": "capacitance",
+    "category_10k": "dimensionless",
+    "note": "整改前 math.isclose(rel_tol=1e-9,abs_tol=1e-9)：abs_tol=1e-9F=1000pF 吞没小容量差异；量纲被丢弃"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "perf": {
+    "flagship_load_ms": 9566,
+    "flagship_run_ms": 4508
+  },
+  "runState": {
+    "run": "未运行",
+    "res": "0"
+  },
+  "diffInfo": {
+    "groups": 1,
+    "total": 17,
+    "note": "（1 个父对象归组 16 条关联变化）"
+  },
+  "issueInfo": {
+    "groups": 4,
+    "summary": "口径分类：修改影响 3体检告警 448同类规则已归组，点击展开逐条定位"
+  },
+  "errors": []
+}

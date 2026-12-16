@@ -1,0 +1,21 @@
+{
+  "ready": {
+    "name": "typec_555_breath_led",
+    "cw": 661,
+    "ch": 759
+  },
+  "runState": {
+    "run": "FAIL",
+    "results": "5/6"
+  },
+  "summary": {
+    "project": "typec_555_breath_led",
+    "coverage": "覆盖 FULL",
+    "run": "FAIL",
+    "coord": "X — Y —",
+    "zoom": "缩放 100% · 26.4px/mm",
+    "compCount": "10/10",
+    "netCount": "8"
+  },
+  "errors": []
+}
