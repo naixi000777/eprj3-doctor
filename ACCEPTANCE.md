@@ -1,6 +1,6 @@
 # eprj3-doctor 目标验收表（20 项）
 
-本项目（`eprj3-doctor`）的 20 项验收标准对照如下。本地与 GitHub Actions CI 均统一执行全量 **41 项**单元测试与集成测试。
+本项目（`eprj3-doctor`）的 27 项验收标准对照如下。本地与 GitHub Actions CI 均统一执行全量 **209 项**测试（208 通过 + 1 项 Windows 符号链接权限平台 skip）。
 
 | 编号 | 类别 | 验收项 | 验收标准 / 可验证指标 | 状态 | 对应测试案例 / 验证命令 |
 | --- | --- | --- | --- | --- | --- |
@@ -15,8 +15,8 @@
 | 09 | CLI 与输出 | 统一 CLI 入口 | 提供 `pip install .` 安装后的 `eprj3-doctor` 命令，支持 `check` / `parse` / `validate` 与完整 `--help` | 已实现 | `eprj3-doctor --help`、`eprj3-doctor check --help` |
 | 10 | CLI 与输出 | 多格式体检报告 | 支持终端彩色输出、`--format json`、`--format markdown`、`--json-out`、`--md-out`，每条结果含位号/网络/坐标/文件/行号 | 已实现 | `tests.test_rules.RulesGoodAndBadCasesTest.test_custom_config_override_and_cli_reports_and_exit_codes` |
 | 11 | CI 集成 | CI 退出码规范 | 仅 `error > 0` 或显式传入 `--strict` 且 `warning > 0` 时返回 `1`，其余返回 `0`（`silk-over-pad` 因 `expected.json` 配了 `strict:true` 才返回 `1`，不加 `--strict` 返回 `0`） | 已实现 | `tests.test_rules.RulesGoodAndBadCasesTest.test_custom_config_override_and_cli_reports_and_exit_codes`<br>`tests.test_fixtures_suite.FixtureSuiteTest` |
-| 12 | CI 集成 | GitHub Actions 集成 | `.github/workflows/ci.yml` 配置 Python 3.11 + Node.js 20，每次 Push / PR 自动安装并跑通全部 41 项测试与 7 个 fixture | 已实现 | `.github/workflows/ci.yml`（GitHub Actions 绿灯） |
-| 13 | 测试与样本 | 离线单元测试与样本集 | 提供 `good-board`、`floating-net`、`dup-refdes`、`silk-over-pad`、`sch-pcb-mismatch`、`no-outline`、`client-native-minimal` 7 个可运行 fixture，全量测试全部通过 | 已实现 | `python -m unittest discover -s tests -v`<br>7 个 `tests/fixtures/*/run.py` |
+| 12 | CI 集成 | GitHub Actions 集成 | 固定上游校验器 commit + ubuntu py3.10/3.11/3.12 + windows py3.11 矩阵 + 浮动上游哨兵；每次 Push / PR 跑通全部 209 项测试与 10 个 fixture | 已实现 | `.github/workflows/ci.yml`（GitHub Actions 绿灯） |
+| 13 | 测试与样本 | 离线单元测试与样本集 | 10 个可运行 fixture（含客户端原生工程、dfm 三规则、真实工程边界自造最小案例），全量测试全部通过 | 已实现 | `python -m unittest discover -s tests -v`<br>10 个 `tests/fixtures/*/run.py` |
 | 14 | 文档与开源 | 开源规范与使用文档 | 公开仓库包含中文 `README.md`（含 `#嘉立创EDA AI生态热身赛` 与社区试用入口）、MIT `LICENSE`、20 项 `ACCEPTANCE.md` 与 `docs/SUBMISSION_CHECKLIST.md` | 已实现 | `README.md`、`LICENSE`、`ACCEPTANCE.md`、`docs/SUBMISSION_CHECKLIST.md` |
 | 15 | 体检规则 | 原理图↔PCB 位号一致性（`E005`） | 应转入 PCB 的原理图器件必须在 PCB 中有同位号元件，反之亦然；尊重 `Convert to PCB = no`；纯原理图工程跳过；缺失/未编号位号由 `E002` 负责 | 已实现 | `tests.test_rules.RulesGoodAndBadCasesTest.test_bad_07_sch_pcb_designator_mismatch`<br>命令：`python tests/fixtures/sch-pcb-mismatch/run.py` |
 | 16 | 体检规则 | PCB 板框缺失（`W003`） | PCB 文档缺少 `BOARD_OUTLINE` 板框时按文档逐个告警，提示依赖板框的检查无法执行 | 已实现 | `tests.test_rules.RulesGoodAndBadCasesTest.test_bad_08_missing_board_outline`<br>命令：`python tests/fixtures/no-outline/run.py` |
@@ -24,3 +24,10 @@
 | 18 | 跨平台健壮性 | Windows GBK 控制台与官方校验器布局兼容 | CLI 强制 stdout/stderr UTF-8，中文 Windows 默认 GBK 控制台不再崩溃；`validate-source.js` 定位兼容官方仓库根目录 / `skill_zh-cn` / `skill_en` 布局，环境变量可指向仓库目录 | 已实现 | `tests.test_cli_encoding`（2 项）<br>`tests.test_parser.ValidateSourceIntegrationTest`（3 项） |
 | 19 | AI 生态接入 | 可选 AI 诊断层 | 标准库 `urllib.request` 走 OpenAI 兼容 `/chat/completions`，多厂商可换 base url（DeepSeek / 通义千问 / 智谱 GLM / Kimi）；`--ai-log` 归档请求/响应供赛事复现（同一 fixture 同一 prompt 模板）；AI 失败降级不破坏静态体检结论与退出码；key 仅环境变量读取 | 已实现 | `tests.test_ai_report`（10 项，本地 mock 无外网）<br>真实厂商实测：`docs/ai-runs/`（DeepSeek v4.1-flash-1214，2 样例）<br>文档：`docs/AI_REPORT.md` |
 | 20 | 真实客户端兼容 | 客户端原生工程可用与未标注器件漏报修复 | 嘉立创EDA 4.1.123 客户端 API 从零新建的原生工程 parse/check/validate 三命令实测可用；修复未标注器件（磁盘 Designator=null）被静默归为 other 的漏报，E002 正常检出；官方样例计数零回归 | 已实现 | `tests.test_parser.ClientNativeProjectTest`<br>`tests.test_rules.RulesGoodAndBadCasesTest.test_native_unannotated_device_reports_e002`<br>命令：`python tests/fixtures/client-native-minimal/run.py`<br>证据：`docs/EDA_CROSSCHECK.md` 第 11 节 |
+| 21 | 体检规则 | 有限范围 DFM 预检查（E006/W004/W005） | E006 仅 LINE↔LINE 铜边间距（未知网络单列、同网放行、层集合求交）；W004 仅同心圆形孔子集；W005 info 级统计建议默认关闭；阈值±0.001/±0.010mm 五档边界；显式不覆盖声明；不替代投板前完整 DRC | 已实现 | `tests.test_dfm_rules`（52 项）<br>命令：`python tests/fixtures/dfm-clearance/run.py` 等 3 个<br>文档：`docs/DFM_RULES.md` |
+| 22 | 测试与样本 | 对象级 fixture 断言 | expected.json 含 findings 数组（rule_id/位号/kind 多重集比对），找错器件/找错对象即失败；10 个 fixture 全带对象级或数量+规则断言；runner 退出码语义（0=断言通过）文档化 | 已实现 | `tests.test_fixtures_suite`<br>7 个核心 `expected.json` findings 字段<br>README 双退出码表 |
+| 23 | CI 集成 | 固定上游 + 跨平台矩阵 + 统一核验入口 | 官方校验器固定 commit dd668f5b；ubuntu py3.10/3.11/3.12 + windows py3.11 矩阵；浮动上游哨兵 job（continue-on-error）；scripts/verify.py 三入口严格区分 PASS/ARCHIVED/SKIP/NOT RUN/FAIL；证据 sha256 清单 | 已实现 | `.github/workflows/ci.yml`<br>`scripts/verify.py`、`scripts/verify_evidence.py`<br>`evidence/checksums.sha256` |
+| 24 | 覆盖率自证 | coverage 三态与有效配置查询 | 每份报告带 coverage：documents/records/unknown/skipped/warnings + 规则 executed/na/disabled 三态 + FULL/PARTIAL/MINIMAL；空工程 0 findings 仍 MINIMAL 不与好板同绿；--show-effective-config 输出来源链+sha256+disabled | 已实现 | `tests.test_coverage`（14 项）<br>文档：`docs/COVERAGE.md` |
+| 25 | 隐私与社区 | 脱敏诊断包 | --diagnostic-bundle 默认去除路径/用户名/工程名/网络名/位号/型号/BOM/坐标；findings 仅 rule_id+subtype+匿名 id+severity；写包后打印清单预览；隐私断言测试通过 | 已实现 | `tests.test_coverage`（诊断包断言）<br>文档：`docs/COVERAGE.md`、`docs/KNOWN_LIMITATIONS.md` |
+| 26 | 修复验收 | 工程语义 Diff 与假修复拦截（Verified Fix） | 稳定 fid（不用行号/中文 message）；语义 Diff 覆盖对象增删/位号/封装/网络拓扑/走线/丝印/板框/文档；四态 verdict；删器件/关规则/换配置/改网络一律 FAIL；白名单+修复意图豁免；MCP 只读护栏（允许根/符号链接/64MB） | 已实现 | `tests.test_verified_fix`（7 负向/正向）<br>`tests.test_fix_contract`<br>文档：`docs/VERIFIED_FIX.md` |
+| 27 | 闭环与独立验证 | 官方 API 写入后端 + 官方 DRC 对象级交叉验证 | apply-fix --backend lceda 经官方对象 API 只改 x/y（读回 onlyXYChanged 校验）；官方 pcb_Drc.checkDetailed 真实检查与离线 E006 pair_ids 对象级对照（TP/FP/FN + incomplete 不当通过）；空操作对照抖动基线扣除客户端规范化噪声 | 已实现 | `tests.test_apply_fix.test_lceda_backend_live_official_api`（无客户端 CI skip）<br>`scripts/eda_drc_crosscheck.py`<br>证据：`docs/EDA_CROSSCHECK.md` §12-15、`docs/drc-crosscheck/` |

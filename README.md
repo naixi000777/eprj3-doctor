@@ -4,6 +4,23 @@
 
 **eprj3-doctor** 是一个面向嘉立创 EDA 专业版 `.eprj3` 工程的**离线静态解析与工程体检 CLI 工具**，无需启动 EDA 客户端即可直接解析磁盘上的 `.eprj3` 文件夹工程，输出结构化体检报告（彩色终端 / JSON / Markdown），方便本地自检与 CI/CD 流水线集成；同时内置 **MCP stdio 服务器**，可被 Claude Code、DSH 等 AI Agent 宿主直接调用（见 [docs/MCP.md](docs/MCP.md)）。
 
+**核心定位：让 AI 的每一次改板都有验证依据——告警归零 ≠ 电路正确。** 除体检外，提供「查 → 改 → 验」闭环：结构化修复建议（safe/manual 分级）、副本/备份式安全执行、以及**工程语义 Diff 修复验收**（拦截删器件/关规则/换配置等假修复）。
+
+```mermaid
+flowchart LR
+  P[".eprj3 工程（磁盘）"] --> D["eprj3-doctor 静态内核<br/>11 规则 · 零第三方依赖 · coverage 自证"]
+  D --> R["终端 / JSON / Markdown 报告<br/>位号·网络·坐标·行号定位"]
+  D --> M["MCP stdio 六工具<br/>check/parse/validate/list_rules/suggest_fixes/verify_fix"]
+  M --> A["嘉立创 Agent / Claude Code / DSH / 任意 MCP 宿主"]
+  A -->|"safe 动作 + 副本/备份"| F["apply-fix CLI（实验后端）<br/>或官方 EDA 对象 API"]
+  F --> P
+  D --> AI["可选 AI 解读<br/>OpenAI 兼容 / agy-Gemini · 多厂商归档"]
+  F --> V["verify_fix 语义 Diff<br/>resolved/remaining/new + 假修复拦截"]
+  V -->|PASS/FAIL| A
+```
+
+**30 秒上手**：`pip install .` → `eprj3-doctor check <工程目录>` → 看报告与 coverage；完整核验见下方 `scripts/verify.py` 三入口。
+
 > **社区提前试用已开放！** 欢迎直接安装并在你的 `.eprj3` 工程上试用，任何规则误报、漏报、格式兼容问题或新规则建议，请提交至 [GitHub Issues](https://github.com/naixi000777/eprj3-doctor/issues)（附上脱敏工程片段或报错输出即可）。
 
 ---
@@ -13,12 +30,14 @@
 ```bash
 git clone https://github.com/naixi000777/eprj3-doctor.git
 cd eprj3-doctor && pip install .
-python -m unittest discover -s tests -v
+python scripts/verify.py --offline       # 推荐首跑：纯 Python、无外网（含对象级 fixture 断言/MCP/AI mock）
+python scripts/verify.py --integration   # 追加官方 validate-source.js 集成（需 Node.js 与 ../easyeda-format-skill）
+python scripts/verify.py --all           # 再追加归档证据完整性校验与可选 live 环境探测
 ```
 
-> 仅使用 Python 3.10+ 标准库，无第三方 Python 依赖；安装后可直接使用全局命令 `eprj3-doctor`。
-> 注：全量 **41** 项测试中包含 3 项 `ValidateSourceIntegrationTest`（需本机安装 Node.js 并克隆 [easyeda-format-skill](https://github.com/easyeda/easyeda-format-skill) 到上级目录 `../easyeda-format-skill`，脚本会在仓库根目录 / `skill_zh-cn` / `skill_en` 内自动定位 `validate-source.js`；也可通过 `EPRJ3_VALIDATE_SOURCE_JS` 指定脚本路径或仓库目录）；GitHub Actions CI 已配置 Node.js 环境并运行全部 **41** 项测试。若本地无 Node.js，可运行纯 Python 的 38 项测试（含全部本地 mock、无外网的 AI 诊断层测试）：
-> `python -m unittest tests.test_parser.UnitsTest tests.test_parser.LogParserConsistencyTest tests.test_parser.ExampleProjectParserTest tests.test_rules tests.test_fixtures_suite tests.test_cli_encoding tests.test_mcp tests.test_ai_report -v`
+> 核心运行时仅使用 Python 3.10+ 标准库，零第三方 Python 依赖；安装后可直接使用全局命令 `eprj3-doctor`。
+> `verify.py` 严格区分 **PASS / ARCHIVED / SKIP / NOT RUN / FAIL**：缺 Node.js 或校验器时集成项记 SKIP，绝不混入 PASS；离线主体在无 EDA、无 API Key 的机器上即可完成核验。
+> 注：全量 **209** 项测试（208 通过 + 1 项 Windows 符号链接权限平台 skip）中包含 3 项 `ValidateSourceIntegrationTest`（需本机安装 Node.js 并克隆 [easyeda-format-skill](https://github.com/easyeda/easyeda-format-skill) 到上级目录 `../easyeda-format-skill`，脚本会在仓库根目录 / `skill_zh-cn` / `skill_en` 内自动定位 `validate-source.js`；也可通过 `EPRJ3_VALIDATE_SOURCE_JS` 指定脚本路径或仓库目录）。无 Node.js 时跑 `python scripts/verify.py --offline`（206 项纯 Python，含本地 mock、无外网）；集成与归档证据核验用 `--integration` / `--all`。
 
 ---
 
@@ -70,7 +89,7 @@ eprj3-doctor check tests/fixtures/good-board/project --ai-report \
 
 ---
 
-## 8 个体检项说明
+## 11 个体检项说明（8 项基础 + 3 项有限范围 DFM 预检查）
 
 | 规则编号 | 体检项 | 默认严重度 | 检查内容 |
 | --- | --- | --- | --- |
@@ -82,8 +101,13 @@ eprj3-doctor check tests/fixtures/good-board/project --ai-report \
 | `W002` | ⑥ BOM 汇总与 LCSC C 号缺失 | `warning` | 汇总全部 BOM 器件型号与数量，检出缺失立创商城 `C\d+` 编号的器件清单 |
 | `E005` | ⑦ 原理图与 PCB 位号不一致 | `error` | 应转入 PCB 的原理图器件必须在 PCB 中有同位号元件，反之亦然（尊重 `Convert to PCB = no`；纯原理图工程跳过；缺失/未编号位号由 E002 负责） |
 | `W003` | ⑧ PCB 板框缺失 | `warning` | PCB 文档缺少 `BOARD_OUTLINE` 板框时告警（丝印出板框等依赖板框的检查将无法执行） |
+| `E006` | ⑨ 最小铜边间距预检查（LINE↔LINE） | `error` | **有限几何范围**：同导电层、已知异网的有限线段走线对，铜边距离=段距−两半线宽；同网放行、未知网络单列不判异网；ARC/矩形焊盘/铺铜/槽孔/拼板实例显式不覆盖 |
+| `W004` | ⑩ 孔环预检查（同心圆形孔子集） | `warning` | plated 圆形焊盘/过孔的 (外径−孔径)/2 低于阈值告警；偏心/槽孔/非圆/无铜孔/NPTH 跳过不套公式 |
+| `W005` | ⑪ 测试点统计建议 | `info`（默认关闭） | 输出「未识别到显式测试点的指定网络清单」；仅统计建议，不宣称不可测试；precision 档开启 |
 
 每条体检结果均附带完整定位信息：`designator`（位号）、`net_name`（网络名）、`x_mm / y_mm`（毫米坐标）、`file`（相对文件路径）与 `line`（文件行号）。
+
+> **DFM 定位声明**：E006/W004/W005 为有限几何范围的离线 DFM 预检查，与客户端 DRC 在相同工艺配置下可作对象级交叉验证；报告披露支持范围与未覆盖对象，**不替代投板前完整 DRC 与制造商审查**。详见 [docs/DFM_RULES.md](docs/DFM_RULES.md)。
 
 ---
 
@@ -91,15 +115,20 @@ eprj3-doctor check tests/fixtures/good-board/project --ai-report \
 
 [tests/fixtures/](tests/fixtures/) 内置 7 个可独立运行的对照案例（均含输入工程、`expected.json` 与一键验证脚本 `run.py`）：
 
-| 案例目录 | 一条命令运行 | 预期退出码 | 预期结果 |
-| --- | --- | --- | --- |
-| `tests/fixtures/good-board` | `python tests/fixtures/good-board/run.py` | `0` | 好板：8 项规则全部通过，`error=0, warning=0` |
-| `tests/fixtures/floating-net` | `python tests/fixtures/floating-net/run.py` | `1` | 坏板：检出 `E001`（`R1` 引脚脱离导线悬空，`error=2`） |
-| `tests/fixtures/dup-refdes` | `python tests/fixtures/dup-refdes/run.py` | `1` | 坏板：检出 `E002`（`P1` 中存在两个 `R1`）并连锁触发 `E005`（PCB 侧 `R2` 失去原理图对应器件），`error=3` |
-| `tests/fixtures/silk-over-pad` | `python tests/fixtures/silk-over-pad/run.py` | `1`（因 `expected.json` 配了 `strict:true`） | 坏板：检出 `W001`（`C1` 丝印压焊盘，`warning=1, error=0`）；不加 `--strict` 时退出码为 `0` |
-| `tests/fixtures/sch-pcb-mismatch` | `python tests/fixtures/sch-pcb-mismatch/run.py` | `1` | 坏板：PCB 中 `C3` 位号被改为 `C99`，检出 `E005`（`C3` 缺失 + `C99` 多余，`error=2`） |
-| `tests/fixtures/no-outline` | `python tests/fixtures/no-outline/run.py` | `0` | 坏板：删除唯一 `BOARD_OUTLINE` 板框，检出 `W003`（`warning=1, error=0`）；`--strict` 时退出码为 `1` |
-| `tests/fixtures/client-native-minimal` | `python tests/fixtures/client-native-minimal/run.py` | `1` | 嘉立创EDA客户端 API 从零新建的原生最小工程：`E001`×4（单端网络+悬空引脚）、`E002`×1（未标注器件位号缺失）、`W003`×1（缺板框），`error=5, warning=1` |
+**退出码语义**：下表「被测 CLI」列是 `eprj3-doctor check` 的退出码（1=发现 error 或 strict 下 warning）；「验证脚本」列是 `run.py` 的退出码——**0=全部断言通过，非零=测试失败**（不是「发现坏板」）。`expected.json` 含对象级 `findings` 断言（rule_id/位号/kind），找错器件也会失败。
+
+| 案例目录 | 一条命令运行 | 被测 CLI 预期退出码 | 验证脚本退出码 | 预期结果 |
+| --- | --- | ---: | ---: | --- |
+| `tests/fixtures/good-board` | `python tests/fixtures/good-board/run.py` | 0 | 0 | 好板：全部规则通过，`error=0, warning=0` |
+| `tests/fixtures/floating-net` | `python tests/fixtures/floating-net/run.py` | 1 | 0 | `E001`×2（`R1` 两引脚悬空） |
+| `tests/fixtures/dup-refdes` | `python tests/fixtures/dup-refdes/run.py` | 1 | 0 | `E002`×2（两个 `R1`）+ `E005`×1（PCB 侧 `R2` 多余），`error=3` |
+| `tests/fixtures/silk-over-pad` | `python tests/fixtures/silk-over-pad/run.py` | 1（strict） | 0 | `W001`×1（`C1` 丝印压焊盘）；不加 `--strict` 时 CLI 退出码 0 |
+| `tests/fixtures/sch-pcb-mismatch` | `python tests/fixtures/sch-pcb-mismatch/run.py` | 1 | 0 | `E005`×2（`C3` missing_in_pcb + `C99` extra_in_pcb） |
+| `tests/fixtures/no-outline` | `python tests/fixtures/no-outline/run.py` | 0 | 0 | `W003`×1（缺板框）；`--strict` 时 CLI 退出码 1 |
+| `tests/fixtures/client-native-minimal` | `python tests/fixtures/client-native-minimal/run.py` | 1 | 0 | 客户端 API 原生新建工程：`E001`×4 + `E002`×1（未标注器件）+ `W003`×1 |
+| `tests/fixtures/dfm-clearance` | `python tests/fixtures/dfm-clearance/run.py` | 1 | 0 | `E006`×1（LINE↔LINE 铜边间距预检查，有限几何范围） |
+| `tests/fixtures/dfm-annular` | `python tests/fixtures/dfm-annular/run.py` | 0 | 0 | `W004`×1（同心圆形孔环不足）；NPTH 不误报 |
+| `tests/fixtures/dfm-testpoint` | `python tests/fixtures/dfm-testpoint/run.py` | 0 | 0 | `W005` info 级统计建议（未识别到显式测试点的网络清单；工程配置开启） |
 
 ---
 
@@ -112,13 +141,15 @@ eprj3-doctor/
 ├── LICENSE                   # MIT 开源协议
 ├── pyproject.toml            # pip 安装与 console_scripts 入口配置
 ├── .github/workflows/ci.yml  # GitHub Actions CI 工作流
-├── docs/                     # MCP 接入指南、AI 诊断指南、提交自查表、EDA 交叉验证报告
+├── docs/                     # MCP/Agent 接入、AI 诊断与兼容矩阵、闭环契约、覆盖率、EDA 交叉验证、真实工程压测
+├── scripts/                  # verify.py 统一核验 / verify_evidence.py 证据校验 / reproduce_all.py / demo_closed_loop.py / manifest 生成
+├── evidence/                 # 归档证据 sha256 清单
 ├── src/eprj3_doctor/         # 核心包（解析器、单位换算、校验封装、规则引擎、报告、CLI、MCP 服务器、可选 AI 诊断）
 └── tests/
-    ├── fixtures/             # good-board / floating-net / dup-refdes / silk-over-pad / sch-pcb-mismatch / no-outline
+    ├── fixtures/             # 10 个可运行对照案例（含客户端原生工程与 dfm 系列，对象级断言）
     ├── test_parser.py        # 阶段 1 解析与一致性单测
     ├── test_rules.py         # 阶段 2 规则引擎单测
-    ├── test_fixtures_suite.py# 阶段 3 6 案例端到端测试集
+    ├── test_fixtures_suite.py# 阶段 3 10 案例端到端测试集
     ├── test_cli_encoding.py  # Windows GBK 控制台 UTF-8 回归
     ├── test_mcp.py           # MCP stdio 服务器会话式测试
     └── test_ai_report.py     # 可选 AI 诊断层测试（本地 mock，无外网）
@@ -128,3 +159,4 @@ eprj3-doctor/
 
 - 遇到任何解析异常、规则误报或希望新增体检项，欢迎在 [GitHub Issues](https://github.com/naixi000777/eprj3-doctor/issues) 提交反馈。
 - 目标验收清单见 [ACCEPTANCE.md](./ACCEPTANCE.md)。
+- 能力边界与诚实披露见 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)；脱敏反馈用 `check --diagnostic-bundle issue.zip`。
