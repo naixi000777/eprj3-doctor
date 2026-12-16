@@ -1,0 +1,54 @@
+﻿[
+    {
+        "file":  "\\eprj3-example.eprj3",
+        "identical":  false
+    },
+    {
+        "file":  "\\eprj3-intro.md",
+        "identical":  false
+    },
+    {
+        "file":  "\\panel\\Panel1.epan2",
+        "identical":  true
+    },
+    {
+        "file":  "\\pcb\\PCB1.epcb2",
+        "identical":  true
+    },
+    {
+        "file":  "\\sch\\Schematic1\\P1.esch2",
+        "identical":  true
+    },
+    {
+        "file":  "\\sch\\Schematic1\\P2.esch2",
+        "identical":  true
+    },
+    {
+        "file":  "\\sch\\Schematic1\\P3.esch2",
+        "identical":  true
+    },
+    {
+        "file":  "\\sch\\Schematic1\\schematic1.ecfg",
+        "identical":  false
+    },
+    {
+        "file":  "\\sch\\Schematic1\\Schematic1.evar",
+        "identical":  true
+    },
+    {
+        "file":  "\\sch\\Simulation1\\Simulation1.ecfg",
+        "identical":  true
+    },
+    {
+        "file":  "\\sch\\Simulation1\\Simulide1.esch2",
+        "identical":  true
+    },
+    {
+        "file":  "\\sch\\Simulation2\\NGspice1.esch2",
+        "identical":  true
+    },
+    {
+        "file":  "\\sch\\Simulation2\\Simulation2.ecfg",
+        "identical":  true
+    }
+]
