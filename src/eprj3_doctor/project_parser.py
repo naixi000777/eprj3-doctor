@@ -4,12 +4,91 @@ from __future__ import annotations
 
 import json
 import math
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from .log_parser import DocumentSection, parse_log_file
-from .units import pcb_to_mil, pcb_to_mm, sch_to_mil, sch_to_mm
+from .units import pcb_to_mil, pcb_to_mm, safe_float, sch_to_mil, sch_to_mm
+
+
+# 单次解析期间收集的 warning 级降级记录（畸形数值字段、碎片板框合并等）。
+# 在 parse_eprj3_project 入口清空，结束时写入 data["parse_warnings"]。
+_PARSE_WARNINGS: list[dict[str, Any]] = []
+
+# 单次解析期间收集的「被跳过/降级对象」披露记录（畸形数值降级、非法板框路径、
+# 碎片合并、deleted/orphan 文档等）。入口清空，结束时写入 data["parse_stats"]["skipped_objects"]。
+_PARSE_SKIPPED: list[dict[str, Any]] = []
+
+# 当前正在处理的对象上下文（file/line/object_id），供 _f 在降级时给 skipped_objects 定位。
+# 与 _PARSE_WARNINGS 一样是单线程解析期的模块级状态，入口清空。
+_PARSE_CONTEXT: dict[str, Any] = {}
+
+# 已知记录类型集合：官方 format-skill 的 ESchDataType / EPcbDataType / EPanelDataType
+# 枚举 + 协议控制记录（DOCHEAD/EDIT_HEAD/DELETE_DOC/ELE_PLACEHOLDER）+ 各文档域原语
+# （BLOB/FONT/UNIVERSAL 等）+ 解析器显式处理的历史网络标记（NETLABEL/PORT）+ 旧别名。
+# records_recognized 统计 type 归一化后落在本集合的记录行；其余计入 unknown_record_types。
+KNOWN_RECORD_TYPES: frozenset[str] = frozenset(
+    {
+        # 协议 / 最终一致性控制记录
+        "DOCHEAD", "EDIT_HEAD", "DELETE_DOC", "ELE_PLACEHOLDER",
+        # ESchDataType（官方 e-sch-data-type）
+        "META", "CANVAS", "GROUP", "ATTR", "LINE", "WIRE", "BUS", "TEXT", "POLY",
+        "CIRCLE", "ARC", "BUSENTRY", "RECT", "MASK_REGION", "PIN", "OBJ", "COMPONENT",
+        "PART", "ELLIPSE", "BEZIER", "TABLE", "NG_SETTING",
+        # EPcbDataType 增量（官方 e-pcb-data-type）
+        "D3_ATTRIBUTE", "LAYER", "LAYER_3D", "LAYER_PHYS", "ACTIVE_LAYER", "PARTITION",
+        "NET", "PRIMITIVE", "SILK_OPTS", "PREFERENCE", "VIA", "PAD", "EQLEN_GRP",
+        "FILL", "LAYER_FILL", "REGION", "POUR", "POURED", "IMAGE", "TEARDROP",
+        "FPC_FILL", "SHELL", "CREASE", "SHELLCUT", "SHELL_ENTITY", "BOSS", "STRING",
+        "DIMENSION", "PAD_NET", "FOOTPRINT_NET", "RULE_TEMPLATE", "RULE",
+        "RULE_SELECTOR", "PANELIZE", "BOARD", "X_NET", "X_NET_GROUP",
+        # EPanelDataType 增量
+        "AUXLINE",
+        # 其它文档域原语（SYMBOL/FOOTPRINT/DEVICE/PANEL/CONFIG/SIMULATION 等）
+        "BLOB", "FONT", "UNIVERSAL", "DIFFERENTIAL_PAIR", "EQL_NET_GRP", "NET_CLASS",
+        "PANELIZE_SIDE", "PANELIZE_STAMP",
+        # 解析器显式处理的原理图网络标记（历史 / 兼容类型）
+        "NETLABEL", "PORT",
+        # 记录类型旧别名（log_parser.normalize_record_type 归一化前的名字）
+        "X_SIGNALS", "X_SIGNAL_GROUP", "X_SIGNALS_GROUP",
+    }
+)
+
+
+def _f(value: Any, default: float = 0.0) -> float:
+    """容错数值读取：替代裸 float()，畸形/缺失字段降级而非崩溃，并记录 warning。
+
+    降级发生时额外向 _PARSE_SKIPPED 追加一条带当前对象上下文（file/line/object_id）
+    的披露记录，供覆盖率统计如实反映「哪些对象因畸形字段被降级处理」。
+    """
+    before = len(_PARSE_WARNINGS)
+    result = safe_float(value, default, warn=_PARSE_WARNINGS)
+    if len(_PARSE_WARNINGS) > before:
+        _PARSE_SKIPPED.append(
+            {
+                "reason": "malformed_numeric_field_degraded",
+                "file": _PARSE_CONTEXT.get("file"),
+                "line": _PARSE_CONTEXT.get("line"),
+                "object_id": _PARSE_CONTEXT.get("object_id"),
+            }
+        )
+    return result
+
+
+def _is_number(value: Any) -> bool:
+    """判断 path 参数是否为可用有限数值（int/float/数值字符串，排除布尔）。"""
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, (int, float)):
+        return math.isfinite(value)
+    if isinstance(value, str):
+        try:
+            return math.isfinite(float(value.strip()))
+        except ValueError:
+            return False
+    return False
 
 
 @dataclass(slots=True)
@@ -97,6 +176,9 @@ def _transform_local_point(
 
 def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
     """离线解析完整 `.eprj3` 工程目录，输出结构化中间模型。"""
+    _PARSE_WARNINGS.clear()
+    _PARSE_SKIPPED.clear()
+    _PARSE_CONTEXT.clear()
     path = Path(project_path).resolve()
     if path.is_file() and path.suffix.lower() == ".eprj3":
         index_file = path
@@ -137,11 +219,18 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
 
     # 1. 解析所有原理图文件（含模拟原理图与普通原理图）
     sch_page_sections: list[tuple[Path, DocumentSection]] = []
+    all_sections: list[tuple[Path, DocumentSection]] = []
     for fpath in sch_files:
         sections = parse_log_file(fpath)
         for sec in sections:
+            all_sections.append((fpath, sec))
             if sec.deleted:
                 continue
+            _PARSE_CONTEXT.update(
+                file=_rel_path(fpath, project_dir),
+                line=sec.header.file_line if sec.header else None,
+                object_id=sec.uuid or None,
+            )
             if sec.doc_type == "SYMBOL" and sec.uuid:
                 symbols_by_uuid[sec.uuid] = _extract_symbol_info(sec)
             elif sec.doc_type == "FOOTPRINT" and sec.uuid:
@@ -167,8 +256,14 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
         sections = parse_log_file(fpath)
         pcb_sections_all.append((fpath, sections))
         for sec in sections:
+            all_sections.append((fpath, sec))
             if sec.deleted:
                 continue
+            _PARSE_CONTEXT.update(
+                file=_rel_path(fpath, project_dir),
+                line=sec.header.file_line if sec.header else None,
+                object_id=sec.uuid or None,
+            )
             if sec.doc_type == "SYMBOL" and sec.uuid:
                 symbols_by_uuid[sec.uuid] = _extract_symbol_info(sec)
             elif sec.doc_type == "FOOTPRINT" and sec.uuid:
@@ -181,6 +276,11 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
         for sec in sections:
             if sec.deleted or sec.doc_type != "PCB":
                 continue
+            _PARSE_CONTEXT.update(
+                file=_rel_path(fpath, project_dir),
+                line=sec.header.file_line if sec.header else None,
+                object_id=sec.uuid or None,
+            )
             pcb_info, comps, pads, tracks, outlines, silks, net_names = _extract_pcb_section(
                 sec, fpath, project_dir, footprints_by_uuid
             )
@@ -236,6 +336,58 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
         )
 
     sch_device_components = [c for c in sch_components if c["kind"] == "device"]
+
+    # 覆盖率统计（仅新增披露字段，不改变上方任何既有语义/计数）。
+    # documents_parsed：被日志引擎成功分段并归并、且非 deleted/orphan 的文档段
+    # （含 SYMBOL/FOOTPRINT/DEVICE 库段与 SCH/SIMULATION 等容器段——它们无规则可检
+    # 几何，规则适用性由 coverage.rules 的 na/executed 状态另行披露）。
+    unknown_record_types: Counter[str] = Counter()
+    records_encountered = 0
+    records_recognized = 0
+    head_parse_error_records = 0
+    deleted_records = 0
+    overridden_records = 0
+    documents_parsed = 0
+    for fpath, sec in all_sections:
+        records_encountered += len(sec.records)
+        for rec in sec.records:
+            if not rec.type:
+                # 外层记录头不可恢复（如无行尾终止符 '|' 的删除标记 '...}||'）。
+                # 这是协议层 head 解析错误，单独披露，不归入「未知记录类型」。
+                head_parse_error_records += 1
+            elif rec.type in KNOWN_RECORD_TYPES:
+                records_recognized += 1
+            else:
+                unknown_record_types[rec.type] += 1
+        for atom in sec.atoms:
+            if atom.deleted:
+                deleted_records += 1
+            overridden_records += atom.history_count - 1
+        rel = _rel_path(fpath, project_dir)
+        head_line = sec.header.file_line if sec.header else None
+        if sec.deleted:
+            _PARSE_SKIPPED.append(
+                {"reason": "deleted_document", "file": rel, "line": head_line, "object_id": sec.uuid or None}
+            )
+        elif sec.orphan:
+            _PARSE_SKIPPED.append(
+                {"reason": "orphan_section", "file": rel, "line": head_line, "object_id": sec.uuid or None}
+            )
+        else:
+            documents_parsed += 1
+
+    parse_stats: dict[str, Any] = {
+        "documents_discovered": len(all_sections),
+        "documents_parsed": documents_parsed,
+        "records_encountered": records_encountered,
+        "records_recognized": records_recognized,
+        "unknown_record_types": dict(unknown_record_types),
+        "head_parse_error_records": head_parse_error_records,
+        "deleted_records": deleted_records,
+        "overridden_records": overridden_records,
+        "parse_warnings_count": len(_PARSE_WARNINGS),
+        "skipped_objects": list(_PARSE_SKIPPED),
+    }
 
     data: dict[str, Any] = {
         "schema_version": "eprj3-doctor.ir/v1",
@@ -298,6 +450,8 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
             for uid, info in footprints_by_uuid.items()
         },
         "nets": nets_list,
+        "parse_warnings": list(_PARSE_WARNINGS),
+        "parse_stats": parse_stats,
     }
 
     return ParsedProject(
@@ -319,14 +473,15 @@ def _extract_symbol_info(sec: DocumentSection) -> dict[str, Any]:
     for atom in sec.active_atoms("PIN"):
         if not isinstance(atom.data, dict):
             continue
+        _PARSE_CONTEXT.update(line=atom.winner.file_line, object_id=atom.id)
         p_attrs = attrs_by_parent.get(atom.id, {})
         pins.append(
             {
                 "id": atom.id,
-                "x": float(atom.data.get("x") or 0),
-                "y": float(atom.data.get("y") or 0),
-                "length": float(atom.data.get("length") or 0),
-                "rotation": float(atom.data.get("rotation") or 0),
+                "x": _f(atom.data.get("x") or 0),
+                "y": _f(atom.data.get("y") or 0),
+                "length": _f(atom.data.get("length") or 0),
+                "rotation": _f(atom.data.get("rotation") or 0),
                 "pin_number": p_attrs.get("Pin Number"),
                 "pin_name": p_attrs.get("Pin Name"),
                 "pin_type": p_attrs.get("Pin Type"),
@@ -355,6 +510,7 @@ def _extract_sch_page(
     meta = next((a.data for a in sec.active_atoms("META") if isinstance(a.data, dict)), {})
     page_title = str(meta.get("title") or fpath.stem)
     rel_file = _rel_path(fpath, project_dir)
+    _PARSE_CONTEXT["file"] = rel_file
     attrs_by_parent = _index_attrs_by_parent(sec)
 
     components: list[dict[str, Any]] = []
@@ -364,6 +520,7 @@ def _extract_sch_page(
     for atom in sec.active_atoms("COMPONENT"):
         if not isinstance(atom.data, dict):
             continue
+        _PARSE_CONTEXT.update(line=atom.winner.file_line, object_id=atom.id)
         comp_attrs = attrs_by_parent.get(atom.id, {})
         raw_attrs = atom.data.get("attrs") if isinstance(atom.data.get("attrs"), dict) else {}
         designator = comp_attrs.get("Designator")
@@ -386,9 +543,9 @@ def _extract_sch_page(
         else:
             kind = "other"
 
-        x_raw = float(atom.data.get("x") or 0)
-        y_raw = float(atom.data.get("y") or 0)
-        rot = float(atom.data.get("rotation") or 0)
+        x_raw = _f(atom.data.get("x") or 0)
+        y_raw = _f(atom.data.get("y") or 0)
+        rot = _f(atom.data.get("rotation") or 0)
         is_mirror = bool(atom.data.get("isMirror", False))
         sym_uuid = comp_attrs.get("Symbol") or ""
 
@@ -443,6 +600,7 @@ def _extract_sch_page(
     net_labels: list[dict[str, Any]] = []
     for nl in sec.active_atoms("NETLABEL"):
         if isinstance(nl.data, dict):
+            _PARSE_CONTEXT.update(line=nl.winner.file_line, object_id=nl.id)
             val = nl.data.get("net") or nl.data.get("name") or nl.data.get("text")
             if isinstance(val, str) and val.strip():
                 nets.add(val.strip())
@@ -450,8 +608,8 @@ def _extract_sch_page(
                     {
                         "id": nl.id,
                         "net_name": val.strip(),
-                        "x_raw": float(nl.data.get("x") or 0),
-                        "y_raw": float(nl.data.get("y") or 0),
+                        "x_raw": _f(nl.data.get("x") or 0),
+                        "y_raw": _f(nl.data.get("y") or 0),
                         "x_mm": sch_to_mm(nl.data.get("x") or 0),
                         "y_mm": sch_to_mm(nl.data.get("y") or 0),
                         "file": rel_file,
@@ -470,11 +628,12 @@ def _extract_sch_page(
     for line in sec.active_atoms("LINE"):
         if not isinstance(line.data, dict):
             continue
+        _PARSE_CONTEXT.update(line=line.winner.file_line, object_id=line.id)
         lg = line.data.get("lineGroup") or ""
-        sx = float(line.data.get("startX") or 0)
-        sy = float(line.data.get("startY") or 0)
-        ex = float(line.data.get("endX") or 0)
-        ey = float(line.data.get("endY") or 0)
+        sx = _f(line.data.get("startX") or 0)
+        sy = _f(line.data.get("startY") or 0)
+        ex = _f(line.data.get("endX") or 0)
+        ey = _f(line.data.get("endY") or 0)
         sch_wire_lines.append(
             {
                 "id": line.id,
@@ -526,6 +685,7 @@ def _extract_pcb_section(
     meta = next((a.data for a in sec.active_atoms("META") if isinstance(a.data, dict)), {})
     pcb_title = str(meta.get("title") or fpath.stem)
     rel_file = _rel_path(fpath, project_dir)
+    _PARSE_CONTEXT["file"] = rel_file
     attrs_by_parent = _index_attrs_by_parent(sec)
 
     # 提取 PCB NET 记录
@@ -553,6 +713,7 @@ def _extract_pcb_section(
     for atom in sec.active_atoms("COMPONENT"):
         if not isinstance(atom.data, dict):
             continue
+        _PARSE_CONTEXT.update(line=atom.winner.file_line, object_id=atom.id)
         comp_attrs = attrs_by_parent.get(atom.id, {})
         raw_attrs = atom.data.get("attrs") if isinstance(atom.data.get("attrs"), dict) else {}
         designator = comp_attrs.get("Designator")
@@ -560,9 +721,9 @@ def _extract_pcb_section(
         device_uuid = comp_attrs.get("Device") or ""
         dev_uuid_raw, dev_name = _parse_device_name_attr(raw_attrs.get("DeviceName"))
 
-        cx = float(atom.data.get("x") or 0)
-        cy = float(atom.data.get("y") or 0)
-        angle = float(atom.data.get("angle") or 0)
+        cx = _f(atom.data.get("x") or 0)
+        cy = _f(atom.data.get("y") or 0)
+        angle = _f(atom.data.get("angle") or 0)
 
         components.append(
             {
@@ -588,8 +749,8 @@ def _extract_pcb_section(
         fp_info = footprints_by_uuid.get(footprint_uuid)
         if fp_info:
             for fp_pad_id, fp_pad in fp_info["pads_by_id"].items():
-                lx = float(fp_pad.get("centerX") or 0)
-                ly = float(fp_pad.get("centerY") or 0)
+                lx = _f(fp_pad.get("centerX") or 0)
+                ly = _f(fp_pad.get("centerY") or 0)
                 gx, gy = _transform_local_point(lx, ly, cx, cy, angle)
                 net_name = pad_net_by_comp_fp.get((atom.id, fp_pad_id)) or fp_pad.get("netName") or None
                 pads.append(
@@ -611,8 +772,9 @@ def _extract_pcb_section(
     for atom in sec.active_atoms("PAD"):
         if not isinstance(atom.data, dict):
             continue
-        cx = float(atom.data.get("centerX") or 0)
-        cy = float(atom.data.get("centerY") or 0)
+        _PARSE_CONTEXT.update(line=atom.winner.file_line, object_id=atom.id)
+        cx = _f(atom.data.get("centerX") or 0)
+        cy = _f(atom.data.get("centerY") or 0)
         net_name = atom.data.get("netName") or None
         if isinstance(net_name, str) and net_name.strip():
             net_names.add(net_name.strip())
@@ -636,14 +798,15 @@ def _extract_pcb_section(
     for line in sec.active_atoms("LINE"):
         if not isinstance(line.data, dict):
             continue
+        _PARSE_CONTEXT.update(line=line.winner.file_line, object_id=line.id)
         net_name = line.data.get("netName") or None
         if isinstance(net_name, str) and net_name.strip():
             net_names.add(net_name.strip())
-        sx = float(line.data.get("startX") or 0)
-        sy = float(line.data.get("startY") or 0)
-        ex = float(line.data.get("endX") or 0)
-        ey = float(line.data.get("endY") or 0)
-        width = float(line.data.get("width") or 0)
+        sx = _f(line.data.get("startX") or 0)
+        sy = _f(line.data.get("startY") or 0)
+        ex = _f(line.data.get("endX") or 0)
+        ey = _f(line.data.get("endY") or 0)
+        width = _f(line.data.get("width") or 0)
         tracks.append(
             {
                 "id": line.id,
@@ -669,10 +832,11 @@ def _extract_pcb_section(
     for arc in sec.active_atoms("ARC"):
         if not isinstance(arc.data, dict):
             continue
+        _PARSE_CONTEXT.update(line=arc.winner.file_line, object_id=arc.id)
         net_name = arc.data.get("netName") or None
         if isinstance(net_name, str) and net_name.strip():
             net_names.add(net_name.strip())
-        width = float(arc.data.get("width") or 0)
+        width = _f(arc.data.get("width") or 0)
         tracks.append(
             {
                 "id": arc.id,
@@ -695,6 +859,7 @@ def _extract_pcb_section(
     for via in sec.active_atoms("VIA"):
         if not isinstance(via.data, dict):
             continue
+        _PARSE_CONTEXT.update(line=via.winner.file_line, object_id=via.id)
         net_name = via.data.get("netName") or None
         if isinstance(net_name, str) and net_name.strip():
             net_names.add(net_name.strip())
@@ -714,31 +879,82 @@ def _extract_pcb_section(
         )
 
     # 提取板框（POLY: BOARD_OUTLINE / layerId == 11）
-    outlines: list[dict[str, Any]] = []
+    # 真实工程（如异形尺子板）的板框常由多段开放 POLY 线段拼成，逐段会产出
+    # 退化（零宽/零高）bbox。这里收集所有板框碎片：>1 段时合并为单一并集板框，
+    # 避免把一块物理板误报成多块「退化板框」；单段闭合板框保持原样输出（官方样例不变）。
+    outline_fragments: list[dict[str, Any]] = []
     for poly in sec.active_atoms("POLY"):
         if not isinstance(poly.data, dict):
             continue
         if poly.data.get("polyType") != "BOARD_OUTLINE" and poly.data.get("layerId") != 11:
             continue
+        _PARSE_CONTEXT.update(file=rel_file, line=poly.winner.file_line, object_id=poly.id)
         bbox = _parse_pcb_path_bbox(poly.data.get("path"))
         if bbox is not None:
-            min_x, min_y, max_x, max_y = bbox
-            outlines.append(
+            outline_fragments.append({"id": poly.id, "line": poly.winner.file_line, "bbox": bbox})
+        else:
+            _PARSE_SKIPPED.append(
                 {
-                    "id": poly.id,
-                    "pcb": pcb_title,
+                    "reason": "invalid_outline_path",
                     "file": rel_file,
                     "line": poly.winner.file_line,
-                    "min_x_mil": pcb_to_mil(min_x),
-                    "min_y_mil": pcb_to_mil(min_y),
-                    "max_x_mil": pcb_to_mil(max_x),
-                    "max_y_mil": pcb_to_mil(max_y),
-                    "min_x_mm": pcb_to_mm(min_x),
-                    "min_y_mm": pcb_to_mm(min_y),
-                    "max_x_mm": pcb_to_mm(max_x),
-                    "max_y_mm": pcb_to_mm(max_y),
+                    "object_id": poly.id,
                 }
             )
+
+    outlines: list[dict[str, Any]] = []
+    if outline_fragments:
+        min_x = min(fr["bbox"][0] for fr in outline_fragments)
+        min_y = min(fr["bbox"][1] for fr in outline_fragments)
+        max_x = max(fr["bbox"][2] for fr in outline_fragments)
+        max_y = max(fr["bbox"][3] for fr in outline_fragments)
+        first = outline_fragments[0]
+        merged_entry: dict[str, Any] = {
+            "id": first["id"],
+            "pcb": pcb_title,
+            "file": rel_file,
+            "line": first["line"],
+            "min_x_mil": pcb_to_mil(min_x),
+            "min_y_mil": pcb_to_mil(min_y),
+            "max_x_mil": pcb_to_mil(max_x),
+            "max_y_mil": pcb_to_mil(max_y),
+            "min_x_mm": pcb_to_mm(min_x),
+            "min_y_mm": pcb_to_mm(min_y),
+            "max_x_mm": pcb_to_mm(max_x),
+            "max_y_mm": pcb_to_mm(max_y),
+        }
+        if len(outline_fragments) > 1:
+            merged_entry["merged"] = True
+            merged_entry["fragment_count"] = len(outline_fragments)
+            merged_entry["fragments"] = [
+                {
+                    "id": fr["id"],
+                    "line": fr["line"],
+                    "min_x_mm": pcb_to_mm(fr["bbox"][0]),
+                    "min_y_mm": pcb_to_mm(fr["bbox"][1]),
+                    "max_x_mm": pcb_to_mm(fr["bbox"][2]),
+                    "max_y_mm": pcb_to_mm(fr["bbox"][3]),
+                }
+                for fr in outline_fragments
+            ]
+            _PARSE_WARNINGS.append(
+                {
+                    "reason": "fragmented_board_outline_merged",
+                    "pcb": pcb_title,
+                    "file": rel_file,
+                    "fragment_count": len(outline_fragments),
+                }
+            )
+            _PARSE_SKIPPED.append(
+                {
+                    "reason": "fragmented_board_outline_merged",
+                    "file": rel_file,
+                    "line": first["line"],
+                    "object_id": first["id"],
+                    "fragment_count": len(outline_fragments),
+                }
+            )
+        outlines.append(merged_entry)
 
     # 提取 PCB 丝印文本（STRING 及可见丝印 ATTR，layerId in (3, 4)）
     comp_designator_by_id = {c["id"]: c["designator"] for c in components}
@@ -746,15 +962,16 @@ def _extract_pcb_section(
     for st in sec.active_atoms("STRING"):
         if not isinstance(st.data, dict):
             continue
+        _PARSE_CONTEXT.update(line=st.winner.file_line, object_id=st.id)
         layer_id = st.data.get("layerId")
         if layer_id not in (3, 4):
             continue
         text_val = str(st.data.get("text") or "")
         if not text_val.strip():
             continue
-        x = float(st.data.get("x") or 0)
-        y = float(st.data.get("y") or 0)
-        fsize = float(st.data.get("fontSize") or 40)
+        x = _f(st.data.get("x") or 0)
+        y = _f(st.data.get("y") or 0)
+        fsize = _f(st.data.get("fontSize") or 40)
         silkscreens.append(
             _build_silkscreen_entry(
                 item_id=st.id,
@@ -763,7 +980,7 @@ def _extract_pcb_section(
                 x=x,
                 y=y,
                 font_size_mil=fsize,
-                angle=float(st.data.get("angle") or 0),
+                angle=_f(st.data.get("angle") or 0),
                 origin=str(st.data.get("origin") or "LEFT_BOTTOM"),
                 component_designator=None,
                 pcb_title=pcb_title,
@@ -775,6 +992,7 @@ def _extract_pcb_section(
     for attr in sec.active_atoms("ATTR"):
         if not isinstance(attr.data, dict):
             continue
+        _PARSE_CONTEXT.update(line=attr.winner.file_line, object_id=attr.id)
         layer_id = attr.data.get("layerId")
         if layer_id not in (3, 4) or not attr.data.get("valueVisible"):
             continue
@@ -783,17 +1001,17 @@ def _extract_pcb_section(
         text_val = str(attr.data.get("value") or "")
         if x_val is None or y_val is None or not text_val.strip():
             continue
-        fsize = float(attr.data.get("fontSize") or 40)
+        fsize = _f(attr.data.get("fontSize") or 40)
         parent_id = attr.data.get("parentId")
         silkscreens.append(
             _build_silkscreen_entry(
                 item_id=attr.id,
                 text=text_val,
                 layer_id=layer_id,
-                x=float(x_val),
-                y=float(y_val),
+                x=_f(x_val),
+                y=_f(y_val),
                 font_size_mil=fsize,
-                angle=float(attr.data.get("angle") or 0),
+                angle=_f(attr.data.get("angle") or 0),
                 origin=str(attr.data.get("origin") or "LEFT_BOTTOM"),
                 component_designator=comp_designator_by_id.get(parent_id),
                 pcb_title=pcb_title,
@@ -819,13 +1037,16 @@ def _parse_pcb_path_bbox(path: Any) -> tuple[float, float, float, float] | None:
     if not isinstance(path, list) or not path:
         return None
     if path[0] == "R" and len(path) >= 5:
-        x = float(path[1])
-        y = float(path[2])
-        w = float(path[3])
-        h = float(path[4])
+        # R 路径参数畸形（字符串化/null/结构化）时跳过该板框碎片，避免崩溃或错误 bbox。
+        if not all(_is_number(v) for v in path[1:5]):
+            return None
+        x = _f(path[1])
+        y = _f(path[2])
+        w = _f(path[3])
+        h = _f(path[4])
         return min(x, x + w), min(y, y - h), max(x, x + w), max(y, y - h)
 
-    nums = [float(v) for v in path if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    nums = [_f(v) for v in path if isinstance(v, (int, float)) and not isinstance(v, bool)]
     if len(nums) >= 4:
         xs = nums[0::2]
         ys = nums[1::2]

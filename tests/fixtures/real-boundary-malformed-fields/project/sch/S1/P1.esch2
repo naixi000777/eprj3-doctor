@@ -1,0 +1,6 @@
+{"type":"DOCHEAD"}||{"docType":"SCH_PAGE","uuid":"dddddddddddddddd","client":"c1","version":"1"}|
+{"type":"META","id":"META","ticket":1}||{"title":"P1","folder":""}|
+{"type":"CANVAS","id":"CANVAS","ticket":1}||{"originX":0,"originY":0}|
+{"type":"COMPONENT","id":"sc1","ticket":2}||{"x":"?","y":0,"rotation":0}|
+{"type":"NETLABEL","id":"n1","ticket":3}||{"net":"VCC","x":[1],"y":0}|
+{"type":"LINE","id":"sl1","ticket":4}||{"startX":{"v":1},"startY":0,"endX":1,"endY":1}|

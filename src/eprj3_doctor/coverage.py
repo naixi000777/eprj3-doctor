@@ -1,0 +1,358 @@
+"""覆盖率披露与有效配置查询。
+
+回答评审核心质疑：「0 error 是工程没问题，还是解析器把对象忽略了？」
+每份体检报告附带 coverage 节，自证：
+- 解析覆盖了多少文档/记录，多少被跳过/降级/删除/覆盖；
+- 每条规则是 executed（实际检查了多少对象）/ na（无支持对象）/ disabled（配置关闭）；
+- 生效配置来自哪条优先级链、内容哈希是什么、哪些规则被关闭。
+
+coverage_status 三态：
+- FULL：文档全解析且 unknown=0 且 skipped=0 且 warnings=0；
+- PARTIAL：主体解析但存在 unknown/skipped/warnings/未解析文档；
+- MINIMAL：documents_parsed==0 或 records_recognized==0（空工程/异常工程，
+  即使 0 findings 也不得与好板 FULL 同绿）。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import zipfile
+from pathlib import Path
+from typing import Any
+
+from .rules_config import PROJECT_CONFIG_FILENAME
+
+COVERAGE_SCHEMA_VERSION = "eprj3-doctor.coverage/v1"
+
+
+def _rule_support(ir: dict[str, Any], rule_key: str) -> tuple[int, str, bool]:
+    """返回 (objects_checked, na_reason, force_na)。
+
+    force_na=True 表示无论对象数多少都判 na（如 E005/W003 在无 PCB 文档时）。
+    objects_checked 为该规则实际检查的对象数；na_reason 在 na 时写明缺哪类支持对象。
+    """
+    sch = ir.get("schematics", {})
+    pages = sch.get("pages", [])
+    sch_comps = sch.get("components", [])
+    sch_devices = [c for c in sch_comps if c.get("kind") == "device"]
+    pcb = ir.get("pcb", {})
+    pcb_comps = pcb.get("components", [])
+    pads = pcb.get("pads", [])
+    tracks = pcb.get("tracks", [])
+    silks = pcb.get("silkscreens", [])
+    pcb_docs = pcb.get("documents", [])
+    nets = ir.get("nets", [])
+    pins_count = sum(len(p.get("pins", [])) for p in pages)
+    line_arc = [t for t in tracks if t.get("type") in ("LINE", "ARC")]
+    comps_count = len(sch_devices) + len(pcb_comps)
+
+    if rule_key == "unconnected_net_or_pin":  # E001: pins + pads
+        return pins_count + len(pads), "无原理图引脚或 PCB 焊盘", False
+    if rule_key == "duplicate_or_missing_designator":  # E002: components
+        return comps_count, "无原理图器件或 PCB 元件", False
+    if rule_key == "missing_footprint":  # E003: components
+        return comps_count, "无原理图器件或 PCB 元件", False
+    if rule_key == "silkscreen_clearance":  # W001: silks
+        return len(silks), "无丝印对象", False
+    if rule_key == "track_width_current":  # E004: tracks（实际判 LINE/ARC）
+        return len(line_arc), "无 LINE/ARC 走线", False
+    if rule_key == "bom_and_lcsc_part":  # W002: devices（BOM 对象=原理图器件）
+        return len(sch_devices), "无原理图器件（BOM 对象）", False
+    if rule_key == "sch_pcb_consistency":  # E005: components，无 PCB 文档不检查
+        if not pcb_docs:
+            return 0, "无 PCB 文档（纯原理图工程不检查一致性）", True
+        return comps_count, "无原理图器件或 PCB 元件", False
+    if rule_key == "board_outline_missing":  # W003: pcb docs
+        if not pcb_docs:
+            return 0, "无 PCB 文档", True
+        return len(pcb_docs), "无 PCB 文档", False
+    if rule_key == "clearance":  # E006: pads + tracks
+        return len(pads) + len(tracks), "无焊盘或走线导体", False
+    if rule_key == "annular_ring":  # W004: pads + tracks（含 VIA）
+        return len(pads) + len(tracks), "无焊盘或过孔", False
+    if rule_key == "testpoint_coverage":  # W005: nets
+        return len(nets), "无网络", False
+    # 配置中出现但规则引擎未实现的规则键：如实判 na，不冒充已执行。
+    return 0, "规则引擎未实现该规则键", True
+
+
+def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """逐规则给出 executed / na / disabled 状态、原因与实际检查对象数。"""
+    rules: dict[str, dict[str, Any]] = {}
+    for key, rcfg in cfg.get("rules", {}).items():
+        if not isinstance(rcfg, dict):
+            rcfg = {}
+        rule_id = str(rcfg.get("id", ""))
+        if rcfg.get("enabled", True) is False:
+            rules[key] = {
+                "rule_id": rule_id,
+                "status": "disabled",
+                "reason": "配置关闭（enabled=false）",
+                "objects_checked": 0,
+            }
+            continue
+        count, na_reason, force_na = _rule_support(ir, key)
+        if force_na or count == 0:
+            rules[key] = {
+                "rule_id": rule_id,
+                "status": "na",
+                "reason": na_reason,
+                "objects_checked": 0,
+            }
+        else:
+            rules[key] = {
+                "rule_id": rule_id,
+                "status": "executed",
+                "reason": "已执行",
+                "objects_checked": count,
+            }
+    return rules
+
+
+def _effective_config(
+    ir: dict[str, Any],
+    cfg: dict[str, Any],
+    *,
+    profile: str | None,
+    config_path: str | Path | None,
+) -> dict[str, Any]:
+    """重建实际生效的配置优先级链、内容哈希与关闭规则清单。
+
+    优先级：DEFAULT < profile < 项目 .eprj3doctor.json.rules < 显式 config_path。
+    sources 按实际参与加载的层列出；sha256 覆盖完整生效配置（含阈值），
+    可用于跨报告比对配置是否一致。
+    """
+    project_dir = ir.get("project", {}).get("root_dir")
+    proj_cfg: dict[str, Any] = {}
+    project_file_present = False
+    if project_dir:
+        p = Path(project_dir) / PROJECT_CONFIG_FILENAME
+        if p.is_file():
+            project_file_present = True
+            try:
+                loaded = json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                loaded = {}
+            if isinstance(loaded, dict):
+                proj_cfg = loaded
+
+    effective_profile = profile if profile is not None else proj_cfg.get("profile")
+    sources = ["default"]
+    if isinstance(effective_profile, str) and effective_profile:
+        sources.append(f"profile:{effective_profile}")
+    if project_file_present:
+        sources.append(f"project:{PROJECT_CONFIG_FILENAME}")
+    if config_path is not None:
+        sources.append(f"config:{config_path}")
+
+    canonical = json.dumps(cfg, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    sha256 = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    disabled_rules = sorted(
+        key
+        for key, rcfg in cfg.get("rules", {}).items()
+        if isinstance(rcfg, dict) and rcfg.get("enabled", True) is False
+    )
+    return {
+        "profile": effective_profile if isinstance(effective_profile, str) else None,
+        "sources": sources,
+        "sha256": sha256,
+        "disabled_rules": disabled_rules,
+    }
+
+
+def build_coverage(
+    ir: dict[str, Any],
+    cfg: dict[str, Any],
+    report: dict[str, Any],
+    *,
+    profile: str | None = None,
+    config_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """构建覆盖率披露节。report 预留用于未来扩展（当前状态仅依赖 ir 与 cfg）。"""
+    stats = ir.get("parse_stats", {})
+    warnings = ir.get("parse_warnings", [])
+    skipped = stats.get("skipped_objects", [])
+    unknown = stats.get("unknown_record_types", {})
+
+    discovered = int(stats.get("documents_discovered", 0))
+    parsed = int(stats.get("documents_parsed", 0))
+    recognized = int(stats.get("records_recognized", 0))
+
+    if parsed == 0 or recognized == 0:
+        status = "MINIMAL"
+    elif parsed == discovered and not unknown and not skipped and not warnings:
+        status = "FULL"
+    else:
+        status = "PARTIAL"
+
+    return {
+        "schema_version": COVERAGE_SCHEMA_VERSION,
+        "documents_discovered": discovered,
+        "documents_parsed": parsed,
+        "records_encountered": int(stats.get("records_encountered", 0)),
+        "records_recognized": recognized,
+        "unknown_record_types": dict(unknown),
+        "head_parse_error_records": int(stats.get("head_parse_error_records", 0)),
+        "deleted_records": int(stats.get("deleted_records", 0)),
+        "overridden_records": int(stats.get("overridden_records", 0)),
+        "parse_warnings_count": len(warnings),
+        "skipped_objects_count": len(skipped),
+        "skipped_objects": list(skipped),
+        "rules": _build_rules_status(ir, cfg),
+        "coverage_status": status,
+        "effective_config": _effective_config(ir, cfg, profile=profile, config_path=config_path),
+    }
+
+
+_BUNDLE_README = """eprj3-doctor 脱敏诊断包
+========================
+
+本包用于向工具维护者反馈「覆盖率/解析」问题，可在不泄露工程隐私的前提下
+复现 coverage_status 与规则覆盖判定。
+
+包内文件
+--------
+- README.txt        本说明。
+- environment.json  工具版本 / Python / 操作系统 / 平台 / 工程格式（仅 folder 等枚举）。
+- coverage.json     覆盖率计数、未知记录类型、coverage_status，以及有效配置的
+                    profile / sha256 / disabled_rules（不含阈值细节、不含来源路径）。
+- warnings.json     跳过/降级对象的 reason + 文件类型（扩展名）+ 行号。
+- findings.json     体检发现的 rule_id + subtype + 匿名对象 id + severity。
+
+隐私边界（已去除）
+------------------
+- 坐标（x/y，mm/mil）、网络名、位号、器件型号、BOM、工程名、原文/message。
+- 绝对路径与用户名：文件仅保留扩展名（如 .epcb2），不保留目录与文件名。
+- 对象 id 以 sha1(原 id)[:12] 匿名化，不可逆还原原始 id。
+- 有效配置仅保留 profile / sha256 / disabled_rules，不含具体阈值与来源路径。
+
+注意：sha256 覆盖完整生效配置（含阈值），仅用于比对配置是否一致，不反推阈值。
+"""
+
+
+def _anon_id(raw: Any) -> str:
+    """对象 id 匿名化：sha1(原 id)[:12]（十六进制，不含原始字符）。"""
+    return hashlib.sha1(str(raw).encode("utf-8")).hexdigest()[:12]
+
+
+def _finding_object_id(finding: dict[str, Any]) -> Any:
+    """从 finding 中提取代表性原始对象 id（用于匿名化，绝不原样输出）。"""
+    extra = finding.get("extra") or {}
+    for key in ("pad_id", "track_id", "component_id"):
+        if extra.get(key):
+            return extra[key]
+    pair_ids = extra.get("pair_ids")
+    if isinstance(pair_ids, list) and pair_ids:
+        return pair_ids[0]
+    loc = finding.get("location") or {}
+    return f"{loc.get('file')}:{loc.get('line')}"
+
+
+def _finding_subtype(finding: dict[str, Any]) -> str:
+    extra = finding.get("extra") or {}
+    return str(
+        extra.get("issue")
+        or extra.get("scope")
+        or extra.get("kind")
+        or finding.get("rule_key")
+        or ""
+    )
+
+
+def build_diagnostic_bundle(
+    ir: dict[str, Any],
+    report: dict[str, Any],
+    coverage: dict[str, Any],
+    *,
+    tool_version: str,
+) -> dict[str, str]:
+    """构建脱敏诊断包内容（文件名 -> UTF-8 文本）。不含任何工程隐私字段。"""
+    stats = ir.get("parse_stats", {})
+    ec = coverage.get("effective_config", {})
+
+    environment = {
+        "tool_version": tool_version,
+        "python": platform.python_version(),
+        "os": os.name,
+        "platform": f"{platform.system()} {platform.release()} {platform.machine()}",
+        "format": ir.get("project", {}).get("format"),
+    }
+
+    cov_payload = {
+        "schema_version": coverage.get("schema_version"),
+        "coverage_status": coverage.get("coverage_status"),
+        "documents_discovered": coverage.get("documents_discovered"),
+        "documents_parsed": coverage.get("documents_parsed"),
+        "records_encountered": coverage.get("records_encountered"),
+        "records_recognized": coverage.get("records_recognized"),
+        "head_parse_error_records": coverage.get("head_parse_error_records"),
+        "deleted_records": coverage.get("deleted_records"),
+        "overridden_records": coverage.get("overridden_records"),
+        "parse_warnings_count": coverage.get("parse_warnings_count"),
+        "skipped_objects_count": coverage.get("skipped_objects_count"),
+        "unknown_record_types": coverage.get("unknown_record_types", {}),
+        "effective_config": {
+            "profile": ec.get("profile"),
+            "sha256": ec.get("sha256"),
+            "disabled_rules": ec.get("disabled_rules", []),
+        },
+    }
+
+    warnings_payload = [
+        {
+            "reason": s.get("reason"),
+            "file_type": Path(s["file"]).suffix if s.get("file") else None,
+            "line": s.get("line"),
+        }
+        for s in stats.get("skipped_objects", [])
+    ]
+
+    findings_payload = [
+        {
+            "rule_id": f.get("rule_id"),
+            "subtype": _finding_subtype(f),
+            "object_id": _anon_id(_finding_object_id(f)),
+            "severity": f.get("severity"),
+        }
+        for f in report.get("findings", [])
+    ]
+
+    def _dump(obj: Any) -> str:
+        return json.dumps(obj, ensure_ascii=False, indent=2)
+
+    return {
+        "README.txt": _BUNDLE_README,
+        "environment.json": _dump(environment),
+        "coverage.json": _dump(cov_payload),
+        "warnings.json": _dump(warnings_payload),
+        "findings.json": _dump(findings_payload),
+    }
+
+
+def write_diagnostic_bundle(
+    bundle_path: str | Path,
+    ir: dict[str, Any],
+    report: dict[str, Any],
+    coverage: dict[str, Any],
+    *,
+    tool_version: str,
+) -> dict[str, Any]:
+    """把脱敏诊断包写入 zip（标准库 zipfile），返回包内清单供 stdout 预览。"""
+    contents = build_diagnostic_bundle(ir, report, coverage, tool_version=tool_version)
+    path = Path(bundle_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for name, text in contents.items():
+            zf.writestr(name, text)
+    return {
+        "path": str(path),
+        "entries": [
+            {"name": name, "bytes": len(text.encode("utf-8"))}
+            for name, text in contents.items()
+        ],
+        "warnings_count": len(json.loads(contents["warnings.json"])),
+        "findings_count": len(json.loads(contents["findings.json"])),
+    }

@@ -73,7 +73,67 @@ def render_terminal_report(report: dict[str, Any], *, use_color: bool = True) ->
             content = str(ai.get("content") or "").strip()
             lines.append(content or "（模型未返回内容）")
 
+    cov = report.get("coverage")
+    if cov is not None:
+        status = str(cov.get("coverage_status", "MINIMAL"))
+        color = {"FULL": "32", "PARTIAL": "33", "MINIMAL": "31"}.get(status, "36")
+        unknown = sum(cov.get("unknown_record_types", {}).values())
+        lines.append("")
+        lines.append(
+            f"{_ansi('覆盖率:', '1', use_color)} {_ansi(status, color, use_color)} "
+            f"(unknown={unknown}, skipped={cov.get('skipped_objects_count', 0)}, "
+            f"warnings={cov.get('parse_warnings_count', 0)}; "
+            f"文档 {cov.get('documents_parsed', 0)}/{cov.get('documents_discovered', 0)})"
+        )
+
     return "\n".join(lines)
+
+
+def _coverage_markdown_lines(cov: dict[str, Any]) -> list[str]:
+    """把 coverage 节渲染为 Markdown 行（含有效配置与规则覆盖表）。"""
+    ec = cov.get("effective_config", {})
+    unknown = cov.get("unknown_record_types", {})
+    skipped = cov.get("skipped_objects", [])
+    lines: list[str] = [
+        "",
+        "## 覆盖率与有效配置",
+        "",
+        f"- **覆盖状态**：{cov.get('coverage_status', 'MINIMAL')}",
+        f"- **文档**：解析 {cov.get('documents_parsed', 0)} / 发现 {cov.get('documents_discovered', 0)}",
+        f"- **记录**：识别 {cov.get('records_recognized', 0)} / 遇到 {cov.get('records_encountered', 0)}"
+        f"（head 解析错误 {cov.get('head_parse_error_records', 0)}，删除 {cov.get('deleted_records', 0)}，"
+        f"覆盖 {cov.get('overridden_records', 0)}）",
+        f"- **解析告警**：{cov.get('parse_warnings_count', 0)}",
+        f"- **跳过/降级对象**：{cov.get('skipped_objects_count', 0)}",
+    ]
+    if unknown:
+        detail = "、".join(f"`{t}`×{n}" for t, n in sorted(unknown.items()))
+        lines.append(f"- **未知记录类型**：{detail}")
+    else:
+        lines.append("- **未知记录类型**：无")
+
+    lines.extend(["", "### 有效配置", ""])
+    lines.append(f"- **profile**：{ec.get('profile') or '无'}")
+    lines.append(f"- **来源链**：{' → '.join(ec.get('sources', []))}")
+    lines.append(f"- **sha256**：`{ec.get('sha256', '')}`")
+    disabled = ec.get("disabled_rules", [])
+    lines.append(f"- **关闭规则**：{'、'.join(disabled) if disabled else '无'}")
+
+    if skipped:
+        lines.extend(["", "### 跳过/降级对象", "", "| 原因 | 文件 | 行号 | 对象 ID |", "| --- | --- | --- | --- |"])
+        for s in skipped:
+            lines.append(
+                f"| {s.get('reason', '')} | {s.get('file') or '-'} | "
+                f"{s.get('line') if s.get('line') is not None else '-'} | {s.get('object_id') or '-'} |"
+            )
+
+    lines.extend(["", "### 规则覆盖", "", "| 规则 | ID | 状态 | 检查对象数 | 原因 |", "| --- | --- | --- | --- | --- |"])
+    for key, r in cov.get("rules", {}).items():
+        lines.append(
+            f"| {key} | {r.get('rule_id', '')} | {r.get('status', '')} | "
+            f"{r.get('objects_checked', 0)} | {r.get('reason', '')} |"
+        )
+    return lines
 
 
 def render_markdown_report(report: dict[str, Any]) -> str:
@@ -125,6 +185,10 @@ def render_markdown_report(report: dict[str, Any]) -> str:
                 f"{b.get('lcsc_part') or '缺失'} | {b.get('quantity', 0)} | "
                 f"{', '.join(b.get('designators') or [])} |"
             )
+
+    cov = report.get("coverage")
+    if cov is not None:
+        lines.extend(_coverage_markdown_lines(cov))
 
     ai = report.get("ai_analysis")
     if ai is not None:

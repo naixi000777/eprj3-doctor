@@ -1,0 +1,10 @@
+{"type":"DOCHEAD"}||{"docType":"PCB","uuid":"cccccccccccccccc","client":"c1","version":"1"}|
+{"type":"META","id":"META","ticket":1}||{"title":"P1","folder":""}|
+{"type":"CANVAS","id":"CANVAS","ticket":1}||{"originX":0,"originY":0}|
+{"type":"COMPONENT","id":"c1","ticket":2}||{"x":"abc","y":[1,2],"angle":{"a":1},"layerId":1}|
+{"type":"PAD","id":"p1","ticket":3}||{"centerX":null,"centerY":0,"netName":"GND"}|
+{"type":"LINE","id":"l1","ticket":4}||{"startX":"NaN","startY":0,"endX":10,"endY":10,"width":5,"netName":"GND"}|
+{"type":"VIA","id":"v1","ticket":5}||{"centerX":0,"centerY":0,"holeDiameter":"x","viaDiameter":10,"netName":"GND"}|
+{"type":"STRING","id":"s1","ticket":6}||{"layerId":3,"text":"R1","x":0,"y":0,"fontSize":"big","angle":0}|
+{"type":"POLY","id":"y1","ticket":7}||{"layerId":11,"polyType":"BOARD_OUTLINE","width":10,"path":["R","x",0,100,50]}|
+{"type":"POLY","id":"y2","ticket":8}||{"layerId":11,"polyType":"BOARD_OUTLINE","width":10,"path":["R",0,0,200,100,0,0]}|

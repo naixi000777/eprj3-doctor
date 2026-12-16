@@ -1,0 +1,7 @@
+{"type":"DOCHEAD"}||{"docType":"PCB","uuid":"aaaaaaaaaaaaaaaa","client":"c1","version":"1"}|
+{"type":"META","id":"META","ticket":1}||{"title":"P1","folder":""}|
+{"type":"CANVAS","id":"CANVAS","ticket":1}||{"originX":0,"originY":0}|
+{"type":"POLY","id":"seg1","ticket":2}||{"layerId":11,"polyType":"BOARD_OUTLINE","width":10,"path":[0,0,"L",1000,0]}|
+{"type":"POLY","id":"seg2","ticket":3}||{"layerId":11,"polyType":"BOARD_OUTLINE","width":10,"path":[1000,0,"L",1000,-500]}|
+{"type":"POLY","id":"seg3","ticket":4}||{"layerId":11,"polyType":"BOARD_OUTLINE","width":10,"path":[1000,-500,"L",0,-500]}|
+{"type":"POLY","id":"seg4","ticket":5}||{"layerId":11,"polyType":"BOARD_OUTLINE","width":10,"path":[0,-500,"L",0,0]}|

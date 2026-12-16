@@ -1,0 +1,100 @@
+{
+  "schema_version": "eprj3-doctor.real-projects/v1",
+  "cases": [
+    {
+      "name": "RealPassKeyBand",
+      "url": "https://github.com/dfsmhfj/RealPassKeyBand",
+      "revision": "a60aec0",
+      "license": "未声明",
+      "type": "双层 MCU 板",
+      "expected_summary": {
+        "schematic_pages": 1,
+        "schematic_device_components": 50,
+        "pcb_pads": 219,
+        "pcb_tracks": 734,
+        "pcb_nets": 42
+      },
+      "source_revision_full": "a60aec0e1fa69644d1ed1023a649b5bb384db430",
+      "subdir": ".",
+      "retrieved_at": "2026-12-16T05:53:50+00:00",
+      "project_tree_sha256": "a77a2de8ee9709dd592ce841e4d66d7035d914ca17b629a451c417d46905c489",
+      "reproduction_command": "git clone https://github.com/dfsmhfj/RealPassKeyBand && git -C RealPassKeyBand checkout a60aec0 && eprj3-doctor check RealPassKeyBand/."
+    },
+    {
+      "name": "prompt-badge-4layer",
+      "url": "https://github.com/easyeda/using-easyeda-cli-to-design-pcb-with-ai",
+      "revision": "84560a0",
+      "license": "官方示例未附 LICENSE",
+      "type": "四层高速/电源板",
+      "expected_summary": {
+        "schematic_pages": 1,
+        "schematic_device_components": 294,
+        "pcb_pads": 719,
+        "pcb_tracks": 2855,
+        "pcb_nets": 75
+      },
+      "source_revision_full": "84560a02a06ae3804fc7fb548f816f890463e947",
+      "subdir": "board/rev3-4layer",
+      "retrieved_at": "2026-12-16T05:53:52+00:00",
+      "project_tree_sha256": "30e03e68c352c4333e3378012fd8042a3f1758d561503c5f29fa75cf7a55f101",
+      "reproduction_command": "git clone https://github.com/easyeda/using-easyeda-cli-to-design-pcb-with-ai && git -C prompt-badge-4layer checkout 84560a0 && eprj3-doctor check prompt-badge-4layer/board/rev3-4layer"
+    },
+    {
+      "name": "STM32Ruler",
+      "url": "https://github.com/klxf/STM32Ruler_Demo.eprj3",
+      "revision": "b8485fc",
+      "license": "未声明",
+      "type": "异形板框",
+      "expected_summary": {
+        "schematic_pages": 1,
+        "schematic_device_components": 32,
+        "pcb_pads": 181,
+        "pcb_tracks": 509,
+        "pcb_nets": 50
+      },
+      "source_revision_full": "b8485fc911f9e98571d5891d1356d8e5d9f0f178",
+      "subdir": ".",
+      "retrieved_at": "2026-12-16T05:53:54+00:00",
+      "project_tree_sha256": "cd0c56a23ce5d623de21a20253beaa50e2069fc6dc95180cfa956fe1909ecb8e",
+      "reproduction_command": "git clone https://github.com/klxf/STM32Ruler_Demo.eprj3 && git -C STM32Ruler checkout b8485fc && eprj3-doctor check STM32Ruler/."
+    },
+    {
+      "name": "case1-555",
+      "url": "https://github.com/linxi27667/agent-eda-flow",
+      "revision": "fb44123",
+      "license": "MIT",
+      "type": "纯模块小板",
+      "expected_summary": {
+        "schematic_pages": 1,
+        "schematic_device_components": 10,
+        "pcb_pads": 26,
+        "pcb_tracks": 0,
+        "pcb_nets": 8
+      },
+      "source_revision_full": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "subdir": "examples/case1-555-typec-breath-led/board_eprj3",
+      "retrieved_at": "2026-12-16T05:53:58+00:00",
+      "project_tree_sha256": "be6d745c6a206b1380c372b311c66538554e18c4f88818ae8e922fb9e6c350b8",
+      "reproduction_command": "git clone https://github.com/linxi27667/agent-eda-flow && git -C case1-555 checkout fb44123 && eprj3-doctor check case1-555/examples/case1-555-typec-breath-led/board_eprj3"
+    },
+    {
+      "name": "KicadConv",
+      "url": "https://github.com/easyeda/kicad-to-easyeda-eprj3",
+      "revision": "c9ee416",
+      "license": "Apache-2.0",
+      "type": "多文档 CBB",
+      "expected_summary": {
+        "schematic_pages": 3,
+        "schematic_device_components": 17,
+        "pcb_pads": 12,
+        "pcb_tracks": 18,
+        "pcb_nets": 4
+      },
+      "source_revision_full": "c9ee416a8cf52bae403d70e8fabe6d6b08e52ddd",
+      "subdir": "example/easyeda/easyeda-eprj3-project",
+      "retrieved_at": "2026-12-16T05:54:00+00:00",
+      "project_tree_sha256": "c4f864d4110f0b5627c71fa480935bf7ccd3e4364bdaaaa83b73923c8f15657c",
+      "reproduction_command": "git clone https://github.com/easyeda/kicad-to-easyeda-eprj3 && git -C KicadConv checkout c9ee416 && eprj3-doctor check KicadConv/example/easyeda/easyeda-eprj3-project"
+    }
+  ]
+}
