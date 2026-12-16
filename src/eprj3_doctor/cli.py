@@ -146,6 +146,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="环境自检：Python/工具版本、Node/官方校验脚本/客户端/AI 配置可用性（JSON，密钥脱敏）",
     )
 
+    from .cli_rc3 import register_rc3_subcommands
+    register_rc3_subcommands(subparsers)
+
     return parser
 
 
@@ -153,6 +156,11 @@ def main(argv: list[str] | None = None) -> int:
     _force_utf8_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    from .cli_rc3 import dispatch_rc3
+    rc3_code = dispatch_rc3(args)
+    if rc3_code is not None:
+        return rc3_code
 
     if args.command == "parse":
         parsed = parse_eprj3_project(args.target)

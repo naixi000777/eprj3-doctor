@@ -613,6 +613,13 @@ _TOOL_HANDLERS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
 
 _TOOLS_BY_NAME: dict[str, dict[str, Any]] = {tool["name"]: tool for tool in _TOOLS}
 
+# RC3：附加 5 个独立只读设计测试工具（原六工具契约与字面量保持不变）。
+from . import mcp_design as _mcp_design
+
+_TOOLS.extend(_mcp_design.DESIGN_TOOLS)
+_TOOL_HANDLERS.update(_mcp_design.DESIGN_HANDLERS)
+_TOOLS_BY_NAME.update({tool["name"]: tool for tool in _mcp_design.DESIGN_TOOLS})
+
 
 def _success_response(msg_id: Any, result: dict[str, Any]) -> dict[str, Any]:
     """构造 JSON-RPC 成功响应。"""

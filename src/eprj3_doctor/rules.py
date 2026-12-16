@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import re
 from collections import Counter, defaultdict
@@ -11,6 +13,20 @@ from typing import Any
 from .rules_config import load_rules_config
 
 SEVERITY_RANK = {"error": 0, "warning": 1, "info": 2}
+
+# P1 性能：run_rules 内容哈希缓存。键由 IR 电气/几何内容 + 配置决定，
+# 内容或配置任一变化 → 键变化 → 自动失效（可靠失效条件）。重复验收命中缓存。
+_RULES_CACHE: dict[str, dict[str, Any]] = {}
+_RULES_CACHE_MAX = 24
+
+
+def _rules_cache_key(ir: dict[str, Any], cfg: dict[str, Any]) -> str:
+    payload = json.dumps(
+        {"pcb": ir.get("pcb", {}), "sch": ir.get("schematics", {}),
+         "nets": ir.get("nets", []), "devices": ir.get("devices", {}), "cfg": cfg},
+        sort_keys=True, ensure_ascii=False, separators=(",", ":"),
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 @dataclass(slots=True)
@@ -611,7 +627,10 @@ def _check_bom_and_lcsc_part(
         # 修复真实工程（如 agent-eda-flow）把 C 号写在实例级 ATTR 而被误报缺号（W002 真实误报）。
         supplier_part = str(comp.get("supplier_part") or dev_attrs.get("Supplier Part") or "").strip()
         dev_title = str(dev_info.get("title") or comp.get("name") or "")
-        value = str(dev_attrs.get("Value") or "")
+        # RC3 M4 修复：实例级 Value ATTR 优先于器件库 META Value（实例可覆盖库值）。
+        # 来源不明时保持空，不编造数值。
+        value = str(comp.get("value") or dev_attrs.get("Value") or "")
+        manufacturer_part = str(comp.get("manufacturer_part") or dev_attrs.get("Manufacturer Part") or "").strip()
         footprint_ref = str(comp.get("footprint_uuid") or dev_attrs.get("Footprint") or "")
         des = str(comp.get("designator") or comp.get("id"))
 
@@ -621,6 +640,7 @@ def _check_bom_and_lcsc_part(
             {
                 "device_title": dev_title,
                 "value": value,
+                "manufacturer_part": manufacturer_part or None,
                 "lcsc_part": supplier_part or None,
                 "footprint_uuid": footprint_ref or None,
                 "quantity": 0,
@@ -892,12 +912,20 @@ def _check_clearance(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding]:
 
     segs = _line_copper_segments(ir)
     n = len(segs)
-    for i in range(n):
+    # 性能优化（P1）：x 轴扫描剪枝。bbox 间距 ≥ x 方向间距，故 min_x_j > max_x_i + thr
+    # 的对必然 bbox_gap > thr（与原内层剪枝等价），可安全跳过；保留全部候选对，结果集合不变。
+    order = sorted(range(n), key=lambda i: segs[i]["bbox"][0])
+    for ii in range(n):
+        i = order[ii]
         a = segs[i]
         if a["net"] is None:
             continue  # unknown 不判异网
-        for j in range(i + 1, n):
+        max_x_thr = a["bbox"][2] + thr
+        for jj in range(ii + 1, n):
+            j = order[jj]
             b = segs[j]
+            if b["bbox"][0] > max_x_thr:
+                break  # 后续 min_x 更大，x 间距必超阈值
             if b["net"] is None:
                 continue
             if a["net"] == b["net"]:
@@ -1143,6 +1171,11 @@ def run_rules(ir: dict[str, Any], rules_config: dict[str, Any] | None = None) ->
     cfg = rules_config if rules_config is not None else load_rules_config()
     rc = cfg.get("rules", {})
 
+    cache_key = _rules_cache_key(ir, cfg)
+    cached = _RULES_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
     findings: list[Finding] = []
     findings.extend(_check_unconnected_net_or_pin(ir, rc.get("unconnected_net_or_pin", {})))
     findings.extend(_check_duplicate_or_missing_designator(ir, rc.get("duplicate_or_missing_designator", {})))
@@ -1170,7 +1203,7 @@ def run_rules(ir: dict[str, Any], rules_config: dict[str, Any] | None = None) ->
     counts = Counter(f.severity for f in findings)
     by_rule = Counter(f.rule_key for f in findings)
 
-    return {
+    report = {
         "schema_version": "eprj3-doctor.report/v1",
         "project": ir.get("project", {}),
         "summary": {
@@ -1184,3 +1217,7 @@ def run_rules(ir: dict[str, Any], rules_config: dict[str, Any] | None = None) ->
         "bom": bom_summary,
         "findings": [f.to_dict() for f in findings],
     }
+    if len(_RULES_CACHE) >= _RULES_CACHE_MAX:
+        _RULES_CACHE.clear()  # 简单有界策略；内容哈希键保证失效正确性
+    _RULES_CACHE[cache_key] = report
+    return report

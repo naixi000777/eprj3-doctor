@@ -1,0 +1,262 @@
+"""RC3 设计测试单文件 HTML 报告：评委无需安装工具即可离线查看真实验收结果。
+
+纯标准库，输出不含任何活动 <script> / 外部资源；工程内容经 html.escape 转义。
+机器可读结果以 <script type="application/json"> 嵌入（非执行）。
+PCB 简图绘制真实板框多边形/焊盘/LINE 走线/位号，并高亮失败目标 + 位移箭头；
+明确声明器件外形为焊盘推导包围盒，未覆盖铺铜/复杂几何。
+"""
+
+from __future__ import annotations
+
+import html
+import json
+from datetime import datetime
+from typing import Any
+
+from . import __version__
+from .html_report import _e
+
+_STATUS_META = {
+    "PASS": ("通过", "#2dd4bf"),
+    "FAIL": ("失败", "#f85149"),
+    "INCONCLUSIVE": ("未知", "#d2a8ff"),
+    "ERROR": ("错误", "#f0883e"),
+    "SKIP": ("跳过", "#8b949e"),
+}
+
+
+def _badge(status: str) -> str:
+    label, color = _STATUS_META.get(status, (status, "#8b949e"))
+    return f'<span class="badge" style="color:{color};border-color:{color}">{_e(status)} · {_e(label)}</span>'
+
+
+def _fmt(v: Any) -> str:
+    if v is None:
+        return "—"
+    if isinstance(v, (dict, list)):
+        return _e(json.dumps(v, ensure_ascii=False))
+    return _e(str(v))
+
+
+def _bounds(irs: list[dict | None]) -> tuple[float, float, float, float] | None:
+    xs, ys = [], []
+    for ir in irs:
+        pcb = (ir or {}).get("pcb", {})
+        for ob in pcb.get("board_outlines", []) or []:
+            for k in ("min_x_mm", "max_x_mm"):
+                if ob.get(k) is not None:
+                    xs.append(float(ob[k]))
+            for k in ("min_y_mm", "max_y_mm"):
+                if ob.get(k) is not None:
+                    ys.append(float(ob[k]))
+        for c in pcb.get("components", []) or []:
+            if c.get("x_mm") is not None:
+                xs.append(float(c["x_mm"]))
+            if c.get("y_mm") is not None:
+                ys.append(float(c["y_mm"]))
+    if not xs or not ys:
+        return None
+    return min(xs) - 2, min(ys) - 2, max(xs) + 2, max(ys) + 2
+
+
+def _pcb_svg(ir: dict | None, bounds, *, highlight: set[str], ghost: dict | None = None,
+             width: int = 560, height: int = 420) -> str:
+    pcb = (ir or {}).get("pcb", {})
+    xmin, ymin, xmax, ymax = bounds
+    sx_span = max(xmax - xmin, 1e-6)
+    sy_span = max(ymax - ymin, 1e-6)
+    margin = 30
+    scale = min((width - 2 * margin) / sx_span, (height - 2 * margin) / sy_span)
+
+    def sx(x):
+        return margin + (x - xmin) * scale
+
+    def sy(y):
+        return height - margin - (y - ymin) * scale
+
+    p = [f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" style="background:#0d1117;border:1px solid #21262d;border-radius:6px">']
+    # 板框（真实多边形优先，bbox 兜底）
+    for ob in pcb.get("board_outlines", []) or []:
+        geom = ob.get("geometry") or {}
+        pts = geom.get("points_mm")
+        if pts and geom.get("kind") in ("rect", "polyline"):
+            poly = " ".join(f"{sx(a):.1f},{sy(b):.1f}" for a, b in pts)
+            p.append(f'<polygon points="{poly}" fill="#101820" stroke="#d29922" stroke-width="1.5"/>')
+        else:
+            x1, x2 = sx(ob.get("min_x_mm", 0)), sx(ob.get("max_x_mm", 0))
+            y1, y2 = sy(ob.get("max_y_mm", 0)), sy(ob.get("min_y_mm", 0))
+            p.append(f'<rect x="{x1:.1f}" y="{y1:.1f}" width="{max(x2-x1,0):.1f}" height="{max(y2-y1,0):.1f}" fill="#101820" stroke="#d29922" stroke-width="1.5"/>')
+    # LINE 走线
+    for t in pcb.get("tracks", []) or []:
+        if t.get("type") == "LINE" and t.get("start_x_mm") is not None:
+            w = max(float(t.get("width_mm") or 0.2) * scale, 0.8)
+            p.append(f'<line x1="{sx(t["start_x_mm"]):.1f}" y1="{sy(t["start_y_mm"]):.1f}" x2="{sx(t["end_x_mm"]):.1f}" y2="{sy(t["end_y_mm"]):.1f}" stroke="#f85149" stroke-width="{w:.1f}" stroke-linecap="round" opacity="0.85"/>')
+        elif t.get("type") == "VIA":
+            p.append(f'<circle cx="{sx(t["center_x_mm"]):.1f}" cy="{sy(t["center_y_mm"]):.1f}" r="{max(float(t.get("via_diameter_mm") or 0.6)*scale/2,1.5):.1f}" fill="none" stroke="#8b949e" stroke-width="1"/>')
+    # 焊盘
+    for pad in pcb.get("pads", []) or []:
+        if pad.get("center_x_mm") is None:
+            continue
+        cx, cy = sx(pad["center_x_mm"]), sy(pad["center_y_mm"])
+        w = max(float(pad.get("width_mm") or 1) * scale, 2)
+        h = max(float(pad.get("height_mm") or 1) * scale, 2)
+        p.append(f'<rect x="{cx-w/2:.1f}" y="{cy-h/2:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#f85149" opacity="0.9"/>')
+    # 幽灵（基线原始位置）+ 位移箭头
+    if ghost:
+        gx, gy = sx(ghost["from"][0]), sy(ghost["from"][1])
+        tx, ty = sx(ghost["to"][0]), sy(ghost["to"][1])
+        p.append(f'<rect x="{gx-12:.1f}" y="{gy-9:.1f}" width="24" height="18" fill="none" stroke="#d29922" stroke-width="1.2" stroke-dasharray="4 3"/>')
+        p.append(f'<line x1="{gx:.1f}" y1="{gy:.1f}" x2="{tx:.1f}" y2="{ty:.1f}" stroke="#f85149" stroke-width="1.6" marker-end="url(#arr)"/>')
+        p.append(f'<text x="{(gx+tx)/2:.1f}" y="{(gy+ty)/2-6:.1f}" font-size="10" fill="#f85149" text-anchor="middle">{ghost["mm"]:.3f}mm</text>')
+    # 器件锚点 + 位号
+    for c in pcb.get("components", []) or []:
+        if c.get("x_mm") is None:
+            continue
+        cx, cy = sx(c["x_mm"]), sy(c["y_mm"])
+        hl = str(c.get("id")) in highlight
+        color = "#f85149" if hl else "#58a6ff"
+        p.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{4.5 if hl else 3}" fill="{color}"/>')
+        if c.get("designator"):
+            p.append(f'<text x="{cx+5:.1f}" y="{cy-5:.1f}" font-size="10" fill="#e6edf3" font-family="monospace">{_e(c["designator"])}</text>')
+    p.append('<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#f85149"/></marker></defs>')
+    p.append("</svg>")
+    return "".join(p)
+
+
+def _result_card(r: dict) -> str:
+    rows = []
+    exp, act = r.get("expected"), r.get("actual")
+    if isinstance(exp, dict) and isinstance(act, dict):
+        keys = list(dict.fromkeys(list(exp.keys()) + list(act.keys())))
+        for k in keys:
+            rows.append(f"<tr><td>{_e(k)}</td><td>{_fmt(exp.get(k))}</td><td>{_fmt(act.get(k))}</td></tr>")
+    table = f'<table class="kv"><tr><th>项目</th><th>预期</th><th>实际</th></tr>{"".join(rows)}</table>' if rows else ""
+    ev = "".join(f'<li>{_fmt(e)}</li>' for e in (r.get("evidence") or []))
+    loc = r.get("location") or {}
+    loc_txt = f'{_e(loc.get("file") or "")}:{_e(loc.get("line") or "")} @ ({_fmt(loc.get("x_mm"))}, {_fmt(loc.get("y_mm"))})mm' if loc else ""
+    sugg = r.get("suggestion")
+    color = _STATUS_META.get(r.get("status"), ("", "#8b949e"))[1]
+    loc_html = f'<div class="loc">位置：{loc_txt}</div>' if loc_txt else ""
+    ev_html = f'<ul class="ev">{ev}</ul>' if ev else ""
+    sugg_html = f'<div class="sugg">建议：{_e(sugg)}</div>' if sugg else ""
+    return (
+        f'<div class="card" style="border-left:3px solid {color}">'
+        f'<div class="card-head">{_badge(r.get("status",""))} <b>{_e(r.get("id",""))}</b> · {_e(r.get("assertion",""))} · 目标 {_e(r.get("target",""))}</div>'
+        f'<div class="reason">{_e(r.get("reason",""))}</div>'
+        f'{table}'
+        f'{loc_html}{ev_html}{sugg_html}'
+        f'</div>'
+    )
+
+
+_CSS = """
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0d1117;color:#e6edf3;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 22px 60px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:30px 0 12px;border-bottom:1px solid #21262d;padding-bottom:6px}
+.sub{color:#8b949e;font-size:13px}
+.badge{display:inline-block;border:1px solid;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:600}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.stat{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:12px 18px;min-width:90px}
+.stat .n{font-size:24px;font-weight:700;font-family:monospace}
+.stat .l{color:#8b949e;font-size:12px}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px}
+th,td{border:1px solid #21262d;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#161b22;color:#8b949e}
+td.mono,.mono{font-family:Consolas,monospace}
+.card{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:14px 16px;margin:12px 0}
+.card-head{margin-bottom:6px}
+.reason{color:#f0883e;font-family:monospace;font-size:13px;margin-bottom:8px}
+.loc{color:#8b949e;font-size:12px;font-family:monospace;margin-top:6px}
+.ev{margin:6px 0;padding-left:18px;font-family:monospace;font-size:12px;color:#58a6ff}
+.sugg{margin-top:8px;color:#2dd4bf;font-size:13px}
+.svg-row{display:flex;gap:16px;flex-wrap:wrap}
+.svg-panel{flex:1;min-width:320px}
+.svg-panel h3{font-size:13px;color:#8b949e;margin:0 0 6px}
+.note{color:#8b949e;font-size:12px;background:#161b22;border:1px solid #21262d;border-radius:6px;padding:10px 12px;margin-top:12px}
+footer{margin-top:40px;color:#8b949e;font-size:12px;border-top:1px solid #21262d;padding-top:16px}
+"""
+
+
+def render_design_test_html(
+    result: dict[str, Any],
+    *,
+    before_ir: dict | None = None,
+    after_ir: dict | None = None,
+    spec: dict | None = None,
+    title: str = "EPRJ3 Doctor 设计测试验收报告",
+) -> str:
+    """把设计测试结果渲染为单文件中文 HTML 报告（离线可打开，零外部资源）。"""
+    r = result if isinstance(result, dict) else {}
+    counts = r.get("counts", {})
+    overall = r.get("overall_status", "ERROR")
+    project = (after_ir or before_ir or {}).get("project", {}).get("name", "未知工程")
+    generated = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    results = r.get("results", [])
+
+    stats = "".join(
+        f'<div class="stat"><div class="n" style="color:{_STATUS_META.get(k,("","#8b949e"))[1]}">{counts.get(key,0)}</div><div class="l">{_e(k)}</div></div>'
+        for k, key in (("通过", "pass"), ("失败", "fail"), ("未知", "inconclusive"), ("错误", "error"), ("跳过", "skip"))
+    )
+
+    rows = "".join(
+        f'<tr><td class="mono">{_e(t.get("id",""))}</td><td>{_e(t.get("name") or t.get("assertion",""))}</td>'
+        f'<td class="mono">{_e(t.get("assertion",""))}</td><td class="mono">{_e(t.get("target",""))}</td>'
+        f'<td>{_badge(t.get("status",""))}</td><td class="mono">{_e(t.get("reason",""))}</td></tr>'
+        for t in results
+    )
+    results_table = f'<table><tr><th>ID</th><th>名称</th><th>断言</th><th>目标</th><th>状态</th><th>原因</th></tr>{rows}</table>'
+
+    detail_cards = "".join(_result_card(t) for t in results if t.get("status") in ("FAIL", "INCONCLUSIVE", "ERROR"))
+
+    # PCB 简图（失败目标高亮 + 位移箭头）
+    highlight = set()
+    ghost = None
+    for t in results:
+        if t.get("status") == "FAIL":
+            loc = t.get("location") or {}
+            if loc.get("object_id"):
+                highlight.add(str(loc["object_id"]))
+            for e in t.get("evidence") or []:
+                if e.get("kind") == "displacement_vector" and ghost is None:
+                    ghost = e
+    svg_html = ""
+    bounds = _bounds([before_ir, after_ir])
+    if bounds:
+        panels = []
+        if before_ir:
+            panels.append(f'<div class="svg-panel"><h3>before · 基线版本</h3>{_pcb_svg(before_ir, bounds, highlight=set())}</div>')
+        if after_ir:
+            panels.append(f'<div class="svg-panel"><h3>after · 修改版本（红点=失败目标）</h3>{_pcb_svg(after_ir, bounds, highlight=highlight, ghost=ghost)}</div>')
+        elif before_ir:
+            panels.append(f'<div class="svg-panel"><h3>当前工程（红点=失败目标）</h3>{_pcb_svg(before_ir, bounds, highlight=highlight, ghost=ghost)}</div>')
+        svg_html = (
+            '<div class="svg-row">' + "".join(panels) + '</div>'
+            '<p class="note">简图声明：绘制真实板框多边形/焊盘/LINE 走线/过孔/位号锚点；器件外形为焊盘推导包围盒，'
+            '未覆盖铺铜/ARC 复杂几何/装配外形。橙色虚线=基线原始位置，红色箭头=位移向量。所有判定来自后端确定性逻辑。</p>'
+        )
+
+    payload = {"result": r, "spec": spec}
+    json_embed = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{_e(title)}</title><style>{_CSS}</style></head>
+<body><div class="wrap">
+<h1>{_e(title)}</h1>
+<div class="sub">工程：{_e(project)} · 生成：{_e(generated)} · 工具 v{_e(__version__)} · 覆盖 {_e(r.get('coverage_status','—'))}</div>
+<div style="margin:14px 0">总体判定：{_badge(overall)} <span class="sub">退出码 {_e(r.get('exit_code','—'))}</span></div>
+<div class="cards">{stats}</div>
+<h2>设计测试结果</h2>
+{results_table}
+{f'<h2>失败 / 未知详情</h2>{detail_cards}' if detail_cards else ''}
+{f'<h2>PCB 简图与失败定位</h2>{svg_html}' if svg_html else ''}
+<footer>
+本报告由 EPRJ3 Doctor Studio RC3 确定性引擎生成，模型输出不参与 PASS/FAIL 判定。<br>
+机器可读结果见嵌入 JSON（&lt;script type="application/json"&gt;）。#嘉立创EDA AI生态热身赛
+</footer>
+<script type="application/json" id="eprj3-result">{json_embed}</script>
+</div></body></html>"""
