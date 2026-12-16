@@ -1,7 +1,7 @@
 # 多厂商兼容实测矩阵（AI 诊断层）
 
 - **日期**：2026-12-16
-- **作品版本**：见各归档 `requested_at` 时点 main HEAD（AI 层 `ai_report.py`，prompt 模板固定）
+- **冻结版本**：commit `184bad7`（CI 五 job 全绿后冻结）；**全部 10 组归档均在该 commit 重跑**（含 v4-pro 补跑），满足「同一作品版本 + 同一组测试样例」计数口径
 - **测试样例（同一组）**：`tests/fixtures/sch-pcb-mismatch/project`（2×E005）、`tests/fixtures/client-native-minimal/project`（5 error+1 warning）
 - **固定参数**：OpenAI 兼容通道 `temperature=0`（`EPRJ3_AI_TEMPERATURE=0`）；同一 system+user prompt 模板（`build_request_body` 确定性构造）
 - **结论**：**2 家厂商 / 3 个模型实测通过**（DeepSeek、Google），6 组运行全部成功降级语义正确（静态 error 存在 → 退出码 1，AI 解读不改变结论）；归档不含任何密钥。
@@ -25,14 +25,17 @@
 
 ## Prompt 漂移校验（同模板跨厂商字节一致）
 
-对每组归档的 `request_body.messages` 做 SHA-256（ensure_ascii=False + sort_keys）：
+对每组归档的 `request_body.messages` 做 SHA-256（ensure_ascii=False + sort_keys），冻结 commit 184bad7 实测：
 
-| 样例 | prompt SHA-256 前 12 位 | 覆盖运行 |
+| 样例 | prompt SHA-256 前 12 位 | 覆盖运行（跨厂商一致） |
 | --- | --- | --- |
-| sch-pcb-mismatch | `2d9a2f111ee7` | 全部 3 模型一致 |
-| client-native-minimal | `5d2dd081fb3a` | 全部 3 模型一致 |
+| good-board | `9fd7ba74902e` | flash-1214 + gemini 一致 |
+| sch-pcb-mismatch | `cbc8e33302a6` | v4-pro-0813 + flash-1214 + gemini 一致 |
+| client-native-minimal | `4bc64f7d8a6b` | v4-pro-0813 + flash-1214 + gemini 一致 |
+| silk-over-pad | `bec1fa4d61f3` | flash-1214 + gemini 一致 |
 
 即「同一作品版本 + 同一组测试样例 + 同一 prompt」成立，满足赛事复现计数口径。
+冻结前预跑归档已被冻结重跑覆盖；历史 SHA（2d9a2f111ee7 / 5d2dd081fb3a）仅具历史参考意义。
 
 ## 归档字段约定（统一）
 
