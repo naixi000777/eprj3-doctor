@@ -369,6 +369,7 @@ def _extract_sch_page(
         designator = comp_attrs.get("Designator")
         global_net = comp_attrs.get("Global Net Name")
         dev_uuid, dev_name = _parse_device_name_attr(raw_attrs.get("DeviceName"))
+        device_ref = comp_attrs.get("Device") or dev_uuid
 
         if isinstance(designator, str) and designator.strip():
             kind = "device"
@@ -377,6 +378,11 @@ def _extract_sch_page(
             nets.add(global_net.strip())
         elif "Border" in comp_attrs or "Title Block" in comp_attrs or "Page Size" in comp_attrs:
             kind = "drawing_frame"
+        elif device_ref:
+            # 未标注器件实例：客户端落盘时实例级 Designator 可能为 null
+            # （运行时占位符 U? 不序列化），但带有 Device 库引用，仍是真实器件，
+            # 应判为 device 并交由 E002 报位号缺失，避免静默漏报。
+            kind = "device"
         else:
             kind = "other"
 

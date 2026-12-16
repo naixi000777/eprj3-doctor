@@ -1,0 +1,12 @@
+{
+  "case": "client-native-minimal",
+  "description": "嘉立创EDA专业版 4.1.123 客户端 API 从零新建的原生最小工程（1 图页 + 1 个未标注 0402 器件 + 2 个独立焊盘 GND/VCC + 无板框）：E001×4（2 单端网络 + 2 悬空引脚）、E002×1（未标注器件位号缺失，修复前曾静默漏报）、W003×1（缺板框），共 5 error + 1 warning",
+  "expected_exit_code": 1,
+  "expected_error": 5,
+  "expected_warning": 1,
+  "expected_rule_ids": [
+    "E001",
+    "E002",
+    "W003"
+  ]
+}

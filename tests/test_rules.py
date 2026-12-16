@@ -204,6 +204,16 @@ class RulesGoodAndBadCasesTest(unittest.TestCase):
         self.assertEqual(hits[0]["severity"], "warning")
         self.assertEqual(hits[0]["location"]["file"], "pcb/PCB1.epcb2")
 
+    def test_native_unannotated_device_reports_e002(self) -> None:
+        # 客户端原生最小工程：未标注器件（Designator=null）必须报 E002，不得静默漏报
+        native = REPO_ROOT / "tests" / "fixtures" / "client-native-minimal" / "project"
+        report = run_rules(parse_eprj3_project(native).to_dict())
+        e002 = [f for f in report["findings"] if f["rule_id"] == "E002"]
+        self.assertEqual(len(e002), 1)
+        self.assertIn("缺失", e002[0]["message"])
+        self.assertEqual(report["summary"]["error"], 5)
+        self.assertEqual(report["summary"]["warning"], 1)
+
     def test_custom_config_override_and_cli_reports_and_exit_codes(self) -> None:
         # 1) 好板 CLI check -> 退出码 0，产出 JSON 与 Markdown 报告
         json_out = self.tmp_dir / "good_report.json"

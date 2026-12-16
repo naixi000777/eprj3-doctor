@@ -13,6 +13,7 @@ from eprj3_doctor.validator import validate_project_sources, validate_source_fil
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE_PROJECT = REPO_ROOT / "tests" / "fixtures" / "eprj3-example"
+CLIENT_NATIVE_PROJECT = REPO_ROOT / "tests" / "fixtures" / "client-native-minimal" / "project"
 
 
 class UnitsTest(unittest.TestCase):
@@ -83,6 +84,23 @@ class ExampleProjectParserTest(unittest.TestCase):
         self.assertEqual(dumped["schema_version"], "eprj3-doctor.ir/v1")
         self.assertEqual(len(dumped["pcb"]["tracks"]), 2)
         self.assertTrue(all(t["type"] == "LINE" for t in dumped["pcb"]["tracks"]))
+
+
+class ClientNativeProjectTest(unittest.TestCase):
+    """客户端原生新建工程回归：未标注器件（磁盘 Designator=null）不得静默漏判。"""
+
+    def test_unannotated_device_is_counted(self) -> None:
+        ir = parse_eprj3_project(CLIENT_NATIVE_PROJECT).to_dict()
+        summary = ir["summary"]
+        self.assertEqual(summary["schematic_pages"], 1)
+        self.assertEqual(summary["schematic_device_components"], 1)
+        self.assertEqual(summary["schematic_raw_components"], 2)
+        self.assertEqual(summary["pcb_pads"], 2)
+        self.assertEqual(summary["pcb_nets"], 2)
+        devices = [c for c in ir["schematics"]["components"] if c["kind"] == "device"]
+        self.assertEqual(len(devices), 1)
+        self.assertIsNone(devices[0]["designator"])
+        self.assertTrue(devices[0]["device_uuid"])
 
 
 class ValidateSourceIntegrationTest(unittest.TestCase):

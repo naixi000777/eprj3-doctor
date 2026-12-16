@@ -1,4 +1,4 @@
-"""阶段 3 测试集：批量执行 tests/fixtures 下 6 个可运行对照案例。"""
+"""阶段 3 测试集：批量执行 tests/fixtures 下 7 个可运行对照案例。"""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ CASES = (
     "silk-over-pad",
     "sch-pcb-mismatch",
     "no-outline",
+    "client-native-minimal",
 )
 
 
