@@ -64,7 +64,7 @@
 ## 6. 回归证据
 
 - 新增 `tests/test_verify_scope.py`：36 用例（评审 12 类场景 + GPT 四实测 + 旧接口兼容 + MCP 契约 + match_mode 并集/交集/空交集/部分命中/跨板多位号/空白归一/findings_only MINIMAL/无操作 vs 真修复）。
-- 全量核验（RC2 现版本，区分离线与全量）：**offline 355/354 过/1 skip + official-validator 3/3 = ALL 358/357 过/0 失败/0 错误/1 skip**（Windows symlink 环境性）。**离线基线 252 项零回归、旧测试零改动**；RC2 相对 RC1（全量 255）新增 103 项。
+- 全量核验（RC2 现版本，区分离线与全量）：**offline 373/372 过/1 skip + official-validator 3/3 = ALL 376/375 过/0 失败/0 错误/1 skip**（Windows symlink 环境性）。**离线基线 252 项零回归、旧测试零改动**；RC2 相对 RC1（全量 255）新增 121 项。
 - 复现命令：`python -m unittest tests.test_verify_scope -v`；全量 `python scripts/verify.py --offline`。
 
 ## 7. scope 多条件匹配语义（中期复测新增）

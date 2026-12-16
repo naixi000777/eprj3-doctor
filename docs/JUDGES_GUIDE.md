@@ -1,6 +1,6 @@
 # 评委快速阅读入口（JUDGES_GUIDE，1–2 页）
 
-> 来源均为仓库已有材料，本页不新建统计口径。冻结基线 `rc1=0aef1b5`；冻结后提交仅证据/文档/核验锚点（`git log rc1..HEAD`），**产品源码 src/ 零变化**（`git diff rc1..HEAD -- src/` 为空）。
+> 来源均为仓库已有材料，本页不新建统计口径。RC2 候选冻结 `c287c76`（rc2-dev，待正式 tag）；RC1 历史基线 `rc1=0aef1b5` 保留。候选冻结后提交仅证据/文档/核验锚点，**产品源码 src/ 与候选一致**（`git diff c287c76 -- src/` 为空）。
 
 ## 30 秒理解
 eprj3-doctor = 嘉立创 EDA 专业版 `.eprj3` 工程的**离线体检 + AI 修复独立验收**工具。不开客户端、零第三方 Python 依赖，秒级出带位号/网络/坐标/源记录行号定位的报告；核心记忆点：**告警归零 ≠ 电路正确**——Verified Fix 语义 Diff 能识别「删器件/关规则/换配置/改网络」式假修复（FAIL），未验证的电气变化判 INCONCLUSIVE 而非 PASS。
@@ -9,7 +9,7 @@ eprj3-doctor = 嘉立创 EDA 专业版 `.eprj3` 工程的**离线体检 + AI 修
 ```bash
 git clone https://github.com/naixi000777/eprj3-doctor.git && cd eprj3-doctor
 pip install .
-python scripts/verify.py --offline        # 252 项离线核验 + 12 fixture 对象级断言
+python scripts/verify.py --offline        # 373 项离线核验 + 12 fixture 对象级断言
 eprj3-doctor check tests/fixtures/sch-pcb-mismatch/project   # 退出码 1，E005×2 定位到文件行号
 ```
 集成核验（需 Node.js + 官方 format-skill 克隆到同级目录）：`python scripts/verify.py --integration`。
@@ -44,7 +44,7 @@ docs/EDA_CROSSCHECK.md：§1-11 九项解析指标与 4.1.123 客户端逐项一
 docs/AI_COMPAT_MATRIX.md + docs/compat-manifest.json（机器可读）：6 厂商 7 模型 26 组 = 24 共同基准 + 2 额外；冻结同版本、逐 fixture prompt SHA 跨厂商一致；通道披露：第三方代理 uuapi 18 组 / 本机 agy CLI 4 组 / 本地反代 4 组 / **官方直连 0**。复现：`python scripts/run_compat_matrix.py --vendors <name>`（密钥仅环境变量；本地反代免钥需 EPRJ3_AI_LOCAL_NO_KEY=1）。
 
 ## 立项目标 ↔ 验收证据索引
-ACCEPTANCE.md 27 项 ↔ docs/acceptance-manifest.json（脚本生成、全证据可解析）↔ tests/（255 项：254 过 / 1 平台 skip）↔ evidence/checksums.sha256。一键复现：`python scripts/verify.py --all`。
+ACCEPTANCE.md 27 项 ↔ docs/acceptance-manifest.json（脚本生成、全证据可解析）↔ tests/（376 项：375 过 / 1 平台 skip）↔ evidence/checksums.sha256。一键复现：`python scripts/verify.py --all`。
 
 ## 真实限制与复现环境
 - 离线静态预检查，**不替代投板前完整 DRC 与制造商审查**；原理图连通性为 guarded 保守保护（未重建引脚网络图）。

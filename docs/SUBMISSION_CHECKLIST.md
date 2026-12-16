@@ -13,7 +13,7 @@
 | 4 | GitHub 公开仓库 | 通过 | `https://github.com/naixi000777/eprj3-doctor`（public；tag rc1 可见） |
 | 5 | 中文 README | 通过 | 完整中文说明：30 秒上手、11 项规则适用范围、12 案例预期结果、MCP/评委入口、社区反馈入口、DRC 统一口径与冻结声明 |
 | 6 | 目标验收表 | 通过 | `ACCEPTANCE.md` 27 项验收标准逐项附测试/命令/证据；机器可读 `docs/acceptance-manifest.json` 全证据可解析 |
-| 7 | 至少 3 个可运行测试案例 | 通过 | 12 个可运行 fixture（good-board / floating-net / dup-refdes / silk-over-pad / sch-pcb-mismatch / no-outline / client-native-minimal / multiboard-scope / nc-minimal / dfm-clearance / dfm-annular / dfm-testpoint），均含输入工程、`expected.json`（对象级断言）与 `run.py`；本地与 CI 全量 **255 项测试（254 过 + 1 平台 skip）** |
+| 7 | 至少 3 个可运行测试案例 | 通过 | 12 个可运行 fixture（good-board / floating-net / dup-refdes / silk-over-pad / sch-pcb-mismatch / no-outline / client-native-minimal / multiboard-scope / nc-minimal / dfm-clearance / dfm-annular / dfm-testpoint），均含输入工程、`expected.json`（对象级断言）与 `run.py`；本地与 CI 全量 **376 项测试（375 过 + 1 平台 skip）** |
 | 8 | 演示视频要求 | ⏸ 搁置（本人决策 2026-12-16） | 视频需本人录制真实操作画面；逐段清单已备 `docs/VIDEO_RECORDING_CHECKLIST.md`（PASS/FAIL/INCONCLUSIVE 三结果对照）；录制后补链接进 README 与表单 |
 | 9 | 连续 Commit 记录 | 通过 | 2026-12-04 阶段 0→4 连续提交；2026-12-16 多轮真实迭代（编码修复/规则/MCP/语义保护/DRC/矩阵/交付材料）至 `6669b1f`；冻结后仅证据/文档变更，无突击上传 |
 | 10 | 话题保留 | 通过 | `README.md` 顶部完整保留 `#嘉立创EDA AI生态热身赛` |
@@ -57,7 +57,7 @@
 | 项目简介（一句话） | 不开客户端、零第三方依赖地离线体检 .eprj3 工程，并用工程语义 Diff 独立验收 AI/人工修复——识别「告警归零但电路改坏」的假修复。 |
 | 演示视频链接 | 【待本人录制后填入】 |
 | 核心功能与技术栈 | Python 3.10+ 标准库：V3 日志解析+最终一致性归并+单位换算；11 规则（含窄口径 DFM，显式不覆盖声明）；MCP 六工具只读；官方对象 API 修复后端+round-trip；Verified Fix 语义验收；coverage 三态+脱敏诊断包；可选 AI 诊断层（6 厂商实测）；verify.py 三入口五桶统计；CI 固定上游+5 job 跨平台。 |
-| 验收标准文本 | 见 `ACCEPTANCE.md`（27 项全部实现；全量 255 项测试 254 过 1 平台 skip；12 个可运行 fixture；本地与 GitHub Actions CI 全绿）。 |
+| 验收标准文本 | 见 `ACCEPTANCE.md`（27 项全部实现；全量 376 项测试 375 过 1 平台 skip；12 个可运行 fixture；本地与 GitHub Actions CI 全绿）。 |
 | 社区试用与反馈情况 | README 开放试用+Issue 模板+脱敏诊断包；截至本时点 Issues 暂无反馈（首帖搁置中，发布后据实更新）。 |
 | 已知限制 | 离线静态预检查不替代完整 DRC/制造商审查；E006 仅 LINE↔LINE、W004 仅同心圆孔、W005 统计建议默认关；铺铜/ARC 精确几何/槽孔/拼板/层次网络不覆盖；原理图连通性 guarded 未重建；DRC 口径 12=9(5+4)+1+2，不宣传普遍 100%。 |
 | 证据链接 | docs/JUDGES_GUIDE.md · ACCEPTANCE.md · docs/acceptance-manifest.json · docs/EDA_CROSSCHECK.md · docs/DRC_CROSSCHECK_EXTENDED.md · docs/AI_COMPAT_MATRIX.md · docs/VERIFIED_FIX.md · evidence/checksums.sha256 · CI run 49748554060 |

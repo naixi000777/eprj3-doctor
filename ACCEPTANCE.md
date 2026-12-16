@@ -1,6 +1,6 @@
 # eprj3-doctor 目标验收表（20 项）
 
-本项目（`eprj3-doctor`）的 27 项验收标准对照如下。本地与 GitHub Actions CI 均统一执行全量 **255 项**测试（254 通过 + 1 项 Windows 符号链接权限平台 skip）。
+本项目（`eprj3-doctor`）的 27 项验收标准对照如下。本地与 GitHub Actions CI 均统一执行全量 **376 项**测试（375 通过 + 1 项 Windows 符号链接权限平台 skip；离线 373 + 官方格式集成 3）。RC2 相对 RC1（255）新增 121 项。
 
 | 编号 | 类别 | 验收项 | 验收标准 / 可验证指标 | 状态 | 对应测试案例 / 验证命令 |
 | --- | --- | --- | --- | --- | --- |
@@ -15,7 +15,7 @@
 | 09 | CLI 与输出 | 统一 CLI 入口 | 提供 `pip install .` 安装后的 `eprj3-doctor` 命令，支持 `check` / `parse` / `validate` 与完整 `--help` | 已实现 | `eprj3-doctor --help`、`eprj3-doctor check --help` |
 | 10 | CLI 与输出 | 多格式体检报告 | 支持终端彩色输出、`--format json`、`--format markdown`、`--json-out`、`--md-out`，每条结果含位号/网络/坐标/文件/行号 | 已实现 | `tests.test_rules.RulesGoodAndBadCasesTest.test_custom_config_override_and_cli_reports_and_exit_codes` |
 | 11 | CI 集成 | CI 退出码规范 | 仅 `error > 0` 或显式传入 `--strict` 且 `warning > 0` 时返回 `1`，其余返回 `0`（`silk-over-pad` 因 `expected.json` 配了 `strict:true` 才返回 `1`，不加 `--strict` 返回 `0`） | 已实现 | `tests.test_rules.RulesGoodAndBadCasesTest.test_custom_config_override_and_cli_reports_and_exit_codes`<br>`tests.test_fixtures_suite.FixtureSuiteTest` |
-| 12 | CI 集成 | GitHub Actions 集成 | 固定上游校验器 commit + ubuntu py3.10/3.11/3.12 + windows py3.11 矩阵 + 浮动上游哨兵；每次 Push / PR 跑通全部 255 项测试与 12 个 fixture | 已实现 | `.github/workflows/ci.yml`（GitHub Actions 绿灯） |
+| 12 | CI 集成 | GitHub Actions 集成 | 固定上游校验器 commit + ubuntu py3.10/3.11/3.12 + windows py3.11 矩阵 + 浮动上游哨兵；每次 Push / PR 跑通全部 376 项测试与 12 个 fixture | 已实现 | `.github/workflows/ci.yml`（GitHub Actions 绿灯） |
 | 13 | 测试与样本 | 离线单元测试与样本集 | 10 个可运行 fixture（含客户端原生工程、dfm 三规则、真实工程边界自造最小案例），全量测试全部通过 | 已实现 | `python -m unittest discover -s tests -v`<br>10 个 `tests/fixtures/*/run.py` |
 | 14 | 文档与开源 | 开源规范与使用文档 | 公开仓库包含中文 `README.md`（含 `#嘉立创EDA AI生态热身赛` 与社区试用入口）、MIT `LICENSE`、20 项 `ACCEPTANCE.md` 与 `docs/SUBMISSION_CHECKLIST.md` | 已实现 | `README.md`、`LICENSE`、`ACCEPTANCE.md`、`docs/SUBMISSION_CHECKLIST.md` |
 | 15 | 体检规则 | 原理图↔PCB 位号一致性（`E005`） | 应转入 PCB 的原理图器件必须在 PCB 中有同位号元件，反之亦然；尊重 `Convert to PCB = no`；纯原理图工程跳过；缺失/未编号位号由 `E002` 负责 | 已实现 | `tests.test_rules.RulesGoodAndBadCasesTest.test_bad_07_sch_pcb_designator_mismatch`<br>命令：`python tests/fixtures/sch-pcb-mismatch/run.py` |

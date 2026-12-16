@@ -37,8 +37,8 @@
 
 ## 3. 新增测试和旧测试回归结果
 
-- 新增 **103 用例**（RC1 全量基线 255 → RC2 全量 358；离线基线 252 → 355）：test_verify_scope **36**（12 类场景 + GPT 四实测 + 旧接口兼容 + MCP 契约 + match_mode 并集/交集/空交集/部分命中/跨板/空白归一/findings_only MINIMAL/无操作 vs 真修复）、test_agent_ux **17**（紧凑 JSON/fid/分页/structuredContent/outputSchema/错误区分/sections/env/只读）、test_html_report **18**（四态/转义/无 CDN/无操作 vs 真修复横幅/match_mode）、test_w002_instance_attr **7**（实例级 Supplier Part 误报修复 + 不变量）、test_target_rule_execution **10**（目标规则存在/启用/执行/适用/无违规，双侧 disabled/NA→INCONCLUSIVE）、test_evidence_integrity **8**（缺失/篡改/未登记/重复路径负向）、test_fix_semantics **7**（修复发生/目标满足/整体验收三概念，关规则/删器件/换Profile/正常/健康无操作/部分/修复引入风险）。
-- 全量核验（区分离线与全量）：**offline discovered=355 / passed=354 / skipped=1** + **official-validator 3/3** = **ALL discovered=358 / passed=357 / failed=0 / errors=0 / inconclusive=0 / skipped=1**（Windows symlink 环境性）。离线基线 252 项零回归、旧测试零改动。
+- 新增 **121 用例**（RC1 全量基线 255 → RC2 全量 376；离线基线 252 → 355）：test_verify_scope **36**（12 类场景 + GPT 四实测 + 旧接口兼容 + MCP 契约 + match_mode 并集/交集/空交集/部分命中/跨板/空白归一/findings_only MINIMAL/无操作 vs 真修复）、test_agent_ux **17**（紧凑 JSON/fid/分页/structuredContent/outputSchema/错误区分/sections/env/只读）、test_html_report **18**（四态/转义/无 CDN/无操作 vs 真修复横幅/match_mode）、test_w002_instance_attr **7**（实例级 Supplier Part 误报修复 + 不变量）、test_target_rule_execution **10**（目标规则存在/启用/执行/适用/无违规，双侧 disabled/NA→INCONCLUSIVE）、test_evidence_integrity **8**（缺失/篡改/未登记/重复路径负向）、test_fix_semantics **7**（修复发生/目标满足/整体验收三概念，关规则/删器件/换Profile/正常/健康无操作/部分/修复引入风险）、test_compat_runner **18**（runner static/ai 分离 mock：正常/认证失败/模型不存在/超时/降级/空响应/模型不匹配/agy 成败/旧日志隔离/假 PASS 回归）。
+- 全量核验（区分离线与全量）：**offline discovered=373 / passed=372 / skipped=1** + **official-validator 3/3** = **ALL discovered=376 / passed=375 / failed=0 / errors=0 / inconclusive=0 / skipped=1**（Windows symlink 环境性）。离线基线 252 项零回归、旧测试零改动。
 - 12 类场景全覆盖：目标不存在/规则不存在/空scope非法scope/坏板无变化/部分解决/目标解决但无关问题仍在/修复引入非预期修改/删器件刷零/覆盖不足无法验证/健康工程普通对比/重复已完成修复/目标存在但原本无违规。
 - 闭环演示回归：text 后端 CLOSED_LOOP **PASS**；fake_fix 正确 **FAIL**。**官方 lceda 对象 API 后端已真实跑通**（`docs/rc2-closed-loop/`：backend=lceda，onlyXYChanged=true，verify PASS/resolved_clean，resolved=1/new=0）。早期一次「no current project」为**环境性瞬态**（残留 closed 会话/工程加载时序），重试后官方后端稳定通过；准确原因已记录。text 后端通过**不等同**官方后端通过——两者本轮均独立实测。
 
@@ -114,7 +114,7 @@ P1-5 已完成（`scripts/scan_real_projects.py` 纯标准库、幂等；`docs/R
 **当前评估：技术侧已具备冻结条件，待模型矩阵付费复测与净室确认后正式打 RC2 tag。**
 
 已完成的最终复测项：
-- **全量离线 + 集成核验**：`verify --all` 离线 355 项零回归 + 官方校验器集成 3/3 PASS = **全量 358/357 过/1 平台 skip**（Node + easyeda-format-skill 固定 commit）；证据完整性 210 文件匹配（含 RC2 闭环/DRC/Inspector/盲测/HTML/真实工程）。
+- **全量离线 + 集成核验**：`verify --all` 离线 373 项零回归 + 官方校验器集成 3/3 PASS = **全量 376/375 过/1 平台 skip**（Node + easyeda-format-skill 固定 commit）；证据完整性 210 文件匹配（含 RC2 闭环/DRC/Inspector/盲测/HTML/真实工程）。
 - **官方客户端闭环（真实，非 text 替代）**：lceda 对象 API 平移→保存→读回 onlyXYChanged=true→关闭重开→语义复验 PASS/resolved_clean（`docs/rc2-closed-loop/`）。早期「no current project」为瞬态环境因素，已记录准确原因并重试通过。
 - **官方 DRC 交叉复测（真实 pcb_Drc.checkDetailed）**：12 案 = 9 支持范围内二分类（**TP=5/TN=4/FP=0/FN=0**）+ 1 边界（gap=0.102mm 对齐官方精确阈值 0.10199878）+ 2 范围外（ARC/pad-pad 官方报、离线显式不覆盖）。原始归档 `docs/rc2-drc-crosscheck/cases/`，汇总 `docs/DRC_CROSSCHECK_EXTENDED.md`。**范围声明（P1-1）**：此为 **E006 指定对象级（LINE↔LINE 间距）对照，非整个工程官方 DRC 全通过**——12 案官方 `state` 均 failed、`failedItems` 均 0，但每案 `totalCount` 仍 17～19 条违规，合计非目标 `No Connection`×203/`Netlist Error`×12，目标 `Safe Spacing` 仅 7；5TP/4TN 口径仅针对目标间距对象对，不宣传普遍 100%。`state=incomplete`/`failedItems>0`/超时才 INCONCLUSIVE。
 - **MCP Inspector 兼容**：2.13.0 实测 outputSchema 6/6 + structuredContent 可消费（`docs/rc2-inspector-*.txt`）。

@@ -1,40 +1,46 @@
 # 多厂商兼容实测矩阵（AI 诊断层）
 
 - **日期**：2026-12-16
-- **冻结版本**：RC1 commit `c17ba74`（CI 全绿后冻结）；**全部 26 组归档均在该代码版本重跑**（含 v4-pro 与 GLM/Kimi/MiniMax/Qwen 补跑），满足「同一作品版本 + 同一组测试样例」计数口径
+- **本轮冻结版本**：**RC2 候选 commit `c287c768936e2ba87a3ec150c8842e5104a4fb48`**（rc2-dev）；全部 26 组归档均在该候选源码版本本轮重跑，满足「同一作品版本 + 同一组测试样例」计数口径。
+- **历史区分**：RC1 冻结基线 `rc1=0aef1b5`（曾锚 c17ba74）为历史版本；本表为 **RC2 本轮实测**，不与 RC1 历史归档混同。RC1 历史 prompt SHA（如 sch-pcb-mismatch `cbc8e33302a6`）仅具历史参考意义；RC2 因规则集扩充改变报告内容，sch-pcb-mismatch prompt SHA 更新为 `3e322f0f11c1`。
 - **测试样例（同一组 4 个）**：`good-board`（0 问题，验无中生有）、`sch-pcb-mismatch`（2×E005）、`client-native-minimal`（5 error+1 warning）、`silk-over-pad`（W001 warning，验 severity 不混淆）
 - **固定参数**：OpenAI 兼容通道 `temperature=0`（`EPRJ3_AI_TEMPERATURE=0`）；同一 system+user prompt 模板（`build_request_body` 确定性构造）
-- **结论**：**6 家厂商 / 7 个模型 / 26 组运行实测通过**——计数口径：**24 组共同基准（6 厂商 × 4 fixture）+ 2 组额外模型补充 = 26**（DeepSeek、Google、智谱 GLM、Moonshot Kimi、MiniMax、Qwen）；全部成功且降级语义正确（静态 error 存在 → 退出码 1，AI 解读不改变结论）；归档不含任何密钥。机器可读清单见 [compat-manifest.json](compat-manifest.json)（由 `scripts/build_compat_manifest.py` 从归档生成，三入口数字以其 totals 为准）。
+- **结论**：**6 家厂商 / 7 个模型 / 26 组运行本轮实测通过**——计数口径：**24 组共同基准（6 厂商 × 4 fixture）+ 2 组额外模型补充（deepseek-v4-pro-0813）= 26**（DeepSeek、Google、智谱 GLM、Moonshot Kimi、MiniMax、Qwen）。机器可读清单见 [compat-manifest.json](compat-manifest.json)（freeze_code_commit=c287c768936e2ba87a3ec150c8842e5104a4fb48，三入口数字以其 totals 为准）。
+- **结果语义（RC2 整改）**：`run_compat_matrix.py` 分离 `static_check_pass`（静态退出码）与 `ai_call_pass`（AI 真实成功）；AI 失败/降级/空响应/模型不匹配/无本轮有效归档 → FAIL，绝不因静态退出码正确而假 PASS；每轮独立临时目录隔离，失败调用不覆盖正式归档，正式清单仅在本轮有效结果通过下游核验后更新。
 
-## 实测对照表
+## 实测对照表（RC2 本轮，26 组）
 
 | 厂商 | 模型（快照） | 通道 | 样例 | temperature | request_id | tokens | 输出字数 | 状态 | 归档 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| DeepSeek | deepseek-v4.1-flash-1214 | OpenAI 兼容（uuapi.io/v1） | sch-pcb-mismatch | 0 | e99d8c98-6404-44b5-9761-552711aa5a9c | 5311 | 2261 | 成功 | [json](ai-runs/deepseek-v4.1-flash-1214-sch-pcb-mismatch.json) / [md](ai-runs/deepseek-v4.1-flash-1214-sch-pcb-mismatch.md) |
-| DeepSeek | deepseek-v4.1-flash-1214 | 同上 | client-native-minimal | 0 | 060c1e68-63b9-48f7-a2ea-95bb49e6ae48 | 8022 | 4939 | 成功 | [json](ai-runs/deepseek-v4.1-flash-1214-client-native-minimal.json) / [md](ai-runs/deepseek-v4.1-flash-1214-client-native-minimal.md) |
-| DeepSeek | deepseek-v4-pro-0813 | 同上 | sch-pcb-mismatch | 0 | 021797398614521ab536ac757ac87e581a3dec3853327174539dd | 8284 | 2634 | 成功 | [json](ai-runs/deepseek-v4-pro-0813-sch-pcb-mismatch.json) / [md](ai-runs/deepseek-v4-pro-0813-sch-pcb-mismatch.md) |
-| DeepSeek | deepseek-v4-pro-0813 | 同上 | client-native-minimal | 0 | 0217973987212067ff1d47f6d01f5c641c440c63128335f858380 | 9454 | 3734 | 成功 | [json](ai-runs/deepseek-v4-pro-0813-client-native-minimal.json) / [md](ai-runs/deepseek-v4-pro-0813-client-native-minimal.md) |
-| Google | gemini-4-hydrogen-high | 本机 Antigravity CLI（agy，`EPRJ3_AI_PROVIDER=agy`） | sch-pcb-mismatch | n/a（CLI 无温度参数，已注明） | —（CLI 通道无 request_id，归档 returncode=0） | — | 3472 | 成功 | [json](ai-runs/google-gemini-4-hydrogen-high-sch-pcb-mismatch.json) / [md](ai-runs/google-gemini-4-hydrogen-high-sch-pcb-mismatch.md) |
-| Google | gemini-4-hydrogen-high | 同上 | client-native-minimal | n/a | — | — | 5050 | 成功 | [json](ai-runs/google-gemini-4-hydrogen-high-client-native-minimal.json) / [md](ai-runs/google-gemini-4-hydrogen-high-client-native-minimal.md) |
-| DeepSeek | deepseek-v4.1-flash-1214 | OpenAI 兼容（uuapi.io/v1） | good-board | 0 | 见归档 json | 见归档 | 见归档 | 成功（无虚构错误） | [json](ai-runs/deepseek-v4.1-flash-1214-good-board.json) / [md](ai-runs/deepseek-v4.1-flash-1214-good-board.md) |
-| DeepSeek | deepseek-v4.1-flash-1214 | 同上 | silk-over-pad | 0 | 见归档 json | 见归档 | 见归档 | 成功（warning/error 不混淆） | [json](ai-runs/deepseek-v4.1-flash-1214-silk-over-pad.json) / [md](ai-runs/deepseek-v4.1-flash-1214-silk-over-pad.md) |
-| Google | gemini-4-hydrogen-high | 本机 agy CLI | good-board | n/a | — | — | 见归档 | 成功（无虚构错误） | [json](ai-runs/google-gemini-4-hydrogen-high-good-board.json) / [md](ai-runs/google-gemini-4-hydrogen-high-good-board.md) |
-| Google | gemini-4-hydrogen-high | 同上 | silk-over-pad | n/a | — | — | 见归档 | 成功（warning/error 不混淆） | [json](ai-runs/google-gemini-4-hydrogen-high-silk-over-pad.json) / [md](ai-runs/google-gemini-4-hydrogen-high-silk-over-pad.md) |
-| 智谱 GLM | glm-5.4 | OpenAI 兼容（uuapi.io/v1，GLM 通道密钥） | good-board | 0 | 见归档 json | 见归档 | 见归档 | 成功（无虚构错误） | [json](ai-runs/zhipu-glm-5.4-good-board.json) / [md](ai-runs/zhipu-glm-5.4-good-board.md) |
-| 智谱 GLM | glm-5.4 | 同上 | sch-pcb-mismatch | 0 | 见归档 json | 见归档 | 见归档 | 成功 | [json](ai-runs/zhipu-glm-5.4-sch-pcb-mismatch.json) / [md](ai-runs/zhipu-glm-5.4-sch-pcb-mismatch.md) |
-| 智谱 GLM | glm-5.4 | 同上 | client-native-minimal | 0 | 见归档 json | 见归档 | 见归档 | 成功 | [json](ai-runs/zhipu-glm-5.4-client-native-minimal.json) / [md](ai-runs/zhipu-glm-5.4-client-native-minimal.md) |
-| 智谱 GLM | glm-5.4 | 同上 | silk-over-pad | 0 | 见归档 json | 见归档 | 见归档 | 成功（warning/error 不混淆） | [json](ai-runs/zhipu-glm-5.4-silk-over-pad.json) / [md](ai-runs/zhipu-glm-5.4-silk-over-pad.md) |
-| Moonshot Kimi | kimi-k3.1-pro | OpenAI 兼容（uuapi.io/v1，Kimi 通道密钥） | good-board | 0 | 见归档 json | 见归档 | 见归档 | 成功（无虚构错误） | [json](ai-runs/moonshot-kimi-k3.1-pro-good-board.json) / [md](ai-runs/moonshot-kimi-k3.1-pro-good-board.md) |
-| Moonshot Kimi | kimi-k3.1-pro | 同上 | sch-pcb-mismatch | 0 | 见归档 json | 见归档 | 见归档 | 成功 | [json](ai-runs/moonshot-kimi-k3.1-pro-sch-pcb-mismatch.json) / [md](ai-runs/moonshot-kimi-k3.1-pro-sch-pcb-mismatch.md) |
-| Moonshot Kimi | kimi-k3.1-pro | 同上 | client-native-minimal | 0 | 见归档 json | 见归档 | 见归档 | 成功 | [json](ai-runs/moonshot-kimi-k3.1-pro-client-native-minimal.json) / [md](ai-runs/moonshot-kimi-k3.1-pro-client-native-minimal.md) |
-| Moonshot Kimi | kimi-k3.1-pro | 同上 | silk-over-pad | 0 | 见归档 json | 见归档 | 见归档 | 成功（warning/error 不混淆） | [json](ai-runs/moonshot-kimi-k3.1-pro-silk-over-pad.json) / [md](ai-runs/moonshot-kimi-k3.1-pro-silk-over-pad.md) |
-| MiniMax | minimax-m4 | OpenAI 兼容（uuapi.io/v1，MiniMax 通道密钥） | good-board | 0 | 见归档 json | 见归档 | 见归档 | 成功（无虚构错误） | [json](ai-runs/minimax-m4-good-board.json) / [md](ai-runs/minimax-m4-good-board.md) |
-| MiniMax | minimax-m4 | 同上 | sch-pcb-mismatch | 0 | 见归档 json | 见归档 | 见归档 | 成功 | [json](ai-runs/minimax-m4-sch-pcb-mismatch.json) / [md](ai-runs/minimax-m4-sch-pcb-mismatch.md) |
-| MiniMax | minimax-m4 | 同上 | client-native-minimal | 0 | 见归档 json | 见归档 | 见归档 | 成功 | [json](ai-runs/minimax-m4-client-native-minimal.json) / [md](ai-runs/minimax-m4-client-native-minimal.md) |
-| MiniMax | minimax-m4 | 同上 | silk-over-pad | 0 | 见归档 json | 见归档 | 见归档 | 成功（warning/error 不混淆） | [json](ai-runs/minimax-m4-silk-over-pad.json) / [md](ai-runs/minimax-m4-silk-over-pad.md) |
+| DeepSeek | deepseek-v4-pro-0813 | OpenAI 兼容（uuapi.io/v1） | client-native-minimal | 0 | 02179742536582039f35c71c8ce3e4a3f933a145650ead9756bb1 | 8235 | 3801 | 成功 | [json](docs/ai-runs/deepseek-v4-pro-0813-client-native-minimal.json) / [md](deepseek-v4-pro-0813-client-native-minimal.md) |
+| DeepSeek | deepseek-v4-pro-0813 | OpenAI 兼容（uuapi.io/v1） | sch-pcb-mismatch | 0 | 021797425239383c768a416e836e3325baa1ba4dc7f03ab232365 | 5389 | 2563 | 成功 | [json](docs/ai-runs/deepseek-v4-pro-0813-sch-pcb-mismatch.json) / [md](deepseek-v4-pro-0813-sch-pcb-mismatch.md) |
+| DeepSeek | deepseek-v4.1-flash-1214 | OpenAI 兼容（uuapi.io/v1） | client-native-minimal | 0 | e5a3f309-5186-464f-832b-9cac685027c0 | 6847 | 5244 | 成功 | [json](docs/ai-runs/deepseek-v4.1-flash-1214-client-native-minimal.json) / [md](deepseek-v4.1-flash-1214-client-native-minimal.md) |
+| DeepSeek | deepseek-v4.1-flash-1214 | OpenAI 兼容（uuapi.io/v1） | good-board | 0 | 48ce0ec9-95fd-44d8-8878-8a87e6c6d611 | 2856 | 2555 | 成功 | [json](docs/ai-runs/deepseek-v4.1-flash-1214-good-board.json) / [md](deepseek-v4.1-flash-1214-good-board.md) |
+| DeepSeek | deepseek-v4.1-flash-1214 | OpenAI 兼容（uuapi.io/v1） | sch-pcb-mismatch | 0 | 469e7083-1780-4524-bb15-d07c9ae4b89e | 5505 | 5348 | 成功 | [json](docs/ai-runs/deepseek-v4.1-flash-1214-sch-pcb-mismatch.json) / [md](deepseek-v4.1-flash-1214-sch-pcb-mismatch.md) |
+| DeepSeek | deepseek-v4.1-flash-1214 | OpenAI 兼容（uuapi.io/v1） | silk-over-pad | 0 | 31d39bdd-1ec3-4604-b523-15b53944a00a | 3510 | 1735 | 成功 | [json](docs/ai-runs/deepseek-v4.1-flash-1214-silk-over-pad.json) / [md](deepseek-v4.1-flash-1214-silk-over-pad.md) |
+| Google | gemini-4-hydrogen-high | 本机 agy CLI | client-native-minimal | n/a（CLI 无温度参数） | eb0e3441-f4be-410d-a5c1-a8b5fa9ee8f9（conversation_id） | — | 4631 | 成功 | [json](docs/ai-runs/gemini-4-hydrogen-high-client-native-minimal.json) / [md](gemini-4-hydrogen-high-client-native-minimal.md) |
+| Google | gemini-4-hydrogen-high | 本机 agy CLI | good-board | n/a（CLI 无温度参数） | 78d75d42-80c4-4ae5-91db-e05706e1094b（conversation_id） | — | 1916 | 成功 | [json](docs/ai-runs/gemini-4-hydrogen-high-good-board.json) / [md](gemini-4-hydrogen-high-good-board.md) |
+| Google | gemini-4-hydrogen-high | 本机 agy CLI | sch-pcb-mismatch | n/a（CLI 无温度参数） | 4b5de519-e62c-4bd9-9a4c-368f8dba1357（conversation_id） | — | 3560 | 成功 | [json](docs/ai-runs/gemini-4-hydrogen-high-sch-pcb-mismatch.json) / [md](gemini-4-hydrogen-high-sch-pcb-mismatch.md) |
+| Google | gemini-4-hydrogen-high | 本机 agy CLI | silk-over-pad | n/a（CLI 无温度参数） | 4d46a725-37d4-449d-ab79-59c4fddbc101（conversation_id） | — | 1852 | 成功 | [json](docs/ai-runs/gemini-4-hydrogen-high-silk-over-pad.json) / [md](gemini-4-hydrogen-high-silk-over-pad.md) |
+| MiniMax | minimax-m4 | OpenAI 兼容（uuapi.io/v1） | client-native-minimal | 0 | b5c580dee4dd45679c3ad721f4b9014e | 5390 | 5488 | 成功 | [json](docs/ai-runs/minimax-m4-client-native-minimal.json) / [md](minimax-m4-client-native-minimal.md) |
+| MiniMax | minimax-m4 | OpenAI 兼容（uuapi.io/v1） | good-board | 0 | 7500a4c70d9444dc9ab192cfb32dbd4f | 2339 | 2192 | 成功 | [json](docs/ai-runs/minimax-m4-good-board.json) / [md](minimax-m4-good-board.md) |
+| MiniMax | minimax-m4 | OpenAI 兼容（uuapi.io/v1） | sch-pcb-mismatch | 0 | cb9da4d5aaa44247bcf2d2ee0af4f5a6 | 3847 | 2615 | 成功 | [json](docs/ai-runs/minimax-m4-sch-pcb-mismatch.json) / [md](minimax-m4-sch-pcb-mismatch.md) |
+| MiniMax | minimax-m4 | OpenAI 兼容（uuapi.io/v1） | silk-over-pad | 0 | 1f7b1f421c8c4f4fa65d987a90c08b90 | 2585 | 2026 | 成功 | [json](docs/ai-runs/minimax-m4-silk-over-pad.json) / [md](minimax-m4-silk-over-pad.md) |
+| Moonshot Kimi | kimi-k3.1-pro | OpenAI 兼容（uuapi.io/v1） | client-native-minimal | 0 | chatcmpl-6bcbc9e0523f4bf2ade1aa52 | 3784 | 3009 | 成功 | [json](docs/ai-runs/kimi-k3.1-pro-client-native-minimal.json) / [md](kimi-k3.1-pro-client-native-minimal.md) |
+| Moonshot Kimi | kimi-k3.1-pro | OpenAI 兼容（uuapi.io/v1） | good-board | 0 | chatcmpl-0a3de75ce0b741378fb66f86 | 1638 | 1174 | 成功 | [json](docs/ai-runs/kimi-k3.1-pro-good-board.json) / [md](kimi-k3.1-pro-good-board.md) |
+| Moonshot Kimi | kimi-k3.1-pro | OpenAI 兼容（uuapi.io/v1） | sch-pcb-mismatch | 0 | chatcmpl-aacfce8a45d141d5b5e04ef2 | 3494 | 3531 | 成功 | [json](docs/ai-runs/kimi-k3.1-pro-sch-pcb-mismatch.json) / [md](kimi-k3.1-pro-sch-pcb-mismatch.md) |
+| Moonshot Kimi | kimi-k3.1-pro | OpenAI 兼容（uuapi.io/v1） | silk-over-pad | 0 | chatcmpl-2d31fce87ef248dcb4fd18b4 | 2657 | 2420 | 成功 | [json](docs/ai-runs/kimi-k3.1-pro-silk-over-pad.json) / [md](kimi-k3.1-pro-silk-over-pad.md) |
+| Qwen (Alibaba) | qwen4-max | 本地反代 127.0.0.1:8787（免钥） | client-native-minimal | 0 | chatcmpl-1e5ec856-132c-95c4-b1a8-d745429e8bc9 | 7423 | 5312 | 成功 | [json](docs/ai-runs/qwen4-max-client-native-minimal.json) / [md](qwen4-max-client-native-minimal.md) |
+| Qwen (Alibaba) | qwen4-max | 本地反代 127.0.0.1:8787（免钥） | good-board | 0 | chatcmpl-2a685c64-08e7-9786-bdac-4672a9b750a2 | 3447 | 3382 | 成功 | [json](docs/ai-runs/qwen4-max-good-board.json) / [md](qwen4-max-good-board.md) |
+| Qwen (Alibaba) | qwen4-max | 本地反代 127.0.0.1:8787（免钥） | sch-pcb-mismatch | 0 | chatcmpl-f3168d4d-4910-905d-bddf-8139a7e44e7c | 6494 | 5797 | 成功 | [json](docs/ai-runs/qwen4-max-sch-pcb-mismatch.json) / [md](qwen4-max-sch-pcb-mismatch.md) |
+| Qwen (Alibaba) | qwen4-max | 本地反代 127.0.0.1:8787（免钥） | silk-over-pad | 0 | chatcmpl-c021083a-4946-953e-8743-defd9c48374f | 5137 | 4245 | 成功 | [json](docs/ai-runs/qwen4-max-silk-over-pad.json) / [md](qwen4-max-silk-over-pad.md) |
+| 智谱 GLM | glm-5.4 | OpenAI 兼容（uuapi.io/v1） | client-native-minimal | 0 | chatcmpl-25fb343a937f49159b97d394 | 3099 | 1782 | 成功 | [json](docs/ai-runs/glm-5.4-client-native-minimal.json) / [md](glm-5.4-client-native-minimal.md) |
+| 智谱 GLM | glm-5.4 | OpenAI 兼容（uuapi.io/v1） | good-board | 0 | chatcmpl-2a3607e48a7f471fb3ccf847 | 1523 | 1003 | 成功 | [json](docs/ai-runs/glm-5.4-good-board.json) / [md](glm-5.4-good-board.md) |
+| 智谱 GLM | glm-5.4 | OpenAI 兼容（uuapi.io/v1） | sch-pcb-mismatch | 0 | chatcmpl-854c49a2f5594df4b829ae60 | 2436 | 1772 | 成功 | [json](docs/ai-runs/glm-5.4-sch-pcb-mismatch.json) / [md](glm-5.4-sch-pcb-mismatch.md) |
+| 智谱 GLM | glm-5.4 | OpenAI 兼容（uuapi.io/v1） | silk-over-pad | 0 | chatcmpl-781f90944c8e4b8b8c584a58 | 1869 | 1131 | 成功 | [json](docs/ai-runs/glm-5.4-silk-over-pad.json) / [md](glm-5.4-silk-over-pad.md) |
 
-> 厂商计数规则：同一家厂商只计一次 → 当前 **DeepSeek + Google + 智谱 + Moonshot + MiniMax = 5 家**（超额完成评审 4 家目标）。通义千问为可选伸展项（密钥到位后同命令补跑）。
-> 代理通道披露：GLM/Kimi/MiniMax/DeepSeek 均经 uuapi.io OpenAI 兼容代理（不同通道密钥），归档含代理返回的 model 字段与 request_id；厂商身份以通道模型清单 + 返回 model 字段为证据链。
+> 厂商计数规则：同一家厂商只计一次 → **DeepSeek + Google + 智谱 + Moonshot + MiniMax + Qwen = 6 家**。
+> 代理通道披露：GLM/Kimi/MiniMax/DeepSeek 经 uuapi.io OpenAI 兼容代理（各厂商独立通道密钥）；Qwen 经本地反代（免钥）；Google 经本机 agy CLI。归档含返回 model 字段与 request_id/conversation_id；厂商身份以通道模型清单 + 返回 model 字段为证据链。
 
 ## 通道类型披露（如实，计数取自 compat-manifest.json）
 
@@ -42,23 +48,23 @@
 | --- | --- | --- | --- |
 | 第三方 OpenAI 兼容代理 | DeepSeek、智谱 GLM、Moonshot Kimi、MiniMax | uuapi.io/v1（各厂商独立通道密钥） | 18 |
 | 本机 CLI 适配器 | Google | Antigravity CLI（agy，`EPRJ3_AI_PROVIDER=agy`） | 4 |
+| 本地反向代理 | Qwen (Alibaba) | http://127.0.0.1:8787/v1（免钥，模型身份以返回 model 字段为准） | 4 |
 | 官方直连 | —（无） | 厂商官方 API（本矩阵未使用） | 0 |
 
-> **官方直连 = 0**：本矩阵全部运行经第三方 OpenAI 兼容代理或本机 CLI 适配器，无任何厂商官方 API 直连运行；如实披露，不宣称官方直连实测。agy 通道无 request_id，身份链 = requested `--model` + 本机 `agy models` 清单 + conversation_id + CLI 版本。
+> **官方直连 = 0**：本矩阵全部运行经第三方代理、本机 CLI 适配器或本地反代，无任何厂商官方 API 直连运行；如实披露。agy 通道无 request_id，身份链 = requested `--model` + 本机 `agy models` 清单 + conversation_id + CLI 版本。
 
-## Prompt 漂移校验（同模板跨厂商字节一致）
+## Prompt 漂移校验（同模板跨厂商字节一致，RC2 本轮）
 
-对每组归档的 `request_body.messages` 做 SHA-256（ensure_ascii=False + sort_keys），RC1 冻结 commit 0aef1b5 实测：
+对每组归档的 `request_body.messages` 做 SHA-256（ensure_ascii=False + sort_keys），**RC2 候选 commit c287c768936e2ba87a3ec150c8842e5104a4fb48 本轮实测**：
 
 | 样例 | prompt SHA-256 前 12 位 | 覆盖运行（跨厂商一致） |
 | --- | --- | --- |
-| good-board | `9fd7ba74902e` | 5 厂商全一致 |
-| sch-pcb-mismatch | `cbc8e33302a6` | 5 厂商 6 模型全一致 |
-| client-native-minimal | `4bc64f7d8a6b` | 5 厂商 6 模型全一致 |
-| silk-over-pad | `bec1fa4d61f3` | 5 厂商全一致 |
+| good-board | `9fd7ba74902e` | 6 厂商全一致 |
+| sch-pcb-mismatch | `3e322f0f11c1` | 6 厂商 7 模型全一致 |
+| client-native-minimal | `4bc64f7d8a6b` | 6 厂商 7 模型全一致 |
+| silk-over-pad | `bec1fa4d61f3` | 6 厂商全一致 |
 
-即「同一作品版本 + 同一组测试样例 + 同一 prompt」成立，满足赛事复现计数口径。
-冻结前预跑归档已被冻结重跑覆盖；历史 SHA（2d9a2f111ee7 / 5d2dd081fb3a）仅具历史参考意义。
+即「同一作品版本 + 同一组测试样例 + 同一 prompt」成立。**RC1 历史 SHA（sch-pcb-mismatch `cbc8e33302a6` 等）与本轮 RC2 区分**：RC2 规则集扩充使 sch-pcb-mismatch 报告内容变化，prompt SHA 相应更新；其余 3 样例 SHA 与 RC1 一致。
 
 ## 归档字段约定（统一）
 
@@ -67,33 +73,31 @@
 ## 复现命令
 
 ```powershell
-# OpenAI 兼容通道（任一厂商：换 base/model/key 即可）
+# 统一 runner（RC2 语义：static/ai 分离，独立临时目录，失败不覆盖正式归档）
+python scripts/run_compat_matrix.py --vendors deepseek,google,zhipu,moonshot,minimax,qwen --freeze c287c768936e2ba87a3ec150c8842e5104a4fb48
+
+# 单组手动（OpenAI 兼容通道，换 base/model/key）
 $env:EPRJ3_AI_API_KEY = "<密钥，仅环境变量>"
 $env:EPRJ3_AI_TEMPERATURE = "0"
 eprj3-doctor check tests/fixtures/sch-pcb-mismatch/project --ai-report `
   --ai-model deepseek-v4.1-flash-1214 --ai-api-base https://uuapi.io/v1 `
-  --ai-log docs/ai-runs/deepseek-v4.1-flash-1214-sch-pcb-mismatch.json `
-  --format markdown --md-out report.md
+  --ai-log docs/ai-runs/deepseek-v4.1-flash-1214-sch-pcb-mismatch.json --format markdown
 
-# Google Gemini 通道（本机已装 Antigravity CLI，无需密钥）
+# Google（本机 agy CLI，无需密钥）
 $env:EPRJ3_AI_PROVIDER = "agy"
-eprj3-doctor check tests/fixtures/sch-pcb-mismatch/project --ai-report `
-  --ai-model gemini-4-hydrogen-high --ai-timeout 240 `
-  --ai-log docs/ai-runs/google-gemini-4-hydrogen-high-sch-pcb-mismatch.json
+eprj3-doctor check tests/fixtures/sch-pcb-mismatch/project --ai-report --ai-model gemini-4-hydrogen-high --ai-timeout 240
 ```
 
-零密钥本地回归（CI 同款，无外网）：`python -m unittest tests.test_ai_report tests.test_ai_providers -v`
+零密钥本地回归（CI 同款，无外网）：`python -m unittest tests.test_ai_report tests.test_ai_providers tests.test_compat_runner -v`
 
 ## 降级与失败语义
 
-- 配置缺失（key/model）→ 退出码 2，不产出半成品报告；
-- 调用失败（HTTP/网络/超时/CLI 缺失）→ stderr 警告 + `ai_analysis.error`，**静态结论与退出码不变**；
-- 矩阵 26 组均成功，无降级触发；降级路径由 10+6 项本地 mock 测试覆盖。
+- 产品 CLI：配置缺失（key/model）→ 退出码 2；调用失败（HTTP/网络/超时/CLI 缺失）→ stderr 警告 + `ai_analysis.error`，**静态结论与退出码不变**（设计保留）。
+- 矩阵 runner（RC2）：独立判定 `ai_call_pass`，AI 失败/降级/空响应 → 兼容性 **FAIL**（不因静态退出码正确而假 PASS）；失败调用保留临时目录，不覆盖正式归档；本轮全部有效通过下游核验后才更新 manifest/checksums。
+- 本轮 26 组均 AI 成功 + 事实校验 OK；首次密钥映射错误致 18 组 model_not_found 已如实记录并纠正重跑，DeepSeek-v4-pro/Qwen client-native 各重试 1 次成功（≤2 授权内）。
+- runner 结果语义由 `tests/test_compat_runner.py`（18 项本地 mock：正常/认证失败/模型不存在/超时/降级/空响应/模型不匹配/agy 成败/旧日志隔离/假 PASS 回归）覆盖。
 
-### 事实校验与模型身份（评审 §4.4）
+### 事实校验与模型身份
 
-- `scripts/validate_ai_runs.py`：对全部归档输出做位号/网络越界检查（示例性引用、源码行号引用 L149、表格假设行号 H2 按上下文排除）；26 组运行全过。
-- agy 适配器升级 `--output-format json`：归档 conversation_id/status/usage/duration；CLI 返回不含模型 id，身份链 = requested `--model` + 本机 `agy models` 清单 + conversation_id + CLI 路径，见 [ai-runs/google-adapter-identity.txt](ai-runs/google-adapter-identity.txt)。
-- **RC1 冻结 commit c17ba74 后已重跑全部厂商矩阵**（26 组，同版本同样例证据链闭合）。
-
-可选伸展：通义千问（dashscope compatible-mode）——密钥到位后按同一命令与 4 样例补跑并追加本表；每家计一次。
+- `scripts/validate_ai_runs.py`：对全部归档输出做位号/网络越界检查；26 组本轮全过。
+- agy 适配器 `--output-format json`：归档 conversation_id/status/usage/duration；CLI 返回不含模型 id，身份链 = requested `--model` + 本机 `agy models` 清单 + conversation_id + CLI 路径，见 [ai-runs/google-adapter-identity.txt](ai-runs/google-adapter-identity.txt)（模型身份限制已披露）。

@@ -28,5 +28,5 @@
 - [ ] 立项目标原文与报名页逐字对齐
 - [ ] 视频链接可匿名访问 + 话题标签
 - [ ] 仓库 public、rc1 tag 可见、JUDGES_GUIDE 从 README 可达
-- [ ] 表单字段与 README/ACCEPTANCE 数字一致（255 测试/12 fixture/27 验收/6 厂商 26 组）
+- [ ] 表单字段与 README/ACCEPTANCE 数字一致（376 测试/12 fixture/27 验收/6 厂商 26 组）
 - [ ] 提交版本 = rc1 之后仅证据/文档 commit，与证据 freeze 字段（0aef1b5）一致

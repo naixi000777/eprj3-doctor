@@ -5,7 +5,7 @@
 
 ## 0. 整改后总验证
 
-- `python scripts/verify.py --all`：**offline 355/354 过/1 skip + official-validator 3/3 = ALL discovered=358 / passed=357 / failed=0 / errors=0 / inconclusive=0 / skipped=1**（Windows symlink 环境性）；离线 PASS、官方格式集成 PASS、证据完整性 ARCHIVED 匹配、非测试 FAIL=0、退出码 0。
+- `python scripts/verify.py --all`：**offline 373/372 过/1 skip + official-validator 3/3 = ALL discovered=376 / passed=375 / failed=0 / errors=0 / inconclusive=0 / skipped=1**（Windows symlink 环境性）；离线 PASS、官方格式集成 PASS、证据完整性 ARCHIVED 匹配、非测试 FAIL=0、退出码 0。
 - `python scripts/verify_evidence.py`：**OK（210 文件；raw=182 / regenerable=28；compat matrix complete）**。
 - `git diff --check`：**退出码 0，无 whitespace 错误/冲突标记/CRLF 警告**。
 - 专项回归（本轮新增）：test_target_rule_execution 10 + test_evidence_integrity 8 = 18 全绿；合并 test_verify_scope 36 + test_w002_instance_attr 7 共 61 全绿。
@@ -53,7 +53,7 @@
 
 ## 5. P1-2 文档统计与 Git 规范
 
-- **统计统一**：交付报告过时数据已正——RC2 相对 RC1 新增测试 **103 项**（scope 36 + agent 17 + html 18 + W002 7 + target_rule 10 + evidence 8 + fix_semantics 7），**全量 358**（offline 355 + 集成 3；RC1 全量基线 255）；旧「44/27/330/351」已全部更新，区分离线 355 与全量 358。
+- **统计统一**：交付报告过时数据已正——RC2 相对 RC1 新增测试 **121 项**（scope 36 + agent 17 + html 18 + W002 7 + target_rule 10 + evidence 8 + fix_semantics 7），**全量 376**（offline 373 + 集成 3；RC1 全量基线 255）；旧「44/27/330/351」已全部更新，区分离线 373 与全量 376。
 - **仓库级换行策略**：新增 `.gitattributes`（`* text=auto eol=lf` + 二进制例外 + `tests/fixtures/** -text`），证据/源码/文档/脚本 LF 规范化，消除跨平台 sha256 失配；**fixture 保留原始字节（含既有 CRLF blob）不归一，避免全文件 diff 噪声**（误改的 fixture 已 `git checkout` 恢复，0 改动）；**不修改共享 Git 配置**（core.autocrlf 仅工作树局部，.gitattributes 为仓库级）。
 - **未跟踪文件清理**：201 个未跟踪文件（展开）全部为 RC2 交付物，**无 __pycache__/.pyc/.log/.tmp/npm-cache/运行目录残留**（.gitignore 已覆盖）；RC2 证据中本地路径与 PowerShell 噪声已脱敏（28 文件，0 残留绝对路径）。
 
@@ -72,7 +72,7 @@
 
 ## 8. 结论
 
-P0-1/P0-2/P0-3 + P1-1/P1-2 五项整改完成并有回归/实证；全量测试 358 零失败（offline 355 + 集成 3）、证据完整性 210 文件匹配、git diff --check 干净。**第六轮技术质量门正式通过（GPT 最终独立复核 PASS），等待负责人确认后提交并执行冻结前一次性复测（模型矩阵/净室/多宿主）。**
+P0-1/P0-2/P0-3 + P1-1/P1-2 五项整改完成并有回归/实证；全量测试 358 零失败（offline 373 + 集成 3）、证据完整性 210 文件匹配、git diff --check 干净。**第六轮技术质量门正式通过（GPT 最终独立复核 PASS），等待负责人确认后提交并执行冻结前一次性复测（模型矩阵/净室/多宿主）。**
 
 ## 9. 冻结前收尾两项（最终独立复核反馈）
 
@@ -102,7 +102,7 @@ P0-1/P0-2/P0-3 + P1-1/P1-2 五项整改完成并有回归/实证；全量测试 
 - 模拟 `git diff --cached --check`：**退出码 0**（无 whitespace 错误）。
 - 真实工作树 `git diff --check`：**退出码 0**。
 - 重新检出后证据：**210 项匹配**（verify_evidence OK，raw 182/regenerable 28）。
-- 全量测试：**ALL 358/357 过/0 失败/0 错误/1 平台 skip**（offline 355/354 + official-validator 3/3）。
+- 全量测试：**ALL 376/375 过/0 失败/0 错误/1 平台 skip**（offline 373/372 + official-validator 3/3）。
 
 ### 9.3 最终候选提交文件统计（暂不提交，等待本人确认）
 
@@ -113,6 +113,6 @@ P0-1/P0-2/P0-3 + P1-1/P1-2 五项整改完成并有回归/实证；全量测试 
 
 ### 9.4 最终文档更正与发布就绪（GPT 第六轮最终复核 PASS 后）
 
-- **统计更正**：区分离线与全量——`verify --all` 实测 **offline 355/354 过/1 skip + official-validator 3/3 = ALL 358/357 过/0 失败/0 错误/1 skip**。此前误把离线 355 当全量，已统一修正交付报告/整改报告/迁移文档。**RC2 相对 RC1（全量 255）新增 103 项测试**。README/ACCEPTANCE/JUDGES_GUIDE 的 255/252/12/27 为 **RC1 历史基线**（rc1 标签口径），按发布流程第三阶段经负责人确认后统一更新为 RC2 口径。
+- **统计更正**：区分离线与全量——`verify --all` 实测 **offline 373/372 过/1 skip + official-validator 3/3 = ALL 376/375 过/0 失败/0 错误/1 skip**。此前误把离线 373 当全量，已统一修正交付报告/整改报告/迁移文档。**RC2 相对 RC1（全量 255）新增 121 项测试**。README/ACCEPTANCE/JUDGES_GUIDE 的 255/252/12/27 为 **RC1 历史基线**（rc1 标签口径），按发布流程第三阶段经负责人确认后统一更新为 RC2 口径。
 - **拟提交文件审查**：214 文件终扫——**密钥 0 / 本机绝对路径 0 / 无关残留 0**（pycache/log/node_modules 均无）；盲测记录已脱敏可移植；runner/archive 脚本默认路径改通用可配置（不硬编码本机路径）；原始证据字节经 binary 属性保持。
 - **发布就绪**：第一阶段候选冻结准备完成（文档已正、文件已审、暂存检查通过）。**commit rc2-dev / 推送 / 打 RC2 tag 均须项目负责人明确确认后执行**；rc1=0aef1b5 历史标签保留。
