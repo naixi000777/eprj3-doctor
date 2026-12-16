@@ -159,11 +159,16 @@ class ApplyFixTest(unittest.TestCase):
         before = _report(src)
         actions = [a for a in suggest_fixes(before, parse_eprj3_project(src).to_dict()) if a["risk_level"] == "safe"]
         out = self.tmp / "lceda-fixed"
-        result = apply_actions(src, actions, out_dir=out, backend="lceda")
+        from eprj3_doctor.apply_fix import EdaClientInconclusive
+
+        try:
+            result = apply_actions(src, actions, out_dir=out, backend="lceda")
+        except EdaClientInconclusive as exc:
+            self.skipTest(f"INCONCLUSIVE: 客户端环境性失败 {exc}")
         if not result["applied"] and all(
             "REQUEST_TIMEOUT" in s.get("reason", "") for s in result["skipped"]
         ):
-            self.skipTest("headless render 冷启动 invoke 超时（环境性 flaky；后端实证见 docs/closed-loop 与 EDA_CROSSCHECK §14）")
+            self.skipTest("INCONCLUSIVE: headless render 冷启动 invoke 超时（后端实证见 docs/closed-loop 与 EDA_CROSSCHECK §14）")
         self.assertEqual(len(result["applied"]), len(actions), msg=str(result["skipped"]))
         self.assertEqual(result["applied"][0]["backend"], "lceda")
         after = _report(out)

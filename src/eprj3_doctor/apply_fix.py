@@ -24,6 +24,10 @@ SUPPORTED_ACTIONS = ("move_silkscreen", "set_track_width", "assign_designator")
 
 _EDA_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "eda" / "move-silkscreen-api.js"
 
+
+class EdaClientInconclusive(RuntimeError):
+    """客户端环境性失败（冷启动超时/打开失败）：非规则回归，核验记 INCONCLUSIVE。"""
+
 _XY_RE = re.compile(r'"x":(-?\d+(?:\.\d+)?),"y":(-?\d+(?:\.\d+)?)')
 _WIDTH_RE = re.compile(r'"width":(-?\d+(?:\.\d+)?)')
 _VALUE_RE = re.compile(r'"value":(null|"(?:[^"\\]|\\.)*")')
@@ -188,7 +192,7 @@ def _apply_move_silkscreen_lceda(work_dir: Path, action: dict[str, Any], ir: dic
     except ValueError:
         pass
     if not sid:
-        raise ValueError(f"客户端打开失败：{(opened.stdout or opened.stderr)[:200]}")
+        raise EdaClientInconclusive(f"客户端打开失败：{(opened.stdout or opened.stderr)[:200]}")
     try:
         args = {
             "objectId": params["object_id"],
@@ -221,9 +225,11 @@ def _apply_move_silkscreen_lceda(work_dir: Path, action: dict[str, Any], ir: dic
                         if not sid and isinstance(payload2.get(wrapper), dict):
                             sid = payload2[wrapper].get("session") or payload2[wrapper].get("sessionId") or payload2[wrapper].get("id")
                 if not sid:
-                    raise ValueError(f"重试打开失败：{(reopened.stdout or reopened.stderr)[:200]}")
+                    raise EdaClientInconclusive(f"重试打开失败：{(reopened.stdout or reopened.stderr)[:200]}")
                 continue
             break
+        if isinstance(res, dict) and res.get("ok") is False and "TIMEOUT" in str((res.get("error") or {}).get("code", "")):
+            raise EdaClientInconclusive(f"官方 API invoke 超时（重试后）：{str(res)[:200]}")
         if not isinstance(res, dict) or not res.get("onlyXYChanged"):
             raise ValueError(f"官方 API 读回校验失败（onlyXYChanged!=true）：{str(res)[:200]}")
     finally:

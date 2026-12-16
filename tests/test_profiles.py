@@ -314,8 +314,12 @@ class CliProfileEndToEndTest(unittest.TestCase):
     def test_parser_exposes_profile_choices(self) -> None:
         args = build_parser().parse_args(["check", "x", "--profile", "jlcpcb-precision"])
         self.assertEqual(args.profile, "jlcpcb-precision")
-        with self.assertRaises(SystemExit):
-            build_parser().parse_args(["check", "x", "--profile", "nope"])
+        import contextlib
+        import io
+
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                build_parser().parse_args(["check", "x", "--profile", "nope"])
 
     def test_cli_profile_exit_codes_differ(self) -> None:
         board = _copy_good_board(self.tmp_dir, "cli_composite")

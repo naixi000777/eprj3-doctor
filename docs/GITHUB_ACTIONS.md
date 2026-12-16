@@ -60,11 +60,17 @@ jobs:
 
 ## 本仓库实测记录
 
-> 状态：**待推送后实测**。workflow 文件尚未推送到默认分支 `main`，`gh workflow run project-check.yml` 会报 not found；lead 推送后按下表实测并回填 run id 与结论。
+> 状态：**已实测通过**（2026-12-16，workflow 随 commit `88c55b8` 推送到 `main`；两次运行 `doctor_ref` 均固定 `6908e4a`，checkout 与安装步骤均 success）。
 
 | # | 命令 | 预期 | run id | 实测结论 |
 | --- | --- | --- | --- | --- |
-| 1 | `gh workflow run project-check.yml -f project_path=tests/fixtures/good-board/project` | success（退出 0），artifact 可下载 | 待填 | 待填 |
-| 2 | `gh workflow run project-check.yml -f project_path=tests/fixtures/sch-pcb-mismatch/project -f strict=true` | failure（2×E005 error，退出 1），artifact 仍可 `gh run download` | 待填 | 待填 |
+| 1 | `gh workflow run project-check.yml -f project_path=tests/fixtures/good-board/project` | success（退出 0），artifact 可下载 | [49738108276](https://github.com/naixi000777/eprj3-doctor/actions/runs/49738108276) | ✅ success；`gh run download` 取得 report.json（`passed=true`，0 findings）+ report.md |
+| 2 | `gh workflow run project-check.yml -f project_path=tests/fixtures/sch-pcb-mismatch/project -f strict=true` | failure（2×E005 error，退出 1），artifact 仍可 `gh run download` | [49738139111](https://github.com/naixi000777/eprj3-doctor/actions/runs/49738139111) | ✅ failure：`Run project check` 退出 1、job 失败，`Upload report` 仍 success；artifact 含 E005×2 |
 
-本地冒烟（PYTHONPATH=src，Python 3.11.9，报告写临时目录）：good-board 退出 0（0 findings）；sch-pcb-mismatch `--strict` 退出 1（error=2, warning=0, rule=sch_pcb_consistency），两份报告均先落盘——与上表预期一致。
+artifact 内容摘要（`gh run download <run-id> -n eprj3-report` 实测下载核验）：
+
+- run 49738108276：`report.json` `summary.passed=true`、`total_findings=0`；`report.md` 1692 B。
+- run 49738139111：`report.json` `summary.passed=false`、`error=2 / warning=0`、`by_rule.sch_pcb_consistency=2`，findings 为 E005×2（「PCB 元件 C99 在原理图中没有对应器件」「原理图器件 C3 未出现在 PCB 中」）；`report.md` 2182 B，含 E005 条目。
+- 退出码传播验证：run 2 步骤结论 `Run project check=failure`、`Upload report=success`——check 失败 job 失败，但报告已上传可下载。
+
+本地冒烟（PYTHONPATH=src，Python 3.11.9，报告写临时目录）：good-board 退出 0（0 findings）；sch-pcb-mismatch `--strict` 退出 1（error=2, warning=0, rule=sch_pcb_consistency），两份报告均先落盘——与线上实测一致。
