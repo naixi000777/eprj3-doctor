@@ -4,7 +4,7 @@
 - **冻结版本**：commit `184bad7`（CI 五 job 全绿后冻结）；**全部 22 组归档均在该代码版本重跑**（含 v4-pro 与 GLM/Kimi/MiniMax 三厂商补跑），满足「同一作品版本 + 同一组测试样例」计数口径
 - **测试样例（同一组 4 个）**：`good-board`（0 问题，验无中生有）、`sch-pcb-mismatch`（2×E005）、`client-native-minimal`（5 error+1 warning）、`silk-over-pad`（W001 warning，验 severity 不混淆）
 - **固定参数**：OpenAI 兼容通道 `temperature=0`（`EPRJ3_AI_TEMPERATURE=0`）；同一 system+user prompt 模板（`build_request_body` 确定性构造）
-- **结论**：**5 家厂商 / 6 个模型 / 22 组运行实测通过**（DeepSeek、Google、智谱 GLM、Moonshot Kimi、MiniMax）；全部成功且降级语义正确（静态 error 存在 → 退出码 1，AI 解读不改变结论）；归档不含任何密钥。
+- **结论**：**5 家厂商 / 6 个模型 / 22 组运行实测通过**——计数口径：**20 组共同基准（5 厂商 × 4 fixture）+ 2 组额外模型补充 = 22**（DeepSeek、Google、智谱 GLM、Moonshot Kimi、MiniMax）；全部成功且降级语义正确（静态 error 存在 → 退出码 1，AI 解读不改变结论）；归档不含任何密钥。机器可读清单见 [compat-manifest.json](compat-manifest.json)（由 `scripts/build_compat_manifest.py` 从归档生成，三入口数字以其 totals 为准）。
 
 ## 实测对照表
 
@@ -35,6 +35,16 @@
 
 > 厂商计数规则：同一家厂商只计一次 → 当前 **DeepSeek + Google + 智谱 + Moonshot + MiniMax = 5 家**（超额完成评审 4 家目标）。通义千问为可选伸展项（密钥到位后同命令补跑）。
 > 代理通道披露：GLM/Kimi/MiniMax/DeepSeek 均经 uuapi.io OpenAI 兼容代理（不同通道密钥），归档含代理返回的 model 字段与 request_id；厂商身份以通道模型清单 + 返回 model 字段为证据链。
+
+## 通道类型披露（如实，计数取自 compat-manifest.json）
+
+| 通道类型 | 厂商 | 端点 / 适配器 | 运行组数 |
+| --- | --- | --- | --- |
+| 第三方 OpenAI 兼容代理 | DeepSeek、智谱 GLM、Moonshot Kimi、MiniMax | uuapi.io/v1（各厂商独立通道密钥） | 18 |
+| 本机 CLI 适配器 | Google | Antigravity CLI（agy，`EPRJ3_AI_PROVIDER=agy`） | 4 |
+| 官方直连 | —（无） | 厂商官方 API（本矩阵未使用） | 0 |
+
+> **官方直连 = 0**：本矩阵全部运行经第三方 OpenAI 兼容代理或本机 CLI 适配器，无任何厂商官方 API 直连运行；如实披露，不宣称官方直连实测。agy 通道无 request_id，身份链 = requested `--model` + 本机 `agy models` 清单 + conversation_id + CLI 版本。
 
 ## Prompt 漂移校验（同模板跨厂商字节一致）
 
