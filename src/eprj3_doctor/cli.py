@@ -8,10 +8,11 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .coverage import build_coverage, write_diagnostic_bundle
 from .project_parser import parse_eprj3_project
 from .reporter import render_json_report, render_markdown_report, render_terminal_report
 from .rules import run_rules
-from .rules_config import load_rules_config
+from .rules_config import PROFILES, load_rules_config
 from .validator import validate_project_sources
 
 
@@ -62,6 +63,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="标准输出报告格式：text（默认彩色终端）/ json / markdown",
     )
     chk_cmd.add_argument("-c", "--config", help="自定义规则配置文件路径（JSON）")
+    chk_cmd.add_argument(
+        "--profile",
+        choices=sorted(PROFILES),
+        default=None,
+        help="工艺配置档预设（jlcpcb-standard / jlcpcb-precision / prototype-relaxed）；"
+        "与工程根目录 .eprj3doctor.json 及 --config 按优先级叠加",
+    )
     chk_cmd.add_argument("--json-out", help="额外输出 JSON 体检报告文件路径")
     chk_cmd.add_argument("--md-out", help="额外输出 Markdown 体检报告文件路径")
     chk_cmd.add_argument("--strict", action="store_true", help="严格模式：存在 warning 也返回非零退出码")
@@ -77,6 +85,45 @@ def build_parser() -> argparse.ArgumentParser:
     chk_cmd.add_argument(
         "--ai-log",
         help="把 AI 请求/响应归档为 UTF-8 JSON 文件（赛事复现用，不含 API key）",
+    )
+    chk_cmd.add_argument(
+        "--show-effective-config",
+        action="store_true",
+        help="只打印有效配置（profile/sources/sha256/disabled）与规则状态 JSON 后退出 0，不跑体检",
+    )
+    chk_cmd.add_argument(
+        "--diagnostic-bundle",
+        metavar="PATH.zip",
+        help="输出脱敏诊断包（zip）：环境/覆盖率计数/告警类型+行号/匿名化 findings；写包后打印包内清单",
+    )
+
+    fix_cmd = subparsers.add_parser(
+        "apply-fix",
+        help="执行 safe 修复动作（强制备份或输出副本），修复后自动复检 resolved/remaining/new",
+    )
+    fix_cmd.add_argument("target", help=".eprj3 工程目录或索引文件路径")
+    fix_cmd.add_argument(
+        "--action-id",
+        action="append",
+        default=None,
+        help="只执行指定 action_id（可重复，来自 suggest_fixes / MCP suggest_fixes）；省略则执行全部 safe",
+    )
+    fix_cmd.add_argument("--out-dir", help="把修复副本输出到该目录（原工程零接触）")
+    fix_cmd.add_argument("--in-place", action="store_true", help="就地修改（必须配合 --backup）")
+    fix_cmd.add_argument("--backup", action="store_true", help="就地修改前整树备份到 <工程名>.backup-<UTC时间戳>")
+    fix_cmd.add_argument("--dry-run", action="store_true", help="只校验动作可行性，不写任何文件")
+    fix_cmd.add_argument(
+        "--backend",
+        choices=("auto", "lceda", "text"),
+        default="auto",
+        help="写入后端：auto=有客户端用官方对象 API 否则文本补丁；lceda=官方 API（仅 move_silkscreen 已验证）；text=实验性文本补丁",
+    )
+    fix_cmd.add_argument("-c", "--config", help="自定义规则配置文件路径（JSON）")
+    fix_cmd.add_argument(
+        "--profile",
+        choices=sorted(PROFILES),
+        default=None,
+        help="工艺配置档预设（与 check 同语义）",
     )
 
     subparsers.add_parser(
@@ -95,6 +142,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "parse":
         parsed = parse_eprj3_project(args.target)
         payload = dict(parsed.to_dict())
+        try:
+            parse_cfg = load_rules_config(project_dir=parsed.project_dir)
+        except ValueError:
+            parse_cfg = load_rules_config()
+        payload["coverage"] = build_coverage(payload, parse_cfg, {})
         exit_code = 0
         if args.validate:
             val_report = validate_project_sources(
@@ -128,8 +180,30 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "check":
         parsed = parse_eprj3_project(args.target)
-        cfg = load_rules_config(args.config)
+        try:
+            cfg = load_rules_config(
+                args.config, profile=args.profile, project_dir=parsed.project_dir
+            )
+        except ValueError as exc:
+            sys.stderr.write(f"[配置错误] {exc}\n")
+            return 2
+        if args.show_effective_config:
+            cov = build_coverage(
+                parsed.to_dict(), cfg, {}, profile=args.profile, config_path=args.config
+            )
+            sys.stdout.write(
+                json.dumps(
+                    {"effective_config": cov["effective_config"], "rules": cov["rules"]},
+                    ensure_ascii=False,
+                    indent=2,
+                )
+                + "\n"
+            )
+            return 0
         report = run_rules(parsed.to_dict(), cfg)
+        report["coverage"] = build_coverage(
+            parsed.to_dict(), cfg, report, profile=args.profile, config_path=args.config
+        )
 
         if args.ai_report:
             from .ai_report import (
@@ -173,8 +247,11 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 report["ai_analysis"] = ai_result
                 log_entry["requested_at"] = ai_result.get("requested_at", log_entry["requested_at"])
+                log_entry["provider"] = ai_result.get("provider", "openai-compatible")
             if "response_body" in capture:
                 log_entry["response_body"] = capture["response_body"]
+                if isinstance(capture["response_body"], dict):
+                    log_entry["request_id"] = capture["response_body"].get("id")
 
             if args.ai_log:
                 try:
@@ -183,6 +260,30 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 except OSError as exc:
                     sys.stderr.write(f"[AI 诊断] 警告：AI 归档日志写入失败 {args.ai_log}：{exc}\n")
+
+        if args.diagnostic_bundle:
+            manifest = write_diagnostic_bundle(
+                args.diagnostic_bundle,
+                parsed.to_dict(),
+                report,
+                report["coverage"],
+                tool_version=__version__,
+            )
+            sys.stdout.write(f"[diagnostic-bundle] 已写入: {manifest['path']}\n")
+            sys.stdout.write("包内清单（供预览确认）:\n")
+            for entry in manifest["entries"]:
+                sys.stdout.write(f"  {entry['name']} ({entry['bytes']} bytes)\n")
+            sys.stdout.write(
+                f"  warnings={manifest['warnings_count']} findings={manifest['findings_count']}\n"
+            )
+            sys.stdout.write(
+                "隐私边界: 已去除坐标/网络名/位号/器件型号/BOM/工程名/原文/绝对路径；"
+                "对象 id 以 sha1[:12] 匿名化。\n"
+            )
+            summary = report["summary"]
+            if summary["error"] > 0 or (args.strict and summary["warning"] > 0):
+                return 1
+            return 0
 
         if args.format == "json":
             sys.stdout.write(render_json_report(report) + "\n")
@@ -201,6 +302,72 @@ def main(argv: list[str] | None = None) -> int:
         has_error = summary["error"] > 0
         has_warning = summary["warning"] > 0
         if has_error or (args.strict and has_warning):
+            return 1
+        return 0
+
+    if args.command == "apply-fix":
+        from .apply_fix import apply_actions
+        from .fix_contract import suggest_fixes, verify_fix
+
+        parsed = parse_eprj3_project(args.target)
+        try:
+            cfg = load_rules_config(
+                args.config, profile=args.profile, project_dir=parsed.project_dir
+            )
+        except ValueError as exc:
+            sys.stderr.write(f"[配置错误] {exc}\n")
+            return 2
+        before = run_rules(parsed.to_dict(), cfg)
+        actions = suggest_fixes(before, parsed.to_dict())
+        if args.action_id:
+            wanted = set(args.action_id)
+            actions = [a for a in actions if a["action_id"] in wanted]
+            missing = wanted - {a["action_id"] for a in actions}
+            if missing:
+                sys.stderr.write(f"[apply-fix] 未知 action_id: {sorted(missing)}\n")
+                return 2
+        else:
+            actions = [a for a in actions if a["risk_level"] == "safe"]
+        if not actions:
+            sys.stderr.write("[apply-fix] 无可执行的 safe 动作\n")
+            return 0
+        try:
+            result = apply_actions(
+                parsed.project_dir,
+                actions,
+                out_dir=args.out_dir,
+                in_place=args.in_place,
+                backup=args.backup,
+                dry_run=args.dry_run,
+                backend=args.backend,
+            )
+        except ValueError as exc:
+            sys.stderr.write(f"[apply-fix] {exc}\n")
+            return 2
+        payload: dict = dict(result)
+        if not args.dry_run and result["applied"]:
+            after_parsed = parse_eprj3_project(result["work_dir"])
+            after = run_rules(after_parsed.to_dict(), cfg)
+            scope = {
+                "rule_ids": sorted({a["rule_id"] for a in actions if a.get("rule_id")}),
+                "designators": sorted(
+                    {
+                        (a.get("verify_hint") or {}).get("designator")
+                        for a in actions
+                        if (a.get("verify_hint") or {}).get("designator")
+                    }
+                ),
+            }
+            payload["verify"] = verify_fix(before, after, scope)
+        sys.stdout.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+        if args.dry_run:
+            return 0
+        if not result["applied"]:
+            return 1
+        if payload.get("verify", {}).get("new"):
+            sys.stderr.write(
+                "[apply-fix] 警告：修复后出现新问题（见 verify.new），必要时用备份回滚\n"
+            )
             return 1
         return 0
 

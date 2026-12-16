@@ -1,0 +1,16 @@
+{
+  "schema_version": "eprj3-doctor.drc-crosscheck/v1",
+  "project": "D:\\dshwork\\eprj3-doctor\\tests\\fixtures\\dfm-clearance\\project",
+  "client_state": "failed",
+  "failed_items": 0,
+  "drc_violations_total": 5,
+  "drc_in_supported_scope": 1,
+  "offline_e006_pairs": 1,
+  "TP": 1,
+  "FP": 0,
+  "FN": 0,
+  "fp_pairs": [],
+  "fn_pairs": [],
+  "verdict": "PASS",
+  "note": "支持范围=双方均为 IR 内 LINE 走线；范围外官方违规不计 FN（显式披露覆盖边界）"
+}

@@ -1,0 +1,24 @@
+﻿# Google Gemini 适配器模型身份证据链（2026-12-16 13:52）
+## agy models（本机可用模型清单）
+agy : Fetching available models...
+所在位置 行:6 字符: 10
++ $out += (agy models 2>&1 | Out-String)
++          ~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Fetching available models...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+gemini-4-hydrogen-high	Gemini 4 Hydrogen (High)
+gemini-4-hydrogen-xhigh	Gemini 4 Hydrogen (XHigh)
+gemini-4-hydrogen-medium	Gemini 4 Hydrogen (Medium)
+gemini-4-hydrogen-low	Gemini 4 Hydrogen (Low)
+
+## agy 版本/安装
+C:\Users\Osaka\AppData\Local\agy\bin\agy.exe
+1.5.31:
+· Added `/usage` command support to `agy acp` (advertised in `available_commands_update`), returning live session context usage, cumulative token counts (including resumed and forked history), and refreshed account quota without making a model call.
+· Changed model selection in `/model`, `--model <model>`, and `agy acp` to honor each model family's server-configured default reasoning effort when selecting a non-default model family (previously always fell back to `medium`), while keeping explicit `--effort` overrides and saved per-family choices intact.
+· Improved `/projects` to list the active session's project (`current`) directly below `+ New project...` across both local and `--remote-agent` sessions (including when it matches a search filter), while keeping remaining projects in their existing order.
+· Improved `/swarm` worker model switching so `model` updates in the `swarm` tool can target all managed workers at once (`all`) or a numbered worker group prefix and revive stopped workers directly onto the new model without an extra wakeup turn on the previous model.
+
+## 说明
+agy -p --output-format json 返回 conversation_id/status/usage 但不含模型 id；身份链 = 请求 --model 参数 + 上述本机模型清单 + 每次归档的 conversation_id + CLI 路径/版本。矩阵运行均显式 --model gemini-4-hydrogen-high。

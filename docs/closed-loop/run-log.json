@@ -1,0 +1,134 @@
+{
+  "schema_version": "eprj3-doctor.closed-loop/v1",
+  "fixture": "silk-over-pad",
+  "before_summary": {
+    "total_findings": 1,
+    "error": 0,
+    "warning": 1,
+    "info": 0,
+    "by_rule": {
+      "silkscreen_clearance": 1
+    },
+    "passed": true
+  },
+  "actions": [
+    {
+      "action_id": "A001",
+      "rule_id": "W001",
+      "severity": "warning",
+      "risk_level": "safe",
+      "action": "move_silkscreen",
+      "target": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 361,
+        "designator": "C1",
+        "net_name": "VCC",
+        "object_id": "af904f310668056ee18",
+        "x_mm": 7.337781,
+        "y_mm": 7.221982
+      },
+      "params": {
+        "object_id": "af904f310668056ee18",
+        "dx_mm": -0.35,
+        "dy_mm": -0.5774,
+        "clearance_mm": 0.1,
+        "from_x_mm": 7.337781,
+        "from_y_mm": 7.221982,
+        "to_x_mm": 6.987781,
+        "to_y_mm": 6.644582
+      },
+      "expected_effect": "丝印 'C1' 平移 (-0.3500, -0.5774) mm 后不再压焊盘且回到板框内（保留 0.1mm 余量），W001 消除",
+      "precondition": "备份工程文件；确认丝印对象仍存在且坐标未变；按 object_id 定位 STRING/ATTR 图元后修改其 x/y（PCB 坐标单位 mil，1mm=1/0.0254mil）",
+      "verify_hint": {
+        "rule_id": "W001",
+        "designator": "C1"
+      }
+    }
+  ],
+  "apply_result": {
+    "applied": [
+      {
+        "action_id": "A001",
+        "action": "move_silkscreen",
+        "file": "pcb/PCB1.epcb2",
+        "detail": "官方对象 API 平移 -> (6.987781, 6.644582)mm，onlyXYChanged=true",
+        "backend": "lceda"
+      }
+    ],
+    "skipped": [],
+    "work_dir": "D:\\dshwork\\eprj3-doctor\\docs\\closed-loop\\after-project",
+    "backup_dir": null,
+    "manifest_path": "D:\\dshwork\\eprj3-doctor\\docs\\closed-loop\\after-project.apply-manifest.json"
+  },
+  "verify": {
+    "resolved": [
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'C1' 压到焊盘 C1:2",
+        "location": {
+          "designator": "C1",
+          "net_name": "VCC",
+          "x_mm": 7.337781,
+          "y_mm": 7.221982,
+          "x_mil": 288.889,
+          "y_mil": 284.33,
+          "file": "pcb/PCB1.epcb2",
+          "line": 361
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "C1",
+          "pad_id": "af904f310668056e:e15"
+        }
+      }
+    ],
+    "remaining": [],
+    "new": [],
+    "before_summary": {
+      "total_findings": 1,
+      "error": 0,
+      "warning": 1,
+      "info": 0,
+      "by_rule": {
+        "silkscreen_clearance": 1
+      },
+      "passed": true
+    },
+    "after_summary": {
+      "total_findings": 0,
+      "error": 0,
+      "warning": 0,
+      "info": 0,
+      "by_rule": {},
+      "passed": true
+    },
+    "zeroed": true,
+    "scoped_zeroed": true,
+    "verdict": "PASS",
+    "completeness": "findings_only",
+    "verification_context_equal": null,
+    "coverage_regression": false,
+    "semantic_changes": [],
+    "unexpected_changes": [],
+    "deleted_objects": [],
+    "added_objects": [],
+    "net_topology_equal": null
+  },
+  "after_summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "by_rule": {},
+    "passed": true
+  },
+  "replay_commands": [
+    "eprj3-doctor check tests/fixtures/silk-over-pad/project --format json",
+    "eprj3-doctor apply-fix tests/fixtures/silk-over-pad/project --out-dir <副本目录>",
+    "eprj3-doctor check <副本目录> --format json   # 对比归零",
+    "python scripts/demo_closed_loop.py --fixture silk-over-pad --out <归档目录>"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "request_body": {
+    "model": "gemini-4-hydrogen-high",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"eprj3-example\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\P1.esch2\",\n      \"sch\\\\Schematic1\\\\P2.esch2\",\n      \"sch\\\\Schematic1\\\\P3.esch2\",\n      \"sch\\\\Simulation1\\\\Simulide1.esch2\",\n      \"sch\\\\Simulation2\\\\NGspice1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\",\n      \"sch\\\\Simulation1\\\\Simulation1.ecfg\",\n      \"sch\\\\Simulation2\\\\Simulation2.ecfg\"\n    ],\n    \"sch_variants\": [\n      \"sch\\\\Schematic1\\\\Schematic1.evar\"\n    ],\n    \"pcbs\": [\n      \"pcb\\\\PCB1.epcb2\"\n    ],\n    \"panels\": [\n      \"panel\\\\Panel1.epan2\"\n    ]\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 1,\n  \"error\": 0,\n  \"warning\": 1,\n  \"info\": 0,\n  \"by_rule\": {\n    \"silkscreen_clearance\": 1\n  },\n  \"passed\": true\n}\n\n【问题明细】（共 1 条，全部展示）\n[\n  {\n    \"rule_id\": \"W001\",\n    \"rule_key\": \"silkscreen_clearance\",\n    \"rule_name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"message\": \"丝印 'C1' 压到焊盘 C1:2\",\n    \"location\": {\n      \"designator\": \"C1\",\n      \"net_name\": \"VCC\",\n      \"x_mm\": 7.337781,\n      \"y_mm\": 7.221982,\n      \"x_mil\": 288.889,\n      \"y_mil\": 284.33,\n      \"file\": \"pcb/PCB1.epcb2\",\n      \"line\": 361\n    },\n    \"extra\": {\n      \"issue\": \"silk_on_pad\",\n      \"silk_text\": \"C1\",\n      \"pad_id\": \"af904f310668056e:e15\"\n    }\n  }\n]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "gemini-4-hydrogen-high",
+  "api_base": "https://api.openai.com/v1",
+  "requested_at": "2026-12-16T05:54:51+00:00",
+  "project_name": "eprj3-example",
+  "summary": {
+    "total_findings": 1,
+    "error": 0,
+    "warning": 1,
+    "info": 0,
+    "by_rule": {
+      "silkscreen_clearance": 1
+    },
+    "passed": true
+  },
+  "provider": "agy-cli",
+  "response_body": {
+    "provider": "agy-cli",
+    "returncode": 0,
+    "raw": "{\"conversation_id\":\"5b500933-35af-4c0e-ac69-7db9a938d840\",\"status\":\"SUCCESS\",\"response\":\"### 体检结论\\n\\n工程 `eprj3-example`（`format: \\\"folder\\\"`）本次体检汇总为 `passed: true`，`total_findings: 1`（`error: 0`、`warning: 1`、`info: 0`）。已启用的 `E001`–`E006` 及 `W002`–`W004` 均未检出问题；唯一告警命中 `W001`（`silkscreen_clearance`）。此外，规则目录中的 `W005`（测试点覆盖统计建议，`severity: info`）为 `enabled: false`，本次未参与检查。\\n\\n---\\n\\n### 1. 根因分析（按规则归类）\\n\\n#### `W001` / `silkscreen_clearance`（丝印压焊盘 / 丝印出板框）— 共 1 处（`warning`）\\n* **命中明细**：文件 `pcb/PCB1.epcb2` 第 `361` 行，问题类型为 `extra.issue: \\\"silk_on_pad\\\"`，具体信息为 `丝印 'C1' 压到焊盘 C1:2`。\\n* **定位信息**：位号 `C1`，关联网络 `VCC`，焊盘标识 `pad_id: \\\"af904f310668056e:e15\\\"`，坐标 `(7.337781 mm, 7.221982 mm)`（即 `(288.889 mil, 284.33 mil)`）。\\n* **工程成因**：\\n  1. **封装默认丝印或布局旋转/紧凑排布**：器件 `C1` 所用封装默认的位号丝印文本 `'C1'` 初始位置邻近焊盘 `C1:2`，或在 `pcb/PCB1.epcb2` 中完成器件布局、旋转后未同步微调位号文本位置，导致丝印图元落入焊盘 `C1:2`（`af904f310668056e:e15`）区域。\\n  2. **丝印避让检查未前置**：布局布线阶段未启用或未及时处理丝印与焊盘间距（`silkscreen_clearance`）约束，使得压焊盘现象保留至规则检查阶段。\\n* **可制造性影响**：丝印油墨若覆盖到焊盘表面，可能降低焊锡润湿性并引发虚焊风险；若板厂在 CAM 处理阶段自动削切焊盘区域丝印，则会造成 `'C1'` 字符残缺，影响后续装配定位与返修辨识。\\n\\n---\\n\\n### 2. 修复清单（按优先级排序）\\n\\n#### 优先级 1：`Error` 级别\\n* 当前 `error: 0`，无待修复项。\\n\\n#### 优先级 2：`Warning` 级别\\n1. **修复 `W001`：消除 `pcb/PCB1.epcb2` 中丝印 `'C1'` 压焊盘 `C1:2` 问题**\\n   * **目标对象**：`pcb/PCB1.epcb2` 第 `361` 行，位号 `C1`，网络 `VCC`，丝印文本 `'C1'`，焊盘 `C1:2`（`pad_id: \\\"af904f310668056e:e15\\\"`）。\\n   * **执行步骤**：\\n     1. 在嘉立创 EDA 专业版中打开工程 `eprj3-example` 下的 PCB 文件 `pcb\\\\PCB1.epcb2`。\\n     2. 定位至坐标 `(7.337781 mm, 7.221982 mm)`（或 `(288.889 mil, 284.33 mil)`），核对位号 `C1` 与网络 `VCC` 对应的焊盘 `C1:2`（`af904f310668056e:e15`）及丝印文本 `'C1'` 的重叠位置。\\n     3. 单独选中丝印文本 `'C1'`（避免连带移动器件 `C1` 本体），将其平移或旋转至周边无焊盘覆盖的丝印可印区域，确保丝印外框与焊盘 `C1:2` 保持清晰分离，且仍能明确指示器件 `C1` 的归属关系。\\n     4. 若工程中的拼版文件 `panel\\\\Panel1.epan2` 引用了 `pcb\\\\PCB1.epcb2`，在保存 PCB 修改后同步更新/刷新拼版文件，确保拼版层面的丝印位置同步生效。\\n     5. 保存 `pcb\\\\PCB1.epcb2`，重新运行静态体检与软件内置 DRC 检查，确认 `silkscreen_clearance`（`W001`）告警清零。\\n\\n#### 优先级 3：`Info` 级别\\n* 当前 `info: 0`，无已报出项。\\n* **补充说明**：规则 `W005`（测试点覆盖统计建议，`severity: info`）在规则目录中处于 `enabled: false` 状态；若后续需要评估产测可测试性，可在规则配置中开启 `W005` 后复检。\\n\",\"duration_seconds\":15.8890306,\"num_turns\":1,\"usage\":{\"input_tokens\":15827,\"output_tokens\":2967,\"thinking_tokens\":1782,\"cache_read_tokens\":0,\"total_tokens\":18794}}\n",
+    "adapter_meta": {
+      "conversation_id": "5b500933-35af-4c0e-ac69-7db9a938d840",
+      "status": "SUCCESS",
+      "duration_seconds": 15.8890306,
+      "num_turns": 1,
+      "usage": {
+        "input_tokens": 15827,
+        "output_tokens": 2967,
+        "thinking_tokens": 1782,
+        "cache_read_tokens": 0,
+        "total_tokens": 18794
+      }
+    },
+    "requested_model": "gemini-4-hydrogen-high",
+    "returned_model": null,
+    "model_identity_note": "agy CLI 的 json 输出不含模型 id；身份链 = requested --model + 本机 agy models 清单 + conversation_id + CLI 版本，见 docs/ai-runs/google-adapter-identity.txt"
+  },
+  "request_id": null
+}

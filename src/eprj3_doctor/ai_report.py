@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import socket
+import subprocess
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -64,19 +66,20 @@ def resolve_ai_config(
     - EPRJ3_AI_API_BASE：默认 https://api.openai.com/v1，--ai-api-base 可覆盖。
     缺必填项时抛 AiReportError（中文可读信息）。
     """
+    provider = (os.environ.get("EPRJ3_AI_PROVIDER") or "openai").strip().lower()
     api_key = (os.environ.get("EPRJ3_AI_API_KEY") or "").strip()
     eff_model = (model or os.environ.get("EPRJ3_AI_MODEL") or "").strip()
     eff_base = (api_base or os.environ.get("EPRJ3_AI_API_BASE") or DEFAULT_API_BASE).strip()
     eff_base = eff_base.rstrip("/")
 
     missing: list[str] = []
-    if not api_key:
+    if provider not in ("agy", "agy-cli") and not api_key:
         missing.append("EPRJ3_AI_API_KEY（API 密钥，仅从环境变量读取）")
     if not eff_model:
         missing.append("EPRJ3_AI_MODEL 或 --ai-model（厂商与模型版本，赛事要求注明，无默认值）")
     if missing:
         raise AiReportError("AI 诊断配置缺失：" + "；".join(missing))
-    return {"model": eff_model, "api_base": eff_base, "api_key": api_key}
+    return {"model": eff_model, "api_base": eff_base, "api_key": api_key, "provider": provider}
 
 
 def _validate_api_base(api_base: str) -> None:
@@ -150,7 +153,97 @@ def build_request_body(report: dict[str, Any], *, model: str) -> dict[str, Any]:
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user_content},
         ],
-        "temperature": 0.2,
+        "temperature": _resolve_temperature(),
+    }
+
+
+def _resolve_temperature() -> float:
+    """温度固定能力：EPRJ3_AI_TEMPERATURE 覆盖默认 0.2（多厂商对照矩阵用 0）。"""
+    raw = os.environ.get("EPRJ3_AI_TEMPERATURE", "0.2")
+    try:
+        return float(raw)
+    except ValueError as exc:
+        raise AiReportError(f"EPRJ3_AI_TEMPERATURE 非法（应为数值）：{raw!r}") from exc
+
+
+def _request_ai_analysis_agy(
+    report: dict[str, Any],
+    *,
+    model: str,
+    timeout: float = 120,
+    capture: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """可选 provider：本机 Google Antigravity CLI（agy，Gemini 系）。
+
+    与 OpenAI 通道共用同一 prompt 模板（system+user 拼接），raw IO 归档；
+    agy 不存在时抛 AiReportError 由 CLI 降级。无需 API key（CLI 自带认证）。
+    """
+    exe = shutil.which("agy")
+    if not exe:
+        raise AiReportError(
+            "EPRJ3_AI_PROVIDER=agy 但本机未找到 agy CLI（Google Antigravity）；"
+            "请安装后重试，或改用默认 openai 兼容通道"
+        )
+    body = build_request_body(report, model=model or "agy-unspecified")
+    prompt = body["messages"][0]["content"] + "\n\n" + body["messages"][1]["content"]
+    if capture is not None:
+        capture["request_body"] = {**body, "provider": "agy-cli"}
+    requested_at = utc_now_iso()
+    cmd = [exe, "-p", prompt, "--output-format", "json"]
+    if model:
+        cmd.extend(["--model", model])
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise AiReportError(f"agy CLI 超时（> {timeout:g} 秒）") from exc
+    raw = (proc.stdout or "") + (("\n[stderr]\n" + proc.stderr) if proc.stderr else "")
+    meta: dict[str, Any] = {}
+    content = (proc.stdout or "").strip()
+    try:
+        payload = json.loads(proc.stdout or "")
+        if isinstance(payload, dict):
+            content = str(payload.get("response") or "").strip()
+            meta = {
+                k: payload.get(k)
+                for k in ("conversation_id", "status", "duration_seconds", "num_turns", "usage")
+                if payload.get(k) is not None
+            }
+    except ValueError:
+        pass  # 旧版 CLI 纯文本输出回退
+    if capture is not None:
+        capture["response_body"] = {
+            "provider": "agy-cli",
+            "returncode": proc.returncode,
+            "raw": raw,
+            "adapter_meta": meta,
+            "requested_model": model or "agy-unspecified",
+            "returned_model": None,
+            "model_identity_note": (
+                "agy CLI 的 json 输出不含模型 id；身份链 = requested --model + 本机 agy models 清单 + "
+                "conversation_id + CLI 版本，见 docs/ai-runs/google-adapter-identity.txt"
+            ),
+        }
+    if proc.returncode != 0:
+        raise AiReportError(f"agy CLI 退出码 {proc.returncode}：{raw[:300]}", response_body=raw)
+    if meta.get("status") not in (None, "SUCCESS"):
+        raise AiReportError(f"agy CLI 状态异常：{meta.get('status')}", response_body=raw)
+    if not content:
+        raise AiReportError("agy CLI 返回空内容", response_body=raw)
+    return {
+        "provider": "agy-cli",
+        "model": model or "agy-unspecified",
+        "api_base": "local:agy-cli",
+        "content": content,
+        "requested_at": requested_at,
+        "adapter_meta": meta,
     }
 
 
@@ -172,6 +265,9 @@ def request_ai_analysis(
     """
     if timeout <= 0:
         raise AiReportError(f"AI 请求超时秒数必须为正数：{timeout!r}")
+    provider = (os.environ.get("EPRJ3_AI_PROVIDER") or "openai").strip().lower()
+    if provider in ("agy", "agy-cli"):
+        return _request_ai_analysis_agy(report, model=model, timeout=timeout, capture=capture)
     api_base = api_base.rstrip("/")
     _validate_api_base(api_base)
 
@@ -236,6 +332,7 @@ def request_ai_analysis(
     if capture is not None:
         capture["response_body"] = payload
     result: dict[str, Any] = {
+        "provider": "openai-compatible",
         "model": model,
         "api_base": api_base,
         "content": content,

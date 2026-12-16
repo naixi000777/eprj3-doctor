@@ -1,0 +1,51 @@
+{
+  "request_body": {
+    "model": "gemini-4-hydrogen-high",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"eprj3-example\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\P1.esch2\",\n      \"sch\\\\Schematic1\\\\P2.esch2\",\n      \"sch\\\\Schematic1\\\\P3.esch2\",\n      \"sch\\\\Simulation1\\\\Simulide1.esch2\",\n      \"sch\\\\Simulation2\\\\NGspice1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\",\n      \"sch\\\\Simulation1\\\\Simulation1.ecfg\",\n      \"sch\\\\Simulation2\\\\Simulation2.ecfg\"\n    ],\n    \"sch_variants\": [\n      \"sch\\\\Schematic1\\\\Schematic1.evar\"\n    ],\n    \"pcbs\": [\n      \"pcb\\\\PCB1.epcb2\"\n    ],\n    \"panels\": [\n      \"panel\\\\Panel1.epan2\"\n    ]\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 0,\n  \"error\": 0,\n  \"warning\": 0,\n  \"info\": 0,\n  \"by_rule\": {},\n  \"passed\": true\n}\n\n【问题明细】（共 0 条，全部展示）\n[]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "gemini-4-hydrogen-high",
+  "api_base": "https://api.openai.com/v1",
+  "requested_at": "2026-12-16T05:54:15+00:00",
+  "project_name": "eprj3-example",
+  "summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "by_rule": {},
+    "passed": true
+  },
+  "provider": "agy-cli",
+  "response_body": {
+    "provider": "agy-cli",
+    "returncode": 0,
+    "raw": "{\"conversation_id\":\"dd41417f-2833-4d5d-9584-95450bcd80b5\",\"status\":\"SUCCESS\",\"response\":\"**体检结论：通过**\\n工程 `eprj3-example`（`format: \\\"folder\\\"`）本次静态体检结果为空（`passed: true`，`total_findings: 0`，其中 `error: 0`、`warning: 0`、`info: 0`，`by_rule: {}`），【问题明细】共 0 条，当前无需修复任何规则违规项。\\n\\n---\\n\\n### 1. 根因分析\\n\\n1. **已启用规则（`error` / `warning`）均无违规**\\n   规则目录中所有处于启用状态（`\\\"enabled\\\": true`）的 10 条规则均未触发问题：\\n   - **Error 级（`E001`–`E006`）**：`E001`（未连接网络 / 悬空引脚）、`E002`（位号重复 / 缺失）、`E003`（封装缺失）、`E004`（走线宽度与电流不匹配）、`E005`（原理图与 PCB 位号不一致）、`E006`（走线铜边间距预检查）检出数量均为 0，表明在当前静态规则覆盖范围内，工程的连通性、位号一致性、封装绑定及基础布线预检均符合规则要求。\\n   - **Warning 级（`W001`–`W004`）**：`W001`（丝印压焊盘 / 丝印出板框）、`W002`（BOM 汇总与 LCSC C 号缺失）、`W003`（PCB 板框缺失）、`W004`（孔环不足）检出数量均为 0。\\n\\n2. **规则覆盖边界说明（`info` 级未启用项）**\\n   - 规则目录中的 `W005`（`测试点覆盖统计建议`，`severity: \\\"info\\\"`）当前状态为 `\\\"enabled\\\": false`，未参与本次体检，因此本次报告未统计测试点覆盖情况。\\n\\n---\\n\\n### 2. 修复清单（按优先级排序）\\n\\n- **P0 — Error 级修复项**：无（`error: 0`）。\\n- **P1 — Warning 级修复项**：无（`warning: 0`）。\\n- **P2 — Info 级 / 检查补充项**：\\n  1. **按需启用 `W005`（测试点覆盖统计建议）**\\n     - **目标**：补全量产可测试性（DFT）静态检查覆盖。\\n     - **执行步骤**：在静态规则引擎配置中将规则 `W005` 的 `enabled` 设为 `true`，针对工程 `eprj3-example` 重新执行体检，确认是否存在需要补充测试点的提示。\\n\\n---\\n\\n### 3. 通用 DFM 建议\\n\\n1. **在 EDA 内复核实时 DRC 与工艺约束**：打开 `pcb\\\\PCB1.epcb2`，结合目标板厂的实际制造能力，在嘉立创 EDA 专业版中执行完整实时 DRC，核对线宽/线距、阻焊开窗、阻焊桥、孔径与焊盘匹配性及铜皮到板边安全距离。\\n2. **拼板与分板工艺审查**：工程包含拼板文件 `panel\\\\Panel1.epan2`，投板前建议复核拼板单元间距、工艺边预留、定位结构及分板方式（如连片连接处的机械应力与铜皮避让），避免分板过程损伤邻近走线或器件焊点。\\n3. **原理图变体与仿真目录隔离确认**：工程中存在变体文件 `sch\\\\Schematic1\\\\Schematic1.evar` 以及仿真文件（`sch\\\\Simulation1\\\\Simulide1.esch2`、`sch\\\\Simulation2\\\\NGspice1.esch2` 及对应 `.ecfg`）。导出生产资料时，确认选用了目标量产变体，且仿真页内容未混入生产网表或生产 BOM。\\n4. **生产输出文件交叉核验**：导出 Gerber、钻孔文件（Excellon）、BOM 及贴片坐标文件后，建议使用独立的 Gerber 查看器核查各层叠片对齐、丝印极性标识清晰度及孔表一致性，并核对 BOM 物料清单与贴片库位匹配无误。\\n\",\"duration_seconds\":14.5763171,\"num_turns\":1,\"usage\":{\"input_tokens\":15550,\"output_tokens\":2586,\"thinking_tokens\":1634,\"cache_read_tokens\":0,\"total_tokens\":18136}}\n",
+    "adapter_meta": {
+      "conversation_id": "dd41417f-2833-4d5d-9584-95450bcd80b5",
+      "status": "SUCCESS",
+      "duration_seconds": 14.5763171,
+      "num_turns": 1,
+      "usage": {
+        "input_tokens": 15550,
+        "output_tokens": 2586,
+        "thinking_tokens": 1634,
+        "cache_read_tokens": 0,
+        "total_tokens": 18136
+      }
+    },
+    "requested_model": "gemini-4-hydrogen-high",
+    "returned_model": null,
+    "model_identity_note": "agy CLI 的 json 输出不含模型 id；身份链 = requested --model + 本机 agy models 清单 + conversation_id + CLI 版本，见 docs/ai-runs/google-adapter-identity.txt"
+  },
+  "request_id": null
+}
