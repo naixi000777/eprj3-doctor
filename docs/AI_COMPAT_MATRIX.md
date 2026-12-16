@@ -48,7 +48,7 @@
 
 ## Prompt 漂移校验（同模板跨厂商字节一致）
 
-对每组归档的 `request_body.messages` 做 SHA-256（ensure_ascii=False + sort_keys），冻结 commit 184bad7 实测：
+对每组归档的 `request_body.messages` 做 SHA-256（ensure_ascii=False + sort_keys），RC1 冻结 commit 0aef1b5 实测：
 
 | 样例 | prompt SHA-256 前 12 位 | 覆盖运行（跨厂商一致） |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # 提交预演与 72 小时检查清单（评审 P5）
 
-> 最终 Release Candidate（RC）基线独立于阶段冻结点 184bad7：所有 P0-P2 修补完成后打 RC1 commit，
+> 最终 Release Candidate：**RC1 = tag rc1 = 0aef1b5**（产品源码冻结；`git diff rc1..HEAD -- src/` 为空），最终 HEAD 6669b1f 仅证据/文档/核验锚点变更。
 > **全部证据（AI 矩阵/闭环/DRC/净室）在 RC1 统一复测**，禁止最终代码与旧证据混用。
 > 模拟评审至少一次：由非开发会话（新会话/子代理）按本清单独立执行并记录问题。
 
@@ -9,15 +9,15 @@
 | # | 检查项 | 方法 | 状态 |
 |---|---|---|---|
 | 1 | 官网报名与立项目标一致 | 项目负责人登录活动页核对赛道/立项目标/话题 | ✅ 本人已完成（2026-12-16 确认） |
-| 2 | 公开仓库 + 真实连续开发记录 | git log 时间线抽查（无末期突击上传）；仓库 public | ⬜ |
-| 3 | 中文 README 与验收表一致 | tests.test_doc_consistency + 人工读第一屏 | ⬜ |
-| 4 | 陌生环境离线复现（无 EDA/无 Key） | 全新克隆+新 venv：`python scripts/verify.py --offline` 全 PASS | ⬜ |
-| 5 | Windows 完整安装 + CLI 实测 | windows runner CI + 本机 Windows 实测记录 | ⬜ |
-| 6 | manifest→测试/证据/源码映射 | scripts/build_acceptance_manifest.py 全可解析 + 抽查 3 项落到函数 | ⬜ |
-| 7 | 第三方工程来源/许可证/公开范围 | docs/real-projects-manifest.json 逐项 license+revision+sha；不 vendor | ⬜ |
-| 8 | 模型日志真实性与敏感字段 | validate_ai_runs.py 全过 + 密钥扫描零命中 + 通道类型披露 | ⬜ |
+| 2 | 公开仓库 + 真实连续开发记录 | git log 时间线抽查（无末期突击上传）；仓库 public | ✅ rc1..6669b1f 审计 |
+| 3 | 中文 README 与验收表一致 | tests.test_doc_consistency + 人工读第一屏 | ✅ 计数同步 255/12/27 |
+| 4 | 陌生环境离线复现（无 EDA/无 Key） | 全新克隆+新 venv：`python scripts/verify.py --offline` 全 PASS | ✅ 轮 1(88c55b8)+轮 2(rc1) |
+| 5 | Windows 完整安装 + CLI 实测 | windows runner CI + 本机 Windows 实测记录 | ✅ CI windows 3.11 + 本机冒烟 |
+| 6 | manifest→测试/证据/源码映射 | scripts/build_acceptance_manifest.py 全可解析 + 抽查 3 项落到函数 | ✅ 27 项全可解析 |
+| 7 | 第三方工程来源/许可证/公开范围 | docs/real-projects-manifest.json 逐项 license+revision+sha；不 vendor | ✅ |
+| 8 | 模型日志真实性与敏感字段 | validate_ai_runs.py 全过 + 密钥扫描零命中 + 通道类型披露 | ✅ 26 组 |
 | 9 | 视频匿名访问 + 统一话题 | 无痕窗口打开视频链接；简介/README 话题标签 | ⏸ 搁置（本人决策 2026-12-16：视频/帖子先搁置） |
-| 10 | 最终提交版本与证据版本一致 | RC1 commit == 矩阵/闭环/DRC/净室归档记录的 freeze 字段 | ⬜ |
+| 10 | 最终提交版本与证据版本一致 | RC1 commit == 矩阵/闭环/DRC/净室归档记录的 freeze 字段 | ✅ manifest 锚点 0aef1b5；提交时以最终 HEAD 复核 |
 
 ## 二、模拟评审执行记录（至少一次，非开发会话执行）
 
