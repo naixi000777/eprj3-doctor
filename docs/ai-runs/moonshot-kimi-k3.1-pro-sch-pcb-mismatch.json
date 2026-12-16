@@ -1,0 +1,56 @@
+{
+  "request_body": {
+    "model": "kimi-k3.1-pro",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"eprj3-example\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\P1.esch2\",\n      \"sch\\\\Schematic1\\\\P2.esch2\",\n      \"sch\\\\Schematic1\\\\P3.esch2\",\n      \"sch\\\\Simulation1\\\\Simulide1.esch2\",\n      \"sch\\\\Simulation2\\\\NGspice1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\",\n      \"sch\\\\Simulation1\\\\Simulation1.ecfg\",\n      \"sch\\\\Simulation2\\\\Simulation2.ecfg\"\n    ],\n    \"sch_variants\": [\n      \"sch\\\\Schematic1\\\\Schematic1.evar\"\n    ],\n    \"pcbs\": [\n      \"pcb\\\\PCB1.epcb2\"\n    ],\n    \"panels\": [\n      \"panel\\\\Panel1.epan2\"\n    ]\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 2,\n  \"error\": 2,\n  \"warning\": 0,\n  \"info\": 0,\n  \"by_rule\": {\n    \"sch_pcb_consistency\": 2\n  },\n  \"passed\": false\n}\n\n【问题明细】（共 2 条，全部展示）\n[\n  {\n    \"rule_id\": \"E005\",\n    \"rule_key\": \"sch_pcb_consistency\",\n    \"rule_name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"message\": \"PCB 元件 C99 在原理图中没有对应器件（多余元件或位号不一致）\",\n    \"location\": {\n      \"designator\": \"C99\",\n      \"net_name\": null,\n      \"x_mm\": 16.211697,\n      \"y_mm\": 3.010225,\n      \"x_mil\": 638.2558,\n      \"y_mil\": 118.5128,\n      \"file\": \"pcb/PCB1.epcb2\",\n      \"line\": 371\n    },\n    \"extra\": {\n      \"scope\": \"extra_in_pcb\",\n      \"component_id\": \"28ce0dbf19655c97\"\n    }\n  },\n  {\n    \"rule_id\": \"E005\",\n    \"rule_key\": \"sch_pcb_consistency\",\n    \"rule_name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"message\": \"原理图器件 C3 未出现在 PCB 中（漏同步或位号不一致）\",\n    \"location\": {\n      \"designator\": \"C3\",\n      \"net_name\": null,\n      \"x_mm\": 147.32,\n      \"y_mm\": -102.87,\n      \"x_mil\": 5800.0,\n      \"y_mil\": -4050.0,\n      \"file\": \"sch/Schematic1/P2.esch2\",\n      \"line\": 374\n    },\n    \"extra\": {\n      \"scope\": \"missing_in_pcb\",\n      \"component_id\": \"878b7700aa00b06f\"\n    }\n  }\n]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "kimi-k3.1-pro",
+  "api_base": "https://uuapi.io/v1",
+  "requested_at": "2026-12-16T06:31:24+00:00",
+  "project_name": "eprj3-example",
+  "summary": {
+    "total_findings": 2,
+    "error": 2,
+    "warning": 0,
+    "info": 0,
+    "by_rule": {
+      "sch_pcb_consistency": 2
+    },
+    "passed": false
+  },
+  "provider": "openai-compatible",
+  "response_body": {
+    "id": "chatcmpl-3b1e6db28ad643c5af264e37",
+    "object": "chat.completion",
+    "created": 1797402695,
+    "model": "kimi-k3.1-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "## 一、体检结论\n\n本工程**未通过体检**，共发现 **2 个 error**，均由 `E005 / sch_pcb_consistency（原理图与 PCB 位号不一致）` 触发：\n\n| 优先级 | 问题 | 来源 | 判定 |\n|---|---|---|---|\n| 1 | PCB 中存在多余元件 `C99` | `pcb/PCB1.epcb2`，第 371 行 | `extra_in_pcb` |\n| 2 | 原理图器件 `C3` 未出现在 PCB 中 | `sch/Schematic1/P2.esch2`，第 374 行 | `missing_in_pcb` |\n\n这两个问题**很可能属于同一组同步异常**：原理图第 2 页中的 `C3` 与 PCB 中的 `C99` 没有正确对应。位号均以 `C` 开头，通常都表示电容类器件，因此需要优先排查是否发生过**位号修改后未同步、PCB 手动改了位号，或复制/替换器件后未重新关联原理图器件**。\n\n但报告只证明二者分别“原理图缺失于 PCB”和“PCB 多余”，**没有给出二者的封装、参数、网络或器件对应关系**，所以不能直接认定 `C99` 就是 `C3`，也不能直接批量改名。\n\n---\n\n## 二、根因分析\n\n### 1. 原理图与 PCB 的器件集合不一致\n\n当前一致性检查结果是：\n\n- 原理图有 `C3`，PCB 没有 `C3`；\n- PCB 有 `C99`，原理图没有 `C99`。\n\n这通常说明原理图和 PCB 没有保持同一次完整同步，常见工程成因包括：\n\n1. **原理图修改位号后，只更新了原理图，没有同步到 PCB**  \n   例如原理图器件当前为 `C3`，PCB 仍保留旧位号或临时位号 `C99`。\n\n2. **在 PCB 中单独修改了位号，造成双向不一致**  \n   PCB 中的 `C99` 若原本应与原理图某个器件对应，手动改位号后会同时产生“PCB 多余元件”和“原理图器件缺失”。\n\n3. **PCB 中误加了独立元件，同时原理图器件未布局/未导入**  \n   如果 `C99` 确实是无用的多余器件，而 `C3` 又是后续新增但从未同步到 PCB 的器件，则这是两个独立操作遗漏，不能只通过改名解决。\n\n4. **复制、粘贴或替换器件后，位号和器件关联没有正确更新**  \n   `C99` 这类位号也可能来自临时放置或复制操作，但报告没有器件来源信息，只能作为排查方向，不能据此下结论。\n\n### 2. 为什么不能直接判定为“C3 被改成 C99”\n\n报告提供了：\n\n- `C99` 的 PCB 坐标：`x_mm = 16.211697`，`y_mm = 3.010225`；\n- `C3` 的原理图坐标：`x_mm = 147.32`，`y_mm = -102.87`。\n\n这两个坐标分别属于 PCB 和原理图不同坐标体系，**不能用于判断二者是否为同一器件**。同时，报告未提供封装、值、网络连接等信息，因此修复前必须在 EDA 中核实：\n\n- `C99` 是否就是原理图 `C3` 对应的实际元件；\n- `C99` 是否为确实多余的 PCB 元件；\n- 原理图 `C3` 是否应保留并布局到 PCB。\n\n### 3. 对后续设计数据的影响\n\n该问题属于 **error**，会直接影响以下数据的一致性：\n\n- 原理图、PCB、BOM 的器件数量与位号对应；\n- 后续原理图更新 PCB 时的器件匹配；\n- 贴片坐标、装配图和物料清单中的位号识别；\n- 维修、测试及生产时的器件定位。\n\n在消除这两个 error 之前，不建议将当前位号状态直接用于生产输出。\n\n---\n\n## 三、按优先级排序的修复清单\n\n### 优先级 1：核实 `C99` 与 `C3` 是否本应为同一器件\n\n**问题等级：error**  \n**涉及对象：**\n\n- PCB：`C99`，位于 `pcb/PCB1.epcb2`，第 371 行；\n- 原理图：`C3`，位于 `sch/Schematic1/P2.esch2`，第 374 行。\n\n**操作步骤：**\n\n1. 打开 `PCB1`，通过位号定位并选中 `C99`。\n2. 打开 `Schematic1` 的 `P2` 页，定位并选中 `C3`。\n3. 在 EDA 中核对二者是否表示同一个实际器件，重点检查器件属性、封装及连接关系。\n4. 不要依据坐标进行匹配，也不要在未核实前直接删除 `C99` 或重新添加一个 `C3`。\n\n#### 情况 A：确认 `C99` 就是原理图 `C3` 对应的器件\n\n这是两条报告同时出现时最值得优先验证的情况。\n\n**修复动作：**\n\n1. 以原理图中的 `C3` 为位号基准。\n2. 将 PCB 中对应器件的位号从 `C99` 更正为 `C3`，并确保仍关联同一个器件，而不是新建一个重复元件。\n3. 保留该元件已有的 PCB 布局和连接，避免因删除重放造成不必要的改动。\n4. 从原理图执行一次更新/同步 PCB，确认没有再次生成 `C99` 或额外生成第二个 `C3`。\n5. 保存原理图和 PCB 后重新运行一致性检查。\n\n**预期结果：**\n\n- PCB 不再存在无原理图对应器件的 `C99`；\n- 原理图 `C3` 能在 PCB 中找到对应元件；\n- 两条 `E005` 同时消除。\n\n#### 情况 B：确认 `C99` 是 PCB 中的多余元件，且与 `C3` 无关\n\n此时应作为两个独立问题处理，不能只改位号。\n\n**修复动作：**\n\n1. 确认 `C99` 不属于当前设计后，从 PCB 中删除该多余元件。\n2. 不要直接删除其相关对象后留下异常连接；删除后检查该区域是否还有需要随元件一并清理或恢复的孤立对象。\n3. 从原理图正常执行“更新 PCB / 同步到 PCB”，将原理图中的 `C3` 导入 PCB。\n4. 为导入的 `C3` 完成合理布局，并依据原理图连接关系完成后续布线处理。\n5. 保存工程后重新运行一致性检查。\n\n**注意：**报告没有提供 `C99` 和 `C3` 的网络信息，因此不能预先指定应连接到哪些网络，也不能假定其周边走线可以原样保留。\n\n#### 情况 C：原理图中的 `C3` 本身也是误加或废弃器件\n\n若经设计确认 `C3` 不应存在，而 `C99` 也不应存在，则应分别清理原理图和 PCB；若其中一方需要保留，则按正常同步流程重新建立唯一对应关系。\n\n**修复动作：**\n\n1. 先由设计人员确认哪个器件是有效设计内容。\n2. 对确认废弃的一方，在其所属文档中删除，不要只在一侧隐藏或改位号。\n3. 对需要保留的器件，通过原理图到 PCB 的正常同步建立对应关系。\n4. 重新检查是否仍有其他位号缺失、多余或重复。\n\n---\n\n### 优先级 2：修复后执行完整同步与复检\n\n虽然这不是新的报告问题，但它是关闭上述两个 error 的必要验证步骤。\n\n1. 保存 `Schematic1/P2` 和 `PCB1` 的修改。\n2. 再次执行原理图到 PCB 的更新，确认不会出现重复元件或位号回退。\n3. 重新运行工程体检，至少确认：\n   - `extra_in_pcb / C99` 已消失；\n   - `missing_in_pcb / C3` 已消失；\n   - 没有因改名、删除或重新导入引入新的 `E002（位号重复 / 缺失）`；\n   - 没有引入新的原理图与 PCB 一致性问题。\n4. 如果曾删除并重新放置元件，还应复核其布局、连接及后续生产数据，不能仅因位号检查通过就直接投板。\n\n---\n\n## 四、建议采用的最终判定标准\n\n修复完成不应只看 `total_findings` 是否下降，而应满足：\n\n- 原理图和 PCB 中不存在无对应关系的 `C3`、`C99`；\n- 每一个保留器件都有唯一、稳定且一致的位号；\n- 没有用“新增一个 `C3`、保留 `C99`”的方式制造表面通过；\n- 重新同步后问题不复发；\n- 最终体检不再报告这两条 `E005`。\n\n**推荐的最短排查路径：先核对 `C99` 是否就是 `C3`。若是，优先做位号及器件关联纠正，保留原 PCB 布局；若不是，再分别执行“删除多余 `C99`”和“从原理图同步 `C3`”。**"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1388,
+      "completion_tokens": 1984,
+      "total_tokens": 3372,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  "request_id": "chatcmpl-3b1e6db28ad643c5af264e37"
+}
