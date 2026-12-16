@@ -67,6 +67,11 @@ def build_parser() -> argparse.ArgumentParser:
     chk_cmd.add_argument("--strict", action="store_true", help="严格模式：存在 warning 也返回非零退出码")
     chk_cmd.add_argument("--no-color", action="store_true", help="禁用终端 ANSI 彩色输出")
 
+    subparsers.add_parser(
+        "mcp",
+        help="启动 MCP stdio 服务器，供 AI Agent 宿主调用体检 / 解析 / 校验工具",
+    )
+
     return parser
 
 
@@ -133,6 +138,11 @@ def main(argv: list[str] | None = None) -> int:
         if has_error or (args.strict and has_warning):
             return 1
         return 0
+
+    if args.command == "mcp":
+        from .mcp_server import serve_stdio
+
+        return serve_stdio()
 
     return 2
 
