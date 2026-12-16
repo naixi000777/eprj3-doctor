@@ -15,7 +15,7 @@
   },
   "model": "minimax-m4",
   "api_base": "https://uuapi.io/v1",
-  "requested_at": "2026-12-16T07:18:12+00:00",
+  "requested_at": "2026-12-16T07:38:37+00:00",
   "project_name": "eprj3-example",
   "summary": {
     "total_findings": 0,
@@ -27,36 +27,36 @@
   },
   "provider": "openai-compatible",
   "response_body": {
-    "id": "5808737c4745452b82bad21388e22336",
+    "id": "de2ce53c2eac4423af3374cf63d7fcd7",
     "object": "chat.completion",
-    "created": 1797405491,
+    "created": 1797406716,
     "model": "minimax-m4",
     "usage": {
       "prompt_tokens": 1088,
-      "completion_tokens": 911,
-      "total_tokens": 1999,
+      "completion_tokens": 1169,
+      "total_tokens": 2257,
       "prompt_tokens_details": {
         "cached_tokens": 1024
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 75
+        "reasoning_tokens": 174
       },
       "input_tokens_details": {
         "cached_tokens": 1024
       },
       "output_tokens_details": {
-        "reasoning_tokens": 75
+        "reasoning_tokens": 174
       },
       "input_tokens": 1088,
-      "output_tokens": 911
+      "output_tokens": 1169
     },
     "choices": [
       {
         "index": 0,
         "message": {
-          "content": "# 体检结论\n\n该工程体检通过：\n\n- `total_findings`：0\n- `error`：0\n- `warning`：0\n- `info`：0\n- `passed`：`true`\n- `by_rule`：空\n\n因此，报告未发现任何规则命中项，当前没有需要针对具体问题执行的修复任务。工程摘要中包含原理图页、原理图配置、变体文件、PCB 文件和面板文件，但报告没有对这些文件给出异常项。\n\n需要说明的是，体检通过仅表示报告所列规则在本次静态检查中未发现问题，不等同于实物制造一定无风险。尤其是 `W005`（测试点覆盖统计建议）在规则目录中为 `disabled`，因此本次检查未执行该类信息项。\n\n# 根因分析\n\n由于报告没有问题明细，无法归因到任何具体工程错误，也不存在需要处理的根因。\n\n从规则目录看，本次启用的检查覆盖：\n\n- **电气连接与标识**\n  - `E001` 未连接网络 / 悬空引脚\n  - `E002` 位号重复 / 缺失\n  - `E003` 封装缺失\n  - `E005` 原理图与 PCB 位号不一致\n- **电气与布线规则**\n  - `E004` 走线宽度与电流不匹配\n  - `E006` 走线铜边间距预检查\n- **制造与输出**\n  - `W001` 丝印压焊盘 / 丝印出板框\n  - `W002` BOM 汇总与 LCSC C 号缺失\n  - `W003` PCB 板框缺失\n  - `W004` 孔环不足\n- **未启用的信息项**\n  - `W005` 测试点覆盖统计建议\n\n上述规则均未产生告警，因此没有对应的工程成因可分析。\n\n# 修复清单\n\n## 错误级修复\n\n无。报告未发现 `E001`～`E006` 相关问题。\n\n## 警告级修复\n\n无。报告未发现 `W001`～`W004` 相关问题。\n\n## 信息级建议\n\n无启用的信息级检查命中。`W005` 当前为禁用状态，本次没有结果。\n\n# 通用 DFM 建议\n\n以下仅为一般性建议，不涉及报告之外的任何具体器件、网络、位号、坐标或参数：\n\n1. **制造前重新运行完整检查**\n   - 确认 `E001`～`E006`、`W001`～`W004` 保持启用。\n   - 在原理图、PCB 或工程配置发生修改后重新执行体检，避免沿用旧结果。\n\n2. **保留原理图与 PCB 同步检查**\n   - 后续修改器件、封装或位号时，重新核对原理图与 PCB 的一致性。\n   - 不要在未复核网络连接的情况下直接更新 PCB。\n\n3. **进行制造输出预检**\n   - 导出 Gerber、钻孔文件及装配文件前，核对板框、焊盘、丝印、孔位和层叠信息。\n   - 检查 Gerber 预览中是否存在丝印压焊盘、出板框或极性方向异常。\n\n4. **核对 BOM 与采购信息**\n   - 在正式投板前确认 BOM 汇总与原理图、PCB 一致。\n   - 对采购属性进行完整性检查，但报告中未发现具体缺失项，不应据此推断任何实际器件需要补录。\n\n5. **按项目需求决定是否启用测试点统计**\n   - 若项目需要量化测试点覆盖率，可启用 `W005` 并重新体检。\n   - 该规则当前禁用，启用后才会生成测试点覆盖统计建议。\n\n6. **必要时补充制造环境评审**\n   - 除静态规则外，仍建议结合实际板厂工艺能力进行线宽/线距、孔径、孔环和阻焊桥等复核。\n   - 这属于通用制造保障流程，不代表报告发现了相关缺陷。\n\n**最终结论：本次工程静态体检全部通过，无需进行问题修复。**",
+          "content": "# 体检结论\n\n该工程体检结果为 **通过**：\n\n- 问题总数：**0**\n- Error：**0**\n- Warning：**0**\n- Info：**0**\n- 报告状态：`passed: true`\n\n已启用的 E001～E004、E005、E006、W001～W004 等规则均未发现问题。因此，当前没有可归因的具体缺陷，也不存在需要按错误或警告级别修复的条目。\n\n其中 **W005「测试点覆盖统计建议」在规则目录中处于禁用状态**，本次结果不能视为已执行该规则；但这属于规则启用配置，而不是工程问题。\n\n## 根因分析\n\n| 分类 | 涉及规则 | 本次结果 | 根因判断 |\n|---|---|---:|---|\n| 电气连接 | E001 未连接网络／悬空引脚 | 无问题 | 未发现确定性规则可识别的悬空连接 |\n| 标识与物料 | E002 位号重复／缺失 | 无问题 | 未发现确定性规则可识别的位号异常 |\n| 原理图与封装 | E003 封装缺失 | 无问题 | 未发现确定性规则可识别的封装缺失 |\n| 载流能力 | E004 走线宽度与电流不匹配 | 无问题 | 未发现确定性规则可识别的走线宽度异常 |\n| 原理图—PCB 一致性 | E005 原理图与 PCB 位号不一致 | 无问题 | 未发现确定性规则可识别的不一致 |\n| 制造间距 | E006 走线铜边间距预检查 | 无问题 | 未发现确定性规则可识别的间距异常 |\n| 丝印与板框 | W001 丝印压焊盘／丝印出板框 | 无问题 | 未发现确定性规则可识别的丝印冲突 |\n| BOM | W002 BOM 汇总与 LCSC C 号缺失 | 无问题 | 未发现确定性规则可识别的 BOM 字段缺失 |\n| PCB 轮廓 | W003 PCB 板框缺失 | 无问题 | 未发现确定性规则可识别的板框缺失 |\n| 孔结构 | W004 孔环不足 | 无问题 | 未发现确定性规则可识别的孔环不足 |\n| 测试点统计 | W005 测试点覆盖统计建议 | 未执行 | 规则被禁用，无该项检查结论 |\n\n> “无问题”仅表示本次静态规则引擎没有产生告警，并不替代制造商 DFM、实际电气测试、装配验证或人工复核。\n\n# 修复清单\n\n本次无工程缺陷，因此没有必须执行的修复项。建议按以下优先级进行发布前确认：\n\n## 优先级 1：确认已启用规则的关键制造检查\n\n1. **复核 E001、E002、E003、E005 的扫描范围**  \n   确认原理图页、原理图配置、变体以及 PCB 的相关对象均被检查，避免因检查范围遗漏形成“未告警”的假象。\n\n2. **复核 E004、E006 的适用性**  \n   确认工程中涉及的网络、走线对象及电流相关条件已纳入规则计算范围。静态规则未告警时，仍应结合实际负载和制造商能力进行确认。\n\n3. **复核 W001、W003、W004 的几何检查结果**  \n   在嘉立创 EDA 专业版中人工浏览 PCB，确认板框、丝印和孔结构显示完整，且没有因对象状态、图层可见性或对象过滤导致检查遗漏。\n\n## 优先级 2：生产数据一致性确认\n\n4. **检查 W002 对应的 BOM 输出**  \n   确认 BOM 中实际使用的物料条目、汇总方式及采购属性符合后续生产要求。本报告没有发现具体缺失项，因此不需要针对任何具体器件修改。\n\n5. **检查原理图、PCB 与 BOM 的更新同步状态**  \n   确认当前原理图、PCB、BOM、变体及制造输出基于同一版工程数据，避免后续人工修改造成不同步。\n\n## 优先级 3：补充可选项\n\n6. **如需测试点覆盖统计，可启用 W005**  \n   W005 当前为禁用状态。若项目需要评估测试点覆盖，可将其启用后重新运行体检，并根据新生成的具体结果处理；目前不能推断工程是否存在测试点覆盖问题。\n\n7. **保留本次体检报告作为版本基线**  \n   后续任何原理图、PCB、变体或板框修改后重新执行检查，并比较新增的 Error、Warning 和 Info 数量。\n\n# 最终处置建议\n\n- **当前状态：体检通过，可进入后续人工复核及制造输出流程。**\n- **本次没有需要修复的 Error、Warning 或 Info。**\n- **不建议为“消除告警”而修改工程。**\n- 如需进一步提升检查完整性，优先复核已启用规则的对象覆盖范围；如需要测试点统计，则启用 **W005** 后重新体检。",
           "role": "assistant",
-          "reasoning_content": "We need answer Chinese, passed, general DFM only, no fabricated specifics. Need mention enabled rules and W005 disabled maybe report says. Can explain no findings means static checks passed, not absolute. Avoid specific components. Include prioritized general checklist perhaps priority based on enabled rules but no actual issues. User asks repair list, say none. General suggestions generic. Ensure no invented."
+          "reasoning_content": "We need answer Chinese, report zero, explicitly pass, general DFM advice but no invented specifics. Can reference rule IDs and files from report? They said generic suggestions no fabricated concrete devices. We can organize root cause no issues. Mention scope: schematic, PCB, panel, configs variants. But beware conclusions? Report files indicate scope. Fine. Need say disabled W005 perhaps engine directory says enabled false, but no finding. Explain this means not checked / no result? \"体检通过\" and rules configured. Since W005 disabled, can't claim checked. Mention E rules enabled and W001 etc enabled, findings zero. General recommendations. Priorities? Since no issues, prioritized verification/release suggestions perhaps error-level prechecks etc. Need not invent parameters. Use only rule names. We can state no actual modifications required. Avoid claiming checks passed for disabled W005. Let's formulate."
         },
         "refs": null,
         "logprobs": null,
@@ -65,5 +65,5 @@
       }
     ]
   },
-  "request_id": "5808737c4745452b82bad21388e22336"
+  "request_id": "de2ce53c2eac4423af3374cf63d7fcd7"
 }

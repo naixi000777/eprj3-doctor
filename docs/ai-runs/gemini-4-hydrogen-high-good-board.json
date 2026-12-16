@@ -15,7 +15,7 @@
   },
   "model": "gemini-4-hydrogen-high",
   "api_base": "https://api.openai.com/v1",
-  "requested_at": "2026-12-16T07:14:03+00:00",
+  "requested_at": "2026-12-16T07:34:34+00:00",
   "project_name": "eprj3-example",
   "summary": {
     "total_findings": 0,
@@ -29,18 +29,18 @@
   "response_body": {
     "provider": "agy-cli",
     "returncode": 0,
-    "raw": "{\"conversation_id\":\"b2850685-96bf-480f-bc31-03c240ae9e67\",\"status\":\"SUCCESS\",\"response\":\"**体检结论：通过。**\\n\\n工程 `eprj3-example`（`format: \\\"folder\\\"`）静态规则体检汇总为 `passed: true`（`total_findings: 0`，`error: 0`、`warning: 0`、`info: 0`，`by_rule: {}`），全部 10 条已启用规则（`E001`–`E006`、`W001`–`W004`）均未检出异常。\\n\\n---\\n\\n### 1. 根因分析\\n\\n- **违规统计**：`【问题明细】` 为空（共 0 条），不存在需要定位根因的规则违例。\\n- **检查覆盖与未启用项**：\\n  - 本次已启用并全部通过的规则：`E001`（未连接网络 / 悬空引脚）、`E002`（位号重复 / 缺失）、`E003`（封装缺失）、`E004`（走线宽度与电流不匹配）、`E005`（原理图与 PCB 位号不一致）、`E006`（走线铜边间距预检查）、`W001`（丝印压焊盘 / 丝印出板框）、`W002`（BOM 汇总与 LCSC C 号缺失）、`W003`（PCB 板框缺失）、`W004`（孔环不足）。\\n  - 未启用规则：`W005`（测试点覆盖统计建议，`severity: \\\"info\\\"`，`enabled: false`），本次未参与扫描，测试点覆盖情况处于未检查状态。\\n\\n---\\n\\n### 2. 修复清单（按优先级排序）\\n\\n- **Error 级（`E001`–`E006`）**：0 项，无需修复。\\n- **Warning 级（`W001`–`W004`）**：0 项，无需修复。\\n- **Info 级（`W005`）**：0 项（规则当前为 `enabled: false`）；如需纳入量产可测性评估，建议先启用 `W005` 后重跑体检。\\n\\n---\\n\\n### 3. 通用 DFM 建议（投板/贴片前复核）\\n\\n1. **补跑未启用项**：在规则配置中开启 `W005`（测试点覆盖统计建议），复核量产测试治具（ICT/FCT/飞针）所需测试点是否预留充分及间距合规。\\n2. **软件原生 ERC / DRC 终检**：静态规则引擎通过不替代 EDA 原生实时 DRC，导出生产资料前在嘉立创 EDA 专业版中对 `pcb\\\\PCB1.epcb2` 运行完整 DRC，核对线宽/线距、孔径、阻焊桥、铜皮孤岛及安全间距与目标板厂工艺能力匹配。\\n3. **拼板文件专项核对**：工程包含 `panel\\\\Panel1.epan2`，出图前需确认拼板方式（V-CUT 或邮票孔）、工艺边宽度、定位孔与光学定位点（Mark 点）设置，以及分板应力对板边器件和焊盘的影响。\\n4. **变体与生产 BOM 范围确认**：工程包含 `sch\\\\Schematic1\\\\Schematic1.evar` 以及仿真页（`sch\\\\Simulation1\\\\Simulide1.esch2`、`sch\\\\Simulation2\\\\NGspice1.esch2`），导出 BOM 与坐标文件（Pick \\u0026 Place）时需确认所选变体配置正确，且仿真用图纸及辅助符号未混入实际生产 BOM。\\n5. **Gerber / 钻孔 / 钢网层检查**：导出制造包后使用 Gerber 查看器逐层检查阻焊开窗（Solder Mask）、助焊/钢网层（Paste Mask）、丝印清晰度与极性/方向标识，确保可焊性与可装配性。\\n\",\"duration_seconds\":15.9019387,\"num_turns\":1,\"usage\":{\"input_tokens\":15550,\"output_tokens\":2471,\"thinking_tokens\":1597,\"cache_read_tokens\":0,\"total_tokens\":18021}}\n",
+    "raw": "{\"conversation_id\":\"9f0ddcfd-6a63-4b69-9008-0beede161eec\",\"status\":\"SUCCESS\",\"response\":\"**结论：工程 `eprj3-example` 静态体检通过（`passed: true`），`total_findings` 为 `0`（`error: 0`、`warning: 0`、`info: 0`），无待修复缺陷。**\\n\\n---\\n\\n### 1. 体检归类与根因分析\\n\\n1. **已启用规则检出情况（`enabled: true`）**\\n   - **Error 级别（0 条）**：`E001`（未连接网络 / 悬空引脚）、`E002`（位号重复 / 缺失）、`E003`（封装缺失）、`E004`（走线宽度与电流不匹配）、`E005`（原理图与 PCB 位号不一致）、`E006`（走线铜边间距预检查）均未触发异常。\\n   - **Warning 级别（0 条）**：`W001`（丝印压焊盘 / 丝印出板框）、`W002`（BOM 汇总与 LCSC C 号缺失）、`W003`（PCB 板框缺失）、`W004`（孔环不足）均未触发异常。\\n   - **工程成因说明**：当前 `sch\\\\Schematic1\\\\P1.esch2`、`P2.esch2`、`P3.esch2` 与 `pcb\\\\PCB1.epcb2` 在已启用的静态规则维度上保持完整与一致，无需针对特定规则做故障回溯。\\n\\n2. **规则覆盖盲区说明（`enabled: false`）**\\n   - `W005`（测试点覆盖统计建议，`severity: info`）当前处于关闭状态（`enabled: false`），因此报告未对该工程的测试点覆盖情况进行统计或告警，不能直接推断测试点已满足量产治具需求。\\n\\n---\\n\\n### 2. 修复清单（按优先级排序）与通用 DFM 建议\\n\\n1. **[P0 / Error]** 无待办项（`error: 0`）。\\n2. **[P1 / Warning]** 无待办项（`warning: 0`）。\\n3. **[P2 / Info — 规则覆核]** 建议在工具配置中启用 `W005`（测试点覆盖统计建议）后重新执行一次体检，确认量产可测试性（DFT）状态。\\n4. **通用 DFM 投板前核查建议**（基于报告中已列出的工程结构，不涉及具体器件参数）：\\n   - **投产导出与 DRC 复核**：在嘉立创 EDA 专业版中打开 `pcb\\\\PCB1.epcb2` 执行完整在线 DRC 与铺铜重建后，再导出 Gerber、钻孔文件及坐标文件，并在制板厂下单预览端核对各层叠加效果。\\n   - **拼板工艺边与连接位确认**：工程包含拼板文件 `panel\\\\Panel1.epan2`，投板前建议核对拼板方式（如 V-Cut 或邮票孔）、工艺边留白以及定位孔/光学定位点设置是否符合板厂与 SMT 产线要求。\\n   - **变体与仿真文件隔离确认**：工程包含变体文件 `sch\\\\Schematic1\\\\Schematic1.evar` 以及仿真目录文件（`sch\\\\Simulation1\\\\Simulide1.esch2`、`sch\\\\Simulation2\\\\NGspice1.esch2`），导出量产 BOM 与贴片坐标时建议确认所选变体配置正确，且仿真页面未误混入最终生产清单。\\n   - **工艺能力与焊接检查**：在最终输出制造文件前，对照目标板厂的工艺能力表统一复核阻焊桥、丝印清晰度、器件本体与板边/拼板切割线之间的机械安全余量。\\n\",\"duration_seconds\":12.6473451,\"num_turns\":1,\"usage\":{\"input_tokens\":15541,\"output_tokens\":1725,\"thinking_tokens\":884,\"cache_read_tokens\":0,\"total_tokens\":17266}}\n",
     "adapter_meta": {
-      "conversation_id": "b2850685-96bf-480f-bc31-03c240ae9e67",
+      "conversation_id": "9f0ddcfd-6a63-4b69-9008-0beede161eec",
       "status": "SUCCESS",
-      "duration_seconds": 15.9019387,
+      "duration_seconds": 12.6473451,
       "num_turns": 1,
       "usage": {
-        "input_tokens": 15550,
-        "output_tokens": 2471,
-        "thinking_tokens": 1597,
+        "input_tokens": 15541,
+        "output_tokens": 1725,
+        "thinking_tokens": 884,
         "cache_read_tokens": 0,
-        "total_tokens": 18021
+        "total_tokens": 17266
       }
     },
     "requested_model": "gemini-4-hydrogen-high",

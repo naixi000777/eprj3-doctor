@@ -1,0 +1,56 @@
+{
+  "request_body": {
+    "model": "kimi-k3.1-pro",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"eprj3-example\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\P1.esch2\",\n      \"sch\\\\Schematic1\\\\P2.esch2\",\n      \"sch\\\\Schematic1\\\\P3.esch2\",\n      \"sch\\\\Simulation1\\\\Simulide1.esch2\",\n      \"sch\\\\Simulation2\\\\NGspice1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\",\n      \"sch\\\\Simulation1\\\\Simulation1.ecfg\",\n      \"sch\\\\Simulation2\\\\Simulation2.ecfg\"\n    ],\n    \"sch_variants\": [\n      \"sch\\\\Schematic1\\\\Schematic1.evar\"\n    ],\n    \"pcbs\": [\n      \"pcb\\\\PCB1.epcb2\"\n    ],\n    \"panels\": [\n      \"panel\\\\Panel1.epan2\"\n    ]\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 1,\n  \"error\": 0,\n  \"warning\": 1,\n  \"info\": 0,\n  \"by_rule\": {\n    \"silkscreen_clearance\": 1\n  },\n  \"passed\": true\n}\n\n【问题明细】（共 1 条，全部展示）\n[\n  {\n    \"rule_id\": \"W001\",\n    \"rule_key\": \"silkscreen_clearance\",\n    \"rule_name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"message\": \"丝印 'C1' 压到焊盘 C1:2\",\n    \"location\": {\n      \"designator\": \"C1\",\n      \"net_name\": \"VCC\",\n      \"x_mm\": 7.337781,\n      \"y_mm\": 7.221982,\n      \"x_mil\": 288.889,\n      \"y_mil\": 284.33,\n      \"file\": \"pcb/PCB1.epcb2\",\n      \"line\": 361\n    },\n    \"extra\": {\n      \"issue\": \"silk_on_pad\",\n      \"silk_text\": \"C1\",\n      \"pad_id\": \"af904f310668056e:e15\"\n    }\n  }\n]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "kimi-k3.1-pro",
+  "api_base": "https://uuapi.io/v1",
+  "requested_at": "2026-12-16T07:38:15+00:00",
+  "project_name": "eprj3-example",
+  "summary": {
+    "total_findings": 1,
+    "error": 0,
+    "warning": 1,
+    "info": 0,
+    "by_rule": {
+      "silkscreen_clearance": 1
+    },
+    "passed": true
+  },
+  "provider": "openai-compatible",
+  "response_body": {
+    "id": "chatcmpl-1809ada934164a97b9cfc29b",
+    "object": "chat.completion",
+    "created": 1797406713,
+    "model": "kimi-k3.1-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "# 工程体检根因分析与修复清单\n\n## 一、总体结论\n\n- **工程体检判定：passed = true（通过）**。\n- 共发现 **1 条问题**，其中 **error 0 条、warning 1 条、info 0 条**。\n- 唯一问题来自 **W001（silkscreen_clearance，丝印压焊盘 / 丝印出板框）**，不影响本次体检的整体通过判定，但属于需要处理的 PCB 可制造性风险。\n- 本次启用规则中，除 W001 外，其余规则没有报告问题。**W005 当前未启用**，因此不能据此认定测试点覆盖不存在风险。\n\n---\n\n## 二、问题根因分析\n\n### W001：丝印压焊盘 / 丝印出板框\n\n报告原始问题为：\n\n> 丝印 'C1' 压到焊盘 C1:2\n\n定位信息：\n\n- 文件：`pcb/PCB1.epcb2`\n- 位号：`C1`\n- 网络：`VCC`\n- 丝印文本：`C1`\n- 问题类型：`silk_on_pad`\n- 焊盘：`C1:2`\n- 坐标：`(7.337781 mm, 7.221982 mm)`，即 `(288.889 mil, 284.33 mil)`\n- 报告行号：361\n\n#### 1. 根因归类\n\n该问题属于 **PCB 装配丝印与焊接区域的几何干涉**，具体类型为 **丝印落在焊盘上（silk_on_pad）**，不是“丝印出板框”。\n\n#### 2. 直接原因\n\n`C1` 的位号丝印文本与 `C1:2` 焊盘区域发生重叠，导致丝印油墨可能覆盖焊盘的一部分。\n\n#### 3. 常见工程成因\n\n结合报告可以确认的是“位号文本与自身器件 2 号焊盘重叠”。在工程上，这类问题通常由以下布局情况造成：\n\n- 器件位号默认放置位置距离焊盘过近；\n- 布局调整器件或旋转封装后，位号丝印未同步调整；\n- 位号文本的字号、笔画宽度或文本框范围较大，使文字边界进入焊盘区域；\n- 封装本身较紧凑，位号附近缺少足够的无焊盘空间。\n\n以上成因中，报告只明确了重叠对象，**未明确给出位号字体尺寸、丝印线宽、封装型号及间距数值**，因此不能进一步断定具体是哪一种原因。\n\n#### 4. 制造风险\n\n丝印覆盖焊盘可能造成：\n\n- 焊盘局部被油墨污染，影响可焊性或焊接一致性；\n- 制板厂为规避丝印上焊盘而自动削切、移动或删除丝印，导致位号残缺；\n- 焊接及检修时位号识别不清。\n\n当前报告只发现这一处丝印问题，适合进行局部修正，不需要据此推断整板封装或布局存在系统性异常。\n\n---\n\n## 三、按优先级排序的修复清单\n\n当前没有 error，也没有 info；以下仅列出报告中的 1 条 warning。\n\n### 优先级 1｜W001｜warning｜修复 C1 位号丝印压焊盘\n\n**问题位置：** `pcb/PCB1.epcb2` 中的 `C1`，丝印 `C1` 与焊盘 `C1:2` 重叠；该焊盘网络为 `VCC`。\n\n#### 可执行修改步骤\n\n1. **打开 PCB 并定位问题对象**  \n   在嘉立创 EDA 专业版中打开 `pcb/PCB1.epcb2`，定位到 `C1`，重点检查位号文本 `C1` 与 `C1:2` 焊盘的重叠区域。可使用报告坐标 `(7.337781 mm, 7.221982 mm)` 辅助定位。\n\n2. **优先移动位号丝印**  \n   选中 `C1` 的位号文本，将其移动到器件附近无焊盘、无阻焊开窗且仍在板框内的位置。保持文字与器件对应关系清晰，避免移到其他器件附近造成误认。\n\n3. **必要时调整方向或缩小文本**  \n   如果器件周边空间有限，可旋转位号文本，或在满足工厂丝印识别能力的前提下适当减小字号、调整文本位置。不要仅依赖移动文本锚点，应检查**实际文字外框及丝印笔画**是否仍进入焊盘。\n\n4. **不得通过删除焊盘或改动网络来消除警告**  \n   本次问题是丝印与焊盘的几何重叠，应保持 `C1:2` 焊盘及其 `VCC` 网络连接不变。也不建议简单删除位号；位号对装配、调试和维修有实际作用。\n\n5. **检查移动后的次生问题**  \n   确认调整后的 `C1` 丝印：\n   - 不再覆盖 `C1:2`，也不覆盖周围其他焊盘；\n   - 不越过板框；\n   - 不与其他位号或丝印严重重叠；\n   - 仍能明确归属于 `C1`。\n\n6. **重新运行体检并复核制造输出**  \n   保存 PCB 后重新执行 W001 检查，确认“丝印 'C1' 压到焊盘 C1:2”不再出现。随后检查 Gerber/丝印层及阻焊、焊盘层叠加效果，确认实际输出中也没有丝印上焊盘。\n\n#### 验收标准\n\n- `C1` 位号丝印完整、清晰，且与器件对应明确；\n- 丝印不覆盖 `C1:2` 或其他焊盘；\n- 丝印未出板框；\n- 重新体检后该 W001 记录消失，且未引入新的丝印问题。\n\n---\n\n## 四、补充建议\n\n本次报告中的其他已启用规则均未产生问题记录，不需要针对未连接网络、位号、封装、线宽、BOM/LCSC、原理图与 PCB 一致性、板框、铜边间距或孔环额外编造修复项。\n\n另外，`W005（测试点覆盖统计建议）`当前为 **disabled**。如果该板后续需要 ICT、飞针或功能测试，建议在完成本次丝印修复后，结合测试工艺另行评估关键网络的测试点可达性；这属于通用 DFM/DFT 建议，并非本报告已发现的问题。"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1202,
+      "completion_tokens": 1384,
+      "total_tokens": 2586,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  "request_id": "chatcmpl-1809ada934164a97b9cfc29b"
+}

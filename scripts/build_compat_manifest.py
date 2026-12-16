@@ -28,7 +28,7 @@ REPO = Path(__file__).resolve().parents[1]
 AI_RUNS = REPO / "docs" / "ai-runs"
 OUT = REPO / "docs" / "compat-manifest.json"
 SCHEMA_VERSION = 1
-FREEZE_CODE_COMMIT = "c17ba74"  # RC1 冻结代码版本（锚点常量，非统计结果）
+FREEZE_CODE_COMMIT = "0aef1b5"  # RC1 冻结代码版本（tag rc1；锚点常量，非统计结果）
 
 # 模型快照前缀 → 厂商名（同一家厂商只计一次）。
 VENDOR_BY_MODEL_PREFIX: tuple[tuple[str, str], ...] = (

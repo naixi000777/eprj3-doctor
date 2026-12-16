@@ -15,7 +15,7 @@
   },
   "model": "gemini-4-hydrogen-high",
   "api_base": "https://api.openai.com/v1",
-  "requested_at": "2026-12-16T07:15:35+00:00",
+  "requested_at": "2026-12-16T07:36:03+00:00",
   "project_name": "eprj3-example",
   "summary": {
     "total_findings": 1,
@@ -31,18 +31,18 @@
   "response_body": {
     "provider": "agy-cli",
     "returncode": 0,
-    "raw": "{\"conversation_id\":\"58d41d89-445a-4102-abce-8b5d7df9505d\",\"status\":\"SUCCESS\",\"response\":\"### 体检结论概览\\n\\n工程 `eprj3-example`（`format: \\\"folder\\\"`）本次体检结果为 `passed: true`，共检出 `total_findings: 1`：\\n- `error`: 0（已启用的 `E001`–`E006` 均未检出异常）\\n- `warning`: 1（`by_rule.silkscreen_clearance: 1`；其余已启用的 `W002`、`W003`、`W004` 未检出异常）\\n- `info`: 0（规则目录中 `W005`“测试点覆盖统计建议”当前状态为 `enabled: false`）\\n\\n---\\n\\n### 1. 根因分析（按规则归类）\\n\\n#### `W001`（`silkscreen_clearance` / 丝印压焊盘 / 丝印出板框）— 1 条（`warning`）\\n- **问题定位**：\\n  - 文件与行号：`pcb/PCB1.epcb2` 第 `361` 行\\n  - 器件与焊盘：位号 `C1`，焊盘 `C1:2`（`pad_id: \\\"af904f310668056e:e15\\\"`），所属网络 `VCC`\\n  - 坐标：`x = 7.337781 mm`（`288.889 mil`），`y = 7.221982 mm`（`284.33 mil`）\\n  - 检出内容：`silk_on_pad`，丝印 `'C1'` 压到焊盘 `C1:2`\\n- **可能的工程成因**：\\n  1. **封装默认丝印布局冲突**：器件 `C1` 所用封装的位号丝印初始锚点或外框排布靠近焊盘区域，导入 PCB 后未重新摆放位号文本。\\n  2. **PCB 布局/布线阶段未同步避让**：在 `pcb/PCB1.epcb2` 中旋转、移动 `C1` 或单独拖动位号丝印 `'C1'` 时，文本边界落入了焊盘 `C1:2` 的覆盖范围内。\\n- **可制造性影响**：\\n  - 制板时若丝印油墨直接印上 `C1:2` 焊盘，会导致 `VCC` 网络该焊盘可焊性下降（虚焊、润湿不良）；若板厂按阻焊开窗自动削剪重叠丝印，则会造成 `'C1'` 字符缺损，影响贴片检验与维修定位。\\n\\n---\\n\\n### 2. 修复清单（按 `error` \\u003e `warning` \\u003e `info` 排序）\\n\\n#### Priority 1：`error` 级\\n- 无待修复项（`error: 0`）。\\n\\n#### Priority 2：`warning` 级\\n\\n1. **修复 `W001`：解除丝印 `'C1'` 与焊盘 `C1:2` 的重叠（`silk_on_pad`）**\\n   - **步骤 1**：在嘉立创 EDA 专业版中打开工程 `eprj3-example` 的 PCB 文件 `pcb/PCB1.epcb2`。\\n   - **步骤 2**：定位至坐标 `(7.337781 mm, 7.221982 mm)`（即 `(288.889 mil, 284.33 mil)`，对应原文件第 `361` 行记录），选中位号为 `C1` 的器件及其丝印文本 `'C1'`，核对焊盘 `C1:2`（网络 `VCC`，`pad_id: \\\"af904f310668056e:e15\\\"`）与 `'C1'` 的重叠位置。\\n   - **步骤 3**：将丝印文本 `'C1'` 拖动至器件 `C1` 周边无焊盘占位的丝印空白区域（若布局紧凑，可调整丝印朝向或文本尺寸，确保移动后既不压到 `C1` 自身及相邻器件焊盘，也不超出板框）。\\n   - **步骤 4**：保存 `pcb/PCB1.epcb2`；由于工程包含拼板文件 `panel/Panel1.epan2`，保存后同步检查并更新拼板引用。\\n   - **步骤 5**：重新运行本静态规则体检，验证 `silkscreen_clearance` 计数归零（`total_findings: 0`）。\\n\\n#### Priority 3：`info` 级\\n- 无待修复项（`info: 0`）。若后续需要统计测试点覆盖情况，可在规则配置中启用 `W005`（`测试点覆盖统计建议`）后重新执行体检。\\n\",\"duration_seconds\":18.0427293,\"num_turns\":1,\"usage\":{\"input_tokens\":15827,\"output_tokens\":3529,\"thinking_tokens\":2447,\"cache_read_tokens\":0,\"total_tokens\":19356}}\n",
+    "raw": "{\"conversation_id\":\"53e85d32-9ad3-4907-b523-601c178cc475\",\"status\":\"SUCCESS\",\"response\":\"**工程 `eprj3-example` 静态体检结论：`passed: true`**（`total_findings: 1`，`error: 0`，`warning: 1`，`info: 0`）。已启用的全部 `error` 规则（`E001`～`E006`）及 `W002`、`W003`、`W004` 均未检出异常；`W005`（`info`）当前 `enabled: false`。唯一待处理项为 `pcb/PCB1.epcb2` 中的 1 条 `W001` 告警。\\n\\n---\\n\\n### 1. 根因分析（按规则归类）\\n\\n#### `W001`（`silkscreen_clearance`）— 丝印压焊盘 / 丝印出板框（`warning`，共 1 处）\\n\\n- **问题溯源**：\\n  - **告警信息**：`丝印 'C1' 压到焊盘 C1:2`\\n  - **文件与行号**：`pcb/PCB1.epcb2` 第 `361` 行\\n  - **定位对象**：位号 `C1`、网络 `VCC`、焊盘编号 `C1:2`（`pad_id`: `af904f310668056e:e15`）\\n  - **坐标**：`(7.337781 mm, 7.221982 mm)` / `(288.889 mil, 284.33 mil)`\\n  - **具体类型**：`issue: \\\"silk_on_pad\\\"`，`silk_text: \\\"C1\\\"`\\n- **工程成因**：\\n  1. **默认位号丝印位置未避让焊盘**：器件 `C1` 从原理图导入 PCB 或调用封装时，位号文本 `'C1'` 保留在封装默认位置，或布局时未结合周边器件与焊盘做人工调整，导致丝印字符边界侵入焊盘 `C1:2`（网络 `VCC`）的阻焊开窗/铜箔区域。\\n  2. **高密度布局或文本字号/线宽偏大**：在紧凑布板时未缩小位号文本尺寸，或将其直接摆放在器件本体焊盘方向上，造成丝印与焊盘重叠。\\n  3. **旋转/镜像后未重排丝印**：器件旋转或调整方向后，位号 `'C1'` 未同步移至器件空白侧。\\n- **DFM 制造风险**：\\n  - 制板厂通常会对压在焊盘阻焊开窗上的丝印做自动“削切/掏空（clipping）”，导致位号 `'C1'` 残缺、贴片或返修时难以辨认；若未削切而油墨沾附到焊盘表面，可能引发焊盘润湿不良、虚焊或立碑等焊接缺陷。\\n\\n*(注：规则目录中已启用的 `E001`～`E006`、`W002`～`W004` 检出数均为 0，无对应故障项；`W005` 未启用，无统计数据。)*\\n\\n---\\n\\n### 2. 修复清单（按优先级排序）\\n\\n#### P0 — `error` 级别\\n- **无待修复项**（`error: 0`）。\\n\\n#### P1 — `warning` 级别\\n\\n1. **`[W001 / silkscreen_clearance]` 消除丝印 `'C1'` 与焊盘 `C1:2` 重叠**\\n   - **定位目标**：在嘉立创 EDA 专业版中打开工程 `eprj3-example` 下的 `pcb/PCB1.epcb2`，按坐标 `(7.337781 mm, 7.221982 mm)`（即 `(288.889 mil, 284.33 mil)`）或直接搜索位号 `C1` 定位器件（核对网络 `VCC` 对应的焊盘 `C1:2`）。\\n   - **修改步骤**：\\n     1. 选中位号丝印文本 `'C1'`（必要时在“属性”中确认选中对象为丝印文本，而非整个器件封装）。\\n     2. 将 `'C1'` 拖动至 `C1` 周边无焊盘、无过孔且未超出板框的丝印安全区域（优先置于与焊盘连线/极性标识不冲突的一侧，且保持丝印与附近焊盘之间留有足够阻焊安全间距）。\\n     3. 若周边空间受限导致无法完整避让，适当调整 `'C1'` 的旋转角度，或在保证可读性的前提下微调文本字号/线宽，确保其不再与 `C1:2` 及周边任何焊盘重叠。\\n     4. 若工程后续使用拼板文件 `panel\\\\Panel1.epan2`，保存 `pcb/PCB1.epcb2` 后同步刷新拼板引用，确认拼板视图下无新增丝印干涉。\\n   - **验证方式**：保存 `pcb/PCB1.epcb2` 后，在嘉立创 EDA 专业版内运行内置 DRC（检查丝印间距规则），并重新执行本静态体检引擎，确认 `total_findings` 降为 `0`、`silkscreen_clearance` 计数归零。\\n\\n#### P2 — `info` 级别\\n- **无待修复项**（`info: 0`；其中 `W005`“测试点覆盖统计建议”当前为 `enabled: false`）。\\n- **可选建议**：若量产测试（如 ICT/飞针）有测试点覆盖率核查需求，可在规则配置中启用 `W005` 后重新运行一次体检，以便评估关键网络（如已出现的 `VCC` 等）的可测性覆盖情况。\\n\",\"duration_seconds\":17.424597,\"num_turns\":1,\"usage\":{\"input_tokens\":15829,\"output_tokens\":3233,\"thinking_tokens\":1911,\"cache_read_tokens\":0,\"total_tokens\":19062}}\n",
     "adapter_meta": {
-      "conversation_id": "58d41d89-445a-4102-abce-8b5d7df9505d",
+      "conversation_id": "53e85d32-9ad3-4907-b523-601c178cc475",
       "status": "SUCCESS",
-      "duration_seconds": 18.0427293,
+      "duration_seconds": 17.424597,
       "num_turns": 1,
       "usage": {
-        "input_tokens": 15827,
-        "output_tokens": 3529,
-        "thinking_tokens": 2447,
+        "input_tokens": 15829,
+        "output_tokens": 3233,
+        "thinking_tokens": 1911,
         "cache_read_tokens": 0,
-        "total_tokens": 19356
+        "total_tokens": 19062
       }
     },
     "requested_model": "gemini-4-hydrogen-high",

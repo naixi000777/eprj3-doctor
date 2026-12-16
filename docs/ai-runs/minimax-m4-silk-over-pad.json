@@ -15,7 +15,7 @@
   },
   "model": "minimax-m4",
   "api_base": "https://uuapi.io/v1",
-  "requested_at": "2026-12-16T07:19:25+00:00",
+  "requested_at": "2026-12-16T07:39:54+00:00",
   "project_name": "eprj3-example",
   "summary": {
     "total_findings": 1,
@@ -29,36 +29,36 @@
   },
   "provider": "openai-compatible",
   "response_body": {
-    "id": "8fba1fe13c404d8e937cd2cb854cf8f0",
+    "id": "1e6b1de88e7640418ebca4ab0c887794",
     "object": "chat.completion",
-    "created": 1797405562,
+    "created": 1797406791,
     "model": "minimax-m4",
     "usage": {
       "prompt_tokens": 1307,
-      "completion_tokens": 1354,
-      "total_tokens": 2661,
+      "completion_tokens": 1311,
+      "total_tokens": 2618,
       "prompt_tokens_details": {
         "cached_tokens": 1280
       },
       "completion_tokens_details": {
-        "reasoning_tokens": 165
+        "reasoning_tokens": 242
       },
       "input_tokens_details": {
         "cached_tokens": 1280
       },
       "output_tokens_details": {
-        "reasoning_tokens": 165
+        "reasoning_tokens": 242
       },
       "input_tokens": 1307,
-      "output_tokens": 1354
+      "output_tokens": 1311
     },
     "choices": [
       {
         "index": 0,
         "message": {
-          "content": "## 一、体检结论\n\n工程体检已通过，未发现 error 级别问题：\n\n- **总问题数：1**\n- **Warning：1**\n- **Info：0**\n- **Error：0**\n- 唯一问题规则：**W001「丝印压焊盘 / 丝印出板框」**\n\n因此，本次需要处理的是一项 **PCB 丝印布局可制造性/可装配性问题**，不存在报告所列的悬空引脚、位号异常、封装缺失、走线间距、孔环、板框或原理图/PCB 位号不一致等问题。\n\n---\n\n## 二、根因分析\n\n### W001：丝印压焊盘\n\n**报告原文：**\n\n> 丝印 'C1' 压到焊盘 C1:2\n\n**位置信息：**\n\n| 项目 | 内容 |\n|---|---|\n| 文件 | `pcb/PCB1.epcb2` |\n| 行号 | 361 |\n| 关联位号 | `C1` |\n| 网络 | `VCC` |\n| 焊盘 | `C1:2` |\n| 焊盘 ID | `af904f310668056e:e15` |\n| 报告坐标 | X = 7.337781 mm，Y = 7.221982 mm |\n| 丝印文字 | `C1` |\n\n### 可能成因\n\n该问题表明 PCB 上的丝印字符 **“C1”** 与 C1 元件的焊盘 **C1:2** 存在平面重叠。常见工程原因包括：\n\n1. **丝印文字位置偏移**  \n   元件放置或旋转后，丝印字符没有随元件同步重新排布，文字进入焊盘区域。\n\n2. **封装丝印框尺寸与实际焊盘布局不匹配**  \n   封装中的位号文字或丝印轮廓按原厂封装设计，但当前元件方向、间距或局部布局使文字与焊盘发生冲突。\n\n3. **元件间距较紧**  \n   在不移动铜层和焊盘的前提下，丝印文字没有足够的可读空间。\n\n4. **设计时未将丝印避让焊盘作为强制约束**  \n   PCB 中虽然已有 W001 检查规则，但该处未满足规则，或者是在规则检查后才对位号、封装或元件位置进行了调整。\n\n### 影响判断\n\n- 该问题属于 **warning**，不代表当前 PCB 存在电气连接错误。\n- 丝印覆盖焊盘通常不会直接切断铜连接，但可能：\n  - 降低焊盘的可视性和装配识别性；\n  - 在丝印印刷、贴片或返修过程中影响焊盘检查；\n  - 导致位号标识不清晰；\n  - 在要求丝印避让裸露焊盘的工艺中产生制程偏差。\n\n本次报告仅确认 **丝印与焊盘重叠**，未报告丝印出板框问题。\n\n---\n\n## 三、修复清单\n\n当前没有 error 级问题，以下按唯一 warning 给出处理顺序。\n\n### P1：修复 C1 丝印压焊盘问题\n\n**对应规则：** W001  \n**对象：** 丝印 `C1` 与焊盘 `C1:2`  \n**文件：** `pcb/PCB1.epcb2`，第 361 行附近\n\n建议在嘉立创 EDA 专业版中执行：\n\n1. 打开 `pcb/PCB1.epcb2`。\n2. 定位到报告坐标附近：\n   - **X = 7.337781 mm**\n   - **Y = 7.221982 mm**\n3. 检查 C1 的丝印字符是否覆盖焊盘 `C1:2`。\n4. 根据周围可用空间，优先采用以下方式之一：\n   - 将丝印字符 `C1` 移出焊盘及开窗区域；\n   - 调整丝印字符相对焊盘的方向；\n   - 在不影响位号可读性的前提下，缩小字符尺寸或字符间距；\n   - 如该位号属于封装固定丝印，则在封装编辑中调整对应丝印位置，并同步检查该封装的其他使用实例。\n5. 不建议仅为消除告警而删除位号。若必须删除，应先确认板面其他位置已有清晰、唯一且不易混淆的 C1 标识。\n6. 修改后重新运行 DRC，确认：\n   - `C1` 不再压住焊盘 `C1:2`；\n   - C1 位号仍然清晰可读；\n   - 未引入新的丝印重叠或丝印出板框告警。\n\n### 验收标准\n\n- W001 对 C1 的告警消失；\n- 丝印 `C1` 与焊盘 `C1:2` 不再重叠；\n- 不影响 VCC 网络及焊盘电气连接；\n- 位号仍具备良好的装配可读性；\n- 重新检查后没有新增 error 或 warning。\n\n---\n\n## 四、建议的后续通用 DFM 措施\n\n以下为通用建议，不涉及报告中未出现的具体器件或参数：\n\n1. **保持 W001 规则启用**  \n   在原理图转 PCB、封装修改或布局调整后执行 DRC，避免旧版 PCB 在修改后失去丝印避让约束。\n\n2. **封装变更后检查全部实例**  \n   若本次通过修改封装丝印解决，应检查该封装在 PCB 上的所有实例是否存在同类问题。\n\n3. **发布前进行可视化复核**  \n   同时查看 PCB 顶层、底层及装配图，确认位号未被焊盘、阻焊开窗或其他丝印遮挡。\n\n4. **保存并核对版本一致性**  \n   修改完成后重新导出或归档 PCB，确保原理图、封装、PCB 和制造文件中的位号及布局保持同步。",
+          "content": "# 体检结论\n\n该工程体检结果为 **通过（passed: true）**，含义是未发现已启用的 **error 级阻断问题**；并非完全无告警。本次共发现 **1 条 warning**，来自规则 **W001「丝印压焊盘 / 丝印出板框」**，无 error、无 info。\n\n工程中涉及：\n\n- PCB：`pcb\\PCB1.epcb2`\n- 原理图页：`sch\\Schematic1\\P1.esch2`、`P2.esch2`、`P3.esch2`，以及两个仿真页\n- 拼板文件：`panel\\Panel1.epan2`\n\n## 1. 根因分析\n\n### W001：丝印压焊盘 / 丝印出板框\n\n- **规则 ID**：W001\n- **规则名称**：丝印压焊盘 / 丝印出板框\n- **严重级别**：warning\n- **问题对象**：丝印文字 `C1`\n- **重叠焊盘**：`C1:2`\n- **焊盘网络**：`VCC`\n- **位置**：\n  - X：`7.337781 mm`（`288.889 mil`）\n  - Y：`7.221982 mm`（`284.33 mil`）\n- **源文件**：`pcb/PCB1.epcb2`\n- **源位置**：第 `361` 行\n- **附加分类**：`silk_on_pad`\n\n#### 工程成因判断\n\n报告直接表明，PCB 顶层丝印中的位号文字 `C1` 与焊盘 `C1:2` 发生了重叠。可能原因包括：\n\n1. 元件位号采用自动丝印放置后，未根据元件封装及周边焊盘布局进行避让。\n2. `C1` 元件位置、旋转方向或焊盘布局使现有丝印文字落入 `C1:2` 的投影区域。\n3. 布局调整、封装更新或位号重新生成后，原有丝印位置未同步重新检查。\n\n由于报告仅确认丝印与焊盘重叠，不能进一步断言具体是哪种操作造成，也不能确认该焊盘表面是否有阻焊开窗。\n\n#### DFM 风险\n\n- 丝印文字压焊盘可能影响 `C1` 的位号识别和装配标识可读性。\n- 若该焊盘存在阻焊开窗，丝印油墨可能影响焊接区域的可视检查，并存在印油异常风险；报告没有提供阻焊层状态，因此该项需在 PCB 上人工确认。\n- 本项为 warning，未构成当前体检中的制板或装配阻断项。\n\n---\n\n# 2. 修复清单\n\n## 优先级 P1：处理全部 warning\n\n### 1. 修正 `C1` 丝印与焊盘 `C1:2` 的重叠\n\n**对应规则**：W001  \n**目标文件**：`pcb/PCB1.epcb2`  \n**问题位置**：约 `X=7.337781 mm，Y=7.221982 mm`，报告源文件第 `361` 行。\n\n**可执行步骤**：\n\n1. 在嘉立创 EDA 专业版中打开 `pcb/PCB1.epcb2`。\n2. 定位问题焊盘 `C1:2`，该焊盘在报告中关联网络为 `VCC`。\n3. 选中丝印层上的文字 `C1`，检查其与 `C1:2` 的实际重叠关系。\n4. 对丝印文字执行以下任一调整：\n   - 将 `C1` 移至不压焊盘的位置；\n   - 必要时旋转文字或调整文字方向；\n   - 取消自动丝印放置后重新手工排布；\n   - 若位号显示并非装配必需，可隐藏该丝印，但应在装配图或元件属性中保留清晰对应关系。\n5. 同时检查调整后的 `C1` 丝印是否与附近其他焊盘、走线或板框产生新的冲突。\n6. 重新运行工程体检或丝印间距检查，确认 W001 已消除。\n\n**验收标准**：\n\n- 丝印 `C1` 不再覆盖焊盘 `C1:2`。\n- 不产生新的丝印压焊盘或丝印出板框问题。\n- `C1` 位号仍可清晰识别。\n- 不为消除该告警而改变 `C1:2` 所属的 `VCC` 网络连接。\n\n## 后续建议\n\n当前没有 error 级问题，暂无必须优先处理的电气、连通性、位号一致性或走线规则问题。修复 W001 后，建议再次执行完整设计规则检查并导出生产文件，重点复核：\n\n1. 丝印层与焊盘、阻焊开窗的实际叠放效果；\n2. `C1` 在装配视角下是否容易辨认；\n3. 修改后是否存在其他新增的丝印间距告警。\n\n> 本次报告中未发现未连接网络、位号重复或缺失、封装缺失、走线宽度、孔环、板框、BOM/LCSC 编号等问题，因此不应据此虚构额外整改项。",
           "role": "assistant",
-          "reasoning_content": "We need answer Chinese, root cause and prioritized fix. Only one warning. Be careful not invent. Can propose actions grounded. Mention passed true, no errors. Coordinate perhaps cite. Explain C1 silk over pad C1:2 net VCC at location. Could be overlap due placement/text positioning. Remediation move silk, shorten/move, adjust text layer; ensure no silk on exposed pads; verify assembly legibility and no conflict. Maybe rerun DRC. No need say fab necessarily. Distinguish silkscreen doesn't affect copper if actual overlay only, but can affect solder/paste/assembly markings and legibility. Since static report says warning. Don't claim actual issue beyond report. Also root categorization W001. Include exact file line. Mention no need alter net or pad. Generic DFM suggestions. Let's craft."
+          "reasoning_content": "We need answer structured, only report facts. Note passed true yet one warning. Explain no errors. Root cause classification. Repair actionable but not invent. Mention C1 silk overlaps pad C1:2 VCC. Could move silkscreen or adjust text, perhaps verify assembly legibility. Don't assert specific geometry beyond coords. Include file line. Note possible causes framed as likely: placement text auto-generated/overlap, orientation, not cleared. DFM impact: solder mask? Silkscreen on exposed pad can interfere solderability/printing, but severity warning. Be careful solder mask usually covers pads, silk over pad may not affect if mask. Say may impair identification/printing, possibly solder wicking only if exposed. We can state check. Priority only one.\n\nNeed mention passed means no errors, not no findings. Rule categories error/warn info. Action in EDA maybe select silk C1 and move/rotate or hide designator; ensure not overlap pad. Could use \"丝印层\" and check C1:2.\n\nRoot cause: placement relationship insufficient; designator positioned at coordinate. Don't claim. \"可能\". No invented values. Maybe include exact coords.\n\nLet's craft Chinese."
         },
         "refs": null,
         "logprobs": null,
@@ -67,5 +67,5 @@
       }
     ]
   },
-  "request_id": "8fba1fe13c404d8e937cd2cb854cf8f0"
+  "request_id": "1e6b1de88e7640418ebca4ab0c887794"
 }

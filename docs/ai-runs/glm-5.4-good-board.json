@@ -1,6 +1,6 @@
 {
   "request_body": {
-    "model": "kimi-k3.1-pro",
+    "model": "glm-5.4",
     "messages": [
       {
         "role": "system",
@@ -13,9 +13,9 @@
     ],
     "temperature": 0.0
   },
-  "model": "kimi-k3.1-pro",
+  "model": "glm-5.4",
   "api_base": "https://uuapi.io/v1",
-  "requested_at": "2026-12-16T07:16:25+00:00",
+  "requested_at": "2026-12-16T07:36:26+00:00",
   "project_name": "eprj3-example",
   "summary": {
     "total_findings": 0,
@@ -27,28 +27,28 @@
   },
   "provider": "openai-compatible",
   "response_body": {
-    "id": "chatcmpl-1b2a5c58679841f793c86705",
+    "id": "chatcmpl-9064c510fd8d46f2ba8c9d03",
     "object": "chat.completion",
-    "created": 1797405398,
-    "model": "kimi-k3.1-pro",
+    "created": 1797406589,
+    "model": "glm-5.4",
     "choices": [
       {
         "index": 0,
         "message": {
           "role": "assistant",
-          "content": "## 体检结论\n\n该工程静态体检通过。\n\n- `total_findings = 0`\n- `error = 0`\n- `warning = 0`\n- `info = 0`\n- `by_rule = {}`\n- `passed = true`\n- 问题明细为空数组\n\n工程包含 5 个原理图页面、3 个原理图配置、1 个原理图变体、1 个 PCB 文件和 1 个拼板文件。本次规则引擎未报告任何问题，因此没有可归类的 error、warning 或 info 项，也不存在需要按优先级排序的具体修复清单。\n\n## 根因分析\n\n本次无问题明细，不能也不应推断具体设计缺陷或器件问题。根据规则目录，可做如下边界说明：\n\n- 已启用且未命中的检查包括：未连接网络/悬空引脚、位号重复/缺失、封装缺失、丝印压焊盘/丝印出板框、走线宽度与电流不匹配、BOM 汇总与 LCSC C 号缺失、原理图与 PCB 位号不一致、PCB 板框缺失、走线铜边间距预检查、孔环不足。\n- 规则 `W005`“测试点覆盖统计建议”的 `severity` 为 `info`，但 `enabled = false`。因此，本次结果不能证明已经完成测试点覆盖检查。\n- 规则目录中的 `W003`“PCB 板框缺失”与 `W005`“测试点覆盖统计建议”虽然名称接近，但严重级别分别为 `warning` 和 `info`；应以报告原字段为准。\n- `passed = true` 仅表示这份确定性静态规则报告未发现问题，不等同于已经完成电气仿真、信号完整性、电源完整性、热设计、安规、EMC 或完整制造工艺验证。\n- 工程摘要列出 `sch\\Simulation1\\Simulide1.esch2` 与 `sch\\Simulation2\\NGspice1.esch2`，但报告没有提供仿真模型、激励、仿真结果或收敛状态，不能据此认定仿真已经通过。\n\n## 修复清单\n\n按 error、warning、info 的优先级检查结果如下：\n\n1. **Error：0 条，无需修复。**\n2. **Warning：0 条，无需修复。**\n3. **Info：0 条，无需修复。**\n\n因此，本报告没有可执行的定向整改项，也不需要修改报告中的任何位号、器件、网络、封装、坐标或文件。\n\n## 通用 DFM/EDA 建议\n\n以下仅作为投板前的通用复核建议，不代表本工程已存在相应问题：\n\n1. **补充测试点覆盖检查**  \n   当前 `W005` 未启用。若后续需要评估量产测试与维修可测性，可在确认规则引擎适用范围后启用该规则，再重新生成报告；不要根据本次“0 问题”直接认定测试点覆盖充分。\n\n2. **在 EDA 中执行交互式复核**  \n   对原理图重新执行 ERC，对 PCB 重新执行 DRC，并核对原理图与 PCB 的一致性。重点确认静态规则未覆盖的约束，例如差分、阻抗、长度匹配、爬电距离、电气间隙及特殊区域禁布要求。\n\n3. **复核制造与装配输出**  \n   投板前检查 Gerber、钻孔、板框、阻焊、丝印、钢网、坐标和 BOM 等输出是否相互一致，并按目标板厂工艺能力复核最小线宽线距、最小孔径、孔环、阻焊桥及丝印可制造性。具体限值应以实际选定的工艺和板厂能力为准。\n\n4. **单独验证仿真与功能**  \n   对工程中列出的仿真页面分别确认模型可用性、激励条件、仿真设置和结果判据。静态体检通过不能替代仿真通过，也不能替代样机功能、电源、热与 EMC 测试。\n\n5. **保留可追溯的复检记录**  \n   若后续修改设计，应重新运行同一套已启用规则，并保存新的体检报告；若启用 `W005` 或新增其他规则，应将其与本次基线报告区分，避免把不同规则覆盖范围下的结果直接混同。"
+          "content": "# 工程体检报告分析结果\n\n## 一、体检结论\n\n本次对工程 **eprj3-example**（folder 格式）的静态规则体检结果为：**体检通过（passed: true）**。\n\n- 总问题数：0\n- error：0 / warning：0 / info：0\n- 问题明细为空，`by_rule` 统计亦为空\n\n检查覆盖的文件包括：\n- 原理图页：`sch\\Schematic1\\P1.esch2`、`P2.esch2`、`P3.esch2`，以及仿真图页 `sch\\Simulation1\\Simulide1.esch2`、`sch\\Simulation2\\NGspice1.esch2`\n- PCB：`pcb\\PCB1.epcb2`\n- 拼板：`panel\\Panel1.epan2`\n- 相关配置与变体文件：3 个 `.ecfg`、1 个 `.evar`\n\n已启用的规则（E001~E006、W001~W004）均未发现任何违规项，即：无悬空引脚/未连接网络、无位号重复或缺失、无封装缺失、走线载流与铜边间距检查通过、原理图与 PCB 位号一致、无丝印压焊盘/出板框、BOM 汇总正常、板框存在、孔环满足要求。\n\n**由于报告无任何问题条目，无法进行针对具体问题的根因分析，也不存在需要修复的条目。**\n\n## 二、修复清单\n\n**无。** 本次体检 0 error / 0 warning / 0 info，无需执行任何修复步骤。\n\n## 三、通用 DFM 建议（仅供参考，不针对任何具体器件或网络）\n\n1. **补充未覆盖的检查项**：规则 W005（测试点覆盖统计建议，info 级）当前处于关闭状态（enabled: false），如项目有可测试性要求，可考虑在规则引擎中启用。\n2. **仿真图与正式图的区分管理**：工程中包含 `Simulation1`、`Simulation2` 两个仿真原理图目录，交付生产前建议确认 BOM 导出与 PCB 同步时只引用正式图纸 `Schematic1`，避免仿真用器件混入采购清单。\n3. **下单前常规复核**：\n   - 使用嘉立创 EDA 的 DRC/DFT 完整动态检查复核走线间距、泪滴与铺铜（静态规则引擎仅做预检查，不等同于完整 DRC）；\n   - 确认拼板文件 `panel\\Panel1.epan2` 中的 V 割/邮票孔间距符合板厂工艺能力；\n   - 确认 BOM 中关键器件已关联 LCSC C 号（当前检查通过，但新增/替换器件后需重新体检）。\n4. **版本迭代后重新体检**：每次修改原理图、封装或 PCB 后，重新运行体检以保持报告与工程版本一致。\n\n如后续设计变更后再次体检出现具体问题条目，可提供新报告，我将按 error → warning → info 的优先级逐条给出可执行的修复步骤。"
         },
         "finish_reason": "stop"
       }
     ],
     "usage": {
-      "prompt_tokens": 984,
-      "completion_tokens": 905,
-      "total_tokens": 1889,
+      "prompt_tokens": 928,
+      "completion_tokens": 685,
+      "total_tokens": 1613,
       "prompt_tokens_details": {
         "cached_tokens": 0
       }
     }
   },
-  "request_id": "chatcmpl-1b2a5c58679841f793c86705"
+  "request_id": "chatcmpl-9064c510fd8d46f2ba8c9d03"
 }
