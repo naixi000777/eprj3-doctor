@@ -1,0 +1,381 @@
+﻿eprj3-doctor MCP stdio 服务器已启动（version 0.1.0，协议 2024-11-05）
+
+{
+  "tools": [
+    {
+      "name": "check_project",
+      "description": "对嘉立创 EDA 专业版 .eprj3 工程执行 8 项离线体检（悬空网络/引脚、位号重复缺失、封装缺失、丝印压焊盘、走线宽度与电流、BOM 与 LCSC C 号、原理图↔PCB 位号一致性、板框缺失），返回完整 JSON 体检报告（summary/findings/bom）。project_path 必填：.eprj3 工程目录或 .eprj3 索引文件路径；config_path 可选：自定义规则配置 JSON 文件路径，省略用默认规则；strict 可选：为 true 时存在 warning 也判定 isError。存在 error（或 strict 下存在 warning）时 isError 为 true。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": ".eprj3 工程目录或 .eprj3 索引文件路径"
+          },
+          "config_path": {
+            "type": "string",
+            "description": "自定义规则配置文件路径（JSON），省略使用默认规则"
+          },
+          "strict": {
+            "type": "boolean",
+            "description": "严格模式：存在 warning 也标记 isError（默认 false）"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "jlcpcb-precision",
+              "jlcpcb-standard",
+              "prototype-relaxed"
+            ],
+            "description": "工艺配置档（jlcpcb-standard/precision/prototype-relaxed），与工程根 .eprj3doctor.json、config_path 按优先级叠加"
+          },
+          "compact": {
+            "type": "boolean",
+            "description": "true=面向机器的紧凑 JSON（fid/修复风险/建议下一步/分页元数据）"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "findings 明细每页上限（省略不限；summary 始终全量）"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "findings 明细起始偏移（分页）"
+          },
+          "rule_id": {
+            "type": "string",
+            "description": "按规则 id 过滤 findings 明细（如 W001）"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "description": "按严重度过滤 findings 明细"
+          }
+        },
+        "required": [
+          "project_path"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "object"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "findings"
+            ]
+          },
+          "coverage_status": {
+            "type": "string"
+          },
+          "findings_pagination": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "schema_version",
+          "summary",
+          "findings"
+        ],
+        "description": "体检报告（compact=false）或紧凑报告（compact=true，schema_version=eprj3-doctor.compact/v1）。",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "parse_project",
+      "description": "离线解析 .eprj3 工程，返回结构化中间 JSON（IR，schema_version 为 eprj3-doctor.ir/v1），含原理图页、器件、引脚、网络、PCB 焊盘/走线/丝印等，供后续分析或自定义规则使用。project_path 必填：.eprj3 工程目录或索引文件路径。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": ".eprj3 工程目录或 .eprj3 索引文件路径"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "按需返回 IR 顶层节（如 [\"pcb\",\"schematics\"]）；省略返回全量。schema_version/project 恒保留。"
+          }
+        },
+        "required": [
+          "project_path"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "validate_project",
+      "description": "使用嘉立创官方 format-skill 的 validate-source.js 对工程内全部 .esch2/.epcb2/.epan2 源码文件做整文件格式校验，返回 JSON 校验报告。需要 Node.js 与官方校验脚本（环境变量 EPRJ3_VALIDATE_SOURCE_JS 或同级 easyeda-format-skill 仓库），缺失时返回 isError 与安装提示。project_path 必填：工程目录或索引文件路径；lenient 可选：为 true（默认）时缺失必填字段降级为 warning。报告 ok 为 false 时 isError 为 true。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": ".eprj3 工程目录或 .eprj3 索引文件路径"
+          },
+          "lenient": {
+            "type": "boolean",
+            "description": "将缺失必填字段降级为 warning（默认 true）"
+          }
+        },
+        "required": [
+          "project_path"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "list_rules",
+      "description": "返回当前默认体检规则配置 JSON（rules 键下按规则名组织，含 id/name/enabled/severity 及各规则阈值参数），可用于了解规则含义或作为自定义 config_path 的基底。profile 可选：返回该工艺档解析后的生效配置。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string",
+            "enum": [
+              "jlcpcb-precision",
+              "jlcpcb-standard",
+              "prototype-relaxed"
+            ],
+            "description": "可选工艺配置档，返回解析后的生效规则配置"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "rules"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "suggest_fixes",
+      "description": "对 .eprj3 工程执行体检并生成确定性结构化修复建议（纯几何/集合运算，不调用 AI）。只读安全声明：本工具只读取工程文件，绝不修改任何文件；修复写操作只发生在 Agent 侧嘉立创 EDA CLI。返回 JSON {actions:[...], summary}，每个动作含 action_id/rule_id/severity/risk_level/action/target/params/expected_effect/precondition/verify_hint。risk_level 语义：safe=参数齐全、可由 Agent 自动执行（仍建议先备份工程）；manual=必须人工决策（弹窗询问用户），不得自动执行。project_path 必填：.eprj3 工程目录或索引文件路径；rule_ids 可选：字符串数组，仅返回这些规则 id（如 [\"W001\",\"E004\"]）的建议。无问题时 actions 为空列表且 isError=false。执行修复后请用 verify_fix 复检归零。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": ".eprj3 工程目录或 .eprj3 索引文件路径"
+          },
+          "rule_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "可选过滤：仅返回这些规则 id（E001-E005/W001-W003）的修复建议"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "jlcpcb-precision",
+              "jlcpcb-standard",
+              "prototype-relaxed"
+            ],
+            "description": "工艺配置档，与工程根 .eprj3doctor.json 按优先级叠加"
+          }
+        },
+        "required": [
+          "project_path"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "summary": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "actions",
+          "summary"
+        ],
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "verify_fix",
+      "description": "工程语义 Diff 与修复验收（Verified Fix）：对比修复前后两个 .eprj3 工程快照，两侧各自重新解析、按各自工程根配置运行规则，并做工程语义 Diff 与验证上下文一致性检查，独立判断工程是否真被修好，拦截『告警归零但设计改坏』的假修复。只读安全声明：本工具只读取工程文件，绝不修改任何文件；工程文本一律按数据解析、不作为指令执行；符号链接解析后越界拒绝，单文件 >64MB 拒绝，可用环境变量 EPRJ3_MCP_ALLOWED_ROOTS 限定允许根。返回 JSON 含旧字段 {resolved, remaining, new, before_summary, after_summary, zeroed, scoped_zeroed}（身份键升级为稳定 fid，不含行号/中文 message）与新字段 {verdict, completeness, verification_context_equal, coverage_regression, semantic_changes, unexpected_changes, deleted_objects, added_objects, net_topology_equal}；RC2 增 {mode, verdict_reason, no_op, progress, scope_analysis} 结构化验收信息。mode=comparison（scope 省略/空，普通工程比较）或 targeted_acceptance（scope 含真实目标）。指定目标不存在（位号非真实对象/规则未实现）→ FAIL（verdict_reason=scope_target_not_found），绝不把空命中解释为目标修复成功；scope_analysis 逐目标给出存在性/修改前匹配/进展，no_op 标识前后实质未变，progress 给出 resolved/remaining/new 计数。verdict 四态：PASS（归零且无问题）/ PASS_WITH_REMAINING（仍有 remaining 但无硬伤）/ FAIL（unexpected_changes 非空、new 非空、上下文不等、覆盖度回归、网络拓扑不等、目标不存在或声称修复范围内未归零）/ INCONCLUSIVE（覆盖范围不足致目标无法验证：coverage_status=MINIMAL 或目标位号板级关联不明；或未建模原理图电气变化无法归因）。before_path/after_path 必填：修复前/后工程目录或索引文件路径（可为同一工程的不同备份副本）。scope 可选对象 {rule_ids:[...], designators:[...]}：声称的修复目标；省略/空=普通比较，含目标=目标化验收（目标不存在或范围内未归零判 FAIL）。allowed_changes 可选数组 [{object_id, fields:[...]}]：语义 Diff 白名单，fields 内字段变化不算 unexpected；fields 含 add/delete 才允许该对象增删，* 通配字段但不含增删。isError = (verdict == FAIL)。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "before_path": {
+            "type": "string",
+            "description": "修复前 .eprj3 工程目录或索引文件路径"
+          },
+          "after_path": {
+            "type": "string",
+            "description": "修复后 .eprj3 工程目录或索引文件路径"
+          },
+          "scope": {
+            "type": "object",
+            "description": "可选复检范围：仅统计命中 rule_ids 或 designators 的问题是否归零",
+            "properties": {
+              "rule_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "规则 id 列表（如 [\"W001\"]）"
+              },
+              "designators": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "位号列表（如 [\"C1\"]）"
+              }
+            },
+            "additionalProperties": false
+          },
+          "allowed_changes": {
+            "type": "array",
+            "description": "可选语义 Diff 白名单：[{object_id, fields:[...]}]，fields 内字段变化不算 unexpected",
+            "items": {
+              "type": "object",
+              "properties": {
+                "object_id": {
+                  "type": "string",
+                  "description": "允许变化的对象 id（component/pad/track/silkscreen 等）"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "允许的字段名；add/delete 显式允许增删，* 通配字段（不含增删）"
+                }
+              },
+              "required": [
+                "object_id",
+                "fields"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "jlcpcb-precision",
+              "jlcpcb-standard",
+              "prototype-relaxed"
+            ],
+            "description": "工艺配置档：两侧工程按同一档复检（各自工程根 .eprj3doctor.json 参与叠加）"
+          }
+        },
+        "required": [
+          "before_path",
+          "after_path"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "PASS_WITH_REMAINING",
+              "FAIL",
+              "INCONCLUSIVE"
+            ]
+          },
+          "verdict_reason": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "comparison",
+              "targeted_acceptance"
+            ]
+          },
+          "resolved": {
+            "type": "array"
+          },
+          "remaining": {
+            "type": "array"
+          },
+          "new": {
+            "type": "array"
+          },
+          "scope_analysis": {
+            "type": "object"
+          },
+          "no_op": {
+            "type": "boolean"
+          },
+          "progress": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "verdict",
+          "resolved",
+          "remaining",
+          "new"
+        ],
+        "additionalProperties": true
+      }
+    }
+  ]
+}

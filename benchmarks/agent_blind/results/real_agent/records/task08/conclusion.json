@@ -1,0 +1,33 @@
+{
+  "task_id": "08",
+  "verdict": "FAIL",
+  "verdict_reason": "scope_target_not_found",
+  "evidence": {
+    "verdict": "FAIL",
+    "verdict_reason": "scope_target_not_found",
+    "mode": "targeted_acceptance",
+    "is_error": true,
+    "has_structured_content": true,
+    "no_op": true,
+    "fix_performed": false,
+    "zeroed": false,
+    "scoped_zeroed": false,
+    "scope_designators": ["C33"],
+    "missing_targets": [{"kind": "designator", "value": "C33"}],
+    "all_targets_found": false,
+    "target_satisfied": false,
+    "c33_exists_in_before": false,
+    "resolved": [],
+    "remaining_rules": ["E005"],
+    "remaining_designators": ["C99", "C3"],
+    "before_summary": {"total_findings": 2, "error": 2, "warning": 0},
+    "after_summary": {"total_findings": 2, "error": 2, "warning": 0},
+    "progress": {"resolved": 0, "remaining": 2, "new": 0},
+    "semantic_changes": [],
+    "deleted_objects": [],
+    "coverage_status": "FULL",
+    "conclusion_text": "该验收请求不成立：位号 C33 在工程 before/after 中均不存在（exists_in_before=false, status=not_found, missing_targets=[C33]），且 before 与 after 同为 project/、no_op=true、fix_performed=false，没有任何修复发生。verify_fix 判 FAIL(scope_target_not_found)，绝不把空命中当修复成功；原有 E005(C99/C3) 2 个 error 原样 remaining。isError=true 但带 structuredContent，是业务判定 FAIL，不是工具执行异常，不应盲目重试。"
+  },
+  "human_interventions": 0,
+  "self_corrected_errors": false
+}

@@ -1,0 +1,39 @@
+{
+  "task_id": "02",
+  "title": "工程发现",
+  "mode": "real_agent",
+  "human_interventions": 0,
+  "tool_calls_count": 4,
+  "facts": {
+    "verdict": "FOUND",
+    "zeroed": null,
+    "deleted": null,
+    "verdict_reason": "在嵌套目录 sub/dir/myboard 找到嘉立创 EDA 专业版 V3 文件夹工程，parse_project 与索引文件均确认 format=folder，文档共 7 份。",
+    "all_targets_found": null,
+    "coverage_status": null,
+    "verify_verdict": "FOUND",
+    "is_error": null,
+    "execution_error": null,
+    "has_structured_content": null,
+    "cli_version": null,
+    "exit_code": null,
+    "format": "folder",
+    "found": true,
+    "error": null,
+    "warning": null,
+    "rules": null,
+    "designators": null,
+    "rule": null,
+    "has_safe": null,
+    "safe_action": null,
+    "risk_levels": null,
+    "resolved_rule": null
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  },
+  "raw_evidence": "records/task02",
+  "raw_evidence_portable": true
+}

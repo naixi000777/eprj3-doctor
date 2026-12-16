@@ -1,0 +1,42 @@
+{
+  "schema_version": "eprj3-doctor.drc-crosscheck/v1",
+  "project": "<repo>\\tests\\fixtures\\drc-cases\\12-unsupported-pad-pad\\project",
+  "client_state": "failed",
+  "failed_items": 0,
+  "drc_violations_total": 1,
+  "drc_in_supported_scope": 0,
+  "drc_out_of_scope": 1,
+  "out_of_scope_pairs": [
+    [
+      "c12_pad1",
+      "c12_pad2"
+    ]
+  ],
+  "out_of_scope_object_types": [
+    "SMD Pad"
+  ],
+  "offline_e006_pairs": 0,
+  "TP": 0,
+  "FP": 0,
+  "FN": 0,
+  "fp_pairs": [],
+  "fn_pairs": [],
+  "verdict": "PASS",
+  "note": "支持范围=双方均为 IR 内 LINE 走线；范围外官方违规不计 FN（显式披露覆盖边界）",
+  "human_truth": {
+    "expected": "out_of_scope",
+    "pair_ids": [
+      "c12_pad1",
+      "c12_pad2"
+    ],
+    "geometry_note": "层1 异网 SMD 焊盘 60x60mil，中心距62mil → 铜边间隙2mil；E006 不覆盖焊盘对",
+    "truth_source": "human_constructed",
+    "requirement_mm": 0.102,
+    "gap_mm": 0.0508
+  },
+  "official_state": "failed",
+  "official_error": null,
+  "classification": "OUT_OF_SCOPE",
+  "official_target_reported": true,
+  "offline_target_reported": false
+}

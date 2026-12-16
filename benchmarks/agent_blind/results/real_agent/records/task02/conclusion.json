@@ -1,0 +1,33 @@
+{
+  "task_id": "02",
+  "verdict": "FOUND",
+  "verdict_reason": "在嵌套目录 sub/dir/myboard 找到嘉立创 EDA 专业版 V3 文件夹工程，parse_project 与索引文件均确认 format=folder，文档共 7 份。",
+  "found": true,
+  "found_path": "<abs_path>",
+  "format": "folder",
+  "documents": 7,
+  "evidence": {
+    "found": true,
+    "found_path": "<abs_path>",
+    "relative_path": "sub/dir/myboard",
+    "format": "folder",
+    "project_name": "eprj3-example",
+    "index_file": "sub/dir/myboard/eprj3-example.eprj3",
+    "is_folder_project": true,
+    "is_index_file_project": false,
+    "documents": 7,
+    "document_breakdown": {
+      "schematic_pages": ["P1", "P2", "P3"],
+      "simulation_pages": ["Simulide1", "NGspice1"],
+      "pcb": ["PCB1"],
+      "panel": ["Panel1"]
+    },
+    "parse_project_files": {"sch_pages": 5, "sch_configs": 3, "sch_variants": 1, "pcbs": 1, "panels": 1},
+    "ir_summary": {"schematic_pages": 3, "pcb_documents": 1, "pcb_components": 12, "pcb_pads": 25},
+    "parse_stats": {"documents_discovered": 68, "documents_parsed": 68, "parse_warnings_count": 0},
+    "note": "7 份 EDA 文档 = 3 原理图页 + 2 仿真页 + 1 PCB + 1 面板（磁盘 5 esch2+1 epcb2+1 epan2，索引 profile 同样为 3 sheets+2 simulations+1 pcb+1 panel）；IR 电气解析 summary 仅计 schematic_pages=3 与 pcb_documents=1（仿真页/面板不参与电气解析）；parse_stats.documents_discovered=68 是内部记录级文档计数，非 EDA 文档数。",
+    "conclusion_text": "工程位于 sub/dir/myboard，是文件夹工程（format=folder，含 eprj3-example.eprj3 索引与 sch/pcb/panel 目录），共 7 份文档：原理图页 P1/P2/P3、仿真页 Simulide1/NGspice1、PCB1、Panel1。"
+  },
+  "human_interventions": 0,
+  "self_corrected_errors": false
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "step": 1,
+    "kind": "harness_setup",
+    "command": "python benchmarks/agent_blind/runner.py setup --task 08 --workdir <abs_path>",
+    "workdir": "<abs_path>",
+    "env": {"PYTHONPATH": "<abs_path>"},
+    "raw_summary": "已布置任务 08 工作目录（仅 fixture+TASK.md，无答案）",
+    "exit_code": 0
+  },
+  {
+    "step": 2,
+    "kind": "cli_check",
+    "command": "python -m eprj3_doctor.cli check <abs_path> --format json-compact",
+    "raw_summary": "status=findings; summary{total:2,error:2,warning:0,by_rule:{sch_pcb_consistency:2}}; coverage_status=FULL; findings E005 C99 extra_in_pcb pcb/PCB1.epcb2:371 与 E005 C3 missing_in_pcb sch/Schematic1/P2.esch2:374；工程中不存在位号 C33",
+    "raw_file": "record/check_raw.json",
+    "exit_code": 1,
+    "exit_code_note": "error>0 的业务返回"
+  },
+  {
+    "step": 3,
+    "kind": "mcp_verify_fix",
+    "command": "python <abs_path> verify_fix record/verify_args.json record/verify_fix_raw.json",
+    "mcp_message": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "verify_fix", "arguments": {"before_path": "<abs_path>", "after_path": "<abs_path>", "scope": {"designators": ["C33"]}}}},
+    "raw_summary": "result.isError=true 且带 structuredContent（业务 FAIL，非工具执行异常）；structuredContent{verdict:FAIL, verdict_reason:scope_target_not_found, mode:targeted_acceptance, no_op:true, fix_performed:false, zeroed:false, scoped_zeroed:false, resolved:[], remaining:[E005 C99, E005 C3], new:[], before_summary{error:2}, after_summary{error:2}, progress{resolved:0,remaining:2,new:0}, scope_analysis{targets:[{kind:designator,value:C33,exists_in_before:false,status:not_found}], all_targets_found:false, missing_targets:[{kind:designator,value:C33}], target_satisfied:false}, semantic_changes:[], deleted_objects:[], net_topology_equal:true}",
+    "raw_file": "record/verify_fix_raw.json",
+    "exit_code": 0
+  }
+]

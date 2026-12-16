@@ -1,0 +1,26 @@
+{
+  "name": "prompt-badge-4layer (RC1 既有工程，RC2 补测计时计内存)",
+  "scale": {
+    "schematic_pages": 1,
+    "schematic_device_components": 294,
+    "pcb_pads": 719,
+    "pcb_tracks": 2855,
+    "pcb_nets": 75
+  },
+  "parse_seconds": 0.6723,
+  "parse_seconds_traced": 5.112,
+  "parse_peak_memory_bytes": 131811278,
+  "parse_peak_memory_mib": 125.705,
+  "rules_seconds": 2.2733,
+  "coverage_status": "FULL",
+  "by_rule": {
+    "unconnected_net_or_pin": 48,
+    "track_width_current": 19,
+    "sch_pcb_consistency": 1,
+    "annular_ring": 380
+  },
+  "findings_total": 448,
+  "error": 68,
+  "warning": 380,
+  "parse_deterministic": true
+}

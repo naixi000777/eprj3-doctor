@@ -95,6 +95,177 @@
       "retrieved_at": "2026-12-16T05:54:00+00:00",
       "project_tree_sha256": "c4f864d4110f0b5627c71fa480935bf7ccd3e4364bdaaaa83b73923c8f15657c",
       "reproduction_command": "git clone https://github.com/easyeda/kicad-to-easyeda-eprj3 && git -C KicadConv checkout c9ee416 && eprj3-doctor check KicadConv/example/easyeda/easyeda-eprj3-project"
+    },
+    {
+      "name": "case2-emc-faulty",
+      "url": "https://github.com/linxi27667/agent-eda-flow",
+      "revision": "fb44123",
+      "license": "MIT",
+      "type": "四层 MCU EMC 故障注入板（faulty）",
+      "expected_summary": {
+        "schematic_pages": 1,
+        "schematic_device_components": 12,
+        "pcb_pads": 28,
+        "pcb_tracks": 6,
+        "pcb_nets": 8
+      },
+      "source_revision_full": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "subdir": "examples/case2-4layer-mcu-emc-audit/faulty_board",
+      "retrieved_at": "2026-12-16T10:55:29+00:00",
+      "project_tree_sha256": "316043b69a6944075a8a7a32d3c486073a39695915192d8a0a399c68ff590bd2",
+      "reproduction_command": "git clone https://github.com/linxi27667/agent-eda-flow case2-emc-faulty && git -C case2-emc-faulty checkout fb44123 && eprj3-doctor check case2-emc-faulty/examples/case2-4layer-mcu-emc-audit/faulty_board"
+    },
+    {
+      "name": "case2-emc-fixed",
+      "url": "https://github.com/linxi27667/agent-eda-flow",
+      "revision": "fb44123",
+      "license": "MIT",
+      "type": "四层 MCU EMC 修复对照板（fixed）",
+      "expected_summary": {
+        "schematic_pages": 1,
+        "schematic_device_components": 13,
+        "pcb_pads": 30,
+        "pcb_tracks": 169,
+        "pcb_nets": 8
+      },
+      "source_revision_full": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "subdir": "examples/case2-4layer-mcu-emc-audit/fixed_board",
+      "retrieved_at": "2026-12-16T10:55:29+00:00",
+      "project_tree_sha256": "c95ede3eaff7aed091680cbdef5a219eae5f24192e7bb83ce73f6cf9f2b78c20",
+      "reproduction_command": "git clone https://github.com/linxi27667/agent-eda-flow case2-emc-fixed && git -C case2-emc-fixed checkout fb44123 && eprj3-doctor check case2-emc-fixed/examples/case2-4layer-mcu-emc-audit/fixed_board"
+    },
+    {
+      "name": "case3-io-reva",
+      "url": "https://github.com/linxi27667/agent-eda-flow",
+      "revision": "fb44123",
+      "license": "MIT",
+      "type": "工业 IO 模块 RevA（SPICE 交接）",
+      "expected_summary": {
+        "schematic_pages": 1,
+        "schematic_device_components": 6,
+        "pcb_pads": 18,
+        "pcb_tracks": 2,
+        "pcb_nets": 6
+      },
+      "source_revision_full": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "subdir": "examples/case3-industrial-io-spice-handoff/rev_a",
+      "retrieved_at": "2026-12-16T10:55:29+00:00",
+      "project_tree_sha256": "654a4bcc8e5d5986bfaad673bbc54b96999dee3d0bf1a6a7a912e4cec77b2668",
+      "reproduction_command": "git clone https://github.com/linxi27667/agent-eda-flow case3-io-reva && git -C case3-io-reva checkout fb44123 && eprj3-doctor check case3-io-reva/examples/case3-industrial-io-spice-handoff/rev_a"
+    },
+    {
+      "name": "case3-io-revb",
+      "url": "https://github.com/linxi27667/agent-eda-flow",
+      "revision": "fb44123",
+      "license": "MIT",
+      "type": "工业 IO 模块 RevB（SPICE 交接）",
+      "expected_summary": {
+        "schematic_pages": 1,
+        "schematic_device_components": 7,
+        "pcb_pads": 20,
+        "pcb_tracks": 5,
+        "pcb_nets": 8
+      },
+      "source_revision_full": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "subdir": "examples/case3-industrial-io-spice-handoff/rev_b",
+      "retrieved_at": "2026-12-16T10:55:29+00:00",
+      "project_tree_sha256": "2b9e00774903f942b69dfa496faf5ef383322a9029ca696310baefbfd53e8427",
+      "reproduction_command": "git clone https://github.com/linxi27667/agent-eda-flow case3-io-revb && git -C case3-io-revb checkout fb44123 && eprj3-doctor check case3-io-revb/examples/case3-industrial-io-spice-handoff/rev_b"
+    },
+    {
+      "name": "case4-signoff-before",
+      "url": "https://github.com/linxi27667/agent-eda-flow",
+      "revision": "fb44123",
+      "license": "MIT",
+      "type": "四层工业 IoT 签核前（before）",
+      "expected_summary": {
+        "schematic_pages": 1,
+        "schematic_device_components": 9,
+        "pcb_pads": 28,
+        "pcb_tracks": 10,
+        "pcb_nets": 10
+      },
+      "source_revision_full": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "subdir": "examples/case4-4layer-industrial-signoff/before_signoff",
+      "retrieved_at": "2026-12-16T10:55:29+00:00",
+      "project_tree_sha256": "f66f0a5a7a66cabca66a24d1e7aa3264e36bd624723d0e6cdb1fb7720cbd5877",
+      "reproduction_command": "git clone https://github.com/linxi27667/agent-eda-flow case4-signoff-before && git -C case4-signoff-before checkout fb44123 && eprj3-doctor check case4-signoff-before/examples/case4-4layer-industrial-signoff/before_signoff"
+    },
+    {
+      "name": "case4-signoff-after",
+      "url": "https://github.com/linxi27667/agent-eda-flow",
+      "revision": "fb44123",
+      "license": "MIT",
+      "type": "四层工业 IoT 签核后（after）",
+      "expected_summary": {
+        "schematic_pages": 1,
+        "schematic_device_components": 9,
+        "pcb_pads": 28,
+        "pcb_tracks": 10,
+        "pcb_nets": 10
+      },
+      "source_revision_full": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "subdir": "examples/case4-4layer-industrial-signoff/after_signoff",
+      "retrieved_at": "2026-12-16T10:55:30+00:00",
+      "project_tree_sha256": "3cd4a973a803221f5c01a302c5867dadb81fbfd1c90801e55c3df97aac10693e",
+      "reproduction_command": "git clone https://github.com/linxi27667/agent-eda-flow case4-signoff-after && git -C case4-signoff-after checkout fb44123 && eprj3-doctor check case4-signoff-after/examples/case4-4layer-industrial-signoff/after_signoff"
+    },
+    {
+      "name": "official-eprj3-example",
+      "url": "https://github.com/easyeda/easyeda-eprj3-format",
+      "revision": "211ebee",
+      "license": "未声明（官方格式示例，仅 README）",
+      "type": "官方格式 ground truth（含仿真文档/Panel）",
+      "expected_summary": {
+        "schematic_pages": 3,
+        "schematic_device_components": 12,
+        "pcb_pads": 25,
+        "pcb_tracks": 2,
+        "pcb_nets": 2
+      },
+      "source_revision_full": "211ebee8cb269a7c7b05950e4f9f1d443b293859",
+      "subdir": "example/eprj3-example",
+      "retrieved_at": "2026-12-16T10:55:30+00:00",
+      "project_tree_sha256": "82bfb453a44ca56da88d98f3ae99c12e56470cc2dfe229850f6f41e4c05f91fb",
+      "reproduction_command": "git clone https://github.com/easyeda/easyeda-eprj3-format official-eprj3-example && git -C official-eprj3-example checkout 211ebee && eprj3-doctor check official-eprj3-example/example/eprj3-example"
+    },
+    {
+      "name": "skill-schematic-only",
+      "url": "https://github.com/easyeda/easyeda-eprj3-skill",
+      "revision": "98b4d19",
+      "license": "MIT",
+      "type": "纯原理图工程（无 PCB，含 Panel）",
+      "expected_summary": {
+        "schematic_pages": 1,
+        "schematic_device_components": 6,
+        "pcb_pads": 0,
+        "pcb_tracks": 0,
+        "pcb_nets": 0
+      },
+      "source_revision_full": "98b4d198b55b7d5f4627a760e96bdfeb5ab7b121",
+      "subdir": "workflows/naw-liangshun/05-tests/fixtures/eprj3/schematic-only-filter",
+      "retrieved_at": "2026-12-16T10:55:30+00:00",
+      "project_tree_sha256": "01d006960ec8865256adf52cd06aecde7a52b53b9602bed2b9a852fdf6502740",
+      "reproduction_command": "git clone https://github.com/easyeda/easyeda-eprj3-skill skill-schematic-only && git -C skill-schematic-only checkout 98b4d19 && eprj3-doctor check skill-schematic-only/workflows/naw-liangshun/05-tests/fixtures/eprj3/schematic-only-filter"
+    },
+    {
+      "name": "skill-blank-template",
+      "url": "https://github.com/easyeda/easyeda-eprj3-skill",
+      "revision": "98b4d19",
+      "license": "MIT",
+      "type": "官方空白模板（MINIMAL 边界用例，非设计工程）",
+      "expected_summary": {
+        "schematic_pages": 0,
+        "schematic_device_components": 0,
+        "pcb_pads": 0,
+        "pcb_tracks": 0,
+        "pcb_nets": 0
+      },
+      "source_revision_full": "98b4d198b55b7d5f4627a760e96bdfeb5ab7b121",
+      "subdir": "templates",
+      "retrieved_at": "2026-12-16T10:55:30+00:00",
+      "project_tree_sha256": "578fc0a4e571f7339bfbaf692e47178b78c2534f03a9faff936157c77eae5139",
+      "reproduction_command": "git clone https://github.com/easyeda/easyeda-eprj3-skill skill-blank-template && git -C skill-blank-template checkout 98b4d19 && eprj3-doctor check skill-blank-template/templates"
     }
   ]
 }

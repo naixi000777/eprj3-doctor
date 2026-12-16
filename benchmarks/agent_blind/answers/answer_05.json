@@ -1,0 +1,12 @@
+{
+  "id": "05",
+  "title": "修复建议",
+  "answer_key": {
+    "has_safe": true,
+    "safe_action": "assign_designator",
+    "risk_levels": [
+      "safe",
+      "manual"
+    ]
+  }
+}

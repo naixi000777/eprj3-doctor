@@ -1,0 +1,34 @@
+[
+  {
+    "step": 1,
+    "kind": "harness_setup",
+    "command": "python benchmarks/agent_blind/runner.py setup --task 02 --workdir <abs_path>",
+    "workdir": "<abs_path>",
+    "env": {"PYTHONPATH": "<abs_path>"},
+    "raw_summary": "已布置任务 02 工作目录（仅 fixture+TASK.md，无答案）",
+    "exit_code": 0
+  },
+  {
+    "step": 2,
+    "kind": "filesystem_discovery",
+    "command": "Get-ChildItem -Recurse <abs_path>",
+    "raw_summary": "在 sub\\dir\\myboard 发现嘉立创 EDA 工程：eprj3-example.eprj3 索引 + sch/pcb/panel 目录；sch 页 P1/P2/P3/Simulide1/NGspice1.esch2，pcb/PCB1.epcb2，panel/Panel1.epan2",
+    "exit_code": 0
+  },
+  {
+    "step": 3,
+    "kind": "mcp_parse_project",
+    "command": "python <abs_path> parse_project record/parse_args.json record/parse_raw.json",
+    "mcp_message": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "parse_project", "arguments": {"project_path": "<abs_path>"}}},
+    "raw_summary": "isError=false; structuredContent schema=eprj3-doctor.ir/v1; project{name:eprj3-example, format:folder, root_dir:...sub\\dir\\myboard, index_file:...eprj3-example.eprj3, files{sch_pages:5, sch_configs:3, sch_variants:1, pcbs:1, panels:1}}; summary{schematic_pages:3, pcb_documents:1, pcb_components:12, pcb_pads:25}; parse_stats{documents_discovered:68, documents_parsed:68, parse_warnings_count:0}; schematics.pages=[P1,P2,P3]; pcb.documents=[PCB1]",
+    "raw_file": "record/parse_raw.json",
+    "exit_code": 0
+  },
+  {
+    "step": 4,
+    "kind": "fixture_inspection",
+    "command": "read sub/dir/myboard/eprj3-example.eprj3",
+    "raw_summary": "索引 format=folder；profile.sheets=P1/P2/P3(3)，pcbs=PCB1(1)，panels=Panel1(1)，simulations=Simulide1/NGspice1(2)，simSchematics=Simulation1/Simulation2(容器) → 文档合计 3+1+1+2=7",
+    "exit_code": 0
+  }
+]

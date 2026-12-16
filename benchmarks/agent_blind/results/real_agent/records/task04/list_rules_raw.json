@@ -1,0 +1,117 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"rules\": {\"unconnected_net_or_pin\": {\"id\": \"E001\", \"name\": \"未连接网络 / 悬空引脚\", \"enabled\": true, \"severity\": \"error\", \"check_sch_dangling_pins\": true, \"check_pcb_unassigned_pads\": true, \"check_single_pin_nets\": true, \"pin_snap_tolerance_10mil\": 0.5}, \"duplicate_or_missing_designator\": {\"id\": \"E002\", \"name\": \"位号重复 / 缺失\", \"enabled\": true, \"severity\": \"error\", \"placeholder_patterns\": [\"\\\\?$\", \"^$\"]}, \"missing_footprint\": {\"id\": \"E003\", \"name\": \"封装缺失\", \"enabled\": true, \"severity\": \"error\", \"respect_convert_to_pcb\": true}, \"silkscreen_clearance\": {\"id\": \"W001\", \"name\": \"丝印压焊盘 / 丝印出板框\", \"enabled\": true, \"severity\": \"warning\", \"pad_margin_mm\": 0.05, \"outline_margin_mm\": 0.0}, \"track_width_current\": {\"id\": \"E004\", \"name\": \"走线宽度与电流不匹配\", \"enabled\": true, \"severity\": \"error\", \"default_min_width_mm\": 0.15, \"copper_oz\": 1.0, \"temp_rise_c\": 10.0, \"net_rules\": [{\"pattern\": \"^(VCC|VDD|VBUS|VIN|5V|12V|24V|PWR.*)$\", \"current_a\": 1.0, \"min_width_mm\": 0.3}]}, \"bom_and_lcsc_part\": {\"id\": \"W002\", \"name\": \"BOM 汇总与 LCSC C 号缺失\", \"enabled\": true, \"severity\": \"warning\", \"lcsc_pattern\": \"^C\\\\d+$\", \"respect_add_into_bom\": true}, \"sch_pcb_consistency\": {\"id\": \"E005\", \"name\": \"原理图与 PCB 位号不一致\", \"enabled\": true, \"severity\": \"error\", \"respect_convert_to_pcb\": true, \"check_missing_in_pcb\": true, \"check_extra_in_pcb\": true}, \"board_outline_missing\": {\"id\": \"W003\", \"name\": \"PCB 板框缺失\", \"enabled\": true, \"severity\": \"warning\"}, \"clearance\": {\"id\": \"E006\", \"name\": \"走线铜边间距预检查\", \"description\": \"有限几何范围的离线 DFM 预检查（LINE↔LINE），不替代投板前完整 DRC\", \"enabled\": true, \"severity\": \"error\", \"min_clearance_mm\": 0.15}, \"annular_ring\": {\"id\": \"W004\", \"name\": \"孔环不足\", \"description\": \"同心圆形孔子集孔环预检查；偏心/槽孔/非圆/无铜孔不覆盖\", \"enabled\": true, \"severity\": \"warning\", \"min_annular_ring_mm\": 0.15}, \"testpoint_coverage\": {\"id\": \"W005\", \"name\": \"测试点覆盖统计建议\", \"description\": \"未识别到显式测试点的指定网络清单（统计建议，不阻断）\", \"enabled\": false, \"severity\": \"info\", \"net_patterns\": [\"^(VCC|VDD|VBUS|VIN|5V|12V|3V3|GND)$\"]}}}"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "rules": {
+        "unconnected_net_or_pin": {
+          "id": "E001",
+          "name": "未连接网络 / 悬空引脚",
+          "enabled": true,
+          "severity": "error",
+          "check_sch_dangling_pins": true,
+          "check_pcb_unassigned_pads": true,
+          "check_single_pin_nets": true,
+          "pin_snap_tolerance_10mil": 0.5
+        },
+        "duplicate_or_missing_designator": {
+          "id": "E002",
+          "name": "位号重复 / 缺失",
+          "enabled": true,
+          "severity": "error",
+          "placeholder_patterns": [
+            "\\?$",
+            "^$"
+          ]
+        },
+        "missing_footprint": {
+          "id": "E003",
+          "name": "封装缺失",
+          "enabled": true,
+          "severity": "error",
+          "respect_convert_to_pcb": true
+        },
+        "silkscreen_clearance": {
+          "id": "W001",
+          "name": "丝印压焊盘 / 丝印出板框",
+          "enabled": true,
+          "severity": "warning",
+          "pad_margin_mm": 0.05,
+          "outline_margin_mm": 0.0
+        },
+        "track_width_current": {
+          "id": "E004",
+          "name": "走线宽度与电流不匹配",
+          "enabled": true,
+          "severity": "error",
+          "default_min_width_mm": 0.15,
+          "copper_oz": 1.0,
+          "temp_rise_c": 10.0,
+          "net_rules": [
+            {
+              "pattern": "^(VCC|VDD|VBUS|VIN|5V|12V|24V|PWR.*)$",
+              "current_a": 1.0,
+              "min_width_mm": 0.3
+            }
+          ]
+        },
+        "bom_and_lcsc_part": {
+          "id": "W002",
+          "name": "BOM 汇总与 LCSC C 号缺失",
+          "enabled": true,
+          "severity": "warning",
+          "lcsc_pattern": "^C\\d+$",
+          "respect_add_into_bom": true
+        },
+        "sch_pcb_consistency": {
+          "id": "E005",
+          "name": "原理图与 PCB 位号不一致",
+          "enabled": true,
+          "severity": "error",
+          "respect_convert_to_pcb": true,
+          "check_missing_in_pcb": true,
+          "check_extra_in_pcb": true
+        },
+        "board_outline_missing": {
+          "id": "W003",
+          "name": "PCB 板框缺失",
+          "enabled": true,
+          "severity": "warning"
+        },
+        "clearance": {
+          "id": "E006",
+          "name": "走线铜边间距预检查",
+          "description": "有限几何范围的离线 DFM 预检查（LINE↔LINE），不替代投板前完整 DRC",
+          "enabled": true,
+          "severity": "error",
+          "min_clearance_mm": 0.15
+        },
+        "annular_ring": {
+          "id": "W004",
+          "name": "孔环不足",
+          "description": "同心圆形孔子集孔环预检查；偏心/槽孔/非圆/无铜孔不覆盖",
+          "enabled": true,
+          "severity": "warning",
+          "min_annular_ring_mm": 0.15
+        },
+        "testpoint_coverage": {
+          "id": "W005",
+          "name": "测试点覆盖统计建议",
+          "description": "未识别到显式测试点的指定网络清单（统计建议，不阻断）",
+          "enabled": false,
+          "severity": "info",
+          "net_patterns": [
+            "^(VCC|VDD|VBUS|VIN|5V|12V|3V3|GND)$"
+          ]
+        }
+      }
+    }
+  }
+}

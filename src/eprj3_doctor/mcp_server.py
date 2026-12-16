@@ -22,6 +22,7 @@ from typing import Any
 
 from . import __version__
 from . import fix_contract
+from .coverage import build_coverage
 from .project_parser import parse_eprj3_project
 from .rules import run_rules
 from .rules_config import DEFAULT_RULES_CONFIG, PROFILES, load_rules_config
@@ -86,12 +87,19 @@ def _guard_project_path(path_str: Any) -> Path:
     return target
 
 
-def _text_result(text: str, is_error: bool) -> dict[str, Any]:
-    """构造 MCP tools/call 的文本型 result。"""
-    return {
+def _text_result(text: str, is_error: bool, structured: dict[str, Any] | None = None) -> dict[str, Any]:
+    """构造 MCP tools/call result：text 内容（向后兼容）+ 可选 structuredContent（RC2 P0-2）。
+
+    业务结果带 structuredContent（与 outputSchema 对应）；工具执行异常仅 text+isError、
+    不带 structuredContent，据此与业务发现问题明确区分。
+    """
+    result: dict[str, Any] = {
         "content": [{"type": "text", "text": text}],
         "isError": is_error,
     }
+    if structured is not None:
+        result["structuredContent"] = structured
+    return result
 
 
 def _tool_check_project(arguments: dict[str, Any]) -> dict[str, Any]:
@@ -106,17 +114,42 @@ def _tool_check_project(arguments: dict[str, Any]) -> dict[str, Any]:
         profile=arguments.get("profile"),
         project_dir=parsed.project_dir,
     )
-    report = run_rules(parsed.to_dict(), cfg)
+    ir = parsed.to_dict()
+    report = run_rules(ir, cfg)
+    report["coverage"] = build_coverage(
+        ir, cfg, report, profile=arguments.get("profile"), config_path=config_path
+    )
     summary = report["summary"]
     strict = bool(arguments.get("strict", False))
     is_error = summary["error"] > 0 or (strict and summary["warning"] > 0)
-    return _text_result(json.dumps(report, ensure_ascii=False), is_error)
+    limit = arguments.get("limit")
+    offset = arguments.get("offset", 0)
+    rule_id = arguments.get("rule_id")
+    severity = arguments.get("severity")
+    if arguments.get("compact"):
+        from .reporter import render_compact_json
+
+        text = render_compact_json(
+            report, limit=limit, offset=offset, rule_id=rule_id, severity=severity
+        )
+        return _text_result(text, is_error, json.loads(text))
+    if limit is not None or offset or rule_id or severity:
+        from .reporter import page_findings
+
+        page, meta = page_findings(report, limit=limit, offset=offset, rule_id=rule_id, severity=severity)
+        report["findings"] = page
+        report["findings_pagination"] = meta
+    return _text_result(json.dumps(report, ensure_ascii=False), is_error, report)
 
 
 def _tool_parse_project(arguments: dict[str, Any]) -> dict[str, Any]:
     """解析工具：返回工程结构化中间 JSON（IR）文本。"""
     parsed = parse_eprj3_project(_guard_project_path(arguments["project_path"]))
-    return _text_result(json.dumps(parsed.to_dict(), ensure_ascii=False), False)
+    ir = parsed.to_dict()
+    sections = arguments.get("sections")
+    if sections:
+        ir = {k: v for k, v in ir.items() if k in set(sections) or k in ("schema_version", "project")}
+    return _text_result(json.dumps(ir, ensure_ascii=False), False, ir)
 
 
 def _tool_validate_project(arguments: dict[str, Any]) -> dict[str, Any]:
@@ -133,13 +166,13 @@ def _tool_validate_project(arguments: dict[str, Any]) -> dict[str, Any]:
             "指定脚本路径，或将 easyeda-format-skill 仓库放在本仓库同级目录。"
         )
         return _text_result(f"validate_project 执行失败：{exc}\n{hint}", True)
-    return _text_result(json.dumps(report, ensure_ascii=False), not report["ok"])
+    return _text_result(json.dumps(report, ensure_ascii=False), not report["ok"], report)
 
 
 def _tool_list_rules(arguments: dict[str, Any]) -> dict[str, Any]:
     """规则查询工具：返回规则配置 JSON 文本（可选 profile 解析后的生效配置）。"""
     cfg = load_rules_config(profile=arguments.get("profile"))
-    return _text_result(json.dumps(cfg, ensure_ascii=False), False)
+    return _text_result(json.dumps(cfg, ensure_ascii=False), False, cfg)
 
 
 def _tool_suggest_fixes(arguments: dict[str, Any]) -> dict[str, Any]:
@@ -164,7 +197,7 @@ def _tool_suggest_fixes(arguments: dict[str, Any]) -> dict[str, Any]:
         "report": report["summary"],
     }
     payload = {"actions": actions, "summary": summary}
-    return _text_result(json.dumps(payload, ensure_ascii=False), False)
+    return _text_result(json.dumps(payload, ensure_ascii=False), False, payload)
 
 
 def _verification_context(
@@ -207,9 +240,11 @@ def _tool_verify_fix(arguments: dict[str, Any]) -> dict[str, Any]:
     cfg_after = load_rules_config(profile=profile, project_dir=after_parsed.project_dir)
     before_report = run_rules(before_ir, cfg_before)
     after_report = run_rules(after_ir, cfg_after)
+    before_report["coverage"] = build_coverage(before_ir, cfg_before, before_report, profile=profile)
+    after_report["coverage"] = build_coverage(after_ir, cfg_after, after_report, profile=profile)
     scope = arguments.get("scope")
     if scope is not None:
-        unknown = set(scope) - {"rule_ids", "designators"}
+        unknown = set(scope) - {"rule_ids", "designators", "match_mode"}
         if unknown:
             raise ValueError(f"scope 不接受未知键: {', '.join(sorted(unknown))}")
     allowed_changes = arguments.get("allowed_changes")
@@ -234,7 +269,7 @@ def _tool_verify_fix(arguments: dict[str, Any]) -> dict[str, Any]:
         context_before=_verification_context(cfg_before, before_report, profile),
         context_after=_verification_context(cfg_after, after_report, profile),
     )
-    return _text_result(json.dumps(result, ensure_ascii=False), result["verdict"] == "FAIL")
+    return _text_result(json.dumps(result, ensure_ascii=False), result["verdict"] == "FAIL", result)
 
 
 # 工具定义（tools/list 返回）与处理器映射。inputSchema 均为
@@ -389,12 +424,24 @@ _TOOLS: list[dict[str, Any]] = [
             "返回 JSON 含旧字段 {resolved, remaining, new, before_summary, after_summary, zeroed, scoped_zeroed}"
             "（身份键升级为稳定 fid，不含行号/中文 message）与新字段 {verdict, completeness, "
             "verification_context_equal, coverage_regression, semantic_changes, unexpected_changes, "
-            "deleted_objects, added_objects, net_topology_equal}。"
+            "deleted_objects, added_objects, net_topology_equal}；RC2 增 {mode, verdict_reason, no_op, "
+            "progress, scope_analysis} 结构化验收信息。"
+            "mode=comparison（scope 省略/空，普通工程比较）或 targeted_acceptance（scope 含真实目标）。"
+            "指定目标不存在（位号非真实对象/规则未实现）→ FAIL（verdict_reason=scope_target_not_found），"
+            "绝不把空命中解释为目标修复成功；scope_analysis 逐目标给出存在性/修改前匹配/进展，"
+            "no_op 标识前后实质未变，progress 给出 resolved/remaining/new 计数。"
             "verdict 四态：PASS（归零且无问题）/ PASS_WITH_REMAINING（仍有 remaining 但无硬伤）/ "
-            "FAIL（unexpected_changes 非空、new 非空、上下文不等、覆盖度回归、网络拓扑不等或声称修复范围内未归零）/ "
-            "INCONCLUSIVE（MCP 恒给 IR，不出现此态）。completeness 恒为 full。"
+            "FAIL（unexpected_changes 非空、new 非空、上下文不等、覆盖度回归、网络拓扑不等、目标不存在或声称修复范围内未归零）/ "
+            "INCONCLUSIVE（覆盖范围不足致目标无法验证：coverage_status=MINIMAL 或目标位号板级关联不明；"
+            "或目标规则前后均 disabled/na 未实际执行/不适用 verdict_reason=target_rule_disabled/target_rule_na；"
+            "或未建模原理图电气变化无法归因）。scope_analysis.targets 含 execution_before/execution_after（executed/na/disabled）。"
             "before_path/after_path 必填：修复前/后工程目录或索引文件路径（可为同一工程的不同备份副本）。"
-            "scope 可选对象 {rule_ids:[...], designators:[...]}：声称的修复范围，范围内未归零判 FAIL。"
+            "scope 可选对象 {rule_ids:[...], designators:[...], match_mode:any|all}：声称的修复目标；省略/空=普通比较，"
+            "含目标=目标化验收（目标不存在或范围内未归零判 FAIL）。默认 match_mode=any 为并集（命中规则或位号任一），"
+            "match_mode=all 为交集。区分三概念：fix_performed（修复发生：仅关规则/换Profile/删器件使告警消失=false，"
+            "合法修复即使伴随无关风险仍=true，保留 resolved 真实变化）、scope_analysis.target_satisfied（目标满足："
+            "须目标真实存在+范围归零+上下文一致+非删器件刷零，配置不一致/无法核验时=false）、verdict（整体验收）。"
+            "no_op=true 且 fix_performed=false 为无操作健康态/重复验收，不得表述为『本次修复了问题』。"
             "allowed_changes 可选数组 [{object_id, fields:[...]}]：语义 Diff 白名单，fields 内字段变化不算 "
             "unexpected；fields 含 add/delete 才允许该对象增删，* 通配字段但不含增删。"
             "isError = (verdict == FAIL)。"
@@ -412,7 +459,7 @@ _TOOLS: list[dict[str, Any]] = [
                 },
                 "scope": {
                     "type": "object",
-                    "description": "可选复检范围：仅统计命中 rule_ids 或 designators 的问题是否归零",
+                    "description": "可选复检范围。默认 match_mode=any（并集）：命中 rule_ids 或 designators 任一即在范围内；match_mode=all（交集）：须同时满足已给出的两类条件。注意 {rule_ids:[E005],designators:[R1]} 默认匹配所有 E005 或 R1，而非仅 R1 的 E005。",
                     "properties": {
                         "rule_ids": {
                             "type": "array",
@@ -423,6 +470,11 @@ _TOOLS: list[dict[str, Any]] = [
                             "type": "array",
                             "items": {"type": "string"},
                             "description": "位号列表（如 [\"C1\"]）",
+                        },
+                        "match_mode": {
+                            "type": "string",
+                            "enum": ["any", "all"],
+                            "description": "any=并集（默认，旧兼容）；all=交集（仅同时命中 rule_ids 与 designators 的问题）",
                         },
                     },
                     "additionalProperties": False,
@@ -458,6 +510,97 @@ _TOOLS: list[dict[str, Any]] = [
         },
     },
 ]
+
+# ---------------------------------------------------------------------------
+# RC2 P0-2：outputSchema（structuredContent 形状声明）+ 按需查询/分页输入参数。
+# 以注入方式附加，保持工具字面量定义稳定；outputSchema 为成功业务结果形状，
+# 工具执行异常仅 text+isError（无 structuredContent），据此区分业务问题与执行异常。
+# ---------------------------------------------------------------------------
+
+_OUTPUT_SCHEMAS: dict[str, dict[str, Any]] = {
+    "check_project": {
+        "type": "object",
+        "description": "体检报告（compact=false）或紧凑报告（compact=true，schema_version=eprj3-doctor.compact/v1）。",
+        "properties": {
+            "schema_version": {"type": "string"},
+            "summary": {"type": "object"},
+            "findings": {"type": "array", "items": {"type": "object"}},
+            "status": {"type": "string", "enum": ["ok", "findings"]},
+            "coverage_status": {"type": "string"},
+            "findings_pagination": {"type": "object"},
+        },
+        "required": ["schema_version", "summary", "findings"],
+        "additionalProperties": True,
+    },
+    "parse_project": {
+        "type": "object",
+        "properties": {"schema_version": {"type": "string"}},
+        "required": ["schema_version"],
+        "additionalProperties": True,
+    },
+    "validate_project": {
+        "type": "object",
+        "properties": {"ok": {"type": "boolean"}},
+        "required": ["ok"],
+        "additionalProperties": True,
+    },
+    "list_rules": {
+        "type": "object",
+        "properties": {"rules": {"type": "object"}},
+        "required": ["rules"],
+        "additionalProperties": True,
+    },
+    "suggest_fixes": {
+        "type": "object",
+        "properties": {
+            "actions": {"type": "array", "items": {"type": "object"}},
+            "summary": {"type": "object"},
+        },
+        "required": ["actions", "summary"],
+        "additionalProperties": True,
+    },
+    "verify_fix": {
+        "type": "object",
+        "properties": {
+            "verdict": {"type": "string", "enum": ["PASS", "PASS_WITH_REMAINING", "FAIL", "INCONCLUSIVE"]},
+            "verdict_reason": {"type": "string"},
+            "mode": {"type": "string", "enum": ["comparison", "targeted_acceptance"]},
+            "resolved": {"type": "array"},
+            "remaining": {"type": "array"},
+            "new": {"type": "array"},
+            "scope_analysis": {"type": "object"},
+            "no_op": {"type": "boolean"},
+            "progress": {"type": "object"},
+        },
+        "required": ["verdict", "resolved", "remaining", "new"],
+        "additionalProperties": True,
+    },
+}
+
+_EXTRA_INPUT_PROPERTIES: dict[str, dict[str, Any]] = {
+    "check_project": {
+        "compact": {"type": "boolean", "description": "true=面向机器的紧凑 JSON（fid/修复风险/建议下一步/分页元数据）"},
+        "limit": {"type": "integer", "description": "findings 明细每页上限（省略不限；summary 始终全量）"},
+        "offset": {"type": "integer", "description": "findings 明细起始偏移（分页）"},
+        "rule_id": {"type": "string", "description": "按规则 id 过滤 findings 明细（如 W001）"},
+        "severity": {"type": "string", "enum": ["error", "warning", "info"], "description": "按严重度过滤 findings 明细"},
+    },
+    "parse_project": {
+        "sections": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "按需返回 IR 顶层节（如 [\"pcb\",\"schematics\"]）；省略返回全量。schema_version/project 恒保留。",
+        },
+    },
+}
+
+for _tool in _TOOLS:
+    _name = _tool["name"]
+    if _name in _OUTPUT_SCHEMAS:
+        _tool["outputSchema"] = _OUTPUT_SCHEMAS[_name]
+    for _prop, _schema in _EXTRA_INPUT_PROPERTIES.get(_name, {}).items():
+        _tool["inputSchema"]["properties"][_prop] = _schema
+
 
 _TOOL_HANDLERS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     "check_project": _tool_check_project,

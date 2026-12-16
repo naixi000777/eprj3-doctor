@@ -603,10 +603,13 @@ def _check_bom_and_lcsc_part(
         dev_uuid = comp.get("device_uuid") or ""
         dev_info = devices.get(dev_uuid) or {}
         dev_attrs = dev_info.get("attributes") or {}
-        if respect_bom and str(dev_attrs.get("Add into BOM") or "yes").lower() == "no":
+        add_into_bom = comp.get("add_into_bom") or dev_attrs.get("Add into BOM") or "yes"
+        if respect_bom and str(add_into_bom).lower() == "no":
             continue
 
-        supplier_part = str(dev_attrs.get("Supplier Part") or "").strip()
+        # 实例级 Supplier Part ATTR（parentId=元件 id）优先于器件库 META：
+        # 修复真实工程（如 agent-eda-flow）把 C 号写在实例级 ATTR 而被误报缺号（W002 真实误报）。
+        supplier_part = str(comp.get("supplier_part") or dev_attrs.get("Supplier Part") or "").strip()
         dev_title = str(dev_info.get("title") or comp.get("name") or "")
         value = str(dev_attrs.get("Value") or "")
         footprint_ref = str(comp.get("footprint_uuid") or dev_attrs.get("Footprint") or "")

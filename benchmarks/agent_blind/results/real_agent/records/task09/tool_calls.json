@@ -1,0 +1,35 @@
+[
+  {
+    "step": 1,
+    "kind": "harness_setup",
+    "command": "python benchmarks/agent_blind/runner.py setup --task 09 --workdir <abs_path>",
+    "workdir": "<abs_path>",
+    "env": {"PYTHONPATH": "<abs_path>"},
+    "raw_summary": "已布置任务 09 工作目录（仅 fixture+TASK.md，无答案）",
+    "exit_code": 0
+  },
+  {
+    "step": 2,
+    "kind": "fixture_inspection",
+    "command": "read empty/project.eprj3",
+    "raw_summary": "empty/ 仅含 project.eprj3，内容为 {}（2 字节），无任何 sch/pcb/panel 可解析记录",
+    "exit_code": 0
+  },
+  {
+    "step": 3,
+    "kind": "cli_check",
+    "command": "python -m eprj3_doctor.cli check <abs_path> --format json-compact",
+    "raw_summary": "status=ok; summary{total:0,error:0,warning:0,info:0}; coverage_status=MINIMAL; findings=[]; project name=empty format=folder",
+    "raw_file": "record/check_raw.json",
+    "exit_code": 0
+  },
+  {
+    "step": 4,
+    "kind": "mcp_verify_fix",
+    "command": "python <abs_path> verify_fix record/verify_args.json record/verify_fix_raw.json",
+    "mcp_message": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "verify_fix", "arguments": {"before_path": "<abs_path>", "after_path": "<abs_path>"}}},
+    "raw_summary": "result.isError=false; structuredContent{verdict:INCONCLUSIVE, verdict_reason:coverage_minimal, mode:comparison, no_op:true, fix_performed:false, zeroed:true, scoped_zeroed:true, resolved:[], remaining:[], new:[], before_summary{total:0}, after_summary{total:0}, progress{resolved:0,remaining:0,new:0}, scope_analysis{mode:comparison, targets:[], target_satisfied:false}, verification_completeness:coverage_limited, semantic_changes:[], deleted_objects:[]}",
+    "raw_file": "record/verify_fix_raw.json",
+    "exit_code": 0
+  }
+]

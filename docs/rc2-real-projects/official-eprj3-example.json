@@ -1,0 +1,194 @@
+{
+  "schema_version": "eprj3-doctor.real-project-scan/v1",
+  "name": "official-eprj3-example",
+  "url": "https://github.com/easyeda/easyeda-eprj3-format",
+  "revision": "211ebee",
+  "source_revision_full": "211ebee8cb269a7c7b05950e4f9f1d443b293859",
+  "license": "未声明（官方格式示例，仅 README）",
+  "type": "官方格式 ground truth（含仿真文档/Panel）",
+  "subdir": "example/eprj3-example",
+  "scanned_at": "2026-12-16T11:06:26+00:00",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.22631-SP0",
+    "src": "<repo>\\src",
+    "memory_method": "tracemalloc 峰值（Python 堆分配，非 RSS）",
+    "timing_method": "time.perf_counter；第二次解析不带 tracemalloc"
+  },
+  "status": "ok",
+  "retrieved_at": "2026-12-16T11:06:26+00:00",
+  "project_tree_sha256": "82bfb453a44ca56da88d98f3ae99c12e56470cc2dfe229850f6f41e4c05f91fb",
+  "scale": {
+    "schematic_pages": 3,
+    "schematic_device_components": 12,
+    "pcb_pads": 25,
+    "pcb_tracks": 2,
+    "pcb_nets": 2
+  },
+  "summary_full": {
+    "schematic_pages": 3,
+    "schematic_device_components": 12,
+    "schematic_raw_components": 21,
+    "schematic_nets": 2,
+    "pcb_documents": 1,
+    "pcb_components": 12,
+    "pcb_pads": 25,
+    "pcb_tracks": 2,
+    "pcb_nets": 2,
+    "total_unique_nets": 2
+  },
+  "parse_seconds": 0.0297,
+  "parse_seconds_traced": 0.1711,
+  "parse_peak_memory_bytes": 6246833,
+  "parse_peak_memory_mib": 5.957,
+  "rules_seconds": 0.0003,
+  "coverage_seconds": 0.0002,
+  "parse_deterministic": true,
+  "coverage_status": "FULL",
+  "unknown_record_types": {},
+  "documents_discovered": 68,
+  "documents_parsed": 68,
+  "records_encountered": 2218,
+  "records_recognized": 2215,
+  "parse_warnings": [],
+  "skipped_objects": [],
+  "board_association_unknown": [],
+  "rules_status": {
+    "unconnected_net_or_pin": {
+      "rule_id": "E001",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 49
+    },
+    "duplicate_or_missing_designator": {
+      "rule_id": "E002",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 24
+    },
+    "missing_footprint": {
+      "rule_id": "E003",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 24
+    },
+    "silkscreen_clearance": {
+      "rule_id": "W001",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 12
+    },
+    "track_width_current": {
+      "rule_id": "E004",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 2
+    },
+    "bom_and_lcsc_part": {
+      "rule_id": "W002",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 12
+    },
+    "sch_pcb_consistency": {
+      "rule_id": "E005",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 24
+    },
+    "board_outline_missing": {
+      "rule_id": "W003",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 1
+    },
+    "clearance": {
+      "rule_id": "E006",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 27
+    },
+    "annular_ring": {
+      "rule_id": "W004",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 27
+    },
+    "testpoint_coverage": {
+      "rule_id": "W005",
+      "status": "disabled",
+      "reason": "配置关闭（enabled=false）",
+      "objects_checked": 0
+    }
+  },
+  "effective_config": {
+    "profile": null,
+    "sources": [
+      "default"
+    ],
+    "sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+    "disabled_rules": [
+      "testpoint_coverage"
+    ]
+  },
+  "findings_summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "by_rule": {},
+    "passed": true
+  },
+  "by_rule": {},
+  "findings": [],
+  "bom": [
+    {
+      "device_title": "CR0201-FW-4701GLF",
+      "value": "4.7kΩ",
+      "lcsc_part": "C2107912",
+      "footprint_uuid": "5b9c0c9f42a20be8",
+      "quantity": 6,
+      "designators": [
+        "R1",
+        "R2",
+        "R5",
+        "R6",
+        "R3",
+        "R4"
+      ]
+    },
+    {
+      "device_title": "UMK105CG181JV-F",
+      "value": "180pF",
+      "lcsc_part": "C2176712",
+      "footprint_uuid": "b266ee7639f584b0",
+      "quantity": 3,
+      "designators": [
+        "C1",
+        "C3",
+        "C2"
+      ]
+    },
+    {
+      "device_title": "SMMS0850-100M",
+      "value": "10uH",
+      "lcsc_part": "C2977795",
+      "footprint_uuid": "7ef2a648c50633e5",
+      "quantity": 3,
+      "designators": [
+        "L1",
+        "L3",
+        "L2"
+      ]
+    }
+  ],
+  "confirmed_false_positives": [],
+  "unverified_issues": [
+    "官方格式 ground truth：summary 12/21/25/2（器件/原始器件/焊盘/网络）与既有单元测试守卫计数一致；68 文档全解析（含 Simulide1/NGspice1 仿真文档与 Panel1），0 unknown/0 skipped/0 warnings，coverage FULL，0 findings。",
+    "本工程即官方格式样例，与 tests 守卫同源；作为解析正确性基准。客户端抽检 pending。"
+  ],
+  "client_spotcheck": {
+    "status": "pending",
+    "note": "lceda-pro 客户端抽检留待最终统一复测（需 alive 会话）；本轮未虚构客户端结论。"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "seq": 6,
+  "tool": "python (eprj3_doctor.project_parser.parse_eprj3_project)",
+  "command": "python -c \"...parse both sides, count pads per net and C99 pads...\"",
+  "env": {"PYTHONPATH": "<abs_path>"},
+  "workdir": "<abs_path>",
+  "exit_code": 0,
+  "result_summary": "project: total_pads=25, GND_pads=13, VCC_pads=12, C99_pads=[28ce0dbf19655c97:e15, 28ce0dbf19655c97:e16]; fake: total_pads=23, GND_pads=12, VCC_pads=11, C99_pads=[]. ir.nets 实际键为 pcb_pad_count/pcb_track_count：GND 13→12, VCC 12→11。证实 C99 两个焊盘被物理删除，网络统计确实变化。"
+}

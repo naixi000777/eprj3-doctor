@@ -1,0 +1,46 @@
+{
+  "task_id": "05",
+  "title": "修复建议",
+  "mode": "real_agent",
+  "human_interventions": 0,
+  "tool_calls_count": 3,
+  "facts": {
+    "verdict": "SUGGESTED",
+    "zeroed": null,
+    "deleted": null,
+    "verdict_reason": "suggest_fixes 给出 6 条可执行动作：1 条 safe（A005 assign_designator，参数 component_id=1f43909cc2d0e6f7、suggested_designator=U1），5 条 manual（4×connect_pin_or_net + 1×draw_board_outline），与体检 6 个发现一一对应。",
+    "all_targets_found": null,
+    "coverage_status": "FULL",
+    "verify_verdict": "SUGGESTED",
+    "is_error": null,
+    "execution_error": null,
+    "has_structured_content": null,
+    "cli_version": null,
+    "exit_code": null,
+    "format": null,
+    "found": null,
+    "error": null,
+    "warning": null,
+    "rules": [
+      "E001",
+      "E002",
+      "W003"
+    ],
+    "designators": null,
+    "rule": null,
+    "has_safe": true,
+    "safe_action": "assign_designator",
+    "risk_levels": [
+      "safe",
+      "manual"
+    ],
+    "resolved_rule": null
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  },
+  "raw_evidence": "records/task05",
+  "raw_evidence_portable": true
+}

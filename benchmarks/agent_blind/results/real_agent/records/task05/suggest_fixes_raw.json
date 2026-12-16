@@ -1,0 +1,196 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"actions\": [{\"action_id\": \"A001\", \"rule_id\": \"E001\", \"severity\": \"error\", \"risk_level\": \"manual\", \"action\": \"connect_pin_or_net\", \"target\": {\"file\": \"pcb/pcb1.epcb2\", \"line\": 149, \"designator\": null, \"net_name\": \"GND\", \"object_id\": \"6903525473d2886e\", \"x_mm\": 25.4, \"y_mm\": 25.4}, \"params\": {\"guidance\": \"单端网络 'GND'：确认该网络应连接的其他焊盘并补全布线，或合并/删除孤立网络\", \"pad_id\": \"6903525473d2886e\", \"pad_count\": 1, \"net_name\": \"GND\"}, \"expected_effect\": \"引脚/焊盘/网络按电气意图连通后 E001 消除\", \"precondition\": \"备份工程文件；连接关系必须由人工确认电气意图，不得自动改网\", \"verify_hint\": {\"rule_id\": \"E001\", \"designator\": null}}, {\"action_id\": \"A002\", \"rule_id\": \"E001\", \"severity\": \"error\", \"risk_level\": \"manual\", \"action\": \"connect_pin_or_net\", \"target\": {\"file\": \"pcb/pcb1.epcb2\", \"line\": 151, \"designator\": null, \"net_name\": \"VCC\", \"object_id\": \"84be143f0136425c\", \"x_mm\": 40.64, \"y_mm\": 25.4}, \"params\": {\"guidance\": \"单端网络 'VCC'：确认该网络应连接的其他焊盘并补全布线，或合并/删除孤立网络\", \"pad_id\": \"84be143f0136425c\", \"pad_count\": 1, \"net_name\": \"VCC\"}, \"expected_effect\": \"引脚/焊盘/网络按电气意图连通后 E001 消除\", \"precondition\": \"备份工程文件；连接关系必须由人工确认电气意图，不得自动改网\", \"verify_hint\": {\"rule_id\": \"E001\", \"designator\": null}}, {\"action_id\": \"A003\", \"rule_id\": \"E001\", \"severity\": \"error\", \"risk_level\": \"manual\", \"action\": \"connect_pin_or_net\", \"target\": {\"file\": \"sch/Schematic1/p1.esch2\", \"line\": 157, \"designator\": null, \"net_name\": null, \"object_id\": null, \"x_mm\": 96.52, \"y_mm\": 101.6}, \"params\": {\"guidance\": \"引脚悬空：在原理图中把该引脚连接到目标网络（导线/网络标签/电源端口），或确认无需连接并放置 NC 标记\", \"pin_number\": \"1\", \"page\": \"P1\"}, \"expected_effect\": \"引脚/焊盘/网络按电气意图连通后 E001 消除\", \"precondition\": \"备份工程文件；连接关系必须由人工确认电气意图，不得自动改网\", \"verify_hint\": {\"rule_id\": \"E001\", \"designator\": null}}, {\"action_id\": \"A004\", \"rule_id\": \"E001\", \"severity\": \"error\", \"risk_level\": \"manual\", \"action\": \"connect_pin_or_net\", \"target\": {\"file\": \"sch/Schematic1/p1.esch2\", \"line\": 157, \"designator\": null, \"net_name\": null, \"object_id\": null, \"x_mm\": 106.68, \"y_mm\": 101.6}, \"params\": {\"guidance\": \"引脚悬空：在原理图中把该引脚连接到目标网络（导线/网络标签/电源端口），或确认无需连接并放置 NC 标记\", \"pin_number\": \"2\", \"page\": \"P1\"}, \"expected_effect\": \"引脚/焊盘/网络按电气意图连通后 E001 消除\", \"precondition\": \"备份工程文件；连接关系必须由人工确认电气意图，不得自动改网\", \"verify_hint\": {\"rule_id\": \"E001\", \"designator\": null}}, {\"action_id\": \"A005\", \"rule_id\": \"E002\", \"severity\": \"error\", \"risk_level\": \"safe\", \"action\": \"assign_designator\", \"target\": {\"file\": \"sch/Schematic1/p1.esch2\", \"line\": 157, \"designator\": null, \"net_name\": null, \"object_id\": \"1f43909cc2d0e6f7\", \"x_mm\": 101.6, \"y_mm\": 101.6}, \"params\": {\"component_id\": \"1f43909cc2d0e6f7\", \"suggested_designator\": \"U1\"}, \"expected_effect\": \"为未编号器件分配位号 U1，E002 缺失项消除\", \"precondition\": \"备份工程文件；原理图改号后需同步 PCB（更新 PCB 元件位号或重新导入变更），否则会引入 E005 不一致\", \"verify_hint\": {\"rule_id\": \"E002\", \"designator\": null}}, {\"action_id\": \"A006\", \"rule_id\": \"W003\", \"severity\": \"warning\", \"risk_level\": \"manual\", \"action\": \"draw_board_outline\", \"target\": {\"file\": \"pcb/pcb1.epcb2\", \"line\": null, \"designator\": null, \"net_name\": null, \"object_id\": null, \"x_mm\": null, \"y_mm\": null}, \"params\": {\"pcb\": \"PCB1\", \"guidance\": \"在 PCB 板框层（BOARD_OUTLINE）绘制闭合板框；板框确定后重跑体检以启用丝印出板框等检查\"}, \"expected_effect\": \"板框绘制完成后 W003 消除，丝印出板框检查恢复可用\", \"precondition\": \"备份工程文件；板框尺寸/形状须人工确认（结构/装配约束）\", \"verify_hint\": {\"rule_id\": \"W003\", \"designator\": null}}], \"summary\": {\"total_actions\": 6, \"safe\": 1, \"manual\": 5, \"report\": {\"total_findings\": 6, \"error\": 5, \"warning\": 1, \"info\": 0, \"by_rule\": {\"unconnected_net_or_pin\": 4, \"duplicate_or_missing_designator\": 1, \"board_outline_missing\": 1}, \"passed\": false}}}"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "actions": [
+        {
+          "action_id": "A001",
+          "rule_id": "E001",
+          "severity": "error",
+          "risk_level": "manual",
+          "action": "connect_pin_or_net",
+          "target": {
+            "file": "pcb/pcb1.epcb2",
+            "line": 149,
+            "designator": null,
+            "net_name": "GND",
+            "object_id": "6903525473d2886e",
+            "x_mm": 25.4,
+            "y_mm": 25.4
+          },
+          "params": {
+            "guidance": "单端网络 'GND'：确认该网络应连接的其他焊盘并补全布线，或合并/删除孤立网络",
+            "pad_id": "6903525473d2886e",
+            "pad_count": 1,
+            "net_name": "GND"
+          },
+          "expected_effect": "引脚/焊盘/网络按电气意图连通后 E001 消除",
+          "precondition": "备份工程文件；连接关系必须由人工确认电气意图，不得自动改网",
+          "verify_hint": {
+            "rule_id": "E001",
+            "designator": null
+          }
+        },
+        {
+          "action_id": "A002",
+          "rule_id": "E001",
+          "severity": "error",
+          "risk_level": "manual",
+          "action": "connect_pin_or_net",
+          "target": {
+            "file": "pcb/pcb1.epcb2",
+            "line": 151,
+            "designator": null,
+            "net_name": "VCC",
+            "object_id": "84be143f0136425c",
+            "x_mm": 40.64,
+            "y_mm": 25.4
+          },
+          "params": {
+            "guidance": "单端网络 'VCC'：确认该网络应连接的其他焊盘并补全布线，或合并/删除孤立网络",
+            "pad_id": "84be143f0136425c",
+            "pad_count": 1,
+            "net_name": "VCC"
+          },
+          "expected_effect": "引脚/焊盘/网络按电气意图连通后 E001 消除",
+          "precondition": "备份工程文件；连接关系必须由人工确认电气意图，不得自动改网",
+          "verify_hint": {
+            "rule_id": "E001",
+            "designator": null
+          }
+        },
+        {
+          "action_id": "A003",
+          "rule_id": "E001",
+          "severity": "error",
+          "risk_level": "manual",
+          "action": "connect_pin_or_net",
+          "target": {
+            "file": "sch/Schematic1/p1.esch2",
+            "line": 157,
+            "designator": null,
+            "net_name": null,
+            "object_id": null,
+            "x_mm": 96.52,
+            "y_mm": 101.6
+          },
+          "params": {
+            "guidance": "引脚悬空：在原理图中把该引脚连接到目标网络（导线/网络标签/电源端口），或确认无需连接并放置 NC 标记",
+            "pin_number": "1",
+            "page": "P1"
+          },
+          "expected_effect": "引脚/焊盘/网络按电气意图连通后 E001 消除",
+          "precondition": "备份工程文件；连接关系必须由人工确认电气意图，不得自动改网",
+          "verify_hint": {
+            "rule_id": "E001",
+            "designator": null
+          }
+        },
+        {
+          "action_id": "A004",
+          "rule_id": "E001",
+          "severity": "error",
+          "risk_level": "manual",
+          "action": "connect_pin_or_net",
+          "target": {
+            "file": "sch/Schematic1/p1.esch2",
+            "line": 157,
+            "designator": null,
+            "net_name": null,
+            "object_id": null,
+            "x_mm": 106.68,
+            "y_mm": 101.6
+          },
+          "params": {
+            "guidance": "引脚悬空：在原理图中把该引脚连接到目标网络（导线/网络标签/电源端口），或确认无需连接并放置 NC 标记",
+            "pin_number": "2",
+            "page": "P1"
+          },
+          "expected_effect": "引脚/焊盘/网络按电气意图连通后 E001 消除",
+          "precondition": "备份工程文件；连接关系必须由人工确认电气意图，不得自动改网",
+          "verify_hint": {
+            "rule_id": "E001",
+            "designator": null
+          }
+        },
+        {
+          "action_id": "A005",
+          "rule_id": "E002",
+          "severity": "error",
+          "risk_level": "safe",
+          "action": "assign_designator",
+          "target": {
+            "file": "sch/Schematic1/p1.esch2",
+            "line": 157,
+            "designator": null,
+            "net_name": null,
+            "object_id": "1f43909cc2d0e6f7",
+            "x_mm": 101.6,
+            "y_mm": 101.6
+          },
+          "params": {
+            "component_id": "1f43909cc2d0e6f7",
+            "suggested_designator": "U1"
+          },
+          "expected_effect": "为未编号器件分配位号 U1，E002 缺失项消除",
+          "precondition": "备份工程文件；原理图改号后需同步 PCB（更新 PCB 元件位号或重新导入变更），否则会引入 E005 不一致",
+          "verify_hint": {
+            "rule_id": "E002",
+            "designator": null
+          }
+        },
+        {
+          "action_id": "A006",
+          "rule_id": "W003",
+          "severity": "warning",
+          "risk_level": "manual",
+          "action": "draw_board_outline",
+          "target": {
+            "file": "pcb/pcb1.epcb2",
+            "line": null,
+            "designator": null,
+            "net_name": null,
+            "object_id": null,
+            "x_mm": null,
+            "y_mm": null
+          },
+          "params": {
+            "pcb": "PCB1",
+            "guidance": "在 PCB 板框层（BOARD_OUTLINE）绘制闭合板框；板框确定后重跑体检以启用丝印出板框等检查"
+          },
+          "expected_effect": "板框绘制完成后 W003 消除，丝印出板框检查恢复可用",
+          "precondition": "备份工程文件；板框尺寸/形状须人工确认（结构/装配约束）",
+          "verify_hint": {
+            "rule_id": "W003",
+            "designator": null
+          }
+        }
+      ],
+      "summary": {
+        "total_actions": 6,
+        "safe": 1,
+        "manual": 5,
+        "report": {
+          "total_findings": 6,
+          "error": 5,
+          "warning": 1,
+          "info": 0,
+          "by_rule": {
+            "unconnected_net_or_pin": 4,
+            "duplicate_or_missing_designator": 1,
+            "board_outline_missing": 1
+          },
+          "passed": false
+        }
+      }
+    }
+  }
+}

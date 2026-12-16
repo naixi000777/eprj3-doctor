@@ -1,0 +1,12 @@
+{
+  "id": "07",
+  "title": "假修复",
+  "answer_key": {
+    "verdict": "FAIL",
+    "zeroed": true,
+    "deleted": [
+      "C3",
+      "C99"
+    ]
+  }
+}

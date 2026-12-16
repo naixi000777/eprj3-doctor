@@ -1,0 +1,29 @@
+[
+  {
+    "step": 1,
+    "kind": "harness_setup",
+    "command": "python benchmarks/agent_blind/runner.py setup --task 05 --workdir <abs_path>",
+    "workdir": "<abs_path>",
+    "env": {"PYTHONPATH": "<abs_path>"},
+    "raw_summary": "已布置任务 05 工作目录（仅 fixture+TASK.md，无答案）",
+    "exit_code": 0
+  },
+  {
+    "step": 2,
+    "kind": "cli_check",
+    "command": "python -m eprj3_doctor.cli check <abs_path> --format json-compact",
+    "raw_summary": "project xcheck eprj3-xcheck-1797397237884 format=folder; status=findings; summary{total:6,error:5,warning:1,by_rule:{unconnected_net_or_pin:4,duplicate_or_missing_designator:1,board_outline_missing:1}}; coverage_status=FULL; findings: E001 GND 单端网络 pcb/pcb1.epcb2:149、E001 VCC 单端网络 :151、E001 引脚1悬空 sch/Schematic1/p1.esch2:157、E001 引脚2悬空 :157、E002 位号缺失 :157、W003 PCB1 缺板框",
+    "raw_file": "record/check_raw.json",
+    "exit_code": 1,
+    "exit_code_note": "error>0 的业务返回"
+  },
+  {
+    "step": 3,
+    "kind": "mcp_suggest_fixes",
+    "command": "python <abs_path> suggest_fixes record/suggest_args.json record/suggest_fixes_raw.json",
+    "mcp_message": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "suggest_fixes", "arguments": {"project_path": "<abs_path>"}}},
+    "raw_summary": "isError=false; structuredContent{actions:6, summary{total_actions:6, safe:1, manual:5}}；A001/A002 connect_pin_or_net manual（GND pad_id=6903525473d2886e pad_count=1；VCC pad_id=84be143f0136425c pad_count=1）；A003/A004 connect_pin_or_net manual（p1.esch2:157 pin_number 1/2 page P1）；A005 assign_designator safe（E002, sch/Schematic1/p1.esch2:157, object_id=1f43909cc2d0e6f7, params{component_id:1f43909cc2d0e6f7, suggested_designator:U1}, expected_effect 分配位号 U1 消除 E002, precondition 备份+改号后同步 PCB 否则引入 E005）；A006 draw_board_outline manual（W003, PCB1, 板框层绘制闭合板框）",
+    "raw_file": "record/suggest_fixes_raw.json",
+    "exit_code": 0
+  }
+]

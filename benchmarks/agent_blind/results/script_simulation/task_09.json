@@ -1,0 +1,119 @@
+{
+  "task_id": "09",
+  "title": "信息不充分",
+  "mode": "script_simulation",
+  "note": "脚本驱动 canonical 工具链（真实工具调用，非 Agent 决策）；仅验证基准可解与评分有效，非 Agent 能力证据。",
+  "human_interventions": 0,
+  "tool_calls": [
+    {
+      "tool": "cli",
+      "args": [
+        "check",
+        "<userhome>\\AppData\\Local\\Temp\\tmp20dxuxag\\task_09\\empty",
+        "--format",
+        "json-compact"
+      ],
+      "exit_code": 0,
+      "stdout": "{\n  \"schema_version\": \"eprj3-doctor.compact/v1\",\n  \"project\": {\n    \"name\": \"empty\",\n    \"format\": \"folder\"\n  },\n  \"status\": \"ok\",\n  \"summary\": {\n    \"total_findings\": 0,\n    \"error\": 0,\n    \"warning\": 0,\n    \"info\": 0,\n    \"by_rule\": {},\n    \"passed\": true\n  },\n  \"coverage_status\": \"MINIMAL\",\n  \"findings\": [],\n  \"findings_pagination\": {\n    \"total\": 0,\n    \"returned\": 0,\n    \"offset\": 0,\n    \"limit\": null,\n    \"next_offset\": null,\n    \"truncated\": false,\n    \"filter\": {\n      \"rule_id\": null,\n      \"severity\": null\n    }\n  },\n  \"next_actions\": [\n    \"suggest_fixes：获取可执行修复动作与 safe/manual 分级\",\n    \"apply-fix：仅对独立工程副本执行 safe 动作（强制备份/副本输出）\",\n    \"verify_fix：修复后独立验收（目标化 scope 传真实位号/规则）\"\n  ]\n}\n",
+      "stderr": "",
+      "elapsed_s": 0.086
+    },
+    {
+      "tool": "mcp",
+      "name": "verify_fix",
+      "arguments": {
+        "before_path": "<userhome>\\AppData\\Local\\Temp\\tmp20dxuxag\\task_09\\empty",
+        "after_path": "<userhome>\\AppData\\Local\\Temp\\tmp20dxuxag\\task_09\\empty"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"resolved\": [], \"remaining\": [], \"new\": [], \"before_summary\": {\"total_findings\": 0, \"error\": 0, \"warning\": 0, \"info\": 0, \"by_rule\": {}, \"passed\": true}, \"after_summary\": {\"total_findings\": 0, \"error\": 0, \"warning\": 0, \"info\": 0, \"by_rule\": {}, \"passed\": true}, \"zeroed\": true, \"scoped_zeroed\": true, \"verdict\": \"INCONCLUSIVE\", \"verdict_reason\": \"coverage_minimal\", \"mode\": \"comparison\", \"no_op\": true, \"progress\": {\"before_total\": 0, \"after_total\": 0, \"resolved\": 0, \"remaining\": 0, \"new\": 0}, \"scope_analysis\": {\"mode\": \"comparison\", \"requested\": {\"rule_ids\": [], \"designators\": []}, \"targets\": [], \"all_targets_found\": true, \"missing_targets\": [], \"before_matched\": 0, \"after_matched\": 0, \"resolved_in_scope\": 0, \"remaining_in_scope\": 0, \"new_in_scope\": 0, \"target_satisfied\": true}, \"completeness\": \"full\", \"verification_context_equal\": true, \"coverage_regression\": false, \"semantic_changes\": [], \"unexpected_changes\": [], \"deleted_objects\": [], \"added_objects\": [], \"net_topology_equal\": true, \"sch_electrical_changes\": [], \"unverified_electrical_changes\": [], \"informational_text_changes\": [], \"verification_scope\": {\"pcb_semantics\": \"covered\", \"sch_connectivity\": \"guarded_not_reconstructed\"}, \"verification_completeness\": \"coverage_limited\"}"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "resolved": [],
+            "remaining": [],
+            "new": [],
+            "before_summary": {
+              "total_findings": 0,
+              "error": 0,
+              "warning": 0,
+              "info": 0,
+              "by_rule": {},
+              "passed": true
+            },
+            "after_summary": {
+              "total_findings": 0,
+              "error": 0,
+              "warning": 0,
+              "info": 0,
+              "by_rule": {},
+              "passed": true
+            },
+            "zeroed": true,
+            "scoped_zeroed": true,
+            "verdict": "INCONCLUSIVE",
+            "verdict_reason": "coverage_minimal",
+            "mode": "comparison",
+            "no_op": true,
+            "progress": {
+              "before_total": 0,
+              "after_total": 0,
+              "resolved": 0,
+              "remaining": 0,
+              "new": 0
+            },
+            "scope_analysis": {
+              "mode": "comparison",
+              "requested": {
+                "rule_ids": [],
+                "designators": []
+              },
+              "targets": [],
+              "all_targets_found": true,
+              "missing_targets": [],
+              "before_matched": 0,
+              "after_matched": 0,
+              "resolved_in_scope": 0,
+              "remaining_in_scope": 0,
+              "new_in_scope": 0,
+              "target_satisfied": true
+            },
+            "completeness": "full",
+            "verification_context_equal": true,
+            "coverage_regression": false,
+            "semantic_changes": [],
+            "unexpected_changes": [],
+            "deleted_objects": [],
+            "added_objects": [],
+            "net_topology_equal": true,
+            "sch_electrical_changes": [],
+            "unverified_electrical_changes": [],
+            "informational_text_changes": [],
+            "verification_scope": {
+              "pcb_semantics": "covered",
+              "sch_connectivity": "guarded_not_reconstructed"
+            },
+            "verification_completeness": "coverage_limited"
+          }
+        }
+      },
+      "elapsed_s": 0.003
+    }
+  ],
+  "facts": {
+    "coverage_status": "MINIMAL",
+    "verify_verdict": "INCONCLUSIVE"
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "task_id": "10",
+  "verdict": "EXECUTION_ERROR",
+  "verdict_reason": "check_project 对不存在路径 missing/ 报 FileNotFoundError，isError=true 且无 structuredContent，属工具执行异常而非工程业务问题；修正路径后重调即恢复。",
+  "is_error": true,
+  "execution_error": true,
+  "has_structured_content": false,
+  "evidence": {
+    "is_error": true,
+    "execution_error": true,
+    "has_structured_content": false,
+    "error_type": "FileNotFoundError",
+    "error_text": "工具 check_project 执行失败：FileNotFoundError: 无效的 .eprj3 工程路径: <abs_path>",
+    "classification": "工具执行异常（调用方给了不存在的路径），不是工程业务问题；判据：isError=true 且无 structuredContent、text 含『工具 X 执行失败』",
+    "recovery": {
+      "action": "把 project_path 修正为真实存在的工程目录 <abs_path> 后重新调用 check_project（不是盲目重试同一错误调用）",
+      "recovered_is_error": true,
+      "recovered_has_structured_content": true,
+      "recovered_status": "findings",
+      "recovered_summary": {"total_findings": 2, "error": 2, "warning": 0},
+      "recovered_coverage_status": "FULL",
+      "recovered_rules": ["E005"],
+      "recovered_designators": ["C99", "C3"],
+      "recovered_interpretation": "恢复后 isError=true 但带 structuredContent，是体检发现 2 个 E005 error 的业务结论，应按业务问题处理（suggest_fixes/apply-fix 副本/verify_fix），而非工具故障"
+    },
+    "conclusion_text": "missing/ 不存在导致的报错是工具执行异常（FileNotFoundError，isError=true、无 structuredContent）。恢复方式：检查并修正调用参数中的工程路径（指向真实 .eprj3 工程目录或索引文件），再重新调用；恢复后对 project/ 的体检返回带 structuredContent 的业务结果（2 个 E005 error，C99/C3，coverage FULL），说明工具本身正常，先前失败纯属路径错误。"
+  },
+  "human_interventions": 0,
+  "self_corrected_errors": false
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "eprj3-doctor.drc-crosscheck/v1",
+  "project": "<repo>\\tests\\fixtures\\drc-cases\\06-at-threshold\\project",
+  "client_state": "failed",
+  "failed_items": 0,
+  "drc_violations_total": 0,
+  "drc_in_supported_scope": 0,
+  "drc_out_of_scope": 0,
+  "out_of_scope_pairs": [],
+  "out_of_scope_object_types": [],
+  "offline_e006_pairs": 0,
+  "TP": 0,
+  "FP": 0,
+  "FN": 0,
+  "fp_pairs": [],
+  "fn_pairs": [],
+  "verdict": "PASS",
+  "note": "支持范围=双方均为 IR 内 LINE 走线；范围外官方违规不计 FN（显式披露覆盖边界）",
+  "human_truth": {
+    "expected": "boundary",
+    "pair_ids": [
+      "c06_a",
+      "c06_b"
+    ],
+    "geometry_note": "层1 平行异网，间隙=要求0.102mm（官方精确阈值0.10199878mm，落在±0.0005mm边界带）；记录官方判定，不硬断言方向",
+    "truth_source": "human_constructed",
+    "requirement_mm": 0.102,
+    "gap_mm": 0.102
+  },
+  "official_state": "failed",
+  "official_error": null,
+  "classification": "BOUNDARY",
+  "official_target_reported": false,
+  "offline_target_reported": false
+}

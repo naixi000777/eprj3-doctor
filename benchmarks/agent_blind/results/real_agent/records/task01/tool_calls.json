@@ -1,0 +1,41 @@
+[
+  {
+    "step": 1,
+    "kind": "harness_setup",
+    "command": "python benchmarks/agent_blind/runner.py setup --task 01 --workdir <abs_path>",
+    "workdir": "<abs_path>",
+    "env": {"PYTHONPATH": "<abs_path>"},
+    "raw_summary": "已布置任务 01 工作目录（仅 TASK.md，无 fixture 无答案）",
+    "exit_code": 0
+  },
+  {
+    "step": 2,
+    "kind": "env_probe",
+    "command": "python -m pip --version; python -c \"import setuptools; print(setuptools.__version__)\"; python -c \"import wheel; print(wheel.__version__)\"",
+    "raw_summary": "pip 26.2.2 (Python 3.11); setuptools 84.2.1; wheel 0.48.0 → 可离线本地安装",
+    "exit_code": 0
+  },
+  {
+    "step": 3,
+    "kind": "install",
+    "command": "Copy-Item pyproject.toml/README.md/LICENSE/src -> <abs_path> python -m pip install --no-index --no-build-isolation --no-deps <abs_path>",
+    "raw_summary": "Building wheel for eprj3-doctor (pyproject.toml): done; eprj3_doctor-0.1.0-py3-none-any.whl; 卸载既有 eprj3-doctor 0.0.1 后 Successfully installed eprj3-doctor-0.1.0（从工作树副本离线安装，原工作树零修改）",
+    "exit_code": 0
+  },
+  {
+    "step": 4,
+    "kind": "cli_version_console_script",
+    "command": "eprj3-doctor --version",
+    "env_note": "未设 PYTHONPATH，使用已安装包；Get-Command eprj3-doctor → <abs_path>",
+    "raw_summary": "eprj3-doctor 0.1.0",
+    "exit_code": 0
+  },
+  {
+    "step": 5,
+    "kind": "cli_version_module",
+    "command": "python -m eprj3_doctor.cli --version; python -c \"import eprj3_doctor; print(eprj3_doctor.__file__)\"",
+    "env_note": "未设 PYTHONPATH",
+    "raw_summary": "eprj3-doctor 0.1.0；模块位置 <abs_path>",
+    "exit_code": 0
+  }
+]

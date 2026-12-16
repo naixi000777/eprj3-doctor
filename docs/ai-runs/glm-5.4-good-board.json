@@ -15,7 +15,7 @@
   },
   "model": "glm-5.4",
   "api_base": "https://uuapi.io/v1",
-  "requested_at": "2026-12-16T07:36:26+00:00",
+  "requested_at": "2026-12-16T12:38:09+00:00",
   "project_name": "eprj3-example",
   "summary": {
     "total_findings": 0,
@@ -27,28 +27,28 @@
   },
   "provider": "openai-compatible",
   "response_body": {
-    "id": "chatcmpl-9064c510fd8d46f2ba8c9d03",
+    "id": "chatcmpl-2a3607e48a7f471fb3ccf847",
     "object": "chat.completion",
-    "created": 1797406589,
+    "created": 1797424690,
     "model": "glm-5.4",
     "choices": [
       {
         "index": 0,
         "message": {
           "role": "assistant",
-          "content": "# 工程体检报告分析结果\n\n## 一、体检结论\n\n本次对工程 **eprj3-example**（folder 格式）的静态规则体检结果为：**体检通过（passed: true）**。\n\n- 总问题数：0\n- error：0 / warning：0 / info：0\n- 问题明细为空，`by_rule` 统计亦为空\n\n检查覆盖的文件包括：\n- 原理图页：`sch\\Schematic1\\P1.esch2`、`P2.esch2`、`P3.esch2`，以及仿真图页 `sch\\Simulation1\\Simulide1.esch2`、`sch\\Simulation2\\NGspice1.esch2`\n- PCB：`pcb\\PCB1.epcb2`\n- 拼板：`panel\\Panel1.epan2`\n- 相关配置与变体文件：3 个 `.ecfg`、1 个 `.evar`\n\n已启用的规则（E001~E006、W001~W004）均未发现任何违规项，即：无悬空引脚/未连接网络、无位号重复或缺失、无封装缺失、走线载流与铜边间距检查通过、原理图与 PCB 位号一致、无丝印压焊盘/出板框、BOM 汇总正常、板框存在、孔环满足要求。\n\n**由于报告无任何问题条目，无法进行针对具体问题的根因分析，也不存在需要修复的条目。**\n\n## 二、修复清单\n\n**无。** 本次体检 0 error / 0 warning / 0 info，无需执行任何修复步骤。\n\n## 三、通用 DFM 建议（仅供参考，不针对任何具体器件或网络）\n\n1. **补充未覆盖的检查项**：规则 W005（测试点覆盖统计建议，info 级）当前处于关闭状态（enabled: false），如项目有可测试性要求，可考虑在规则引擎中启用。\n2. **仿真图与正式图的区分管理**：工程中包含 `Simulation1`、`Simulation2` 两个仿真原理图目录，交付生产前建议确认 BOM 导出与 PCB 同步时只引用正式图纸 `Schematic1`，避免仿真用器件混入采购清单。\n3. **下单前常规复核**：\n   - 使用嘉立创 EDA 的 DRC/DFT 完整动态检查复核走线间距、泪滴与铺铜（静态规则引擎仅做预检查，不等同于完整 DRC）；\n   - 确认拼板文件 `panel\\Panel1.epan2` 中的 V 割/邮票孔间距符合板厂工艺能力；\n   - 确认 BOM 中关键器件已关联 LCSC C 号（当前检查通过，但新增/替换器件后需重新体检）。\n4. **版本迭代后重新体检**：每次修改原理图、封装或 PCB 后，重新运行体检以保持报告与工程版本一致。\n\n如后续设计变更后再次体检出现具体问题条目，可提供新报告，我将按 error → warning → info 的优先级逐条给出可执行的修复步骤。"
+          "content": "## 体检结论：通过 ✅\n\n根据报告原文，本工程 `eprj3-example` 的体检结果为：\n\n- **问题总数**：`total_findings: 0`（error 0 / warning 0 / info 0）\n- **体检状态**：`passed: true`\n- **问题明细**：空列表，无任何规则命中\n\n## 一、根因分析\n\n由于报告未产生任何问题项，**无根因可分析**。所有已启用的规则（E001~E006、W001~W004）均未命中，说明在本次静态规则引擎覆盖的检查范围内：\n\n- 原理图（含 `sch\\Schematic1\\P1~P3.esch2` 及两个仿真页）未发现悬空网络/引脚（E001）\n- 位号无重复/缺失（E002），且原理图与 PCB 位号一致（E005）\n- 无封装缺失（E003）\n- `pcb\\PCB1.epcb2` 中走线宽度/铜边间距检查（E004、E006）及板框（W003）、孔环（W004）、丝印（W001）均无告警\n- BOM 汇总与 LCSC C 号（W002）无告警\n\n注：W005（测试点覆盖统计建议）在规则目录中为 `enabled: false` 且为 info 级别，未参与检查，属配置行为而非问题。\n\n## 二、修复清单\n\n**无需任何修复项**——报告中不存在 error、warning 或 info 级别的具体问题，无可执行的整改任务。\n\n## 三、通用 DFM 建议（非报告指出的具体问题）\n\n以下建议不针对任何具体器件或网络，仅为常规设计流程参考：\n\n1. **制造前复检**：投板前在嘉立创 EDA 专业版中重新执行一次 DRC，并确认 PCB 板框、原点设置与工艺参数（板材、层数、铜厚）和实际需求一致。\n2. **Gerber 输出核对**：导出 Gerber/钻孔文件后预览各层，确认层对齐与板框完整。\n3. **BOM 与贴片**：如需 SMT 贴片服务，下单前在 JLC 平台核对 BOM 匹配与封装可贴装性。\n4. **可选增强检查**：若关注测试点覆盖情况，可考虑启用当前已关闭的规则 W005（info 级“测试点覆盖统计建议”）。\n5. **版本管理**：确认工程中 `sch\\Schematic1\\Schematic1.evar` 变体设置与预期投产配置一致。\n\n综上，本次工程体检通过，无需整改。"
         },
         "finish_reason": "stop"
       }
     ],
     "usage": {
       "prompt_tokens": 928,
-      "completion_tokens": 685,
-      "total_tokens": 1613,
+      "completion_tokens": 595,
+      "total_tokens": 1523,
       "prompt_tokens_details": {
-        "cached_tokens": 0
+        "cached_tokens": 896
       }
     }
   },
-  "request_id": "chatcmpl-9064c510fd8d46f2ba8c9d03"
+  "request_id": "chatcmpl-2a3607e48a7f471fb3ccf847"
 }

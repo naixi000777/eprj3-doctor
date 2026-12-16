@@ -1,8 +1,16 @@
 # 官方 DRC 对照扩充报告（评审 P0.3：≥10 几何正反例）
 
+> **范围声明（重要，RC2 P1-1）**：本报告是 **E006 指定对象级（LINE↔LINE 铜边间距）对照**，
+> **不是整个工程官方 DRC 全通过**。12 案官方原始 DRC `state` 均为 `failed`、`failedItems` 均为 0，
+> 但每案 `totalCount` 仍有 **17～19 条违规**，其中绝大多数为**非目标违规**：
+> 全 12 案合计 `No Connection`×203、`Netlist Error`×12（单对象/网表类，非 E006 间距对照目标），
+> 与目标相关的 `Safe Spacing` 仅 7 条。`state=failed` 由这些非目标违规触发，`failedItems=0` 表示检查项本身未失败。
+> 因此 **5TP/4TN/1 边界/2 范围外** 的口径**仅针对目标 LINE↔LINE 间距对象对**，
+> 不得宣传为「整个工程官方 DRC 全通过」或「普遍 100% 准确」。非目标违规如实保留在 `drc-raw.json`，不忽略。
+
 - **生成脚本**：`scripts/eda_drc_crosscheck.py --cases`
-- **案例目录**：`D:\dshwork\eprj3-doctor\tests\fixtures\drc-cases`
-- **原始归档**：`D:\dshwork\eprj3-doctor\docs\drc-crosscheck\cases/<name>/drc-raw.json` + `crosscheck.json`
+- **案例目录**：`tests/fixtures/drc-cases`（仓库相对）
+- **原始归档**：`docs/rc2-drc-crosscheck/cases/<name>/drc-raw.json` + `crosscheck.json`（仓库相对）
 - **参照客户端**：嘉立创EDA专业版 `lceda-pro`（本机 PATH，4.1.123；探针见 `docs/EDA_CROSSCHECK.md` §13）
 - **官方检查**：`pcb_Drc.checkDetailed()` + `getAllRuleConfigurations()`（真实 DRC，非离线模拟）
 - **支持范围**：双方均为 IR 内 **LINE** 走线的对象对；ARC/焊盘/铺铜等范围外官方违规**单独披露，不计 FN**。
@@ -46,8 +54,6 @@
 | INCONCLUSIVE | 0 | — |
 
 ## 3. 支持范围内 precision / recall（仅已断言范围内案例，排除 boundary/out_of_scope/inconclusive）
-
-> **对外统一口径**：12 个案例 = 9 个进入支持范围内二分类统计（5 正确检出 + 4 正确排除）+ 1 边界案例 + 2 范围外案例。**不宣传为普遍准确率 100%**；本节 precision/recall 仅描述已断言的支持范围内子集。
 
 - 纳入案例数：9
 - TP=5，FP=0，FN=0

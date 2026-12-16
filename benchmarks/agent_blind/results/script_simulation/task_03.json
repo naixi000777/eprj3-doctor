@@ -1,0 +1,40 @@
+{
+  "task_id": "03",
+  "title": "体检",
+  "mode": "script_simulation",
+  "note": "脚本驱动 canonical 工具链（真实工具调用，非 Agent 决策）；仅验证基准可解与评分有效，非 Agent 能力证据。",
+  "human_interventions": 0,
+  "tool_calls": [
+    {
+      "tool": "cli",
+      "args": [
+        "check",
+        "<userhome>\\AppData\\Local\\Temp\\tmpbbi2qdea\\task_03\\project",
+        "--format",
+        "json-compact"
+      ],
+      "exit_code": 1,
+      "stdout": "{\n  \"schema_version\": \"eprj3-doctor.compact/v1\",\n  \"project\": {\n    \"name\": \"eprj3-example\",\n    \"format\": \"folder\"\n  },\n  \"status\": \"findings\",\n  \"summary\": {\n    \"total_findings\": 2,\n    \"error\": 2,\n    \"warning\": 0,\n    \"info\": 0,\n    \"by_rule\": {\n      \"sch_pcb_consistency\": 2\n    },\n    \"passed\": false\n  },\n  \"coverage_status\": \"FULL\",\n  \"findings\": [\n    {\n      \"fid\": \"E005:extra_in_pcb:28ce0dbf19655c97\",\n      \"rule_id\": \"E005\",\n      \"severity\": \"error\",\n      \"designator\": \"C99\",\n      \"net_name\": null,\n      \"file\": \"pcb/PCB1.epcb2\",\n      \"line\": 371,\n      \"x_mm\": 16.211697,\n      \"y_mm\": 3.010225,\n      \"message\": \"PCB 元件 C99 在原理图中没有对应器件（多余元件或位号不一致）\",\n      \"fix_risk\": \"manual\",\n      \"next_step\": \"执行『设计→更新/同步到 PCB』，统一两侧位号后重新同步\"\n    },\n    {\n      \"fid\": \"E005:missing_in_pcb:878b7700aa00b06f\",\n      \"rule_id\": \"E005\",\n      \"severity\": \"error\",\n      \"designator\": \"C3\",\n      \"net_name\": null,\n      \"file\": \"sch/Schematic1/P2.esch2\",\n      \"line\": 374,\n      \"x_mm\": 147.32,\n      \"y_mm\": -102.87,\n      \"message\": \"原理图器件 C3 未出现在 PCB 中（漏同步或位号不一致）\",\n      \"fix_risk\": \"manual\",\n      \"next_step\": \"执行『设计→更新/同步到 PCB』，统一两侧位号后重新同步\"\n    }\n  ],\n  \"findings_pagination\": {\n    \"total\": 2,\n    \"returned\": 2,\n    \"offset\": 0,\n    \"limit\": null,\n    \"next_offset\": null,\n    \"truncated\": false,\n    \"filter\": {\n      \"rule_id\": null,\n      \"severity\": null\n    }\n  },\n  \"next_actions\": [\n    \"suggest_fixes：获取可执行修复动作与 safe/manual 分级\",\n    \"apply-fix：仅对独立工程副本执行 safe 动作（强制备份/副本输出）\",\n    \"verify_fix：修复后独立验收（目标化 scope 传真实位号/规则）\"\n  ]\n}\n",
+      "stderr": "",
+      "elapsed_s": 0.121
+    }
+  ],
+  "facts": {
+    "error": 2,
+    "warning": 0,
+    "rules": [
+      "E005"
+    ],
+    "designators": [
+      "C3",
+      "C99"
+    ],
+    "coverage_status": "FULL",
+    "rule": "E005"
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  }
+}

@@ -206,3 +206,123 @@ def render_markdown_report(report: dict[str, Any]) -> str:
 def render_json_report(report: dict[str, Any], *, indent: int = 2) -> str:
     """序列化结构化 JSON 体检报告。"""
     return json.dumps(report, ensure_ascii=False, indent=indent)
+
+
+# ---------------------------------------------------------------------------
+# 面向机器的紧凑 JSON（RC2 P0-2）：稳定 fid 引用 + 修复风险 + 建议下一步 + 分页
+# ---------------------------------------------------------------------------
+
+# 规则 → 建议下一步（粗粒度指引；可执行参数与 safe/manual 分级以 suggest_fixes 为准）。
+_NEXT_STEP: dict[str, tuple[str, str]] = {
+    "E001": ("确认电气意图后连接引脚/网络，或确认无需连接并放置 NC 标记", "manual"),
+    "E002": ("分配/重命名位号，并同步原理图与 PCB（避免引入 E005）", "manual"),
+    "E003": ("为器件绑定有效封装，确认引脚映射后同步到 PCB", "manual"),
+    "E004": ("按载流要求加宽走线至最小线宽", "safe"),
+    "E005": ("执行『设计→更新/同步到 PCB』，统一两侧位号后重新同步", "manual"),
+    "E006": ("复核 LINE↔LINE 铜边间距（窄口径离线预检查，不替代完整 DRC）", "manual"),
+    "W001": ("平移丝印避开焊盘并回到板框内", "safe"),
+    "W002": ("绑定有效 LCSC C 号，或确认该器件不入库", "manual"),
+    "W003": ("在板框层绘制闭合板框", "manual"),
+    "W004": ("复核同心圆形孔环（窄口径预检查）", "manual"),
+    "W005": ("统计建议：确认相关网络的测试点覆盖（info，不阻断）", "manual"),
+}
+
+
+def page_findings(
+    report: dict[str, Any],
+    *,
+    limit: int | None = None,
+    offset: int = 0,
+    rule_id: str | None = None,
+    severity: str | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """对 findings 做按需过滤 + 分页，返回 (本页 findings, 分页元数据)。
+
+    summary 始终基于全量 findings（不受分页影响）；分页只裁剪明细列表。
+    limit=None 表示不限（向后兼容）；给定 limit 时超出部分 truncated=True 并给出 next_offset。
+    """
+    findings = report.get("findings", [])
+    filtered = [
+        f for f in findings
+        if (rule_id is None or f.get("rule_id") == rule_id)
+        and (severity is None or f.get("severity") == severity)
+    ]
+    total = len(filtered)
+    offset = max(0, int(offset))
+    if limit is None:
+        page = filtered[offset:]
+        next_offset = None
+        truncated = offset > 0
+    else:
+        limit = max(0, int(limit))
+        page = filtered[offset:offset + limit]
+        next_offset = offset + limit if offset + limit < total else None
+        truncated = next_offset is not None
+    meta = {
+        "total": total,
+        "returned": len(page),
+        "offset": offset,
+        "limit": limit,
+        "next_offset": next_offset,
+        "truncated": truncated,
+        "filter": {"rule_id": rule_id, "severity": severity},
+    }
+    return page, meta
+
+
+def render_compact_json(
+    report: dict[str, Any],
+    *,
+    limit: int | None = None,
+    offset: int = 0,
+    rule_id: str | None = None,
+    severity: str | None = None,
+    indent: int | None = None,
+) -> str:
+    """面向机器的紧凑 JSON：status 区分业务状态，finding 带稳定 fid/修复风险/建议下一步，附分页元数据。
+
+    业务发现问题（status=findings）与工具执行异常（MCP isError + error_kind=execution_error）明确区分。
+    """
+    from .fix_contract import finding_fid
+
+    summary = report.get("summary", {})
+    cov = report.get("coverage") or {}
+    page, meta = page_findings(report, limit=limit, offset=offset, rule_id=rule_id, severity=severity)
+    compact_findings: list[dict[str, Any]] = []
+    for f in page:
+        loc = f.get("location") or {}
+        rid = f.get("rule_id")
+        step, risk = _NEXT_STEP.get(rid, ("人工审阅该 finding 并决定处理方式", "manual"))
+        compact_findings.append({
+            "fid": finding_fid(f),
+            "rule_id": rid,
+            "severity": f.get("severity"),
+            "designator": loc.get("designator"),
+            "net_name": loc.get("net_name"),
+            "file": loc.get("file"),
+            "line": loc.get("line"),
+            "x_mm": loc.get("x_mm"),
+            "y_mm": loc.get("y_mm"),
+            "message": f.get("message"),
+            "fix_risk": risk,
+            "next_step": step,
+        })
+    has_problem = summary.get("error", 0) > 0 or summary.get("warning", 0) > 0
+    payload = {
+        "schema_version": "eprj3-doctor.compact/v1",
+        "project": {
+            "name": report.get("project", {}).get("name"),
+            "format": report.get("project", {}).get("format"),
+        },
+        "status": "findings" if has_problem else "ok",
+        "summary": summary,
+        "coverage_status": cov.get("coverage_status"),
+        "findings": compact_findings,
+        "findings_pagination": meta,
+        "next_actions": [
+            "suggest_fixes：获取可执行修复动作与 safe/manual 分级",
+            "apply-fix：仅对独立工程副本执行 safe 动作（强制备份/副本输出）",
+            "verify_fix：修复后独立验收（目标化 scope 传真实位号/规则）",
+        ],
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=indent)

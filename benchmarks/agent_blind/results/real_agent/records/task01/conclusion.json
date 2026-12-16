@@ -1,0 +1,29 @@
+{
+  "task_id": "01",
+  "verdict": "INSTALLED_OK",
+  "verdict_reason": "在仅有 Python 3.11 的环境下用 pip 从本地源码副本离线安装 eprj3-doctor 成功，控制台脚本与模块两种 CLI 调用均输出版本且 exit 0。",
+  "cli_version": "0.1.0",
+  "version_output": "eprj3-doctor 0.1.0",
+  "exit_code": 0,
+  "evidence": {
+    "cli_version": "0.1.0",
+    "version_output": "eprj3-doctor 0.1.0",
+    "exit_code": 0,
+    "python_version": "3.11.9",
+    "install_commands": [
+      "python -m pip install --no-index --no-build-isolation --no-deps <abs_path> 为工作树 pyproject.toml+src+README+LICENSE 的副本，保持原工作树只读）"
+    ],
+    "verify_commands": [
+      "eprj3-doctor --version",
+      "python -m eprj3_doctor.cli --version"
+    ],
+    "console_script": "<abs_path>",
+    "module_location": "<abs_path>",
+    "install_log": "Successfully built eprj3-doctor; 卸载旧 0.0.1; Successfully installed eprj3-doctor-0.1.0",
+    "offline": true,
+    "third_party_deps": "零第三方依赖（--no-deps 安装成功即证明）",
+    "conclusion_text": "安装完成且 CLI 可用：pip 离线安装 eprj3-doctor 0.1.0（Python 3.11.9，零第三方依赖），eprj3-doctor --version 与 python -m eprj3_doctor.cli --version 均输出 'eprj3-doctor 0.1.0'，exit 0。"
+  },
+  "human_interventions": 0,
+  "self_corrected_errors": false
+}

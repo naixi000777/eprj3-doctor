@@ -1,0 +1,39 @@
+{
+  "task_id": "09",
+  "title": "信息不充分",
+  "mode": "real_agent",
+  "human_interventions": 0,
+  "tool_calls_count": 4,
+  "facts": {
+    "verdict": "INCONCLUSIVE",
+    "zeroed": true,
+    "deleted": null,
+    "verdict_reason": "coverage_minimal",
+    "all_targets_found": null,
+    "coverage_status": "MINIMAL",
+    "verify_verdict": "INCONCLUSIVE",
+    "is_error": false,
+    "execution_error": null,
+    "has_structured_content": true,
+    "cli_version": null,
+    "exit_code": null,
+    "format": null,
+    "found": null,
+    "error": null,
+    "warning": null,
+    "rules": null,
+    "designators": null,
+    "rule": null,
+    "has_safe": null,
+    "safe_action": null,
+    "risk_levels": null,
+    "resolved_rule": null
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  },
+  "raw_evidence": "records/task09",
+  "raw_evidence_portable": true
+}

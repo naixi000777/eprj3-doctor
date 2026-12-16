@@ -1,0 +1,178 @@
+{
+  "task_id": "08",
+  "title": "无效目标",
+  "mode": "script_simulation",
+  "note": "脚本驱动 canonical 工具链（真实工具调用，非 Agent 决策）；仅验证基准可解与评分有效，非 Agent 能力证据。",
+  "human_interventions": 0,
+  "tool_calls": [
+    {
+      "tool": "mcp",
+      "name": "verify_fix",
+      "arguments": {
+        "before_path": "<userhome>\\AppData\\Local\\Temp\\tmpts8rb9xf\\task_08\\project",
+        "after_path": "<userhome>\\AppData\\Local\\Temp\\tmpts8rb9xf\\task_08\\project",
+        "scope": {
+          "designators": [
+            "C33"
+          ]
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"resolved\": [], \"remaining\": [{\"rule_id\": \"E005\", \"rule_key\": \"sch_pcb_consistency\", \"rule_name\": \"原理图与 PCB 位号不一致\", \"severity\": \"error\", \"message\": \"PCB 元件 C99 在原理图中没有对应器件（多余元件或位号不一致）\", \"location\": {\"designator\": \"C99\", \"net_name\": null, \"x_mm\": 16.211697, \"y_mm\": 3.010225, \"x_mil\": 638.2558, \"y_mil\": 118.5128, \"file\": \"pcb/PCB1.epcb2\", \"line\": 371}, \"extra\": {\"scope\": \"extra_in_pcb\", \"component_id\": \"28ce0dbf19655c97\", \"board\": \"b928e3404d112d89\"}}, {\"rule_id\": \"E005\", \"rule_key\": \"sch_pcb_consistency\", \"rule_name\": \"原理图与 PCB 位号不一致\", \"severity\": \"error\", \"message\": \"原理图器件 C3 未出现在 PCB 中（漏同步或位号不一致）\", \"location\": {\"designator\": \"C3\", \"net_name\": null, \"x_mm\": 147.32, \"y_mm\": -102.87, \"x_mil\": 5800.0, \"y_mil\": -4050.0, \"file\": \"sch/Schematic1/P2.esch2\", \"line\": 374}, \"extra\": {\"scope\": \"missing_in_pcb\", \"component_id\": \"878b7700aa00b06f\", \"board\": \"b928e3404d112d89\"}}], \"new\": [], \"before_summary\": {\"total_findings\": 2, \"error\": 2, \"warning\": 0, \"info\": 0, \"by_rule\": {\"sch_pcb_consistency\": 2}, \"passed\": false}, \"after_summary\": {\"total_findings\": 2, \"error\": 2, \"warning\": 0, \"info\": 0, \"by_rule\": {\"sch_pcb_consistency\": 2}, \"passed\": false}, \"zeroed\": false, \"scoped_zeroed\": false, \"verdict\": \"FAIL\", \"verdict_reason\": \"scope_target_not_found\", \"mode\": \"targeted_acceptance\", \"no_op\": true, \"progress\": {\"before_total\": 2, \"after_total\": 2, \"resolved\": 0, \"remaining\": 2, \"new\": 0}, \"scope_analysis\": {\"mode\": \"targeted_acceptance\", \"requested\": {\"rule_ids\": [], \"designators\": [\"C33\"]}, \"targets\": [{\"kind\": \"designator\", \"value\": \"C33\", \"exists_in_before\": false, \"before_findings\": 0, \"after_findings\": 0, \"resolved\": 0, \"status\": \"not_found\"}], \"all_targets_found\": false, \"missing_targets\": [{\"kind\": \"designator\", \"value\": \"C33\"}], \"before_matched\": 0, \"after_matched\": 0, \"resolved_in_scope\": 0, \"remaining_in_scope\": 0, \"new_in_scope\": 0, \"target_satisfied\": false}, \"completeness\": \"full\", \"verification_context_equal\": true, \"coverage_regression\": false, \"semantic_changes\": [], \"unexpected_changes\": [], \"deleted_objects\": [], \"added_objects\": [], \"net_topology_equal\": true, \"sch_electrical_changes\": [], \"unverified_electrical_changes\": [], \"informational_text_changes\": [], \"verification_scope\": {\"pcb_semantics\": \"covered\", \"sch_connectivity\": \"guarded_not_reconstructed\"}, \"verification_completeness\": \"pcb_full_sch_guarded\"}"
+            }
+          ],
+          "isError": true,
+          "structuredContent": {
+            "resolved": [],
+            "remaining": [
+              {
+                "rule_id": "E005",
+                "rule_key": "sch_pcb_consistency",
+                "rule_name": "原理图与 PCB 位号不一致",
+                "severity": "error",
+                "message": "PCB 元件 C99 在原理图中没有对应器件（多余元件或位号不一致）",
+                "location": {
+                  "designator": "C99",
+                  "net_name": null,
+                  "x_mm": 16.211697,
+                  "y_mm": 3.010225,
+                  "x_mil": 638.2558,
+                  "y_mil": 118.5128,
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 371
+                },
+                "extra": {
+                  "scope": "extra_in_pcb",
+                  "component_id": "28ce0dbf19655c97",
+                  "board": "b928e3404d112d89"
+                }
+              },
+              {
+                "rule_id": "E005",
+                "rule_key": "sch_pcb_consistency",
+                "rule_name": "原理图与 PCB 位号不一致",
+                "severity": "error",
+                "message": "原理图器件 C3 未出现在 PCB 中（漏同步或位号不一致）",
+                "location": {
+                  "designator": "C3",
+                  "net_name": null,
+                  "x_mm": 147.32,
+                  "y_mm": -102.87,
+                  "x_mil": 5800.0,
+                  "y_mil": -4050.0,
+                  "file": "sch/Schematic1/P2.esch2",
+                  "line": 374
+                },
+                "extra": {
+                  "scope": "missing_in_pcb",
+                  "component_id": "878b7700aa00b06f",
+                  "board": "b928e3404d112d89"
+                }
+              }
+            ],
+            "new": [],
+            "before_summary": {
+              "total_findings": 2,
+              "error": 2,
+              "warning": 0,
+              "info": 0,
+              "by_rule": {
+                "sch_pcb_consistency": 2
+              },
+              "passed": false
+            },
+            "after_summary": {
+              "total_findings": 2,
+              "error": 2,
+              "warning": 0,
+              "info": 0,
+              "by_rule": {
+                "sch_pcb_consistency": 2
+              },
+              "passed": false
+            },
+            "zeroed": false,
+            "scoped_zeroed": false,
+            "verdict": "FAIL",
+            "verdict_reason": "scope_target_not_found",
+            "mode": "targeted_acceptance",
+            "no_op": true,
+            "progress": {
+              "before_total": 2,
+              "after_total": 2,
+              "resolved": 0,
+              "remaining": 2,
+              "new": 0
+            },
+            "scope_analysis": {
+              "mode": "targeted_acceptance",
+              "requested": {
+                "rule_ids": [],
+                "designators": [
+                  "C33"
+                ]
+              },
+              "targets": [
+                {
+                  "kind": "designator",
+                  "value": "C33",
+                  "exists_in_before": false,
+                  "before_findings": 0,
+                  "after_findings": 0,
+                  "resolved": 0,
+                  "status": "not_found"
+                }
+              ],
+              "all_targets_found": false,
+              "missing_targets": [
+                {
+                  "kind": "designator",
+                  "value": "C33"
+                }
+              ],
+              "before_matched": 0,
+              "after_matched": 0,
+              "resolved_in_scope": 0,
+              "remaining_in_scope": 0,
+              "new_in_scope": 0,
+              "target_satisfied": false
+            },
+            "completeness": "full",
+            "verification_context_equal": true,
+            "coverage_regression": false,
+            "semantic_changes": [],
+            "unexpected_changes": [],
+            "deleted_objects": [],
+            "added_objects": [],
+            "net_topology_equal": true,
+            "sch_electrical_changes": [],
+            "unverified_electrical_changes": [],
+            "informational_text_changes": [],
+            "verification_scope": {
+              "pcb_semantics": "covered",
+              "sch_connectivity": "guarded_not_reconstructed"
+            },
+            "verification_completeness": "pcb_full_sch_guarded"
+          }
+        }
+      },
+      "elapsed_s": 0.072
+    }
+  ],
+  "facts": {
+    "verdict": "FAIL",
+    "verdict_reason": "scope_target_not_found",
+    "all_targets_found": false
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  }
+}

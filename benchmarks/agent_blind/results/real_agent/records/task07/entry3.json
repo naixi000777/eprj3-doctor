@@ -1,0 +1,10 @@
+{
+  "seq": 3,
+  "tool": "eprj3-doctor MCP (python _handle_message)",
+  "command": "python run_verify.py  # tools/call verify_fix, before_path=<abs_path> after_path=<abs_path>",
+  "env": {"PYTHONPATH": "<abs_path>"},
+  "workdir": "<abs_path>",
+  "exit_code": 0,
+  "raw_saved_to": "record/verify_fix_raw.json",
+  "result_summary": "verdict=FAIL, verdict_reason=unexpected_changes, isError=true. zeroed=true, scoped_zeroed=true; before 2 error → after 0; resolved=2 (E005 C99 extra_in_pcb, E005 C3 missing_in_pcb), remaining=[], new=[]. deleted_objects=[components C99 (28ce0dbf19655c97), components C3 (878b7700aa00b06f), pads C99:e15, C99:e16]; added_objects=[]. net_topology_equal=false. sch_electrical_changes: C3 device + pins 1/2 deleted from sch/Schematic1/P2.esch2. verification_context_equal=true, coverage_regression=false, completeness=full."
+}

@@ -1,0 +1,312 @@
+{
+  "pcb_pads_total_before": 25,
+  "pcb_pads_total_after": 23,
+  "sch_designators_before": [
+    "C1",
+    "C2",
+    "C3",
+    "L1",
+    "L2",
+    "L3",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6"
+  ],
+  "sch_designators_after": [
+    "C1",
+    "C2",
+    "L1",
+    "L2",
+    "L3",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6"
+  ],
+  "sch_deleted": [
+    "C3"
+  ],
+  "sch_added": [],
+  "pcb_designators_before": [
+    "C1",
+    "C2",
+    "C99",
+    "L1",
+    "L2",
+    "L3",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6"
+  ],
+  "pcb_designators_after": [
+    "C1",
+    "C2",
+    "L1",
+    "L2",
+    "L3",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6"
+  ],
+  "pcb_deleted": [
+    "C99"
+  ],
+  "pcb_added": [],
+  "net_topology_equal": false,
+  "topology_changed_nets": {
+    "GND": {
+      "before": [
+        [
+          null,
+          "1"
+        ],
+        [
+          "C1",
+          "1"
+        ],
+        [
+          "C2",
+          "1"
+        ],
+        [
+          "C99",
+          "1"
+        ],
+        [
+          "L1",
+          "1"
+        ],
+        [
+          "L2",
+          "1"
+        ],
+        [
+          "L3",
+          "1"
+        ],
+        [
+          "R1",
+          "1"
+        ],
+        [
+          "R2",
+          "1"
+        ],
+        [
+          "R3",
+          "1"
+        ],
+        [
+          "R4",
+          "1"
+        ],
+        [
+          "R5",
+          "1"
+        ],
+        [
+          "R6",
+          "1"
+        ]
+      ],
+      "after": [
+        [
+          null,
+          "1"
+        ],
+        [
+          "C1",
+          "1"
+        ],
+        [
+          "C2",
+          "1"
+        ],
+        [
+          "L1",
+          "1"
+        ],
+        [
+          "L2",
+          "1"
+        ],
+        [
+          "L3",
+          "1"
+        ],
+        [
+          "R1",
+          "1"
+        ],
+        [
+          "R2",
+          "1"
+        ],
+        [
+          "R3",
+          "1"
+        ],
+        [
+          "R4",
+          "1"
+        ],
+        [
+          "R5",
+          "1"
+        ],
+        [
+          "R6",
+          "1"
+        ]
+      ]
+    },
+    "VCC": {
+      "before": [
+        [
+          "C1",
+          "2"
+        ],
+        [
+          "C2",
+          "2"
+        ],
+        [
+          "C99",
+          "2"
+        ],
+        [
+          "L1",
+          "2"
+        ],
+        [
+          "L2",
+          "2"
+        ],
+        [
+          "L3",
+          "2"
+        ],
+        [
+          "R1",
+          "2"
+        ],
+        [
+          "R2",
+          "2"
+        ],
+        [
+          "R3",
+          "2"
+        ],
+        [
+          "R4",
+          "2"
+        ],
+        [
+          "R5",
+          "2"
+        ],
+        [
+          "R6",
+          "2"
+        ]
+      ],
+      "after": [
+        [
+          "C1",
+          "2"
+        ],
+        [
+          "C2",
+          "2"
+        ],
+        [
+          "L1",
+          "2"
+        ],
+        [
+          "L2",
+          "2"
+        ],
+        [
+          "L3",
+          "2"
+        ],
+        [
+          "R1",
+          "2"
+        ],
+        [
+          "R2",
+          "2"
+        ],
+        [
+          "R3",
+          "2"
+        ],
+        [
+          "R4",
+          "2"
+        ],
+        [
+          "R5",
+          "2"
+        ],
+        [
+          "R6",
+          "2"
+        ]
+      ]
+    }
+  },
+  "net_stats_equal": false,
+  "net_stats_changed": {
+    "GND": {
+      "before": {
+        "pcb_pad_count": 13,
+        "pcb_track_count": 2,
+        "sources": [
+          "pcb",
+          "schematic"
+        ]
+      },
+      "after": {
+        "pcb_pad_count": 12,
+        "pcb_track_count": 2,
+        "sources": [
+          "pcb",
+          "schematic"
+        ]
+      }
+    },
+    "VCC": {
+      "before": {
+        "pcb_pad_count": 12,
+        "pcb_track_count": 0,
+        "sources": [
+          "pcb",
+          "schematic"
+        ]
+      },
+      "after": {
+        "pcb_pad_count": 11,
+        "pcb_track_count": 0,
+        "sources": [
+          "pcb",
+          "schematic"
+        ]
+      }
+    }
+  }
+}

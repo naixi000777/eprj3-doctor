@@ -600,6 +600,9 @@ def _extract_sch_page(
                 "device_uuid": comp_attrs.get("Device") or dev_uuid or None,
                 "symbol_uuid": sym_uuid or None,
                 "footprint_uuid": comp_attrs.get("Footprint") or None,
+                # 元件实例级 ATTR（parentId=元件 id）：Supplier Part/Add into BOM 可 overrides 器件库 META。
+                "supplier_part": comp_attrs.get("Supplier Part") or None,
+                "add_into_bom": comp_attrs.get("Add into BOM") or None,
                 "global_net_name": global_net if isinstance(global_net, str) else None,
                 "x_mil": sch_to_mil(x_raw),
                 "y_mil": sch_to_mil(y_raw),

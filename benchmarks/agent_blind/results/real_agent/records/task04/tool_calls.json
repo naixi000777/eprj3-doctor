@@ -1,0 +1,30 @@
+[
+  {
+    "step": 1,
+    "kind": "harness_setup",
+    "command": "python benchmarks/agent_blind/runner.py setup --task 04 --workdir <abs_path>",
+    "workdir": "<abs_path>",
+    "env": {"PYTHONPATH": "<abs_path>"},
+    "raw_summary": "已布置任务 04 工作目录（仅 fixture+TASK.md，无答案）",
+    "exit_code": 0
+  },
+  {
+    "step": 2,
+    "kind": "cli_check",
+    "command": "python -m eprj3_doctor.cli check <abs_path> --format json-compact",
+    "raw_summary": "status=findings; summary{total:2,error:2,warning:0,by_rule:{sch_pcb_consistency:2}}; coverage_status=FULL; findings=[E005:extra_in_pcb C99 pcb/PCB1.epcb2:371 'PCB 元件 C99 在原理图中没有对应器件（多余元件或位号不一致）' fix_risk=manual, E005:missing_in_pcb C3 sch/Schematic1/P2.esch2:374 '原理图器件 C3 未出现在 PCB 中（漏同步或位号不一致）' fix_risk=manual]; next_step 均为『设计→更新/同步到 PCB』统一位号后重新同步",
+    "raw_file": "record/check_raw.json",
+    "exit_code": 1,
+    "exit_code_note": "error>0 的业务返回"
+  },
+  {
+    "step": 3,
+    "kind": "mcp_list_rules",
+    "command": "python <abs_path> list_rules record/list_rules_args.json record/list_rules_raw.json",
+    "mcp_message": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "list_rules", "arguments": {}}},
+    "raw_summary": "isError=false; structuredContent.rules 为 rule_key→定义字典；E005=sch_pcb_consistency{id:E005, name:原理图与 PCB 位号不一致, enabled:true, severity:error, respect_convert_to_pcb:true, check_missing_in_pcb:true, check_extra_in_pcb:true}；全规则 E001/E002/E003/E004/E005/E006/W001/W002/W003/W004/W005",
+    "raw_file": "record/list_rules_raw.json",
+    "exit_code": 0,
+    "self_correction": "首次过滤脚本假设 rules 为列表报 AttributeError，查看 raw 结构后改为按 rule_key 字典取 sch_pcb_consistency，自主修正无人工介入"
+  }
+]

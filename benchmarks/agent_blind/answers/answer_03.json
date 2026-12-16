@@ -1,0 +1,15 @@
+{
+  "id": "03",
+  "title": "体检",
+  "answer_key": {
+    "error": 2,
+    "warning": 0,
+    "rules": [
+      "E005"
+    ],
+    "designators": [
+      "C3",
+      "C99"
+    ]
+  }
+}

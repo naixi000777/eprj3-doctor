@@ -1,0 +1,13 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "工具 check_project 执行失败：FileNotFoundError: 无效的 .eprj3 工程路径: <abs_path>"
+      }
+    ],
+    "isError": true
+  }
+}

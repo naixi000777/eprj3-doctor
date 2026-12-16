@@ -37,9 +37,9 @@ python scripts/verify.py --all           # 再追加归档证据完整性校验�
 
 > 核心运行时仅使用 Python 3.10+ 标准库，零第三方 Python 依赖；安装后可直接使用全局命令 `eprj3-doctor`。
 > `verify.py` 严格区分 **PASS / ARCHIVED / SKIP / NOT RUN / FAIL**：缺 Node.js 或校验器时集成项记 SKIP，绝不混入 PASS；离线主体在无 EDA、无 API Key 的机器上即可完成核验。
-> 注：全量 **255** 项测试（254 通过 + 1 项 Windows 符号链接权限平台 skip）中包含 3 项 `ValidateSourceIntegrationTest`（需本机安装 Node.js 并克隆 [easyeda-format-skill](https://github.com/easyeda/easyeda-format-skill) 到上级目录 `../easyeda-format-skill`，脚本会在仓库根目录 / `skill_zh-cn` / `skill_en` 内自动定位 `validate-source.js`；也可通过 `EPRJ3_VALIDATE_SOURCE_JS` 指定脚本路径或仓库目录）。无 Node.js 时跑 `python scripts/verify.py --offline`（252 项纯 Python，含本地 mock、无外网）；集成与归档证据核验用 `--integration` / `--all`。
+> 注：全量 **376** 项测试（375 通过 + 1 项 Windows 符号链接权限平台 skip）中包含 3 项 `ValidateSourceIntegrationTest`（需本机安装 Node.js 并克隆 [easyeda-format-skill](https://github.com/easyeda/easyeda-format-skill) 到上级目录 `../easyeda-format-skill`，脚本会在仓库根目录 / `skill_zh-cn` / `skill_en` 内自动定位 `validate-source.js`；也可通过 `EPRJ3_VALIDATE_SOURCE_JS` 指定脚本路径或仓库目录）。无 Node.js 时跑 `python scripts/verify.py --offline`（373 项纯 Python，含本地 mock、无外网）；集成与归档证据核验用 `--integration` / `--all`。RC2 相对 RC1（全量 255）新增 121 项测试。
 >
-> **评委快速入口：[docs/JUDGES_GUIDE.md](docs/JUDGES_GUIDE.md)**（30 秒理解 / 3 分钟离线体验 / 三结果对照 / 11 规则范围 / 独立验证证据 / 矩阵入口 / 验收索引 / 真实限制）。冻结基线 `rc1=0aef1b5`，冻结后产品源码零变化。
+> **评委快速入口：[docs/JUDGES_GUIDE.md](docs/JUDGES_GUIDE.md)**（30 秒理解 / 3 分钟离线体验 / 三结果对照 / 11 规则范围 / 独立验证证据 / 矩阵入口 / 验收索引 / 真实限制）。RC2 候选冻结 `c287c76`（rc2-dev，待负责人确认后正式打 RC2 tag）；RC1 历史基线 `rc1=0aef1b5` 保留；候选冻结后仅证据/文档变更，产品源码 src/ 与候选一致。
 > **DRC 对照对外口径**：12 案例 = 9 支持范围内二分类（5 正确检出 + 4 正确排除）+ 1 边界 + 2 范围外；不宣传普遍准确率 100%。
 
 ---

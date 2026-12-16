@@ -592,13 +592,186 @@ def _finding_key(finding: dict[str, Any]) -> tuple[str, str, str]:
 
 
 def _in_scope(finding: dict[str, Any], scope: dict[str, Any]) -> bool:
-    """scope 过滤：命中 rule_ids 或 designators 任一即视为在范围内；两者皆空=不限。"""
+    """scope 过滤。match_mode="any"（默认，旧兼容）：命中 rule_ids 或 designators 任一即在范围内（并集）；
+    match_mode="all"：须同时满足已给出的 rule_ids 与 designators 条件（交集，空条件视为不限）。
+    两者皆空=不限。注意默认并集语义：{rule_ids:[E005],designators:[R1]} 会匹配所有 E005 或 R1，
+    而非「仅 R1 的 E005」；需交集请显式 match_mode="all"。
+    """
     rule_ids = scope.get("rule_ids") or []
     designators = scope.get("designators") or []
     if not rule_ids and not designators:
         return True
     loc = finding.get("location") or {}
-    return finding.get("rule_id") in rule_ids or loc.get("designator") in designators
+    rule_hit = finding.get("rule_id") in rule_ids
+    des_hit = loc.get("designator") in designators
+    if (scope.get("match_mode") or "any") == "all":
+        return (not rule_ids or rule_hit) and (not designators or des_hit)
+    return rule_hit or des_hit
+
+
+# ---------------------------------------------------------------------------
+# 目标化修复验收：scope 目标存在性 / 匹配情况 / 进展结构化分析（RC2 P0-1）
+# ---------------------------------------------------------------------------
+
+
+def _known_rule_ids() -> frozenset[str]:
+    """规则引擎已实现的规则 id 全集（来自默认配置，含默认关闭的 W005）。"""
+    from .rules_config import DEFAULT_RULES_CONFIG
+
+    return frozenset(
+        str(rc.get("id"))
+        for rc in DEFAULT_RULES_CONFIG.get("rules", {}).values()
+        if isinstance(rc, dict) and rc.get("id")
+    )
+
+
+def _designators_in_ir(ir: dict[str, Any] | None) -> set[str]:
+    """IR 中真实存在的位号集合（原理图/PCB 器件 + 焊盘归属位号）。"""
+    if not ir:
+        return set()
+    des: set[str] = set()
+    for comp in ir.get("schematics", {}).get("components", []):
+        d = comp.get("designator")
+        if isinstance(d, str) and d.strip():
+            des.add(d.strip())
+    for comp in ir.get("pcb", {}).get("components", []):
+        d = comp.get("designator")
+        if isinstance(d, str) and d.strip():
+            des.add(d.strip())
+    for pad in ir.get("pcb", {}).get("pads", []):
+        d = pad.get("component_designator")
+        if isinstance(d, str) and d.strip():
+            des.add(d.strip())
+    return des
+
+
+def _rule_execution_by_id(report: dict[str, Any]) -> dict[str, str]:
+    """从报告 coverage.rules 提取 rule_id → 执行状态（executed/na/disabled）。缺 coverage 返回空。"""
+    rules = (report.get("coverage") or {}).get("rules") or {}
+    out: dict[str, str] = {}
+    for r in rules.values():
+        if isinstance(r, dict) and r.get("rule_id"):
+            out[str(r["rule_id"])] = str(r.get("status") or "unknown")
+    return out
+
+
+def _rule_id_to_key() -> dict[str, str]:
+    """rule_id → 配置键（用于无 coverage 时按 context.enabled_rules 推断启用状态）。"""
+    from .rules_config import DEFAULT_RULES_CONFIG
+
+    return {
+        str(rc.get("id")): key
+        for key, rc in DEFAULT_RULES_CONFIG.get("rules", {}).items()
+        if isinstance(rc, dict) and rc.get("id")
+    }
+
+
+def _target_execution_status(
+    rid: str,
+    exec_map: dict[str, str],
+    context: dict[str, Any] | None,
+    id_to_key: dict[str, str],
+) -> str:
+    """目标规则执行状态：优先 coverage；无 coverage 时按 context.enabled_rules 推断 disabled/executed。"""
+    if rid in exec_map:
+        return exec_map[rid]
+    if context and context.get("enabled_rules") is not None:
+        key = id_to_key.get(rid)
+        if key is not None:
+            return "executed" if key in set(context.get("enabled_rules") or []) else "disabled"
+    return "unknown"
+
+
+def _analyze_scope(
+    scope: dict[str, Any] | None,
+    before_findings: list[dict[str, Any]],
+    after_findings: list[dict[str, Any]],
+    before_ir: dict[str, Any] | None,
+    after_ir: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """结构化 scope 分析：区分普通比较与目标化验收，逐目标给出存在性/修改前匹配/进展。
+
+    核心不变量：**指定目标不存在（位号非真实对象、规则未实现）→ all_targets_found=False**，
+    调用方据此判 FAIL，绝不把空命中解释为目标修复成功。
+    空 scope（无 rule_ids/designators）等价普通比较（mode=comparison），保持旧兼容。
+    """
+    rule_ids = list((scope or {}).get("rule_ids") or [])
+    designators = list((scope or {}).get("designators") or [])
+    has_targets = bool(rule_ids or designators)
+    mode = "targeted_acceptance" if has_targets else "comparison"
+
+    known_rules = _known_rule_ids()
+    b_des_ir = _designators_in_ir(before_ir)
+    b_des_find = {(f.get("location") or {}).get("designator") for f in before_findings}
+    a_des_find = {(f.get("location") or {}).get("designator") for f in after_findings}
+    b_rule_find = {f.get("rule_id") for f in before_findings}
+    a_rule_find = {f.get("rule_id") for f in after_findings}
+
+    targets: list[dict[str, Any]] = []
+    missing: list[dict[str, str]] = []
+
+    def _status(b: int, a: int, exists: bool) -> str:
+        if not exists:
+            return "not_found"
+        if b > 0 and a == 0:
+            return "resolved"
+        if a > 0:
+            return "unresolved"
+        return "no_original_violation"
+
+    for d in designators:
+        if before_ir is not None:
+            exists = d in b_des_ir or d in b_des_find
+        else:
+            # findings_only：无 IR 时以 findings 出现为存在证据（保守，避免空命中冒充成功）。
+            exists = d in b_des_find or d in a_des_find
+        b = sum(1 for f in before_findings if (f.get("location") or {}).get("designator") == d)
+        a = sum(1 for f in after_findings if (f.get("location") or {}).get("designator") == d)
+        targets.append({
+            "kind": "designator", "value": d, "exists_in_before": exists,
+            "before_findings": b, "after_findings": a, "resolved": max(0, b - a),
+            "status": _status(b, a, exists),
+        })
+        if not exists:
+            missing.append({"kind": "designator", "value": d})
+
+    for r in rule_ids:
+        known = r in known_rules or r in b_rule_find or r in a_rule_find
+        b = sum(1 for f in before_findings if f.get("rule_id") == r)
+        a = sum(1 for f in after_findings if f.get("rule_id") == r)
+        targets.append({
+            "kind": "rule_id", "value": r, "exists_in_before": known, "known_rule": known,
+            "before_findings": b, "after_findings": a, "resolved": max(0, b - a),
+            "status": "unknown_rule" if not known else _status(b, a, True),
+        })
+        if not known:
+            missing.append({"kind": "rule_id", "value": r})
+
+    if has_targets:
+        b_scope = Counter(finding_fid(f) for f in before_findings if _in_scope(f, scope or {}))
+        a_scope = Counter(finding_fid(f) for f in after_findings if _in_scope(f, scope or {}))
+    else:
+        b_scope = Counter(finding_fid(f) for f in before_findings)
+        a_scope = Counter(finding_fid(f) for f in after_findings)
+    before_matched = sum(b_scope.values())
+    after_matched = sum(a_scope.values())
+    resolved_in_scope = sum(max(0, n - a_scope.get(k, 0)) for k, n in b_scope.items())
+    remaining_in_scope = sum(min(n, a_scope.get(k, 0)) for k, n in b_scope.items())
+    new_in_scope = sum(max(0, n - b_scope.get(k, 0)) for k, n in a_scope.items())
+
+    return {
+        "mode": mode,
+        "match_mode": (scope or {}).get("match_mode") or "any",
+        "requested": {"rule_ids": rule_ids, "designators": designators, "match_mode": (scope or {}).get("match_mode") or "any"},
+        "targets": targets,
+        "all_targets_found": not missing,
+        "missing_targets": missing,
+        "before_matched": before_matched,
+        "after_matched": after_matched,
+        "resolved_in_scope": resolved_in_scope,
+        "remaining_in_scope": remaining_in_scope,
+        "new_in_scope": new_in_scope,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -922,12 +1095,21 @@ def verify_fix(
     给定 before_ir/after_ir 才做语义 Diff（MCP 工具总是给）；缺 IR 时 completeness="findings_only"，
     verdict 仅基于 findings（若此时仍提供 allowed_changes 表明确需语义验证，则 INCONCLUSIVE）。
 
+    RC2 目标化验收语义（新增 mode/scope_analysis/no_op/progress/verdict_reason 结构化字段）：
+    - scope=None 或空 scope → mode="comparison"（普通工程比较，scoped_zeroed=zeroed，旧兼容）。
+    - scope 含真实目标 → mode="targeted_acceptance"（明确目标的修复验收）。
+      **指定目标不存在（位号非真实对象 / 规则未实现）→ all_targets_found=False → FAIL
+      （verdict_reason=scope_target_not_found），绝不把空命中解释为目标修复成功。**
+      scope_analysis 逐目标给出 exists_in_before / before_findings / resolved / status，
+      并汇总 before_matched / resolved_in_scope / target_satisfied；no_op 标识前后实质未变。
+    - 覆盖范围不足（coverage_status=MINIMAL 或目标位号落在板级关联不明集合）→ INCONCLUSIVE。
+
     verdict：
     - FAIL：unexpected_changes 非空 / new 非空 / 上下文不等 / 覆盖度回归 / 网络拓扑不等（未白名单）
-      / 给定 scope 但 scoped_zeroed=False（声称修复范围内仍有问题）。
+      / 目标化验收中指定目标不存在 / 声称修复范围内仍有问题（scoped_zeroed=False）。
     - PASS：归零且无上述问题、无 remaining。
     - PASS_WITH_REMAINING：remaining 非空但无上述问题。
-    - INCONCLUSIVE：缺 IR 且调用方声明需要语义验证。
+    - INCONCLUSIVE：缺 IR 且调用方声明需要语义验证 / 覆盖范围不足致目标无法验证。
     - INCONCLUSIVE（原理图保护）：未建模的原理图电气记录发生无法归因/白名单覆盖的变化。
     """
     if scope is not None:
@@ -937,6 +1119,14 @@ def verify_fix(
             val = scope.get(key)
             if val is not None and (not isinstance(val, list) or not all(isinstance(v, str) for v in val)):
                 raise ValueError(f"scope.{key} 必须是字符串数组")
+        mm = scope.get("match_mode")
+        if mm is not None and mm not in ("any", "all"):
+            raise ValueError("scope.match_mode 必须是 'any'（并集，默认）或 'all'（交集）")
+        # 位号/规则 id 空白归一（与 _designators_in_ir 的 strip 对齐，避免合法目标因空白误判 not_found）。
+        scope = dict(scope)
+        for key in ("rule_ids", "designators"):
+            if isinstance(scope.get(key), list):
+                scope[key] = [v.strip() for v in scope[key] if isinstance(v, str)]
 
     before_findings = before_ir_report.get("findings", [])
     after_findings = after_ir_report.get("findings", [])
@@ -1012,23 +1202,132 @@ def verify_fix(
         or coverage_regression
         or topology_unexpected
     )
-    scope_unmet = scope is not None and not scoped_zeroed
+
+    # 目标化验收结构化分析（RC2 P0-1）：区分普通比较与明确目标修复验收。
+    scope_analysis = _analyze_scope(scope, before_findings, after_findings, before_ir, after_ir)
+    mode = scope_analysis["mode"]
+    targeted = mode == "targeted_acceptance"
+    scope_invalid = targeted and not scope_analysis["all_targets_found"]
+    if scope_invalid:
+        # 目标不存在不得声称范围已归零（修正旧版 scoped_zeroed 空命中=True 的误导信号）。
+        scoped_zeroed = False
+    # 目标满足须以「可核验」为前提：配置上下文不一致（关规则/换Profile）或删器件刷零 → 目标不得声称满足。
+    target_verifiable = context_equal is not False and not deleted_objects
+    scope_analysis["target_satisfied"] = scope_analysis["all_targets_found"] and scoped_zeroed and target_verifiable
+    scope_unmet = targeted and not scoped_zeroed
+    # 区分「修复发生 / 目标满足 / 整体验收通过」：仅关规则/换Profile/删器件使告警消失不算完成修复；
+    # 合法修复即使伴随无关风险仍记 fix_performed=true（保留真实变化，不粗暴将所有 FAIL 置「从未修改」）。
+    fix_performed = bool(resolved) and context_equal is not False and not deleted_objects
+
+    # 目标规则执行状态（第六轮 P0-1）：区分存在/启用/实际执行/适用/无违规。
+    # 显式目标规则前后均 disabled 或均 na → 不可验证（INCONCLUSIVE），不得当正常无违规通过。
+    exec_before = _rule_execution_by_id(before_ir_report)
+    exec_after = _rule_execution_by_id(after_ir_report)
+    id_to_key = _rule_id_to_key()
+    unverifiable_rule_targets: list[dict[str, str]] = []
+    if targeted:
+        for t in scope_analysis["targets"]:
+            if t.get("kind") != "rule_id":
+                continue
+            rid = t["value"]
+            sb = _target_execution_status(rid, exec_before, context_before, id_to_key)
+            sa = _target_execution_status(rid, exec_after, context_after, id_to_key)
+            t["execution_before"] = sb
+            t["execution_after"] = sa
+            if sb == "disabled" and sa == "disabled":
+                t["status"] = "rule_disabled"
+                unverifiable_rule_targets.append({"rule_id": rid, "reason": "target_rule_disabled"})
+            elif sb == "na" and sa == "na":
+                t["status"] = "rule_na"
+                unverifiable_rule_targets.append({"rule_id": rid, "reason": "target_rule_na"})
+    scope_analysis["unverifiable_rule_targets"] = unverifiable_rule_targets
+
+    # 无操作状态：无任何语义增删改且无 resolved/new（前后工程实质未变）。
+    no_op = (
+        not resolved and not new
+        and not semantic_changes and not deleted_objects and not added_objects
+    )
+    progress = {
+        "before_total": len(before_findings),
+        "after_total": len(after_findings),
+        "resolved": len(resolved),
+        "remaining": len(remaining),
+        "new": len(new),
+    }
+
+    # 覆盖范围导致目标无法验证的信号（INCONCLUSIVE，不得冒充 PASS）。
+    cov_b = (context_before or {}).get("coverage_status")
+    cov_a = (context_after or {}).get("coverage_status")
+    coverage_minimal = (cov_b == "MINIMAL" or cov_a == "MINIMAL")
+    target_association_unknown = False
+    if targeted:
+        unknown_assoc: set[str] = set()
+        for ir_side in (before_ir, after_ir):
+            if ir_side:
+                unknown_assoc |= set((ir_side.get("board_association") or {}).get("unknown") or [])
+        target_association_unknown = bool(set((scope or {}).get("designators") or []) & unknown_assoc)
 
     if not has_ir and allowed_changes is not None:
-        verdict = "INCONCLUSIVE"
+        verdict, reason = "INCONCLUSIVE", "semantic_verification_required"
         completeness = "findings_only"
-    elif hard_fail or scope_unmet:
+    elif scope_invalid:
+        # 指定目标不存在 → 验收前提无效，绝不解释为目标修复成功。
+        verdict, reason = "FAIL", "scope_target_not_found"
+        completeness = "full" if has_ir else "findings_only"
+    elif hard_fail:
         verdict = "FAIL"
         completeness = "full" if has_ir else "findings_only"
-    elif guard["unverified_electrical_changes"]:
+        if unexpected:
+            reason = "unexpected_changes"
+        elif new:
+            reason = "new_findings"
+        elif context_equal is False:
+            reason = "context_mismatch"
+        elif coverage_regression:
+            reason = "coverage_regression"
+        else:
+            reason = "topology_changed"
+    elif coverage_minimal:
+        verdict, reason = "INCONCLUSIVE", "coverage_minimal"
+        completeness = "full" if has_ir else "findings_only"
+    elif target_association_unknown:
+        verdict, reason = "INCONCLUSIVE", "target_association_unknown"
+        completeness = "full" if has_ir else "findings_only"
+    elif unverifiable_rule_targets:
+        # 目标规则前后均 disabled/na → 未实际执行/不适用，不得当正常无违规通过。
         verdict = "INCONCLUSIVE"
+        reason = unverifiable_rule_targets[0]["reason"]
+        completeness = "full" if has_ir else "findings_only"
+    elif scope_unmet:
+        verdict, reason = "FAIL", "scope_unmet"
+        completeness = "full" if has_ir else "findings_only"
+    elif guard["unverified_electrical_changes"]:
+        verdict, reason = "INCONCLUSIVE", "unverified_electrical_changes"
         completeness = "partial_sch_guarded"
     elif remaining:
         verdict = "PASS_WITH_REMAINING"
+        reason = "remaining_out_of_scope" if targeted else "remaining_findings"
         completeness = "full" if has_ir else "findings_only"
     else:
         verdict = "PASS"
+        reason = "no_op_clean" if no_op else "resolved_clean"
         completeness = "full" if has_ir else "findings_only"
+
+    if not has_ir:
+        verification_completeness = "findings_only"
+    elif verdict == "INCONCLUSIVE" and reason in ("coverage_minimal", "target_association_unknown"):
+        verification_completeness = "coverage_limited"
+    elif verdict == "INCONCLUSIVE":
+        verification_completeness = "partial_sch_guarded"
+    else:
+        verification_completeness = "pcb_full_sch_guarded"
+
+    # 覆盖不足/无法验证时不得声称目标已满足（target_satisfied 须以可验证为前提）。
+    if verdict == "INCONCLUSIVE" and reason in (
+        "coverage_minimal", "target_association_unknown", "unverified_electrical_changes",
+        "semantic_verification_required", "target_rule_disabled", "target_rule_na"
+    ):
+        scope_analysis["target_satisfied"] = False
 
     return {
         "resolved": resolved,
@@ -1039,6 +1338,12 @@ def verify_fix(
         "zeroed": zeroed,
         "scoped_zeroed": scoped_zeroed,
         "verdict": verdict,
+        "verdict_reason": reason,
+        "mode": mode,
+        "no_op": no_op,
+        "fix_performed": fix_performed,
+        "progress": progress,
+        "scope_analysis": scope_analysis,
         "completeness": completeness,
         "verification_context_equal": context_equal,
         "coverage_regression": coverage_regression,
@@ -1051,10 +1356,7 @@ def verify_fix(
         "unverified_electrical_changes": guard["unverified_electrical_changes"],
         "informational_text_changes": guard["informational_text_changes"],
         "verification_scope": guard["verification_scope"],
-        "verification_completeness": (
-            "partial_sch_guarded" if verdict == "INCONCLUSIVE" and has_ir
-            else ("pcb_full_sch_guarded" if has_ir else "findings_only")
-        ),
+        "verification_completeness": verification_completeness,
     }
 
 

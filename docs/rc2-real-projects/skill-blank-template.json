@@ -1,0 +1,154 @@
+{
+  "schema_version": "eprj3-doctor.real-project-scan/v1",
+  "name": "skill-blank-template",
+  "url": "https://github.com/easyeda/easyeda-eprj3-skill",
+  "revision": "98b4d19",
+  "source_revision_full": "98b4d198b55b7d5f4627a760e96bdfeb5ab7b121",
+  "license": "MIT",
+  "type": "官方空白模板（MINIMAL 边界用例，非设计工程）",
+  "subdir": "templates",
+  "scanned_at": "2026-12-16T11:06:26+00:00",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.22631-SP0",
+    "src": "<repo>\\src",
+    "memory_method": "tracemalloc 峰值（Python 堆分配，非 RSS）",
+    "timing_method": "time.perf_counter；第二次解析不带 tracemalloc"
+  },
+  "status": "ok",
+  "retrieved_at": "2026-12-16T11:06:26+00:00",
+  "project_tree_sha256": "578fc0a4e571f7339bfbaf692e47178b78c2534f03a9faff936157c77eae5139",
+  "scale": {
+    "schematic_pages": 0,
+    "schematic_device_components": 0,
+    "pcb_pads": 0,
+    "pcb_tracks": 0,
+    "pcb_nets": 0
+  },
+  "summary_full": {
+    "schematic_pages": 0,
+    "schematic_device_components": 0,
+    "schematic_raw_components": 0,
+    "schematic_nets": 0,
+    "pcb_documents": 0,
+    "pcb_components": 0,
+    "pcb_pads": 0,
+    "pcb_tracks": 0,
+    "pcb_nets": 0,
+    "total_unique_nets": 0
+  },
+  "parse_seconds": 0.0009,
+  "parse_seconds_traced": 0.0018,
+  "parse_peak_memory_bytes": 16397,
+  "parse_peak_memory_mib": 0.016,
+  "rules_seconds": 0.0,
+  "coverage_seconds": 0.0001,
+  "parse_deterministic": true,
+  "coverage_status": "MINIMAL",
+  "unknown_record_types": {},
+  "documents_discovered": 0,
+  "documents_parsed": 0,
+  "records_encountered": 0,
+  "records_recognized": 0,
+  "parse_warnings": [],
+  "skipped_objects": [],
+  "board_association_unknown": [],
+  "rules_status": {
+    "unconnected_net_or_pin": {
+      "rule_id": "E001",
+      "status": "na",
+      "reason": "无原理图引脚或 PCB 焊盘",
+      "objects_checked": 0
+    },
+    "duplicate_or_missing_designator": {
+      "rule_id": "E002",
+      "status": "na",
+      "reason": "无原理图器件或 PCB 元件",
+      "objects_checked": 0
+    },
+    "missing_footprint": {
+      "rule_id": "E003",
+      "status": "na",
+      "reason": "无原理图器件或 PCB 元件",
+      "objects_checked": 0
+    },
+    "silkscreen_clearance": {
+      "rule_id": "W001",
+      "status": "na",
+      "reason": "无丝印对象",
+      "objects_checked": 0
+    },
+    "track_width_current": {
+      "rule_id": "E004",
+      "status": "na",
+      "reason": "无 LINE/ARC 走线",
+      "objects_checked": 0
+    },
+    "bom_and_lcsc_part": {
+      "rule_id": "W002",
+      "status": "na",
+      "reason": "无原理图器件（BOM 对象）",
+      "objects_checked": 0
+    },
+    "sch_pcb_consistency": {
+      "rule_id": "E005",
+      "status": "na",
+      "reason": "无 PCB 文档（纯原理图工程不检查一致性）",
+      "objects_checked": 0
+    },
+    "board_outline_missing": {
+      "rule_id": "W003",
+      "status": "na",
+      "reason": "无 PCB 文档",
+      "objects_checked": 0
+    },
+    "clearance": {
+      "rule_id": "E006",
+      "status": "na",
+      "reason": "无焊盘或走线导体",
+      "objects_checked": 0
+    },
+    "annular_ring": {
+      "rule_id": "W004",
+      "status": "na",
+      "reason": "无焊盘或过孔",
+      "objects_checked": 0
+    },
+    "testpoint_coverage": {
+      "rule_id": "W005",
+      "status": "disabled",
+      "reason": "配置关闭（enabled=false）",
+      "objects_checked": 0
+    }
+  },
+  "effective_config": {
+    "profile": null,
+    "sources": [
+      "default"
+    ],
+    "sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+    "disabled_rules": [
+      "testpoint_coverage"
+    ]
+  },
+  "findings_summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "by_rule": {},
+    "passed": true
+  },
+  "by_rule": {},
+  "findings": [],
+  "bom": [],
+  "confirmed_false_positives": [],
+  "unverified_issues": [
+    "官方空白模板（非设计工程，不计入真实设计工程数）：templates/ 无 sch/pcb 子目录，documents_discovered=0 → coverage MINIMAL，全部规则 na/disabled，0 findings。",
+    "验证「0 findings 不得与好板 FULL 同绿」边界：MINIMAL 正确区分空工程与正常板。"
+  ],
+  "client_spotcheck": {
+    "status": "pending",
+    "note": "lceda-pro 客户端抽检留待最终统一复测（需 alive 会话）；本轮未虚构客户端结论。"
+  }
+}
