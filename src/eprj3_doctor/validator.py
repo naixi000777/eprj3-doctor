@@ -43,8 +43,29 @@ class FileValidationResult:
         }
 
 
+def _search_validator_in_dir(directory: Path) -> Path | None:
+    """在目录内查找 validate-source.js。
+
+    兼容官方仓库的多种布局：脚本位于仓库根目录，或位于
+    skill_zh-cn / skill_en 子目录（官方仓库改版后的当前布局）。
+    """
+    direct = directory / "validate-source.js"
+    if direct.is_file():
+        return direct
+    for sub in ("skill_zh-cn", "skill_en"):
+        cand = directory / sub / "validate-source.js"
+        if cand.is_file():
+            return cand
+    matches = sorted(directory.rglob("validate-source.js"))
+    return matches[0] if matches else None
+
+
 def resolve_validate_source_js(explicit_path: str | Path | None = None) -> Path:
-    """定位官方 format-skill 的 validate-source.js 脚本。"""
+    """定位官方 format-skill 的 validate-source.js 脚本。
+
+    显式路径 / 环境变量既可以指向脚本文件本身，也可以指向官方仓库目录
+    （自动在根目录与 skill_zh-cn / skill_en 子目录内查找）。
+    """
     candidates: list[Path] = []
     if explicit_path is not None:
         candidates.append(Path(explicit_path))
@@ -58,20 +79,25 @@ def resolve_validate_source_js(explicit_path: str | Path | None = None) -> Path:
     candidates.extend(
         [
             repo_root / "tools" / "validate-source.js",
-            repo_root.parent / "_ref_format_skill" / "validate-source.js",
-            repo_root.parent / "easyeda-format-skill" / "validate-source.js",
+            repo_root.parent / "_ref_format_skill",
+            repo_root.parent / "easyeda-format-skill",
             cwd / "tools" / "validate-source.js",
-            cwd.parent / "_ref_format_skill" / "validate-source.js",
-            cwd.parent / "easyeda-format-skill" / "validate-source.js",
+            cwd.parent / "_ref_format_skill",
+            cwd.parent / "easyeda-format-skill",
         ]
     )
 
     for cand in candidates:
         if cand.is_file():
             return cand.resolve()
+        if cand.is_dir():
+            found = _search_validator_in_dir(cand)
+            if found is not None:
+                return found.resolve()
 
     raise FileNotFoundError(
-        "未找到官方 validate-source.js，请通过 --validator-script 或环境变量 EPRJ3_VALIDATE_SOURCE_JS 指定路径"
+        "未找到官方 validate-source.js，请通过 --validator-script 或环境变量 EPRJ3_VALIDATE_SOURCE_JS "
+        "指定脚本路径或 easyeda-format-skill 仓库目录"
     )
 
 

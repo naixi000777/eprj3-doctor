@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -19,7 +20,9 @@ def main() -> int:
     if EXPECTED.get("strict"):
         cmd.append("--strict")
 
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False)
+    # 强制子进程 UTF-8 输出，避免 Windows GBK 控制台导致管道解码失败
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False, env=env)
     if proc.returncode != EXPECTED["expected_exit_code"]:
         print(f"[FAIL] {CASE_DIR.name}: exit_code={proc.returncode}, expected={EXPECTED['expected_exit_code']}")
         print(proc.stderr)

@@ -15,6 +15,20 @@ from .rules_config import load_rules_config
 from .validator import validate_project_sources
 
 
+def _force_utf8_stdio() -> None:
+    """强制 stdout/stderr 使用 UTF-8。
+
+    Windows 中文控制台默认 GBK（cp936），报告中的 ✔ 等符号与中文会触发
+    UnicodeEncodeError / 子管道乱码；统一 UTF-8 后跨平台输出一致。
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="eprj3-doctor",
@@ -57,6 +71,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    _force_utf8_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
 

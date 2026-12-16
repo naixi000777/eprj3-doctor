@@ -110,9 +110,9 @@ class ValidateSourceIntegrationTest(unittest.TestCase):
                 "\n".join(
                     [
                         '{"type":"DOCHEAD"}||{"docType":"SCH","uuid":"1111111111111111","client":"c1"}|',
-                        '{"type":"META","id":"META","ticket":1}||{"title":"MainSch","source":"","board":"","zIndex":1}|',
+                        '{"type":"META","id":"META","ticket":1}||{"title":"MainSch","source":"","board":"","zIndex":1,"folder":""}|',
                         '{"type":"DOCHEAD"}||{"docType":"SCH_PAGE","uuid":"2222222222222222","client":"c1"}|',
-                        '{"type":"META","id":"META","ticket":1}||{"schematic":"1111111111111111","title":"Page1","source":"","zIndex":1}|',
+                        '{"type":"META","id":"META","ticket":1}||{"schematic":"1111111111111111","title":"Page1","source":"","zIndex":1,"folder":""}|',
                         '{"type":"CANVAS","id":"CANVAS","ticket":1}||{"originX":0,"originY":0}|',
                     ]
                 )
