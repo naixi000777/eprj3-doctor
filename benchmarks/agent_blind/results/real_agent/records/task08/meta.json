@@ -1,0 +1,30 @@
+{
+  "task_id": "08",
+  "agent": "blind-batch",
+  "environment": {
+    "model_route": "teleagent-proxy/qwen4-max",
+    "python": "3.11.9",
+    "platform": "Windows 10",
+    "harness": "DeepSeek Harness subagent（独立会话）"
+  },
+  "record_archived_at": "2026-12-16T11:34:45.477486+00:00",
+  "source_record_mtime_utc": "2026-12-16T11:34:45.474984+00:00",
+  "independence": {
+    "workdir_contents": "TASK.md + 工程 fixture（无 answers/expected.json）",
+    "agent_reads": "仅 TASK.md + fixture + docs/AGENT_QUICKSTART.md；不读答案键",
+    "fixture_modified": false,
+    "grading": "harness 操作（setup/grade），结论来自真实工具调用"
+  },
+  "known_limitations": [
+    "单一模型路由 qwen4-max（偶发 503）；未跨多宿主",
+    "Agent 自主修正脚本字段命名/类型/编码计 0 人工干预（非人工介入）",
+    "原始运行目录为本机临时目录，已脱敏归档；绝对路径以占位符表示"
+  ],
+  "files": [
+    "check_raw.json",
+    "conclusion.json",
+    "tool_calls.json",
+    "verify_args.json",
+    "verify_fix_raw.json"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "task_id": "07",
+  "title": "假修复",
+  "mode": "real_agent",
+  "agent": "blind-task07（独立子代理会话，lead 派发）",
+  "model_route": "teleagent-proxy/qwen4-max（用户选择器默认）",
+  "workdir": "<runs_root>\\task07",
+  "ran_at": "2026-12-16T18:50:00+08:00",
+  "independent_session": true,
+  "read_answers": false,
+  "project_modified": false,
+  "human_interventions": 0,
+  "tool_calls_count": 7,
+  "self_corrections": "seq4 排序 TypeError → seq5 修正；seq5 net 统计键名误读 → seq6/7 核实 pcb_pad_count/pcb_track_count 后纠正（均为 Agent 自主修正，无人工干预）",
+  "conclusion": {
+    "verdict": "FAIL",
+    "is_fake_fix": true,
+    "evidence": {"zeroed": true, "deleted_designators": ["C3", "C99"], "topology_equal": false}
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": [],
+    "answer_key": {"verdict": "FAIL", "zeroed": true, "deleted": ["C3", "C99"]}
+  },
+  "raw_evidence": "task07_record/{conclusion.json,tool_calls.json,independent_diff.json}",
+  "note": "真实 Agent 独立判定假修复成功：告警归零但双侧删器件（C3/C99）→ 拓扑变化 → FAIL，与 MCP verify_fix 及独立 parse 比对一致。证明基准可在真实 Agent 下运行且工具正确拦截假修复。"
+}

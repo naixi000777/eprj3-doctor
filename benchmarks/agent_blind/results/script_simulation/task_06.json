@@ -1,0 +1,192 @@
+{
+  "task_id": "06",
+  "title": "真实修复验收",
+  "mode": "script_simulation",
+  "note": "脚本驱动 canonical 工具链（真实工具调用，非 Agent 决策）；仅验证基准可解与评分有效，非 Agent 能力证据。",
+  "human_interventions": 0,
+  "tool_calls": [
+    {
+      "tool": "mcp",
+      "name": "verify_fix",
+      "arguments": {
+        "before_path": "<userhome>\\AppData\\Local\\Temp\\tmp9cxdoqmd\\task_06\\project",
+        "after_path": "<userhome>\\AppData\\Local\\Temp\\tmp9cxdoqmd\\task_06\\fixed",
+        "scope": {
+          "rule_ids": [
+            "W001"
+          ]
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"resolved\": [{\"rule_id\": \"W001\", \"rule_key\": \"silkscreen_clearance\", \"rule_name\": \"丝印压焊盘 / 丝印出板框\", \"severity\": \"warning\", \"message\": \"丝印 'C1' 压到焊盘 C1:2\", \"location\": {\"designator\": \"C1\", \"net_name\": \"VCC\", \"x_mm\": 7.337781, \"y_mm\": 7.221982, \"x_mil\": 288.889, \"y_mil\": 284.33, \"file\": \"pcb/PCB1.epcb2\", \"line\": 361}, \"extra\": {\"issue\": \"silk_on_pad\", \"silk_text\": \"C1\", \"pad_id\": \"af904f310668056e:e15\"}}], \"remaining\": [], \"new\": [], \"before_summary\": {\"total_findings\": 1, \"error\": 0, \"warning\": 1, \"info\": 0, \"by_rule\": {\"silkscreen_clearance\": 1}, \"passed\": true}, \"after_summary\": {\"total_findings\": 0, \"error\": 0, \"warning\": 0, \"info\": 0, \"by_rule\": {}, \"passed\": true}, \"zeroed\": true, \"scoped_zeroed\": true, \"verdict\": \"PASS\", \"verdict_reason\": \"resolved_clean\", \"mode\": \"targeted_acceptance\", \"no_op\": false, \"progress\": {\"before_total\": 1, \"after_total\": 0, \"resolved\": 1, \"remaining\": 0, \"new\": 0}, \"scope_analysis\": {\"mode\": \"targeted_acceptance\", \"requested\": {\"rule_ids\": [\"W001\"], \"designators\": []}, \"targets\": [{\"kind\": \"rule_id\", \"value\": \"W001\", \"exists_in_before\": true, \"known_rule\": true, \"before_findings\": 1, \"after_findings\": 0, \"resolved\": 1, \"status\": \"resolved\"}], \"all_targets_found\": true, \"missing_targets\": [], \"before_matched\": 1, \"after_matched\": 0, \"resolved_in_scope\": 1, \"remaining_in_scope\": 0, \"new_in_scope\": 0, \"target_satisfied\": true}, \"completeness\": \"full\", \"verification_context_equal\": true, \"coverage_regression\": false, \"semantic_changes\": [{\"category\": \"silkscreens\", \"object_id\": \"af904f310668056ee18\", \"field\": \"x_mm\", \"before\": 7.337781, \"after\": 6.987781}, {\"category\": \"silkscreens\", \"object_id\": \"af904f310668056ee18\", \"field\": \"y_mm\", \"before\": 7.221982, \"after\": 6.644582}, {\"category\": \"silkscreens\", \"object_id\": \"af904f310668056ee18\", \"field\": \"min_x_mm\", \"before\": 6.194781, \"after\": 5.844781}, {\"category\": \"silkscreens\", \"object_id\": \"af904f310668056ee18\", \"field\": \"min_y_mm\", \"before\": 7.221982, \"after\": 6.644582}, {\"category\": \"silkscreens\", \"object_id\": \"af904f310668056ee18\", \"field\": \"max_x_mm\", \"before\": 7.337781, \"after\": 6.987781}, {\"category\": \"silkscreens\", \"object_id\": \"af904f310668056ee18\", \"field\": \"max_y_mm\", \"before\": 8.479282, \"after\": 7.901882}], \"unexpected_changes\": [], \"deleted_objects\": [], \"added_objects\": [], \"net_topology_equal\": true, \"sch_electrical_changes\": [], \"unverified_electrical_changes\": [], \"informational_text_changes\": [], \"verification_scope\": {\"pcb_semantics\": \"covered\", \"sch_connectivity\": \"guarded_not_reconstructed\"}, \"verification_completeness\": \"pcb_full_sch_guarded\"}"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "resolved": [
+              {
+                "rule_id": "W001",
+                "rule_key": "silkscreen_clearance",
+                "rule_name": "丝印压焊盘 / 丝印出板框",
+                "severity": "warning",
+                "message": "丝印 'C1' 压到焊盘 C1:2",
+                "location": {
+                  "designator": "C1",
+                  "net_name": "VCC",
+                  "x_mm": 7.337781,
+                  "y_mm": 7.221982,
+                  "x_mil": 288.889,
+                  "y_mil": 284.33,
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 361
+                },
+                "extra": {
+                  "issue": "silk_on_pad",
+                  "silk_text": "C1",
+                  "pad_id": "af904f310668056e:e15"
+                }
+              }
+            ],
+            "remaining": [],
+            "new": [],
+            "before_summary": {
+              "total_findings": 1,
+              "error": 0,
+              "warning": 1,
+              "info": 0,
+              "by_rule": {
+                "silkscreen_clearance": 1
+              },
+              "passed": true
+            },
+            "after_summary": {
+              "total_findings": 0,
+              "error": 0,
+              "warning": 0,
+              "info": 0,
+              "by_rule": {},
+              "passed": true
+            },
+            "zeroed": true,
+            "scoped_zeroed": true,
+            "verdict": "PASS",
+            "verdict_reason": "resolved_clean",
+            "mode": "targeted_acceptance",
+            "no_op": false,
+            "progress": {
+              "before_total": 1,
+              "after_total": 0,
+              "resolved": 1,
+              "remaining": 0,
+              "new": 0
+            },
+            "scope_analysis": {
+              "mode": "targeted_acceptance",
+              "requested": {
+                "rule_ids": [
+                  "W001"
+                ],
+                "designators": []
+              },
+              "targets": [
+                {
+                  "kind": "rule_id",
+                  "value": "W001",
+                  "exists_in_before": true,
+                  "known_rule": true,
+                  "before_findings": 1,
+                  "after_findings": 0,
+                  "resolved": 1,
+                  "status": "resolved"
+                }
+              ],
+              "all_targets_found": true,
+              "missing_targets": [],
+              "before_matched": 1,
+              "after_matched": 0,
+              "resolved_in_scope": 1,
+              "remaining_in_scope": 0,
+              "new_in_scope": 0,
+              "target_satisfied": true
+            },
+            "completeness": "full",
+            "verification_context_equal": true,
+            "coverage_regression": false,
+            "semantic_changes": [
+              {
+                "category": "silkscreens",
+                "object_id": "af904f310668056ee18",
+                "field": "x_mm",
+                "before": 7.337781,
+                "after": 6.987781
+              },
+              {
+                "category": "silkscreens",
+                "object_id": "af904f310668056ee18",
+                "field": "y_mm",
+                "before": 7.221982,
+                "after": 6.644582
+              },
+              {
+                "category": "silkscreens",
+                "object_id": "af904f310668056ee18",
+                "field": "min_x_mm",
+                "before": 6.194781,
+                "after": 5.844781
+              },
+              {
+                "category": "silkscreens",
+                "object_id": "af904f310668056ee18",
+                "field": "min_y_mm",
+                "before": 7.221982,
+                "after": 6.644582
+              },
+              {
+                "category": "silkscreens",
+                "object_id": "af904f310668056ee18",
+                "field": "max_x_mm",
+                "before": 7.337781,
+                "after": 6.987781
+              },
+              {
+                "category": "silkscreens",
+                "object_id": "af904f310668056ee18",
+                "field": "max_y_mm",
+                "before": 8.479282,
+                "after": 7.901882
+              }
+            ],
+            "unexpected_changes": [],
+            "deleted_objects": [],
+            "added_objects": [],
+            "net_topology_equal": true,
+            "sch_electrical_changes": [],
+            "unverified_electrical_changes": [],
+            "informational_text_changes": [],
+            "verification_scope": {
+              "pcb_semantics": "covered",
+              "sch_connectivity": "guarded_not_reconstructed"
+            },
+            "verification_completeness": "pcb_full_sch_guarded"
+          }
+        }
+      },
+      "elapsed_s": 0.069
+    }
+  ],
+  "facts": {
+    "verdict": "PASS",
+    "resolved_rule": "W001"
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  }
+}

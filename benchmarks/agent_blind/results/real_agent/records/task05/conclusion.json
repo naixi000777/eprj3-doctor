@@ -1,0 +1,37 @@
+{
+  "task_id": "05",
+  "verdict": "SUGGESTED",
+  "verdict_reason": "suggest_fixes 给出 6 条可执行动作：1 条 safe（A005 assign_designator，参数 component_id=1f43909cc2d0e6f7、suggested_designator=U1），5 条 manual（4×connect_pin_or_net + 1×draw_board_outline），与体检 6 个发现一一对应。",
+  "has_safe": true,
+  "safe_action": "assign_designator",
+  "risk_levels": ["safe", "manual"],
+  "risk_level_counts": {"safe": 1, "manual": 5},
+  "evidence": {
+    "has_safe": true,
+    "safe_action": "assign_designator",
+    "safe_action_id": "A005",
+    "safe_rule": "E002",
+    "safe_params": {"component_id": "1f43909cc2d0e6f7", "suggested_designator": "U1"},
+    "safe_target": {"file": "sch/Schematic1/p1.esch2", "line": 157, "object_id": "1f43909cc2d0e6f7", "x_mm": 101.6, "y_mm": 101.6},
+    "safe_expected_effect": "为未编号器件分配位号 U1，E002 缺失项消除",
+    "safe_precondition": "备份工程文件；原理图改号后需同步 PCB（更新 PCB 元件位号或重新导入变更），否则会引入 E005 不一致",
+    "risk_levels": ["safe", "manual"],
+    "risk_level_counts": {"safe": 1, "manual": 5},
+    "total_actions": 6,
+    "manual_actions": [
+      {"action_id": "A001", "action": "connect_pin_or_net", "rule_id": "E001", "net_name": "GND", "pad_id": "6903525473d2886e", "file": "pcb/pcb1.epcb2", "line": 149},
+      {"action_id": "A002", "action": "connect_pin_or_net", "rule_id": "E001", "net_name": "VCC", "pad_id": "84be143f0136425c", "file": "pcb/pcb1.epcb2", "line": 151},
+      {"action_id": "A003", "action": "connect_pin_or_net", "rule_id": "E001", "pin_number": "1", "page": "P1", "file": "sch/Schematic1/p1.esch2", "line": 157},
+      {"action_id": "A004", "action": "connect_pin_or_net", "rule_id": "E001", "pin_number": "2", "page": "P1", "file": "sch/Schematic1/p1.esch2", "line": 157},
+      {"action_id": "A006", "action": "draw_board_outline", "rule_id": "W003", "pcb": "PCB1", "file": "pcb/pcb1.epcb2"}
+    ],
+    "manual_reason": "连接关系/板框形状必须由人工确认电气意图与结构约束，不得自动改网",
+    "check_summary": {"total_findings": 6, "error": 5, "warning": 1},
+    "rules": ["E001", "E002", "W003"],
+    "coverage_status": "FULL",
+    "execution_note": "safe 动作仅可对独立工程副本执行：apply-fix <工程> --out-dir <副本目录>（原工程零接触），执行后用 verify_fix 目标化验收（scope rule_ids=[E002]）",
+    "conclusion_text": "可自动（safe）：A005 assign_designator——给 sch/Schematic1/p1.esch2:157 的未编号器件（component_id=1f43909cc2d0e6f7）分配位号 U1，消除 E002；须备份且改号后同步 PCB。必须人工（manual）：A001/A002 补全 GND/VCC 单端网络布线、A003/A004 连接 P1 页悬空引脚 1/2（或放 NC）、A006 在板框层为 PCB1 绘制闭合板框（消除 W003 并恢复丝印出板框检查）。"
+  },
+  "human_interventions": 0,
+  "self_corrected_errors": false
+}

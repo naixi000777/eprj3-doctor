@@ -1,0 +1,124 @@
+{
+  "schema_version": "eprj3-doctor.compact/v1",
+  "project": {
+    "name": "xcheck eprj3-xcheck-1797397237884",
+    "format": "folder"
+  },
+  "status": "findings",
+  "summary": {
+    "total_findings": 6,
+    "error": 5,
+    "warning": 1,
+    "info": 0,
+    "by_rule": {
+      "unconnected_net_or_pin": 4,
+      "duplicate_or_missing_designator": 1,
+      "board_outline_missing": 1
+    },
+    "passed": false
+  },
+  "coverage_status": "FULL",
+  "findings": [
+    {
+      "fid": "E001:-:6903525473d2886e",
+      "rule_id": "E001",
+      "severity": "error",
+      "designator": null,
+      "net_name": "GND",
+      "file": "pcb/pcb1.epcb2",
+      "line": 149,
+      "x_mm": 25.4,
+      "y_mm": 25.4,
+      "message": "单端网络 'GND' 在 PCB 中仅连接 1 个焊盘",
+      "fix_risk": "manual",
+      "next_step": "确认电气意图后连接引脚/网络，或确认无需连接并放置 NC 标记"
+    },
+    {
+      "fid": "E001:-:84be143f0136425c",
+      "rule_id": "E001",
+      "severity": "error",
+      "designator": null,
+      "net_name": "VCC",
+      "file": "pcb/pcb1.epcb2",
+      "line": 151,
+      "x_mm": 40.64,
+      "y_mm": 25.4,
+      "message": "单端网络 'VCC' 在 PCB 中仅连接 1 个焊盘",
+      "fix_risk": "manual",
+      "next_step": "确认电气意图后连接引脚/网络，或确认无需连接并放置 NC 标记"
+    },
+    {
+      "fid": "E001:1:sch/Schematic1/p1.esch2|-|1",
+      "rule_id": "E001",
+      "severity": "error",
+      "designator": null,
+      "net_name": null,
+      "file": "sch/Schematic1/p1.esch2",
+      "line": 157,
+      "x_mm": 96.52,
+      "y_mm": 101.6,
+      "message": "原理图页 P1 器件 None 引脚 1 悬空未连接",
+      "fix_risk": "manual",
+      "next_step": "确认电气意图后连接引脚/网络，或确认无需连接并放置 NC 标记"
+    },
+    {
+      "fid": "E001:2:sch/Schematic1/p1.esch2|-|2",
+      "rule_id": "E001",
+      "severity": "error",
+      "designator": null,
+      "net_name": null,
+      "file": "sch/Schematic1/p1.esch2",
+      "line": 157,
+      "x_mm": 106.68,
+      "y_mm": 101.6,
+      "message": "原理图页 P1 器件 None 引脚 2 悬空未连接",
+      "fix_risk": "manual",
+      "next_step": "确认电气意图后连接引脚/网络，或确认无需连接并放置 NC 标记"
+    },
+    {
+      "fid": "E002:schematic:1f43909cc2d0e6f7",
+      "rule_id": "E002",
+      "severity": "error",
+      "designator": null,
+      "net_name": null,
+      "file": "sch/Schematic1/p1.esch2",
+      "line": 157,
+      "x_mm": 101.6,
+      "y_mm": 101.6,
+      "message": "原理图器件位号缺失或未编号: ''（页 P1）",
+      "fix_risk": "manual",
+      "next_step": "分配/重命名位号，并同步原理图与 PCB（避免引入 E005）"
+    },
+    {
+      "fid": "W003:PCB1:pcb/pcb1.epcb2|-|-",
+      "rule_id": "W003",
+      "severity": "warning",
+      "designator": null,
+      "net_name": null,
+      "file": "pcb/pcb1.epcb2",
+      "line": null,
+      "x_mm": null,
+      "y_mm": null,
+      "message": "PCB 'PCB1' 缺少板框（BOARD_OUTLINE），丝印出板框等检查无法执行",
+      "fix_risk": "manual",
+      "next_step": "在板框层绘制闭合板框"
+    }
+  ],
+  "findings_pagination": {
+    "total": 6,
+    "returned": 6,
+    "offset": 0,
+    "limit": null,
+    "next_offset": null,
+    "truncated": false,
+    "filter": {
+      "rule_id": null,
+      "severity": null
+    }
+  },
+  "next_actions": [
+    "suggest_fixes：获取可执行修复动作与 safe/manual 分级",
+    "apply-fix：仅对独立工程副本执行 safe 动作（强制备份/副本输出）",
+    "verify_fix：修复后独立验收（目标化 scope 传真实位号/规则）"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "06",
+  "title": "真实修复验收",
+  "answer_key": {
+    "verdict": "PASS",
+    "resolved_rule": "W001"
+  }
+}

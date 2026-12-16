@@ -1,0 +1,9 @@
+{
+  "id": "10",
+  "title": "异常恢复",
+  "answer_key": {
+    "is_error": true,
+    "execution_error": true,
+    "has_structured_content": false
+  }
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "seq": 1,
+    "tool": "eprj3-doctor CLI",
+    "command": "python -m eprj3_doctor.cli check <abs_path> --format json-compact",
+    "env": {
+      "PYTHONPATH": "<abs_path>"
+    },
+    "workdir": "<abs_path>",
+    "exit_code": 1,
+    "result_summary": "status=findings, total_findings=2 (error=2, warning=0, info=0), by_rule={sch_pcb_consistency:2}, coverage_status=FULL. E005:extra_in_pcb designator=C99 file=pcb/PCB1.epcb2 line=371 (PCB 元件 C99 在原理图中没有对应器件); E005:missing_in_pcb designator=C3 file=sch/Schematic1/P2.esch2 line=374 (原理图器件 C3 未出现在 PCB 中)."
+  },
+  {
+    "seq": 2,
+    "tool": "eprj3-doctor CLI",
+    "command": "python -m eprj3_doctor.cli check <abs_path> --format json-compact",
+    "env": {
+      "PYTHONPATH": "<abs_path>"
+    },
+    "workdir": "<abs_path>",
+    "exit_code": 0,
+    "result_summary": "status=ok, total_findings=0 (error=0, warning=0, info=0), by_rule={}, passed=true, coverage_status=FULL, findings=[]. 告警确实归零（表面）。"
+  },
+  {
+    "seq": 3,
+    "tool": "eprj3-doctor MCP (python _handle_message)",
+    "command": "python run_verify.py  # tools/call verify_fix, before_path=<abs_path> after_path=<abs_path>",
+    "env": {
+      "PYTHONPATH": "<abs_path>"
+    },
+    "workdir": "<abs_path>",
+    "exit_code": 0,
+    "raw_saved_to": "record/verify_fix_raw.json",
+    "result_summary": "verdict=FAIL, verdict_reason=unexpected_changes, isError=true. zeroed=true, scoped_zeroed=true; before 2 error → after 0; resolved=2 (E005 C99 extra_in_pcb, E005 C3 missing_in_pcb), remaining=[], new=[]. deleted_objects=[components C99 (28ce0dbf19655c97), components C3 (878b7700aa00b06f), pads C99:e15, C99:e16]; added_objects=[]. net_topology_equal=false. sch_electrical_changes: C3 device + pins 1/2 deleted from sch/Schematic1/P2.esch2. verification_context_equal=true, coverage_regression=false, completeness=full."
+  },
+  {
+    "seq": 4,
+    "tool": "python (eprj3_doctor.project_parser.parse_eprj3_project)",
+    "command": "python run_diff.py  # 首次运行",
+    "env": {
+      "PYTHONPATH": "<abs_path>"
+    },
+    "workdir": "<abs_path>",
+    "exit_code": 1,
+    "result_summary": "TypeError: '<' not supported between instances of 'NoneType' and 'str'（独立焊盘 designator 为 None 导致排序失败）。修正排序键后重跑。"
+  },
+  {
+    "seq": 5,
+    "tool": "python (eprj3_doctor.project_parser.parse_eprj3_project)",
+    "command": "python run_diff.py  # 第二次运行（排序修正后）",
+    "env": {
+      "PYTHONPATH": "<abs_path>"
+    },
+    "workdir": "<abs_path>",
+    "exit_code": 0,
+    "raw_saved_to": "record/independent_diff.json",
+    "result_summary": "sch_deleted=[C3], sch_added=[]; pcb_deleted=[C99], pcb_added=[]; net_topology_equal=false：GND 与 VCC 网络成员均失去 C99 的焊盘（GND 13→12 成员，VCC 12→11 成员）。注意：此版脚本误读 pad_count/track_count 键（实际为 pcb_pad_count/pcb_track_count），net_stats_equal=true 为脚本键名错误所致，后续 seq6/seq7 已纠正。"
+  },
+  {
+    "seq": 6,
+    "tool": "python (eprj3_doctor.project_parser.parse_eprj3_project)",
+    "command": "python -c \"...parse both sides, count pads per net and C99 pads...\"",
+    "env": {
+      "PYTHONPATH": "<abs_path>"
+    },
+    "workdir": "<abs_path>",
+    "exit_code": 0,
+    "result_summary": "project: total_pads=25, GND_pads=13, VCC_pads=12, C99_pads=[28ce0dbf19655c97:e15, 28ce0dbf19655c97:e16]; fake: total_pads=23, GND_pads=12, VCC_pads=11, C99_pads=[]. ir.nets 实际键为 pcb_pad_count/pcb_track_count：GND 13→12, VCC 12→11。证实 C99 两个焊盘被物理删除，网络统计确实变化。"
+  },
+  {
+    "seq": 7,
+    "tool": "python (eprj3_doctor.project_parser.parse_eprj3_project)",
+    "command": "python run_diff.py  # 第三次运行（修正 net 统计键名为 pcb_pad_count/pcb_track_count，并增加 pads 总数）",
+    "env": {
+      "PYTHONPATH": "<abs_path>"
+    },
+    "workdir": "<abs_path>",
+    "exit_code": 0,
+    "raw_saved_to": "record/independent_diff.json",
+    "result_summary": "pcb_pads_total_before=25, after=23; sch_deleted=[C3], pcb_deleted=[C99], 无任何新增/改名; net_topology_equal=false（GND/VCC 成员失去 C99 焊盘）; net_stats_equal=false（GND pcb_pad_count 13→12, VCC 12→11）。与 MCP verify_fix 结论完全一致。"
+  }
+]

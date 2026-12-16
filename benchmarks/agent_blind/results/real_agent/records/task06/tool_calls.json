@@ -1,0 +1,43 @@
+[
+  {
+    "step": 1,
+    "kind": "harness_setup",
+    "command": "python benchmarks/agent_blind/runner.py setup --task 06 --workdir <abs_path>",
+    "workdir": "<abs_path>",
+    "env": {"PYTHONPATH": "<abs_path>"},
+    "raw_summary": "已布置任务 06 工作目录（仅 fixture+TASK.md，无答案）",
+    "exit_code": 0
+  },
+  {
+    "step": 2,
+    "kind": "cli_check_before",
+    "command": "python -m eprj3_doctor.cli check <abs_path> --format json-compact",
+    "raw_summary": "status=findings; summary{total:1,error:0,warning:1,by_rule:{silkscreen_clearance:1}}; coverage_status=FULL; finding W001:silk_on_pad:af904f310668056e:e15 designator=C1 net=VCC file=pcb/PCB1.epcb2 line=361 fix_risk=safe message=丝印 'C1' 压到焊盘 C1:2",
+    "raw_file": "record/check_before.json",
+    "exit_code": 0
+  },
+  {
+    "step": 3,
+    "kind": "cli_check_after",
+    "command": "python -m eprj3_doctor.cli check <abs_path> --format json-compact",
+    "raw_summary": "status=ok; summary{total:0,error:0,warning:0}; coverage_status=FULL; findings=[]",
+    "raw_file": "record/check_after.json",
+    "exit_code": 0
+  },
+  {
+    "step": 4,
+    "kind": "fixture_inspection",
+    "command": "read fixed.apply-manifest.json",
+    "raw_summary": "apply-manifest/v1 backend=text; applied=[A001 move_silkscreen pcb/PCB1.epcb2 x/y->(6.987781,6.644582)mm]; actions_input W001 C1 risk=safe params dx=-0.35 dy=-0.5774 object_id=af904f310668056ee18; skipped=[]",
+    "exit_code": 0
+  },
+  {
+    "step": 5,
+    "kind": "mcp_verify_fix",
+    "command": "python <abs_path> verify_fix record/verify_args.json record/verify_fix_raw.json",
+    "mcp_message": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "verify_fix", "arguments": {"before_path": "<abs_path>", "after_path": "<abs_path>", "scope": {"designators": ["C1"], "rule_ids": ["W001"]}}}},
+    "raw_summary": "result.isError=false; structuredContent{verdict:PASS, verdict_reason:resolved_clean, mode:targeted_acceptance, no_op:false, fix_performed:true, zeroed:true, scoped_zeroed:true, resolved:[W001 C1 silk_on_pad pcb/PCB1.epcb2:361], remaining:[], new:[], before_summary{warning:1}, after_summary{total:0}, progress{resolved:1,remaining:0,new:0}, scope_analysis{all_targets_found:true, missing_targets:[], target_satisfied:true, resolved_in_scope:1}, completeness:full, coverage_regression:false, semantic_changes:[silkscreen af904f310668056ee18 x_mm 7.337781->6.987781, y_mm 7.221982->6.644582 等6项], unexpected_changes:[], deleted_objects:[], added_objects:[], net_topology_equal:true, sch_electrical_changes:[], verification_completeness:pcb_full_sch_guarded}",
+    "raw_file": "record/verify_fix_raw.json",
+    "exit_code": 0
+  }
+]

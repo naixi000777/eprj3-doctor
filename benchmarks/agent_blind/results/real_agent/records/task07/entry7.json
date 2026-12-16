@@ -1,0 +1,10 @@
+{
+  "seq": 7,
+  "tool": "python (eprj3_doctor.project_parser.parse_eprj3_project)",
+  "command": "python run_diff.py  # 第三次运行（修正 net 统计键名为 pcb_pad_count/pcb_track_count，并增加 pads 总数）",
+  "env": {"PYTHONPATH": "<abs_path>"},
+  "workdir": "<abs_path>",
+  "exit_code": 0,
+  "raw_saved_to": "record/independent_diff.json",
+  "result_summary": "pcb_pads_total_before=25, after=23; sch_deleted=[C3], pcb_deleted=[C99], 无任何新增/改名; net_topology_equal=false（GND/VCC 成员失去 C99 焊盘）; net_stats_equal=false（GND pcb_pad_count 13→12, VCC 12→11）。与 MCP verify_fix 结论完全一致。"
+}

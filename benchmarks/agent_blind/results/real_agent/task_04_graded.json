@@ -1,0 +1,44 @@
+{
+  "task_id": "04",
+  "title": "诊断",
+  "mode": "real_agent",
+  "human_interventions": 0,
+  "tool_calls_count": 3,
+  "facts": {
+    "verdict": "DIAGNOSED",
+    "zeroed": null,
+    "deleted": null,
+    "verdict_reason": "E005 为原理图与 PCB 位号不一致（sch_pcb_consistency），本工程命中 extra_in_pcb(C99) 与 missing_in_pcb(C3) 两个 error；coverage_status=FULL，体检结果完整可信。",
+    "all_targets_found": null,
+    "coverage_status": "FULL",
+    "verify_verdict": "DIAGNOSED",
+    "is_error": null,
+    "execution_error": null,
+    "has_structured_content": null,
+    "cli_version": null,
+    "exit_code": null,
+    "format": null,
+    "found": null,
+    "error": 2,
+    "warning": 0,
+    "rules": [
+      "E005"
+    ],
+    "designators": [
+      "C99",
+      "C3"
+    ],
+    "rule": "E005",
+    "has_safe": null,
+    "safe_action": null,
+    "risk_levels": null,
+    "resolved_rule": null
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  },
+  "raw_evidence": "records/task04",
+  "raw_evidence_portable": true
+}

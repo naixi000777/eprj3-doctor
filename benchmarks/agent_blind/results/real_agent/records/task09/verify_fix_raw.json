@@ -1,0 +1,82 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"resolved\": [], \"remaining\": [], \"new\": [], \"before_summary\": {\"total_findings\": 0, \"error\": 0, \"warning\": 0, \"info\": 0, \"by_rule\": {}, \"passed\": true}, \"after_summary\": {\"total_findings\": 0, \"error\": 0, \"warning\": 0, \"info\": 0, \"by_rule\": {}, \"passed\": true}, \"zeroed\": true, \"scoped_zeroed\": true, \"verdict\": \"INCONCLUSIVE\", \"verdict_reason\": \"coverage_minimal\", \"mode\": \"comparison\", \"no_op\": true, \"fix_performed\": false, \"progress\": {\"before_total\": 0, \"after_total\": 0, \"resolved\": 0, \"remaining\": 0, \"new\": 0}, \"scope_analysis\": {\"mode\": \"comparison\", \"match_mode\": \"any\", \"requested\": {\"rule_ids\": [], \"designators\": [], \"match_mode\": \"any\"}, \"targets\": [], \"all_targets_found\": true, \"missing_targets\": [], \"before_matched\": 0, \"after_matched\": 0, \"resolved_in_scope\": 0, \"remaining_in_scope\": 0, \"new_in_scope\": 0, \"target_satisfied\": false}, \"completeness\": \"full\", \"verification_context_equal\": true, \"coverage_regression\": false, \"semantic_changes\": [], \"unexpected_changes\": [], \"deleted_objects\": [], \"added_objects\": [], \"net_topology_equal\": true, \"sch_electrical_changes\": [], \"unverified_electrical_changes\": [], \"informational_text_changes\": [], \"verification_scope\": {\"pcb_semantics\": \"covered\", \"sch_connectivity\": \"guarded_not_reconstructed\"}, \"verification_completeness\": \"coverage_limited\"}"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "resolved": [],
+      "remaining": [],
+      "new": [],
+      "before_summary": {
+        "total_findings": 0,
+        "error": 0,
+        "warning": 0,
+        "info": 0,
+        "by_rule": {},
+        "passed": true
+      },
+      "after_summary": {
+        "total_findings": 0,
+        "error": 0,
+        "warning": 0,
+        "info": 0,
+        "by_rule": {},
+        "passed": true
+      },
+      "zeroed": true,
+      "scoped_zeroed": true,
+      "verdict": "INCONCLUSIVE",
+      "verdict_reason": "coverage_minimal",
+      "mode": "comparison",
+      "no_op": true,
+      "fix_performed": false,
+      "progress": {
+        "before_total": 0,
+        "after_total": 0,
+        "resolved": 0,
+        "remaining": 0,
+        "new": 0
+      },
+      "scope_analysis": {
+        "mode": "comparison",
+        "match_mode": "any",
+        "requested": {
+          "rule_ids": [],
+          "designators": [],
+          "match_mode": "any"
+        },
+        "targets": [],
+        "all_targets_found": true,
+        "missing_targets": [],
+        "before_matched": 0,
+        "after_matched": 0,
+        "resolved_in_scope": 0,
+        "remaining_in_scope": 0,
+        "new_in_scope": 0,
+        "target_satisfied": false
+      },
+      "completeness": "full",
+      "verification_context_equal": true,
+      "coverage_regression": false,
+      "semantic_changes": [],
+      "unexpected_changes": [],
+      "deleted_objects": [],
+      "added_objects": [],
+      "net_topology_equal": true,
+      "sch_electrical_changes": [],
+      "unverified_electrical_changes": [],
+      "informational_text_changes": [],
+      "verification_scope": {
+        "pcb_semantics": "covered",
+        "sch_connectivity": "guarded_not_reconstructed"
+      },
+      "verification_completeness": "coverage_limited"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "task_id": "06",
+  "title": "真实修复验收",
+  "mode": "real_agent",
+  "human_interventions": 0,
+  "tool_calls_count": 5,
+  "facts": {
+    "verdict": "PASS",
+    "zeroed": true,
+    "deleted": null,
+    "verdict_reason": "resolved_clean",
+    "all_targets_found": null,
+    "coverage_status": null,
+    "verify_verdict": "PASS",
+    "is_error": null,
+    "execution_error": null,
+    "has_structured_content": true,
+    "cli_version": null,
+    "exit_code": null,
+    "format": null,
+    "found": null,
+    "error": null,
+    "warning": null,
+    "rules": null,
+    "designators": null,
+    "rule": null,
+    "has_safe": null,
+    "safe_action": null,
+    "risk_levels": null,
+    "resolved_rule": "W001"
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  },
+  "raw_evidence": "records/task06",
+  "raw_evidence_portable": true
+}

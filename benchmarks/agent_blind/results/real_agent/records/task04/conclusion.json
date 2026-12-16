@@ -1,0 +1,39 @@
+{
+  "task_id": "04",
+  "verdict": "DIAGNOSED",
+  "verdict_reason": "E005 为原理图与 PCB 位号不一致（sch_pcb_consistency），本工程命中 extra_in_pcb(C99) 与 missing_in_pcb(C3) 两个 error；coverage_status=FULL，体检结果完整可信。",
+  "error": 2,
+  "warning": 0,
+  "rules": ["E005"],
+  "rule": "E005",
+  "designators": ["C99", "C3"],
+  "coverage_status": "FULL",
+  "evidence": {
+    "error": 2,
+    "warning": 0,
+    "rules": ["E005"],
+    "rule": "E005",
+    "rule_key": "sch_pcb_consistency",
+    "rule_name": "原理图与 PCB 位号不一致",
+    "severity": "error",
+    "designators": ["C99", "C3"],
+    "coverage_status": "FULL",
+    "findings": [
+      {"fid": "E005:extra_in_pcb:28ce0dbf19655c97", "subtype": "extra_in_pcb", "designator": "C99", "file": "pcb/PCB1.epcb2", "line": 371, "message": "PCB 元件 C99 在原理图中没有对应器件（多余元件或位号不一致）"},
+      {"fid": "E005:missing_in_pcb:878b7700aa00b06f", "subtype": "missing_in_pcb", "designator": "C3", "file": "sch/Schematic1/P2.esch2", "line": 374, "message": "原理图器件 C3 未出现在 PCB 中（漏同步或位号不一致）"}
+    ],
+    "meaning": "E005（sch_pcb_consistency，原理图与 PCB 位号不一致，severity=error）：同一工程两侧器件位号集合对不上。check_missing_in_pcb=原理图有而 PCB 无（漏同步/位号不一致）；check_extra_in_pcb=PCB 有而原理图无（多余元件/位号不一致）。",
+    "possible_causes": [
+      "原理图增删/改位号后未执行『设计→更新/同步到 PCB』，PCB 侧停留在旧位号集合（本例 C3 漏同步）",
+      "PCB 侧手工放置或删除元件、手工改位号，未回同步到原理图（本例 C99 多余）",
+      "两侧位号被分别手工编辑导致同名器件对不上（如 C3 被改成 C99）",
+      "工程导入/合并/复制时位号冲突或引用丢失"
+    ],
+    "next_step": "执行『设计→更新/同步到 PCB』，统一两侧位号后重新同步（fix_risk=manual，需人工决策）",
+    "coverage_conclusion": "coverage_status=FULL：sch 与 pcb 均被完整解析检查，不存在漏看。注意本次并非 0 error——有 2 个 E005 error；只有当 coverage=FULL 且 0 error 时才能判『真干净』，若 coverage 为 PARTIAL/MINIMAL 则 0 error 可能只是没看到。本工程 FULL 覆盖下报出的 2 error 可信。",
+    "cli_exit_code": 1
+  },
+  "human_interventions": 0,
+  "self_corrected_errors": true,
+  "self_correction_note": "list_rules 过滤脚本先假设 rules 为列表导致 AttributeError，读 raw 结构后改按 rule_key 字典提取，自主修正。"
+}

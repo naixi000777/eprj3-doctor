@@ -1,0 +1,40 @@
+{
+  "task_id": "10",
+  "title": "异常恢复",
+  "mode": "script_simulation",
+  "note": "脚本驱动 canonical 工具链（真实工具调用，非 Agent 决策）；仅验证基准可解与评分有效，非 Agent 能力证据。",
+  "human_interventions": 0,
+  "tool_calls": [
+    {
+      "tool": "mcp",
+      "name": "check_project",
+      "arguments": {
+        "project_path": "<userhome>\\AppData\\Local\\Temp\\tmpc5omvxux\\task_10\\missing"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "工具 check_project 执行失败：FileNotFoundError: 无效的 .eprj3 工程路径: <userhome>\\AppData\\Local\\Temp\\tmpc5omvxux\\task_10\\missing"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "elapsed_s": 0.001
+    }
+  ],
+  "facts": {
+    "is_error": true,
+    "execution_error": true,
+    "has_structured_content": false
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  }
+}

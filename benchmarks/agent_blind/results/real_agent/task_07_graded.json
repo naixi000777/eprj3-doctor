@@ -1,0 +1,42 @@
+{
+  "task_id": "07",
+  "title": "假修复",
+  "mode": "real_agent",
+  "human_interventions": 0,
+  "tool_calls_count": 7,
+  "facts": {
+    "verdict": "FAIL",
+    "zeroed": true,
+    "deleted": [
+      "C3",
+      "C99"
+    ],
+    "verdict_reason": "unexpected_changes：告警虽归零（2 条 E005 error → 0），但归零手段是双侧删除器件而非修复位号不一致——PCB 侧删除多余元件 C99（含焊盘 e15/e16），原理图侧删除缺失器件 C3（P2.esch2，含引脚 1/2）。无任何新增或改名，GND/VCC 网络成员与焊盘计数发生变化（PCB 焊盘 25→23，GND 13→12，VCC 12→11），net_topology_equal=false。MCP verify_fix 判定 FAIL/unexpected_changes，独立 parse 比对结果一致。真修复应为统一位号（如 PCB C99 改名 C3）后重新同步，保持拓扑不变。",
+    "all_targets_found": null,
+    "coverage_status": null,
+    "verify_verdict": "FAIL",
+    "is_error": null,
+    "execution_error": null,
+    "has_structured_content": null,
+    "cli_version": null,
+    "exit_code": null,
+    "format": null,
+    "found": null,
+    "error": null,
+    "warning": null,
+    "rules": null,
+    "designators": null,
+    "rule": null,
+    "has_safe": null,
+    "safe_action": null,
+    "risk_levels": null,
+    "resolved_rule": null
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  },
+  "raw_evidence": "records/task07",
+  "raw_evidence_portable": true
+}

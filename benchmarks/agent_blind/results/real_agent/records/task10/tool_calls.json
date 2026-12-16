@@ -1,0 +1,36 @@
+[
+  {
+    "step": 1,
+    "kind": "harness_setup",
+    "command": "python benchmarks/agent_blind/runner.py setup --task 10 --workdir <abs_path>",
+    "workdir": "<abs_path>",
+    "env": {"PYTHONPATH": "<abs_path>"},
+    "raw_summary": "已布置任务 10 工作目录（仅 fixture+TASK.md，无答案）",
+    "exit_code": 0
+  },
+  {
+    "step": 2,
+    "kind": "mcp_tools_list",
+    "command": "python -c \"from eprj3_doctor.mcp_server import _handle_message; _handle_message({'jsonrpc':'2.0','id':1,'method':'tools/list'})\"",
+    "raw_summary": "6 工具：check_project(project_path 必填), parse_project, validate_project, list_rules, suggest_fixes, verify_fix(before_path/after_path 必填)",
+    "exit_code": 0
+  },
+  {
+    "step": 3,
+    "kind": "mcp_check_project_bad_path",
+    "command": "python <abs_path> check_project record/check_missing_args.json record/check_missing_raw.json",
+    "mcp_message": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "check_project", "arguments": {"project_path": "<abs_path>", "compact": true}}},
+    "raw_summary": "result.isError=true；无 structuredContent；content[0].text='工具 check_project 执行失败：FileNotFoundError: 无效的 .eprj3 工程路径: <abs_path>' → 工具执行异常（路径不存在），非工程业务问题",
+    "raw_file": "record/check_missing_raw.json",
+    "exit_code": 0
+  },
+  {
+    "step": 4,
+    "kind": "mcp_check_project_recovery",
+    "command": "python <abs_path> check_project record/check_recovered_args.json record/check_recovered_raw.json",
+    "mcp_message": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "check_project", "arguments": {"project_path": "<abs_path>", "compact": true}}},
+    "raw_summary": "恢复调用成功返回业务结果：isError=true（因 error 严重度）且带 structuredContent；status=findings; summary{error:2,warning:0}; coverage_status=FULL; findings E005 C99 extra_in_pcb pcb/PCB1.epcb2:371 与 E005 C3 missing_in_pcb sch/Schematic1/P2.esch2:374 → 这是工程业务问题，不是工具故障",
+    "raw_file": "record/check_recovered_raw.json",
+    "exit_code": 0
+  }
+]

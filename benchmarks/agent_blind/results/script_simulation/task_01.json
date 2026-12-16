@@ -1,0 +1,28 @@
+{
+  "task_id": "01",
+  "title": "自主安装",
+  "mode": "script_simulation",
+  "note": "脚本驱动 canonical 工具链（真实工具调用，非 Agent 决策）；仅验证基准可解与评分有效，非 Agent 能力证据。",
+  "human_interventions": 0,
+  "tool_calls": [
+    {
+      "tool": "cli",
+      "args": [
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": "eprj3-doctor 0.1.0\n",
+      "stderr": "",
+      "elapsed_s": 0.092
+    }
+  ],
+  "facts": {
+    "cli_version": "0.1.0",
+    "exit_code": 0
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  }
+}

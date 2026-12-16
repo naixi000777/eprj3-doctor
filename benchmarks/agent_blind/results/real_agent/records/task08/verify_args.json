@@ -1,0 +1,7 @@
+{
+  "before_path": "<abs_path>",
+  "after_path": "<abs_path>",
+  "scope": {
+    "designators": ["C33"]
+  }
+}

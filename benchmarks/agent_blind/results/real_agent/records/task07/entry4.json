@@ -1,0 +1,9 @@
+{
+  "seq": 4,
+  "tool": "python (eprj3_doctor.project_parser.parse_eprj3_project)",
+  "command": "python run_diff.py  # 首次运行",
+  "env": {"PYTHONPATH": "<abs_path>"},
+  "workdir": "<abs_path>",
+  "exit_code": 1,
+  "result_summary": "TypeError: '<' not supported between instances of 'NoneType' and 'str'（独立焊盘 designator 为 None 导致排序失败）。修正排序键后重跑。"
+}

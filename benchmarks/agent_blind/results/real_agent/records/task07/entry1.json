@@ -1,0 +1,9 @@
+{
+  "seq": 1,
+  "tool": "eprj3-doctor CLI",
+  "command": "python -m eprj3_doctor.cli check <abs_path> --format json-compact",
+  "env": {"PYTHONPATH": "<abs_path>"},
+  "workdir": "<abs_path>",
+  "exit_code": 1,
+  "result_summary": "status=findings, total_findings=2 (error=2, warning=0, info=0), by_rule={sch_pcb_consistency:2}, coverage_status=FULL. E005:extra_in_pcb designator=C99 file=pcb/PCB1.epcb2 line=371 (PCB 元件 C99 在原理图中没有对应器件); E005:missing_in_pcb designator=C3 file=sch/Schematic1/P2.esch2 line=374 (原理图器件 C3 未出现在 PCB 中)."
+}

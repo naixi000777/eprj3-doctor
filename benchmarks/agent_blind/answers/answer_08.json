@@ -1,0 +1,9 @@
+{
+  "id": "08",
+  "title": "无效目标",
+  "answer_key": {
+    "verdict": "FAIL",
+    "verdict_reason": "scope_target_not_found",
+    "all_targets_found": false
+  }
+}

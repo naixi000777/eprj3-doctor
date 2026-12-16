@@ -1,0 +1,52 @@
+{
+  "schema_version": "eprj3-doctor.compact/v1",
+  "project": {
+    "name": "eprj3-example",
+    "format": "folder"
+  },
+  "status": "findings",
+  "summary": {
+    "total_findings": 1,
+    "error": 0,
+    "warning": 1,
+    "info": 0,
+    "by_rule": {
+      "silkscreen_clearance": 1
+    },
+    "passed": true
+  },
+  "coverage_status": "FULL",
+  "findings": [
+    {
+      "fid": "W001:silk_on_pad:af904f310668056e:e15",
+      "rule_id": "W001",
+      "severity": "warning",
+      "designator": "C1",
+      "net_name": "VCC",
+      "file": "pcb/PCB1.epcb2",
+      "line": 361,
+      "x_mm": 7.337781,
+      "y_mm": 7.221982,
+      "message": "丝印 'C1' 压到焊盘 C1:2",
+      "fix_risk": "safe",
+      "next_step": "平移丝印避开焊盘并回到板框内"
+    }
+  ],
+  "findings_pagination": {
+    "total": 1,
+    "returned": 1,
+    "offset": 0,
+    "limit": null,
+    "next_offset": null,
+    "truncated": false,
+    "filter": {
+      "rule_id": null,
+      "severity": null
+    }
+  },
+  "next_actions": [
+    "suggest_fixes：获取可执行修复动作与 safe/manual 分级",
+    "apply-fix：仅对独立工程副本执行 safe 动作（强制备份/副本输出）",
+    "verify_fix：修复后独立验收（目标化 scope 传真实位号/规则）"
+  ]
+}

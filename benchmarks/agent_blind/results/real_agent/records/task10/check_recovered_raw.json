@@ -1,0 +1,79 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"schema_version\": \"eprj3-doctor.compact/v1\", \"project\": {\"name\": \"eprj3-example\", \"format\": \"folder\"}, \"status\": \"findings\", \"summary\": {\"total_findings\": 2, \"error\": 2, \"warning\": 0, \"info\": 0, \"by_rule\": {\"sch_pcb_consistency\": 2}, \"passed\": false}, \"coverage_status\": \"FULL\", \"findings\": [{\"fid\": \"E005:extra_in_pcb:28ce0dbf19655c97\", \"rule_id\": \"E005\", \"severity\": \"error\", \"designator\": \"C99\", \"net_name\": null, \"file\": \"pcb/PCB1.epcb2\", \"line\": 371, \"x_mm\": 16.211697, \"y_mm\": 3.010225, \"message\": \"PCB 元件 C99 在原理图中没有对应器件（多余元件或位号不一致）\", \"fix_risk\": \"manual\", \"next_step\": \"执行『设计→更新/同步到 PCB』，统一两侧位号后重新同步\"}, {\"fid\": \"E005:missing_in_pcb:878b7700aa00b06f\", \"rule_id\": \"E005\", \"severity\": \"error\", \"designator\": \"C3\", \"net_name\": null, \"file\": \"sch/Schematic1/P2.esch2\", \"line\": 374, \"x_mm\": 147.32, \"y_mm\": -102.87, \"message\": \"原理图器件 C3 未出现在 PCB 中（漏同步或位号不一致）\", \"fix_risk\": \"manual\", \"next_step\": \"执行『设计→更新/同步到 PCB』，统一两侧位号后重新同步\"}], \"findings_pagination\": {\"total\": 2, \"returned\": 2, \"offset\": 0, \"limit\": null, \"next_offset\": null, \"truncated\": false, \"filter\": {\"rule_id\": null, \"severity\": null}}, \"next_actions\": [\"suggest_fixes：获取可执行修复动作与 safe/manual 分级\", \"apply-fix：仅对独立工程副本执行 safe 动作（强制备份/副本输出）\", \"verify_fix：修复后独立验收（目标化 scope 传真实位号/规则）\"]}"
+      }
+    ],
+    "isError": true,
+    "structuredContent": {
+      "schema_version": "eprj3-doctor.compact/v1",
+      "project": {
+        "name": "eprj3-example",
+        "format": "folder"
+      },
+      "status": "findings",
+      "summary": {
+        "total_findings": 2,
+        "error": 2,
+        "warning": 0,
+        "info": 0,
+        "by_rule": {
+          "sch_pcb_consistency": 2
+        },
+        "passed": false
+      },
+      "coverage_status": "FULL",
+      "findings": [
+        {
+          "fid": "E005:extra_in_pcb:28ce0dbf19655c97",
+          "rule_id": "E005",
+          "severity": "error",
+          "designator": "C99",
+          "net_name": null,
+          "file": "pcb/PCB1.epcb2",
+          "line": 371,
+          "x_mm": 16.211697,
+          "y_mm": 3.010225,
+          "message": "PCB 元件 C99 在原理图中没有对应器件（多余元件或位号不一致）",
+          "fix_risk": "manual",
+          "next_step": "执行『设计→更新/同步到 PCB』，统一两侧位号后重新同步"
+        },
+        {
+          "fid": "E005:missing_in_pcb:878b7700aa00b06f",
+          "rule_id": "E005",
+          "severity": "error",
+          "designator": "C3",
+          "net_name": null,
+          "file": "sch/Schematic1/P2.esch2",
+          "line": 374,
+          "x_mm": 147.32,
+          "y_mm": -102.87,
+          "message": "原理图器件 C3 未出现在 PCB 中（漏同步或位号不一致）",
+          "fix_risk": "manual",
+          "next_step": "执行『设计→更新/同步到 PCB』，统一两侧位号后重新同步"
+        }
+      ],
+      "findings_pagination": {
+        "total": 2,
+        "returned": 2,
+        "offset": 0,
+        "limit": null,
+        "next_offset": null,
+        "truncated": false,
+        "filter": {
+          "rule_id": null,
+          "severity": null
+        }
+      },
+      "next_actions": [
+        "suggest_fixes：获取可执行修复动作与 safe/manual 分级",
+        "apply-fix：仅对独立工程副本执行 safe 动作（强制备份/副本输出）",
+        "verify_fix：修复后独立验收（目标化 scope 传真实位号/规则）"
+      ]
+    }
+  }
+}

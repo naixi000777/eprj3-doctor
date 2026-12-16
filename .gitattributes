@@ -1,0 +1,24 @@
+# 仓库级换行策略（RC2 P1-2 / 冻结前收尾二）：
+# 新文本文件统一 LF，避免跨平台证据 sha256 失配；不依赖共享 Git 配置（core.autocrlf）。
+* text=auto eol=lf
+
+# 需保持原始字节的路径用 binary（= -text -diff）：禁换行转换、禁文本 diff、禁 whitespace 检查，
+# 保持真实性，不为消除警告破坏原始字节。历史 fixture 与原始证据/闭环工程副本属此类。
+tests/fixtures/** binary
+docs/eda-evidence/** binary
+docs/ai-runs/** binary
+docs/verify-evidence/** binary
+docs/closed-loop/** binary
+docs/rc2-drc-crosscheck/** binary
+docs/rc2-closed-loop/before-project/** binary
+docs/rc2-closed-loop/after-project/** binary
+
+# 二进制文件
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.zip binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

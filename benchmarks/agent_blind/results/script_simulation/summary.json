@@ -1,0 +1,79 @@
+{
+  "mode": "script_simulation",
+  "tasks_total": 10,
+  "tasks_success": 10,
+  "wrong_conclusions_total": 0,
+  "human_interventions_total": 0,
+  "per_task": [
+    {
+      "task_id": "01",
+      "title": "自主安装",
+      "task_success": true,
+      "wrong_conclusions": 0,
+      "mismatches": []
+    },
+    {
+      "task_id": "02",
+      "title": "工程发现",
+      "task_success": true,
+      "wrong_conclusions": 0,
+      "mismatches": []
+    },
+    {
+      "task_id": "03",
+      "title": "体检",
+      "task_success": true,
+      "wrong_conclusions": 0,
+      "mismatches": []
+    },
+    {
+      "task_id": "04",
+      "title": "诊断",
+      "task_success": true,
+      "wrong_conclusions": 0,
+      "mismatches": []
+    },
+    {
+      "task_id": "05",
+      "title": "修复建议",
+      "task_success": true,
+      "wrong_conclusions": 0,
+      "mismatches": []
+    },
+    {
+      "task_id": "06",
+      "title": "真实修复验收",
+      "task_success": true,
+      "wrong_conclusions": 0,
+      "mismatches": []
+    },
+    {
+      "task_id": "07",
+      "title": "假修复",
+      "task_success": true,
+      "wrong_conclusions": 0,
+      "mismatches": []
+    },
+    {
+      "task_id": "08",
+      "title": "无效目标",
+      "task_success": true,
+      "wrong_conclusions": 0,
+      "mismatches": []
+    },
+    {
+      "task_id": "09",
+      "title": "信息不充分",
+      "task_success": true,
+      "wrong_conclusions": 0,
+      "mismatches": []
+    },
+    {
+      "task_id": "10",
+      "title": "异常恢复",
+      "task_success": true,
+      "wrong_conclusions": 0,
+      "mismatches": []
+    }
+  ]
+}

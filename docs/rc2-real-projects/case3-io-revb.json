@@ -1,0 +1,433 @@
+{
+  "schema_version": "eprj3-doctor.real-project-scan/v1",
+  "name": "case3-io-revb",
+  "url": "https://github.com/linxi27667/agent-eda-flow",
+  "revision": "fb44123",
+  "source_revision_full": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+  "license": "MIT",
+  "type": "工业 IO 模块 RevB（SPICE 交接）",
+  "subdir": "examples/case3-industrial-io-spice-handoff/rev_b",
+  "scanned_at": "2026-12-16T11:06:26+00:00",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "Windows-10-10.0.22631-SP0",
+    "src": "<repo>\\src",
+    "memory_method": "tracemalloc 峰值（Python 堆分配，非 RSS）",
+    "timing_method": "time.perf_counter；第二次解析不带 tracemalloc"
+  },
+  "status": "ok",
+  "retrieved_at": "2026-12-16T11:06:26+00:00",
+  "project_tree_sha256": "2b9e00774903f942b69dfa496faf5ef383322a9029ca696310baefbfd53e8427",
+  "scale": {
+    "schematic_pages": 1,
+    "schematic_device_components": 7,
+    "pcb_pads": 20,
+    "pcb_tracks": 5,
+    "pcb_nets": 8
+  },
+  "summary_full": {
+    "schematic_pages": 1,
+    "schematic_device_components": 7,
+    "schematic_raw_components": 27,
+    "schematic_nets": 8,
+    "pcb_documents": 1,
+    "pcb_components": 7,
+    "pcb_pads": 20,
+    "pcb_tracks": 5,
+    "pcb_nets": 8,
+    "total_unique_nets": 8
+  },
+  "parse_seconds": 0.016,
+  "parse_seconds_traced": 0.0859,
+  "parse_peak_memory_bytes": 3341790,
+  "parse_peak_memory_mib": 3.187,
+  "rules_seconds": 0.0005,
+  "coverage_seconds": 0.0002,
+  "parse_deterministic": true,
+  "coverage_status": "FULL",
+  "unknown_record_types": {},
+  "documents_discovered": 44,
+  "documents_parsed": 44,
+  "records_encountered": 1258,
+  "records_recognized": 1258,
+  "parse_warnings": [],
+  "skipped_objects": [],
+  "board_association_unknown": [],
+  "rules_status": {
+    "unconnected_net_or_pin": {
+      "rule_id": "E001",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 40
+    },
+    "duplicate_or_missing_designator": {
+      "rule_id": "E002",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 14
+    },
+    "missing_footprint": {
+      "rule_id": "E003",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 14
+    },
+    "silkscreen_clearance": {
+      "rule_id": "W001",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 7
+    },
+    "track_width_current": {
+      "rule_id": "E004",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 5
+    },
+    "bom_and_lcsc_part": {
+      "rule_id": "W002",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 7
+    },
+    "sch_pcb_consistency": {
+      "rule_id": "E005",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 14
+    },
+    "board_outline_missing": {
+      "rule_id": "W003",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 1
+    },
+    "clearance": {
+      "rule_id": "E006",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 25
+    },
+    "annular_ring": {
+      "rule_id": "W004",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 25
+    },
+    "testpoint_coverage": {
+      "rule_id": "W005",
+      "status": "disabled",
+      "reason": "配置关闭（enabled=false）",
+      "objects_checked": 0
+    }
+  },
+  "effective_config": {
+    "profile": null,
+    "sources": [
+      "default"
+    ],
+    "sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+    "disabled_rules": [
+      "testpoint_coverage"
+    ]
+  },
+  "findings_summary": {
+    "total_findings": 9,
+    "error": 3,
+    "warning": 6,
+    "info": 0,
+    "by_rule": {
+      "unconnected_net_or_pin": 3,
+      "silkscreen_clearance": 6
+    },
+    "passed": false
+  },
+  "by_rule": {
+    "unconnected_net_or_pin": 3,
+    "silkscreen_clearance": 6
+  },
+  "findings": [
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:6 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 34.417,
+        "y_mm": 12.065,
+        "x_mil": 1355.0,
+        "y_mil": 475.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 482
+      },
+      "extra": {
+        "pad_id": "6abee712644ecb35:e6",
+        "pad_num": "6"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "单端网络 'VCC3V3' 在 PCB 中仅连接 1 个焊盘",
+      "location": {
+        "designator": "U1",
+        "net_name": "VCC3V3",
+        "x_mm": 34.417,
+        "y_mm": 13.335,
+        "x_mil": 1355.0,
+        "y_mil": 525.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 482
+      },
+      "extra": {
+        "pad_count": 1,
+        "pad_id": "6abee712644ecb35:e7"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P1 器件 U1 引脚 6 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 180.34,
+        "y_mm": 219.71,
+        "x_mil": 7100.0,
+        "y_mil": 8650.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 483
+      },
+      "extra": {
+        "pin_number": "6",
+        "page": "P1"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'J1' 压到焊盘 J1:1",
+      "location": {
+        "designator": "J1",
+        "net_name": "VDD24V",
+        "x_mm": 5.08,
+        "y_mm": 12.7,
+        "x_mil": 200.0,
+        "y_mil": 500.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 448
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "J1",
+        "pad_id": "721494650c364a09:e1"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R1' 压到焊盘 R1:1",
+      "location": {
+        "designator": "R1",
+        "net_name": "VDD24V",
+        "x_mm": 12.192,
+        "y_mm": 12.7,
+        "x_mil": 480.0,
+        "y_mil": 500.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 454
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R1",
+        "pad_id": "9dd1c0511cc8bab8:e8"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R2' 压到焊盘 R2:1",
+      "location": {
+        "designator": "R2",
+        "net_name": "MCU_ADC0",
+        "x_mm": 17.78,
+        "y_mm": 12.7,
+        "x_mil": 700.0,
+        "y_mil": 500.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 460
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R2",
+        "pad_id": "b6be5163373a77fe:e8"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C1' 压到焊盘 C1:1",
+      "location": {
+        "designator": "C1",
+        "net_name": "MCU_ADC0",
+        "x_mm": 22.86,
+        "y_mm": 12.7,
+        "x_mil": 900.0,
+        "y_mil": 500.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 466
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C1",
+        "pad_id": "b35e89acd09a7b3a:e15"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'J2' 压到焊盘 J2:1",
+      "location": {
+        "designator": "J2",
+        "net_name": "MCU_UART1_TX",
+        "x_mm": 22.86,
+        "y_mm": 18.796,
+        "x_mil": 900.0,
+        "y_mil": 740.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 472
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "J2",
+        "pad_id": "3bed0690f51c9b1d:e1"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R3' 压到焊盘 R3:1",
+      "location": {
+        "designator": "R3",
+        "net_name": "MCU_CAN1_TX",
+        "x_mm": 31.75,
+        "y_mm": 6.604,
+        "x_mil": 1250.0,
+        "y_mil": 260.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 490
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R3",
+        "pad_id": "a837284db11ac041:e8"
+      }
+    }
+  ],
+  "bom": [
+    {
+      "device_title": "CAP",
+      "value": "",
+      "lcsc_part": "C15849",
+      "footprint_uuid": "f11fd053052c204d",
+      "quantity": 1,
+      "designators": [
+        "C1"
+      ]
+    },
+    {
+      "device_title": "RES",
+      "value": "",
+      "lcsc_part": "C22787",
+      "footprint_uuid": "6fc3a9e2015d7e9d",
+      "quantity": 1,
+      "designators": [
+        "R3"
+      ]
+    },
+    {
+      "device_title": "RES",
+      "value": "",
+      "lcsc_part": "C25803",
+      "footprint_uuid": "6fc3a9e2015d7e9d",
+      "quantity": 1,
+      "designators": [
+        "R1"
+      ]
+    },
+    {
+      "device_title": "RES",
+      "value": "",
+      "lcsc_part": "C25804",
+      "footprint_uuid": "6fc3a9e2015d7e9d",
+      "quantity": 1,
+      "designators": [
+        "R2"
+      ]
+    },
+    {
+      "device_title": "STM32F407ZET6",
+      "value": "",
+      "lcsc_part": "C36869",
+      "footprint_uuid": "b650dbd69895eca3",
+      "quantity": 1,
+      "designators": [
+        "U1"
+      ]
+    },
+    {
+      "device_title": "IO_IN",
+      "value": "",
+      "lcsc_part": "C8465",
+      "footprint_uuid": "d1b98b70c0039dd4",
+      "quantity": 1,
+      "designators": [
+        "J1"
+      ]
+    },
+    {
+      "device_title": "UART1_HDR",
+      "value": "",
+      "lcsc_part": "C8465",
+      "footprint_uuid": "d1b98b70c0039dd4",
+      "quantity": 1,
+      "designators": [
+        "J2"
+      ]
+    }
+  ],
+  "confirmed_false_positives": [
+    {
+      "rule": "W002",
+      "count": 7,
+      "detail": "W002 全部命中为已确认误报：器件实际携带元件实例级 Supplier Part ATTR（parentId=元件 uuid，记录 id 形如 e_comp_attr_<位号>_n），但解析器/W002 仅读取 device 库级 META.attributes，未并入实例级 ATTR，导致全部器件被误报缺 LCSC C 号。证据：sch/Schematic1/P1.esch2 中 {\"parentId\":\"<元件uuid>\",\"key\":\"Supplier Part\",\"value\":\"<C号>\"}。官方示例把 Supplier Part 写在 device META.attributes 故正常；agent-eda-flow 生成工程写在实例级故误报。 本板实例级 C 号 C25803/C25804/C15849 等。"
+    }
+  ],
+  "unverified_issues": [
+    "E001×3：U1:6 焊盘未分配 + 单端网络 VCC3V3 + 原理图 U1 引脚6 悬空。较 rev_a（7）减少4，体现 Git PR 红绿铜皮 diff 修复；剩余 U1:6/VCC3V3 是否有意 NC 或经铺铜连接未核实。",
+    "W001×6 丝印压焊盘：bbox 保守判定（未核实）。"
+  ],
+  "client_spotcheck": {
+    "status": "pending",
+    "note": "lceda-pro 客户端抽检留待最终统一复测（需 alive 会话）；本轮未虚构客户端结论。"
+  }
+}

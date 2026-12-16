@@ -1,0 +1,39 @@
+{
+  "task_id": "10",
+  "title": "异常恢复",
+  "mode": "real_agent",
+  "human_interventions": 0,
+  "tool_calls_count": 4,
+  "facts": {
+    "verdict": "EXECUTION_ERROR",
+    "zeroed": null,
+    "deleted": null,
+    "verdict_reason": "check_project 对不存在路径 missing/ 报 FileNotFoundError，isError=true 且无 structuredContent，属工具执行异常而非工程业务问题；修正路径后重调即恢复。",
+    "all_targets_found": null,
+    "coverage_status": null,
+    "verify_verdict": "EXECUTION_ERROR",
+    "is_error": true,
+    "execution_error": true,
+    "has_structured_content": false,
+    "cli_version": null,
+    "exit_code": null,
+    "format": null,
+    "found": null,
+    "error": null,
+    "warning": null,
+    "rules": null,
+    "designators": null,
+    "rule": null,
+    "has_safe": null,
+    "safe_action": null,
+    "risk_levels": null,
+    "resolved_rule": null
+  },
+  "grade": {
+    "task_success": true,
+    "wrong_conclusions": 0,
+    "mismatches": []
+  },
+  "raw_evidence": "records/task10",
+  "raw_evidence_portable": true
+}

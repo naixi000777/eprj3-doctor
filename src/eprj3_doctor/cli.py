@@ -10,7 +10,13 @@ from pathlib import Path
 from . import __version__
 from .coverage import build_coverage, write_diagnostic_bundle
 from .project_parser import parse_eprj3_project
-from .reporter import render_json_report, render_markdown_report, render_terminal_report
+from .reporter import (
+    page_findings,
+    render_compact_json,
+    render_json_report,
+    render_markdown_report,
+    render_terminal_report,
+)
 from .rules import run_rules
 from .rules_config import PROFILES, load_rules_config
 from .validator import validate_project_sources
@@ -58,10 +64,14 @@ def build_parser() -> argparse.ArgumentParser:
     chk_cmd.add_argument(
         "-f",
         "--format",
-        choices=("text", "json", "markdown"),
+        choices=("text", "json", "json-compact", "markdown"),
         default="text",
-        help="标准输出报告格式：text（默认彩色终端）/ json / markdown",
+        help="标准输出报告格式：text（默认彩色终端）/ json / json-compact（面向机器紧凑 JSON）/ markdown",
     )
+    chk_cmd.add_argument("--limit", type=int, default=None, help="findings 明细每页上限（省略不限；summary 始终全量）")
+    chk_cmd.add_argument("--offset", type=int, default=0, help="findings 明细起始偏移（分页）")
+    chk_cmd.add_argument("--rule-id", help="按规则 id 过滤 findings 明细（如 W001）")
+    chk_cmd.add_argument("--severity", choices=("error", "warning", "info"), help="按严重度过滤 findings 明细")
     chk_cmd.add_argument("-c", "--config", help="自定义规则配置文件路径（JSON）")
     chk_cmd.add_argument(
         "--profile",
@@ -129,6 +139,11 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser(
         "mcp",
         help="启动 MCP stdio 服务器，供 AI Agent 宿主调用体检 / 解析 / 校验工具",
+    )
+
+    subparsers.add_parser(
+        "env",
+        help="环境自检：Python/工具版本、Node/官方校验脚本/客户端/AI 配置可用性（JSON，密钥脱敏）",
     )
 
     return parser
@@ -286,7 +301,22 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.format == "json":
+            if args.limit is not None or args.offset or args.rule_id or args.severity:
+                page, meta = page_findings(
+                    report, limit=args.limit, offset=args.offset,
+                    rule_id=args.rule_id, severity=args.severity,
+                )
+                report["findings"] = page
+                report["findings_pagination"] = meta
             sys.stdout.write(render_json_report(report) + "\n")
+        elif args.format == "json-compact":
+            sys.stdout.write(
+                render_compact_json(
+                    report, limit=args.limit, offset=args.offset,
+                    rule_id=args.rule_id, severity=args.severity, indent=2,
+                )
+                + "\n"
+            )
         elif args.format == "markdown":
             sys.stdout.write(render_markdown_report(report))
         else:
@@ -375,6 +405,35 @@ def main(argv: list[str] | None = None) -> int:
         from .mcp_server import serve_stdio
 
         return serve_stdio()
+
+    if args.command == "env":
+        import os
+        import platform
+        import shutil
+
+        validator_script = os.environ.get("EPRJ3_VALIDATE_SOURCE_JS")
+        sibling = Path(__file__).resolve().parents[2] / "easyeda-format-skill"
+        ai_key = os.environ.get("EPRJ3_AI_API_KEY")
+        payload = {
+            "schema_version": "eprj3-doctor.env/v1",
+            "tool_version": __version__,
+            "python": platform.python_version(),
+            "platform": f"{platform.system()} {platform.release()} {platform.machine()}",
+            "node": shutil.which("node"),
+            "validator_script": validator_script or ("sibling:easyeda-format-skill" if sibling.is_dir() else None),
+            "lceda_pro": shutil.which("lceda-pro"),
+            "ai": {
+                "api_key_set": bool(ai_key),
+                "api_key_masked": (ai_key[:4] + "…" + ai_key[-2:]) if ai_key and len(ai_key) > 8 else None,
+                "model": os.environ.get("EPRJ3_AI_MODEL"),
+                "api_base": os.environ.get("EPRJ3_AI_API_BASE"),
+                "local_no_key": os.environ.get("EPRJ3_AI_LOCAL_NO_KEY"),
+            },
+            "mcp_allowed_roots": os.environ.get("EPRJ3_MCP_ALLOWED_ROOTS"),
+            "call_order": ["check", "suggest_fixes(MCP)", "apply-fix --out-dir 副本", "verify_fix(MCP)"],
+        }
+        sys.stdout.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+        return 0
 
     return 2
 
