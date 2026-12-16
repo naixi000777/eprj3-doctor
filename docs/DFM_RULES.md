@@ -1,0 +1,193 @@
+# DFM 产线级规则（E006 / W004 / W005）
+
+`eprj3-doctor` 在原有 8 项体检规则之上新增 3 条面向制造（DFM, Design for Manufacturing）的产线级规则，
+合计 **11 项**。三条规则均基于阶段 1 中间 JSON（`eprj3-doctor.ir/v1`）的 `pcb.pads` / `pcb.tracks` 几何，
+不改动解析器，零第三方依赖。
+
+> **总定位（务必阅读）**：本组规则是**有限几何范围的离线 DFM 预检查，不替代投板前完整 DRC**。
+> 每条规则只覆盖一个明确声明的几何子集，子集之外一律显式声明不覆盖（见 §4），不做无依据外推。
+
+| 规则 | rule_key | 级别 | 默认开关 | 默认阈值 | 覆盖子集 |
+|---|---|---|---|---|---|
+| **E006** 走线铜边间距预检查 | `clearance` | error | 启用 | `min_clearance_mm = 0.15` | **仅 LINE↔LINE** |
+| **W004** 孔环不足 | `annular_ring` | warning | 启用 | `min_annular_ring_mm = 0.15` | **仅同心圆形孔** |
+| **W005** 测试点覆盖统计建议 | `testpoint_coverage` | **info** | **关闭（opt-in）** | `net_patterns` 电源轨 | 统计建议清单 |
+
+> **神圣不变量**：`tests/fixtures/good-board` 与 `eprj3-example` 在 `jlcpcb-standard` 档保持 **0 findings**。
+> 实测标定：好板仅 2 条**同网 GND** 走线（无异网 LINE 对，E006 天然不触发）；唯一圆形通孔焊盘
+> 外径 1.524mm、孔 0.9144mm → 环 **0.3048mm**，远高于 W004 默认阈值。
+
+---
+
+## 1. E006 走线铜边间距预检查（clearance，仅 LINE↔LINE）
+
+**有限几何范围的离线 DFM 预检查，不替代投板前完整 DRC。**
+
+### 判定几何
+仅对 **LINE↔LINE** 走线对：同**导电层**、**不同已知网络**的铜边距离 `< min_clearance_mm` 报 error。
+
+- 铜边距离 = `seg_seg_dist(线段A, 线段B) − width_A/2 − width_B/2`（截断 ≥0）。
+- **层集合求交**：`layer_id=12`（Multi）视为同时存在于 Top(1) 与 Bottom(2)；`layer 1/2` 取自身；
+  其余层忽略。两 LINE 层集合交集非空才比较（含 12=Multi 跨层）。
+- **线段形态正确处理**：交叉（规范相交返回 0）、平行（点-线段距离）、共线重叠（端点落线段返回 0）、
+  退化线段（start==end 按点处理）。
+- **性能**：bbox 预剪枝——bbox 间距是真实距离下界，`bbox_gap > 阈值` 直接跳过该对。
+- **定位**：两线段中点坐标 + 首个 LINE 的 `file:line`；`extra` 含 `pair_ids`、`net_a/net_b`、
+  `layer_id`、`distance_mm`、`threshold_mm`、双方 `file_a/line_a/file_b/line_b`、`scope`。
+
+### 放行 / unknown 语义（误报控制）
+- **同网络** LINE 对放行；
+- **网络未知 / 空网名单列 `unknown` 类，不判异网**：`net_name` 空/缺失的 LINE 归为 unknown，
+  任何含 unknown 的对都不报 E006（未分配网络由 E001 负责），避免对未命名铜皮误报。
+
+### 显式不覆盖（E006）
+**ARC 走线、矩形焊盘、铺铜/铜皮、槽孔、拼板实例**一律不覆盖；pad–pad、pad–track、VIA 间距亦不在本子集内。
+（详见 §4 汇总。）
+
+### 阈值来源（查询日期 2026-12-16）
+- 常规档 **0.15 mm ≈ 6mil**：保守设计值（嘉立创 EDA wiki《PCB 设计中的安全间距》推荐留余量）。
+- 精密档 **0.09 mm**：贴近多层 **3.5/3.5mil（0.0889mm）** 极限。
+- 宽松档 **0.10 mm**：贴近单/双面 **4/4mil（0.1016mm）** 极限。
+- 来源：[JLCPCB – How to Avoid Pitfalls in PCB Design](https://jlcpcb.com/blog/how-to-avoid-pitfalls-in-pcb-design)
+  （"Standard trace width and spacing: 4 mils for both"，本次已 web_fetch 复核）；
+  [嘉立创 EDA wiki – PCB 设计中的安全间距](https://wiki.lceda.cn/zh-hans/design-production/pcb-design/knowledge-point/safety-spacing.html)
+  （见 `docs/PROFILES.md` 同源引用）。
+
+---
+
+## 2. W004 孔环不足（annular_ring，仅同心圆形孔子集）
+
+### 判定几何
+仅覆盖**同心圆形孔子集**：
+- **电镀焊盘**：`plated=true`、非 HOLE、**圆形焊盘**（shape 圆形或 `width==height`）、**圆形孔**
+  （`hole_width==hole_height>0`，同心）。环宽 `ring = (pad_dia − hole_dia)/2`。
+- **VIA**：`ring = (via_diameter − hole_diameter)/2`（过孔天然同心圆形）。
+- `ring < min_annular_ring_mm` 报 warning（环宽为负——孔大于外径——同样报）。
+- 定位：焊盘/过孔中心 + `file:line`；`extra` 含 `kind`(pad/via)、`ring_mm`、`threshold_mm`、
+  `pad_diameter_mm`/`hole_diameter_mm`（或 `via_diameter_mm`/`hole_diameter_mm`）。
+
+### 跳过（coverage skipped 原因，不偷偷套公式）
+| 情形 | 处理 |
+|---|---|
+| 非电镀 / HOLE（无铜孔） | 跳过 |
+| 无孔表贴（hole=0） | 跳过 |
+| **槽孔**（hole 两轴不等） | 跳过 |
+| **非圆焊盘**（width!=height） | 跳过 |
+| **偏心孔** | IR 无孔偏移字段，**同心为默认假设**；未来 IR 提供偏移时偏心跳过 |
+| VIA 直径数据缺失（0） | 跳过 |
+
+> 同心判定说明：当前 IR 不含孔中心偏移，故对圆形焊盘+圆孔默认按同心处理；这是子集假设而非精确测量，
+> 偏心检测留待 IR 扩展。跳过的对象不产生 finding（NA 语义，见 §5）。
+
+### 阈值来源（查询日期 2026-12-16）
+- 常规档 **0.15 mm ≈ 6mil**：保守设计推荐值。JLCPCB 博客建议"外径比内径大 ≥0.15mm（推荐差值）"即环 ≥0.075mm；
+  本工具常规档取 0.15mm 留足余量。精密档 / 宽松档 **0.10 mm ≈ 4mil** 贴近极限。
+- 来源同上 JLCPCB 博客（"Outer diameters should be 0.1 mm larger than the inner diameters,
+  with a recommended difference of 0.15 mm or more"，本次已 web_fetch 复核）。
+- **实测**：好板圆形通孔焊盘环 **0.3048mm**，standard 档通过。
+
+---
+
+## 3. W005 测试点覆盖统计建议（testpoint_coverage，info）
+
+### 判定
+输出**「未识别到显式测试点的指定网络清单」**：对 `cfg.net_patterns`
+（默认电源轨 `^(VCC|VDD|VBUS|VIN|5V|12V|3V3|GND)$`，大小写不敏感）匹配**且有焊盘**的网络，
+若不存在"可触达点"，逐网络给出 **info 级统计建议**，措辞为
+「网络 'X' 未识别到显式测试点（独立焊盘或过孔），建议评估添加测试点」。
+
+**可触达点** = 满足下列任一：
+- `source=="standalone"` 的独立焊盘（`layer 1/2/12`、电镀、非 HOLE）；
+- 挂该网络的 `type=="VIA"` 过孔。
+
+### 误报控制 / 统计建议级
+- **severity=info**，**默认 `enabled=false`（opt-in）**；`jlcpcb-precision` 档 `enabled=true` 体现档位差异。
+- **统计建议、不阻断**：不影响 `summary.passed`，也不计入 warning（CLI `--strict` 不因 info 返回非零）。
+- 措辞为「未识别到显式测试点」，**不使用「不可测试网络」**（避免把"未发现显式测试点"夸大为"不可测试"）。
+- NPTH 独立焊盘（安装孔）不算可触达测试点；非电源网、无焊盘网络不检查。
+- 实测好板：GND 有独立焊盘 → 不报；VCC 无独立焊盘/过孔 → precision 档报 1 条 info（W005）。
+
+---
+
+## 4. 显式不覆盖声明（汇总，避免误期望）
+
+以下情形**不在**本组 DFM 规则覆盖范围内，属已知边界，文档明示以免误判为漏报：
+
+1. **E006 仅 LINE↔LINE**：**ARC 走线、矩形焊盘、铺铜/铜皮、槽孔、拼板实例**一律不覆盖；
+   pad–pad、pad–track、VIA 间距不在子集内。
+2. **铺铜 / 铜皮（copper pour / region）不在 IR 内**：解析器未产出铺铜几何。
+3. **仅 Top/Bottom 导电层**：内层（多层板 inner layer）不在 IR 的 1/2/12 模型内，E006 不覆盖内层间距。
+4. **丝印(3/4)、板框(11) 等非导电层**不参与 E006（丝印压焊盘由 W001 负责）。
+5. **未分配网络导体**由 E001 负责，E006 归 unknown 不判异网。
+6. **W004 仅同心圆形孔**：偏心/槽孔/非圆/无铜孔跳过（见 §2）；椭圆/异形焊盘不覆盖。
+7. **W005 仅统计建议**：不阻断、不强制；测试点覆盖率/密度/可探针性（阻焊开窗等）不做几何校验。
+8. **VIA 视为贯穿双层**：盲孔/埋孔层归属不在 IR 内。
+9. **阻焊/钢网/助焊层**、孔径公差、铜厚相关间距（2oz 等）不覆盖；如需按板厂工艺单调整用 `--config` 覆盖阈值。
+10. **本组规则不替代投板前完整 DRC**：投板前仍须以板厂/EDA 完整 DRC 为准。
+
+---
+
+## 5. NA 语义（无支持对象时静默）
+
+三规则均支持 **NA（Not Applicable）语义**：当工程内**无该规则支持的对象**时，**不产生任何 finding**，静默返回空：
+- E006：无 LINE 走线（仅焊盘/ARC/VIA 也算无支持对象）→ 空。
+- W004：无同心圆形孔电镀焊盘/过孔（仅槽孔/非圆/NPTH/无孔）→ 空。
+- W005：无匹配 `net_patterns` 且有焊盘的网络 → 空。
+
+「规则未适用原因」在 **report 侧由 lead 的 coverage 模块统一处理**（`objects_checked` / `na_reason`）；
+本模块只保证无对象时静默，并在本文档说明各规则的 NA 条件。`run_rules` 报告结构不因本组规则改变。
+
+---
+
+## 6. 三档差异表（DFM 部分）
+
+| 配置档 | E006 `min_clearance_mm` | W004 `min_annular_ring_mm` | W005 `enabled` | 取向 |
+|---|---|---|---|---|
+| `jlcpcb-standard` | **0.15**（≈6mil 保守） | **0.15**（≈6mil 保守） | **false** | 常规量产，留余量，等同默认 |
+| `jlcpcb-precision` | **0.09**（≈3.5mil 极限） | **0.10**（≈4mil） | **true** | 精密板贴近极限 + 开启测试点统计建议 |
+| `prototype-relaxed` | **0.10**（≈4mil 极限） | **0.10**（≈4mil） | false（保持默认） | 教学/打样，放宽间距/孔环，少告警 |
+
+> 完整三档（含线宽/丝印/电源网）对照见 `docs/PROFILES.md`。
+
+### 好板三档实测（standard 0 findings 不变量）
+| 配置档 | good-board / eprj3-example 结论 |
+|---|---|
+| `jlcpcb-standard` | **0 findings**（error 0 / warning 0 / info 0） |
+| `jlcpcb-precision` | 1 **info**（W005：VCC 未识别到显式测试点），error 0 / warning 0，`passed=true` |
+| `prototype-relaxed` | **0 findings** |
+
+---
+
+## 7. 配置与自定义
+
+项目根 `.eprj3doctor.json` 或 `--config` 深合并覆盖（优先级链见 `docs/PROFILES.md`）：
+
+```json
+{
+  "rules": {
+    "clearance": { "min_clearance_mm": 0.20 },
+    "annular_ring": { "min_annular_ring_mm": 0.12 },
+    "testpoint_coverage": { "enabled": true, "net_patterns": ["^(VCC|3V3|GND)$"] }
+  }
+}
+```
+
+- `tests/fixtures/dfm-testpoint/project/.eprj3doctor.json` 即通过项目配置开启 W005，验证项目配置链路。
+- 关闭某规则：`{"rules": {"clearance": {"enabled": false}}}`。
+
+---
+
+## 8. 测试与 fixture
+
+- `tests/test_dfm_rules.py`：**52 项测试**，覆盖：
+  - E006 LINE↔LINE 正例/反例（同网放行、unknown 不判异网、交叉/平行/共线/退化、层集合含 12=Multi 跨层、
+    ARC/焊盘/VIA 不覆盖、bbox 预剪枝、阈值可配置、**阈值 ±0.001/±0.010mm 五档边界**、NA 静默）；
+  - W004 同心圆形孔子集正例/反例（NPTH/HOLE/无孔/槽孔/非圆跳过、VIA、负环、阈值可配置、
+    **五档边界**、NA 静默）；
+  - W005 info 统计建议（默认关闭、触达点判定、自定义 patterns、NPTH 不算触达、不阻断、NA 静默、precision 差异）；
+  - 好板 standard 0 findings 回归、三档配置覆盖、三个新 fixture 对照。
+- 新 fixture（好板副本 + 定向变异，`run.py` 复制 good-board 模板）：
+  - `dfm-clearance`：追加异网平行 LINE 对（铜边间距 0.05mm）→ E006×1；同网近距 LINE 对不误报。
+  - `dfm-annular`：追加同心圆形电镀焊盘孔环 0.02mm → W004×1；同尺寸 NPTH 不报。
+  - `dfm-testpoint`：项目配置开启 W005 → VCC 输出 info×1（GND 有独立焊盘不报）。
+- 运行：`python -m unittest discover -s tests`（`EPRJ3_VALIDATE_SOURCE_JS=D:\dshwork\easyeda-format-skill`）。

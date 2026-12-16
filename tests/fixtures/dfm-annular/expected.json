@@ -1,0 +1,11 @@
+{
+  "case": "dfm-annular",
+  "description": "坏板：好板副本追加同心圆形电镀焊盘孔环 0.02mm（外径 1.524mm、圆孔 1.484mm）触发 W004；同尺寸 NPTH（plated=false，无铜孔）不报。仅同心圆形孔子集",
+  "strict": false,
+  "expected_exit_code": 0,
+  "expected_error": 0,
+  "expected_warning": 1,
+  "expected_rule_ids": [
+    "W004"
+  ]
+}

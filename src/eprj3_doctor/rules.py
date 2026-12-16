@@ -1,4 +1,4 @@
-"""8 项体检规则引擎实现（基于阶段 1 中间 JSON eprj3-doctor.ir/v1）。"""
+"""11 项体检规则引擎实现（基于阶段 1 中间 JSON eprj3-doctor.ir/v1）。"""
 
 from __future__ import annotations
 
@@ -516,13 +516,13 @@ def _check_track_width_current(ir: dict[str, Any], cfg: dict[str, Any]) -> list[
     copper_oz = float(cfg.get("copper_oz", 1.0))
     temp_rise_c = float(cfg.get("temp_rise_c", 10.0))
 
-    compiled_rules: list[tuple[re.Pattern[str], float, float]] = []
+    compiled_rules: list[tuple[re.Pattern[str], float, float, bool]] = []
     for nr in cfg.get("net_rules", []):
         pat = re.compile(str(nr.get("pattern", "")), re.IGNORECASE)
         cur = float(nr.get("current_a", 0.0))
         req_w = nr.get("min_width_mm")
         min_w = float(req_w) if req_w is not None else _ipc2221_min_width_mm(cur, copper_oz, temp_rise_c)
-        compiled_rules.append((pat, cur, min_w))
+        compiled_rules.append((pat, cur, min_w, req_w is not None))
 
     for trk in ir.get("pcb", {}).get("tracks", []):
         if trk.get("type") not in ("LINE", "ARC"):
@@ -532,11 +532,13 @@ def _check_track_width_current(ir: dict[str, Any], cfg: dict[str, Any]) -> list[
 
         required_mm = default_min
         matched_current = 0.0
-        for pat, cur, min_w in compiled_rules:
+        matched_policy = True
+        for pat, cur, min_w, from_policy in compiled_rules:
             if net_name and pat.search(net_name):
                 if min_w > required_mm:
                     required_mm = min_w
                     matched_current = cur
+                    matched_policy = from_policy
 
         if width_mm + 1e-6 < required_mm:
             sx = trk.get("start_x_mm")
@@ -565,6 +567,10 @@ def _check_track_width_current(ir: dict[str, Any], cfg: dict[str, Any]) -> list[
                         "actual_width_mm": width_mm,
                         "required_min_width_mm": required_mm,
                         "current_a": matched_current,
+                        # 语义细分：配置策略违规 / IPC-2221 载流估算 / 名称匹配仅为策略提醒
+                        "violation_kind": (
+                            "width_policy_violation" if matched_policy else "estimated_ampacity_warning"
+                        ),
                     },
                 )
             )
@@ -761,8 +767,364 @@ def _check_board_outline_missing(ir: dict[str, Any], cfg: dict[str, Any]) -> lis
     return findings
 
 
+def _point_seg_dist(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
+    """点到线段的最短距离（线段退化为点时即两点距离）。"""
+    dx = x2 - x1
+    dy = y2 - y1
+    seg_len_sq = dx * dx + dy * dy
+    if seg_len_sq == 0:
+        return math.hypot(px - x1, py - y1)
+    t = ((px - x1) * dx + (py - y1) * dy) / seg_len_sq
+    t_clamped = max(0.0, min(1.0, t))
+    return math.hypot(px - (x1 + t_clamped * dx), py - (y1 + t_clamped * dy))
+
+
+def _orient(ax: float, ay: float, bx: float, by: float, cx: float, cy: float) -> float:
+    """叉积方向（用于线段相交判定）。"""
+    return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+
+
+def _seg_seg_dist(
+    x1: float, y1: float, x2: float, y2: float, x3: float, y3: float, x4: float, y4: float
+) -> float:
+    """线段-线段最短距离；规范相交返回 0，端点接触/共线重叠由点-线段距离兜底为 0。"""
+    d1 = _orient(x1, y1, x2, y2, x3, y3)
+    d2 = _orient(x1, y1, x2, y2, x4, y4)
+    d3 = _orient(x3, y3, x4, y4, x1, y1)
+    d4 = _orient(x3, y3, x4, y4, x2, y2)
+    if ((d1 > 0) != (d2 > 0)) and ((d3 > 0) != (d4 > 0)):
+        return 0.0
+    return min(
+        _point_seg_dist(x1, y1, x3, y3, x4, y4),
+        _point_seg_dist(x2, y2, x3, y3, x4, y4),
+        _point_seg_dist(x3, y3, x1, y1, x2, y2),
+        _point_seg_dist(x4, y4, x1, y1, x2, y2),
+    )
+
+
+def _rect_rect_dist(
+    ax1: float, ay1: float, ax2: float, ay2: float, bx1: float, by1: float, bx2: float, by2: float
+) -> float:
+    """轴对齐矩形边到边距离（重叠/接触为 0）：hypot(max(0,dx_gap), max(0,dy_gap))。"""
+    dx = max(0.0, max(ax1 - bx2, bx1 - ax2))
+    dy = max(0.0, max(ay1 - by2, by1 - ay2))
+    return math.hypot(dx, dy)
+
+
+def _line_copper_segments(ir: dict[str, Any]) -> list[dict[str, Any]]:
+    """收集参与 E006 预检查的 LINE 走线铜边（有限几何范围）。
+
+    仅 LINE↔LINE：ARC / 矩形焊盘 / 铺铜 / 槽孔 / 拼板实例一律不覆盖（见 docs/DFM_RULES.md）。
+    层集合：layer 12=Multi 视为同时存在于 1 与 2；layer 1/2 取自身；其余层忽略。
+    网络未知/空名单列 unknown（net=None），不判异网（未分配网络由 E001 负责）。
+    """
+    out: list[dict[str, Any]] = []
+    for trk in ir.get("pcb", {}).get("tracks", []):
+        if trk.get("type") != "LINE":
+            continue
+        lid = trk.get("layer_id")
+        if lid == 12:
+            layers = (1, 2)
+        elif lid in (1, 2):
+            layers = (lid,)
+        else:
+            continue
+        raw_net = trk.get("net_name")
+        net = raw_net.strip() if isinstance(raw_net, str) and raw_net.strip() else None
+        x1 = float(trk.get("start_x_mm") or 0)
+        y1 = float(trk.get("start_y_mm") or 0)
+        x2 = float(trk.get("end_x_mm") or 0)
+        y2 = float(trk.get("end_y_mm") or 0)
+        radius = float(trk.get("width_mm") or 0) / 2.0
+        seg = (x1, y1, x2, y2)
+        bbox = (
+            min(x1, x2) - radius,
+            min(y1, y2) - radius,
+            max(x1, x2) + radius,
+            max(y1, y2) + radius,
+        )
+        out.append(
+            {
+                "obj": trk,
+                "net": net,
+                "layers": layers,
+                "bbox": bbox,
+                "center": ((x1 + x2) / 2.0, (y1 + y2) / 2.0),
+                "radius": radius,
+                "seg": seg,
+            }
+        )
+    return out
+
+
+def _check_clearance(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding]:
+    """⑨ 走线铜边间距预检查（E006，LINE↔LINE 有限几何范围）。
+
+    有限几何范围的离线 DFM 预检查，不替代投板前完整 DRC。
+    同导电层（层集合求交，含 12=Multi 跨层）、不同已知网络的 LINE 铜边距离
+    （线段距离减两半线宽 width/2）< min_clearance_mm 报 error。
+    放行：同网络；网络未知/空（unknown 类，不判异网）。交叉/平行/共线/退化线段均正确处理。
+    性能：bbox 预剪枝（bbox 间距为真实距离下界，超过阈值直接跳过）。
+    无支持对象（无 LINE）时静默返回空（NA 语义，见 docs/DFM_RULES.md）。
+    """
+    if not cfg.get("enabled", True):
+        return []
+    findings: list[Finding] = []
+    sev = str(cfg.get("severity", "error"))
+    rule_id = str(cfg.get("id", "E006"))
+    rule_name = str(cfg.get("name", "走线铜边间距预检查"))
+    thr = float(cfg.get("min_clearance_mm", 0.15))
+
+    segs = _line_copper_segments(ir)
+    n = len(segs)
+    for i in range(n):
+        a = segs[i]
+        if a["net"] is None:
+            continue  # unknown 不判异网
+        for j in range(i + 1, n):
+            b = segs[j]
+            if b["net"] is None:
+                continue
+            if a["net"] == b["net"]:
+                continue
+            shared = [layer for layer in a["layers"] if layer in b["layers"]]
+            if not shared:
+                continue
+            # bbox 预剪枝：bbox 间距是真实距离的下界，超过阈值即可跳过
+            bbox_gap = _rect_rect_dist(*a["bbox"], *b["bbox"])
+            if bbox_gap > thr:
+                continue
+            dist = max(0.0, _seg_seg_dist(*a["seg"], *b["seg"]) - a["radius"] - b["radius"])
+            if dist >= thr - 1e-9:
+                continue
+
+            obj_a, obj_b = a["obj"], b["obj"]
+            mx = (a["center"][0] + b["center"][0]) / 2.0
+            my = (a["center"][1] + b["center"][1]) / 2.0
+            findings.append(
+                Finding(
+                    rule_id=rule_id,
+                    rule_key="clearance",
+                    rule_name=rule_name,
+                    severity=sev,
+                    message=(
+                        f"网络 '{a['net']}' 与 '{b['net']}' 走线铜边间距 {dist:.3f}mm 小于阈值 {thr:.3f}mm"
+                        f"（LINE:{obj_a.get('id')} ↔ LINE:{obj_b.get('id')}，层 {shared[0]}）"
+                        "〔有限几何范围的离线 DFM 预检查，不替代投板前完整 DRC〕"
+                    ),
+                    designator=None,
+                    net_name=a["net"],
+                    x_mm=round(mx, 6),
+                    y_mm=round(my, 6),
+                    x_mil=round(mx / 0.0254, 6),
+                    y_mil=round(my / 0.0254, 6),
+                    file=obj_a.get("file"),
+                    line=obj_a.get("line"),
+                    extra={
+                        "pair_ids": [obj_a.get("id"), obj_b.get("id")],
+                        "net_a": a["net"],
+                        "net_b": b["net"],
+                        "layer_id": shared[0],
+                        "distance_mm": round(dist, 6),
+                        "threshold_mm": thr,
+                        "file_a": obj_a.get("file"),
+                        "line_a": obj_a.get("line"),
+                        "file_b": obj_b.get("file"),
+                        "line_b": obj_b.get("line"),
+                        "scope": "LINE↔LINE 有限几何预检查",
+                    },
+                )
+            )
+    return findings
+
+
+def _check_annular_ring(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding]:
+    """⑩ 孔环不足（W004，同心圆形孔子集）。
+
+    仅覆盖同心圆形孔子集：plated、圆形焊盘（shape 圆形或 width==height）、圆形孔（hole 同心）。
+    环宽 ring = (pad_dia - hole_dia)/2；VIA 环宽 = (via_diameter-hole_diameter)/2。
+    小于 min_annular_ring_mm 报 warning。
+    跳过（不偷偷套公式，coverage skipped 原因见 docs/DFM_RULES.md）：
+    非电镀/HOLE（无铜孔）、无孔表贴（hole=0）、槽孔（hole 两轴不等）、非圆焊盘（width!=height）、
+    偏心（IR 无孔偏移字段，同心为默认假设；未来提供偏移时偏心跳过）、VIA 直径数据缺失（0）。
+    无支持对象时静默返回空（NA 语义）。
+    """
+    if not cfg.get("enabled", True):
+        return []
+    findings: list[Finding] = []
+    sev = str(cfg.get("severity", "warning"))
+    rule_id = str(cfg.get("id", "W004"))
+    rule_name = str(cfg.get("name", "孔环不足"))
+    thr = float(cfg.get("min_annular_ring_mm", 0.15))
+
+    for pad in ir.get("pcb", {}).get("pads", []):
+        if not pad.get("plated", True) or pad.get("pad_type") == "HOLE":
+            continue  # 无铜孔 / NPTH skip
+        hw = float(pad.get("hole_width_mm") or 0)
+        hh = float(pad.get("hole_height_mm") or 0)
+        if hw <= 0 or hh <= 0:
+            continue  # 无孔表贴 skip
+        if abs(hw - hh) > 1e-9:
+            continue  # 槽孔（非圆孔）skip
+        w = float(pad.get("width_mm") or 0)
+        h = float(pad.get("height_mm") or 0)
+        if w <= 0 or abs(w - h) > 1e-9:
+            continue  # 非圆焊盘 skip
+        # 同心圆形孔子集：IR 无孔偏移，同心为默认假设
+        ring = (w - hw) / 2.0
+        if ring >= thr - 1e-9:
+            continue
+        findings.append(
+            Finding(
+                rule_id=rule_id,
+                rule_key="annular_ring",
+                rule_name=rule_name,
+                severity=sev,
+                message=(
+                    f"焊盘 {pad.get('component_designator') or '独立焊盘'}:"
+                    f"{pad.get('num') or pad.get('id')} 孔环 {ring:.3f}mm 小于最小孔环 {thr:.3f}mm"
+                    f"（外径 {w:.3f}mm，孔 {hw:.3f}mm）"
+                ),
+                designator=pad.get("component_designator"),
+                net_name=pad.get("net_name"),
+                x_mm=pad.get("center_x_mm"),
+                y_mm=pad.get("center_y_mm"),
+                x_mil=pad.get("center_x_mil"),
+                y_mil=pad.get("center_y_mil"),
+                file=pad.get("file"),
+                line=pad.get("line"),
+                extra={
+                    "kind": "pad",
+                    "pad_id": pad.get("id"),
+                    "ring_mm": round(ring, 6),
+                    "threshold_mm": thr,
+                    "pad_diameter_mm": w,
+                    "hole_diameter_mm": hw,
+                },
+            )
+        )
+
+    for trk in ir.get("pcb", {}).get("tracks", []):
+        if trk.get("type") != "VIA":
+            continue
+        vd = float(trk.get("via_diameter_mm") or 0)
+        hd = float(trk.get("hole_diameter_mm") or 0)
+        if vd <= 0 or hd <= 0:
+            continue
+        ring = (vd - hd) / 2.0
+        if ring >= thr - 1e-9:
+            continue
+        findings.append(
+            Finding(
+                rule_id=rule_id,
+                rule_key="annular_ring",
+                rule_name=rule_name,
+                severity=sev,
+                message=(
+                    f"过孔 {trk.get('id')} 孔环 {ring:.3f}mm 小于最小孔环 {thr:.3f}mm"
+                    f"（外径 {vd:.3f}mm，孔 {hd:.3f}mm）"
+                ),
+                designator=None,
+                net_name=trk.get("net_name"),
+                x_mm=trk.get("center_x_mm"),
+                y_mm=trk.get("center_y_mm"),
+                x_mil=trk.get("center_x_mil"),
+                y_mil=trk.get("center_y_mil"),
+                file=trk.get("file"),
+                line=trk.get("line"),
+                extra={
+                    "kind": "via",
+                    "track_id": trk.get("id"),
+                    "ring_mm": round(ring, 6),
+                    "threshold_mm": thr,
+                    "via_diameter_mm": vd,
+                    "hole_diameter_mm": hd,
+                },
+            )
+        )
+    return findings
+
+
+def _check_testpoint_coverage(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding]:
+    """⑪ 测试点覆盖统计建议（W005，默认关闭 opt-in）。
+
+    输出「未识别到显式测试点的指定网络清单」：对 net_patterns 匹配且有焊盘的网络，
+    若不存在可触达点（source=standalone 的电镀焊盘，或挂该网络的 VIA），逐网络给出 info 级统计建议。
+    统计建议级、不阻断 passed；措辞为「未识别到显式测试点」，非「不可测试网络」。
+    无支持对象时静默返回空（NA 语义）。
+    """
+    if not cfg.get("enabled", False):
+        return []
+    findings: list[Finding] = []
+    sev = str(cfg.get("severity", "info"))
+    rule_id = str(cfg.get("id", "W005"))
+    rule_name = str(cfg.get("name", "测试点覆盖统计建议"))
+    patterns = [
+        re.compile(str(p), re.IGNORECASE)
+        for p in cfg.get("net_patterns", [r"^(VCC|VDD|VBUS|VIN|5V|12V|3V3|GND)$"])
+    ]
+
+    pads_by_net: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for pad in ir.get("pcb", {}).get("pads", []):
+        net = pad.get("net_name")
+        if isinstance(net, str) and net.strip():
+            pads_by_net[net.strip()].append(pad)
+    vias_by_net: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for trk in ir.get("pcb", {}).get("tracks", []):
+        if trk.get("type") != "VIA":
+            continue
+        net = trk.get("net_name")
+        if isinstance(net, str) and net.strip():
+            vias_by_net[net.strip()].append(trk)
+
+    for net in sorted(pads_by_net):
+        if not any(pat.search(net) for pat in patterns):
+            continue
+        net_pads = pads_by_net[net]
+        standalone = [
+            p
+            for p in net_pads
+            if p.get("source") == "standalone"
+            and p.get("layer_id") in (1, 2, 12)
+            and p.get("plated", True)
+            and p.get("pad_type") != "HOLE"
+        ]
+        vias = vias_by_net.get(net, [])
+        if standalone or vias:
+            continue
+        first = net_pads[0]
+        findings.append(
+            Finding(
+                rule_id=rule_id,
+                rule_key="testpoint_coverage",
+                rule_name=rule_name,
+                severity=sev,
+                message=(
+                    f"网络 '{net}' 未识别到显式测试点（独立焊盘或过孔），建议评估添加测试点"
+                    "〔统计建议，不阻断〕"
+                ),
+                designator=first.get("component_designator"),
+                net_name=net,
+                x_mm=first.get("center_x_mm"),
+                y_mm=first.get("center_y_mm"),
+                x_mil=first.get("center_x_mil"),
+                y_mil=first.get("center_y_mil"),
+                file=first.get("file"),
+                line=first.get("line"),
+                extra={
+                    "net_name": net,
+                    "pad_count": len(net_pads),
+                    "standalone_pad_count": len(standalone),
+                    "via_count": len(vias),
+                    "suggestion_type": "statistical",
+                },
+            )
+        )
+    return findings
+
+
 def run_rules(ir: dict[str, Any], rules_config: dict[str, Any] | None = None) -> dict[str, Any]:
-    """对解析后的中间 JSON 执行全部 8 项体检规则并返回完整体检报告结构。"""
+    """对解析后的中间 JSON 执行全部 11 项体检规则并返回完整体检报告结构。"""
     cfg = rules_config if rules_config is not None else load_rules_config()
     rc = cfg.get("rules", {})
 
@@ -776,6 +1138,9 @@ def run_rules(ir: dict[str, Any], rules_config: dict[str, Any] | None = None) ->
     findings.extend(bom_findings)
     findings.extend(_check_sch_pcb_consistency(ir, rc.get("sch_pcb_consistency", {})))
     findings.extend(_check_board_outline_missing(ir, rc.get("board_outline_missing", {})))
+    findings.extend(_check_clearance(ir, rc.get("clearance", {})))
+    findings.extend(_check_annular_ring(ir, rc.get("annular_ring", {})))
+    findings.extend(_check_testpoint_coverage(ir, rc.get("testpoint_coverage", {})))
 
     findings.sort(
         key=lambda f: (

@@ -1,0 +1,7 @@
+{
+  "rules": {
+    "testpoint_coverage": {
+      "enabled": true
+    }
+  }
+}

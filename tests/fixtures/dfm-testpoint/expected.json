@@ -1,0 +1,11 @@
+{
+  "case": "dfm-testpoint",
+  "description": "好板副本 + 项目根 .eprj3doctor.json 开启 W005（验证项目配置链路）：VCC 未识别到显式测试点（独立焊盘/过孔）输出 info 级统计建议；GND 有独立焊盘故不报。统计建议不阻断，非 strict 退出码 0（info 不计入 warning）",
+  "strict": false,
+  "expected_exit_code": 0,
+  "expected_error": 0,
+  "expected_warning": 0,
+  "expected_rule_ids": [
+    "W005"
+  ]
+}
