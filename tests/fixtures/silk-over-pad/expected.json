@@ -7,5 +7,12 @@
   "expected_warning": 1,
   "expected_rule_ids": [
     "W001"
+  ],
+  "findings": [
+    {
+      "rule_id": "W001",
+      "designator": "C1",
+      "kind": "silk_on_pad"
+    }
   ]
 }

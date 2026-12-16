@@ -7,5 +7,17 @@
   "expected_warning": 0,
   "expected_rule_ids": [
     "E001"
+  ],
+  "findings": [
+    {
+      "rule_id": "E001",
+      "designator": "R1",
+      "kind": "pin"
+    },
+    {
+      "rule_id": "E001",
+      "designator": "R1",
+      "kind": "pin"
+    }
   ]
 }

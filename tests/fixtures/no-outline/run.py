@@ -39,6 +39,28 @@ def main() -> int:
         print(f"[FAIL] {CASE_DIR.name}: rules={actual_rules}, expected={EXPECTED['expected_rule_ids']}")
         return 1
 
+    # 对象级断言（可选字段 findings）：找错器件/找错对象也会失败，而不只是数量对
+    expected_findings = EXPECTED.get("findings")
+    if expected_findings is not None:
+        from collections import Counter
+
+        def key(f):
+            e = f.get("extra") or {}
+            kind = e.get("scope") or e.get("issue") or (
+                "pin" if e.get("pin_number") is not None else ("pad" if e.get("pad_id") else "-")
+            )
+            return (f["rule_id"], f["location"].get("designator"), kind)
+
+        actual = Counter(key(f) for f in report["findings"])
+        want = Counter(
+            (x["rule_id"], x.get("designator"), x.get("kind", "-")) for x in expected_findings
+        )
+        if actual != want:
+            print(f"[FAIL] {CASE_DIR.name}: object-level findings mismatch")
+            print(f"  actual={dict(actual)}")
+            print(f"  expected={dict(want)}")
+            return 1
+
     print(
         f"[PASS] {CASE_DIR.name}: exit={proc.returncode}, "
         f"error={summary['error']}, warning={summary['warning']}, rules={actual_rules}"

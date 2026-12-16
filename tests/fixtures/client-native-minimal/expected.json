@@ -8,5 +8,37 @@
     "E001",
     "E002",
     "W003"
+  ],
+  "findings": [
+    {
+      "rule_id": "E001",
+      "designator": null,
+      "kind": "pad"
+    },
+    {
+      "rule_id": "E001",
+      "designator": null,
+      "kind": "pad"
+    },
+    {
+      "rule_id": "E001",
+      "designator": null,
+      "kind": "pin"
+    },
+    {
+      "rule_id": "E001",
+      "designator": null,
+      "kind": "pin"
+    },
+    {
+      "rule_id": "E002",
+      "designator": null,
+      "kind": "schematic"
+    },
+    {
+      "rule_id": "W003",
+      "designator": null,
+      "kind": "-"
+    }
   ]
 }

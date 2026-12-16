@@ -7,8 +7,46 @@ on:
     branches: [ main, master ]
 
 jobs:
-  test:
+  # 发布门禁：官方格式校验器固定 commit，跨平台/跨 Python 版本矩阵
+  release-verification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.11", "3.12"]
+        exclude:
+          - os: windows-latest
+            python: "3.10"
+          - os: windows-latest
+            python: "3.12"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Fetch official format-skill validator (pinned commit)
+        run: |
+          git clone https://github.com/easyeda/easyeda-format-skill.git ../easyeda-format-skill
+          git -C ../easyeda-format-skill checkout dd668f5ba5148365c89df0b45d5afc5e60ce8404
+      - name: Install eprj3-doctor via pip
+        run: pip install .
+      - name: Verify CLI entrypoint
+        run: |
+          eprj3-doctor --help
+          eprj3-doctor check --help
+      - name: Unified verification (offline + integration + fixtures)
+        env:
+          EPRJ3_VALIDATE_SOURCE_JS: ${{ github.workspace }}/../easyeda-format-skill
+        run: python scripts/verify.py --integration
+
+  # 上游兼容哨兵：浮动 main，提前发现官方格式演进；失败不阻断发布门禁
+  upstream-compatibility:
     runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,24 +54,12 @@ jobs:
           python-version: "3.11"
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - name: Fetch official format-skill validator (for ValidateSourceIntegrationTest)
+          node-version: "22"
+      - name: Fetch official format-skill validator (floating main)
         run: git clone --depth 1 https://github.com/easyeda/easyeda-format-skill.git ../easyeda-format-skill
       - name: Install eprj3-doctor via pip
         run: pip install .
-      - name: Verify CLI entrypoint
-        run: |
-          eprj3-doctor --help
-          eprj3-doctor check --help
-      - name: Run full unit and integration test suite
+      - name: Unified verification against upstream main
         env:
           EPRJ3_VALIDATE_SOURCE_JS: ${{ github.workspace }}/../easyeda-format-skill
-        run: python -m unittest discover -s tests -v
-      - name: Run all fixture cases explicitly
-        run: |
-          for d in tests/fixtures/*/; do
-            if [ -f "$d/run.py" ]; then
-              echo "== $d =="
-              python "$d/run.py"
-            fi
-          done
+        run: python scripts/verify.py --integration

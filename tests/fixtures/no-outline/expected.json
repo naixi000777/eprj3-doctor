@@ -6,5 +6,12 @@
   "expected_warning": 1,
   "expected_rule_ids": [
     "W003"
+  ],
+  "findings": [
+    {
+      "rule_id": "W003",
+      "designator": null,
+      "kind": "-"
+    }
   ]
 }

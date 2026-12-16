@@ -8,5 +8,22 @@
   "expected_rule_ids": [
     "E002",
     "E005"
+  ],
+  "findings": [
+    {
+      "rule_id": "E002",
+      "designator": "R1",
+      "kind": "schematic"
+    },
+    {
+      "rule_id": "E002",
+      "designator": "R1",
+      "kind": "schematic"
+    },
+    {
+      "rule_id": "E005",
+      "designator": "R2",
+      "kind": "extra_in_pcb"
+    }
   ]
 }
