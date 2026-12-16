@@ -62,6 +62,17 @@ def render_terminal_report(report: dict[str, Any], *, use_color: bool = True) ->
             des_str = ", ".join(b.get("designators") or [])
             lines.append(f"  - {b.get('device_title')} | 数量={b.get('quantity')} | LCSC={lcsc} | 位号={des_str}")
 
+    ai = report.get("ai_analysis")
+    if ai is not None:
+        lines.append("")
+        lines.append(_ansi(f"AI 诊断建议（模型：{ai.get('model') or '未知'}）:", "1;35", use_color))
+        if ai.get("error"):
+            lines.append(_ansi(f"AI 诊断失败：{ai['error']}", "33", use_color))
+            lines.append("（静态体检结论不受影响，以上文规则引擎结果为准。）")
+        else:
+            content = str(ai.get("content") or "").strip()
+            lines.append(content or "（模型未返回内容）")
+
     return "\n".join(lines)
 
 
@@ -114,6 +125,16 @@ def render_markdown_report(report: dict[str, Any]) -> str:
                 f"{b.get('lcsc_part') or '缺失'} | {b.get('quantity', 0)} | "
                 f"{', '.join(b.get('designators') or [])} |"
             )
+
+    ai = report.get("ai_analysis")
+    if ai is not None:
+        lines.extend(["", f"## AI 诊断建议（模型：{ai.get('model') or '未知'}）", ""])
+        if ai.get("error"):
+            lines.append(f"AI 诊断调用失败：{ai['error']}")
+            lines.append("")
+            lines.append("> 静态体检结论不受影响，以上文规则引擎结果为准。")
+        else:
+            lines.append(str(ai.get("content") or "（模型未返回内容）"))
 
     return "\n".join(lines) + "\n"
 

@@ -66,6 +66,18 @@ def build_parser() -> argparse.ArgumentParser:
     chk_cmd.add_argument("--md-out", help="额外输出 Markdown 体检报告文件路径")
     chk_cmd.add_argument("--strict", action="store_true", help="严格模式：存在 warning 也返回非零退出码")
     chk_cmd.add_argument("--no-color", action="store_true", help="禁用终端 ANSI 彩色输出")
+    chk_cmd.add_argument(
+        "--ai-report",
+        action="store_true",
+        help="静态体检后追加可选 AI 诊断解读（OpenAI 兼容接口，需 EPRJ3_AI_API_KEY / EPRJ3_AI_MODEL）",
+    )
+    chk_cmd.add_argument("--ai-model", help="AI 模型版本（覆盖 EPRJ3_AI_MODEL，如 deepseek-chat）")
+    chk_cmd.add_argument("--ai-api-base", help="OpenAI 兼容 API base url（覆盖 EPRJ3_AI_API_BASE）")
+    chk_cmd.add_argument("--ai-timeout", type=float, default=60, help="AI 请求超时秒数（默认 60）")
+    chk_cmd.add_argument(
+        "--ai-log",
+        help="把 AI 请求/响应归档为 UTF-8 JSON 文件（赛事复现用，不含 API key）",
+    )
 
     subparsers.add_parser(
         "mcp",
@@ -118,6 +130,59 @@ def main(argv: list[str] | None = None) -> int:
         parsed = parse_eprj3_project(args.target)
         cfg = load_rules_config(args.config)
         report = run_rules(parsed.to_dict(), cfg)
+
+        if args.ai_report:
+            from .ai_report import (
+                AiReportError,
+                build_request_body,
+                request_ai_analysis,
+                resolve_ai_config,
+                utc_now_iso,
+            )
+
+            try:
+                ai_cfg = resolve_ai_config(model=args.ai_model, api_base=args.ai_api_base)
+            except AiReportError as exc:
+                sys.stderr.write(f"[AI 诊断] 配置缺失，已中止（退出码 2，未输出体检报告）：{exc}\n")
+                return 2
+
+            capture: dict = {}
+            log_entry: dict = {
+                "request_body": build_request_body(report, model=ai_cfg["model"]),
+                "model": ai_cfg["model"],
+                "api_base": ai_cfg["api_base"],
+                "requested_at": utc_now_iso(),
+                "project_name": report.get("project", {}).get("name"),
+                "summary": report.get("summary", {}),
+            }
+            try:
+                ai_result = request_ai_analysis(
+                    report,
+                    model=ai_cfg["model"],
+                    api_base=ai_cfg["api_base"],
+                    api_key=ai_cfg["api_key"],
+                    timeout=args.ai_timeout,
+                    capture=capture,
+                )
+            except AiReportError as exc:
+                sys.stderr.write(
+                    f"[AI 诊断] 警告：AI 诊断失败，已降级为纯静态体检报告（退出码不受影响）：{exc}\n"
+                )
+                report["ai_analysis"] = {"error": str(exc)}
+                log_entry["error"] = str(exc)
+            else:
+                report["ai_analysis"] = ai_result
+                log_entry["requested_at"] = ai_result.get("requested_at", log_entry["requested_at"])
+            if "response_body" in capture:
+                log_entry["response_body"] = capture["response_body"]
+
+            if args.ai_log:
+                try:
+                    Path(args.ai_log).write_text(
+                        json.dumps(log_entry, ensure_ascii=False, indent=2), encoding="utf-8"
+                    )
+                except OSError as exc:
+                    sys.stderr.write(f"[AI 诊断] 警告：AI 归档日志写入失败 {args.ai_log}：{exc}\n")
 
         if args.format == "json":
             sys.stdout.write(render_json_report(report) + "\n")
