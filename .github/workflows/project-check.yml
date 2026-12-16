@@ -1,0 +1,86 @@
+# eprj3-doctor 一键工程体检（评审 P2）
+# - workflow_dispatch：本仓库手动触发，体检仓库内 fixtures 或任意工程路径
+# - workflow_call：可复用 workflow；外部仓库调用时 checkout 的是调用方仓库，
+#   体检器通过 pip install git+...@doctor_ref 固定版本安装
+# 与 ci.yml（release-verification / upstream-compatibility）相互独立，互不影响。
+name: project-check
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_path:
+        description: "工程目录或 .eprj3 索引文件路径（相对仓库根目录）"
+        type: string
+        default: tests/fixtures/good-board/project
+      strict:
+        description: "严格模式：存在 warning 也返回非零退出码"
+        type: boolean
+        default: false
+      doctor_ref:
+        description: "eprj3-doctor 版本（SHA / tag / branch）"
+        type: string
+        # 固定当前 HEAD 6908e4a；发布时改为 tag（如 v0.1.0）
+        default: 6908e4a45b7a35b33d329459eb52df0781acf639
+  workflow_call:
+    inputs:
+      project_path:
+        description: "工程目录或 .eprj3 索引文件路径（相对调用方仓库根目录）"
+        type: string
+        default: tests/fixtures/good-board/project
+      strict:
+        description: "严格模式：存在 warning 也返回非零退出码"
+        type: boolean
+        default: false
+      doctor_ref:
+        description: "eprj3-doctor 版本（SHA / tag / branch）"
+        type: string
+        # 固定当前 HEAD 6908e4a；发布时改为 tag（如 v0.1.0）
+        default: 6908e4a45b7a35b33d329459eb52df0781acf639
+
+permissions:
+  contents: read
+
+jobs:
+  project-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # 本仓库（dispatch / 本地复用）：固定 doctor_ref，体检器与 fixtures 快照可复现；
+          # 外部仓库 workflow_call：checkout 的是调用方仓库，ref 留空走默认（调用方 SHA），
+          # 体检器版本由下方 pip install git+...@doctor_ref 固定。
+          ref: ${{ github.repository == 'naixi000777/eprj3-doctor' && inputs.doctor_ref || '' }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install eprj3-doctor (this repo)
+        if: github.repository == 'naixi000777/eprj3-doctor'
+        run: pip install .
+
+      - name: Install eprj3-doctor (external reuse, pinned)
+        if: github.repository != 'naixi000777/eprj3-doctor'
+        env:
+          DOCTOR_REF: ${{ inputs.doctor_ref }}
+        run: pip install "git+https://github.com/naixi000777/eprj3-doctor.git@${DOCTOR_REF}"
+
+      - name: Run project check
+        env:
+          PROJECT_PATH: ${{ inputs.project_path }}
+          # 兼容 boolean 与字符串 'true' 两种 inputs 取值
+          STRICT_FLAG: ${{ (inputs.strict == true || inputs.strict == 'true') && '--strict' || '' }}
+        # check 先写 report.json / report.md 再判定退出码：
+        # error>0（或 strict 且 warning>0）退出 1 → job 失败，但报告已落盘
+        run: eprj3-doctor check "$PROJECT_PATH" --format json --json-out report.json --md-out report.md $STRICT_FLAG
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eprj3-report
+          path: report.*
+          # 用法错误（退出 2）可能无报告：warn 不掩盖 check 步骤本身的失败
+          if-no-files-found: warn

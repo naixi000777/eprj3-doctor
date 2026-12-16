@@ -1,0 +1,71 @@
+# ============================================================================
+# eprj3-doctor 工程体检模板（外部仓库直接复制使用，零第三方依赖）
+# 最短集成（3 步）：
+#   1. 把本文件复制到你的仓库 .github/workflows/eprj3-check.yml
+#   2. 修改下方 env.PROJECT_PATH 为你的工程目录（相对仓库根目录，默认 "."）
+#   3. push / PR 自动触发；或在 Actions 页手动 Run workflow（input 可覆盖路径）
+# 报告 report.json / report.md 无论成败都上传为 artifact "eprj3-report"。
+# 体检器版本固定为 doctor_ref（当前 HEAD 6908e4a）；发布后建议改为 tag（如 v0.1.0）。
+# ============================================================================
+name: eprj3-check
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      project_path:
+        description: "工程目录或 .eprj3 索引文件路径（覆盖 env.PROJECT_PATH）"
+        type: string
+        default: "."
+      strict:
+        description: "严格模式：存在 warning 也返回非零退出码"
+        type: boolean
+        default: false
+      doctor_ref:
+        description: "eprj3-doctor 版本（SHA / tag / branch）"
+        type: string
+        # 固定当前 HEAD 6908e4a；发布时改为 tag（如 v0.1.0）
+        default: 6908e4a45b7a35b33d329459eb52df0781acf639
+
+permissions:
+  contents: read
+
+env:
+  # push / PR 触发时体检的工程路径；手动 dispatch 可用 project_path input 覆盖
+  PROJECT_PATH: "."
+
+jobs:
+  eprj3-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install eprj3-doctor (pinned)
+        env:
+          # push / PR 无 inputs，回落到固定 SHA；dispatch 可传 doctor_ref 覆盖
+          DOCTOR_REF: ${{ github.event.inputs.doctor_ref || '6908e4a45b7a35b33d329459eb52df0781acf639' }}
+        run: pip install "git+https://github.com/naixi000777/eprj3-doctor.git@${DOCTOR_REF}"
+
+      - name: Run project check
+        env:
+          TARGET_PATH: ${{ github.event.inputs.project_path || env.PROJECT_PATH }}
+          STRICT_FLAG: ${{ github.event.inputs.strict == 'true' && '--strict' || '' }}
+        # check 先写 report.json / report.md 再判定退出码：失败也能拿到报告
+        run: eprj3-doctor check "$TARGET_PATH" --format json --json-out report.json --md-out report.md $STRICT_FLAG
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eprj3-report
+          path: report.*
+          if-no-files-found: warn

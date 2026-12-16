@@ -1,0 +1,52 @@
+name: 误报 / 漏报报告
+description: 真实工程上规则误报或漏报——附脱敏诊断包即可，无需公开完整工程
+title: "[规则反馈] E00x/W00x: 一句话描述"
+labels: ["rule-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢找茬！一条真实误报/漏报比十条宣传更有价值。
+        **无需公开完整工程**：本地运行 `eprj3-doctor check <工程> --diagnostic-bundle issue.zip`，
+        预览包内清单后附 zip（默认已去除路径/工程名/网络名/位号/型号/BOM/坐标）。
+  - type: input
+    id: version
+    attributes:
+      label: 工具版本 / commit
+      placeholder: eprj3-doctor --version 或 git SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 类型
+      options: [误报（不该报）, 漏报（该报没报）, 解析失败/崩溃, 规则建议]
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: 规则编号（如 E001/W001/E006）
+    validations:
+      required: true
+  - type: textarea
+    id: expect
+    attributes:
+      label: 真实设计意图 / 期望行为
+      description: 为什么这是正常设计（或为什么应该报）；可附打码截图
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际输出（脱敏）
+      description: 终端报告片段或 diagnostic-bundle 清单
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: 公开许可
+      options:
+        - label: 同意将本反馈脱敏后用于社区复盘帖（默认不同意）
+          required: false

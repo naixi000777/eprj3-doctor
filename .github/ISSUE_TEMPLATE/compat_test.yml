@@ -1,0 +1,41 @@
+name: 开源工程兼容性测试申请
+description: 限额免费体检（每周 2-3 个）——优先新格式/特殊板型/可复现误报
+title: "[兼容性测试] 工程类型 + 一句话"
+labels: ["compat-test"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        限额开源兼容性测试：每周 2-3 个名额，单工程 20-40 分钟。
+        默认**您本地运行** `eprj3-doctor check <工程> --format markdown` 并贴脱敏报告；
+        确需代跑时仅接收已开源工程链接，约定删除期限，二次公开单独征得同意。
+        不承担投板签核/制板质量/设计正确性保证。
+  - type: input
+    id: url
+    attributes:
+      label: 已开源工程链接（含许可证）
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: 板型
+      options: [双层 MCU, 四层高速/电源, 异形板框/拼板, 模块小板, 其他]
+    validations:
+      required: true
+  - type: textarea
+    id: focus
+    attributes:
+      label: 希望重点验证什么
+      placeholder: 新格式字段 / 特殊封装 / 疑似误报规则…
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: 边界确认
+      options:
+        - label: 工程已开源或为本人所有，理解测试仅覆盖已实现规则
+          required: true
+        - label: 理解默认本地运行交脱敏报告；代跑需约定删除期限
+          required: true
