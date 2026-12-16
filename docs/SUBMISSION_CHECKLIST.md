@@ -1,6 +1,6 @@
 # eprj3-doctor 合规自查与活动提交材料
 
-> 同步时点：2026-12-16 交付阶段（RC1 冻结后）。技术基线 tag `rc1=0aef1b5`（产品源码冻结），最终 HEAD `6669b1f`（冻结后仅证据/文档/核验锚点变更）。
+> 同步时点：2026-12-16 交付阶段（RC1 冻结后）。技术基线 tag `rc1=0aef1b5`（产品源码冻结，`git diff rc1..HEAD -- src/` 为空）；冻结后提交仅证据/文档/核验锚点（见 `git log rc1..HEAD`，不以移动 HEAD 为锚）。
 > 评委入口：`docs/JUDGES_GUIDE.md`；表单填写稿：`docs/SUBMISSION_FORM_DRAFT.md`；录屏清单：`docs/VIDEO_RECORDING_CHECKLIST.md`；首帖稿：`docs/COMMUNITY_FIRST_POST_FINAL.md`。
 
 ## 一、合规清单全面自查
@@ -69,6 +69,6 @@
 | 类别 | 提交 | 说明 |
 | --- | --- | --- |
 | 产品源码冻结 | `rc1 = 0aef1b5` | `git diff rc1..HEAD -- src/` 为空 |
-| 核验工具锚点 | `6669b1f` | scripts/build_compat_manifest.py 锚点 1 行（其余核验脚本变更在 rc1 前） |
-| 文档/证据 | `f2f3cda`、`6669b1f` | 矩阵归档规范命名/恢复、manifest、checksums、交付材料、计数同步 |
-| CI | run 49748554060（6669b1f）等 | ubuntu 3.10/3.11/3.12 + windows 3.11 + upstream-compatibility 全绿 |
+| 核验工具锚点 | rc1 后首个 docs commit | scripts/build_compat_manifest.py 锚点 1 行（其余核验脚本变更在 rc1 前） |
+| 文档/证据 | `f2f3cda` 及后续 docs commits | 矩阵归档规范命名/恢复、manifest、checksums、交付材料、计数同步 |
+| CI | run 49773145141 等（见 Actions） | ubuntu 3.10/3.11/3.12 + windows 3.11 + upstream-compatibility 全绿 |
