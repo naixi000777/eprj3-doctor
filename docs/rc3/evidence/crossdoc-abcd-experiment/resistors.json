@@ -1,0 +1,59 @@
+{
+  "schema_version": "eprj3-doctor.material-snapshot/v1",
+  "sources": [
+    {
+      "url": "https://www.lcsc.com/product-detail/C23186.html",
+      "queried_at": "2026-12-16T15:23:57Z",
+      "method": "web_search 独立复核",
+      "note": "0603WAF5101T5E 5.1kΩ"
+    },
+    {
+      "url": "https://www.lcsc.com/product-detail/C23189.html",
+      "queried_at": "2026-12-16T15:23:57Z",
+      "method": "web_search 独立复核",
+      "note": "0603WAF5601T5E 5.6kΩ"
+    },
+    {
+      "url": "https://www.lcsc.com/product-detail/C25804.html",
+      "queried_at": "2026-12-16T15:23:57Z",
+      "method": "web_search 独立复核",
+      "note": "0603WAF1002T5E 10kΩ"
+    }
+  ],
+  "parts": {
+    "C23186": {
+      "manufacturer_part": "0603WAF5101T5E",
+      "manufacturer": "UNI-ROYAL",
+      "value": "5.1k",
+      "tolerance": "±1%",
+      "package": "0603",
+      "category": "resistor",
+      "power": "100mW",
+      "source_url": "https://www.lcsc.com/product-detail/C23186.html",
+      "queried_at": "2026-12-16T15:23:57Z"
+    },
+    "C23189": {
+      "manufacturer_part": "0603WAF5601T5E",
+      "manufacturer": "UNI-ROYAL",
+      "value": "5.6k",
+      "tolerance": "±1%",
+      "package": "0603",
+      "category": "resistor",
+      "power": "100mW",
+      "source_url": "https://www.lcsc.com/product-detail/C23189.html",
+      "queried_at": "2026-12-16T15:23:57Z"
+    },
+    "C25804": {
+      "manufacturer_part": "0603WAF1002T5E",
+      "manufacturer": "UNI-ROYAL",
+      "value": "10k",
+      "tolerance": "±1%",
+      "package": "0603",
+      "category": "resistor",
+      "power": "100mW",
+      "source_url": "https://www.lcsc.com/product-detail/C25804.html",
+      "queried_at": "2026-12-16T15:23:57Z"
+    }
+  },
+  "snapshot_sha256": "2851957c3fca1c1a5f9ea57c3ef86dd1c2d3fa289b5490238d5e09746b51831c"
+}

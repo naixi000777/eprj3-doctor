@@ -1,0 +1,86 @@
+{
+  "wheel": "eprj3_doctor-0.1.0-py3-none-any.whl",
+  "import_path": "C:\\Users\\Osaka\\AppData\\Local\\Temp\\rc3-p03-ri9tl1xn\\venv\\Lib\\site-packages\\eprj3_doctor\\__init__.py",
+  "independent_dir": "C:\\Users\\Osaka\\AppData\\Local\\Temp\\rc3-p03-ri9tl1xn\\中文 空格 独立目录",
+  "cwd": "C:\\",
+  "t007_binding": {
+    "material_snapshot": "resistors.json",
+    "expected_snapshot_sha256": "2851957c3fca1c1a5f9ea57c3ef86dd1c2d3fa289b5490238d5e09746b51831c"
+  },
+  "results": {
+    "A": {
+      "exit": 1,
+      "overall": "FAIL",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "PASS",
+        "T003": "FAIL",
+        "T004": "PASS",
+        "T005": "PASS",
+        "T006": "PASS",
+        "T007": "FAIL"
+      }
+    },
+    "B": {
+      "exit": 1,
+      "overall": "FAIL",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "FAIL",
+        "T003": "FAIL",
+        "T004": "PASS",
+        "T005": "PASS",
+        "T006": "PASS",
+        "T007": "FAIL"
+      }
+    },
+    "C": {
+      "exit": 1,
+      "overall": "FAIL",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "PASS",
+        "T003": "PASS",
+        "T004": "PASS",
+        "T005": "PASS",
+        "T006": "PASS",
+        "T007": "FAIL"
+      }
+    },
+    "D": {
+      "exit": 0,
+      "overall": "PASS",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "PASS",
+        "T003": "PASS",
+        "T004": "PASS",
+        "T005": "PASS",
+        "T006": "PASS",
+        "T007": "PASS"
+      }
+    },
+    "control": {
+      "exit": 1,
+      "overall": "FAIL",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "PASS",
+        "T003": "FAIL",
+        "T004": "PASS",
+        "T005": "PASS",
+        "T006": "PASS",
+        "T007": "FAIL"
+      }
+    }
+  },
+  "expected": {
+    "A": "FAIL",
+    "B": "FAIL",
+    "C": "FAIL",
+    "D": "PASS",
+    "control": "FAIL"
+  },
+  "all_match": true,
+  "site_packages_install": true
+}

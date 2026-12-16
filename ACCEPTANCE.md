@@ -1,6 +1,9 @@
-# eprj3-doctor 目标验收表（20 项）
+# eprj3-doctor 目标验收表（RC2 历史版本，明确标注）
 
-本项目（`eprj3-doctor`）的 27 项验收标准对照如下。本地与 GitHub Actions CI 均统一执行全量 **376 项**测试（375 通过 + 1 项 Windows 符号链接权限平台 skip；离线 373 + 官方格式集成 3）。RC2 相对 RC1（255）新增 121 项。
+> **版本说明**：本表为 **RC2 稳定内核**验收资料（历史保留）。**RC3 当前版本**验收见 [docs/rc3/ACCEPTANCE.md](docs/rc3/ACCEPTANCE.md)
+> 与 [docs/rc3/RC3_CANDIDATE_RELEASE_REPORT.md](docs/rc3/RC3_CANDIDATE_RELEASE_REPORT.md)（537 项测试、536 通过、1 平台跳过、零失败）。
+
+本项目（`eprj3-doctor`）RC2 的 27 项验收标准对照如下。RC2 本地与 GitHub Actions CI 均统一执行全量 **376 项**测试（375 通过 + 1 项 Windows 符号链接权限平台 skip；离线 373 + 官方格式集成 3）。RC2 相对 RC1（255）新增 121 项。
 
 | 编号 | 类别 | 验收项 | 验收标准 / 可验证指标 | 状态 | 对应测试案例 / 验证命令 |
 | --- | --- | --- | --- | --- | --- |

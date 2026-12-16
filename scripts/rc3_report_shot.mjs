@@ -1,0 +1,13 @@
+import * as m from './cdp.mjs';
+import path from 'node:path';
+const file = path.resolve('docs/rc3/evidence/design-test-report.html');
+const b = await m.launchBrowser({ port: 9448 });
+const t = await m.newTab(b.port, 'about:blank');
+const c = await m.attach(b.port, t);
+await m.setViewport(c, 1280, 1600);
+await m.navigate(c, 'file:///' + file.replace(/\\/g, '/'), 1500);
+const info = await m.evaluate(c, `(() => ({ title: document.title, badges: document.querySelectorAll('.badge').length, cards: document.querySelectorAll('.card').length, svgs: document.querySelectorAll('svg').length, json: !!document.querySelector('#eprj3-result') }))()`);
+console.log('report info', JSON.stringify(info));
+await m.screenshot(c, path.resolve('docs/rc3/evidence/report-html.png'));
+console.log('shot report-html.png');
+c.close(); b.proc.kill(); process.exit(0);

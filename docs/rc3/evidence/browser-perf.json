@@ -1,0 +1,42 @@
+{
+  "url": "http://127.0.0.1:8770",
+  "cold_start_to_interactive": {
+    "median_ms": 534,
+    "max_ms": 627,
+    "runs": [
+      561,
+      534,
+      523,
+      518,
+      627
+    ]
+  },
+  "hot_reload_to_interactive": {
+    "median_ms": 374,
+    "max_ms": 387,
+    "runs": [
+      380,
+      368,
+      387,
+      366,
+      374
+    ]
+  },
+  "repeat_test_run": {
+    "median_ms": 163,
+    "max_ms": 201,
+    "runs": [
+      201,
+      163,
+      160,
+      161,
+      164
+    ]
+  },
+  "cache_invalidation": {
+    "before_count": "2/3",
+    "after_count": "3/4",
+    "recompute_ms": 169,
+    "changed": true
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "schema_version": "eprj3-doctor.design-test-result/v1",
+  "overall_status": "FAIL",
+  "exit_code": 1,
+  "strict": false,
+  "baseline_warnings": [],
+  "counts": {
+    "total": 5,
+    "pass": 4,
+    "fail": 1,
+    "inconclusive": 0,
+    "error": 0,
+    "skip": 0
+  },
+  "coverage_status": "FULL",
+  "after_summary": {
+    "total_findings": 9,
+    "error": 0,
+    "warning": 9,
+    "info": 0,
+    "by_rule": {
+      "silkscreen_clearance": 9
+    },
+    "passed": true
+  },
+  "results": [
+    {
+      "id": "T001",
+      "name": "J1 USB连接器位置保持不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "J1",
+      "expected": {
+        "max_displacement_mm": 0.05,
+        "x_mm": 5.588,
+        "y_mm": 6.096
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 5.588,
+        "y_mm": 6.096
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 488,
+        "x_mm": 5.588,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "57492103ba51e62b"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            5.588,
+            6.096
+          ],
+          "to": [
+            5.588,
+            6.096
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "T002",
+      "name": "J1 USB连接器封装保持不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "J1",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "3fa10ca163264c92",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 488,
+        "x_mm": 5.588,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "57492103ba51e62b"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "T003",
+      "name": "U1 NE555封装保持不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "U1",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "2dcd7f64348c7d6e",
+        "pad_count": 8
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 512,
+        "x_mm": 29.972,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "a95eab486f736860"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "T004",
+      "name": "不允许删除任何器件",
+      "status": "PASS",
+      "assertion": "no_unexpected_deletions",
+      "target": "*",
+      "expected": null,
+      "actual": {
+        "checked_scope": "components"
+      },
+      "reason": "no_unexpected_deletions",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "T005",
+      "name": "R1阻值已合法变更为10k",
+      "status": "FAIL",
+      "assertion": "component_value_equals",
+      "target": "R1",
+      "expected": {
+        "value": "10k",
+        "normalized": 10000.0
+      },
+      "actual": {
+        "raw": "5.1kΩ",
+        "normalized": 5100.0,
+        "category": "resistance"
+      },
+      "reason": "value_mismatch",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 494,
+        "x_mm": 13.716,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "699b6f3504f08517"
+      },
+      "evidence": [],
+      "suggestion": "恢复器件标称值"
+    }
+  ]
+}

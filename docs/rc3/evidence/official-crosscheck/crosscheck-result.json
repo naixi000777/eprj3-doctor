@@ -1,0 +1,9 @@
+{
+  "j1_official": {},
+  "j1_tool": {
+    "1": "VBUS5V",
+    "2": "GND"
+  },
+  "match": false,
+  "official_net_count": 0
+}

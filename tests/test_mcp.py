@@ -124,17 +124,16 @@ class McpStdioSessionTest(unittest.TestCase):
         self.assertIn("tools", init["capabilities"])
 
         tools = by_id[2]["result"]["tools"]
-        self.assertEqual(len(tools), 6)
-        self.assertEqual(
-            {tool["name"] for tool in tools},
-            {
-                "check_project",
-                "parse_project",
-                "validate_project",
-                "list_rules",
-                "suggest_fixes",
-                "verify_fix",
-            },
+        # RC3：原六工具契约保留 + 5 个独立只读设计测试工具 = 11。
+        self.assertEqual(len(tools), 13)
+        names = {tool["name"] for tool in tools}
+        self.assertTrue(
+            {"check_project", "parse_project", "validate_project",
+             "list_rules", "suggest_fixes", "verify_fix"} <= names
+        )
+        self.assertTrue(
+            {"inspect_baseline", "validate_test_spec", "run_design_tests",
+             "compare_designs", "explain_test_failure", "analyze_impact", "review_component"} <= names
         )
         for tool in tools:
             self.assertTrue(tool["description"])
@@ -264,17 +263,12 @@ class McpFixToolsSessionTest(unittest.TestCase):
         messages = _run_session([_initialize(1), _request(2, "tools/list")])
         by_id = _by_id(messages)
         tools = by_id[2]["result"]["tools"]
-        self.assertEqual(len(tools), 6)
-        self.assertEqual(
-            {t["name"] for t in tools},
-            {
-                "check_project",
-                "parse_project",
-                "validate_project",
-                "list_rules",
-                "suggest_fixes",
-                "verify_fix",
-            },
+        # RC3：原六工具仍在（契约兼容），总数扩展为 11。
+        self.assertEqual(len(tools), 13)
+        names = {t["name"] for t in tools}
+        self.assertTrue(
+            {"check_project", "parse_project", "validate_project",
+             "list_rules", "suggest_fixes", "verify_fix"} <= names
         )
         by_name = {t["name"]: t for t in tools}
         suggest = by_name["suggest_fixes"]

@@ -6,6 +6,45 @@
 
 **核心定位：让 AI 的每一次改板都有验证依据——告警归零 ≠ 电路正确。** 除体检外，提供「查 → 改 → 验」闭环：结构化修复建议（safe/manual 分级）、副本/备份式安全执行、以及**工程语义 Diff 修复验收**（拦截删器件/关规则/换配置等假修复）。
 
+---
+
+## RC3 旗舰版本：EPRJ3 Doctor Studio（候选冻结，rc3-dev 分支）
+
+> **让 PCB 像软件一样拥有自动化测试；让 AI 每一次改板都能被独立验收。**
+> RC3 在 RC2 稳定内核之上，新增**声明式硬件设计测试框架** + **本地可视化工作台 Studio** + **AI Agent 原生测试能力**。
+> 核心测试框架无需大模型即可独立运行；模型输出不决定 PASS/FAIL，最终验收来自真实数据与确定性逻辑。
+
+**RC3 新增能力**
+- **硬件自动化测试框架**：18 种声明式断言（器件存在/数量/标称值/属性/封装/位置/板框/焊盘网络/禁删/禁新增问题 +
+  焊盘距离/网络线宽/走线长度/过孔增量 + 跨文档标称值一致/采购身份一致/权威物料规格/引脚网络一致），
+  五态判定 PASS/FAIL/INCONCLUSIVE/ERROR/SKIP，聚合门禁与 CI 退出码；基线语义指纹冻结 + 完整性/绑定信任校验（拦截篡改基线假 PASS）。
+- **EPRJ3 Doctor Studio**：标准库本地 HTTP（仅 127.0.0.1）+ 原生 Canvas 真实 PCB 画布（板框/焊盘/走线/过孔/丝印/多图层），
+  平移缩放选择/搜索定位/双画布同步对比/差异叠加风险地图/约束锁定右键菜单/约束管理面板/锁图标/规则级问题聚合/语义差异父子归组/单文件 HTML 报告导出。
+- **AI Agent 原生**：MCP 13 工具（原 6 + inspect_baseline/validate_test_spec/run_design_tests/compare_designs/explain_test_failure/analyze_impact/review_component），
+  自然语言→模型生成规格→确定性验收→结构化失败解释→修正→复验闭环；修改影响分析（关联网络/共网器件）。
+
+**RC3 快速上手**
+```bash
+pip install .                                   # 前端资源随 wheel 分发（已净室验证）
+# 一键演示（自包含，无需 EDA/模型 API/外部工程；从仓库内署名 MIT fixture 派生到独立目录）
+python scripts/rc3_demo_prepare.py --out ../rc3-demo --studio   # 生成 before/after + baseline + spec 并启动 Studio
+eprj3-doctor baseline create <工程> -o baseline.json
+eprj3-doctor spec init <工程> -o design-tests.json --designator J1 --lock position --baseline baseline.json
+eprj3-doctor test <工程> --spec design-tests.json --baseline baseline.json   # 退出码 0=PASS 1=FAIL 2=规格错 3=未知/错误
+eprj3-doctor studio <工程> --compare <修改后> --spec design-tests.json --baseline baseline.json   # 浏览器打开工作台
+```
+
+**RC3 测试统计**：`python scripts/verify.py --integration` → **537 项测试、536 通过、1 平台跳过、零失败**
+（offline 534/533/1 环境 skip；官方格式集成 3/3）。相比 RC2 新增 161 项；18 种设计断言、13 个 MCP 工具。
+> RC2 稳定内核资料见下方历史章节（明确标注）；RC3 当前版本以 docs/rc3/ 为准。
+
+**RC3 文档**：[架构](docs/rc3/ARCHITECTURE.md) · [执行计划](docs/rc3/EXECUTION_PLAN.md) · [设计测试规范](docs/rc3/DESIGN_TEST_SPEC.md) ·
+[基线格式](docs/rc3/BASELINE_FORMAT.md) · [Studio 指南](docs/rc3/STUDIO_GUIDE.md) · [验收表](docs/rc3/ACCEPTANCE.md) ·
+[已知限制](docs/rc3/KNOWN_LIMITATIONS.md) · [演示脚本](docs/rc3/DEMO_SCRIPT.md) · [浏览器实测证据](docs/rc3/evidence/README.md)。
+RC3 评委入口：[docs/rc3/JUDGES_GUIDE_RC3.md](docs/rc3/JUDGES_GUIDE_RC3.md)。
+
+---
+
 ```mermaid
 flowchart LR
   P[".eprj3 工程（磁盘）"] --> D["eprj3-doctor 静态内核<br/>11 规则 · 零第三方依赖 · coverage 自证"]

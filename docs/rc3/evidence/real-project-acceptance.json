@@ -1,0 +1,19 @@
+{
+  "results": {
+    "stm32ruler": {
+      "name": "STM32Ruler_Demo",
+      "painted": true,
+      "comps": "32/32",
+      "nets": "50",
+      "cov": "覆盖 PARTIAL"
+    },
+    "realpasskeyband": {
+      "name": "RealPassKeyBand",
+      "painted": true,
+      "comps": "50/50",
+      "nets": "42",
+      "cov": "覆盖 FULL"
+    }
+  },
+  "errors": []
+}

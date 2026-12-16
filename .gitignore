@@ -21,3 +21,14 @@ Thumbs.db
 # 临时导出与本地日志
 *.log
 .tmp/
+
+# RC3：第三方衍生完整工程副本不 vendor 进仓库（由脚本从署名 MIT fixture 再生）。
+# 保留 JSON 结果/截图/日志/物料快照；排除完整 .eprj3 工程目录。
+docs/rc3/evidence/*/A/
+docs/rc3/evidence/*/B/
+docs/rc3/evidence/*/C/
+docs/rc3/evidence/*/D/
+docs/rc3/evidence/*/control/
+docs/rc3/evidence/*/control-copy-A/
+docs/rc3/evidence/*/fixed-project/
+docs/rc3/evidence/p0-rectification/*/projects/

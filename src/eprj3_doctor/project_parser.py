@@ -603,6 +603,10 @@ def _extract_sch_page(
                 # 元件实例级 ATTR（parentId=元件 id）：Supplier Part/Add into BOM 可 overrides 器件库 META。
                 "supplier_part": comp_attrs.get("Supplier Part") or None,
                 "add_into_bom": comp_attrs.get("Add into BOM") or None,
+                # RC3 M4：实例级 Value/Manufacturer Part 与完整 ATTR（跨文档器件一致性审查）。
+                "value": comp_attrs.get("Value") or None,
+                "manufacturer_part": comp_attrs.get("Manufacturer Part") or None,
+                "attrs": dict(comp_attrs),
                 "global_net_name": global_net if isinstance(global_net, str) else None,
                 "x_mil": sch_to_mil(x_raw),
                 "y_mil": sch_to_mil(y_raw),
@@ -781,6 +785,7 @@ def _extract_pcb_section(
         cy = _f(atom.data.get("y") or 0)
         angle = _f(atom.data.get("angle") or 0)
 
+        fp_meta = (footprints_by_uuid.get(footprint_uuid) or {}).get("meta") or {}
         components.append(
             {
                 "id": atom.id,
@@ -792,6 +797,14 @@ def _extract_pcb_section(
                 "name": dev_name or None,
                 "device_uuid": device_uuid or dev_uuid_raw or None,
                 "footprint_uuid": footprint_uuid or None,
+                # RC3 增量：器件级 ATTR 键值（Value/Manufacturer Part/Supplier Part 等），
+                # 供 component_value_equals / component_unchanged 断言取数。附加字段，
+                # 不改变既有 designator/坐标/封装语义。
+                "attrs": dict(comp_attrs),
+                "value": comp_attrs.get("Value"),
+                "manufacturer_part": comp_attrs.get("Manufacturer Part"),
+                "supplier_part": comp_attrs.get("Supplier Part"),
+                "footprint_title": fp_meta.get("title"),
                 "layer_id": atom.data.get("layerId"),
                 "x_mil": pcb_to_mil(cx),
                 "y_mil": pcb_to_mil(cy),
@@ -947,7 +960,18 @@ def _extract_pcb_section(
         _PARSE_CONTEXT.update(file=rel_file, line=poly.winner.file_line, object_id=poly.id)
         bbox = _parse_pcb_path_bbox(poly.data.get("path"))
         if bbox is not None:
-            outline_fragments.append({"id": poly.id, "line": poly.winner.file_line, "bbox": bbox})
+            raw_path = poly.data.get("path")
+            outline_fragments.append(
+                {
+                    "id": poly.id,
+                    "line": poly.winner.file_line,
+                    "bbox": bbox,
+                    # RC3 增量：保留原始路径与几何分类，供 board_outline_unchanged
+                    # 做精确轮廓比较（曲线/未知轮廓显式披露，不冒充 bbox 等价）。
+                    "path": raw_path if isinstance(raw_path, list) else None,
+                    "geometry": _outline_path_geometry(raw_path),
+                }
+            )
         else:
             _PARSE_SKIPPED.append(
                 {
@@ -990,6 +1014,8 @@ def _extract_pcb_section(
                     "min_y_mm": pcb_to_mm(fr["bbox"][1]),
                     "max_x_mm": pcb_to_mm(fr["bbox"][2]),
                     "max_y_mm": pcb_to_mm(fr["bbox"][3]),
+                    "path": fr.get("path"),
+                    "geometry": fr.get("geometry"),
                 }
                 for fr in outline_fragments
             ]
@@ -1010,6 +1036,9 @@ def _extract_pcb_section(
                     "fragment_count": len(outline_fragments),
                 }
             )
+        else:
+            merged_entry["path"] = first.get("path")
+            merged_entry["geometry"] = first.get("geometry")
         outlines.append(merged_entry)
 
     # 提取 PCB 丝印文本（STRING 及可见丝印 ATTR，layerId in (3, 4)）
@@ -1108,6 +1137,53 @@ def _parse_pcb_path_bbox(path: Any) -> tuple[float, float, float, float] | None:
         ys = nums[1::2]
         return min(xs), min(ys), max(xs), max(ys)
     return None
+
+
+def _outline_path_geometry(path: Any) -> dict[str, Any]:
+    """RC3：把板框原始 path 分类为 rect / polyline / curve / unknown 并给出 mm 顶点。
+
+    供 board_outline_unchanged 做精确轮廓比较：线性轮廓（矩形/折线）逐顶点比较；
+    含圆弧/贝塞尔（A/C/Q/B/S/T）或无法识别的轮廓标记为 curve/unknown，由断言层
+    显式披露为 INCONCLUSIVE，绝不以外接矩形相等冒充轮廓等价。
+    """
+    if not isinstance(path, list) or not path:
+        return {"kind": "unknown", "points_mm": [], "closed": False, "commands": []}
+    upper = [t.upper() for t in path if isinstance(t, str)]
+    if any(c in ("A", "C", "Q", "B", "S", "T") for c in upper):
+        return {"kind": "curve", "points_mm": [], "closed": False, "commands": upper}
+    if upper and upper[0] == "R" and len(path) >= 5 and all(_is_number(v) for v in path[1:5]):
+        x, y, w, h = (_f(v) for v in path[1:5])
+        pts = [(x, y), (x + w, y), (x + w, y - h), (x, y - h)]
+        return {
+            "kind": "rect",
+            "points_mm": [[pcb_to_mm(a), pcb_to_mm(b)] for a, b in pts],
+            "closed": True,
+            "commands": upper,
+        }
+    if upper and all(c in ("M", "L", "Z") for c in upper):
+        pts: list[list[float]] = []
+        cur: str | None = None
+        buf: list[float] = []
+        closed = False
+        for t in path:
+            if isinstance(t, str):
+                cu = t.upper()
+                if cu == "Z":
+                    closed = True
+                elif cu in ("M", "L"):
+                    cur = cu
+                    buf = []
+                continue
+            if _is_number(t) and cur in ("M", "L"):
+                buf.append(_f(t))
+                if len(buf) == 2:
+                    pts.append([pcb_to_mm(buf[0]), pcb_to_mm(buf[1])])
+                    buf = []
+        if len(pts) >= 2:
+            if pts[0] == pts[-1]:
+                closed = True
+            return {"kind": "polyline", "points_mm": pts, "closed": closed, "commands": upper}
+    return {"kind": "unknown", "points_mm": [], "closed": False, "commands": upper}
 
 
 def _build_silkscreen_entry(

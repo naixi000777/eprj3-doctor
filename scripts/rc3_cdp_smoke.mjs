@@ -1,0 +1,12 @@
+import * as m from './cdp.mjs';
+const b = await m.launchBrowser({ port: 9333 });
+console.log('browser:', b.version.Browser);
+const t = await m.newTab(b.port, 'about:blank');
+const c = await m.attach(b.port, t);
+await m.setViewport(c, 800, 600);
+await m.evaluate(c, 'document.body.innerHTML="<h1 style=color:teal>CDP OK</h1>"; document.body.style.background="#111"');
+const v = await m.evaluate(c, 'document.querySelector("h1").textContent');
+console.log('eval:', v);
+await m.screenshot(c, 'D:/dshwork/rc3-demo/cdp-smoke.png');
+console.log('screenshot saved');
+c.close(); b.proc.kill(); process.exit(0);

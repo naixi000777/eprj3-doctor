@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPRJ3 Doctor Studio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<!-- 内联 SVG 图标库（零外部依赖） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/><path d="M8 5V2M12 5V2M16 5V2M8 22v-3M12 22v-3M16 22v-3M5 8H2M5 12H2M5 16H2M22 8h-3M22 12h-3M22 16h-3" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 18.5h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.8l1.2 2.6 2.8-.6 1 2.7 2.8.7-.6 2.8 2 2-2 2 .6 2.8-2.8.7-1 2.7-2.8-.6L12 21.2l-1.2-2.6-2.8.6-1-2.7-2.8-.7.6-2.8-2-2 2-2-.6-2.8 2.8-.7 1-2.7 2.8.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.5" y="8.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 15l6 6M10.5 7.8v5.4M7.8 10.5h5.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 15l6 6M7.8 10.5h5.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 6.9M4 10V4m0 6h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 9h16M9 9v11" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 8.5l7 7m0-7l-7 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3L22 20H2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.3 9.2a2.8 2.8 0 1 1 4 3.6c-.9.6-1.3 1.1-1.3 2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-dash" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 12h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M8 5l8 7-8 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 13l9 5 9-5M3 17l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="M5 4v14m0-9h6m-6 9h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="13" y="6.5" width="7" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="13" y="15.5" width="7" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 6V3m6 3V3M9 21v-3m6 3v-3M6 9H3m3 6H3M21 9h-3m3 6h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-net" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="19" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 6l9.8 1.6M6 7l1.6 9.8M17.3 9.6L9.6 17.6" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4" cy="6" r="1.3" fill="currentColor"/><circle cx="4" cy="12" r="1.3" fill="currentColor"/><circle cx="4" cy="18" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 6.5l3 3" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v13H5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 3v5h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 14h9l1-14M10 11v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m0 0l-6-6m6 6l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-panel-l" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 4v16" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 8h2M5.5 11h2M5.5 14h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-panel-r" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14.5 4v16" stroke="currentColor" stroke-width="1.6"/><path d="M16.5 8h2M16.5 11h2M16.5 14h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-panel-b" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 14.5h18" stroke="currentColor" stroke-width="1.6"/><path d="M6 17.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4v16" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-overlay" viewBox="0 0 24 24"><rect x="3" y="3" width="13" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="8" y="8" width="13" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 2v5h5M9 12h7M9 16h7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <!-- ══════════ 顶部栏 ══════════ -->
+  <header id="topbar">
+    <div class="brand">
+      <svg class="ic brand-ic"><use href="#i-logo"/></svg>
+      <span class="brand-name">EPRJ3 Doctor Studio</span>
+      <span class="brand-ver mono" id="brand-ver">v—</span>
+    </div>
+    <div class="proj-box">
+      <span class="proj-label">工程</span>
+      <span class="proj-name" id="project-name">加载中…</span>
+      <select id="board-select" class="select" title="选择板卡"></select>
+    </div>
+    <nav class="mode-tabs" id="mode-tabs">
+      <button class="mode-tab" data-mode="inspect">工程体检</button>
+      <button class="mode-tab" data-mode="tests">设计测试</button>
+      <button class="mode-tab" data-mode="compare">版本对比</button>
+      <button class="mode-tab" data-mode="verify">修复验收</button>
+    </nav>
+    <div class="top-actions">
+      <span class="badge" id="coverage-badge" title="解析覆盖范围">覆盖 —</span>
+      <span class="badge" id="run-badge" title="最近一次运行状态">未运行</span>
+      <button class="btn btn-primary" id="btn-run"><svg class="ic"><use href="#i-play"/></svg>运行测试</button>
+      <button class="btn" id="btn-export"><svg class="ic"><use href="#i-download"/></svg>导出报告</button>
+      <button class="btn btn-icon" id="btn-settings" title="设置"><svg class="ic"><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ══════════ 主区域 ══════════ -->
+  <div id="main">
+    <!-- 左侧栏 -->
+    <aside id="leftbar">
+      <section class="lsec" data-sec="tree">
+        <header class="lsec-head"><svg class="ic"><use href="#i-tree"/></svg><span>工程结构</span><svg class="ic chev"><use href="#i-chev"/></svg></header>
+        <div class="lsec-body" id="tree-box"></div>
+      </section>
+      <section class="lsec" data-sec="components">
+        <header class="lsec-head"><svg class="ic"><use href="#i-chip"/></svg><span>元件</span><span class="count mono" id="comp-count"></span><svg class="ic chev"><use href="#i-chev"/></svg></header>
+        <div class="lsec-body">
+          <div class="search-box"><svg class="ic"><use href="#i-search"/></svg><input id="comp-search" type="text" placeholder="位号搜索，回车定位" spellcheck="false"></div>
+          <div class="vlist" id="comp-list"></div>
+        </div>
+      </section>
+      <section class="lsec" data-sec="nets">
+        <header class="lsec-head"><svg class="ic"><use href="#i-net"/></svg><span>网络</span><span class="count mono" id="net-count"></span><svg class="ic chev"><use href="#i-chev"/></svg></header>
+        <div class="lsec-body"><div class="vlist" id="net-list"></div></div>
+      </section>
+      <section class="lsec" data-sec="layers">
+        <header class="lsec-head"><svg class="ic"><use href="#i-layers"/></svg><span>图层管理</span><svg class="ic chev"><use href="#i-chev"/></svg></header>
+        <div class="lsec-body" id="layer-list"></div>
+      </section>
+      <section class="lsec" data-sec="spec">
+        <header class="lsec-head"><svg class="ic"><use href="#i-shield"/></svg><span>测试规格</span><span class="count mono" id="spec-count"></span><svg class="ic chev"><use href="#i-chev"/></svg></header>
+        <div class="lsec-body">
+          <div class="spec-toolbar">
+            <button class="btn btn-sm" id="btn-spec-gen" title="从当前工程生成候选断言"><svg class="ic"><use href="#i-plus"/></svg>生成</button>
+            <button class="btn btn-sm" id="btn-hw" title="可视化创建硬件约束（焊盘距离/线宽/走线长度）"><svg class="ic"><use href="#i-target"/></svg>硬件约束</button>
+            <button class="btn btn-sm" id="btn-spec-json" title="查看 / 编辑 JSON 规格"><svg class="ic"><use href="#i-edit"/></svg>JSON</button>
+            <button class="btn btn-sm" id="btn-spec-validate" title="校验规格 (POST /api/spec/validate)"><svg class="ic"><use href="#i-check"/></svg>校验</button>
+            <button class="btn btn-sm" id="btn-spec-save" title="保存到启动 --spec 路径 (POST /api/spec/save)"><svg class="ic"><use href="#i-save"/></svg>保存</button>
+          </div>
+          <div class="vlist" id="spec-list"></div>
+          <div class="spec-path mono" id="spec-path"></div>
+        </div>
+      </section>
+      <section class="lsec" data-sec="results">
+        <header class="lsec-head"><svg class="ic"><use href="#i-list"/></svg><span>测试结果</span><span class="count mono" id="result-count"></span><svg class="ic chev"><use href="#i-chev"/></svg></header>
+        <div class="lsec-body"><div class="vlist" id="result-list"></div></div>
+      </section>
+    </aside>
+
+    <!-- 中央画布区 -->
+    <div id="center">
+      <div id="canvas-toolbar">
+        <div class="tb-group" id="view-btns">
+          <button class="btn btn-sm tb-toggle" data-view="single" title="单工程视图"><svg class="ic"><use href="#i-box"/></svg>单视图</button>
+          <button class="btn btn-sm tb-toggle" data-view="dual" title="双画布同步对比"><svg class="ic"><use href="#i-split"/></svg>双画布</button>
+          <button class="btn btn-sm tb-toggle" data-view="overlay" title="差异叠加：幽灵轮廓 + 位移箭头"><svg class="ic"><use href="#i-overlay"/></svg>差异叠加</button>
+        </div>
+        <div class="tb-sep"></div>
+        <div class="tb-group">
+          <button class="btn btn-sm btn-icon" id="btn-fit" title="适配视图 (F)"><svg class="ic"><use href="#i-fit"/></svg></button>
+          <button class="btn btn-sm btn-icon" id="btn-zoom-in" title="放大 (+)"><svg class="ic"><use href="#i-zin"/></svg></button>
+          <button class="btn btn-sm btn-icon" id="btn-zoom-out" title="缩小 (-)"><svg class="ic"><use href="#i-zout"/></svg></button>
+          <button class="btn btn-sm btn-icon" id="btn-reset-view" title="重置视图"><svg class="ic"><use href="#i-reset"/></svg></button>
+        </div>
+        <div class="tb-sep"></div>
+        <div id="legend" class="legend"></div>
+        <div class="tb-spacer"></div>
+        <div class="tb-group">
+          <button class="btn btn-sm btn-icon" id="btn-toggle-left" title="折叠/展开左侧栏"><svg class="ic"><use href="#i-panel-l"/></svg></button>
+          <button class="btn btn-sm btn-icon" id="btn-toggle-bottom" title="折叠/展开底部栏"><svg class="ic"><use href="#i-panel-b"/></svg></button>
+          <button class="btn btn-sm btn-icon" id="btn-toggle-right" title="折叠/展开右侧栏"><svg class="ic"><use href="#i-panel-r"/></svg></button>
+        </div>
+      </div>
+      <div id="canvas-area">
+        <div class="canvas-pane" id="pane-before">
+          <div class="pane-head"><span class="pane-dot before"></span><span id="pane-before-label">before · 基线版本</span><span class="pane-sub mono" id="pane-before-sub"></span></div>
+          <div class="canvas-wrap"><canvas id="cv-before"></canvas><div class="cv-tip" id="tip-before" hidden></div></div>
+        </div>
+        <div class="canvas-pane" id="pane-after">
+          <div class="pane-head"><span class="pane-dot after"></span><span id="pane-after-label">after · 修改版本</span><span class="pane-sub mono" id="pane-after-sub"></span></div>
+          <div class="canvas-wrap"><canvas id="cv-after"></canvas><div class="cv-tip" id="tip-after" hidden></div></div>
+        </div>
+        <div id="canvas-empty" hidden><svg class="ic big"><use href="#i-alert"/></svg><div id="canvas-empty-msg">正在连接本地服务…</div><button class="btn" id="btn-retry">重试连接</button></div>
+      </div>
+      <!-- 底部栏 -->
+      <div id="bottom-panel">
+        <div id="bottom-tabs">
+          <button class="btab active" data-btab="issues">问题列表 <span class="count mono" id="issue-count">0</span></button>
+          <button class="btab" data-btab="log">执行日志</button>
+          <button class="btab" data-btab="stats">测试统计</button>
+          <div class="tb-spacer"></div>
+          <button class="btn btn-sm btn-icon" id="btn-bottom-collapse" title="折叠底部栏"><svg class="ic chev down"><use href="#i-chev"/></svg></button>
+        </div>
+        <div id="bottom-body">
+          <div class="bpane active" id="bpane-issues"><div class="vlist" id="issues-list"></div></div>
+          <div class="bpane" id="bpane-log"><div class="vlist mono" id="log-list"></div></div>
+          <div class="bpane" id="bpane-stats"><div id="stats-box"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧栏 -->
+    <aside id="rightbar">
+      <div class="rhead"><svg class="ic"><use href="#i-target"/></svg><span>检查器</span></div>
+      <div id="inspector"></div>
+    </aside>
+  </div>
+
+  <!-- ══════════ 状态栏 ══════════ -->
+  <footer id="statusbar">
+    <span class="sb-item mono" id="sb-coord">X — Y —</span>
+    <span class="sb-item mono" id="sb-zoom">缩放 —</span>
+    <span class="sb-item" id="sb-board">板卡 —</span>
+    <span class="sb-item" id="sb-layers">图层 —</span>
+    <span class="sb-item" id="sb-parse">解析 —</span>
+    <div class="tb-spacer"></div>
+    <span class="sb-item" id="sb-sel">未选中对象</span>
+    <span class="sb-item hint">滚轮缩放 · 拖拽平移 · Shift+拖拽框选 · F 适配 · Esc 取消</span>
+  </footer>
+</div>
+
+<!-- ══════════ 规格 JSON 弹窗 ══════════ -->
+<div class="modal-mask" id="modal-spec" hidden>
+  <div class="modal">
+    <div class="modal-head"><svg class="ic"><use href="#i-shield"/></svg><span>测试规格 JSON</span><div class="tb-spacer"></div><button class="btn btn-sm btn-icon modal-close" data-close="modal-spec"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="modal-body">
+      <textarea id="spec-json" class="mono" spellcheck="false"></textarea>
+      <div id="spec-json-errors" class="err-box" hidden></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="btn-json-validate"><svg class="ic"><use href="#i-check"/></svg>校验</button>
+      <button class="btn" id="btn-json-download"><svg class="ic"><use href="#i-download"/></svg>下载 JSON</button>
+      <div class="tb-spacer"></div>
+      <button class="btn" id="btn-json-apply">应用修改</button>
+      <button class="btn btn-primary" id="btn-json-run"><svg class="ic"><use href="#i-play"/></svg>应用并运行</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 设置弹窗 ══════════ -->
+<div class="modal-mask" id="modal-settings" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head"><svg class="ic"><use href="#i-gear"/></svg><span>工作台设置</span><div class="tb-spacer"></div><button class="btn btn-sm btn-icon modal-close" data-close="modal-settings"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="modal-body settings-body">
+      <label class="set-row"><span>显示坐标网格</span><input type="checkbox" id="set-grid" checked></label>
+      <label class="set-row"><span>显示标尺</span><input type="checkbox" id="set-rulers" checked></label>
+      <label class="set-row"><span>显示位号标签</span><input type="checkbox" id="set-labels" checked></label>
+      <label class="set-row"><span>显示丝印文本</span><input type="checkbox" id="set-silk" checked></label>
+      <label class="set-row"><span>网络高亮时淡化其他对象</span><input type="checkbox" id="set-dim" checked></label>
+      <label class="set-row"><span>显示约束锁图标</span><input type="checkbox" id="set-locks" checked></label>
+      <label class="set-row"><span>坐标单位</span><select id="set-unit" class="select"><option value="mm">毫米 (mm)</option><option value="mil">密耳 (mil)</option></select></label>
+      <label class="set-row"><span>标签显示阈值 <span class="mono" id="set-label-th-val">22px</span></span><input type="range" id="set-label-th" min="8" max="60" step="2" value="22"></label>
+      <div class="set-note">器件外形为焊盘推导包围盒，非精确装配外形。所有判定结果来自后端确定性逻辑。</div>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<!-- 右键约束菜单（M3 可视化锁定） -->
+<div id="ctx-menu" class="ctx-menu" hidden>
+  <div class="ctx-head" id="ctx-title">约束</div>
+  <button class="ctx-item" data-lock="position">锁定位置（容差 0.05mm）</button>
+  <button class="ctx-item" data-lock="rotation">保持旋转角度</button>
+  <button class="ctx-item" data-lock="footprint">保持封装</button>
+  <button class="ctx-item" data-lock="no_delete">禁止删除</button>
+  <button class="ctx-item" data-lock="pad_net">保持焊盘网络</button>
+  <button class="ctx-item" data-lock="value">指定属性值…</button>
+  <button class="ctx-item" data-lock="distance">焊盘距离约束…</button>
+</div>
+<!-- ══════════ 硬件约束创建弹窗（M4） ══════════ -->
+<div class="modal-mask" id="modal-hw" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head"><svg class="ic"><use href="#i-target"/></svg><span>创建硬件约束</span><div class="tb-spacer"></div><button class="btn btn-sm btn-icon modal-close" data-close="modal-hw"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <div class="modal-body settings-body">
+      <label class="set-row"><span>约束类型</span><select id="hw-type" class="select">
+        <option value="pad_distance_max">焊盘中心距离上限（去耦/供电）</option>
+        <option value="track_width_min">关键网络最小线宽</option>
+        <option value="net_track_length_max">网络走线长度上限</option>
+      </select></label>
+      <div id="hw-pad-fields">
+        <label class="set-row"><span>起点器件</span><input id="hw-from-desig" class="select" placeholder="如 U1" value="U1"></label>
+        <label class="set-row"><span>起点焊盘</span><input id="hw-from-pad" class="select" placeholder="如 12" value="1"></label>
+        <label class="set-row"><span>终点器件</span><input id="hw-to-desig" class="select" placeholder="如 C5" value="C1"></label>
+        <label class="set-row"><span>终点焊盘</span><input id="hw-to-pad" class="select" placeholder="如 1" value="1"></label>
+        <label class="set-row"><span>最大中心距 (mm)</span><input id="hw-max-mm" type="number" class="select" step="0.1" value="3.0"></label>
+      </div>
+      <div id="hw-net-fields" hidden>
+        <label class="set-row"><span>网络名</span><input id="hw-net" class="select" placeholder="如 VBUS5V" value="VBUS5V"></label>
+        <label class="set-row"><span>阈值 (mm)</span><input id="hw-net-mm" type="number" class="select" step="0.05" value="0.3"></label>
+      </div>
+      <div class="set-note">焊盘距离为中心直线距（非铜边间距、非实际走线路径）；线宽/长度仅统计已识别 LINE/ARC 走线。判定来自后端确定性逻辑。</div>
+    </div>
+    <div class="modal-foot">
+      <div class="tb-spacer"></div>
+      <button class="btn" id="hw-cancel">取消</button>
+      <button class="btn btn-primary" id="hw-add"><svg class="ic"><use href="#i-plus"/></svg>加入规格</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

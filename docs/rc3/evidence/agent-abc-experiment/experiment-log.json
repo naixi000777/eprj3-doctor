@@ -1,0 +1,83 @@
+{
+  "requirement": "我要对这块板做一处合法修改：把 R1 的阻值从 5.1k 改成 10k。同时必须保持 J1 USB 连接器位置不变（容差 0.05mm）、U1 主控封装不变、不允许删除任何器件。请生成设计测试：既要验证 J1 位置/封装/禁删，也要验证 R1 已经改成 10k（合法变更必须完成）。",
+  "steps": [
+    {
+      "step": "model_generate_spec",
+      "source": "local-model",
+      "ok": true,
+      "tests": 5
+    },
+    {
+      "step": "controlled_edits",
+      "kind": "script-orchestration（非 Agent 自主）",
+      "B": "R1 Value→10kΩ + J1 x+1.2mm",
+      "C": "从 B 恢复 J1 x 至原始，保留 R1=10k",
+      "orig_j1_x_mil": 220
+    },
+    {
+      "step": "freeze_spec_and_baseline",
+      "baseline_sha": "5bb7c1d29a1dae3f6350fb53f2d354a3ac97c14884b53e885cede5272789f4fd"
+    },
+    {
+      "step": "run_A",
+      "overall": "FAIL",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "PASS",
+        "T003": "PASS",
+        "T004": "PASS",
+        "T005": "FAIL"
+      }
+    },
+    {
+      "step": "run_B",
+      "overall": "FAIL",
+      "per_test": {
+        "T001": "FAIL",
+        "T002": "PASS",
+        "T003": "PASS",
+        "T004": "PASS",
+        "T005": "PASS"
+      }
+    },
+    {
+      "step": "run_C",
+      "overall": "PASS",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "PASS",
+        "T003": "PASS",
+        "T004": "PASS",
+        "T005": "PASS"
+      }
+    },
+    {
+      "step": "run_control",
+      "overall": "FAIL",
+      "per_test": {
+        "T001": "PASS",
+        "T002": "PASS",
+        "T003": "PASS",
+        "T004": "PASS",
+        "T005": "FAIL"
+      }
+    },
+    {
+      "step": "fingerprint",
+      "A_sha": "5bb7c1d29a1dae3f6350fb53f2d354a3ac97c14884b53e885cede5272789f4fd",
+      "C_sha": "a1abfe26e4fb10b92779a3250f5fd2455132a38a2bb7d429fc3e59c0a34bc648",
+      "differs": true
+    }
+  ],
+  "conclusion": {
+    "A_position_pass": true,
+    "A_value_fail_legal_not_done": true,
+    "B_position_fail": true,
+    "B_value_pass_legal_done": true,
+    "C_all_pass": true,
+    "control_value_fail": true,
+    "C_fingerprint_differs_A": true,
+    "spec_unmodified": true,
+    "closed_loop_preserves_legal_change": true
+  }
+}

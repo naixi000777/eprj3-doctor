@@ -16,3 +16,6 @@ eprj3-doctor = "eprj3_doctor.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+eprj3_doctor = ["studio_static/*.html", "studio_static/*.js", "studio_static/*.css", "studio_static/*.svg"]

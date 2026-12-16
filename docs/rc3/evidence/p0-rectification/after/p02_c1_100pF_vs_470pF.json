@@ -1,0 +1,73 @@
+{
+  "schema_version": "eprj3-doctor.design-test-result/v1",
+  "overall_status": "FAIL",
+  "exit_code": 1,
+  "strict": false,
+  "baseline_warnings": [],
+  "counts": {
+    "total": 1,
+    "pass": 0,
+    "fail": 1,
+    "inconclusive": 0,
+    "error": 0,
+    "skip": 0
+  },
+  "coverage_status": "FULL",
+  "after_summary": {
+    "total_findings": 9,
+    "error": 0,
+    "warning": 9,
+    "info": 0,
+    "by_rule": {
+      "silkscreen_clearance": 9
+    },
+    "passed": true
+  },
+  "results": [
+    {
+      "id": "C",
+      "name": null,
+      "status": "FAIL",
+      "assertion": "component_value_equals",
+      "target": "C1",
+      "expected": {
+        "value": "470pF",
+        "normalized": "4.70E-10",
+        "dimension": "capacitance",
+        "scope": "both"
+      },
+      "actual": {
+        "per_side": {
+          "pcb": {
+            "status": "fail",
+            "raw": "100pF",
+            "normalized": "1.00E-10",
+            "dimension": "capacitance",
+            "reason": "value_mismatch"
+          },
+          "schematic": {
+            "status": "fail",
+            "raw": "100pF",
+            "normalized": "1.00E-10",
+            "dimension": "capacitance",
+            "reason": "value_mismatch"
+          }
+        }
+      },
+      "reason": "value_mismatch",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 520,
+        "x_mm": 259.08,
+        "y_mm": 218.44,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": null,
+        "object_id": "983fbb87acdb4a4b"
+      },
+      "evidence": [],
+      "suggestion": "恢复器件标称值（scope=both 需全部一致）"
+    }
+  ]
+}

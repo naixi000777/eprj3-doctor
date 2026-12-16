@@ -1,0 +1,297 @@
+"""RC3 EPRJ3 Doctor Studio：本地可视化工作台服务（Python 标准库，零第三方依赖）。
+
+安全边界：
+- 默认仅绑定 127.0.0.1；不上传用户工程。
+- 静态资源仅来自包内 studio_static 目录（防路径穿越）。
+- API 只返回解析后的 IR / 基线 / 测试结果，不暴露任意本地文件读取或命令执行。
+- 写操作仅限把测试规格保存到启动时指定的 spec 路径（受控目录）。
+- POST 请求体大小受限。
+
+前端基于真实工程 IR 绘制 PCB 画布；所有 PASS/FAIL 判定来自后端确定性逻辑，
+前端不自行推导或覆盖正式判定。
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+from . import __version__
+from .baseline import create_baseline, inspect_baseline, load_baseline
+from .coverage import build_coverage
+from .design_tests import (
+    generate_candidate_tests,
+    run_design_tests,
+    validate_spec,
+)
+from .fix_contract import semantic_diff, verify_fix
+from .project_parser import parse_eprj3_project
+from .rules import run_rules
+from .rules_config import load_rules_config
+
+_STATIC_DIR = Path(__file__).resolve().parent / "studio_static"
+_MAX_BODY = 8 * 1024 * 1024  # 8MB
+
+
+class StudioState:
+    """工作台共享状态（单工程 / 前后对比）。线程锁保护写操作。"""
+
+    def __init__(self, project: str | Path, *, compare: str | Path | None = None,
+                 spec_path: str | Path | None = None, baseline_path: str | Path | None = None,
+                 profile: str | None = None, config_path: str | Path | None = None):
+        self.lock = threading.Lock()
+        self.profile = profile
+        self.config_path = config_path
+        self.before_parsed = parse_eprj3_project(project)
+        self.before_ir = self.before_parsed.to_dict()
+        self.after_ir = parse_eprj3_project(compare).to_dict() if compare else None
+        self.spec_path = Path(spec_path).resolve() if spec_path else None
+        self.baseline_path = Path(baseline_path).resolve() if baseline_path else None
+        self.baseline = load_baseline(self.baseline_path) if self.baseline_path else None
+        self.spec: dict | None = None
+        if self.spec_path and self.spec_path.is_file():
+            from .design_tests import resolve_spec_resources
+            self.spec = resolve_spec_resources(
+                json.loads(self.spec_path.read_text(encoding="utf-8")), self.spec_path.parent)
+        self.results: dict | None = None
+        self.cfg = load_rules_config(config_path, profile=profile, project_dir=self.before_parsed.project_dir)
+
+    def _coverage(self, ir: dict) -> dict:
+        report = run_rules(ir, self.cfg)
+        return build_coverage(ir, self.cfg, report, profile=self.profile, config_path=self.config_path)
+
+    def _diff(self) -> dict | None:
+        if self.after_ir is None:
+            return None
+        sd = semantic_diff(self.before_ir, self.after_ir)
+        b_report = run_rules(self.before_ir, self.cfg)
+        a_report = run_rules(self.after_ir, self.cfg)
+        b_cov = build_coverage(self.before_ir, self.cfg, b_report)
+        a_cov = build_coverage(self.after_ir, self.cfg, a_report)
+        ctx_b = {"config_sha256": b_cov["effective_config"].get("sha256"),
+                 "enabled_rules": sorted(k for k, v in b_cov["rules"].items() if v.get("status") == "executed"),
+                 "documents_parsed": b_cov["documents_parsed"], "rules_executed": len(b_cov["rules"])}
+        ctx_a = {"config_sha256": a_cov["effective_config"].get("sha256"),
+                 "enabled_rules": sorted(k for k, v in a_cov["rules"].items() if v.get("status") == "executed"),
+                 "documents_parsed": a_cov["documents_parsed"], "rules_executed": len(a_cov["rules"])}
+        vf = verify_fix(b_report, a_report, before_ir=self.before_ir, after_ir=self.after_ir,
+                        context_before=ctx_b, context_after=ctx_a)
+        return {"semantic_diff": sd, "verified_fix": vf}
+
+    def state_payload(self) -> dict:
+        with self.lock:
+            boards = [{"uuid": d.get("board_uuid"), "title": d.get("title")}
+                      for d in self.before_ir.get("pcb", {}).get("documents", [])]
+            return {
+                "meta": {
+                    "tool_version": __version__,
+                    "mode": "compare" if self.after_ir is not None else "single",
+                    "project_name": self.before_ir.get("project", {}).get("name"),
+                    "boards": boards,
+                    "spec_path": str(self.spec_path) if self.spec_path else None,
+                    "baseline_path": str(self.baseline_path) if self.baseline_path else None,
+                },
+                "before": self.before_ir,
+                "after": self.after_ir,
+                "baseline": inspect_baseline(self.baseline_path) if self.baseline_path else None,
+                "spec": self.spec,
+                "results": self.results,
+                "diff": self._diff(),
+                "coverage": self._coverage(self.before_ir),
+            }
+
+    def run_tests(self, spec: dict | None) -> dict:
+        with self.lock:
+            use_spec = spec if spec is not None else self.spec
+            if use_spec is None:
+                return {"error": "no_spec", "message": "未提供测试规格"}
+            ok, errors = validate_spec(use_spec)
+            if not ok:
+                return {"error": "invalid_spec", "spec_errors": errors}
+            result = run_design_tests(
+                use_spec, self.after_ir if self.after_ir is not None else self.before_ir,
+                baseline=self.baseline,
+                before_ir=self.before_ir if self.after_ir is not None else None,
+                cfg=self.cfg, profile=self.profile, config_path=self.config_path,
+            )
+            self.results = result
+            self.spec = use_spec
+            return result
+
+    def save_spec(self, spec: dict) -> dict:
+        ok, errors = validate_spec(spec)
+        if not ok:
+            return {"error": "invalid_spec", "spec_errors": errors}
+        if self.spec_path is None:
+            return {"error": "no_spec_path", "message": "启动时未指定 --spec，无法保存"}
+        with self.lock:
+            self.spec_path.write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
+            self.spec = spec
+        return {"ok": True, "path": str(self.spec_path)}
+
+
+def _make_handler(state: StudioState):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):  # 静默默认日志
+            pass
+
+        def _send_json(self, obj: Any, code: int = 200):
+            body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _send_file(self, path: Path, content_type: str):
+            data = path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _read_body(self) -> dict:
+            length = int(self.headers.get("Content-Length", 0))
+            if length > _MAX_BODY:
+                raise ValueError("body_too_large")
+            raw = self.rfile.read(length) if length else b"{}"
+            return json.loads(raw.decode("utf-8") or "{}")
+
+        def do_GET(self):
+            path = urlparse(self.path).path
+            if path == "/api/health":
+                return self._send_json({"ok": True, "tool_version": __version__})
+            if path == "/api/state":
+                return self._send_json(state.state_payload())
+            if path == "/api/impact":
+                from urllib.parse import parse_qs
+                from .impact import analyze_impact, net_presence_crosscheck
+                q = parse_qs(urlparse(self.path).query)
+                desig = (q.get("designator") or [None])[0]
+                ir = state.after_ir if state.after_ir is not None else state.before_ir
+                out = {"net_presence": net_presence_crosscheck(ir)}
+                if desig:
+                    out["impact"] = analyze_impact(ir, desig, (q.get("board") or [None])[0])
+                return self._send_json(out)
+            if path == "/api/review":
+                from urllib.parse import parse_qs
+                from .component_review import review_component, attach_bom
+                q = parse_qs(urlparse(self.path).query)
+                desig = (q.get("designator") or [None])[0]
+                if not desig:
+                    return self._send_json({"error": "designator_required"}, 400)
+                ir = state.after_ir if state.after_ir is not None else state.before_ir
+                rep = run_rules(ir, state.cfg)
+                baseline_ir = state.before_ir if state.after_ir is not None else None
+                rev = review_component(attach_bom(ir, rep.get("bom", [])), desig,
+                                       (q.get("board") or [None])[0], baseline_ir=baseline_ir)
+                # 权威物料规格（本地可信快照，默认演示快照或 query 指定）
+                snap_path = (q.get("material_snapshot") or [None])[0]
+                if not snap_path:
+                    default_snap = Path(__file__).resolve().parents[2] / "docs" / "rc3" / "evidence" / "material-snapshot" / "lcsc-resistors.json"
+                    if default_snap.is_file():
+                        snap_path = str(default_snap)
+                if snap_path and rev.get("found"):
+                    try:
+                        from .material_snapshot import load_snapshot, lookup_part, evaluate_material_spec
+                        snap = load_snapshot(snap_path)
+                        supplier = rev["pcb"].get("supplier_part") or rev["schematic"].get("supplier_part")
+                        manufacturer = rev["pcb"].get("manufacturer_part") or rev["schematic"].get("manufacturer_part")
+                        design_value = rev["pcb"].get("value") or rev["schematic"].get("value")
+                        part = lookup_part(snap, supplier)
+                        rev["material_spec"] = evaluate_material_spec(supplier, manufacturer, design_value, part)
+                        rev["material_spec"]["snapshot_sha256"] = snap.get("_verified_sha256")
+                    except (ValueError, OSError) as exc:
+                        rev["material_spec"] = {"overall": "error", "reason": str(exc)}
+                return self._send_json(rev)
+            if path == "/" or path == "/index.html":
+                index = _STATIC_DIR / "index.html"
+                if index.is_file():
+                    return self._send_file(index, "text/html; charset=utf-8")
+                return self._send_json({"error": "frontend_not_built"}, 500)
+            if path.startswith("/static/"):
+                rel = path[len("/static/"):]
+                target = (_STATIC_DIR / rel).resolve()
+                if not str(target).startswith(str(_STATIC_DIR.resolve())) or not target.is_file():
+                    return self._send_json({"error": "not_found"}, 404)
+                ctype = {".js": "application/javascript", ".css": "text/css", ".svg": "image/svg+xml",
+                         ".json": "application/json", ".html": "text/html"}.get(target.suffix, "application/octet-stream")
+                return self._send_file(target, ctype + "; charset=utf-8")
+            return self._send_json({"error": "not_found"}, 404)
+
+        def do_POST(self):
+            path = urlparse(self.path).path
+            try:
+                body = self._read_body()
+            except (ValueError, json.JSONDecodeError) as exc:
+                return self._send_json({"error": "bad_body", "message": str(exc)}, 400)
+            if path == "/api/run":
+                return self._send_json(state.run_tests(body.get("spec")))
+            if path == "/api/spec/validate":
+                ok, errors = validate_spec(body.get("spec"))
+                return self._send_json({"ok": ok, "errors": errors})
+            if path == "/api/spec/save":
+                return self._send_json(state.save_spec(body.get("spec") or {}))
+            if path == "/api/spec/generate":
+                ir = state.after_ir if state.after_ir is not None else state.before_ir
+                spec = generate_candidate_tests(
+                    ir, designators=body.get("designators"), locks=body.get("locks"),
+                    baseline_sha=(state.baseline or {}).get("semantic_sha256"),
+                )
+                return self._send_json(spec)
+            if path == "/api/export/html":
+                from .html_design_report import render_design_test_html
+                with state.lock:
+                    result = state.results
+                    if result is None and state.spec is not None:
+                        result = run_design_tests(
+                            state.spec, state.after_ir if state.after_ir is not None else state.before_ir,
+                            baseline=state.baseline,
+                            before_ir=state.before_ir if state.after_ir is not None else None,
+                            cfg=state.cfg,
+                        )
+                        state.results = result
+                    html_text = render_design_test_html(
+                        result or {"overall_status": "ERROR", "counts": {}, "results": []},
+                        before_ir=state.before_ir, after_ir=state.after_ir, spec=state.spec,
+                    )
+                return self._send_json({"html": html_text})
+            return self._send_json({"error": "not_found"}, 404)
+
+    return Handler
+
+
+def serve_studio(
+    project: str | Path, *, compare: str | Path | None = None,
+    spec_path: str | Path | None = None, baseline_path: str | Path | None = None,
+    port: int = 8765, profile: str | None = None, config_path: str | Path | None = None,
+    open_browser: bool = True,
+) -> int:
+    """启动 Studio 本地服务（阻塞）。仅绑定 127.0.0.1。"""
+    state = StudioState(project, compare=compare, spec_path=spec_path, baseline_path=baseline_path,
+                        profile=profile, config_path=config_path)
+    handler = _make_handler(state)
+    httpd = ThreadingHTTPServer(("127.0.0.1", port), handler)
+    url = f"http://127.0.0.1:{port}"
+    print(f"[studio] EPRJ3 Doctor Studio {__version__} 已启动: {url}")
+    print(f"[studio] 工程: {state.before_ir.get('project', {}).get('name')} | 模式: {'对比' if compare else '单工程'}")
+    print("[studio] 仅绑定 127.0.0.1，不上传工程。Ctrl+C 停止。")
+    if open_browser:
+        import webbrowser
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        print("\n[studio] 已停止")
+    finally:
+        httpd.server_close()
+    return 0
