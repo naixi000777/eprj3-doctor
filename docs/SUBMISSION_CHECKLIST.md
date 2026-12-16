@@ -10,7 +10,7 @@
 | 4 | GitHub 公开仓库 | 通过 | `https://github.com/naixi000777/eprj3-doctor`（`visibility: PUBLIC`） |
 | 5 | 中文 README | 通过 | `README.md` 为完整中文说明，含 3 条命令安装、运行示例、8 项体检说明、6 个案例预期结果、MCP 接入指南与社区反馈入口 |
 | 6 | 目标验收表 | 通过 | `ACCEPTANCE.md` 逐项列出 18 项验收标准并附对应测试案例与命令证据 |
-| 7 | 至少 3 个可运行测试案例 | 通过 | 实际提供 6 个可运行 fixture（`good-board`、`floating-net`、`dup-refdes`、`silk-over-pad`、`sch-pcb-mismatch`、`no-outline`），均含输入工程、`expected.json` 与 `run.py`；本地与 CI 均跑通全量 29 项测试 |
+| 7 | 至少 3 个可运行测试案例 | 通过 | 实际提供 7 个可运行 fixture（`good-board`、`floating-net`、`dup-refdes`、`silk-over-pad`、`sch-pcb-mismatch`、`no-outline`、`client-native-minimal`），均含输入工程、`expected.json` 与 `run.py`；本地与 CI 均跑通全量 41 项测试 |
 | 8 | 演示视频要求 | 待用户录制 | 演示视频需由参赛者本人录制真实操作画面，本仓库不生成假视频；下方附演示录制提纲 |
 | 9 | 连续 Commit 记录 | 通过 | 2026-12-04 按阶段 0 → 1 → 2 → 3 → 4 连续提交并推送；2026-12-16 起持续迭代（跨平台编码修复、E005/W003 新规则、MCP 服务器、文档），每次改动独立成 commit 且信息清晰 |
 | 10 | 话题保留 | 通过 | `README.md` 顶部完整保留 `#嘉立创EDA AI生态热身赛` |
@@ -18,6 +18,8 @@
 | 12 | 仅报一个赛道 | 通过 | 仅申报「工具生态赛道」 |
 | 13 | 不属于 6 条不予立项情形 | 通过 | 非空壳/纯文档/套壳项目，不依赖破解/越权，无抄袭，可离线独立运行并通过 CI 验证 |
 | 14 | AI 生态接入（加分项） | 已实现 | `eprj3-doctor mcp` 提供零依赖 MCP stdio 服务器（`check_project` / `parse_project` / `validate_project` / `list_rules` 4 个工具），可被 Claude Code、DSH 等 AI Agent 宿主直接调用，接入示例见 `docs/MCP.md` |
+| 15 | 模型接入与兼容性（加分项） | 已实测 1 家 | 可选 AI 诊断层 `--ai-report`（OpenAI 兼容协议）；DeepSeek `deepseek-v4.1-flash-1214` 对 2 个样例的真实运行记录与诊断报告归档于 `docs/ai-runs/`（含完整请求/响应，不含密钥）；复现命令见 `docs/AI_REPORT.md` |
+| 16 | 可运行性实证 | 通过 | 净室克隆+独立 venv 安装+全量测试+官方 MCP Inspector 2.13.0 协议级实测，见 `docs/VERIFICATION.md` 与 `docs/verify-evidence/` |
 
 ---
 
@@ -52,6 +54,6 @@
 | 开源协议 | MIT License |
 | 项目简介（一句话） | 面向嘉立创 EDA 专业版 `.eprj3` 工程的离线静态解析与工程体检 CLI 工具，输出彩色终端/JSON/Markdown 报告与规范退出码，便于接入 CI；内置 MCP stdio 服务器供 AI Agent 宿主直接调用。 |
 | 演示视频链接 | `[待作者录制后填入视频链接]` |
-| 核心功能与技术栈 | Python 3.10+（零第三方依赖）+ 官方 `validate-source.js` 集成；实现 V3 日志逐行解析、最终一致性归并、原理图(`10mil`)/PCB(`mil`)单位换算、8 项可配置体检规则与零依赖 MCP stdio 服务器（4 个工具）。 |
-| 验收标准文本 | 见仓库 `ACCEPTANCE.md`（18 项全部实现，全量 29 项自动化测试与 6 个可运行 fixture 案例在本地及 GitHub Actions CI 均全部通过）。 |
+| 核心功能与技术栈 | Python 3.10+（零第三方依赖）+ 官方 `validate-source.js` 集成；实现 V3 日志逐行解析、最终一致性归并、原理图(`10mil`)/PCB(`mil`)单位换算、8 项可配置体检规则、零依赖 MCP stdio 服务器（4 个工具）与可选 AI 诊断层（OpenAI 兼容，DeepSeek 已实测归档）。 |
+| 验收标准文本 | 见仓库 `ACCEPTANCE.md`（20 项全部实现，全量 41 项自动化测试与 7 个可运行 fixture 案例在本地及 GitHub Actions CI 均全部通过）。 |
 | 社区试用与反馈情况 | 已在 `README.md` 开放社区试用并挂载 GitHub Issues 反馈入口；截至提交时 Issues 暂无反馈。 |

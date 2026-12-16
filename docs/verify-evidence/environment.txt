@@ -1,0 +1,1 @@
+﻿@modelcontextprotocol/inspector 2.13.0 (npm, --ignore-scripts), Node v24.19.0, server: eprj3-doctor 0.1.0 from fresh GitHub clone cb4c532 + clean venv pip install

@@ -17,8 +17,8 @@ python -m unittest discover -s tests -v
 ```
 
 > 仅使用 Python 3.10+ 标准库，无第三方 Python 依赖；安装后可直接使用全局命令 `eprj3-doctor`。
-> 注：全量 **29** 项测试中包含 3 项 `ValidateSourceIntegrationTest`（需本机安装 Node.js 并克隆 [easyeda-format-skill](https://github.com/easyeda/easyeda-format-skill) 到上级目录 `../easyeda-format-skill`，脚本会在仓库根目录 / `skill_zh-cn` / `skill_en` 内自动定位 `validate-source.js`；也可通过 `EPRJ3_VALIDATE_SOURCE_JS` 指定脚本路径或仓库目录）；GitHub Actions CI 已配置 Node.js 环境并运行全部 **29** 项测试。若本地无 Node.js，可运行纯 Python 的 26 项测试：
-> `python -m unittest tests.test_parser.UnitsTest tests.test_parser.LogParserConsistencyTest tests.test_parser.ExampleProjectParserTest tests.test_rules tests.test_fixtures_suite tests.test_cli_encoding tests.test_mcp -v`
+> 注：全量 **41** 项测试中包含 3 项 `ValidateSourceIntegrationTest`（需本机安装 Node.js 并克隆 [easyeda-format-skill](https://github.com/easyeda/easyeda-format-skill) 到上级目录 `../easyeda-format-skill`，脚本会在仓库根目录 / `skill_zh-cn` / `skill_en` 内自动定位 `validate-source.js`；也可通过 `EPRJ3_VALIDATE_SOURCE_JS` 指定脚本路径或仓库目录）；GitHub Actions CI 已配置 Node.js 环境并运行全部 **41** 项测试。若本地无 Node.js，可运行纯 Python 的 38 项测试（含全部本地 mock、无外网的 AI 诊断层测试）：
+> `python -m unittest tests.test_parser.UnitsTest tests.test_parser.LogParserConsistencyTest tests.test_parser.ExampleProjectParserTest tests.test_rules tests.test_fixtures_suite tests.test_cli_encoding tests.test_mcp tests.test_ai_report -v`
 
 ---
 
@@ -45,12 +45,28 @@ eprj3-doctor check --help
 
 # 6. 启动 MCP stdio 服务器（供 AI Agent 宿主接入，详见 docs/MCP.md）
 eprj3-doctor mcp
+
+# 7. 可选 AI 诊断：静态体检后追加大模型根因解读（OpenAI 兼容，多厂商可换，详见 docs/AI_REPORT.md）
+export EPRJ3_AI_API_KEY="sk-你的密钥"
+eprj3-doctor check tests/fixtures/good-board/project --ai-report \
+  --ai-model deepseek-chat --ai-api-base https://api.deepseek.com/v1 \
+  --ai-log docs/ai-runs/deepseek-deepseek-chat.json
 ```
 
 ### 退出码约定（方便接 CI）
 
 - `0`：无 `error` 级问题（仅存在 `warning` 时默认仍返回 `0`）。
 - `1`：存在 `error > 0`；或显式传入 `--strict` 且 `warning > 0`。
+
+---
+
+## AI 诊断（可选）
+
+`check --ai-report` 在静态体检之后，把体检报告交给 **OpenAI 兼容**大模型做根因分析与按优先级排序的修复清单（DeepSeek / 通义千问 / 智谱 GLM / Kimi 等换 base url 即可）。静态规则引擎仍是唯一事实来源：prompt 严禁编造报告中不存在的参数 / 器件 / 网络；AI 调用失败自动降级，**不影响静态体检结论与退出码**；`--ai-log` 可归档请求/响应供赛事复现。只用标准库 `urllib.request`，零第三方依赖。
+
+配置、多厂商 base url、完整示例与归档约定见 [docs/AI_REPORT.md](docs/AI_REPORT.md)。
+
+**真实厂商实测已归档**：DeepSeek `deepseek-v4.1-flash-1214`（OpenAI 兼容端点）对 `sch-pcb-mismatch` 与 `client-native-minimal` 两个样例的完整请求/响应与诊断报告见 [docs/ai-runs/](docs/ai-runs/)，复现命令见 docs/AI_REPORT.md。
 
 ---
 
@@ -73,7 +89,7 @@ eprj3-doctor mcp
 
 ## 测试集与各案例预期结果
 
-[tests/fixtures/](tests/fixtures/) 内置 6 个可独立运行的对照案例（均含输入工程、`expected.json` 与一键验证脚本 `run.py`）：
+[tests/fixtures/](tests/fixtures/) 内置 7 个可独立运行的对照案例（均含输入工程、`expected.json` 与一键验证脚本 `run.py`）：
 
 | 案例目录 | 一条命令运行 | 预期退出码 | 预期结果 |
 | --- | --- | --- | --- |
@@ -83,6 +99,7 @@ eprj3-doctor mcp
 | `tests/fixtures/silk-over-pad` | `python tests/fixtures/silk-over-pad/run.py` | `1`（因 `expected.json` 配了 `strict:true`） | 坏板：检出 `W001`（`C1` 丝印压焊盘，`warning=1, error=0`）；不加 `--strict` 时退出码为 `0` |
 | `tests/fixtures/sch-pcb-mismatch` | `python tests/fixtures/sch-pcb-mismatch/run.py` | `1` | 坏板：PCB 中 `C3` 位号被改为 `C99`，检出 `E005`（`C3` 缺失 + `C99` 多余，`error=2`） |
 | `tests/fixtures/no-outline` | `python tests/fixtures/no-outline/run.py` | `0` | 坏板：删除唯一 `BOARD_OUTLINE` 板框，检出 `W003`（`warning=1, error=0`）；`--strict` 时退出码为 `1` |
+| `tests/fixtures/client-native-minimal` | `python tests/fixtures/client-native-minimal/run.py` | `1` | 嘉立创EDA客户端 API 从零新建的原生最小工程：`E001`×4（单端网络+悬空引脚）、`E002`×1（未标注器件位号缺失）、`W003`×1（缺板框），`error=5, warning=1` |
 
 ---
 
@@ -91,19 +108,20 @@ eprj3-doctor mcp
 ```text
 eprj3-doctor/
 ├── README.md                 # 项目说明与试用指南
-├── ACCEPTANCE.md             # 18 项目标验收表
+├── ACCEPTANCE.md             # 20 项目标验收表
 ├── LICENSE                   # MIT 开源协议
 ├── pyproject.toml            # pip 安装与 console_scripts 入口配置
 ├── .github/workflows/ci.yml  # GitHub Actions CI 工作流
-├── docs/                     # MCP 接入指南、提交自查表、EDA 交叉验证报告
-├── src/eprj3_doctor/         # 核心包（解析器、单位换算、校验封装、规则引擎、报告、CLI、MCP 服务器）
+├── docs/                     # MCP 接入指南、AI 诊断指南、提交自查表、EDA 交叉验证报告
+├── src/eprj3_doctor/         # 核心包（解析器、单位换算、校验封装、规则引擎、报告、CLI、MCP 服务器、可选 AI 诊断）
 └── tests/
     ├── fixtures/             # good-board / floating-net / dup-refdes / silk-over-pad / sch-pcb-mismatch / no-outline
     ├── test_parser.py        # 阶段 1 解析与一致性单测
     ├── test_rules.py         # 阶段 2 规则引擎单测
     ├── test_fixtures_suite.py# 阶段 3 6 案例端到端测试集
     ├── test_cli_encoding.py  # Windows GBK 控制台 UTF-8 回归
-    └── test_mcp.py           # MCP stdio 服务器会话式测试
+    ├── test_mcp.py           # MCP stdio 服务器会话式测试
+    └── test_ai_report.py     # 可选 AI 诊断层测试（本地 mock，无外网）
 ```
 
 ## 社区反馈

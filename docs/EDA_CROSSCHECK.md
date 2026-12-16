@@ -176,3 +176,109 @@ python -c "from eprj3_doctor.project_parser import parse_eprj3_project; import j
 ## 10. 最终结论
 
 在嘉立创EDA专业版 **4.1.123.e61f456f**（build `v41.2.1-jlc-sa-win-x64.6`）上，以 headless CLI 会话打开 fixture 副本并通过编辑器 API 实测：**eprj3-doctor 离线解析器的 9 项核心 summary 指标（原理图页数/真实器件/原始器件/网络、PCB 文档/元件/焊盘/走线/网络）与客户端逐项一致**，全局唯一网络数亦一致。发现的唯一口径差异（`allSchematicPages=true` 纳入仿真文档导致 27 vs 21）已用逐页计数 + 源码定位证实为客户端 API 统计范围特性，解析器按 `SCH_PAGE` 的口径正确。副本完整性检查确认设计数据零改动。**交叉验证通过。**
+
+---
+
+## 11. 客户端新建工程实测（2026-12-16 追加）
+
+**目的**：证明 eprj3-doctor 能解析「客户端真实新建的工程」，而不仅是手工 fixture。本节用 lceda-pro CLI 编辑器 API 从零新建一个工程、放入最少真实内容，再跑离线工具三命令。
+
+### 11.1 新建方式与环境
+
+- **运行模式**：本轮 `mode query` 为 **HALF_OFFLINE**（第 1 节时为 ONLINE；ONLINE 既不可切换、又忽略 `fileFormat` 参数，HALF_OFFLINE 下 `fileFormat=eprj3` 生效）。运行时标志 `isHalfOfflineMode=true / isOnlineMode=false` 与之一致。
+- **新建命令链**（编辑器 API，签名均经本机 `doc api` 核对）：
+  - `dmt_Project.createProject(friendlyName, name, …, fileFormat='eprj3')`
+  - `dmt_Project.openProject(uuid)` → `dmt_Project.waitForReady(uuid)`（置为当前工程）
+  - `dmt_Schematic.createSchematic()`（自带图页 P1）、`dmt_Pcb.createPcb()`
+  - 放置器件：`lib_Device.search('0402')` + `sch_PrimitiveComponent.create(device, 400, 400, …, addIntoBom=true, addIntoPcb=true)`
+  - 放置焊盘：`pcb_PrimitivePad.create(1, '1', 1000, 1000, 0, ['ELLIPSE',60,60], 'GND', null, …)` 与同形 `'VCC'` 焊盘
+  - 保存：`sch_Document.save()` / `pcb_Document.save()`（均返回 true，并经磁盘文件增长核验）
+- **踩坑与处置（如实记录）**：
+  1. 裸会话（无工程上下文）`createProject` 返回 UUID，但 `waitForReady=false`、`getAllProjectsUuid=[]`、磁盘无文件夹——工作区未加载，工程未真正落地。
+  2. 改用「打开 fixture 副本」的会话建立工作区上下文；以固定工程名重试返回 `undefined`（首次尝试已占用该名，工程名不可重复）。
+  3. 用时间戳唯一名 `eprj3-xcheck-<ts>` 重试**成功**：`openProject`/`waitForReady`=true，当前工程建立，磁盘出现客户端原生 `.eprj3` 文件夹工程。
+  4. `createProject` 实测**自动初始化**了 Board1 + Schematic1/P1 + PCB1 + Panel1（与 doc「不初始化任何文档」表述不符，以实测为准）；我额外创建的 Schematic2/PCB2 已用 `deleteSchematic`/`deletePcb` 删除，精简为 1 图页 + 1 PCB。
+- **落地与清理**：客户端原生工程位于 `C:\Users\Osaka\Documents\LCEDA-Pro\projects\xcheck eprj3-xcheck-1797397237884\`；按 SHA256 逐文件一致复制到 `D:\dshwork\tmp-eda\new-project\` 后，`deleteProject` API 对本地文件夹工程返回 `false`（该 API 面向云端工作区，不处理本地文件夹工程），遂按**已核验的精确路径**用文件系统删除自建原件；用户工程目录恢复为 1 个自有工程、无 xcheck 残留。自建会话以 `session close --destroy true` 关闭。
+
+### 11.2 工程内容（客户端原生序列化）
+
+| 文件 | 大小 | 内容 |
+| --- | --- | --- |
+| `xcheck eprj3-xcheck-1797397237884.eprj3` | 2490B | 客户端序列化的工程清单 |
+| `sch/Schematic1/p1.esch2` | 98901B | 1 图页：1 图框 + 1 个**未标注**器件（API 位号 `U?`，立创编号 C9900015844） |
+| `pcb/pcb1.epcb2` | 32954B | 2 个独立焊盘（挂 GND / VCC）+ 2 个网络 |
+| `panel/panel1.epan2` | 269B | 面板 |
+| `sch/Schematic1/schematic1.ecfg` | 306B | 原理图配置 |
+| `eprj3-intro.md` | 5831B | 工程说明 |
+
+> 客户端使用**小写文件名**（`p1.esch2`/`pcb1.epcb2`/`panel1.epan2`），清单文件名含空格且与交付目录名 `new-project` 不同——解析器均正确处理（`rglob` 在 Windows 大小写不敏感；`_find_index_file` 回退到唯一 `*.eprj3`）。
+
+### 11.3 离线工具三命令实测
+
+全局命令 `eprj3-doctor.exe`（`C:\Users\Osaka\AppData\Local\Programs\Python\Python311\Scripts\`）：
+
+```powershell
+eprj3-doctor parse D:\dshwork\tmp-eda\new-project -o D:\dshwork\tmp-eda\new-project-ir.json
+eprj3-doctor check D:\dshwork\tmp-eda\new-project --format json
+$env:EPRJ3_VALIDATE_SOURCE_JS='D:\dshwork\easyeda-format-skill'; eprj3-doctor validate D:\dshwork\tmp-eda\new-project --lenient
+```
+
+| 命令 | 退出码 | 结果摘要 |
+| --- | --- | --- |
+| `parse` | **0** | 成功生成 IR `new-project-ir.json` |
+| `check --format json` | **1** | `total_findings=3`（error 2 / warning 1），`passed=false`：E001 悬空单端网络 GND、VCC 各 1 个焊盘；W003 PCB1 缺板框。工程名/格式/文件清单均正确识别 |
+| `validate --lenient` | **0** | `ok=true`，`files_checked=3`，`total_errors=0 / warnings=8 / infos=2`；三个源文件均 `ok:true` |
+
+`parse` 得到的 IR `summary`：
+
+```json
+{
+  "schematic_pages": 1,
+  "schematic_device_components": 0,
+  "schematic_raw_components": 2,
+  "schematic_nets": 0,
+  "pcb_documents": 1,
+  "pcb_components": 0,
+  "pcb_pads": 2,
+  "pcb_tracks": 0,
+  "pcb_nets": 2,
+  "total_unique_nets": 2
+}
+```
+
+`check` 的 2 error + 1 warning 是**最小工程的合理设计告警**（两个孤立焊盘各自构成单端网络、PCB 无板框），**不是解析失败**；退出码 1 是「存在 error 级发现」的正常语义。`pcb_pads=2 / pcb_nets=2 / pcb_documents=1 / schematic_pages=1` 与客户端实际放置内容吻合。
+
+### 11.4 发现的兼容问题（精确定性）
+
+1. **未标注器件被归类为 `other`，`schematic_device_components` 偏低（实质问题）**
+   - 放置器件实例 `1f43909cc2d0e6f7` 的**实例级** `Designator` ATTR 序列化为 **`value=null`**（`p1.esch2` 第 164 行，`parentId=1f43909cc2d0e6f7`）。API `getState_Designator()` 返回的 `U?` 是未标注器件的**运行时占位符，并未落盘**。
+   - 文件中 `value="U?"` 的 Designator ATTR（第 57/115 行）`parentId` 为空，属**符号库模板**而非元件实例，不会被 `_index_attrs_by_parent` 关联到该器件。
+   - 解析器 `_extract_sch_page` 仅凭「实例 `Designator` 非空字符串」判 `device`；该器件虽有 `Device` uuid=`6f56c7ed796e29fe`、`Symbol` uuid、`Add into BOM=yes`、`Convert to PCB=yes`，仍因 Designator=null 被归为 `other`：`schematic_raw_components=2` 含它，但 `schematic_device_components=0`。
+   - **影响范围**：对**已标注**工程（fixture、成品板，器件有真实位号）无影响；对含未标注器件的工程会少计 device。
+   - **建议**（供 lead 参考，本次未改任何代码）：device 判定可辅以 `Device`/`Symbol` uuid 存在或 `Add into BOM`/`Convert to PCB`=yes，而非仅依赖 Designator 非空。
+2. **校验器 schema 与客户端输出漂移（warning 级，非 error）**
+   - 客户端 4.1.123 原生输出中：SCH_PAGE/PANEL 段缺 `CANVAS` 伴随段（`COMPANION_MISSING`）；PCB 的 META/PREFERENCE/PRIMITIVE 缺 schema 标必填的 `folder`/`preferenceConfig`/`display` 字段（`SCHEMA_REQUIRED`）。
+   - `--lenient` 下均为 warning（`total_errors=0`、`ok=true`），不影响解析；提示 `easyeda-format-skill` 的必填约束比真实客户端输出更严格，可考虑按客户端实际行为放宽或分级。
+
+### 11.5 结论
+
+**eprj3-doctor 对客户端原生生成的工程可用**：`parse`/`check`/`validate` 三命令均正常运行，正确识别工程结构（小写文件名、含空格清单名、`BLOB` 段、新增字段 `yAxisDirection` 等），`check` 给出合理设计告警，`validate` 零错误。发现 1 个实质兼容问题（未标注器件的 device 分类）与 1 个校验器 schema 漂移（warning 级），均已精确定性并附证据与建议。
+
+### 11.6 证据文件（临时区 `D:\dshwork\tmp-eda\`）
+
+| 文件 | 内容 |
+| --- | --- |
+| `invoke8.js … invoke15.js` / `invoke8-result.json … invoke15-result.json` | 新建工程全过程脚本与客户端原始返回（含裸会话/重名失败诊断、创建、放置、保存、删除原件） |
+| `open-bare.txt` / `open-copy2.txt` / `session-close-new.txt` | 本轮会话生命周期 |
+| `method-DMT_Project.createProject.txt` / `method-DMT_Project.openProject.txt` / `doc-SCH_PrimitiveComponent.create.txt` / `doc-PCB_PrimitivePad.create.txt` / `doc-LIB_Device.search.txt` / `doc-PCB_Document.txt` 等 | 创建/放置/保存 API 签名（本机 `doc api` 实时输出） |
+| `cmd-parse.txt` / `cmd-check.txt` / `cmd-validate.txt` | 三命令原始输出 |
+| `new-project-ir.json` / `new-project-ir-summary.txt` | `parse` 生成的 IR 与 summary/分类明细 |
+| `new-project/` | 客户端原生新建工程（交付副本，6 文件，与原件哈希一致） |
+
+### 11.7 修复后复测（2026-12-16，lead 实施）
+
+针对 11.4 第 1 项实质问题已修复 `project_parser.py` 的器件判定：在 Designator / Global Net Name / 图框属性之后，新增「带 `Device` 库引用（`Device` 属性或 `DeviceName` 解析 uuid）即判为 device」分支，未标注器件不再静默归入 `other`。
+
+- 原生工程复测：`schematic_device_components` **0 → 1**；`check`  findings **3 → 6**（新增 E002 位号缺失 ×1、该器件 2 个悬空引脚 E001 ×2），全部为合理设计告警；官方样例回归 **12/21 计数不变**。
+- 该原生工程已固化为第 7 个可运行 fixture `tests/fixtures/client-native-minimal/`（expected：exit 1，error=5，warning=1，rules E001/E002/W003），并新增回归测试 `tests.test_parser.ClientNativeProjectTest` 与 `tests.test_rules.RulesGoodAndBadCasesTest.test_native_unannotated_device_reports_e002`。
+- 11.4 第 2 项校验器 schema 漂移维持 warning 级定性不变（官方校验器约束严于客户端实际输出，`--lenient` 语义已覆盖）。

@@ -1,6 +1,6 @@
-# eprj3-doctor 目标验收表（18 项）
+# eprj3-doctor 目标验收表（20 项）
 
-本项目（`eprj3-doctor`）的 18 项验收标准对照如下。本地与 GitHub Actions CI 均统一执行全量 **29 项**单元测试与集成测试。
+本项目（`eprj3-doctor`）的 20 项验收标准对照如下。本地与 GitHub Actions CI 均统一执行全量 **41 项**单元测试与集成测试。
 
 | 编号 | 类别 | 验收项 | 验收标准 / 可验证指标 | 状态 | 对应测试案例 / 验证命令 |
 | --- | --- | --- | --- | --- | --- |
@@ -15,10 +15,12 @@
 | 09 | CLI 与输出 | 统一 CLI 入口 | 提供 `pip install .` 安装后的 `eprj3-doctor` 命令，支持 `check` / `parse` / `validate` 与完整 `--help` | 已实现 | `eprj3-doctor --help`、`eprj3-doctor check --help` |
 | 10 | CLI 与输出 | 多格式体检报告 | 支持终端彩色输出、`--format json`、`--format markdown`、`--json-out`、`--md-out`，每条结果含位号/网络/坐标/文件/行号 | 已实现 | `tests.test_rules.RulesGoodAndBadCasesTest.test_custom_config_override_and_cli_reports_and_exit_codes` |
 | 11 | CI 集成 | CI 退出码规范 | 仅 `error > 0` 或显式传入 `--strict` 且 `warning > 0` 时返回 `1`，其余返回 `0`（`silk-over-pad` 因 `expected.json` 配了 `strict:true` 才返回 `1`，不加 `--strict` 返回 `0`） | 已实现 | `tests.test_rules.RulesGoodAndBadCasesTest.test_custom_config_override_and_cli_reports_and_exit_codes`<br>`tests.test_fixtures_suite.FixtureSuiteTest` |
-| 12 | CI 集成 | GitHub Actions 集成 | `.github/workflows/ci.yml` 配置 Python 3.11 + Node.js 20，每次 Push / PR 自动安装并跑通全部 29 项测试与 6 个 fixture | 已实现 | `.github/workflows/ci.yml`（GitHub Actions 绿灯） |
-| 13 | 测试与样本 | 离线单元测试与样本集 | 提供 `good-board`、`floating-net`、`dup-refdes`、`silk-over-pad`、`sch-pcb-mismatch`、`no-outline` 6 个可运行 fixture，全量测试全部通过 | 已实现 | `python -m unittest discover -s tests -v`<br>6 个 `tests/fixtures/*/run.py` |
-| 14 | 文档与开源 | 开源规范与使用文档 | 公开仓库包含中文 `README.md`（含 `#嘉立创EDA AI生态热身赛` 与社区试用入口）、MIT `LICENSE`、18 项 `ACCEPTANCE.md` 与 `docs/SUBMISSION_CHECKLIST.md` | 已实现 | `README.md`、`LICENSE`、`ACCEPTANCE.md`、`docs/SUBMISSION_CHECKLIST.md` |
+| 12 | CI 集成 | GitHub Actions 集成 | `.github/workflows/ci.yml` 配置 Python 3.11 + Node.js 20，每次 Push / PR 自动安装并跑通全部 41 项测试与 7 个 fixture | 已实现 | `.github/workflows/ci.yml`（GitHub Actions 绿灯） |
+| 13 | 测试与样本 | 离线单元测试与样本集 | 提供 `good-board`、`floating-net`、`dup-refdes`、`silk-over-pad`、`sch-pcb-mismatch`、`no-outline`、`client-native-minimal` 7 个可运行 fixture，全量测试全部通过 | 已实现 | `python -m unittest discover -s tests -v`<br>7 个 `tests/fixtures/*/run.py` |
+| 14 | 文档与开源 | 开源规范与使用文档 | 公开仓库包含中文 `README.md`（含 `#嘉立创EDA AI生态热身赛` 与社区试用入口）、MIT `LICENSE`、20 项 `ACCEPTANCE.md` 与 `docs/SUBMISSION_CHECKLIST.md` | 已实现 | `README.md`、`LICENSE`、`ACCEPTANCE.md`、`docs/SUBMISSION_CHECKLIST.md` |
 | 15 | 体检规则 | 原理图↔PCB 位号一致性（`E005`） | 应转入 PCB 的原理图器件必须在 PCB 中有同位号元件，反之亦然；尊重 `Convert to PCB = no`；纯原理图工程跳过；缺失/未编号位号由 `E002` 负责 | 已实现 | `tests.test_rules.RulesGoodAndBadCasesTest.test_bad_07_sch_pcb_designator_mismatch`<br>命令：`python tests/fixtures/sch-pcb-mismatch/run.py` |
 | 16 | 体检规则 | PCB 板框缺失（`W003`） | PCB 文档缺少 `BOARD_OUTLINE` 板框时按文档逐个告警，提示依赖板框的检查无法执行 | 已实现 | `tests.test_rules.RulesGoodAndBadCasesTest.test_bad_08_missing_board_outline`<br>命令：`python tests/fixtures/no-outline/run.py` |
 | 17 | AI 生态接入 | MCP stdio 服务器 | `eprj3-doctor mcp` 提供 JSON-RPC 2.0 stdio 服务器，含 `check_project` / `parse_project` / `validate_project` / `list_rules` 4 个工具，可被 Claude Code、DSH 等宿主接入；零第三方依赖 | 已实现 | `tests.test_mcp`（会话式测试）<br>文档：`docs/MCP.md` |
 | 18 | 跨平台健壮性 | Windows GBK 控制台与官方校验器布局兼容 | CLI 强制 stdout/stderr UTF-8，中文 Windows 默认 GBK 控制台不再崩溃；`validate-source.js` 定位兼容官方仓库根目录 / `skill_zh-cn` / `skill_en` 布局，环境变量可指向仓库目录 | 已实现 | `tests.test_cli_encoding`（2 项）<br>`tests.test_parser.ValidateSourceIntegrationTest`（3 项） |
+| 19 | AI 生态接入 | 可选 AI 诊断层 | 标准库 `urllib.request` 走 OpenAI 兼容 `/chat/completions`，多厂商可换 base url（DeepSeek / 通义千问 / 智谱 GLM / Kimi）；`--ai-log` 归档请求/响应供赛事复现（同一 fixture 同一 prompt 模板）；AI 失败降级不破坏静态体检结论与退出码；key 仅环境变量读取 | 已实现 | `tests.test_ai_report`（10 项，本地 mock 无外网）<br>真实厂商实测：`docs/ai-runs/`（DeepSeek v4.1-flash-1214，2 样例）<br>文档：`docs/AI_REPORT.md` |
+| 20 | 真实客户端兼容 | 客户端原生工程可用与未标注器件漏报修复 | 嘉立创EDA 4.1.123 客户端 API 从零新建的原生工程 parse/check/validate 三命令实测可用；修复未标注器件（磁盘 Designator=null）被静默归为 other 的漏报，E002 正常检出；官方样例计数零回归 | 已实现 | `tests.test_parser.ClientNativeProjectTest`<br>`tests.test_rules.RulesGoodAndBadCasesTest.test_native_unannotated_device_reports_e002`<br>命令：`python tests/fixtures/client-native-minimal/run.py`<br>证据：`docs/EDA_CROSSCHECK.md` 第 11 节 |

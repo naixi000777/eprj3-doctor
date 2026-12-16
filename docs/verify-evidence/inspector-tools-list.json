@@ -1,0 +1,77 @@
+﻿{
+  "tools": [
+    {
+      "name": "check_project",
+      "description": "对嘉立创 EDA 专业版 .eprj3 工程执行 8 项离线体检（悬空网络/引脚、位号重复缺失、封装缺失、丝印压焊盘、走线宽度与电流、BOM 与 LCSC C 号、原理图↔PCB 位号一致性、板框缺失），返回完整 JSON 体检报告（summary/findings/bom）。project_path 必填：.eprj3 工程目录或 .eprj3 索引文件路径；config_path 可选：自定义规则配置 JSON 文件路径，省略用默认规则；strict 可选：为 true 时存在 warning 也判定 isError。存在 error（或 strict 下存在 warning）时 isError 为 true。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": ".eprj3 工程目录或 .eprj3 索引文件路径"
+          },
+          "config_path": {
+            "type": "string",
+            "description": "自定义规则配置文件路径（JSON），省略使用默认规则"
+          },
+          "strict": {
+            "type": "boolean",
+            "description": "严格模式：存在 warning 也标记 isError（默认 false）"
+          }
+        },
+        "required": [
+          "project_path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "parse_project",
+      "description": "离线解析 .eprj3 工程，返回结构化中间 JSON（IR，schema_version 为 eprj3-doctor.ir/v1），含原理图页、器件、引脚、网络、PCB 焊盘/走线/丝印等，供后续分析或自定义规则使用。project_path 必填：.eprj3 工程目录或索引文件路径。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": ".eprj3 工程目录或 .eprj3 索引文件路径"
+          }
+        },
+        "required": [
+          "project_path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "validate_project",
+      "description": "使用嘉立创官方 format-skill 的 validate-source.js 对工程内全部 .esch2/.epcb2/.epan2 源码文件做整文件格式校验，返回 JSON 校验报告。需要 Node.js 与官方校验脚本（环境变量 EPRJ3_VALIDATE_SOURCE_JS 或同级 easyeda-format-skill 仓库），缺失时返回 isError 与安装提示。project_path 必填：工程目录或索引文件路径；lenient 可选：为 true（默认）时缺失必填字段降级为 warning。报告 ok 为 false 时 isError 为 true。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_path": {
+            "type": "string",
+            "description": ".eprj3 工程目录或 .eprj3 索引文件路径"
+          },
+          "lenient": {
+            "type": "boolean",
+            "description": "将缺失必填字段降级为 warning（默认 true）"
+          }
+        },
+        "required": [
+          "project_path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_rules",
+      "description": "返回当前默认体检规则配置 JSON（rules 键下按规则名组织，含 id/name/enabled/severity 及各规则阈值参数），可用于了解规则含义或作为自定义 config_path 的基底。无参数。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
