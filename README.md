@@ -19,7 +19,7 @@
 - **CC1 已于 `competition-rc1` 预发行（Pre-release）**，对应提交 `6e9be39155794273e3c28d58944543b904e54903`。
 - Windows 便携版、wheel、EDA 扩展与 Project REAL 资料包可从本页“下载”区的 Release 附件获取；下载后请核对[校验文件](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/SHA256SUMS.txt)。
 - [Release rc3](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3) 及对应提交 `027030790f47238a6ea4ee0c93398bfb267fe8b6` 仅为历史基线；组件版本独立，见[版本关系](docs/final/product/VERSION_RELATIONS.md)。
-- **[CC1 模型兼容性实测](docs/cc1-matrix/README.md)**：通过第三方渠道测试 7 家厂商的模型，6 家通过全部 4 个工程诊断任务。查看[错误对象 ID 反例](docs/cc1-matrix/answers/minimax/M2.json)。
+- **[CC1 模型兼容性实测](docs/cc1-matrix/README.md)**：通过第三方渠道实测 7 家模型厂商，其中 6 家通过全部 4 项工程诊断任务。MiniMax 通过 3 项，详见[对象 ID 错误反例](docs/cc1-matrix/answers/minimax/M2.json)。
 - 变更与修复清单见[发行说明](docs/RELEASE_NOTES.md)；许可与隐私审计见[法律与来源](docs/legal/THIRD_PARTY_LICENSES.md)。
 
 ## 下载（Pre-release 已发布）
