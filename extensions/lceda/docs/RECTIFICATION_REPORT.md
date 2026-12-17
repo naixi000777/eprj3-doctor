@@ -12,5 +12,5 @@
 
 - v0.3.2 保留了历史上有效的只读定位、状态机与不假绿方向，并继续修复 warning 交接/空选中/未完整检查等路径。
 - 当前可以公开复核的是[v0.3.3正式附件、自动回归及限定实机冒烟](evidence-v0.3.3/README.md)，历史v0.3.2保留在[其冻结证据](evidence-v0.3.2/README.md)；不是本页旧统计。
-- 历史报告引用的内部原始文件 `regression-p0.json`、`probe-multiboard-locate.json`、`consistency-result.md` 等未随仓库公开分发，不再作为当前公开证据引用。当前公开证据是对应测试重新运行后的可获取结果。
+- 历史报告引用的内部原始文件 `regression-p0.json`、`probe-multiboard-locate.json`、`consistency-result.md` 等未随仓库公开分发，不再作为当前公开证据引用。**原始全量未公开，公开精选见 evidence-v0.3.3/。** 当前公开证据是[v0.3.3正式包、自动重跑和限定实机结果](evidence-v0.3.3/README.md)；旧包只保留[v0.3.2历史自动证据](evidence-v0.3.2/README.md)。
 - **v0.3.2 自身真实客户端未复验；v0.3.3已完成限定实机冒烟。** 历史v0.3.1的客户端结论不外推到v0.3.2；v0.3.3只认证据页记录的本机V4.1.123、实际附件哈希、工程与操作，不称全功能认证。

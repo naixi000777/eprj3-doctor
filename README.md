@@ -82,21 +82,23 @@ v0.3.1 真实工程门禁在**最终 wheel 隔离安装（Python API）、最终
 
 > **主产品：EPRJ3 Doctor Studio v0.3.1 已作为 GitHub unsigned prerelease 发布。** 发布源码 `054d81464463d61e34c6f6137f83ca15762787b5`，annotated tag `v0.3.1` 对象 `c923aeae54c7f46369a682ec7fe10880239c2079`，GitHub Release 数字 ID `486897742`（`prerelease=true`、`draft=false`）。Windows 两 EXE 为未签名 `NotSigned`；这是**未签名预发行，不是正式稳定版、签名版或独立第三方认证**。旧 v0.3.0 及更早 tag、Release、附件与哈希保持冻结。
 
-| v0.3.1 已发布资产（[GitHub Pre-release ID `486897742`](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.1)） | 用途 | 字节数 | SHA-256 |
+> **读表提示：** 下表是主产品 v0.3.1 Release 当时冻结的资产清单，其中 `.eext` 是当时随附、沿用的**旧扩展 v0.3.2**，只用于历史对账。**要安装扩展请看下方当前独立发行 v0.3.3；视频与本页首屏也统一以 v0.3.3 作为当前扩展版本。**
+
+| v0.3.1 主产品 Release 当时冻结的资产（[GitHub Pre-release ID `486897742`](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.1)） | 用途 | 字节数 | SHA-256 |
 |---|---|---:|---|
 | [eprj3_doctor-0.3.1-py3-none-any.whl](https://github.com/naixi000777/eprj3-doctor/releases/download/v0.3.1/eprj3_doctor-0.3.1-py3-none-any.whl) | Python 3.10+，任意平台 wheel（本次洁净构建） | 305,979 | `2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047` |
 | [EPRJ3-Doctor-Studio-Windows-x64.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/v0.3.1/EPRJ3-Doctor-Studio-Windows-x64.zip) | Windows x64 便携版（未签名，本次洁净构建） | 20,336,439 | `7b7150bc71a03ef7f16eb05b75328ca7609ce0caa48e0786159d419e8c6ef49a` |
 | [eprj3-doctor-0.3.1-source.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/v0.3.1/eprj3-doctor-0.3.1-source.zip) | 最终 annotated tag 的 `git archive` 源码包 | 17,299,013 | `a337d0547e2d6d53ea39e20af4fe857c009edf24d2be84623cb382bad025c1a4` |
-| [eprj3-doctor_v0.3.2.eext](https://github.com/naixi000777/eprj3-doctor/releases/download/v0.3.1/eprj3-doctor_v0.3.2.eext) | **复用旧已发布资产**的 EDA 扩展，非本次重建、非新客户端验证 | 69,382 | `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38` |
+| [eprj3-doctor_v0.3.2.eext](https://github.com/naixi000777/eprj3-doctor/releases/download/v0.3.1/eprj3-doctor_v0.3.2.eext) | **历史冻结的旧扩展**（v0.3.1 当时随附，仅对账用；不是当前扩展下载/安装入口） | 69,382 | `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38` |
 | [SHA256SUMS.txt](https://github.com/naixi000777/eprj3-doctor/releases/download/v0.3.1/SHA256SUMS.txt) | 前四项资产校验和 | 391 | `072d9c2e72280fd71c092c194d84660141997d424c4d3496843d773141f55f06` |
 
 GitHub Release API 返回的字节数与 `sha256:` digest 已逐项和本地制品、`SHA256SUMS.txt` 以及重新下载的附件对账一致。`eprj3-doctor_v0.3.2.eext` 在 v0.3.0 Release 与 v0.3.1 中字节完全相同，只是为下载完整性复用；`extensions/` 在 v0.3.0..v0.3.1 无源码变化，不扩大为真实嘉立创 EDA 客户端复验或扩展上架。发布源 CI run `50134801752` 为 **completed/success，8/8 jobs 成功**；更早基线只加固 Chrome 测试启动器，不改产品运行时，完整发布记录与哈希集中在[版本状态页](docs/RELEASE_STATUS.md)和[v0.3.1 发行说明](docs/release/V0.3.1_RELEASE_NOTES.md)。
 
-### 原生扩展是独立版本线
+### 当前扩展发行：v0.3.3（点击这里安装，不是表格里的旧 v0.3.2）
 
 最新已发布嘉立创 EDA 专业版扩展为 **v0.3.3**，是独立的 GitHub unsigned Pre-release [`lceda-v0.3.3`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3)（Release id `486935481`）；**主产品/Studio 仍为 v0.3.1**。实际附件 `eprj3-doctor_v0.3.3.eext` 为 **70,781 B，SHA256 `f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316`**。它修复了 M9/C10 两处判定差异，与当前 Python 核心 **33/33** 一致，并在真实嘉立创 EDA V4.1.123 中完成限定实机冒烟：导入并启用 v0.3.3，在已有原生工程上运行检查，面板显示12器件/0错误/0警告/12待核实与 `INCONCLUSIVE`，点击 C1 后面板、右侧属性与画布选中回读一致。
 
-扩展是只读轻量检查层，不替代完整 Python 核心或官方 DRC；旧 Release 的 v0.3.2 附件保持冻结且仍是修复前逻辑。安装、四张实机截图、公开重下载校验与逐项限制见[扩展说明](extensions/lceda/README.md)和[v0.3.3发布证据](extensions/lceda/docs/evidence-v0.3.3/README.md)。
+**当前扩展是这里的 v0.3.3**；上面主产品资产表里的 v0.3.2 只是 v0.3.1 Release 当时沿用并冻结的旧附件（修复前逻辑）。扩展是只读轻量检查层，不替代完整 Python 核心或官方 DRC。安装当前扩展、四张实机截图、公开重下载校验与逐项限制见[扩展说明](extensions/lceda/README.md)和[v0.3.3发布证据](extensions/lceda/docs/evidence-v0.3.3/README.md)。
 
 ## 当前验收与复现入口
 

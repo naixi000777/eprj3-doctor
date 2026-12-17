@@ -21,6 +21,8 @@
 
 ## 0. 依据与已验证事实
 
+> **历史引用说明：** 本文是早期 API 探测与集成提案，保留当时工作目录里的证据名；那些内部原始文件不属于当前公开发行。**原始全量未公开，公开精选见 evidence-v0.3.3/（[扩展目录下的链接](docs/evidence-v0.3.3/README.md)）。** 当前扩展实际发行、自动对照与限定实机范围见[扩展说明与发布证据](docs/evidence-v0.3.3/README.md)；文中的 API 能力不因历史探测记录而自动成为当前版本全量验证的承诺。
+
 | # | 事实 | 证据 |
 |---|---|---|
 | F1 | 客户端 嘉立创EDA专业版 **V4.1.123**（`4.1.123.e61f456f`），CLI 桥接可用 | `docs/evidence/api/SYS_Environment.getEditorCurrentVersion.json`、`scripts/probes/probe2.js` |
@@ -31,7 +33,7 @@
 | F6 | 扩展只读采集：`dmt_Project.getCurrentProjectInfo`（uuid/friendlyName/name/lastModifiedAt）、`dmt_Board.getCurrentBoardInfo/getAllBoardsInfo`、`dmt_SelectControl.getCurrentDocumentInfo`（documentType/uuid/tabId）、`pcb_PrimitiveComponent.getAll`（位号/Value/Manufacturer Part/Supplier Part/封装/坐标/焊盘） | `src/doctor/collect.ts`、`docs/evidence/api/DMT_*.json`、`docs/evidence/api/PCB_PrimitiveComponent.getAll.json` |
 | F7 | RC3 Studio 仅绑 `127.0.0.1:8765`；路由 `/api/health /api/state /api/review?designator=&board=&material_snapshot= /api/run` 等；**响应头无 CORS**（跨源 fetch 被拦），**无 XFO/CSP**（iframe 可嵌） | `docs/research/rc3-porting-brief.md` §5；本次只读复核 `GET 127.0.0.1:8765/api/health → 200 {"ok":true,"tool_version":"0.1.0"}` |
 | F8 | 物料快照冻结内容哈希 `2851957c3fca1c1a5f9ea57c3ef86dd1c2d3fa289b5490238d5e09746b51831c`（C23186/C23189/C25804，贴片电阻） | `docs/rc3/evidence/material-snapshot/lcsc-resistors.json`、`src/doctor/materials.ts`；本次重算哈希 **MATCH** |
-| F9 | 扩展 TS 判定内核与 RC3 Python **33/33 双端一致**（电气比较/物料阶梯/一致性五态） | `docs/evidence/consistency-result.md`、`tests/compare.py` |
+| F9 | 扩展 TS 判定内核与 RC3 Python **33/33 双端一致**（电气比较/物料阶梯/一致性五态） | 当时内部记录 `docs/evidence/consistency-result.md`（原始全量未公开）；公开精选见 [docs/evidence-v0.3.3/](docs/evidence-v0.3.3/README.md)，当前复跑命令 `tests/compare.py` |
 | F10 | 本仓 `companion/` 最小原型真实运行自测 **14/14 通过**（含 Invoke-WebRequest 外部复核 200） | `docs/evidence/companion-selftest.json` |
 | F11 | Windows 侧现状：仅 `127.0.0.1` + Host/Origin 校验、**无 token**；写白名单仅 reports 导出 + `--spec` 受控保存；实例登记 `%LOCALAPPDATA%\EPRJ3DoctorStudio\run\instance-<pid>.json`；`/launch/api/*` 启动层 + 复用 RC3 `/api/*` | Windows 侧 `docs/PROPOSED_INTEGRATION_CONTRACT.md` §2/§3/§6/§7（只读参考） |
 

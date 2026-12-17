@@ -4,6 +4,8 @@
 
 > 本页的 0.1.0–0.2.3 记录写于当时，其中 `docs/evidence/...` 链接指向已不在公开工作树分发的内部原始记录，不能作为当前公开可核验证据；当前请使用上面的自动化证据目录。
 
+> **历史引用说明：** 下文出现的 `docs/evidence/...`、`tests/build/history/...` 等是当时内部工作副本的记录路径，不是当前树可下载的链接；`consistency-result.md`、`probe-multiboard-locate.json`、`regression-p0.json` 等旧原始文件同样属于此类。**原始全量未公开，公开精选见 evidence-v0.3.3/。** 当前可复核结果对应当前版本，见 [v0.3.3 正式包与实机证据](evidence-v0.3.3/README.md)、[一致性33/33](evidence-v0.3.3/consistency-33-of-33.md)与[v0.3.2 历史自动证据](evidence-v0.3.2/README.md)。
+
 ## 0.3.3 / 0.3.2 / 0.3.1 / 0.3.0（摘要）
 - **0.3.3（已发布）**：修复M9制造商型号首尾空白误判、C10词形单位量纲与henries/内部空白；TS/当前Python33/33，回归27/27，公开发布归档解包后菜单26/26、Chrome18/18、变异4/4、关键lint exit0。实际附件 `eprj3-doctor_v0.3.3.eext` 70,781 B / `f72d8b1b…cc3316`；发布源CI `50141738398` 8/8成功。真实EDA V4.1.123限定冒烟完成安装/启用、单工程检查、面板交接及一次C1定位回读；边界见[v0.3.3证据](evidence-v0.3.3/README.md)。历史候选`e766…`未上传，冻结在[发布前快照](evidence-v0.3.3-prepublication/README.md)。
 - **0.3.2（历史冻结包）**：菜单/iframe 报告交接，移除 false-green，多板就绪/UUID/定位核验，覆盖范围如实披露，内嵌 Apache-2.0 原文与声明。旧附件 `f0fa7dc0…bb1c38` 保持原字节；自动回归菜单26/26、Chrome18/18、mutation4/4；v0.3.2自身未做真实客户端复验，对当前Python一致性31/33（M9、C10已由v0.3.3修复，不由旧包继承）。详见根 CHANGELOG 与[历史证据](evidence-v0.3.2/README.md)。
@@ -60,7 +62,7 @@
 | FIX-6 | 上下文 `contextCategory` 取**量纲名**（resistance/capacitance/inductance），与 RC3 `_apply_context` 一致 | `electrical.ts` | M2, M3, M5, C1, C2, C13 |
 | FIX-7 | `simpleStatus` 仅 null 判 missing（空串视为有效值，strip 后精确比较） | `electrical.ts` | S4 |
 
-- 证据：`docs/evidence/consistency-result.md`、`consistency-result.json`、`tests/fixes.json`、`tests/build/history/20261216T180525Z-final.json`。
+- 历史内部证据记录：`docs/evidence/consistency-result.md`、`consistency-result.json`、`tests/fixes.json`、`tests/build/history/20261216T180525Z-final.json`。原始全量未公开，公开精选见 evidence-v0.3.3/。
 - 复现：`python extensions/lceda/tests/compare.py`。
 
 ### 变更
