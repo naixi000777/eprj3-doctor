@@ -97,6 +97,20 @@ class McpDesignToolsTest(unittest.TestCase):
         self.assertTrue(s["semantic_diff"]["net_topology_equal"])
         self.assertIn(s["verified_fix"]["verdict"], ("PASS", "PASS_WITH_REMAINING"))
 
+    def test_compare_designs_detects_different_project_local_configs(self):
+        before, after = self.tmp / "before", self.tmp / "after"
+        shutil.copytree(GOOD_BOARD, before)
+        shutil.copytree(GOOD_BOARD, after)
+        for proj, margin in ((before, 0.42), (after, 0.43)):
+            (proj / ".eprj3doctor.json").write_text(json.dumps(
+                {"rules": {"silkscreen_clearance": {"pad_margin_mm": margin}}}
+            ), encoding="utf-8")
+        by = self._session([("compare_designs", {
+            "before_path": str(before), "after_path": str(after)})])
+        s = _structured(by[2])
+        self.assertFalse(s["verified_fix"]["verification_context_equal"])
+        self.assertEqual(s["verified_fix"]["verdict_reason"], "context_mismatch")
+
     def test_compare_designs_moved_with_spec(self):
         moved = self.tmp / "moved"
         desig = _make_moved_copy(moved)

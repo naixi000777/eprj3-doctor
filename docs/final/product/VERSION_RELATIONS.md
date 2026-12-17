@@ -20,6 +20,7 @@
 > **提交口径**：`027030790f47238a6ea4ee0c93398bfb267fe8b6` 是 RC3 历史基线 commit，不是 CC1 或 `competition-rc1` 的公开提交。CC1 的公开产品提交是 `6e9be39155794273e3c28d58944543b904e54903`，对应 `competition-rc1` 与 Git Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`；不得用 RC3 的 commit/tree 冒充新版本。`main` 后续的 CI 与文档维护提交不移动该预发行标签。
 
 > 冻结 Windows ZIP 内的 `CANDIDATE.txt` 写于独立验收之前，仍保留“待独立技术复验/尚未公开发布”旧状态；为不改变冻结二进制哈希，本轮未改包内文本。功能与验收状态以本仓库验收表为准。
+> 冻结 Windows ZIP 内的 `_internal/_build_info.json` 如实记录了**脏工作树构建**：`base_commit`/`head_commit` 为历史 RC3 `0270307…`，`working_tree_dirty=true`，含 14 个修改文件与 2 个未跟踪路径，实际输入指纹 `9aaaac…`。公布的 SHA256 与冻结附件一致，但该哈希只证明附件完整性；该 ZIP 不能仅凭 `competition-rc1` 标签洁净复现，后续正式发行应从该标签重建并更新包内元数据，或另行公开逐文件映射。
 
 ## 2. 冻结产物的身份锚
 

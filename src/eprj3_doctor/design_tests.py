@@ -1189,17 +1189,38 @@ _ASSERTION_FN = {
 # 执行引擎与聚合
 # ---------------------------------------------------------------------------
 
+def _load_config_for_ir(
+    ir: dict[str, Any], *, profile: str | None, config_path: str | Path | None
+) -> dict[str, Any]:
+    """按工程自身根目录解析有效配置，保证同一工程在 baseline/check/test 中一致。
+
+    ``load_rules_config(project_dir=...)`` 会读取工程根目录的
+    ``.eprj3doctor.json``；IR 中的 ``project.root_dir`` 是该工程的解析根目录。
+    缺该字段的合成 IR 退化为 DEFAULT/profile/显式配置，保持既有调用兼容。
+    """
+    project = ir.get("project")
+    project_dir = project.get("root_dir") if isinstance(project, dict) else None
+    return load_rules_config(config_path, profile=profile, project_dir=project_dir)
+
+
 def _build_context(
     after_ir: dict[str, Any], *, baseline: dict | None, before_ir: dict | None,
     cfg: dict | None, profile: str | None, config_path: str | None,
 ) -> dict[str, Any]:
-    cfg = cfg if cfg is not None else load_rules_config(config_path, profile=profile)
-    after_report = run_rules(after_ir, cfg)
-    coverage = build_coverage(after_ir, cfg, after_report, profile=profile, config_path=config_path)
+    # cfg 是显式覆盖：调用方给出时 before/after 共用，避免任何一侧偷偷回退默认值。
+    # 未给出时各自按工程根目录解析：CLI test/regression 能读到项目级配置，且两个工程的
+    # 配置确实不同时，no_new_findings 仍会以 config_changed(INCONCLUSIVE) 如实阻断。
+    after_cfg = cfg if cfg is not None else _load_config_for_ir(
+        after_ir, profile=profile, config_path=config_path
+    )
+    after_report = run_rules(after_ir, after_cfg)
+    coverage = build_coverage(after_ir, after_cfg, after_report, profile=profile, config_path=config_path)
     if before_ir is not None:
-        b_cfg = load_rules_config(profile=profile)
+        b_cfg = cfg if cfg is not None else _load_config_for_ir(
+            before_ir, profile=profile, config_path=config_path
+        )
         b_report = run_rules(before_ir, b_cfg)
-        b_cov = build_coverage(before_ir, b_cfg, b_report)
+        b_cov = build_coverage(before_ir, b_cfg, b_report, profile=profile, config_path=config_path)
         before_snapshot = build_semantic_snapshot(before_ir, b_cfg, b_report, b_cov)
     elif baseline is not None:
         before_snapshot = baseline.get("snapshot")
@@ -1223,7 +1244,7 @@ def _build_context(
         "before_components": (before_snapshot or {}).get("components", []),
         "before_pads": (before_snapshot or {}).get("pads", []),
         "boards": boards,
-        "cfg": cfg,
+        "cfg": after_cfg,
     }
 
 

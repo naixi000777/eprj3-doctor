@@ -17,12 +17,11 @@ from pathlib import Path
 from typing import Any
 
 from .baseline import inspect_baseline, load_baseline
-from .design_tests import run_design_tests, validate_spec
+from .design_tests import _load_config_for_ir, run_design_tests, validate_spec
 from .fix_contract import semantic_diff, verify_fix
 from .project_parser import parse_eprj3_project
 from .coverage import build_coverage
 from .rules import run_rules
-from .rules_config import load_rules_config
 
 
 def _guard(path_str: Any) -> Path:
@@ -109,11 +108,13 @@ def _tool_compare_designs(arguments: dict[str, Any]) -> dict[str, Any]:
     after = _guard(arguments["after_path"])
     b_ir = parse_eprj3_project(before).to_dict()
     a_ir = parse_eprj3_project(after).to_dict()
-    cfg = load_rules_config(profile=arguments.get("profile"))
-    b_rep = run_rules(b_ir, cfg)
-    a_rep = run_rules(a_ir, cfg)
-    b_cov = build_coverage(b_ir, cfg, b_rep)
-    a_cov = build_coverage(a_ir, cfg, a_rep)
+    profile = arguments.get("profile")
+    b_cfg = _load_config_for_ir(b_ir, profile=profile, config_path=None)
+    a_cfg = _load_config_for_ir(a_ir, profile=profile, config_path=None)
+    b_rep = run_rules(b_ir, b_cfg)
+    a_rep = run_rules(a_ir, a_cfg)
+    b_cov = build_coverage(b_ir, b_cfg, b_rep, profile=profile)
+    a_cov = build_coverage(a_ir, a_cfg, a_rep, profile=profile)
     ctx_b = {"config_sha256": b_cov["effective_config"].get("sha256"),
              "enabled_rules": sorted(k for k, v in b_cov["rules"].items() if v.get("status") == "executed"),
              "documents_parsed": b_cov["documents_parsed"], "rules_executed": len(b_cov["rules"])}
@@ -206,7 +207,7 @@ def _tool_analyze_impact(arguments: dict[str, Any]) -> dict[str, Any]:
 def _tool_review_component(arguments: dict[str, Any]) -> dict[str, Any]:
     from .component_review import review_component, attach_bom
     ir = parse_eprj3_project(_guard(arguments["project_path"])).to_dict()
-    cfg = load_rules_config(profile=arguments.get("profile"))
+    cfg = _load_config_for_ir(ir, profile=arguments.get("profile"), config_path=None)
     rep = run_rules(ir, cfg)
     baseline_ir = None
     if arguments.get("baseline_project_path"):

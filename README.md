@@ -193,6 +193,7 @@ pwsh -File packaging\windows\build.ps1 -BuildTag competition-candidate-1
 构建依赖与步骤见 [Windows 构建说明](docs/final/windows/BUILD.md)。未在一台无开发环境的新 Windows 上重新做干净验证；此前的本机 WebView2 DOM 回归 74 项 0 失败已通过独立验收，仍需如实看待这一环境边界。
 
 > 冻结 ZIP 内的 `CANDIDATE.txt` 是验收前构建时生成的，仍保留“待独立技术复验、尚未公开发布”历史字样；这不影响功能或哈希。当前验收结论与发布状态以[目标验收表](docs/final/product/ACCEPTANCE_TABLE.md)和[发行候选说明](docs/final/release/RELEASE_CANDIDATE.md)为准。为保持冻结附件不变，没有修改该文本。
+> **构建设置披露**：同一冻结 ZIP 内的 `_internal/_build_info.json` 记录该二进制从历史 RC3 基线 `0270307…` 的工作树构建，`working_tree_dirty=true`（14 个修改文件、2 个未跟踪路径），实际输入指纹为 `9aaaac…`。因此 Release 附件哈希只能证明发布物未被替换，不能据此声称二进制由 `competition-rc1` 标签洁净重建；后续发行应以洁净标签重建并更新包内元数据。
 
 ### 嘉立创 EDA 原生扩展
 

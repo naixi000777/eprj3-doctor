@@ -2,6 +2,7 @@
 
 安全边界：
 - 默认仅绑定 127.0.0.1；不上传用户工程。
+- 校验回环 Host；POST 校验同源 Origin 且只接受 application/json（无 Origin 的本机 CLI 兼容）。
 - 静态资源仅来自包内 studio_static 目录（防路径穿越）。
 - API 只返回解析后的 IR / 基线 / 测试结果，不暴露任意本地文件读取或命令执行。
 - 写操作仅限把测试规格保存到启动时指定的 spec 路径（受控目录）。
@@ -57,7 +58,8 @@ class StudioState:
         self.config_path = config_path
         self.before_parsed = parse_eprj3_project(project)
         self.before_ir = self.before_parsed.to_dict()
-        self.after_ir = parse_eprj3_project(compare).to_dict() if compare else None
+        after_parsed = parse_eprj3_project(compare) if compare else None
+        self.after_ir = after_parsed.to_dict() if after_parsed else None
         self.spec_path = Path(spec_path).resolve() if spec_path else None
         self.baseline_path = Path(baseline_path).resolve() if baseline_path else None
         self.baseline = load_baseline(self.baseline_path) if self.baseline_path else None
@@ -70,19 +72,27 @@ class StudioState:
         # 结果对应的规格指纹；保存/切换规格后失效，导出据此重算（rc3-win2 P0-2）
         self.results_spec_sha256: str | None = None
         self.cfg = load_rules_config(config_path, profile=profile, project_dir=self.before_parsed.project_dir)
+        # before/after 各自按自身根目录解析 .eprj3doctor.json；显式 config/profile 两侧共用。
+        self.after_cfg = (
+            load_rules_config(config_path, profile=profile, project_dir=after_parsed.project_dir)
+            if after_parsed else self.cfg
+        )
 
     def _coverage(self, ir: dict) -> dict:
-        report = run_rules(ir, self.cfg)
-        return build_coverage(ir, self.cfg, report, profile=self.profile, config_path=self.config_path)
+        cfg = self.after_cfg if self.after_ir is not None and ir is self.after_ir else self.cfg
+        report = run_rules(ir, cfg)
+        return build_coverage(ir, cfg, report, profile=self.profile, config_path=self.config_path)
 
     def _diff(self) -> dict | None:
         if self.after_ir is None:
             return None
         sd = semantic_diff(self.before_ir, self.after_ir)
         b_report = run_rules(self.before_ir, self.cfg)
-        a_report = run_rules(self.after_ir, self.cfg)
-        b_cov = build_coverage(self.before_ir, self.cfg, b_report)
-        a_cov = build_coverage(self.after_ir, self.cfg, a_report)
+        a_report = run_rules(self.after_ir, self.after_cfg)
+        b_cov = build_coverage(self.before_ir, self.cfg, b_report,
+                               profile=self.profile, config_path=self.config_path)
+        a_cov = build_coverage(self.after_ir, self.after_cfg, a_report,
+                               profile=self.profile, config_path=self.config_path)
         ctx_b = {"config_sha256": b_cov["effective_config"].get("sha256"),
                  "enabled_rules": sorted(k for k, v in b_cov["rules"].items() if v.get("status") == "executed"),
                  "documents_parsed": b_cov["documents_parsed"], "rules_executed": len(b_cov["rules"])}
@@ -103,7 +113,7 @@ class StudioState:
                           "findings": before_report["findings"]}
             inspection_after = None
             if self.after_ir is not None:
-                after_report = run_rules(self.after_ir, self.cfg)
+                after_report = run_rules(self.after_ir, self.after_cfg)
                 inspection_after = {"source": "after", "summary": after_report["summary"],
                                     "findings": after_report["findings"]}
             payload = {
@@ -139,7 +149,7 @@ class StudioState:
                 use_spec, self.after_ir if self.after_ir is not None else self.before_ir,
                 baseline=self.baseline,
                 before_ir=self.before_ir if self.after_ir is not None else None,
-                cfg=self.cfg, profile=self.profile, config_path=self.config_path,
+                profile=self.profile, config_path=self.config_path,
             )
             self.results = result
             self.spec = use_spec
@@ -182,7 +192,7 @@ class StudioState:
                     result = run_design_tests(
                         spec, ir, baseline=self.baseline,
                         before_ir=self.before_ir if self.after_ir is not None else None,
-                        cfg=self.cfg, profile=self.profile, config_path=self.config_path,
+                        profile=self.profile, config_path=self.config_path,
                     )
                     # 仅当导出的是服务端自身规格时才回写缓存；transient override 不污染已保存状态
                     if spec_override is None:
@@ -193,7 +203,8 @@ class StudioState:
                 payload = {"kind": "design_test", "result": result, "spec": spec}
                 return {"kind": "design_test", "html": html_text, "payload": payload,
                         "overall_status": result.get("overall_status")}
-            report = run_rules(ir, self.cfg)
+            cfg = self.after_cfg if self.after_ir is not None and ir is self.after_ir else self.cfg
+            report = run_rules(ir, cfg)
             html_text = render_inspection_html(report, cov, before_ir=ir)
             payload = {"kind": "inspection", "inspection": report, "coverage": cov,
                        "design_tests": {"status": "not_run", "reason": "no_spec_provided"}}
@@ -206,12 +217,37 @@ def _make_handler(state: StudioState):
         def log_message(self, *args):  # 静默默认日志
             pass
 
+        def _host_ok(self) -> bool:
+            """只接受回环 Host，防 DNS rebinding。"""
+            raw = (self.headers.get("Host") or "").strip().lower()
+            if not raw:
+                return False
+            hostname = raw.rsplit(":", 1)[0] if raw.count(":") == 1 else raw
+            return hostname in ("127.0.0.1", "localhost")
+
+        def _origin_ok(self) -> bool:
+            """拒绝跨站浏览器请求；无 Origin 的本机 CLI/curl 调用仍兼容。"""
+            origin = self.headers.get("Origin")
+            if origin is None:
+                return True
+            port = self.server.server_address[1]
+            allowed = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+            if port == 80:
+                allowed.update(("http://127.0.0.1", "http://localhost"))
+            return origin.strip().lower().rstrip("/") in allowed
+
+        def _json_content_type_ok(self) -> bool:
+            """POST 必须为 application/json，迫使浏览器跨源请求先经过 CORS 预检。"""
+            ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+            return ctype == "application/json"
+
         def _send_json(self, obj: Any, code: int = 200):
             body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)
 
@@ -225,12 +261,14 @@ def _make_handler(state: StudioState):
 
         def _read_body(self) -> dict:
             length = int(self.headers.get("Content-Length", 0))
-            if length > _MAX_BODY:
+            if length < 0 or length > _MAX_BODY:
                 raise ValueError("body_too_large")
             raw = self.rfile.read(length) if length else b"{}"
             return json.loads(raw.decode("utf-8") or "{}")
 
         def do_GET(self):
+            if not self._host_ok():
+                return self._send_json({"error": "forbidden_host"}, 403)
             path = urlparse(self.path).path
             if path == "/api/health":
                 return self._send_json({"ok": True, "tool_version": __version__})
@@ -293,6 +331,12 @@ def _make_handler(state: StudioState):
             return self._send_json({"error": "not_found"}, 404)
 
         def do_POST(self):
+            if not self._host_ok():
+                return self._send_json({"error": "forbidden_host"}, 403)
+            if not self._origin_ok():
+                return self._send_json({"error": "forbidden_origin"}, 403)
+            if not self._json_content_type_ok():
+                return self._send_json({"error": "unsupported_media_type"}, 415)
             path = urlparse(self.path).path
             try:
                 body = self._read_body()

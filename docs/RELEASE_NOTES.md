@@ -72,6 +72,7 @@ EPRJ3 Doctor Studio 面向嘉立创 EDA 专业版与 AI 硬件开发，提供硬
 - 干净 Windows 虚拟机端到端验证未执行；Windows 二进制未签名。CC1 模型正式实测已完成，但结论仅限固定诊断任务。
 - Project REAL 第三方改版设计源不随包分发；公开展示包不能单独复刻全部十组实验。
 - 冻结 Windows ZIP 内 `CANDIDATE.txt` 为验收前生成，仍保留“待独立技术复验/尚未公开发布”历史字样；功能与哈希不受影响，状态以本仓库验收表为准。
+- 冻结 Windows ZIP 内的 `_internal/_build_info.json` 记录了真实构建状态：基线为历史 RC3 `0270307…`，`working_tree_dirty=true`（14 个修改文件、2 个未跟踪路径），实际输入指纹 `9aaaac…`。ZIP SHA256 可核验下载完整性，但该包不是由 `competition-rc1` 标签的洁净工作树重建的二进制；后续发行须从洁净标签重建并更新构建元数据。
 
 ## 6. 许可与致谢
 

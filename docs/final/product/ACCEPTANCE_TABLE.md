@@ -68,6 +68,7 @@
 8. **展示≠复刻**：Project REAL 展示包不能单独让外部用户复刻全部十组实验；可能复刻的公开子集与限制在[复现说明](../../project-real/REPRODUCE.md)和[许可审计](../../legal/THIRD_PARTY_LICENSES.md)中列出。
 9. **未签名**：Windows 二进制未做代码签名，公开分发以 Release 附件 SHA256 和来源说明核验。
 10. **许可采用保守分发策略**：P01/P02/P03 改版设计源与许可不明确的布局截图不分发；未来扩大分发范围须按[第三方许可审计](../../legal/THIRD_PARTY_LICENSES.md)重新评估。
+11. **Windows 冻结包的构建来源不是洁净标签**：包内 `_internal/_build_info.json` 记录历史 RC3 `0270307…` 基线、`working_tree_dirty=true`（14 个修改文件、2 个未跟踪路径）及实际输入指纹 `9aaaac…`。Release ZIP 的 SHA256 与公布值一致，但该哈希只证明附件完整性；后续发行须从洁净标签重建并更新包内构建元数据。
 
 ## E. 复现入口
 

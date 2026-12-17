@@ -5,6 +5,7 @@ import json
 import tempfile
 import threading
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -89,12 +90,21 @@ class StudioHttpTest(unittest.TestCase):
             return json.loads(r.read().decode("utf-8"))
 
     def _post(self, path, body):
+        return self._post_with_headers(path, body, {"Content-Type": "application/json"})
+
+    def _post_with_headers(self, path, body, headers):
         req = urllib.request.Request(
             f"http://127.0.0.1:{self.port}{path}",
             data=json.dumps(body).encode("utf-8"),
-            headers={"Content-Type": "application/json"}, method="POST")
+            headers=headers, method="POST")
         with urllib.request.urlopen(req, timeout=10) as r:
             return json.loads(r.read().decode("utf-8"))
+
+    def _assert_post_error(self, path, body, headers, status):
+        with self.assertRaises(urllib.error.HTTPError) as cm:
+            self._post_with_headers(path, body, headers)
+        self.assertEqual(cm.exception.code, status)
+        return json.loads(cm.exception.read().decode("utf-8"))
 
     def test_health(self):
         self.assertTrue(self._get("/api/health")["ok"])
@@ -132,6 +142,77 @@ class StudioHttpTest(unittest.TestCase):
             self.fail("should block")
         except urllib.error.HTTPError as e:
             self.assertIn(e.code, (404, 400))
+
+    def test_cross_origin_post_rejected_even_with_json(self):
+        body = self._assert_post_error(
+            "/api/spec/validate",
+            {"spec": {"schema_version": "1.0", "tests": []}},
+            {"Content-Type": "application/json", "Origin": "https://attacker.example"},
+            403,
+        )
+        self.assertEqual(body["error"], "forbidden_origin")
+
+    def test_simple_text_post_rejected_without_csrf(self):
+        body = self._assert_post_error(
+            "/api/spec/save",
+            {"spec": {"schema_version": "1.0", "tests": []}},
+            {"Content-Type": "text/plain;charset=UTF-8"},
+            415,
+        )
+        self.assertEqual(body["error"], "unsupported_media_type")
+
+    def test_cross_origin_simple_post_rejected_before_body(self):
+        body = self._assert_post_error(
+            "/api/spec/save",
+            {"spec": {"schema_version": "1.0", "tests": []}},
+            {"Content-Type": "text/plain;charset=UTF-8", "Origin": "https://attacker.example"},
+            403,
+        )
+        self.assertEqual(body["error"], "forbidden_origin")
+
+    def test_non_loopback_host_rejected(self):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/health", headers={"Host": "attacker.example"})
+        with self.assertRaises(urllib.error.HTTPError) as cm:
+            urllib.request.urlopen(req, timeout=10)
+        self.assertEqual(cm.exception.code, 403)
+        self.assertEqual(json.loads(cm.exception.read().decode("utf-8"))["error"], "forbidden_host")
+
+    def test_same_origin_json_post_allowed(self):
+        r = self._post_with_headers(
+            "/api/spec/validate",
+            {"spec": {"schema_version": "1.0", "tests": []}},
+            {"Content-Type": "application/json; charset=utf-8",
+             "Origin": f"http://127.0.0.1:{self.port}"},
+        )
+        self.assertFalse(r["ok"])
+
+    def test_cross_origin_cannot_overwrite_spec(self):
+        with tempfile.TemporaryDirectory() as td:
+            sp = Path(td) / "spec.json"
+            old = {"schema_version": "1.0", "tests": [
+                {"id": "OLD", "assert": "component_exists", "target": {"designator": "R1"}}]}
+            sp.write_text(json.dumps(old), encoding="utf-8")
+            state = StudioState(FIXTURE, spec_path=sp)
+            httpd = ThreadingHTTPServer(("127.0.0.1", 0), _make_handler(state))
+            port = httpd.server_address[1]
+            thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+            thread.start()
+            try:
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/spec/save",
+                    data=json.dumps({"spec": {"schema_version": "1.0", "tests": []}}).encode("utf-8"),
+                    headers={"Content-Type": "text/plain;charset=UTF-8", "Origin": "https://attacker.example"},
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as cm:
+                    urllib.request.urlopen(req, timeout=10)
+                self.assertEqual(cm.exception.code, 403)
+                self.assertEqual(json.loads(sp.read_text(encoding="utf-8")), old)
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+                thread.join(timeout=10)
 
 
 class CliRc3Test(unittest.TestCase):
