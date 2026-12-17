@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-> **归档与当前口径说明：** 本页主体是第二轮发行整改时点的记录，文中“尚未发布”“本轮未录制”描述当时阶段；CC1 历史 Pre-release `competition-rc1` 与视频是历史发布事实；历史 **v0.2.0** 已作为 unsigned Pre-release 发布（提交 `caa6932…`、annotated tag `v0.2.0`、Release id `486568183`）。**当前源码已进入尚未发布的 v0.2.1 开发候选（unsigned prerelease 草案，签名不列为目标）；无 v0.2.1 tag/Release/已上传附件或最终全量通过声明。** v0.2.0 发布后的维护含 CI/测试/打包、无运行时变化，不只是 docs-only；当前 v0.2.1 开发候选含运行时修复。历史 v0.3.2 已发布包与当时本地重建哈希不同；真实 EDA 客户端 v0.3.2、独立干净 Windows 虚拟机、模型重测与 REAL 最终验收未完成；历史旗舰 PNG 未清偿，FIX40 视频简介未改。v0.2.1 证据归档隐私修复见[证据对账](../../evidence/RECONCILIATION.md)。现行状态只以[状态页](../RELEASE_STATUS.md)和根 [README](../../README.md)为准。
+> **归档与当前口径说明：** 本页主体是第二轮发行整改时点的记录，文中“尚未发布”“本轮未录制”描述当时阶段；CC1 历史 Pre-release `competition-rc1` 与视频是历史发布事实；历史 **v0.2.0** 已作为 unsigned Pre-release 发布（提交 `caa6932…`、annotated tag `v0.2.0`、Release id `486568183`）。**v0.2.1 已作为 unsigned Pre-release 发布**：提交 `36d5e0d5917a20dbd5409f51c18d130006722a7e`、annotated tag 对象 `1b4d4466b84b86e3429f8a019403856fb42d9b46`、Release id `486652121`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1>（`prerelease=true`、`draft=false`）。两 EXE 实测 `NotSigned`；签名不列为 v0.2.1 目标。v0.2.0 发布后的维护含 CI/测试/打包、无运行时变化，不只是 docs-only；v0.2.1 含运行时修复。历史 v0.3.2 包与当时本地重建哈希不同，v0.2.1 复用同一 v0.3.2 资产；真实 EDA 客户端 v0.3.2、独立干净 Windows 虚拟机、模型重测与 REAL 最终验收未完成；历史旗舰 PNG 未清偿，FIX40 视频简介未改。v0.2.1 证据归档隐私修复见[证据对账](../../evidence/RECONCILIATION.md)。现行状态只以[状态页](../RELEASE_STATUS.md)和根 [README](../../README.md)为准。
 
 > 审计范围：第二轮发行整改候选源码树、公开文档、公开截图、冻结发行附件、Project REAL 展示包。  
 > 审计日期：2026-12-17。只检查本候选涉及的文件，不浏览其他私人目录；发现问题只报告位置与类型，不在报告中复述实际凭据。
@@ -45,7 +45,7 @@
 
 ### D. 影响首次体验的引用
 
-在第二轮发行整改时点，公开根 README、快速开始、评委指南、Windows/扩展入口、Release 候选说明已按当时状态修正命令、版本号、哈希与统计口径。随后 CC1 曾公开发行；其冻结说明保留为历史。v0.2.0 已作为 unsigned Pre-release 发布（提交 `caa6932…`、annotated tag `v0.2.0`、Release id486568183）；发布后先有文档回填，随后 CI、测试、打包可移植性维护**无运行时变化、含 CI/测试/打包维护，不只是 docs-only**，不改已发布资产。当前已进入含运行时修复的 v0.2.1 开发候选，尚未发布；现行资产/限制以[发布与证据状态](../RELEASE_STATUS.md)与根 README 为准。历史未签名；真实 EDA 客户端 v0.3.2/独立干净 Windows VM/模型重测/REAL 最终验收仍未完成，历史旗舰 PNG 未清偿，FIX40 视频简介未改。v0.2.1 候选已删除旧 easyeda 独立目录并新增明确 MIT 派生 `mit-example`，但仍有 11 个旧 easyeda 派生 fixture 目录、265 个当前文件与无明确许可旧例逐字节相同且无 NOTICE；仅 `typec-breath-led` 与 `mit-example` 来源已确认，残余派生待权利方确认/重派生、未清偿，旧历史未清除，见[来源事实](THIRD_PARTY_PROVENANCE.md) §2.2。
+在第二轮发行整改时点，公开根 README、快速开始、评委指南、Windows/扩展入口、Release 候选说明已按当时状态修正命令、版本号、哈希与统计口径。随后 CC1 曾公开发行；其冻结说明保留为历史。v0.2.0 已作为 unsigned Pre-release 发布（提交 `caa6932…`、annotated tag `v0.2.0`、Release id486568183）；发布后先有文档回填，随后 CI、测试、打包可移植性维护**无运行时变化、含 CI/测试/打包维护，不只是 docs-only**，不改已发布资产。v0.2.1 含运行时修复，已提交 `36d5e0d…` 并作为 unsigned Pre-release 发布（tag 对象 `1b4d446…`、Release id486652121）；现行资产/限制以[发布与证据状态](../RELEASE_STATUS.md)与根 README 为准。两版 EXE 实测均未签名；真实 EDA 客户端 v0.3.2/独立干净 Windows VM/模型重测/REAL 最终验收仍未完成，历史旗舰 PNG 未清偿，FIX40 视频简介未改。v0.2.1 已删除旧 easyeda 独立目录并新增明确 MIT 派生 `mit-example`，但仍有 11 个旧 easyeda 派生 fixture 目录、265 个当前文件与无明确许可旧例逐字节相同且无 NOTICE；仅 `typec-breath-led` 与 `mit-example` 来源已确认，残余派生待权利方确认/重派生、未清偿，旧历史未清除，见[来源事实](THIRD_PARTY_PROVENANCE.md) §2.2。
 
 ### E. 冻结文件与后续分发边界
 
@@ -80,14 +80,14 @@
 
 以下文件位于产品指纹或样例指纹覆盖范围。为保持 `product_source_fingerprint = bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc`、`verification_samples_fingerprint = 53d3fa14a6681e92d0739d73bf60f3577f2adc9fc28526609b2ba3e013003498` 与冻结二进制对应关系，本轮**没有修改**它们：
 
-- `packaging/windows/README.md`：第二轮冻结时点保留的历史构建说明；当前 v0.2.1 候选由打包代理更新构建/版本与预览口径，公开入口仍为 `docs/final/windows/BUILD.md`。
-- `packaging/windows/docs/CANDIDATE.txt`、旧构建说明：历史 v0.2.0/CC1 冻结包内文本保持已发布原样；当前候选源文件已按 v0.2.1 unsigned prerelease 发布包口径更新，不再使用“尚未发布”旧占位。公开文档说明了历史包与当前源文件的区别。
+- `packaging/windows/README.md`：第二轮冻结时点保留的历史构建说明；v0.2.1 的构建/版本与预览口径由打包代理更新并已用于发布构建，公开入口仍为 `docs/final/windows/BUILD.md`。
+- `packaging/windows/docs/CANDIDATE.txt`、旧构建说明：历史 v0.2.0/CC1 冻结包内文本保持已发布原样；v0.2.1 源文件已按 unsigned prerelease 发布包口径更新并用于发布构建，不再使用“尚未发布”旧占位。公开文档说明了历史包、当前源文件与已发布 v0.2.1 包的区别。
 - `extensions/lceda/README.md`、`extensions/lceda/docs/*`：扩展冻结版本的历史验收/迁移文档；公开入口改用 `docs/final/extension/` 下的重写指南。
 - `extensions/lceda/docs/research/*`：项目自写研究笔记（不是整页抓取副本），含历史内部留档引用；不构成个人隐私或凭据泄露。
 - `packaging/windows/launcher/` 中的系统目录、程序目录、本地路由与盘符字符串，以及部分测试中的扫描器自测：平台标准路径、路由或合成断言，不是个人账号信息。
 - **测试文件中的真实开发机路径（已单独核查）**：`tests/test_annular_regression.py:16` 的 `FLAGSHIP = Path(r"D:\dshwork\rc3-demo-flagship\before")` 和 `tests/test_hardware_constraints.py:20` 的 `PROMPT_BADGE = Path(r"D:\dshwork\tmp-realscan\prompt-badge-4layer\board\rev3-4layer")` 是真实本机工作区路径，用于 `skipUnless` 可选外部工程测试，不是合成夹具；未包含用户名或凭据。为保持样例指纹本轮不修改，建议未来版本改为环境变量/命令行参数（会改变样例指纹，需 YG 批准）。`tests/competition/test_gate_helpers.py:87-95` 则是**合成测试数据**（假路径、假 OpenAI/AWS key、假私钥头），不是真实个人路径或真实凭据。详见 [TEST_PRIVACY_NOTES.md](TEST_PRIVACY_NOTES.md)。
 
-已发布冻结附件内的历史文档保持原样；当前 v0.2.1 候选的打包/状态文档按未发布候选口径维护，不把历史包内文字当作当前状态。公开入口与状态口径由 `docs/RELEASE_STATUS.md`、根 README 与历史 Release 记录区分维护。
+已发布冻结附件内的历史文档保持原样；v0.2.1 的打包/状态文档按 unsigned prerelease 发布口径维护，不把历史包内文字当作当前状态。公开入口与状态口径由 `docs/RELEASE_STATUS.md`、根 README 与历史 Release 记录区分维护。
 
 ## 6. 截图与视频来源
 

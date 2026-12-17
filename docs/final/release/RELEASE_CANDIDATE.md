@@ -2,7 +2,7 @@
 
 > **历史状态（整改后）：** 本页只记录 CC1 冻结项目方验收与旧 Pre-release `competition-rc1`，不是当前 main 状态，也不是新修复版说明。现行口径仅以[发布与证据状态](../../RELEASE_STATUS.md)为准。
 > **历史发行身份：** 解引用提交 `6e9be39155794273e3c28d58944543b904e54903`；Git Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`；旧记录称公开源码 1253 文件。
-> `main` 在旧标签之后已有修复提交 `2aa7131`、`3e7e73b`、`d59c207`、`e397c12`、`1012499` 与历史 v0.2.0 产品基线 `caa6932…`；**v0.2.0 已作为 unsigned Pre-release 发布**（annotated tag `v0.2.0` 对象 `ccaf0dc…`，Release id486568183，资产/哈希见[当前状态](../../RELEASE_STATUS.md)与 [v0.2.0 历史发行说明](../../release/V0.2.0_RELEASE_NOTES.md)）。v0.2.0 发布后先有文档回填，随后 CI/测试/打包维护无运行时变化、含 CI/测试/打包维护（不只是 docs-only），不移动旧标签、不替换旧附件。**当前源码已进入尚未发布的 v0.2.1 开发候选（unsigned prerelease 草案，签名不列为目标）**，尚无 v0.2.1 tag/Release/最终全量通过或新包事实，见[候选草案](../../RELEASE_NOTES.md)。旧 `competition-rc1` Release id485689953 原 tag/附件未动，正文已 PATCH 历史/缺陷/替代声明并保留原正文。历史 v0.2.0/EDA 客户端 v0.3.2、独立干净 Windows VM、0.2.0 与 v0.2.1 模型重测、REAL 最终 JSON 未完成；旧 easyeda 独立样例目录已从 v0.2.1 当前树删除并新增明确 MIT 派生 `mit-example`，但仍有 11 个旧 easyeda 派生 fixture 目录、265 个当前文件与原无许可样例逐字节相同且无 NOTICE（残余许可风险未清偿、待权利方确认/重派生）；历史旧权利方许可未确认、旧附件未清除；历史旗舰 PNG 未清偿、FIX40 视频简介未改；不称全部/独立验收完成。
+> `main` 在旧标签之后已有修复提交 `2aa7131`、`3e7e73b`、`d59c207`、`e397c12`、`1012499`；历史 **v0.2.0** 已作为 unsigned Pre-release 发布（产品基线 `caa6932…`，annotated tag 对象 `ccaf0dc…`，Release id486568183，见 [v0.2.0 历史发行说明](../../release/V0.2.0_RELEASE_NOTES.md)）。**当前 v0.2.1 已作为 unsigned prerelease 发布**：产品提交 `36d5e0d…`、annotated tag 对象 `1b4d446…`、Release id486652121，[v0.2.1 Release](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1)，正式说明见 [v0.2.1 公开发行说明](../../RELEASE_NOTES.md)与[发布状态](../../RELEASE_STATUS.md)；两 EXE 实测 `NotSigned`，签名非目标。v0.2.0 发布后先有文档回填，随后 CI/测试/打包维护无运行时变化、含 CI/测试/打包维护（不只是 docs-only），不移动旧标签、不替换旧附件；之后进入含运行时修复的 v0.2.1。旧 `competition-rc1` Release id485689953 原 tag/附件未动，正文已 PATCH 历史/缺陷/替代声明并保留原正文。历史 v0.2.0/EDA 客户端 v0.3.2、独立干净 Windows VM、0.2.0 与 v0.2.1 模型重测、REAL 最终 JSON 未完成；v0.2.1 已删除旧 easyeda 独立目录并新增明确 MIT 派生 `mit-example`，但仍有 11 个旧 easyeda 派生 fixture 目录、265 个当前文件与原无许可样例逐字节相同且无 NOTICE（残余许可风险发布后未清偿、待权利方确认/重派生）；历史旧权利方许可未确认、旧附件未清除；历史旗舰 PNG 未清偿、FIX40 视频简介未改；不称全部/独立验收完成。
 
 ## 1. 发行身份
 
@@ -37,7 +37,7 @@
 - **Windows 便携版**：ZIP 1230 项内容哈希全过；74 项本机 WebView2 DOM 回归 0 失败；独立验收复核四外部工程 CLI 对照、八视图、并发实例、报告与退出。**未在干净 Windows 虚拟机复验。**
 - **EDA 扩展**：v0.3.1 包校验通过，真实客户端 V4.1.123 历史验收覆盖 R1 物料错误与定位回读。独立重建按源码形态区分：发行源码 ZIP 的原始字节重建 **14/14 entry 内容字节一致**；Git LF 检出树重建 **9/14 entry 字节一致**，另 5 个仅 CRLF→LF 差异，规范化后内容一致。ZIP 容器 SHA256 因时间戳等元数据不同而不同，比较单位是逐 entry 内容哈希；冻结 `.eext` 未改。最终独立验收未重新安装到客户端。
 - **Project REAL（旧记录/内部研究）**：V2.1 展示包 24/24 是作者历史核查记录，不是公开可全量复现的独立验收；内部新核心重跑摘要 75 PASS / 8 FAIL / 2 INCONCLUSIVE、十次 8 FAIL + 2 INC 的来源是内部 summary，**正式最终 JSON 待产出**且 main 核心已再变，不称新核心最终验收。详见[内部对照记录](../evidence/RELIABILITY_COMPARISON.md)。
-- **多模型兼容性（降级为加工案例）**：CC1 发行后补充的是作者经第三方中转/渠道调用后整理的加工答案；渠道返回七个模型 ID，作者记录 28 份回答、27 份符合其判据、六个模型 ID 归档 4/4、MiniMax 3/4（M2 含可机械复核的 ID 抄写差异）。公开包没有原始 HTTP 回执/请求头/渠道签名，上游身份未认证；**不等同官方认证，v0.2.0 与 v0.2.1 候选均未重测**，不称「六家全部通过/已兼容最新版」。本地脚本只核归档完整性/字面输入与标签一致性/有限 ID 探针并有明确局限，见 [CC1 案例归档](../../cc1-matrix/README.md)与[证据对账](../../../evidence/RECONCILIATION.md)。
+- **多模型兼容性（降级为加工案例）**：CC1 发行后补充的是作者经第三方中转/渠道调用后整理的加工答案；渠道返回七个模型 ID，作者记录 28 份回答、27 份符合其判据、六个模型 ID 归档 4/4、MiniMax 3/4（M2 含可机械复核的 ID 抄写差异）。公开包没有原始 HTTP 回执/请求头/渠道签名，上游身份未认证；**不等同官方认证，v0.2.0 与 v0.2.1 均未重测**，不称「六家全部通过/已兼容最新版」。本地脚本只核归档完整性/字面输入与标签一致性/有限 ID 探针并有明确局限，见 [CC1 案例归档](../../cc1-matrix/README.md)与[证据对账](../../../evidence/RECONCILIATION.md)。
 
 ## 4. 已知边界
 
@@ -47,7 +47,7 @@
 4. 采购权威判定仅覆盖冻结快照内 3 条贴片电阻；其余料号待核实，不猜测电气参数。
 5. 旧基线/旧规格迁移是预期保护行为，不静默 PASS；需重建 v2 基线或补齐 `full_sha256` 外部锚。
 6. Project REAL 是内部研究展示，第三方规格/基线、交付、原始 runs/官方回执未公开，不能全量复现十次；T03/T06 披露仅按加工审计引文强度（T03 较弱、未点名 PARTTYPE），不称最终新核心验收。
-7. 旧 CC1 Windows 二进制未签名，脏构建披露见前；CC1/历史 v0.2.0 发布时 easyeda 示例许可待确认、旧 v0.3.1 扩展未内嵌 Apache 全文。v0.2.1 当前候选已删除旧 easyeda 独立目录并新增明确 MIT 派生样例 `mit-example`，但仍有 11 个旧 easyeda 派生 fixture 目录、265 个文件与原无许可样例逐字节相同且无 NOTICE，残余许可风险未清偿、待权利方确认/重派生（旧权利方未确认、历史附件/Git 历史未清除，不称全部替换/许可清零）；历史 rc3 标签旗舰 PNG 仍未清偿。详见[第三方来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)与[许可审计](../../legal/THIRD_PARTY_LICENSES.md)。
+7. 旧 CC1 Windows 二进制未签名，脏构建披露见前；CC1/历史 v0.2.0 发布时 easyeda 示例许可待确认、旧 v0.3.1 扩展未内嵌 Apache 全文。v0.2.1 已删除旧 easyeda 独立目录并新增明确 MIT 派生样例 `mit-example`，但仍有 11 个旧 easyeda 派生 fixture 目录、265 个文件与原无许可样例逐字节相同且无 NOTICE，残余许可风险发布后未清偿、待权利方确认/重派生（旧权利方未确认、历史附件/Git 历史未清除，不称全部替换/许可清零）；历史 rc3 标签旗舰 PNG 仍未清偿。v0.2.1 两 EXE 实测 `NotSigned`、签名非目标。详见[第三方来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)与[许可审计](../../legal/THIRD_PARTY_LICENSES.md)。
 
 ## 5. 历史公开发行记录（本次未更新线上 Release）
 
@@ -55,7 +55,7 @@
 - 正式主视频 V2.1 已在 [B 站](https://www.bilibili.com/video/BV1BFmozxEVS/)公开；社区短片 V2.1 已制作并锁定。
 - 发行后补充的加工诊断案例在 [docs/cc1-matrix](../../cc1-matrix/README.md)（非官方认证/未重测修复版）。
 - EDA 扩展附件已随 Release 提供；扩展广场审核、技术文章审核与正式赛事申报属于外部流程，以对应平台实际状态为准，本仓库不将其表述为必然已上架或已提交。
-- 上述「功能保持冻结」只描述当时发行阶段，不代表其后 main 现状；后续已有源码修复与历史 v0.2.0 发布，当前 main 为尚未发布的 v0.2.1 开发候选，最终冻结版本须独立验证/构建/发布，不复用 CC1 身份、哈希或验收结论。
+- 上述「功能保持冻结」只描述当时发行阶段，不代表其后 main 现状；后续已有源码修复与 v0.2.0、v0.2.1 发布，v0.2.1 已作为 unsigned prerelease 发布（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id486652121），不复用 CC1 身份、哈希或验收结论。
 
 ## 6. 参赛话题
 

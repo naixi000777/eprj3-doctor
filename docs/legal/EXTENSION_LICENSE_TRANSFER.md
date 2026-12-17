@@ -1,6 +1,6 @@
 # EDA 扩展许可传递说明（v0.3.2 已随 v0.2.0 发布）
 
-> **状态（历史 v0.2.0 扩展事实；v0.2.1 尚未发布新扩展）：** 本页记录历史 v0.2.0 已作为 GitHub unsigned Pre-release 发布（Release id `486568183`，<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0>）时的扩展 **v0.3.2**：已作为 Release 资产 `eprj3-doctor_v0.3.2.eext` 上传，69,382 B，**发布附件 SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`**（GitHub API digest）。当前源码已进入尚未发布的 v0.2.1 开发候选（unsigned prerelease 草案，签名不列为目标），尚无新扩展附件发布/构建事实，不把本页历史事实充当 v0.2.1 新包验证。历史冻结 v0.3.1 `.eext` 没有内嵌 Apache-2.0 全文，旧 Release 的 companion 不改变旧包事实；旧 `competition-rc1` Release id `485689953` 的 tag/附件未撤，正文已 PATCH 加历史预发行/缺陷/由 v0.2.0 替代声明并保留原正文。工程说明不是法律意见；模板许可内嵌事实不等于其他许可/法务全部确认。
+> **状态（v0.3.2 资产由 v0.2.0 发布，并在 v0.2.1 Release 复用）：** 本页记录扩展 **v0.3.2** 的许可传递事实：已作为 v0.2.0 GitHub unsigned Pre-release（Release id `486568183`，<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0>）资产 `eprj3-doctor_v0.3.2.eext` 上传，69,382 B，**SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`**（GitHub API digest）。v0.2.1 已作为 unsigned prerelease 发布（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id `486652121`）；扩展源码 v0.2.0→v0.2.1 diff 为空，v0.2.1 Release 复用同一 `.eext` 资产，不是新构建字节，不扩大为新的真实客户端验证；两产品版本 EXE 实测 `NotSigned`，签名不列为 v0.2.1 目标。历史冻结 v0.3.1 `.eext` 没有内嵌 Apache-2.0 全文，旧 Release 的 companion 不改变旧包事实；旧 `competition-rc1` Release id `485689953` 的 tag/附件未撤，正文已加历史预发行/缺陷/由 v0.2.0 替代声明并保留原正文。工程说明不是法律意见；模板许可内嵌事实不等于其他许可/法务全部确认。
 
 ## 1. 已核来源事实
 
@@ -23,6 +23,6 @@
 
 ## 3. 分发边界
 
-- 历史 v0.3.2 已随 v0.2.0 unsigned Pre-release 实际提供，下载以 [Release 页面](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0)与 API digest 为准；v0.2.0 发布时回填和随后 CI/测试/打包维护未改上传资产（维护无运行时变化、含 CI/测试/打包，不只是 docs-only）。当前 v0.2.1 尚未构建/发布新扩展；后续若实际发布，只可把新构建物按新版本重新登记真实 hash，不覆盖已上传资产身份。
+- v0.3.2 已随 v0.2.0 unsigned Pre-release 实际提供，并在已发布的 v0.2.1 unsigned Pre-release 中复用同一资产，下载以 [v0.2.1 Release 页面](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1)与 API digest 为准；v0.2.0 发布时回填和随后 CI/测试/打包维护未改上传资产（维护无运行时变化、含 CI/测试/打包，不只是 docs-only）。v0.2.1 复用原因与资产摘要见[发布状态](../RELEASE_STATUS.md)；不复称新构建，不覆盖已上传资产身份。
 - 旧 v0.3.1 历史附件保留未撤，旧 Release 正文已有替代/缺陷声明；旧 companion 只属历史发布补救。
-- 历史 rc3 旗舰 PNG 未清偿仍开放；旧 easyeda 示例在 v0.2.0 发布时许可待确认，v0.2.1 当前候选已删除旧独立目录并新增明确 MIT 派生 `mit-example`，但专项审计仍有 11 个旧 easyeda 派生 fixture 目录、265 个文件与无明确许可旧例逐字节相同且无 NOTICE，残余许可风险未清偿、待 lead 另评；旧权利方未确认、历史附件/Git 历史未清除（见[来源事实](THIRD_PARTY_PROVENANCE.md) §2.2）。详见[发布与证据状态](../RELEASE_STATUS.md)与[许可审计](THIRD_PARTY_LICENSES.md)。
+- 历史 rc3 旗舰 PNG 未清偿仍开放；旧 easyeda 示例在 v0.2.0 发布时许可待确认，v0.2.1 已删除旧独立目录并新增明确 MIT 派生 `mit-example`，但专项审计仍有 11 个旧 easyeda 派生 fixture 目录、265 个文件与无明确许可旧例逐字节相同且无 NOTICE，残余许可风险发布后仍未清偿、待权利方确认/重派生；旧权利方未确认、历史附件/Git 历史未清除（见[来源事实](THIRD_PARTY_PROVENANCE.md) §2.2）。详见[发布与证据状态](../RELEASE_STATUS.md)与[许可审计](THIRD_PARTY_LICENSES.md)。

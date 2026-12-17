@@ -1,8 +1,8 @@
-"""v0.2.1 文档口径、许可披露与证据归档隐私回归。
+"""v0.2.1 已发布文档口径、许可披露与证据归档隐私回归。
 
-这些测试读取当前仓库的真实文档/元数据/证据账本，只锁定诚实口径：
-v0.2.1 是未发布的 unsigned prerelease 草案；v0.2.0 发布与验证仅属历史；
-旧 easyeda 派生许可风险未清偿；历史敏感 raw 不再随当前树提供但旧哈希锚不伪造。
+锁定实际发布事实：v0.2.1 已作为 unsigned prerelease 发布；tag 源本地全量绿、
+首次托管 CI 的测试可移植性问题与随后 a4dee41 tests-only 维护的全绿如实区分；
+v0.2.0/CC1 仅为历史；旧 easyeda 派生许可残余未清偿；历史敏感 raw 不再随当前树提供。
 """
 from __future__ import annotations
 
@@ -20,6 +20,16 @@ RAW_REL = "evidence/archive/pre-publication/docs/ai-runs/google-adapter-identity
 CURRENT_REL = "docs/ai-runs/google-adapter-identity.txt"
 OLD_RAW_SHA = "f9b6327ce484da9c41835cf5643c0fcccae004da2196d78483653b32e661f379"
 CURRENT_SHA = "3e5d8c5dec1e61d5fd15764041dd6a1243aa142afcaa7eb84801d3c25ba771c3"
+COMMIT = "36d5e0d5917a20dbd5409f51c18d130006722a7e"
+TAG_OBJECT = "1b4d4466b84b86e3429f8a019403856fb42d9b46"
+RELEASE_URL = "https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1"
+V021_ASSETS = {
+    "wheel": "f9d02857047e518308143e64d4b3aee863e703d111ae3f93587fd7c5aa2584c5",
+    "windows": "815b4ba9aebdf3463f047f4813f130b98b96147f4089d6e1ef5162a8117f5d4f",
+    "extension": "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38",
+    "source": "717fdb045fb429ee8ae0d6112f61577a7a203296ab52e3b68a79b88d625cf08c",
+    "sums": "31d22321b48641f4f559a8a646bd18fbd3f47c138b4ddae7f35555b7b490c46b",
+}
 
 
 def read(rel: str) -> str:
@@ -31,30 +41,36 @@ def sha256(path: Path) -> str:
 
 
 class V021ReleaseIdentityTests(unittest.TestCase):
-    def test_candidate_is_unreleased_unsigned_prerelease_draft(self) -> None:
+    def test_published_unsigned_prerelease_identity(self) -> None:
         status = read("docs/RELEASE_STATUS.md")
         notes = read("docs/RELEASE_NOTES.md")
         acc = read("ACCEPTANCE.md")
         readme = read("README.md")
-        self.assertIn("v0.2.1 开发候选，尚未发布", status.splitlines()[0])
+        self.assertIn("v0.2.1 已发布回填", status.splitlines()[0])
+        self.assertIn("v0.2.1 修复候选已作为 unsigned prerelease（未签名 GitHub Pre-release）公开发行", status)
         for text in (status, acc, notes, readme):
-            self.assertIn("v0.2.1", text)
-            self.assertIn("unsigned prerelease", text)
-            self.assertIn("尚未发布", text)
-            self.assertIn("签名不列为 v0.2.1 目标", text)
-        title = notes.splitlines()[0]
-        self.assertIn("草案", title)
-        self.assertIn("尚未发布", title)
-        self.assertNotIn("已发布", title)
-        self.assertIn("不是已发生的发行记录", notes)
-        self.assertIn("本草案**不声称 v0.2.1 已通过全量测试**", notes)
+            for phrase in ("v0.2.1", "unsigned prerelease", COMMIT, TAG_OBJECT,
+                           "486652121", RELEASE_URL, "prerelease=true", "draft=false",
+                           "NotSigned", "a4dee41", "50098405085"):
+                self.assertIn(phrase, text)
+            for digest in V021_ASSETS.values():
+                self.assertIn(digest, text)
+            for stale in ("v0.2.1 开发候选", "v0.2.1 候选草案", "v0.2.1 尚未发布",
+                          "无 `v0.2.1` tag", "无 v0.2.1 tag", "尚未创建 `v0.2.1` tag",
+                          "<PUBLISH_COMMIT>", "<WHEEL_SHA256>"):
+                self.assertNotIn(stale, text)
+        self.assertEqual(notes.splitlines()[0],
+                         "# EPRJ3 Doctor Studio v0.2.1 公开发行说明（unsigned prerelease）")
+        for stale in ("草案", "尚未发布", "不是已发生的发行记录", "不声称 v0.2.1 已通过全量测试"):
+            self.assertNotIn(stale, notes)
         self.assertIn("不宣称全部验收或独立最终验收完成", acc)
-        for text in (status, acc, notes):
-            self.assertNotIn("<PUBLISH_COMMIT>", text)
-            self.assertNotIn("<WHEEL_SHA256>", text)
-            self.assertNotIn("v0.2.1 已正式发布", text)
+        self.assertIn("discovered **1001**", status)
+        self.assertIn("passed **999**", status)
+        self.assertIn("skipped **2**", status)
+        self.assertIn("12 个 fixtures 全 PASS", status)
+        self.assertIn("清单 **244 项**", status)
 
-    def test_package_metadata_and_candidate_use_candidate_release_wording(self) -> None:
+    def test_package_metadata_and_candidate_use_published_wording(self) -> None:
         self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.2\.1"$')
         self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.2\.1"$')
         candidate = read("packaging/windows/docs/CANDIDATE.txt")
@@ -64,23 +80,39 @@ class V021ReleaseIdentityTests(unittest.TestCase):
         for stale in ("0.2.0 — 修复发行候选", "尚未公开发布", "尚未发布", "0.2.0 修复发行候选"):
             self.assertNotIn(stale, candidate)
         status = read("docs/RELEASE_STATUS.md")
-        for phrase in ("包内元数据 / CANDIDATE", "生成 wheel 时 METADATA 版本由源码版本派生",
-                       "预期为 0.2.1", "当前尚未声称已有冻结构建", "不是已上传附件哈希"):
+        for phrase in ("包内元数据/CANDIDATE 实测", "wheel 隔离安装后", "31 个产品文件",
+                       "METADATA/CLI", "两 EXE 仍为 `NotSigned`", "1230 文件哈希/manifest 通过",
+                       "8/8 声明视图"):
             self.assertIn(phrase, status)
         build = read("docs/final/windows/BUILD.md")
-        for phrase in ("METADATA", "CANDIDATE", "release-0.2.1", "unsigned prerelease", "尚未完成冻结构建"):
+        for phrase in ("v0.2.1 已发布 unsigned prerelease", "CANDIDATE", "release-0.2.1",
+                       "20,326,801 B", V021_ASSETS["windows"], "NotSigned", "1230", "8/8"):
             self.assertIn(phrase, build)
 
-    def test_post_release_maintenance_is_not_described_as_docs_only(self) -> None:
-        for rel in ("README.md", "docs/RELEASE_STATUS.md", "docs/final/product/VERSION_RELATIONS.md"):
+    def test_post_release_maintenance_and_hosted_ci_facts(self) -> None:
+        for rel in ("README.md", "ACCEPTANCE.md", "docs/RELEASE_STATUS.md",
+                    "docs/RELEASE_NOTES.md", "docs/final/product/VERSION_RELATIONS.md"):
             text = read(rel)
             with self.subTest(doc=rel):
                 self.assertIn("无运行时变化", text)
                 self.assertRegex(text, r"CI[、/，, ]+测试[、/，, ]+打包")
+                self.assertIn("a4dee41", text)
+                self.assertIn("50098405085", text)
+                self.assertIn("REF_DANGLING", text)
                 self.assertNotIn("发布后 main 仅做文档回填", text)
                 self.assertNotIn("本次只做 docs-only 回填", text)
-        self.assertIn("含 CI/测试/打包维护", read("docs/RELEASE_STATUS.md"))
-        self.assertIn("已进入含运行时修复的 v0.2.1 开发候选", read("docs/RELEASE_STATUS.md"))
+        status = read("docs/RELEASE_STATUS.md")
+        for phrase in ("tag/发布源 `36d5e0d…` 的首次 GitHub Actions 失败",
+                       "仅因两个测试的跨平台假设", "tests/test_parser.py",
+                       "tests/test_v021_payload_schema.py", "不触产品运行时/已发布附件",
+                       "`completed/success`", "全部 **6 个 jobs** 成功",
+                       "ubuntu-latest", "windows-latest", "extension-verification",
+                       "upstream-compatibility", "不把后续 tests-only 的托管绿灯伪称为 tag 源首跑成功"):
+            self.assertIn(phrase, status)
+        self.assertIn("`36d5e0d…` 干净树本地实际 exit 0", status)
+        self.assertNotIn("tag 源首次托管 CI 已成功", status)
+        # a4dee41 仅被记为发布后 tests-only 可移植性维护，不被伪称 tag 本身。
+        self.assertNotIn("`a4dee41` 是 tag 源", status)
 
     def test_historical_v020_release_facts_are_preserved_but_not_current(self) -> None:
         hist = read("docs/release/V0.2.0_RELEASE_NOTES.md")
@@ -90,10 +122,14 @@ class V021ReleaseIdentityTests(unittest.TestCase):
                        "d9b77743fb7ed558ec41c4e91714c9471a606bbacf078cc1ec04f4fdcfe3a5a6",
                        "c6a18232025b21cad9bb8d9df3089c0808487e8d3f100bea17c8c9402a3beef6",
                        "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38",
-                       "不是 v0.2.1 候选的验证/构建/发布结果"):
+                       "不是 v0.2.1 的验证/构建/发布结果"):
             self.assertIn(phrase, hist)
-        self.assertIn("历史已发布 v0.2.0", read("README.md"))
-        self.assertNotIn("v0.2.0 修复候选已作为未签名 GitHub Pre-release 公开发行", read("docs/RELEASE_STATUS.md").split("## 2.", 1)[0])
+        status = read("docs/RELEASE_STATUS.md")
+        self.assertIn("历史已发布 v0.2.0", status)
+        self.assertIn("## 4. 历史已发布 v0.2.0（unsigned prerelease，历史基线）", status)
+        current = status.split("## 4.", 1)[0]
+        self.assertIn("v0.2.1 修复候选已作为 unsigned prerelease", current)
+        self.assertNotIn("v0.2.0 修复候选已作为未签名 GitHub Pre-release 公开发行", current)
 
 
 class V021BoundariesAndLicensingTests(unittest.TestCase):
@@ -105,18 +141,21 @@ class V021BoundariesAndLicensingTests(unittest.TestCase):
         for text in (status, notes):
             self.assertIn("未重测模型兼容性", text)
             self.assertIn("不等同任何厂商官方认证", text)
-            self.assertIn("内部研究展示", text)
+            self.assertIn("内部研究", text)
             self.assertIn("不可全量复现", text)
             self.assertIn("正式最终 JSON 待产出", text)
             self.assertIn("签名不列为 v0.2.1 目标", text)
+            self.assertIn("NotSigned", text)
         for text in (readme, acc):
             self.assertIn("未重测模型", text)
             self.assertIn("Project REAL", text)
             self.assertIn("正式最终 JSON", text)
             self.assertIn("待产出", text)
-            self.assertIn("签名不列为 v0.2.1 目标", text)
-        self.assertIn("v0.2.0 发布前/后及 v0.2.1 开发/候选均未重测模型兼容性", status)
-        self.assertIn("0.2.0 与 v0.2.1 开发/候选均未重测模型", readme)
+            self.assertIn("NotSigned", text)
+        self.assertIn("v0.2.0 发布前/后及 v0.2.1 开发/发布均未重测模型兼容性", status)
+        self.assertIn("0.2.0 与已发布的 v0.2.1 均未重测模型", readme)
+        self.assertIn("**v0.2.1 未重测模型兼容性**", notes)
+        self.assertIn("v0.2.1 未重测模型兼容性", acc)
         self.assertIn("T03 第 47 行", status)
         self.assertIn("T06 较完整披露", status)
 
@@ -135,8 +174,8 @@ class V021BoundariesAndLicensingTests(unittest.TestCase):
                 self.assertIn("未清偿", text)
                 self.assertNotIn("许可风险已清零", text)
                 self.assertNotIn("全部风险已清零", text)
-        for phrase in ("当前公开样本仅 `typec-breath-led`（MIT）与 `mit-example`（MIT 派生）来源已确认",
-                       "待权利方确认/重派生", "v0.2.1 未关闭的许可风险"):
+        for phrase in ("当前仅 `typec-breath-led` 与 `mit-example` 来源已确认",
+                       "待权利方确认/重派生", "v0.2.1 发布后仍未清偿的许可风险"):
             self.assertIn(phrase, status)
         for rel in ("docs/legal/THIRD_PARTY_PROVENANCE.md", "docs/legal/THIRD_PARTY_LICENSES.md"):
             text = read(rel)
@@ -144,8 +183,9 @@ class V021BoundariesAndLicensingTests(unittest.TestCase):
                 self.assertIn("265", text)
                 self.assertIn("未清偿", text)
                 self.assertIn("mit-example", text)
-        self.assertIn("第三方许可与示例替换", acc)
-        self.assertIn("未关闭风险", acc)
+        self.assertIn("第三方许可与残余风险", acc)
+        self.assertIn("发布后仍未清偿", acc)
+        self.assertIn("不得称全部替换/许可风险清零/已清偿", notes)
 
     def test_new_mit_fixture_is_real_and_old_direct_example_is_removed(self) -> None:
         self.assertFalse((REPO / "tests/fixtures/eprj3-example").exists())
@@ -254,7 +294,6 @@ class V021DocumentationLinkTests(unittest.TestCase):
                 target = target.split("#", 1)[0]
                 if not target:
                     continue
-                # 链接可能相对源文档；去掉百分号编码不在这批路径中使用。
                 resolved = (REPO / rel).parent.joinpath(target).resolve()
                 with self.subTest(doc=rel, target=raw_target):
                     self.assertTrue(resolved.exists(), f"{rel} -> {raw_target} ({resolved})")

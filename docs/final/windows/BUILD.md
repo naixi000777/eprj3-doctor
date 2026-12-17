@@ -1,6 +1,6 @@
 # Windows x64 便携版构建与验证
 
-> **当前状态（v0.2.1 开发候选，尚未发布）：** 源码版本已为 **0.2.1**，目标是 **unsigned prerelease**，签名不列为 v0.2.1 目标；尚未完成冻结构建或发布，本文不宣称已有 v0.2.1 ZIP/EXE、安装包哈希或全量构建验证结果。打包源 `CANDIDATE.txt` 已按 v0.2.1 unsigned prerelease 发布包口径更新（不再保留“尚未发布”旧占位）；生成 wheel 的 METADATA 版本与 Windows 包内版本资源/`_build_info`/CANDIDATE/文件哈希须在冻结构建中实测后由 lead 回填。
+> **当前状态（v0.2.1 已发布 unsigned prerelease）：** v0.2.1 已作为未签名 GitHub Pre-release 发布（提交 `36d5e0d5917a20dbd5409f51c18d130006722a7e`、annotated tag 对象 `1b4d4466b84b86e3429f8a019403856fb42d9b46`、Release id `486652121`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1>）。已上传 `EPRJ3-Doctor-Studio-Windows-x64.zip` **20,326,801 B，SHA256 `815b4ba9aebdf3463f047f4813f130b98b96147f4089d6e1ef5162a8117f5d4f`**。从洁净 `36d5e0d…` 重建：`_build_info` `dirty=false`、`dirty_files=0`、core `0.2.1`、tag `release-0.2.1`、inputs 59、input_fingerprint `5105939df2f0c6041cc82c09090ff0b114192dbb90e193b5dd28d4152c6a3788`；两 EXE FileVersion `0.2.1.0`、ProductVersion `0.2.1`、**`NotSigned`**；包内 CANDIDATE 为 v0.2.1 unsigned prerelease 口径，1230 文件哈希/manifest 通过；实际启动内置 EXE API 的 8/8 声明视图均符合预期。签名不列为 v0.2.1 目标，不称已签名或正式稳定版；独立干净 Windows VM 最终验收未执行。本次发布后文档回填不改源码、构建物或附件。
 >
 > **历史 v0.2.0：** v0.2.0 已作为 unsigned Pre-release 发布：已上传 `EPRJ3-Doctor-Studio-Windows-x64.zip` 20,265,911 B，SHA256 `c6a18232…beef6`；历史洁净 HEAD `caa6932…` 重建 `_build_info` 记 core0.2.0、tag `release-0.2.0`、两 EXE FileVersion0.2.0.0/ProductVersion0.2.0、当时 `NotSigned`，历史包内1230文件哈希通过；真实 EDA 客户端 v0.3.2 复验与独立干净 Windows VM 验收未执行。历史资产与限制见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.0 历史发行说明](../../release/V0.2.0_RELEASE_NOTES.md)。
 > 工具链实测环境：Windows 11 x64、Python 3.11.9、PyInstaller 6.22.3、pywebview 6.2.1、Node.js 不需要用于此构建。
@@ -63,8 +63,8 @@ pwsh -File packaging\windows\build.ps1 `
 
 ## 4. 打包与隐私说明
 
-- 包内 `samples/` 来自仓库中已署名的 MIT fixture 与测试 fixture；`samples/NOTICE.md` 保留来源与 MIT 全文。历史 v0.2.0 发布时仍包含许可待确认的 easyeda 示例；v0.2.1 候选已删除旧独立目录并新增明确 MIT 派生 `mit-example`、迁移相关引用，但当前树仍有 11 个旧 easyeda 派生 fixture 目录、265 个文件与原无许可样例逐字节相同且无 NOTICE，残余许可风险未清偿、待权利方确认/重派生，不称许可清零。实际来源与 hash 见[第三方来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)与 fixture NOTICE；冻结构建后应重新核验实际打入包内的样本/Notice，不把历史包当新包，也不假设当前打包已自动排除全部同源派生残留。
+- 包内 `samples/` 来自仓库中已署名的 MIT fixture 与测试 fixture；`samples/NOTICE.md` 保留来源与 MIT 全文。历史 v0.2.0 发布时仍包含许可待确认的 easyeda 示例；v0.2.1 已删除旧独立目录并新增明确 MIT 派生 `mit-example`、迁移相关引用，但当前发布树仍有 11 个旧 easyeda 派生 fixture 目录、265 个文件与原无许可样例逐字节相同且无 NOTICE，残余许可风险发布后仍未清偿、待权利方确认/重派生，不称许可清零。实际来源与 hash 见[第三方来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)与 fixture NOTICE；已发布 v0.2.1 包的样本/Notice 以实际上传附件为准，不从当前树回写历史包或假设许可风险已消除。
 - 核心引擎只监听本机回环地址；工程只读解析，不修改原始工程。
 - 普通发行不开启调试探针；诊断信息不包含工程内容与完整工程路径。
-- v0.2.1 目标是 unsigned prerelease，签名不列为目标；任何未签名候选都不称已签名或正式稳定版。冻结构建后按实际 Authenticode 状态记录，不预填实测结论；发布时应同时公布经核验的 SHA256、来源与限制。
+- v0.2.1 已发布为 unsigned prerelease，签名不列为目标；两 EXE 实测 `NotSigned`，不称已签名或正式稳定版。发布事实与核验过的 SHA256、来源和限制以[发布与证据状态](../../RELEASE_STATUS.md)及 [v0.2.1 公开发行说明](../../RELEASE_NOTES.md)为准。
 - 包内第三方声明由 `packaging/windows/make_notices.py` 根据构建 venv 的包元数据生成；公开许可审计与未决项见 [第三方许可审计](../../legal/THIRD_PARTY_LICENSES.md)。
