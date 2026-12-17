@@ -2,6 +2,8 @@
 
 #嘉立创EDA AI生态热身赛
 
+> **归档说明：** 本页是第二轮发行整改时点的审计记录；文中“尚未发布”“本轮未录制”等描述当时阶段，不代表最终状态。CC1 随后已作为 GitHub Pre-release `competition-rc1` 公开发布，正式主视频 V2.1 已公开；当前状态与入口以根 [README](../../README.md) 和[目标验收表](../final/product/ACCEPTANCE_TABLE.md)为准。
+
 > 审计范围：第二轮发行整改候选源码树、公开文档、公开截图、冻结发行附件、Project REAL 展示包。  
 > 审计日期：2026-12-17。只检查本候选涉及的文件，不浏览其他私人目录；发现问题只报告位置与类型，不在报告中复述实际凭据。
 
@@ -42,13 +44,13 @@
 
 ### D. 影响首次体验的引用
 
-公开根 README、快速开始、评委指南、Windows/扩展入口、Release 候选说明已统一为「公开发行候选，尚未发布」状态，并修正命令、版本号、哈希与统计口径。旧内部流程文档不再作为普通用户入口。
+在第二轮发行整改时点，公开根 README、快速开始、评委指南、Windows/扩展入口、Release 候选说明已按当时状态修正命令、版本号、哈希与统计口径。随后 CC1 已公开发行，最终状态已统一更新至根 README、[评委指南](../final/judges/JUDGES_3MIN.md)、[快速开始](../final/quickstart/QUICKSTART.md)、[目标验收表](../final/product/ACCEPTANCE_TABLE.md)与[发行记录](../final/release/RELEASE_CANDIDATE.md)；旧内部流程文档不再作为普通用户入口。
 
-### E. 需要 YG 决定的历史记录
+### E. 冻结文件与后续分发边界
 
-- 是否在后续提交中修改冻结产品目录内仍然存在的旧文档（见第 5 节）。
+- 产品指纹范围内的冻结旧文档继续保留原样以维持 `bd4b0ceb…` 指纹（见第 5 节）；公开入口、当前状态与已知边界统一在 `docs/final/` 与根 README 维护。
 - ~~是否在公开发行时移除未声明许可的旗舰工程历史截图~~（第二轮已实际移除 15 张并从第二轮公开候选修正引用；见[第三方许可审计](THIRD_PARTY_LICENSES.md)）。
-- Project REAL 第三方改版设计源是否发布（本候选不分发）。
+- Project REAL 第三方改版设计源保持不分发；如未来扩大分发范围，再按第三方许可审计单独评估。
 
 ## 3. 移除的内部过程材料（不在公开源码树）
 
@@ -84,13 +86,13 @@
 - `packaging/windows/launcher/` 中的系统目录、程序目录、本地路由与盘符字符串，以及部分测试中的扫描器自测：平台标准路径、路由或合成断言，不是个人账号信息。
 - **测试文件中的真实开发机路径（已单独核查）**：`tests/test_annular_regression.py:16` 的 `FLAGSHIP = Path(r"D:\dshwork\rc3-demo-flagship\before")` 和 `tests/test_hardware_constraints.py:20` 的 `PROMPT_BADGE = Path(r"D:\dshwork\tmp-realscan\prompt-badge-4layer\board\rev3-4layer")` 是真实本机工作区路径，用于 `skipUnless` 可选外部工程测试，不是合成夹具；未包含用户名或凭据。为保持样例指纹本轮不修改，建议未来版本改为环境变量/命令行参数（会改变样例指纹，需 YG 批准）。`tests/competition/test_gate_helpers.py:87-95` 则是**合成测试数据**（假路径、假 OpenAI/AWS key、假私钥头），不是真实个人路径或真实凭据。详见 [TEST_PRIVACY_NOTES.md](TEST_PRIVACY_NOTES.md)。
 
-这些历史文档的可能遗留问题（失效相对链接、旧状态）在交付质量报告中列明，是否在后续提交中清理由 YG 决定；不能在未说明的情况下宣称产品指纹保持不变又删除/改写这些文件。
+这些冻结目录内历史文档的旧状态继续保留，以不改变产品指纹与已发布附件；它们不作为当前版本状态依据。公开入口与状态口径由 `docs/final/`、根 README 和 `competition-rc1` Release 统一维护。
 
 ## 6. 截图与视频来源
 
 - 公开关键截图来自真实运行，来源、版本、采集方式与 SHA256 见 `docs/final/assets/provenance.json`。
 - **第二轮许可处置**：未声明许可的 `prompt-badge-4layer` 布局截图共 15 张（`studio-flagship-2mm.png`、`flagship-*.png`、`m3-flagship-*.png`）已从第二轮公开候选移除；历史冻结资料保留不动，不重写 Git 历史。
-- 本轮未录制、未发布视频；视频素材与脚本准备在原内部交付中，公开仓库不放未完成视频或内部录制 runbook。
+- 第二轮审计时点尚未发布视频；此后 V2.1 正式主视频与社区短片已完成独立验收，正式主视频已在 [B 站](https://www.bilibili.com/video/BV1BFmozxEVS/)公开。公开仓库仍不包含内部录制 runbook。
 - 扩展截图包含嘉立创 EDA 客户端界面；项目自述为“第三方开源工具，非嘉立创官方产品”，不主张对客户端 UI 或商标的权利。
 - 截图不含私人聊天内容、用户账号、个人目录或密钥。
 

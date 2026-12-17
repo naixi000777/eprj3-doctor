@@ -1,4 +1,6 @@
-# 竞赛发行统一质量门（Release QA）
+# 竞赛发行统一质量门（发布前历史记录）
+
+> **归档说明：** 本页记录发布前内部质量门的设计与阶段语义，属于冻结工程记录。“兼容性准备”“NOT_RUN_FINAL_VERSION”“门禁未开”等只描述当时阶段，不是 CC1 正式结果；CC1 已完成 7 家参测、6 家完整通过，见 [CC1 多模型实测](../../cc1-matrix/README.md)。
 
 > 入口 `scripts/verify_competition_release.py`，分组实现 `scripts/competition/`
 > （**不含模型矩阵子目录**，入口不在模块加载期 import 它，对其仅惰性 subprocess 调用）。

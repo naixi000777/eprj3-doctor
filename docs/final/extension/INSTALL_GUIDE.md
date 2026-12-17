@@ -20,12 +20,12 @@
 
 ## 1. 获取安装包
 
-普通用户二选一：**公开发行后的 Release 附件**（推荐）或**本地自行构建**。
+普通用户二选一：**`competition-rc1` 的 Release 附件**（推荐）或**本地自行构建**。
 
 **方式 A（推荐，普通用户）· Release 附件**：`eprj3-doctor_v0.3.1.eext`
-- 状态：**公开发行候选，尚未发布**；YG 授权发布后从 GitHub Release 获取。
+- 状态：**已作为 GitHub Pre-release `competition-rc1` 的附件公开发布**；直接下载 [eprj3-doctor_v0.3.1.eext](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/eprj3-doctor_v0.3.1.eext)。
 - SHA256：`762A535FDF5627D1EE16184504091306C66EFF1F6874424873AF91B299165F39`（用于校验下载完整性）。
-- 该包已通过独立验收（真实客户端 V4.1.123 验证；独立包核验）。本轮没有向公开扩展广场上传。
+- 该包已通过独立验收（真实客户端 V4.1.123 验证；独立包核验）；扩展广场上架状态以平台实际页面为准。
 
 **方式 B（自行构建）**：在仓库根目录执行：
 
@@ -38,7 +38,10 @@ npm run build      # = compile + panel + packaged
 - 构建链：`compile`（esbuild 产 `dist/index.js`）→ `panel`（`scripts/build-panel.mjs` 把面板 bundle **内联**进 `iframe/doctor.html`）→ `packaged`（按 `.edaignore` 打包 `.eext`）。
 - 产物：`extensions/lceda/build/dist/eprj3-doctor_v0.3.1.eext`。
 - 退出码须为 0，且产物存在。打包脚本会**自动创建 `build/dist/` 目录**（fresh clone 无需预建）。
-- 独立重建验证：fresh clone（无 `node_modules`/`build/dist`）经 `npm install` + `npm run build` 真实跑通，重建包与冻结包**逐文件内容等价**（14/14 文件 SHA256 一致）；ZIP 容器哈希因 entry 时间戳不同而不同，属正常现象。
+- 独立重建验证按源码形态和比较单位分别记录：
+  - **发行源码 ZIP／原始字节公开目录**重建：14 个 ZIP entry 集合一致，**14/14 entry 内容字节一致**。
+  - **Git LF 检出/还原目录**重建：14 个 entry 集合一致，**9/14 entry 字节一致**；另外 5 个仅 CRLF→LF 换行差异，规范化后内容一致：`.sdk-manifest.json`、`locales/en.json`、`locales/zh-Hans.json`、`locales/extensionJson/en.json`、`locales/extensionJson/zh-Hans.json`。
+  - 比较单位是**逐 entry 内容哈希**，不是 ZIP 容器哈希。重建包的 ZIP 容器 SHA256 会因 entry 时间戳等元数据不同而与冻结 `.eext` 不同，属正常现象；冻结 `.eext` 自身 SHA256 保持 `762a535f…` 未改。
 
 > Windows 注意：`npm` 请用 `npm.cmd`（`npm.ps1` 可能被执行策略拦截）。若 `npm run build` 内层报 `'npm' is not recognized`，确认 Node 安装目录在 PATH 中。
 

@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-> 回答口径：第二轮发行整改候选 `competition-candidate-1`（独立技术总监建议公开预发行标签 `competition-rc1`，YG 未最终决定）已通过独立技术验收（2026-12-17），尚未发布；未实测/未复跑确认的不写成已验证。
+> 回答口径：`competition-candidate-1`（CC1）已通过独立技术验收，并作为 GitHub Pre-release **`competition-rc1`** 发布；正式主视频 V2.1 已在 B 站公开；CC1 多厂商实测为 7 家参测、6 家完整通过。未实测或未独立确认的事项不写成已验证。
 
 ## 定位与能力
 
@@ -27,7 +27,7 @@
 ## 安装与运行
 
 **Q7：Windows 上要不要装 Python？便携版在哪下载？**
-CLI 需要 Python 3.10+（核心运行时零第三方依赖）。`git clone` 需网络；源码 `pip install .` 需要构建依赖 `setuptools>=68.0`，离线新 venv 缺少它时 `pip install --no-index .` 会失败；已有 wheel 可用 `pip install --no-index --no-deps` 离线安装。便携版免安装（自带运行时），**公开发行后从 GitHub Releases 下载**；本轮不创建公开 Release，当前可按 [Windows 构建文档](../windows/BUILD.md) 本地构建（`packaging/windows/build.ps1`）。已经存在的公开入口是 [RC3 Release](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3) 与源码仓库。
+CLI 需要 Python 3.10+（核心运行时零第三方依赖）。`git clone` 需网络；源码 `pip install .` 需要构建依赖 `setuptools>=68.0`，离线新 venv 缺少它时 `pip install --no-index .` 会失败；已有 wheel 可用 `pip install --no-index --no-deps` 离线安装。便携版免安装（自带运行时），可从 [competition-rc1 的 Windows x64 ZIP](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/EPRJ3-Doctor-Studio-Windows-x64.zip) 下载；也可按 [Windows 构建文档](../windows/BUILD.md) 本地构建。需要源码时使用 [competition-rc1 Release](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1)；[RC3 Release](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3) 仅为历史基线。
 
 **Q8：便携版双击没反应/被 SmartScreen 拦？**
 当前构建未代码签名，SmartScreen/杀软可能提示；包内附 SHA256SUMS 与可重复构建供核验。WebView2 缺失时自动回退 Edge `--app` / 默认浏览器+控制台，不阻塞使用。**干净 Windows 10/11 虚拟机实证尚未完成**；已有证据是本机 WebView2 环境和本机模拟缺失依赖环境，不能冒充干净 VM。
@@ -36,7 +36,7 @@ CLI 需要 Python 3.10+（核心运行时零第三方依赖）。`git clone` 需
 重导入 `.eext` 或禁用再启用；必要时重载编辑器窗口/重启客户端让菜单重新注册。检查类菜单需 **PCB 文档激活**上下文；原理图/首页上下文只有面板/探针/关于。务必用 `npm run build` 正式包（面板已单文件内联；官方 iframe 不加载外部 `<script src>`，直接打包模板会空白）。
 
 **Q10：扩展提示「外部交互」错误？**
-基础检查**不需要**该权限（物料用包内冻结快照，不联网）。仅启用本地伴随服务才需开启「外部交互」且目标服务配 CORS；未开启时官方 API 明文始终 throw。伴随服务目前仅为原型，正式联动未发布。
+基础检查**不需要**该权限（物料用包内冻结快照，不联网）。仅启用本地伴随服务才需开启「外部交互」且目标服务配 CORS；未开启时官方 API 明文始终 throw。正式扩展 v0.3.1 未内置伴随服务联动，`companion/` 仅为原型，不代表已有 Windows 便携版与扩展的完整端到端联动。
 
 **Q11：中文/空格路径、GBK 控制台乱码？输入错误有提示吗？**
 中文与空格路径已实测支持；CLI/MCP 强制 stdout/stderr UTF-8。宿主侧仍乱码时检查是否按 UTF-8 解码子进程输出。工程/路径/JSON 等**输入错误已有清晰中文提示**（「[输入错误] 原因 + 目标 + 详情 + 建议」），退出码 1、不输出体检/测试报告、不构成 PASS（不是裸 traceback，也不是假通过）。
@@ -66,7 +66,7 @@ CLI 需要 Python 3.10+（核心运行时零第三方依赖）。`git clone` 需
 不是「全部通过」口径：RC3 `verify.py --integration` = **537 项 / 536 通过 / 1 平台跳过 / 零失败**，这是 **RC3 公开基线历史结果**。独立验收当前候选为 **686 项 / 685 通过 / 1 平台跳过 / 0 失败 / 0 错误**；缺 Node.js 时集成项记 SKIP，不混入 PASS，也不以历史数字冒充最终结果。
 
 **Q17：多模型兼容性是最终版本的结果吗？**
-不是。RC2 历史 6 厂商 7 模型 26 组、RC3 候选重跑 3 厂商 3 模型 12 组均为**历史版本结果**；最终候选状态 `NOT_RUN_FINAL_VERSION`。通道类型如实披露（第三方代理/本机 CLI/本地反代，官方直连 0 组），不以历史冒充最终。
+是，CC1 已完成正式实测：7 家厂商参测，DeepSeek、智谱 GLM、OpenAI、Google、Anthropic、Moonshot AI 共 **6 家四任务全部通过（4/4）**；MiniMax 为 3/4，M2 把对象 ID `878b7700aa00b06f` 写成 `878b7704aa00b06f`，保留为事实失败。公开 4 份输入、28 份最终自然结束回答及离线复核脚本，见 [CC1 多厂商实测矩阵](../../cc1-matrix/README.md)。任务仅是给定体检报告的诊断与建议，不等于自动布板、通用准确率或官方认证；请求均经第三方中转，型号依据请求/响应记录，输出上限因模型而异。RC2（6 厂商/7 模型/26 组）与 RC3（3 厂商/3 模型/12 组）仍只作历史记录，不计入 CC1。
 
 **Q18：Project REAL 里 AI 是不是完全没发现问题？**
 不是。T03/T06 中 AI 均**主动披露**了旧库绑定残留（T03 原始报告第 47 行、T06 第 35–38 行）；Doctor 的价值是独立定位跨来源一致性风险并以官方回读确认，不是「AI 隐瞒」。十次严格整体验收均 FAIL、工具自身误报逐项记录、TD-007 人工反例单列——完整诚实口径见 [Project REAL](../../project-real/README.md)。

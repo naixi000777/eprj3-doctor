@@ -3,7 +3,7 @@
 #嘉立创EDA AI生态热身赛
 
 > 面向一线硬件工程师：不需要懂 Python 内部实现，也不需要会写测试框架。本页讲「日常怎么用 Doctor 保护自己的设计意图」。
-> 命令细节见[快速开始](../quickstart/QUICKSTART.md)；本页侧重工作流与判断口径。版本基线：公开发行候选 `competition-candidate-1` 已通过独立技术验收，尚未发布。
+> 命令细节见[快速开始](../quickstart/QUICKSTART.md)；本页侧重工作流与判断口径。版本基线：`competition-candidate-1`（CC1）已通过独立技术验收，并作为 GitHub Pre-release **`competition-rc1`** 公开；Windows 便携版、wheel、EDA 扩展及源码附件均在 [Release 页面](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1)提供。
 
 ## 1. 你的日常痛点，Doctor 怎么接
 
@@ -64,4 +64,4 @@
 ## 7. 出问题怎么办
 
 - 误报/漏报/格式兼容问题：[GitHub Issues](https://github.com/naixi000777/eprj3-doctor/issues)，附脱敏工程片段或 `check --diagnostic-bundle issue.zip`（默认去除路径/用户名/工程名/网络名/位号/型号/BOM/坐标）。
-- 更多问答见 [FAQ](FAQ.md)；能力边界完整清单见 [docs/rc3/KNOWN_LIMITATIONS.md](../../rc3/KNOWN_LIMITATIONS.md)。
+- 更多问答见 [FAQ](FAQ.md)；能力边界完整清单见 [已知局限](../../../README.md#已知局限)。

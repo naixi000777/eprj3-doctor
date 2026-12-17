@@ -1,4 +1,6 @@
-# 竞赛发行质量门测试计划（A–F 覆盖映射）
+# 竞赛发行质量门测试计划（发布前历史记录）
+
+> **归档说明：** 本计划记录 CC1 正式实测与发行前内部质量门的检查设计；下文“真实状态 NOT_RUN_FINAL_VERSION”“等待授权”等只描述当时内部准备阶段，不是 CC1 最终结果。CC1 正式兼容性见 [CC1 多模型实测](../../cc1-matrix/README.md)，最终产品与发布状态见[目标验收表](../product/ACCEPTANCE_TABLE.md)。
 
 > 状态口径见 QUALITY_GATE.md §4。本计划描述**检查项与预期**；真实执行结果以
 > `<LAB_DIR>/test-results/qa/qa-*.json` 与内部报告为准。

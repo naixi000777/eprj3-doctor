@@ -38,7 +38,7 @@
 - 在扩展广场的版本说明 / 开源许可 / 仓库链接字段同时写明：
   - 自有代码：MIT；
   - 模板：`easyeda-api-sdk` v1.6.32，Apache-2.0，Copyright [2024] JLCEDA；
-  - 许可全文与第三方审计：`https://github.com/naixi000777/eprj3-doctor/blob/main/docs/legal/THIRD_PARTY_LICENSES.md`（发布后链接生效）；
+  - 许可全文与第三方审计：`https://github.com/naixi000777/eprj3-doctor/blob/main/docs/legal/THIRD_PARTY_LICENSES.md`（已生效）；
   - 本项目非嘉立创官方产品，使用 EDA 名称仅说明兼容性。
 - 若平台允许在扩展条目附加文件，上传 `extension-license-companion-v0.3.1.zip` 或在详情中附完整 Apache-2.0 文本。若平台仅接受单个 `.eext` 且描述无法提供完整许可副本，严格满足 Apache-2.0 §4(a) 的保守路径是后续版本重新打包、把 `LICENSES/` 放进 `.eext` 并重新验收；本轮不这样做，因为会改变冻结 `.eext` 和哈希。上传前请核对平台实际字段能力。
 
@@ -47,7 +47,7 @@
 - 模板 `build/`、`config/` 是构建期工具，不在 `.eext` 运行包内；`.eext` 的 `dist/index.js` 来自扩展自有 `src/` 的构建。保守做法仍随扩展附件提供完整许可，以覆盖不同司法辖区的解释差异。
 - 任何未来修改 `.eext` 都需要重新构建、逐文件哈希比较、重新验收并更新扩展版本/签名/哈希；本轮禁止，亦未执行。
 
-## 3. 仍需 YG / 法务确认
+## 3. 分发与平台核对事项
 
 1. 扩展广场是否支持除 `.eext` 外的许可附件、或因版本说明承载完整 Apache 文本。
 2. 是否接受“行内修改注释”作为§4(b)通知，或在未来版本增加更明确文件头声明。

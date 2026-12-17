@@ -1,5 +1,15 @@
-﻿{
+{
   "schema_version": 1,
+  "snapshot_notice": "历史内部准备快照，不是 CC1 最终兼容性结果；下方 NOT_RUN_FINAL_VERSION、计数与预算门禁均为正式实测前的框架状态，保留用于审计。",
+  "superseded_by": "docs/cc1-matrix/README.md",
+  "formal_cc1_result": {
+    "vendors_tested": 7,
+    "vendors_complete_pass": 6,
+    "complete_pass_vendors": ["DeepSeek", "Zhipu GLM", "OpenAI", "Google", "Anthropic", "Moonshot AI"],
+    "partial_vendor": {"name": "MiniMax", "tasks_passed": 3, "tasks_total": 4},
+    "final_answers": 28,
+    "evidence": "docs/cc1-matrix/README.md"
+  },
   "final_status": "NOT_RUN_FINAL_VERSION",
   "phase": "FINAL-CANDIDATE",
   "candidate_id": "competition-candidate-1",

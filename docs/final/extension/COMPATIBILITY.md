@@ -65,7 +65,7 @@
 
 ## 4. 本阶段修复的工程错误（与采购语义无关）
 
-- **P1-2 fresh clone 构建失败**：`build/utils.ts` `createWriteStream` 不建目录（`build/dist` 不在仓库 → ENOENT）。最小修复：写出前 `fs.ensureDirSync(path.dirname(outputPath))`。构建脚本不进 `.eext`，**冻结包内容不变**；fresh clone `npm install + build` 真实跑通，逐 entry 14/14 等价。
+- **P1-2 fresh clone 构建失败**：`build/utils.ts` `createWriteStream` 不建目录（`build/dist` 不在仓库 → ENOENT）。最小修复：写出前 `fs.ensureDirSync(path.dirname(outputPath))`。构建脚本不进 `.eext`，**冻结包内容不变**。独立重建按源码形态区分：发行源码 ZIP 原始字节重建 **14/14 entry 内容字节一致**；Git LF 检出树重建 **9/14 entry 字节一致**，另 5 个仅 CRLF→LF 差异，规范化后内容一致。比较逐 entry 内容哈希，ZIP 容器哈希因时间戳等元数据不同而不同，详见 [安装指南](INSTALL_GUIDE.md)。
 
 ## 5. 分类汇总
 

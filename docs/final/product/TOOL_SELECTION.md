@@ -1,9 +1,9 @@
-# 工具选择指南：三个入口，同一内核
+# 工具选择指南：三个入口，按场景选择
 
 #嘉立创EDA AI生态热身赛
 
-> EPRJ3 Doctor Studio 提供三种体验入口，共用同一套确定性验收内核（离线解析 `.eprj3` → 声明式设计测试 → 语义 Diff → 基线信任校验）。本页帮你 30 秒选对入口。
-> 版本状态：第二轮发行整改候选 `competition-candidate-1`（独立技术总监建议公开预发行标签 `competition-rc1`，YG 未最终决定）已通过独立技术验收，**尚未发布**；公开历史基线仍是 RC3。便携版与扩展在公开发行后从 GitHub Releases 获取，当前提供从源码构建/安装说明。
+> EPRJ3 Doctor Studio 提供三种体验入口：Windows 工作台与 Python CLI/MCP 使用完整确定性核心（离线解析 `.eprj3` → 声明式设计测试 → 语义 Diff → 基线信任校验）；EDA 原生扩展在编辑器内执行 TypeScript 轻量检查子集。本页帮你 30 秒选对入口。
+> **版本状态：** `competition-candidate-1`（CC1）已通过独立技术验收，并作为 GitHub Pre-release **`competition-rc1`** 发布；便携版、wheel、EDA 扩展及公开源码均可从 [Release 页面](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1)获取。RC3 仅为历史基线。
 
 ## 一张表选入口
 
@@ -17,11 +17,11 @@
 | 双画布语义 Diff | ✔ | ✘（定位问题器件到原生画布） | ✔（Studio） |
 | 运行是否需要联网 | 否 | 基础检查否（物料用包内冻结快照） | 否；**clone/源码构建依赖除外**，可选 AI 解读需要网络/服务 |
 | 需要 EDA 客户端 | 否 | 是（专业版桌面客户端，实测 V4.1.123） | 否 |
-| 发布状态 | 候选包已构建并通过独立验收（74 项本机回归 0 失败），**尚未发布**；[本地构建](../windows/BUILD.md) | v0.3.1 功能冻结，候选包已核验，**尚未发布**；[扩展文档](../extension/README.md) | **RC3 已公开**（[Release rc3](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3)）；当前候选可从源码使用 |
+| 发布状态 | CC1 已验收，随 [`competition-rc1`](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1) Pre-release 提供；[下载](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/EPRJ3-Doctor-Studio-Windows-x64.zip)、[构建说明](../windows/BUILD.md) | v0.3.1 功能冻结并已验收，随同一 Release 提供；[下载](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/eprj3-doctor_v0.3.1.eext)、[扩展文档](../extension/README.md) | CC1 源码已随 [`competition-rc1`](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1) 公开，wheel 可离线安装；CLI/MCP/Studio 可从源码或 wheel 使用 |
 
 ## 按场景推荐
 
-- **「我只想 3 分钟看看这东西能干嘛」** → 便携版（发布后）或按 README/QUICKSTART 在源码根先执行 `.\.venv\Scripts\python.exe scripts\rc3_demo_prepare.py --out ..\rc3-demo`，再显式执行 `.\.venv\Scripts\eprj3-doctor.exe studio ..\rc3-demo\before --compare ..\rc3-demo\after-moved --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json`；不依赖全局 CLI。评委走[三分钟指南](../judges/JUDGES_3MIN.md)。
+- **「我只想 3 分钟看看这东西能干嘛」** → 首选下载解压 [Windows 便携版](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/EPRJ3-Doctor-Studio-Windows-x64.zip) 直接打开内置案例；也可按 README/QUICKSTART 在源码根先执行 `.\.venv\Scripts\python.exe scripts\rc3_demo_prepare.py --out ..\rc3-demo`，再显式执行 `.\.venv\Scripts\eprj3-doctor.exe studio ..\rc3-demo\before --compare ..\rc3-demo\after-moved --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json`；不依赖全局 CLI。评委走[三分钟指南](../judges/JUDGES_3MIN.md)。
 - **「我在嘉立创 EDA 里画板，想顺手查一下采购物料/位号」** → 原生扩展：高级 → EPRJ3 Doctor → 检查当前 PCB / 物料一致性；点问题直接定位器件（只读，不改工程）。
 - **「AI 帮我改完板，我要独立验收」** → CLI `test` / `regression` + 基线；或 MCP `run_design_tests` / `compare_designs` 接进 Agent 工作流。
 - **「我要把验收挂进 CI，每次改板自动跑」** → CLI 退出码 + `--expect-sha256` 独立锚定基线；见[快速开始 §5](../quickstart/QUICKSTART.md)。
@@ -31,15 +31,15 @@
 
 - **扩展 ≠ 完整内核**：扩展 v0.3.1 在客户端内运行裁剪检查（PCB 位号 / 封装非空 / BOM C 号 / 物料身份），**不覆盖** E001 原理图悬空、E006 铜边间距、W001 丝印压焊盘、W003 板框、E005 跨文档位号一致；面板显式披露「4 项已运行 / 5 项未覆盖」。完整 18 断言设计测试与语义 Diff 在 CLI/便携版内核。
 - **扩展物料权威范围**：仅冻结快照内 3 条贴片电阻（C23186 / C23189 / C25804）；其余 C 号「待核实」，不猜测电气参数。**一致 ≠ 已核实**。
-- **便携版与扩展的完整端到端联动尚未发布**：扩展伴随服务目前仅为独立原型自测（14/14），不代表与便携版已正式联动。
+- **便携版与扩展的完整端到端联动尚未提供**：正式扩展 v0.3.1 未内置伴随服务联动，`companion/` 仅为独立原型（14/14 为原型自测），不代表已有正式联动能力。
 - **三个入口都不替代投板前完整官方 DRC**；都不保证完整电气正确性；都只支持已验证的专业版 V3 文件夹工程。
 
-## 发布前如何获取
+## 如何获取
 
 | 入口 | 当前获取方式 |
 |---|---|
-| CLI / Studio / MCP | `git clone` + `pip install .`；或 [RC3 Release](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3) 源码 |
-| Windows 便携版 | 本地构建：`packaging/windows/build.ps1`（隔离 venv，固定依赖版本）；产物 onedir + ZIP + SHA256SUMS。详见 [Windows 构建文档](../windows/BUILD.md) |
-| EDA 扩展 | 本地构建：`extensions/lceda/` 下 `npm install && npm run build`（Node ≥ 20.17.0）→ `build/dist/eprj3-doctor_v0.3.1.eext` → 客户端导入。详见 [扩展文档](../extension/README.md) |
+| CLI / Studio / MCP | 推荐下载 [`competition-rc1`](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1) 的 wheel 离线安装，或用公开源码 `pip install .`；三案例脚本来自公开源码 ZIP |
+| Windows 便携版 | 直接下载 [Windows x64 ZIP](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/EPRJ3-Doctor-Studio-Windows-x64.zip) 解压运行；开发者可按 [Windows 构建文档](../windows/BUILD.md) 本地构建 |
+| EDA 扩展 | 下载 [eprj3-doctor_v0.3.1.eext](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/eprj3-doctor_v0.3.1.eext) 后在客户端导入；也可按 [扩展文档](../extension/README.md) 从源码构建 |
 
-> 正式 Release 附件与下载链接由维护者发布后补充；发布前本页不提供任何虚构下载地址。
+> 所有校验值以 [Release 附件页](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1)及 `SHA256SUMS.txt` 为准。扩展广场是否上架以平台实际页面为准。

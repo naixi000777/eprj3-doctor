@@ -54,4 +54,4 @@
 
 ---
 
-*许可分析原件见公开证据包 `Project-REAL-Evidence-v2.1.zip`（最终 Release 候选附件，待发布）内 `LICENSE_AND_REDISTRIBUTION.md`；发布前检查见 `PUBLICATION_CHECKLIST.md`。*
+*许可分析原件见公开证据包 `Project-REAL-Evidence-v2.1.zip`（已随 GitHub Pre-release `competition-rc1` 发布）内 `LICENSE_AND_REDISTRIBUTION.md`；发布前检查记录见 `PUBLICATION_CHECKLIST.md`。*

@@ -1,4 +1,4 @@
-﻿# Project REAL · 第三方复现与核验指南
+# Project REAL · 第三方复现与核验指南
 
 > 目标：读者能取得正确来源工程 → 了解离线转换方法与限制 → 识别冻结版本 → 安装适用 Doctor → 运行已有测试 → 核对机器结果与审计裁决。
 > 命令在 Windows + Python 3.11 实测环境整理；公开来源均为第三方仓库，**不默认随本仓库分发原始/改版设计源**（许可见 [SOURCES.md](SOURCES.md)）。
@@ -7,7 +7,7 @@
 
 | 包 | 内容 | 可得性 |
 |---|---|---|
-| **公开展示包** | 勘误报告/评委说明/离线 HTML/RESULTS_V2.json/证据矩阵/数据计算脚本（32 文件） | `Project-REAL-Evidence-v2.1.zip`（公开发行候选附件，**尚未发布**；冻结包已核验，SHA256 `AE381B5081193AD9690CCAC3E9D1D2D4CCD17119A9FD370A0604F287BCC11137`）；本目录 [experiment-report.html](experiment-report.html) 为其 HTML 字节级副本，双击离线打开 |
+| **公开展示包** | 勘误报告/评委说明/离线 HTML/RESULTS_V2.json/证据矩阵/数据计算脚本（32 文件） | [`Project-REAL-Evidence-v2.1.zip`](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/Project-REAL-Evidence-v2.1.zip) 已随 `competition-rc1` Pre-release 提供，SHA256 `AE381B5081193AD9690CCAC3E9D1D2D4CCD17119A9FD370A0604F287BCC11137`；本目录 [experiment-report.html](experiment-report.html) 为其 HTML 字节级副本，双击离线打开 |
 | **第三方复现包** | 冻结 Doctor rc3 源码、官方 Skill 冻结 commit、三来源工程、冻结验收规格与基线 | Doctor/Skill 公开仓库取得（§2）；工程按 §3 来源+revision 取得；**冻结规格/基线属内部档案，尚未全部公开**（见 [LIMITATIONS.md](LIMITATIONS.md)） |
 | **内部研究档案** | 原始 runs/workspaces 全量日志、独立验收 native/netcompare/control-order 回执、宿主调度记录 | 内部保留，不随公开包分发；含开发机路径/过程日志 |
 

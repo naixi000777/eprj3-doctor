@@ -1,6 +1,6 @@
 # EPRJ3 Doctor 嘉立创 EDA 原生扩展
 
-> 版本 **v0.3.1**，功能冻结，已通过独立验收；公开发行候选尚未发布。  
+> 版本 **v0.3.1**，功能冻结，已通过独立验收；已随 GitHub Pre-release [`competition-rc1`](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1) 公开发布。
 > 许可：MIT（扩展自有代码）；模板框架 `easyeda-api-sdk` v1.6.32 为 Apache-2.0（JLCEDA/EasyEDA，上游仓库未发现 NOTICE），完整文本见 `docs/legal/licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt`；第三方与分发传递方案见[许可审计](../../legal/THIRD_PARTY_LICENSES.md)。  
 > **第三方开源工具，非嘉立创官方产品。**
 
@@ -10,7 +10,7 @@
 
 ## 安装
 
-公开发行后从 GitHub Release 下载 `eprj3-doctor_v0.3.1.eext`（SHA256 `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`），在 EDA 客户端「高级 → 扩展管理器 → 导入」安装。本轮没有把扩展上传扩展广场。从源码构建与详细步骤见 [INSTALL_GUIDE.md](INSTALL_GUIDE.md)。
+从 GitHub Release 下载 [`eprj3-doctor_v0.3.1.eext`](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/eprj3-doctor_v0.3.1.eext)（SHA256 `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`），在 EDA 客户端「高级 → 扩展管理器 → 导入」安装。扩展广场上架与审核状态以平台实际页面为准；从源码构建与详细步骤见 [INSTALL_GUIDE.md](INSTALL_GUIDE.md)。
 
 ![扩展面板：R1 物料身份不一致与定位回读](../assets/ext-locate-r1.png)
 
@@ -18,7 +18,7 @@
 
 ## 能力与证据
 
-- 真实客户端 V4.1.123（`4.1.123.e61f456f`）运行验收；随后独立重建 14/14 文件内容与冻结包一致。
+- 真实客户端 V4.1.123（`4.1.123.e61f456f`）运行验收。独立重建按源码形态区分：发行源码 ZIP 的原始字节重建 **14/14 entry 内容字节一致**；Git LF 检出树重建 **9/14 entry 字节一致**，另 5 个仅 CRLF→LF 行尾差异，规范化后内容一致。比较对象为逐 entry 内容哈希，ZIP 容器哈希因时间戳等元数据不同而不同，详见[安装指南](INSTALL_GUIDE.md)。
 - 独立验收本轮没有重新安装到用户 EDA 客户端；上述真实客户端证据为冻结版本的历史验收。
 - 验收证据：[证据索引](evidence/INDEX.md)；行为清单：[VERIFIED_BEHAVIORS.md](VERIFIED_BEHAVIORS.md)；边界：[KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)、[CAPABILITY_BOUNDARY.md](CAPABILITY_BOUNDARY.md)。
 

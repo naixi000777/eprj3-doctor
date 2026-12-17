@@ -1,6 +1,7 @@
-# 运行手册（RUNBOOK）
+# 运行手册（RUNBOOK，正式实测前的内部框架归档）
 
-> 当前阶段 **FINAL-CANDIDATE**（核心已合入，最终候选指纹已冻结并完成版本绑定）：只允许 dry-run 与离线 selftest。**当前阶段禁止 `--live` 执行**（预算与渠道尚未授权），禁止任何真实付费模型调用。真实最终验证状态保持 **NOT_RUN_FINAL_VERSION**。
+> **历史范围说明：** 本页记录正式实测前内部框架的预算门禁、版本绑定与运行方法，属于归档。下文“当前阶段”“禁止 --live”“NOT_RUN_FINAL_VERSION”只描述**当时内部 runner** 的准备状态，不是 CC1 最终结果。
+> **CC1 正式结果：** 独立公开矩阵已完成并公开于 [CC1 多模型实测](../../cc1-matrix/README.md)：7 家参测、6 家四任务完整通过，MiniMax 3/4。正式输入、回答、判定与复核命令以该目录为准；本页脚本与 `STATUS.json` 仅为历史准备记录。
 
 ## 环境
 - Python 3.11.9，git 2.56。runner 自动把 `PYTHONPATH` 钉住 `<REPO_ROOT>/src` 并做**源身份预检**，确保运行绑定候选源码而非全局已安装包（site-packages 中可能存在旧安装，必须钉住）。
@@ -31,7 +32,7 @@ python scripts/competition/model-matrix/bind_version.py --allow-preintegration
 python scripts/competition/model-matrix/bind_version.py --interim --fingerprint-file <LAB_DIR>/test-results/model-matrix/fingerprint-post-core-merge.json
 python scripts/competition/model-matrix/bind_version.py --final --final-fingerprint <FROZEN_FP> [--final-commit <C>] [--final-src-tree <T>] [--approved-snapshot <S>]
 
-# 5) 真实调用（未来；多重门禁，当前阶段禁止）
+# 5) 真实调用（当时设计的多重门禁入口；正式公开实测未使用本页的禁调快照替代）
 python scripts/competition/model-matrix/run_matrix.py --live --confirm-budget-cny <N> --vendors <...> --max-calls <N> --per-vendor-cap <N>
 ```
 
@@ -60,12 +61,12 @@ python scripts/competition/model-matrix/run_matrix.py --live --confirm-budget-cn
 4. 源身份预检通过（运行绑定源码）
 5. `--confirm-budget-cny` 显式授权
 
-> 当前状态：核心门禁**已批准**（APPROVED_FOR_INTEGRATION），版本已 **FINAL-CANDIDATE 绑定**（final_fingerprint=`bd4b0ceb…`，rebind_required_before_live=false），这两道门禁已解除；仅预算/渠道未授权，故 `--live` 仍被拒绝（exit 3，blockers=budget_not_authorized）。真实状态保持 NOT_RUN_FINAL_VERSION，零付费调用。
+> 当时准备状态：核心门禁已批准（APPROVED_FOR_INTEGRATION），版本已 FINAL-CANDIDATE 绑定（final_fingerprint=`bd4b0ceb…`，rebind_required_before_live=false）；当时仅预算/渠道尚未授权，故内部 runner 的 `--live` 被拒绝。该记录不代表 CC1 正式实测未完成；正式结果见 [CC1 多模型实测](../../cc1-matrix/README.md)。
 
 ## 版本绑定阶段
 - **PRE-INTEGRATION**：占位基线（核心合入前）。
-- **INTERIM-POST-CORE-MERGE**：核心门禁批准后，以当前 post-core-merge **工作树源码指纹**（compute_fingerprint，非 git HEAD:src，因合入为未提交变更）做 interim 绑定，验证绑定路径可用；保持 rebind_required_before_live=true、final=null。
-- **FINAL-CANDIDATE（已完成）**：项目负责人冻结最终指纹后完成 `--final --final-fingerprint <FROZEN_FP>` 重绑，置 rebind_required_before_live=false，解锁 --live 的版本门禁。当前 final_fingerprint=`bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc`（工作树未提交源码指纹；final_src_tree=null 不适用）。
+- **INTERIM-POST-CORE-MERGE**：核心门禁批准后，以当时 post-core-merge **工作树源码指纹**（compute_fingerprint，非 git HEAD:src，因合入为未提交变更）做 interim 绑定，验证绑定路径可用；保持 rebind_required_before_live=true、final=null。
+- **FINAL-CANDIDATE（已完成）**：项目负责人冻结最终指纹后完成 `--final --final-fingerprint <FROZEN_FP>` 重绑，置 rebind_required_before_live=false，解锁 --live 的版本门禁。当时 final_fingerprint=`bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc`（工作树未提交源码指纹；final_src_tree=null 不适用）。
 - binding_history 记录 interim→final 轨迹。历史 RC2/RC3 结果不得计入最终版本。
 
 ## 正式归档晋升（由项目负责人统筹，不在本 runner 自动执行）

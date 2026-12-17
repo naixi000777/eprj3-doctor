@@ -52,7 +52,7 @@ AI 把 STM32 小键盘的 LED 限流电阻 R12 从 1kΩ 改成 4.7kΩ（0402）�
 
 - 证据版本：**Project REAL V2.1 最终审计版**，已通过独立技术验收（含真实浏览器回归与公开候选包核验）。
 - 原始实验证据 **10216 个文件 SHA256 前后清单一致，0 改动**；十次机器结果由独立验收从冻结提交重跑吻合。
-- 公开证据包（公开发行候选附件，**尚未发布**；冻结包已核验）：`Project-REAL-Evidence-v2.1.zip`，32 文件，SHA256 `AE381B5081193AD9690CCAC3E9D1D2D4CCD17119A9FD370A0604F287BCC11137`。
+- 公开证据包已随 [`competition-rc1`](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1) Pre-release 提供，可直接下载 [Project-REAL-Evidence-v2.1.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/Project-REAL-Evidence-v2.1.zip)；32 文件，SHA256 `AE381B5081193AD9690CCAC3E9D1D2D4CCD17119A9FD370A0604F287BCC11137`。
 - 本页旁的 [experiment-report.html](experiment-report.html) 是冻结包内已审计 HTML 的**字节级副本**（零外部依赖，双击离线打开），整合时已用 Edge headless 重新真实校验：6 任务/10 运行切换、证据展开、统计一致、无 JS 异常、离线无外部请求，全部通过。
 
 ## 目录导航
@@ -80,4 +80,4 @@ AI 把 STM32 小键盘的 LED 限流电阻 R12 从 1kΩ 改成 4.7kΩ（0402）�
 
 ---
 
-*本文档集属于 competition-candidate-1（PRE-INTEGRATION，非最终候选）；实验数据冻结于 V2.1 审计版。可靠性新核心经独立技术复验批准后已合入整合树；本目录仍为冻结原始实验记录，不含新核心代码或结果，新旧对照见 [../final/evidence/RELIABILITY_COMPARISON.md](../final/evidence/RELIABILITY_COMPARISON.md)。*
+*本文档集随 CC1（`competition-candidate-1`）公开发行，实验数据冻结于 V2.1 审计版。原始 REAL 实验使用 RC3 核，可靠性新核心经独立验收后已合入 CC1；本目录保留冻结的原始实验记录与对照说明，不把旧核心的首轮机器数字冒充 CC1 结果。新旧对照见 [../final/evidence/RELIABILITY_COMPARISON.md](../final/evidence/RELIABILITY_COMPARISON.md)。*

@@ -1,6 +1,6 @@
 # Windows x64 便携版构建与验证
 
-> 适用候选：`competition-candidate-1`（已通过独立技术验收，尚未发布）  
+> 适用版本：`competition-candidate-1`（已通过独立技术验收，并随 GitHub Pre-release `competition-rc1` 公开发布）
 > 工具链实测环境：Windows 11 x64、Python 3.11.9、PyInstaller 6.22.3、pywebview 6.2.1、Node.js 不需要用于此构建。
 
 ## 1. 构建（普通用户权限，无需管理员）

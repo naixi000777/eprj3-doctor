@@ -1,8 +1,8 @@
-﻿# 快速开始（60 秒演示 + 三个可复现案例）
+# 快速开始（60 秒演示 + 三个可复现案例）
 
 #嘉立创EDA AI生态热身赛
 
-> 适用版本：公开发行候选 `competition-candidate-1` 的文档收尾版（已通过独立技术验收，尚未发布；公开预发行标签建议 `competition-rc1`）。本页命令在冻结源码快照上实际运行核对过（2026-12-17，Python 3.11.9 / Windows）；预期退出码与判定是真实运行结果，不是设想。
+> 适用版本：`competition-candidate-1`（CC1）。产品已通过独立技术验收，并作为 GitHub Pre-release **`competition-rc1`** 发布；可在 [Release 页面](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1)下载 Windows 便携版、wheel、EDA 扩展和公开源码附件。本页命令在冻结源码快照上实际运行核对过（2026-12-17，Python 3.11.9 / Windows）；预期退出码与判定是真实运行结果，不是设想。
 
 ## 0. 环境要求
 

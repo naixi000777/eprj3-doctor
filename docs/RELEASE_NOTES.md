@@ -1,11 +1,11 @@
-# EPRJ3 Doctor Studio — 发行说明（公开发行候选 competition-candidate-1）
+# EPRJ3 Doctor Studio — 发行说明（competition-candidate-1 / competition-rc1）
 
 #嘉立创EDA AI生态热身赛
 
-> **状态：第二轮发行整改候选；产品已通过独立技术验收，公开发行流程尚未发布。**
-> 公开标签由 YG 最终决定，候选方案见[版本关系](final/product/VERSION_RELATIONS.md)。独立技术总监建议公开预发行标签：`competition-rc1`；YG 尚未最终决定。本文件随公开发行材料交付，不代表已经创建 GitHub Release。
+> **当前状态：** `competition-candidate-1`（CC1）已通过独立技术验收，并作为 GitHub Pre-release **`competition-rc1`** 公开发布。产品提交 `6e9be39155794273e3c28d58944543b904e54903`，发行 Git Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`。
+> 发行后 `main` 继续追加 CI、首页、公开模型证据与文档维护；这些提交不移动标签，也不替换已发布的 8 份 Release 附件。组件与版本对应见[版本关系](final/product/VERSION_RELATIONS.md)。
 
-## 第二轮发行整改
+## 第二轮发行整改（已纳入 CC1）
 
 - 修复 REL-001：`.gitignore` 的 `build/` 规则改为 `/build/`，仅忽略仓库根构建目录；`extensions/lceda/build/` 的 10 个扩展构建源文件可被 Git 跟踪，不强制添加整个 build 目录，不纳入 `node_modules` 或产物。
 - 修复 REL-002：在隔离临时 Git 仓库从真实 RC3 commit 生成最终暂存树，采用完整树替换而非简单覆盖；17 份旧文件不进入目标树，公开目录与 ZIP 三方对照。真实 Git 的换行规范与文本文件 CRLF→LF 归一化差异在交付的 Git 演练报告中逐项记录。
@@ -30,7 +30,8 @@ EPRJ3 Doctor Studio 面向嘉立创 EDA 专业版与 AI 硬件开发，提供硬
 | Python wheel | eprj3_doctor-0.1.0-py3-none-any.whl | `074c8311768e84a4d793db65c1a3411465fa4de1912ec8ef168e98954c762b3f`（243,861 B） |
 | EDA 原生扩展 | eprj3-doctor_v0.3.1.eext | `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`（59,875 B） |
 | Project REAL 证据包 | Project-REAL-Evidence-v2.1.zip | `ae381b5081193ad9690ccac3e9d1d2d4ccd17119a9fd370a0604f287bcc11137`（109,535 B） |
-| 候选源码快照（去 `.git` 指针） | competition-candidate-1-source-no-git.zip | `2ba4ba5d3a92ce2a42b9d3a29aa5ce850347c1e291876093fcf3d1f5f28759a5`（1281 文件） |
+| 冻结源码快照（去 `.git` 指针，内部审计锚） | competition-candidate-1-source-no-git.zip | `2ba4ba5d3a92ce2a42b9d3a29aa5ce850347c1e291876093fcf3d1f5f28759a5`（1281 文件） |
+| CC1 公开源码附件 | eprj3-doctor-competition-candidate-1-r3-public-source.zip | `90c7b070e9ae3c3a6131f248c7a0338438b389d125e2a745d90a1ed36c4d04ce`（1253 文件） |
 
 冻结源码快照的校验指纹：
 
@@ -56,10 +57,10 @@ EPRJ3 Doctor Studio 面向嘉立创 EDA 专业版与 AI 硬件开发，提供硬
 - **独立验收总结果**：683 项离线 + 3 项官方格式集成 = **686 项，685 通过，1 平台跳过，0 失败，0 错误**（2026-12-17）。
 - **核心测试体系**：643 项（640 离线 + 3 集成），独立复验 642 通过 / 1 平台跳过 / 0 失败；信任反例全部按预期阻断。
 - **三个演示案例**：R1 采购身份冲突 D 变体 7/7 PASS、control FAIL；连接器偏移 T001 FAIL / T002 PASS；删 R4 FAIL、篡改基线 ERROR 退出码 2。
-- **Windows 候选包**：ZIP 1230 项内容哈希全过；74 项本机 WebView2 DOM 回归 0 失败；独立验收复核内置视图、外部工程 CLI 对照、并发实例、导出与退出。
-- **EDA 扩展**：v0.3.1 包校验通过；独立重建 14/14 文件内容一致；真实客户端 V4.1.123 历史验收通过。独立验收本轮未重装到客户端。
+- **Windows 便携版**：ZIP 1230 项内容哈希全过；74 项本机 WebView2 DOM 回归 0 失败；独立验收复核内置视图、外部工程 CLI 对照、并发实例、导出与退出。
+- **EDA 扩展**：v0.3.1 包校验通过；真实客户端 V4.1.123 历史验收通过。独立重建按源码形态区分：发行源码 ZIP 原始字节重建 **14/14 entry 内容字节一致**；Git LF 检出树重建 **9/14 entry 字节一致**，另 5 个仅 CRLF→LF 差异，规范化后内容一致。比较单位为逐 entry 内容哈希，ZIP 容器哈希因时间戳等元数据不同而不同，详见[扩展安装指南](final/extension/INSTALL_GUIDE.md)。独立验收本轮未重装到客户端。
 - **Project REAL**：证据包 24/24 项独立验收通过；新核心首轮 75 PASS / 8 FAIL / 2 INCONCLUSIVE，十次整体 8 FAIL + 2 INCONCLUSIVE。
-- **多模型兼容性**：最终版真实实测 `NOT_RUN_FINAL_VERSION`；历史 RC2（6 家厂商 / 7 个模型 / 26 组运行，24 组共同基准 + 2 组额外模型补充）与 RC3（3 厂商 / 3 模型 / 12 组）不计入最终候选。
+- **多模型兼容性**：CC1 正式实测共 7 家厂商参测，DeepSeek、智谱 GLM、OpenAI、Google、Anthropic、Moonshot AI 共 **6 家四任务全部通过**；MiniMax 3/4，M2 的真实对象 ID 错误保留为失败反例。公开 4 份输入、28 份最终自然结束回答与离线复核脚本，见 [CC1 实测矩阵](cc1-matrix/README.md)。该矩阵仅覆盖给定报告的诊断任务；型号依据第三方中转的请求/响应记录，输出上限因模型而异，不代表通用准确率或官方认证。历史 RC2（6 家厂商 / 7 个模型 / 26 组运行）与 RC3（3 厂商 / 3 模型 / 12 组）不计入 CC1。
 
 ## 5. 已知局限
 
@@ -68,7 +69,7 @@ EPRJ3 Doctor Studio 面向嘉立创 EDA 专业版与 AI 硬件开发，提供硬
 - 器件外形为焊盘推导包围盒；曲线板框 → INCONCLUSIVE；铺铜与完整引脚级网表映射未覆盖。
 - 采购权威仅覆盖冻结快照内 3 条贴片电阻（C23186 / C23189 / C25804）；其余待核实，不猜测参数。
 - 扩展为轻量检查层，不拥有完整 18 种断言与 v2 完整信任锚，未与便携版/CLI 完整联动。
-- 干净 Windows 虚拟机端到端验证未执行；最终版多模型实测未运行；Windows 二进制未签名。
+- 干净 Windows 虚拟机端到端验证未执行；Windows 二进制未签名。CC1 模型正式实测已完成，但结论仅限固定诊断任务。
 - Project REAL 第三方改版设计源不随包分发；公开展示包不能单独复刻全部十组实验。
 - 冻结 Windows ZIP 内 `CANDIDATE.txt` 为验收前生成，仍保留“待独立技术复验/尚未公开发布”历史字样；功能与哈希不受影响，状态以本仓库验收表为准。
 
@@ -82,4 +83,4 @@ EPRJ3 Doctor Studio 面向嘉立创 EDA 专业版与 AI 硬件开发，提供硬
 - 开发者：`python -m venv .venv` → 安装源码或 wheel → `eprj3-doctor check <工程>`；三案例见[快速开始](final/quickstart/QUICKSTART.md)。
 - EDA 用户：扩展管理器导入 `.eext`；详见[安装指南](final/extension/INSTALL_GUIDE.md)。
 
-**公开发行后**从 GitHub Releases 下载；本候选准备阶段未创建 Release。
+从 [`competition-rc1` GitHub Pre-release](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1) 下载发行附件；从 [B 站](https://www.bilibili.com/video/BV1BFmozxEVS/)观看正式主视频 V2.1。扩展广场审核与赛事申报以对应平台实际状态为准。

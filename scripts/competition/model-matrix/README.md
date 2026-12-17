@@ -1,6 +1,8 @@
-# model-matrix（多模型兼容性最终测试框架）
+# model-matrix（多模型兼容性最终测试框架的历史准备快照）
 
 独立 CLI 入口目录（统一质量门入口不得在模块加载期 import 本目录，须惰性调用）。
+
+> **范围说明：** 这是正式实测前的内部准备框架，下面“当前状态 NOT_RUN_FINAL_VERSION”仅指该内部 runner 的准备快照，不是 CC1 最终结果。CC1 正式公开矩阵见 [`docs/cc1-matrix/README.md`](../../../docs/cc1-matrix/README.md)：7 家参测、6 家四任务完整通过，MiniMax 3/4。
 
 | 文件 | 作用 |
 |---|---|
@@ -15,7 +17,7 @@
 | `validate_evidence.py` | 证据校验器（schema/哈希/密钥扫描/模式隔离/假 PASS 回归） |
 
 文档见 `docs/final/compatibility/`（README/TASK_SPEC/EVIDENCE_SCHEMA/RUNBOOK/VENDOR_COVERAGE/STATUS.json）。
-证据输出 `<LAB_DIR>/test-results/model-matrix/`（`<LAB_DIR>` = 实验目录 lab；绝对路径仅留 lab 输出与内部报告）。当前状态 **NOT_RUN_FINAL_VERSION**。
+证据输出 `<LAB_DIR>/test-results/model-matrix/`（`<LAB_DIR>` = 实验目录 lab；绝对路径仅留 lab 输出与内部报告）。该准备框架的历史状态为 **NOT_RUN_FINAL_VERSION**；CC1 正式结果以公开矩阵为准。
 
 快速开始：
 ```powershell

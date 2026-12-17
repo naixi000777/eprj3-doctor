@@ -2,6 +2,7 @@
   "schema_version": "eprj3-doctor.final-assets-provenance/v1",
   "generated_at": "2026-12-17T06:40:00+08:00",
   "generated_by": "公开发行候选文档整理",
+  "historical_status_note": "generated_at 为正式发行前的候选生成时点；pending 保留当时发行准备状态作为历史记录，不代表当前状态。CC1 随后已作为 GitHub Pre-release competition-rc1 发布，当前状态以根 README 与 docs/final/product/ACCEPTANCE_TABLE.md 为准。",
   "policy": "全部界面图来自真实运行来源，逐张核对内容与隐私；无伪造/效果图。自绘 SVG 明确标注为示意图。历史来源中的开发机绝对路径已脱敏；归档路径不含个人目录。",
   "assets": [
     {
@@ -164,10 +165,10 @@
     "win-* 四张 rc3-win2 历史验收截图保留为历史证据（来源版本已标注）。"
   ],
   "pending": [
-    "正式 Release 下载链接尚未发布；公开 README 不使用未上线附件直链。YG 授权并发布后由发布脚本核验。",
-    "候选内 CANDIDATE.txt 为验收前生成，保留“待独立技术复验/尚未公开发布”历史字样；功能不受影响，公开说明以验收表和 RELEASE_CANDIDATE 为准。"
+    "[历史生成时点状态，非当前状态] 正式 Release 下载链接尚未发布；公开 README 不使用未上线附件直链。YG 授权并发布后由发布脚本核验。后续事实：CC1 已作为 GitHub Pre-release competition-rc1 发布，当前公开入口与状态以根 README 和 docs/final/product/ACCEPTANCE_TABLE.md 为准。",
+    "[历史生成时点状态] 候选内 CANDIDATE.txt 为验收前生成，保留“待独立技术复验/尚未公开发布”历史字样；功能不受影响，当前公开说明以验收表和 RELEASE_CANDIDATE 为准。"
   ],
-  "public_export_note": "本文件描述的是一个公开发行候选；二进制与截图保持冻结。candidate-home.png 等截图来自验收前构建，画面版本标识仍为 competition-candidate-1；包内 CANDIDATE.txt 的“待独立技术复验”字样为构建时生成的历史文本，当前验收状态以 docs/final/product/ACCEPTANCE_TABLE.md 为准。 第二轮发行整改：未声明许可的旗舰工程布局截图已移除；其余截图为真实运行来源。",
+  "public_export_note": "本文件生成时描述的是一个公开发行候选（历史时点）；二进制与截图保持冻结。candidate-home.png 等截图来自验收前构建，画面版本标识仍为 competition-candidate-1；包内 CANDIDATE.txt 的“待独立技术复验”字样为构建时生成的历史文本，当前验收状态以 docs/final/product/ACCEPTANCE_TABLE.md 为准。 第二轮发行整改：未声明许可的旗舰工程布局截图已移除；其余截图为真实运行来源。此后 CC1 已作为 competition-rc1 公开发布。",
   "removed_for_license": [
     {
       "file": "studio-flagship-2mm.png",

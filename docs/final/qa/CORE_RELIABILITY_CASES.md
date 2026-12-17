@@ -1,4 +1,6 @@
-# 核心可信度用例清单（real 组 R1）
+# 核心可信度用例清单（发布前内部质量门历史记录）
+
+> **归档说明：** 本页记录可靠性核心合入前的门禁计划与反例清单，属于历史工程记录；后续核心已通过独立验收并合入 CC1。当前状态见[目标验收表](../product/ACCEPTANCE_TABLE.md)。
 
 > 门禁：`<LAB_DIR>/integration/CORE_GATE.json`。未开（WAITING_INDEPENDENT_ACCEPTANCE）期间
 > **本清单只是计划与用例；不执行、不重写可靠性实现、不合入**。开启后以批准快照在隔离目录

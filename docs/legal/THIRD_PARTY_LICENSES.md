@@ -1,6 +1,8 @@
 # 第三方许可、来源与再分发审计
 
-> 审计对象：第二轮发行整改候选 `competition-candidate-1` 的源码树、公开文档/截图、四个冻结发行附件及 Project REAL 证据展示包。  
+> **范围与状态说明：** 本页审计对象为 CC1（`competition-candidate-1`）的候选源码与冻结产物。该候选已通过独立验收，并作为 GitHub Pre-release `competition-rc1` 公开发布；相关许可审计包与扩展许可伴随包已随 Release 提供。当前状态见根 [README](../../README.md)。
+
+> 审计对象：`competition-candidate-1` 的源码树、公开文档/截图、四个冻结发行附件及 Project REAL 证据展示包（首轮审计时点为第二轮发行整改）。
 > 审计日期：2026-12-17。依据：各上游仓库中的 LICENSE/NOTICE、固定 revision、本地冻结证据、Windows 包内 `THIRD_PARTY_NOTICES.txt` 与扩展包内容。  
 > 本文件是工程性许可审计，不是法律意见。无法确认的事项逐项标出，不把不确定判断写成确定结论。
 
@@ -22,7 +24,7 @@
 
 **公开阻断级待决事项**：
 
-1. **Project REAL 的 P01/P03 改版设计源是否分发**尚未决定。当前保守策略是不分发；若改变，必须同时准备 CERN-OHL-S-2.0 完整对应源、许可证、原作者署名、修改声明与获取方式。
+1. **Project REAL 的 P01/P03 改版设计源**当前采用保守策略，不随公开仓库或发行附件分发；若未来改变，必须同时准备 CERN-OHL-S-2.0 完整对应源、许可证、原作者署名、修改声明与获取方式。
 2. **历史四层旗舰工程截图（第二轮已处置）**：`prompt-badge-4layer` 上游未附明确 LICENSE。已从第二轮公开候选移除 15 张布局截图（`docs/final/assets/studio-flagship-2mm.png`、`docs/rc3/evidence/flagship-*.png`、`m3-flagship-*.png`）并修正引用；历史冻结资料保持不动，不重写历史 Git 记录。
 3. **扩展 Apache-2.0 模板的许可传递（第二轮已给出方案）**：上游 `easyeda-api-sdk` v1.6.32 的 LICENSE 为 Apache-2.0，审计时上游 `main` HEAD `a74bb5bc2646dc3f9a43dd8f24c33937cf01a5f0` 的仓库中没有 NOTICE 文件；精确 LICENSE 已补入 `docs/legal/licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt`。扩展 `.eext` 保持冻结，不修改；独立分发时见第 2.4 节的许可伴随包方案。
 
