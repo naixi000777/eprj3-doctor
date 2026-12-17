@@ -3,7 +3,7 @@
 #嘉立创EDA AI生态热身赛
 
 > EPRJ3 Doctor Studio 提供三种体验入口：Windows 工作台与 Python CLI/MCP 使用完整确定性核心（离线解析 `.eprj3` → 声明式设计测试 → 语义 Diff → 基线信任校验）；EDA 原生扩展在编辑器内执行 TypeScript 轻量检查子集。本页帮你 30 秒选对入口。
-> **版本状态：** `competition-candidate-1`（CC1）已通过独立技术验收，并作为 GitHub Pre-release **`competition-rc1`** 发布；便携版、wheel、EDA 扩展及公开源码均可从 [Release 页面](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1)获取。RC3 仅为历史基线。
+> **状态（整改后）：** 本页操作说明保留 CC1 历史口径，不是 0.2.0 正式验收/发布页。旧 `competition-rc1` 附件是历史产物（已知缺陷，旧扩展未内嵌 Apache 全文、旧 Windows 脏构建未签名、未签名），不作为修复版。记录时源码已升 **0.2.0**、集成候选本地离线验证 PASS（867/865/2 skip）；Windows 两个 EXE 本地实构候选版本资源 0.2.0.0/0.2.0 但仍 NotSigned，扩展本地候选 v0.3.2 已内嵌原文并自测；均未上传 Release/扩展广场、未 commit/发布，真实 EDA/模型/REAL 最终验收未完成。现行口径见[发布与证据状态](../../RELEASE_STATUS.md)；0.2.0 不沿用旧兼容声明，新入口以正式发布为准。
 
 ## 一张表选入口
 

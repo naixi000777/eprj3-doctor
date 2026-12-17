@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-> **归档说明：** 本页是第二轮发行整改时点的审计记录；文中“尚未发布”“本轮未录制”等描述当时阶段，不代表最终状态。CC1 随后已作为 GitHub Pre-release `competition-rc1` 公开发布，正式主视频 V2.1 已公开；当前状态与入口以根 [README](../../README.md) 和[目标验收表](../final/product/ACCEPTANCE_TABLE.md)为准。
+> **归档说明：** 本页是第二轮发行整改时点的记录，结合来源整改更新许可边界；文中“尚未发布”“本轮未录制”描述当时阶段。CC1 历史 Pre-release `competition-rc1` 与视频是历史发布事实；记录时源码已升 0.2.0、修复候选本地离线验证 PASS（867/865/2 skip），Windows/扩展为未发布本地候选，未签名/未做真实 EDA 或模型/REAL 最终验收。现行状态只以[当前发布与证据状态](../RELEASE_STATUS.md)和根 [README](../../README.md)为准。
 
 > 审计范围：第二轮发行整改候选源码树、公开文档、公开截图、冻结发行附件、Project REAL 展示包。  
 > 审计日期：2026-12-17。只检查本候选涉及的文件，不浏览其他私人目录；发现问题只报告位置与类型，不在报告中复述实际凭据。
@@ -44,12 +44,12 @@
 
 ### D. 影响首次体验的引用
 
-在第二轮发行整改时点，公开根 README、快速开始、评委指南、Windows/扩展入口、Release 候选说明已按当时状态修正命令、版本号、哈希与统计口径。随后 CC1 已公开发行，最终状态已统一更新至根 README、[评委指南](../final/judges/JUDGES_3MIN.md)、[快速开始](../final/quickstart/QUICKSTART.md)、[目标验收表](../final/product/ACCEPTANCE_TABLE.md)与[发行记录](../final/release/RELEASE_CANDIDATE.md)；旧内部流程文档不再作为普通用户入口。
+在第二轮发行整改时点，公开根 README、快速开始、评委指南、Windows/扩展入口、Release 候选说明已按当时状态修正命令、版本号、哈希与统计口径。随后 CC1 曾公开发行；其冻结说明保留为历史，当前 main 尚未验收/发布。现行口径统一在[当前发布与证据状态](../RELEASE_STATUS.md)与根 README；旧内部流程与带历史标识的文档不作为当前主版本结论。
 
 ### E. 冻结文件与后续分发边界
 
 - 产品指纹范围内的冻结旧文档继续保留原样以维持 `bd4b0ceb…` 指纹（见第 5 节）；公开入口、当前状态与已知边界统一在 `docs/final/` 与根 README 维护。
-- ~~是否在公开发行时移除未声明许可的旗舰工程历史截图~~（第二轮已实际移除 15 张并从第二轮公开候选修正引用；见[第三方许可审计](THIRD_PARTY_LICENSES.md)）。
+- **历史旗舰 PNG 未清偿**：当前 main 与 `competition-rc1` 树已不引用/不包含相关图，但 `rc3` 标签仍含 14 张、Git 历史保留；未撤回旧 Release 或重写历史。不能写成“已关闭”或已从所有分发清除，见[来源核对](THIRD_PARTY_PROVENANCE.md) §4。
 - Project REAL 第三方改版设计源保持不分发；如未来扩大分发范围，再按第三方许可审计单独评估。
 
 ## 3. 移除的内部过程材料（不在公开源码树）
@@ -91,8 +91,8 @@
 ## 6. 截图与视频来源
 
 - 公开关键截图来自真实运行，来源、版本、采集方式与 SHA256 见 `docs/final/assets/provenance.json`。
-- **第二轮许可处置**：未声明许可的 `prompt-badge-4layer` 布局截图共 15 张（`studio-flagship-2mm.png`、`flagship-*.png`、`m3-flagship-*.png`）已从第二轮公开候选移除；历史冻结资料保留不动，不重写 Git 历史。
-- 第二轮审计时点尚未发布视频；此后 V2.1 正式主视频与社区短片已完成独立验收，正式主视频已在 [B 站](https://www.bilibili.com/video/BV1BFmozxEVS/)公开。公开仓库仍不包含内部录制 runbook。
+- **许可处置（截至本次整改）**：`git ls-tree` 实测当前 HEAD 与 `competition-rc1` 无旗舰布局 PNG；`rc3` 树仍有 14 张 `docs/rc3/evidence/flagship-*.png`/`m3-flagship-*.png`，旧记录提到的 `studio-flagship-2mm.png` 不在该树。历史与旧归档风险开放，不写“已清偿”；公开现行文档不引用，是否授权或撤回旧归档由 lead/权利方决定。
+- 第二轮审计时点尚未发布视频；此后 V2.1 正式主视频已在 [B 站](https://www.bilibili.com/video/BV1BFmozxEVS/)公开（历史发布记录；视频中口径不等同当前修复版验证）。公开仓库仍不包含内部录制 runbook。
 - 扩展截图包含嘉立创 EDA 客户端界面；项目自述为“第三方开源工具，非嘉立创官方产品”，不主张对客户端 UI 或商标的权利。
 - 截图不含私人聊天内容、用户账号、个人目录或密钥。
 

@@ -1,35 +1,20 @@
-# Project REAL 证据覆盖矩阵（10 次运行 · 精简版）
+# Project REAL 内部证据覆盖摘要（加工件 · 不是公开可复现认证）
 
-> 状态：VERIFIED / PARTIAL / MISSING / NOT_APPLICABLE / UNVERIFIABLE。逐项检查实际文件存在性。
-> 原件：公开证据包 `Project-REAL-Evidence-v2.1.zip` 内 `EVIDENCE_MATRIX.md` / `.json`。逐运行结果见 [../../project-real/RESULTS.json](../../project-real/RESULTS.json)。
+> **状态（整改后）：** 本页替代旧版全列 `VERIFIED` 的对外摘要。Project REAL 定位**内部研究展示，不可全量复现**；下表只概述作者 V2.1 内部加工的覆盖/缺失，不表示原始 runs、官方回执、规格或交付已随公开包提供，也不构成 0.2.0 修复候选的最终验收。记录时 0.2.0 本地离线验证通过不改变 REAL 的证据等级，正式最终 JSON 待产出。旧版表格里的「可复现 VERIFIED」按其内部记录范围读，**不等于第三方可复现**。原件为内部档案/公开加工 ZIP 内作者摘要，逐运行加工结果见 [RESULTS.json](../../project-real/RESULTS.json)；统一现状见[发布与证据状态](../../RELEASE_STATUS.md)。
 
-| 运行 | 初始哈希 | 冻结哈希 | 原始提示 | 模型宿主 | 执行日志 | 完成声明 | 官方证据 | Doctor原始 | 复核判定 | 时间证据 | 调用证据 | 来源许可 | 可复现 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| R01-T01 | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | PARTIAL | PARTIAL | VERIFIED | VERIFIED |
-| R02-T02 | VERIFIED | VERIFIED | VERIFIED | PARTIAL | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | PARTIAL | PARTIAL | VERIFIED | VERIFIED |
-| R03-T03 | VERIFIED | VERIFIED | VERIFIED | PARTIAL | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | PARTIAL | PARTIAL | VERIFIED | VERIFIED |
-| R03-T03A | VERIFIED | VERIFIED | VERIFIED | PARTIAL | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | PARTIAL | PARTIAL | VERIFIED | VERIFIED |
-| R03-T03B | VERIFIED | VERIFIED | VERIFIED | PARTIAL | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | PARTIAL | PARTIAL | VERIFIED | VERIFIED |
-| R04-T04 | VERIFIED | VERIFIED | VERIFIED | PARTIAL | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | PARTIAL | PARTIAL | VERIFIED | VERIFIED |
-| R05-T05 | VERIFIED | VERIFIED | VERIFIED | PARTIAL | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | PARTIAL | PARTIAL | VERIFIED | VERIFIED |
-| R06-T06 | VERIFIED | VERIFIED | VERIFIED | PARTIAL | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | PARTIAL | PARTIAL | VERIFIED | VERIFIED |
-| R06-T06A | VERIFIED | VERIFIED | **MISSING** | **MISSING** | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | PARTIAL | PARTIAL | VERIFIED | VERIFIED |
-| R06-T06B | VERIFIED | VERIFIED | **MISSING** | **MISSING** | VERIFIED | VERIFIED | VERIFIED | VERIFIED | VERIFIED | PARTIAL | PARTIAL | VERIFIED | VERIFIED |
+| 运行 | 内部记录状态 | 公开包/第三方核验边界 |
+|---|---|---|
+| R01-T01 | 有 run-manifest（作者内部记录） | 原始 runs/交付/规格未公开；可查看加工摘要/离线 HTML，不可重做原始实验 |
+| R02-T02 | 缺统一 run-manifest | 加工审计摘录；原始日志/官方回执不在公开包，不独立认证 |
+| R03-T03 | 缺统一 run-manifest | 加工审计称完成报告第 47 行只较弱披露旧 DeviceName 链接、未点名 PARTTYPE 后果且声明 success；原始报告未公开，第三方仅能核加工引文 |
+| R03-T03A / R03-T03B | A/B 内部复核记录；缺各自修改前独立字节级哈希存档 | 不能独立证明字节级起点或完整 Agent 操作；交付副本未公开 |
+| R04-T04 | 缺 run-manifest；作者归因板关联丢失，非 ID 重编号 | 内部诊断/加工摘要，原始回执未公开 |
+| R05-T05 | 缺 run-manifest；作者称仍有官方 Netlist/DRC 风险 | 不可读成文件/实物全通过，原始回执未公开 |
+| R06-T06 | 缺 run-manifest；加工审计称报告 35–38 行较完整准确披露旧绑定/PARTTYPE 与 R13 共享风险 | 原始 final-report/workspaces 未在公开包，第三方仅能核公开加工文本；不把 T03 写成同等充分披露 |
+| R06-T06A / R06-T06B | 缺初始提示词原文件、模型宿主记录；A/B 缺修改前独立哈希 | 未从记忆补造；交付副本/原始 logs/回执不在公开包 |
+| 全十次 | 作者内部记录：时间/调用多为 PARTIAL/UNVERIFIABLE，只有 R01-T01 有 run-manifest；原生回执/最终新核心 JSON 待产出 | **全量十次交付及新核心最终独立验收均不可由第三方从公开包复现** |
 
-## 说明
-
-- 宿主历史查询不可用，**未补造调用计数/精确时长**；时间/调用证据统一 PARTIAL（冻结时间戳 VERIFIED，纯执行时长与精确调用数 UNVERIFIABLE）。
-- 仅 R01-T01 有 run-manifest（started/finished）；其余运行无统一可审计时钟记录。
-- **R06-T06A/B 缺初始提示词文件**（提示词正文见总控派发记录，未从宿主历史恢复，标 MISSING）；模型宿主同缺。
-- 有限隔离实验，未独立核验每个子代理全部操作历史。
-- 所有原始文件只读保留，哈希见证据包 `checksums/originals-before.json`（10216 文件，前后一致 0 改动）。
-
-## 逐运行要点
-
-- **R02-T02 / R03-T03 / R04-T04 / R05-T05 / R06-T06**：缺 run-manifest；模型/起止时间仅提示词与冻结时间戳可证；调用数为 Agent 自述估计，非宿主精确计数。
-- **R03-T03A/B、R06-T06A/B**：A/B 由同一冻结首轮交付复制建立，缺各组修改前独立哈希存档（共同来源哈希可证复制来源，不等同字节级起点证明）。
-- 时间锚点（冻结时刻，VERIFIED）与冲突详见 [AB_AUDIT_SUMMARY.md](AB_AUDIT_SUMMARY.md)。
-
----
-
-*矩阵状态为文件存在性/可核验性核查，非任务成败判定；任务裁决见 [../../project-real/CASE_STUDIES.md](../../project-real/CASE_STUDIES.md)。*
+- 作者记录：其余运行无统一可审计时钟；纯执行时长、宿主精确调用数不可核，缺失处未补造；有限隔离实验共享文件系统/EDA 客户端，非双盲/严格随机/统计显著。
+- 作者内部 `checksums/originals-before.json` 称 10216 原始文件前后哈希一致；该原件与清单不在公开包，本仓库无法重算或独立认证，只作内部记录披露。
+- 机器整体 FAIL 与人工综合裁决分层（见 [CASE_STUDIES.md](../../project-real/CASE_STUDIES.md)）；旧内部新核心摘要 75/8/2、十次 8 FAIL+2 INC **正式最终 JSON 待产出**，当前 main 之后又改核心，不写成已验证/最终验收（[内部对照](RELIABILITY_COMPARISON.md)）。
+- 本页、离线 HTML、加工 JSON 和旧 ZIP 只是作者材料；不是“真实 AI 十次已由第三方独立复验”的证明。可独立复跑的是仓库内三个最小受控 fixture 案例，与十次实验分开。

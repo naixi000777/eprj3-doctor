@@ -4,7 +4,7 @@
 用法（仓库根目录，先 pip install .）：
     python scripts/verify.py --offline      # 纯 Python、无外网：安装/CLI/离线测试/fixture 对象级断言/MCP/AI mock
     python scripts/verify.py --integration  # 追加官方 validate-source.js 集成（需 Node.js + 校验器）
-    python scripts/verify.py --all          # 追加归档证据完整性校验与可选 live 环境探测（不自动调用客户端/模型）
+    python scripts/verify.py --all          # 追加真实仓库证据校验（清单/对账账本/矩阵）与可选 live 环境探测（不自动调用客户端/模型）
 
 Python 3.10 验证工具兼容性：本脚本会导入 scripts/competition 质量门工具，Python 3.10 需先安装
 scripts/competition/requirements-verify-py310.txt 中的测试/验证专用 tomli 回移；Python 3.11+
@@ -241,14 +241,18 @@ def main() -> int:
     else:
         record("NOT RUN", "Official validator integration", "use --integration / --all")
 
-    # 5. 归档证据完整性
+    # 5. 归档证据完整性（真实仓库调用：checksums + reconciliation + compat matrix rows）
     if do_all:
         r = subprocess.run(
             [sys.executable, str(REPO / "scripts" / "verify_evidence.py")],
             capture_output=True, text=True, encoding="utf-8", errors="replace", env=_child_env(),
         )
         if r.returncode == 0:
-            record("ARCHIVED", "Evidence integrity (EDA cross-check / MCP inspector / AI runs / closed-loop)", "checksums + compat matrix match")
+            record(
+                "ARCHIVED",
+                "Evidence integrity (EDA cross-check / MCP inspector / AI runs / closed-loop)",
+                "checksums + archive reconciliation + compat matrix coverage/rows verified",
+            )
         else:
             record("FAIL", "Evidence integrity", r.stdout.strip()[-300:] + r.stderr.strip()[-300:])
         record("ARCHIVED", "EDA client cross-check (4.1.123, 9 metrics)", "docs/EDA_CROSSCHECK.md + docs/eda-evidence/")

@@ -1,0 +1,582 @@
+{
+  "schema_version": 1,
+  "legacy_manifest": {
+    "path": "evidence/archive/legacy/checksums.d975319.sha256",
+    "source_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+    "sha256": "756eef7546720b7c4c0de1ce59205375ab0de76dcc74daaa684314eec3724adf",
+    "entry_count": 210
+  },
+  "archived_raw_root": "evidence/archive",
+  "summary": {
+    "mismatched_files": 31,
+    "rc3_rerun_overwrite": 24,
+    "publication_redaction": 7,
+    "missing_or_untracked_at_baseline": 0,
+    "root_cause": "校验清单停留在 d975319（RC2）；9b35fe5 将 24 个 RC3 重跑记录覆盖到同路径但未更新清单，6e9be39 又对 7 个已发布证据做路径脱敏，同样未更新清单。"
+  },
+  "historical_matrix_snapshot": {
+    "path": "docs/compat-manifest.json",
+    "archived_sha256": "3014dac3f991a4bca66425d2486c5af75f325da1d81cf2542c50b269da4a9442",
+    "archived_snapshot": "evidence/archive/legacy/compat-manifest.d975319.json",
+    "source_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+    "note": "这是归档的 RC2 历史快照，仅用于追溯；当前 docs/compat-manifest.json 已按真实归档重生成，不再使用旧矩阵的行元数据。"
+  },
+  "entries": [
+    {
+      "path": "docs/ai-runs/gemini-4-hydrogen-high-client-native-minimal.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "1d175331c66f3bfcfdfdf0e612ed4091844100c6c516051df0ac592d53a24b2b",
+      "new_sha256": "b9fc61b84de7493e204e2c10cc94a0e8fbe32b27c1fc686b363a401290ff90e3",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/gemini-4-hydrogen-high-client-native-minimal.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 请求时间、回执响应体/请求标识改变，属于重新调用，不是脱敏。",
+      "old_metadata": {
+        "model": "gemini-4-hydrogen-high",
+        "api_base": "https://api.openai.com/v1",
+        "requested_at": "2026-12-16T12:37:06+00:00",
+        "request_id": "eb0e3441-f4be-410d-a5c1-a8b5fa9ee8f9"
+      },
+      "new_metadata": {
+        "model": "gemini-4-hydrogen-high",
+        "api_base": "https://api.openai.com/v1",
+        "requested_at": "2026-12-16T16:40:51+00:00",
+        "request_id": "bb87902e-19b0-401c-829e-048f9130d2d1"
+      },
+      "request_id_note": "Gemini 为 agy CLI 记录：request_id 取 response_body.adapter_meta.conversation_id（会话/调用追踪标识），顶层 request_id 字段为空。"
+    },
+    {
+      "path": "docs/ai-runs/gemini-4-hydrogen-high-client-native-minimal.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "273bbab9f52ce24dad63e16d6a398306ca1ea6f1b92b588ef053c0cdcaea9b82",
+      "new_sha256": "c5908aa95cc25982d79785781e62956023beaf1bef827abf98f5a39a8e69a19a",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/gemini-4-hydrogen-high-client-native-minimal.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/gemini-4-hydrogen-high-client-native-minimal.json"
+    },
+    {
+      "path": "docs/ai-runs/gemini-4-hydrogen-high-good-board.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "11a2937fc9408b0ea1fbc0082d44e670ed07f0908a902601d7d63249538a6e6a",
+      "new_sha256": "57c6e988d3460c43241c74f8f95761b45e2dc688d891446f2f8ed704ae20b60b",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/gemini-4-hydrogen-high-good-board.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 请求时间、回执响应体/请求标识改变，属于重新调用，不是脱敏。",
+      "old_metadata": {
+        "model": "gemini-4-hydrogen-high",
+        "api_base": "https://api.openai.com/v1",
+        "requested_at": "2026-12-16T12:36:07+00:00",
+        "request_id": "78d75d42-80c4-4ae5-91db-e05706e1094b"
+      },
+      "new_metadata": {
+        "model": "gemini-4-hydrogen-high",
+        "api_base": "https://api.openai.com/v1",
+        "requested_at": "2026-12-16T16:39:53+00:00",
+        "request_id": "ed78a073-57bf-4dd4-acf3-19f0c1c38a70"
+      },
+      "request_id_note": "Gemini 为 agy CLI 记录：request_id 取 response_body.adapter_meta.conversation_id（会话/调用追踪标识），顶层 request_id 字段为空。"
+    },
+    {
+      "path": "docs/ai-runs/gemini-4-hydrogen-high-good-board.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "341c2b30d6a7d81f968ccfe181c32aaa13aff23102bc62b4bb08fbe051360923",
+      "new_sha256": "96513b34a7119fe86ca67985cfb01c10f43cecd761e8a43d6254352fe01845c8",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/gemini-4-hydrogen-high-good-board.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/gemini-4-hydrogen-high-good-board.json"
+    },
+    {
+      "path": "docs/ai-runs/gemini-4-hydrogen-high-sch-pcb-mismatch.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "cb55c96963ce5ca053f4b138f207cb4d140a5bda160c1c1b931b98a1c86c98b8",
+      "new_sha256": "f1cac64f4ce4f8b6e93ca713f7ce5cacf05d1877c697720a44d26be37e0f58e1",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/gemini-4-hydrogen-high-sch-pcb-mismatch.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 请求时间、回执响应体/请求标识改变，属于重新调用，不是脱敏。",
+      "old_metadata": {
+        "model": "gemini-4-hydrogen-high",
+        "api_base": "https://api.openai.com/v1",
+        "requested_at": "2026-12-16T12:36:31+00:00",
+        "request_id": "4b5de519-e62c-4bd9-9a4c-368f8dba1357"
+      },
+      "new_metadata": {
+        "model": "gemini-4-hydrogen-high",
+        "api_base": "https://api.openai.com/v1",
+        "requested_at": "2026-12-16T16:40:22+00:00",
+        "request_id": "8816e9d0-a39f-41f3-a361-b27d11045df7"
+      },
+      "request_id_note": "Gemini 为 agy CLI 记录：request_id 取 response_body.adapter_meta.conversation_id（会话/调用追踪标识），顶层 request_id 字段为空。"
+    },
+    {
+      "path": "docs/ai-runs/gemini-4-hydrogen-high-sch-pcb-mismatch.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "f00784d1f089ed4c020705ff72e4eb35eb6aa93f56fd4482c27d206bf825e5a9",
+      "new_sha256": "c2c2fe172b3d978d7d1b9f8a429bfafa03d5ac3ec89f38d8dca775d028cdcaeb",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/gemini-4-hydrogen-high-sch-pcb-mismatch.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/gemini-4-hydrogen-high-sch-pcb-mismatch.json"
+    },
+    {
+      "path": "docs/ai-runs/gemini-4-hydrogen-high-silk-over-pad.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "230f99bf947dd1eab63820b0751e79af62c3ed25c941f0893b4913c55c4ced19",
+      "new_sha256": "c082f723bc63d7b1ddad2fdb34a82692972facc9bac5d772ceedf0d2e3090aa7",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/gemini-4-hydrogen-high-silk-over-pad.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 请求时间、回执响应体/请求标识改变，属于重新调用，不是脱敏。",
+      "old_metadata": {
+        "model": "gemini-4-hydrogen-high",
+        "api_base": "https://api.openai.com/v1",
+        "requested_at": "2026-12-16T12:37:44+00:00",
+        "request_id": "4d46a725-37d4-449d-ab79-59c4fddbc101"
+      },
+      "new_metadata": {
+        "model": "gemini-4-hydrogen-high",
+        "api_base": "https://api.openai.com/v1",
+        "requested_at": "2026-12-16T16:41:40+00:00",
+        "request_id": "b31da8c7-8792-484a-8533-a975f9a7f290"
+      },
+      "request_id_note": "Gemini 为 agy CLI 记录：request_id 取 response_body.adapter_meta.conversation_id（会话/调用追踪标识），顶层 request_id 字段为空。"
+    },
+    {
+      "path": "docs/ai-runs/gemini-4-hydrogen-high-silk-over-pad.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "c7b23a3ba4bfd4153a0c1e0b8da4b9fc6e55e23ac4a7e409fd5eb868abac0bed",
+      "new_sha256": "6bc7a2a00780f44d156c37796ba0d8facf99dafb884db2b83cef3b9301c3392b",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/gemini-4-hydrogen-high-silk-over-pad.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/gemini-4-hydrogen-high-silk-over-pad.json"
+    },
+    {
+      "path": "docs/ai-runs/google-adapter-identity.txt",
+      "category": "redaction_home_path",
+      "change_type": "公开发布前脱敏后处理（非重新采集）",
+      "old_sha256": "f9b6327ce484da9c41835cf5643c0fcccae004da2196d78483653b32e661f379",
+      "new_sha256": "3e5d8c5dec1e61d5fd15764041dd6a1243aa142afcaa7eb84801d3c25ba771c3",
+      "archived_original": "evidence/archive/pre-publication/docs/ai-runs/google-adapter-identity.txt",
+      "anchor_commit": "5ac97c0d6657fb6fb06d708c87e1cd9ca58e3a28",
+      "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
+      "path_only_verified": true,
+      "explanation": "本机用户目录替换为 <home>；仅脱敏路径，工具输出其余字节一致。"
+    },
+    {
+      "path": "docs/ai-runs/kimi-k3.1-pro-client-native-minimal.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "10c1e81505d5ed4ffcd47204e25af563b8031842cf06ed51b15f20a65ef279d1",
+      "new_sha256": "54edc9dd70ad40c9d4f9eaffb9b52734878799d93b50bef215fc7b100638232e",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/kimi-k3.1-pro-client-native-minimal.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 通道 api_base 同时改变，属于重新调用而非仅改写回执。",
+      "old_metadata": {
+        "model": "kimi-k3.1-pro",
+        "api_base": "https://uuapi.io/v1",
+        "requested_at": "2026-12-16T12:39:20+00:00",
+        "request_id": "chatcmpl-6bcbc9e0523f4bf2ade1aa52"
+      },
+      "new_metadata": {
+        "model": "kimi-k3.1-pro",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T16:34:16+00:00",
+        "request_id": "01a27fb44d699109a97a0a57ce0144db"
+      }
+    },
+    {
+      "path": "docs/ai-runs/kimi-k3.1-pro-client-native-minimal.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "2788ad85dbf7df7f17bc3fdea186a7d441e6dd47ed9e90f806b2e1fce2bc77d5",
+      "new_sha256": "454662659a69183dacee97fc72350ef2290074f68beb31e3a7d4e665c64a962a",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/kimi-k3.1-pro-client-native-minimal.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/kimi-k3.1-pro-client-native-minimal.json"
+    },
+    {
+      "path": "docs/ai-runs/kimi-k3.1-pro-good-board.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "f34974ff1994c525192de655344c334be4b359134df1fd668768b027da3f0587",
+      "new_sha256": "99eb61ec692fd812adfb14fc0f0912c2798f2ff51a39e6b23888a2f95095e426",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/kimi-k3.1-pro-good-board.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 通道 api_base 同时改变，属于重新调用而非仅改写回执。",
+      "old_metadata": {
+        "model": "kimi-k3.1-pro",
+        "api_base": "https://uuapi.io/v1",
+        "requested_at": "2026-12-16T12:38:36+00:00",
+        "request_id": "chatcmpl-0a3de75ce0b741378fb66f86"
+      },
+      "new_metadata": {
+        "model": "kimi-k3.1-pro",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T16:29:22+00:00",
+        "request_id": "01a27fb004d51fd6d176d72b9865fedd"
+      }
+    },
+    {
+      "path": "docs/ai-runs/kimi-k3.1-pro-good-board.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "d88bd2ef46ddf9883c219af3d15750151366ce7c95198556329e9aaa471cb24c",
+      "new_sha256": "9a48d74740938b0c7f0519ce007463e0d51dff08e278874183a93dceb6e26aea",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/kimi-k3.1-pro-good-board.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/kimi-k3.1-pro-good-board.json"
+    },
+    {
+      "path": "docs/ai-runs/kimi-k3.1-pro-sch-pcb-mismatch.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "ec722a932d8bc63a426c97e399aaaab1baa05dcdc1700c1aa5debabf20ec404d",
+      "new_sha256": "d8c0ec63835388fab26cf1980d17eda2a3fbaa2c20d96543411a182d303c23b4",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/kimi-k3.1-pro-sch-pcb-mismatch.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 通道 api_base 同时改变，属于重新调用而非仅改写回执。",
+      "old_metadata": {
+        "model": "kimi-k3.1-pro",
+        "api_base": "https://uuapi.io/v1",
+        "requested_at": "2026-12-16T12:38:48+00:00",
+        "request_id": "chatcmpl-aacfce8a45d141d5b5e04ef2"
+      },
+      "new_metadata": {
+        "model": "kimi-k3.1-pro",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T16:30:34+00:00",
+        "request_id": "01a27fb0c2f5cd24ac4e697af0931c72"
+      }
+    },
+    {
+      "path": "docs/ai-runs/kimi-k3.1-pro-sch-pcb-mismatch.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "e0685a9403ff16c0d42362eb9146b3694584dfe5fe6e7cc94ac447bacef7d673",
+      "new_sha256": "ff8746de05219675068ef429a3683786871222210cf94f934404eed6c23052af",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/kimi-k3.1-pro-sch-pcb-mismatch.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/kimi-k3.1-pro-sch-pcb-mismatch.json"
+    },
+    {
+      "path": "docs/ai-runs/kimi-k3.1-pro-silk-over-pad.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "92c06d98b82c8a269486b37bf42fb81472932e80d3becf4410d5d623aa7389f2",
+      "new_sha256": "c6a78f90a4a3b470403456347e890768a39b27387ee537b5eb420a204b5b4e35",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/kimi-k3.1-pro-silk-over-pad.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 通道 api_base 同时改变，属于重新调用而非仅改写回执。",
+      "old_metadata": {
+        "model": "kimi-k3.1-pro",
+        "api_base": "https://uuapi.io/v1",
+        "requested_at": "2026-12-16T12:39:33+00:00",
+        "request_id": "chatcmpl-2d31fce87ef248dcb4fd18b4"
+      },
+      "new_metadata": {
+        "model": "kimi-k3.1-pro",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T16:37:55+00:00",
+        "request_id": "01a27fb7a60ce1145cdb41ca1fe19df5"
+      }
+    },
+    {
+      "path": "docs/ai-runs/kimi-k3.1-pro-silk-over-pad.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "a5b0439804e37fb71a6cfa2b9aa262f4c52fb244107084a8ef40eb2574561469",
+      "new_sha256": "fd52bab80d65f25651e1f91ed39776ce499c195049b4f0fe0fe07bed0139e275",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/kimi-k3.1-pro-silk-over-pad.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/kimi-k3.1-pro-silk-over-pad.json"
+    },
+    {
+      "path": "docs/ai-runs/qwen4-max-client-native-minimal.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "c72cc4b3f0380159f8249d655cebe6c2f7478598de936307acb2c15fedaa197a",
+      "new_sha256": "d6abced2b2f26734ab692ec87094605af773b1f7ca44aef22dacf120a88ba4d8",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/qwen4-max-client-native-minimal.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 请求时间、回执响应体/请求标识改变，属于重新调用，不是脱敏。",
+      "old_metadata": {
+        "model": "qwen4-max",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T12:50:58+00:00",
+        "request_id": "chatcmpl-1e5ec856-132c-95c4-b1a8-d745429e8bc9"
+      },
+      "new_metadata": {
+        "model": "qwen4-max",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T16:42:20+00:00",
+        "request_id": "chatcmpl-b8713441-0c10-94d0-a58f-6390d9e73f0e"
+      }
+    },
+    {
+      "path": "docs/ai-runs/qwen4-max-client-native-minimal.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "641608c25ebeba2da71990575448b278702354c0b8ae372f4ba33846399d1031",
+      "new_sha256": "58676fa90252650d116eda3f8cd1f00080622c691dd5ccfd7d570a8ba2e1492b",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/qwen4-max-client-native-minimal.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/qwen4-max-client-native-minimal.json"
+    },
+    {
+      "path": "docs/ai-runs/qwen4-max-good-board.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "225ad6525f3523ce88265418d661ef8f141160ec64c330f1e9b3091bef47da75",
+      "new_sha256": "add0a82fcdcd561a7a5d9b58f65abd8a4ac503df70fe2d9a56ab1e51575fc6cb",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/qwen4-max-good-board.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 请求时间、回执响应体/请求标识改变，属于重新调用，不是脱敏。",
+      "old_metadata": {
+        "model": "qwen4-max",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T12:41:11+00:00",
+        "request_id": "chatcmpl-2a685c64-08e7-9786-bdac-4672a9b750a2"
+      },
+      "new_metadata": {
+        "model": "qwen4-max",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T16:25:44+00:00",
+        "request_id": "chatcmpl-9316a3a8-bcd5-9b1b-8d8f-1cf6ef2c8202"
+      }
+    },
+    {
+      "path": "docs/ai-runs/qwen4-max-good-board.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "f12fd4132095dd6f8234ef03827c57821bf08868da689c41a510bf5f5e0cd870",
+      "new_sha256": "573a225b6c1bd56e376d6d793c3feed2cd2fc9aa0244e11b452be82e136aac8f",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/qwen4-max-good-board.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/qwen4-max-good-board.json"
+    },
+    {
+      "path": "docs/ai-runs/qwen4-max-sch-pcb-mismatch.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "31fefd7bde25a7cc13d1134412db81b9daacbdb7d459db559f0657e8b1b347a2",
+      "new_sha256": "4774386493c1a839f085fdb9316fc0eb7e5157c1c61f1c3377fab5f8f5459e19",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/qwen4-max-sch-pcb-mismatch.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 请求时间、回执响应体/请求标识改变，属于重新调用，不是脱敏。",
+      "old_metadata": {
+        "model": "qwen4-max",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T12:41:48+00:00",
+        "request_id": "chatcmpl-f3168d4d-4910-905d-bddf-8139a7e44e7c"
+      },
+      "new_metadata": {
+        "model": "qwen4-max",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T16:26:19+00:00",
+        "request_id": "chatcmpl-997189e9-ad09-9703-b0d7-528daabc6f89"
+      }
+    },
+    {
+      "path": "docs/ai-runs/qwen4-max-sch-pcb-mismatch.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "da2118c755cd45f888d9a53426982dea710fdb04667ec41a74a93eb2ddd0b8d7",
+      "new_sha256": "31657215575ec218eda44890da1714cfa2971f7635fa519dbe094c95ced6577c",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/qwen4-max-sch-pcb-mismatch.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/qwen4-max-sch-pcb-mismatch.json"
+    },
+    {
+      "path": "docs/ai-runs/qwen4-max-silk-over-pad.json",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "67a6cd2033d48e54ff25a4e6a3fffc333e85d112bd1d95427ec6db182f05e6ba",
+      "new_sha256": "1939b02c1969755491938a3d8f6118f5e86f5918d16333e52ebac63b458e78ce",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/qwen4-max-silk-over-pad.json",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "9b35fe5 的 RC3 模型矩阵重跑用新回执覆盖同路径 RC2 归档；旧字节仍可由锚点提交取出，现另存为原始归档。 请求时间、回执响应体/请求标识改变，属于重新调用，不是脱敏。",
+      "old_metadata": {
+        "model": "qwen4-max",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T12:44:05+00:00",
+        "request_id": "chatcmpl-c021083a-4946-953e-8743-defd9c48374f"
+      },
+      "new_metadata": {
+        "model": "qwen4-max",
+        "api_base": "http://127.0.0.1:8787/v1",
+        "requested_at": "2026-12-16T16:28:41+00:00",
+        "request_id": "chatcmpl-5c7527b0-1166-92ea-b335-57ab53be67cc"
+      }
+    },
+    {
+      "path": "docs/ai-runs/qwen4-max-silk-over-pad.md",
+      "category": "rc3_rerun_overwrite",
+      "change_type": "重新采集并原位覆盖历史归档",
+      "old_sha256": "263a37d07def286c009297625c41f7fa72dfca893f082bd2120d3f19ad1026b7",
+      "new_sha256": "0b02106458e8a655df5288d7fb6dc8ba9038593699361337af4b571ae5515094",
+      "archived_original": "evidence/archive/rc2-pre-rc3/docs/ai-runs/qwen4-max-silk-over-pad.md",
+      "anchor_commit": "d97531906990f52455fe844a3feaf52aadf2fa2f",
+      "current_source_commit": "9b35fe559f711015548f10874310ffcdf705c154",
+      "explanation": "同批次 RC3 重跑后重新生成的 Markdown 回答报告，与同路径 JSON 对应；不是旧文的纯格式转换。",
+      "paired_json": "docs/ai-runs/qwen4-max-silk-over-pad.json"
+    },
+    {
+      "path": "docs/closed-loop/after-project.apply-manifest.json",
+      "category": "redaction_workspace_path",
+      "change_type": "公开发布前脱敏后处理（非重新采集）",
+      "old_sha256": "66f550d6b9ece68ae5d8853fcd1845124fe1a2bc67ac22f836b8db147438bf21",
+      "new_sha256": "0dd92f226c3edb27e2f34070de7b41c85c312112d10df7eaf277584b65008132",
+      "archived_original": "evidence/archive/pre-publication/docs/closed-loop/after-project.apply-manifest.json",
+      "anchor_commit": "5ac97c0d6657fb6fb06d708c87e1cd9ca58e3a28",
+      "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
+      "path_only_verified": true,
+      "explanation": "source_project/work_dir 的工作区前缀替换为 <workspace>（2 处）；仅脱敏路径。"
+    },
+    {
+      "path": "docs/closed-loop/run-log.json",
+      "category": "redaction_workspace_path",
+      "change_type": "公开发布前脱敏后处理（非重新采集）",
+      "old_sha256": "50e5128468595c1f1935de2878fe2ad0e3d47aff5724fce731cb51eac038d0a6",
+      "new_sha256": "ec77b2fd50b4b9bbcd4214f67547b5a89e3c1702896acc5d09d8e49fa4cbab14",
+      "archived_original": "evidence/archive/pre-publication/docs/closed-loop/run-log.json",
+      "anchor_commit": "0aef1b501d9cb41d958d75af50fcb04f5728625e",
+      "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
+      "path_only_verified": true,
+      "explanation": "apply_result.work_dir/manifest_path 的工作区前缀替换为 <workspace>（2 处）；仅脱敏路径。"
+    },
+    {
+      "path": "docs/eda-evidence/detect.txt",
+      "category": "redaction_install_path",
+      "change_type": "公开发布前脱敏后处理（非重新采集）",
+      "old_sha256": "8d7f059a6882f3f0f7fe15839ced01ad9e8389b0d80fb5f88b229493b2423953",
+      "new_sha256": "ddebc2842a917025d723d7fadc43bf3fab5deaf414c10522eb38f3aff0fc026e",
+      "archived_original": "evidence/archive/pre-publication/docs/eda-evidence/detect.txt",
+      "anchor_commit": "cb4c5323e5f0223f22eb1d367c7cd55084a1bfbb",
+      "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
+      "path_only_verified": true,
+      "explanation": "EDA 安装绝对路径替换为 <lceda-install>（3 处）；仅脱敏路径。"
+    },
+    {
+      "path": "docs/eda-evidence/open.txt",
+      "category": "redaction_workspace_path",
+      "change_type": "公开发布前脱敏后处理（非重新采集）",
+      "old_sha256": "63b40c968128d66adbe5481a31ceb3968b552b2479476b3a6a8abde629876bfd",
+      "new_sha256": "22f08c2d15704d442e364de83d97120a01426877ff51b05cf2f235e6d52d8423",
+      "archived_original": "evidence/archive/pre-publication/docs/eda-evidence/open.txt",
+      "anchor_commit": "cb4c5323e5f0223f22eb1d367c7cd55084a1bfbb",
+      "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
+      "path_only_verified": true,
+      "explanation": "打开工程结果的 path 中工作区前缀替换为 <workspace>；仅脱敏路径。"
+    },
+    {
+      "path": "docs/verify-evidence/inspector-check-bad.json",
+      "category": "redaction_workspace_path",
+      "change_type": "公开发布前脱敏后处理（非重新采集）",
+      "old_sha256": "498e18042e70d785ce9eae39c536242fe978f0729169fcaee44867c605a6e40e",
+      "new_sha256": "e53754f9fb1ea0f254aa1b5071f86318cb09e2f3db0452ddc6f1437f08eb24da",
+      "archived_original": "evidence/archive/pre-publication/docs/verify-evidence/inspector-check-bad.json",
+      "anchor_commit": "fdbf72f3bd1f53a019915d939bc60e1c5c9f678d",
+      "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
+      "path_only_verified": true,
+      "explanation": "content[0].text 内嵌报告 project.root_dir/index_file 的工作区前缀替换为 <workspace>（2 处）；仅脱敏路径，isError/判定不变。"
+    },
+    {
+      "path": "docs/verify-evidence/inspector-check-good.json",
+      "category": "redaction_workspace_path",
+      "change_type": "公开发布前脱敏后处理（非重新采集）",
+      "old_sha256": "f8ce811bace7a7728b5df0c27c4d1c18ed2a5c0cbd64258da2c7fac8b7a6cdfc",
+      "new_sha256": "afe145cf57246fdb1d8e5e6ee45b162469e7ab90cf7ac8237ae9cd36ac81bf1c",
+      "archived_original": "evidence/archive/pre-publication/docs/verify-evidence/inspector-check-good.json",
+      "anchor_commit": "fdbf72f3bd1f53a019915d939bc60e1c5c9f678d",
+      "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
+      "path_only_verified": true,
+      "explanation": "content[0].text 内嵌报告 project.root_dir/index_file 的工作区前缀替换为 <workspace>（2 处）；仅脱敏路径，isError/判定不变。"
+    }
+  ],
+  "current_matrix": {
+    "path": "docs/compat-manifest.json",
+    "generator": "scripts/build_compat_manifest.py",
+    "schema_version": 1,
+    "totals_unchanged": true,
+    "totals": {
+      "vendors": 6,
+      "models": 7,
+      "common_benchmark_runs": 24,
+      "extra_model_runs": 2,
+      "total_runs": 26
+    },
+    "freeze_code_commit": "mixed:rc2=c287c768936e2ba87a3ec150c8842e5104a4fb48;rc3-rerun=704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4",
+    "run_sets": {
+      "rc2-historical": {
+        "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48",
+        "freeze_src_tree": null,
+        "runs": 14
+      },
+      "rc3-rerun": {
+        "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4",
+        "freeze_src_tree": "799e7b03f987052ca19a9c63fa86daef99050c6a",
+        "runs": 12
+      }
+    },
+    "channel_runs_change": {
+      "old": {
+        "third_party_openai_compatible_proxy": 18,
+        "local_cli_adapter": 4,
+        "official_direct": 0,
+        "local_reverse_proxy": 4
+      },
+      "new": {
+        "third_party_openai_compatible_proxy": 14,
+        "local_cli_adapter": 4,
+        "official_direct": 0,
+        "local_reverse_proxy": 8
+      }
+    },
+    "changes": [
+      "12 组 RC3 重跑记录的 requested_at/request_id/model/channel 等行元数据按当前真实归档重算，不再保留 RC2 旧值。",
+      "Moonshot Kimi 的 4 组从第三方 uuapi 代理改为本地反代 127.0.0.1:8787，第三方代理 18→14、本地反代 4→8；DeepSeek/GLM/MiniMax 14 组仍为 RC2 历史回执。",
+      "顶层 freeze_code_commit 改为明确标注 mixed（rc2=c287c76…；rc3-rerun=704abfb…），并增加 run_sets 与逐行 run_set/freeze_code_commit/archive_sha256 溯源字段；schema_version 仍为 1，totals 不变（6/7/24/2/26）。",
+      "generator 对未登记归属的归档直接报错，禁止默认归入任一版本；RC3 版本锚读 docs/rc3/evidence/model-matrix-rc3.json，旧 RC2 归属读归档旧矩阵。"
+    ],
+    "current_matrix_sha256": "b24c9f4058c902686e977e0c2263815a63fa58add824a7b1968e1c8446ad2166",
+    "generator_sha256": "c58e1bdbed89acfb43336ec3ab8efadead79dc1e5b2d9defd1d82e56e2686655"
+  }
+}

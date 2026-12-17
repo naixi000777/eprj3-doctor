@@ -1,5 +1,7 @@
 # eprj3-doctor 可运行性实证报告（RC1 历史时点快照）
 
+> **整改后现行口径指针：** 本页旧快照中的 255/686 项/CC1 预发行等仅是冻结历史记录，不是 0.2.0 候选验证结果。记录时修复源码已升 **0.2.0**，本地离线验证实际记录为 867 discovered / 865 passed / 2 skipped、0 failed/errors；Windows/扩展为本地构建候选未发布、未签名/未做真实 EDA 等边界见[发布与证据状态](RELEASE_STATUS.md)。本页旧正文只按 RC1 历史读。
+
 > **历史版本记录（RC1 历史时点，2026-12-16 上午）｜不作为当前口径。** 本文件主体是该时点净室可运行性快照；文中的 255 项测试（254 过 + 1 平台 skip）、12 fixture、当时的 4 个工具口径、`rc1=0aef1b5` 与 `HEAD 6669b1f` 均保留原貌，仅用于历史追溯。当前 CC1 口径为 **686 项测试（685 通过 / 1 平台跳过 / 0 失败）、11 条规则、18 种断言、13 个只读 MCP 工具、扩展 v0.3.1、`competition-rc1` 预发行**；当前入口见 [根 README](../README.md)、[CC1 目标验收表](final/product/ACCEPTANCE_TABLE.md)与 [CC1 评委指南](final/judges/JUDGES_3MIN.md)。RC1 的净室轮 2 记录见 `docs/SUBMISSION_REHEARSAL.md`。
 
 - **日期**：2026-12-16

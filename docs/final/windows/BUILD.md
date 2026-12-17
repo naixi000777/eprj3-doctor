@@ -1,6 +1,6 @@
 # Windows x64 便携版构建与验证
 
-> 适用版本：`competition-candidate-1`（已通过独立技术验收，并随 GitHub Pre-release `competition-rc1` 公开发布）
+> **状态（整改后）：** 本页构建步骤保留历史说明；旧 CC1 包为脏工作树构建、未签名，不能代表 0.2.0。记录时安全/打包代理已用更新构建流程实构 0.2.0 本地候选两个 EXE：FileVersion `0.2.0.0`、ProductVersion `0.2.0`，但 Authenticode 仍 `NotSigned`（未签名）；尚未上传/发布，正式归档 SHA256 待 lead 回填，真实干净 Windows 虚拟机最终验收未完成。源码版本实际0.2.0、本地离线验证867/865/2 skip见[发布与证据状态](../../RELEASE_STATUS.md)；正式发布前须从干净提交复核，未签名不得写成有效签名。
 > 工具链实测环境：Windows 11 x64、Python 3.11.9、PyInstaller 6.22.3、pywebview 6.2.1、Node.js 不需要用于此构建。
 
 ## 1. 构建（普通用户权限，无需管理员）

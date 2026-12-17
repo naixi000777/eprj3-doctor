@@ -1,17 +1,18 @@
-# Project REAL · 第三方复现与核验指南
+# Project REAL · 内部研究展示的核对范围与限制
 
-> 目标：读者能取得正确来源工程 → 了解离线转换方法与限制 → 识别冻结版本 → 安装适用 Doctor → 运行已有测试 → 核对机器结果与审计裁决。
+> **证据定位：内部研究，不可全量复现，不是当前版本最终验收。** 目标：说明读者能取得哪些公开来源、能做哪些有限核对，以及哪些规格/交付/原始 runs 未公开。旧包、旧脚本或内部验收数字不能被读成第三方已完成独立复验；现行统一口径见[发布与证据状态](../RELEASE_STATUS.md)。
+> 可公开核对的内容：取得来源工程与旧冻结工具、了解离线转换方法与限制、识别历史版本、运行仓库内可用的最小案例/已有测试、复算公开加工 JSON 的算术或校验公开件哈希；不可重现完整十次实验与原始回执链。
 > 命令在 Windows + Python 3.11 实测环境整理；公开来源均为第三方仓库，**不默认随本仓库分发原始/改版设计源**（许可见 [SOURCES.md](SOURCES.md)）。
 
 ## 1. 三包区分（先读这个）
 
 | 包 | 内容 | 可得性 |
 |---|---|---|
-| **公开展示包** | 勘误报告/评委说明/离线 HTML/RESULTS_V2.json/证据矩阵/数据计算脚本（32 文件） | [`Project-REAL-Evidence-v2.1.zip`](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/Project-REAL-Evidence-v2.1.zip) 已随 `competition-rc1` Pre-release 提供，SHA256 `AE381B5081193AD9690CCAC3E9D1D2D4CCD17119A9FD370A0604F287BCC11137`；本目录 [experiment-report.html](experiment-report.html) 为其 HTML 字节级副本，双击离线打开 |
+| **公开加工展示包（历史）** | 作者勘误报告/评委说明/离线 HTML/RESULTS_V2.json/加工证据矩阵/部分数据脚本（旧记录 32 文件；不是原始 runs） | 旧 `competition-rc1` 附件记录称 `Project-REAL-Evidence-v2.1.zip`，SHA256 `ae381b5081193ad9690ccac3e9d1d2d4ccd17119a9fd370a0604f287bcc11137`；本次未重打包/替换。本目录 [experiment-report.html](experiment-report.html) 与旧包 HTML 换行归一后内容相同，原始字节不全同；仅作离线加工报告浏览 |
 | **第三方复现包** | 冻结 Doctor rc3 源码、官方 Skill 冻结 commit、三来源工程、冻结验收规格与基线 | Doctor/Skill 公开仓库取得（§2）；工程按 §3 来源+revision 取得；**冻结规格/基线属内部档案，尚未全部公开**（见 [LIMITATIONS.md](LIMITATIONS.md)） |
 | **内部研究档案** | 原始 runs/workspaces 全量日志、独立验收 native/netcompare/control-order 回执、宿主调度记录 | 内部保留，不随公开包分发；含开发机路径/过程日志 |
 
-**复现范围（准确表述）**：10 份工程交付与冻结版机器结果已独立复现（独立验收从冻结提交导出源码重跑，与归档逐条吻合）；完整 Agent 调度、部分初始提示词（R06-T06A/B 缺）、精确耗时与调用量仍不完整（UNVERIFIABLE/MISSING）。须区分官方 CLI Skill 操作与实际磁盘记录级编辑（T03B/T06A/T06B 含磁盘编辑），不笼统宣称全部运行只用官方工具。
+**复现范围（整改后准确表述）**：Project REAL 是内部研究展示，**不可全量复现**。作者内部记录称曾由独立验收从冻结提交导出源码重跑、与归档逐条吻合，但冻结验收规格/基线、十份交付副本、原始 runs/workspaces 与官方原始回执未公开；第三方不能据此重做十次交付或独立认证这些内部数字。下文复现步骤只列可公开的来源/revision、方法及边界，部分脚本/输入在内部档案、不能开箱执行；离线打开报告/复算加工数据与运行仓库内最小 fixture 案例是可独立做的最小核对。完整 Agent 调度、R06-T06A/B 初始提示词、精确耗时/调用量 MISSING/UNVERIFIABLE。须区分官方 CLI Skill 与实际磁盘记录级编辑（T03B/T06A/T06B 含磁盘编辑），不笼统称全部只用官方工具，也不把新核心内部摘要写成正式最终验收（最终 JSON 待产出）。
 
 ## 2. 识别冻结版本
 

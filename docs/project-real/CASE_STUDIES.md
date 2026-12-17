@@ -1,6 +1,6 @@
 # Project REAL 案例研究 · T01–T06 逐任务
 
-> 数字与裁决冻结于 **V2.1 最终审计版**（独立技术复验通过）。机器判定（冻结 Doctor RC3 `test --strict`）与综合裁决（独立审计分层）**分开呈现**，不混淆。
+> **证据定位：内部研究展示，不可全量复现，不是当前修复版验收。** 下列数字与裁决是作者整理的 V2.1 加工记录；旧资料所称「独立技术复验通过」仅作历史项目方表述，完整原件/原始 runs 未公开，本次没有独立重验。机器判定（历史 RC3 `test --strict` 记录）与作者综合裁决分开呈现，不把旧数字套到当前 `main`。统一口径见[发布与证据状态](../RELEASE_STATUS.md)。
 > 逐断言状态与来源文件指引见 [RESULTS.json](RESULTS.json)；交互版见 [experiment-report.html](experiment-report.html)；复现方法见 [REPRODUCE.md](REPRODUCE.md)。
 
 ## 裁决标签对照
@@ -154,7 +154,7 @@ AI 在完成报告**第 35–38 行主动、准确披露**：Device/DeviceName.u
 ## TD-007 · 受控采购漏报反例（单列产品质量回归，不计 AI 样本）
 
 实验结束后由独立验收方**人为构造**：从 T06-B 副本仅改 PCB R12 `COMPONENT.attrs['Supplier Part']` C23162→C21190（实际 3 字节），官方 PCB BOM 随之变为 4.7kΩ/0603WAF4701T5E/**C21190**（C21190 基线对应 1kΩ），而冻结 RC3 的 T06-05 仍 PASS（sch=pcb=C23162，procurement_risk=false）。
-**性质**：产品质量反例，非真实 AI 自主改版，**不计入六个自然 AI 实验的错误率/A/B/首轮统计**。其修复经独立技术复验批准后已合入整合树（control-order T06-05 由误放行改为 FAIL，正常 T06B 不误伤），属产品质量回归。详见 [LIMITATIONS.md](LIMITATIONS.md) 与 [../final/evidence/RELIABILITY_COMPARISON.md](../final/evidence/RELIABILITY_COMPARISON.md)。
+**性质**：产品质量反例，非真实 AI 自主改版，**不计入六个自然 AI 实验的错误率/A/B/首轮统计**。作者内部记录称其修复已合入旧整合树（control-order T06-05 由误放行改为 FAIL，正常 T06B 不误伤），属作者报告的产品质量回归；不是本次公开最终独立验收，main 后续又修改核心。详见 [LIMITATIONS.md](LIMITATIONS.md) 与 [../final/evidence/RELIABILITY_COMPARISON.md](../final/evidence/RELIABILITY_COMPARISON.md)。
 
 ---
 

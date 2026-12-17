@@ -41,10 +41,28 @@ jobs:
         run: |
           eprj3-doctor --help
           eprj3-doctor check --help
-      - name: Unified verification (offline + integration + fixtures)
+      - name: Unified verification (offline + integration + fixtures + repository evidence gate)
         env:
           EPRJ3_VALIDATE_SOURCE_JS: ${{ github.workspace }}/../easyeda-format-skill
-        run: python scripts/verify.py --integration
+        run: python scripts/verify.py --all
+
+  # EDA 原生扩展门禁：真实构建产物 + 回归/变异/浏览器测试 + 关键 lint（不是只测函数）
+  extension-verification:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extensions/lceda
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: extensions/lceda/package-lock.json
+      - name: Install extension dependencies
+        run: npm ci
+      - name: Extension build, real-artifact regressions and key lint
+        run: npm run verify
 
   # 上游兼容哨兵：浮动 main，提前发现官方格式演进；失败不阻断发布门禁
   upstream-compatibility:

@@ -1,7 +1,7 @@
 # 多厂商兼容实测矩阵（AI 诊断层，RC2 历史版本）
 
-- **历史版本（RC2）｜不作为当前兼容性矩阵。** 本页的 6 厂商 / 7 模型 / 26 组（24 组共同基准 + 2 组额外模型补充）是 **RC2 历史实测**，只保留用于追溯，不计入 CC1。
-- **当前 CC1 矩阵：** 见 [docs/cc1-matrix/README.md](cc1-matrix/README.md) 与 [根 README 当前状态](../README.md#当前版本状态)：**7 家模型厂商参测，6 家四任务全部通过（4/4），MiniMax 3/4；公开 28 份最终回答**。CC1 的任务是给定体检报告的诊断与建议（M1–M4），与 RC2 的旧 AI 诊断矩阵不是同一组实验。机器可读的旧 `docs/compat-manifest.json` 继续仅作 RC2 历史证据与一致性测试锚点。
+- **历史版本（RC2）｜不作为当前兼容性证据。** 本页的 6 厂商 / 7 模型 / 26 组（24 组共同基准 + 2 组额外模型补充）是 **RC2 机器清单历史锚点**；作者记录 6 家厂商、7 个模型、26 组运行、24 组共同基准、2 组额外模型补充，仅保留追溯，不代表当前 `main` 或独立核验。`docs/ai-runs` 部分文件曾因重跑被原位覆盖，归档能否完整复核按证据对账说明；`docs/compat-manifest.json` 由证据代理归档/重建，不由本页声称现状已验证。
+- **CC1 补充案例：** 见 [CC1 加工后诊断案例归档](cc1-matrix/README.md) 与[当前发布状态](RELEASE_STATUS.md)：作者记录渠道返回的 7 个模型 ID、28 份加工后回答，其中 6 个归档判定为 4/4、MiniMax 归档 3/4。**这是作者经第三方渠道调用后整理的诊断案例，不等同官方认证或上游身份核验；当前修复版未重测，不再称「6 家全部兼容/7 家官方实测」。** CC1 的 M1–M4 是给定报告解读，与 RC2 的旧 AI 诊断矩阵不是同一组实验。
 
 以下为 RC2 历史原文：
 
@@ -10,7 +10,7 @@
 - **历史区分**：RC1 冻结基线 `rc1=0aef1b5`（曾锚 c17ba74）为历史版本；本表为 **RC2 本轮实测**，不与 RC1 历史归档混同。RC1 历史 prompt SHA（如 sch-pcb-mismatch `cbc8e33302a6`）仅具历史参考意义；RC2 因规则集扩充改变报告内容，sch-pcb-mismatch prompt SHA 更新为 `3e322f0f11c1`。
 - **测试样例（同一组 4 个）**：`good-board`（0 问题，验无中生有）、`sch-pcb-mismatch`（2×E005）、`client-native-minimal`（5 error+1 warning）、`silk-over-pad`（W001 warning，验 severity 不混淆）
 - **固定参数**：OpenAI 兼容通道 `temperature=0`（`EPRJ3_AI_TEMPERATURE=0`）；同一 system+user prompt 模板（`build_request_body` 确定性构造）
-- **结论**：**6 家厂商 / 7 个模型 / 26 组运行本轮实测通过**——计数口径：**24 组共同基准（6 厂商 × 4 fixture）+ 2 组额外模型补充（deepseek-v4-pro-0813）= 26**（DeepSeek、Google、智谱 GLM、Moonshot Kimi、MiniMax、Qwen）。机器可读清单见 [compat-manifest.json](compat-manifest.json)（freeze_code_commit=c287c768936e2ba87a3ec150c8842e5104a4fb48，三入口数字以其 totals 为准）。
+- **RC2 历史结论（作者归档记录，不是当前认证）**：6 家厂商 / 7 个模型 / 26 组运行在 RC2 机器清单中记为通过——计数口径：**24 组共同基准（6 厂商 × 4 fixture）+ 2 组额外模型补充（deepseek-v4-pro-0813）= 26**（DeepSeek、Google、智谱 GLM、Moonshot Kimi、MiniMax、Qwen）。这些是作者通过第三方/本机渠道记录的诊断结果，不等同官方认证或上游身份核验；原始回执未公开，且部分原始归档被重跑覆盖，不能把本表当作完整可复核的当前实测。机器可读清单见 [compat-manifest.json](compat-manifest.json)（历史 freeze_code_commit=c287c768936e2ba87a3ec150c8842e5104a4fb48；证据代理负责归档/重建口径）。
 - **结果语义（RC2 整改）**：`run_compat_matrix.py` 分离 `static_check_pass`（静态退出码）与 `ai_call_pass`（AI 真实成功）；AI 失败/降级/空响应/模型不匹配/无本轮有效归档 → FAIL，绝不因静态退出码正确而假 PASS；每轮独立临时目录隔离，失败调用不覆盖正式归档，正式清单仅在本轮有效结果通过下游核验后更新。
 
 ## 实测对照表（RC2 本轮，26 组）
@@ -45,18 +45,18 @@
 | 智谱 GLM | glm-5.4 | OpenAI 兼容（uuapi.io/v1） | silk-over-pad | 0 | chatcmpl-781f90944c8e4b8b8c584a58 | 1869 | 1131 | 成功 | [json](ai-runs/glm-5.4-silk-over-pad.json) / [md](ai-runs/glm-5.4-silk-over-pad.md) |
 
 > 厂商计数规则：同一家厂商只计一次 → **DeepSeek + Google + 智谱 + Moonshot + MiniMax + Qwen = 6 家**。
-> 代理通道披露：GLM/Kimi/MiniMax/DeepSeek 经 uuapi.io OpenAI 兼容代理（各厂商独立通道密钥）；Qwen 经本地反代（免钥）；Google 经本机 agy CLI。归档含返回 model 字段与 request_id/conversation_id；厂商身份以通道模型清单 + 返回 model 字段为证据链。
+> 历史通道披露（按重建后的实际当前字节）：DeepSeek、智谱 GLM、MiniMax 的 14 组仍是 RC2 原件，记录为经 uuapi.io OpenAI 兼容代理；Gemini 4 组与 Kimi 4 组是 `9b35fe5` 以 RC3 同版本重跑后**原位覆盖**的记录，其中 Kimi 通道已为本地反代；Qwen 4 组同为 RC3 重跑本地反代，合计本地反代 8 组。`docs/ai-runs/` 不是纯 RC2 原稿；RC2 旧字节另存 `evidence/archive/rc2-pre-rc3/`，7 个脱敏文件旧件另存 `evidence/archive/pre-publication/`，逐项解释见[证据对账记录](../evidence/RECONCILIATION.md)。归档中的 model/request_id 等仍是作者记录，不是本仓库独立核验的官方身份回执。
 
 ## 通道类型披露（如实，计数取自 compat-manifest.json）
 
 | 通道类型 | 厂商 | 端点 / 适配器 | 运行组数 |
 | --- | --- | --- | --- |
-| 第三方 OpenAI 兼容代理 | DeepSeek、智谱 GLM、Moonshot Kimi、MiniMax | uuapi.io/v1（各厂商独立通道密钥） | 18 |
+| 第三方 OpenAI 兼容代理 | DeepSeek、智谱 GLM、MiniMax | uuapi.io/v1（历史 RC2 记录；各厂商独立通道密钥） | 14 |
 | 本机 CLI 适配器 | Google | Antigravity CLI（agy，`EPRJ3_AI_PROVIDER=agy`） | 4 |
-| 本地反向代理 | Qwen (Alibaba) | http://127.0.0.1:8787/v1（免钥，模型身份以返回 model 字段为准） | 4 |
+| 本地反向代理 | Qwen (Alibaba)、Moonshot Kimi（RC3 重跑） | http://127.0.0.1:8787/v1（免钥；模型身份仅按归档返回 model 字段记录） | 8 |
 | 官方直连 | —（无） | 厂商官方 API（本矩阵未使用） | 0 |
 
-> **官方直连 = 0**：本矩阵全部运行经第三方代理、本机 CLI 适配器或本地反代，无任何厂商官方 API 直连运行；如实披露。agy 通道无 request_id，身份链 = requested `--model` + 本机 `agy models` 清单 + conversation_id + CLI 版本。
+> **官方直连 = 0**：本历史清单的运行经第三方代理、本机 CLI 适配器或本地反代记录，无官方 API 直连；渠道/上游身份未由本次独立认证。agy 通道无 request_id 的说明为历史记录。旧 RC2 归档混入 RC3 重跑、旧件保全与重建口径只以 [evidence/RECONCILIATION.md](../evidence/RECONCILIATION.md) 与 `evidence/reconciliation.json` 为准；当前加工案例定位见 [CC1 诊断案例归档](cc1-matrix/README.md)。
 
 ## Prompt 漂移校验（同模板跨厂商字节一致，RC2 本轮）
 

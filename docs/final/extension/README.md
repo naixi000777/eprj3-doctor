@@ -1,7 +1,7 @@
 # EPRJ3 Doctor 嘉立创 EDA 原生扩展
 
-> 版本 **v0.3.1**，功能冻结，已通过独立验收；已随 GitHub Pre-release [`competition-rc1`](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1) 公开发布。
-> 许可：MIT（扩展自有代码）；模板框架 `easyeda-api-sdk` v1.6.32 为 Apache-2.0（JLCEDA/EasyEDA，上游仓库未发现 NOTICE），完整文本见 `docs/legal/licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt`；第三方与分发传递方案见[许可审计](../../legal/THIRD_PARTY_LICENSES.md)。  
+> **最终候选状态：** 页面产品说明保留 CC1 旧版口径；**新候选版本为 v0.3.2**（`extension.json`/`package.json`/`package-lock.json` 根版本一致），由 extension-fixes 本地重建并自测、lead 确认版本：`extensions/lceda/build/dist/eprj3-doctor_v0.3.2.eext`，69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`。候选 **尚未附到 Release/扩展广场，真实 EDA 客户端 v0.3.2 复验未执行**，不称已发布或客户端已认证。历史冻结 v0.3.1 旧包不改称内嵌。
+> 许可：扩展自有代码 MIT；模板 `easyeda-api-sdk` v1.6.32 为 Apache-2.0（JLCEDA/EasyEDA），初始化清单锚 `4a474e7299f604e636ec97c11627cd5b69bf64b3`；仓库精确全文 SHA256 `4822eb00…622e4`。相对上游最终修改 `build/utils.ts`（2,907 B，SHA256 `0af2c307…05d43f`）与 `build/packaged.ts`（2,059 B，SHA256 `23db5356…8df3ec`）并加文件头声明。**v0.3.2 候选包实测内嵌根 `LICENSE`、`THIRD_PARTY_NOTICES.md`、`LICENSES/Apache-2.0.txt`**（10,882 B、SHA256 `4822eb00…622e4` 原文一致）；扩展代理报告 npm verify 全绿、unittest6/6，文档代理只核条目/哈希。旧 v0.3.1 **没有内嵌**，旧 companion 不改变该事实。完整记录见[当前状态](../../RELEASE_STATUS.md)、[来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)及[许可传递说明](../../legal/EXTENSION_LICENSE_TRANSFER.md)。
 > **第三方开源工具，非嘉立创官方产品。**
 
 ## 它做什么

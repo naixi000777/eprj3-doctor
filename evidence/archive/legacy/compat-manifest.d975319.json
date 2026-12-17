@@ -1,0 +1,377 @@
+{
+  "schema_version": 1,
+  "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48",
+  "generated_from": "docs/ai-runs/*.json",
+  "counting_rule": "共同基准=覆盖全部 fixture 的(厂商,模型)运行；额外模型补充=其余运行；厂商按家计一次",
+  "channel_types": {
+    "third_party_openai_compatible_proxy": {
+      "label": "第三方 OpenAI 兼容代理",
+      "endpoint": "https://uuapi.io/v1（各厂商独立通道密钥）",
+      "vendors": [
+        "DeepSeek",
+        "MiniMax",
+        "Moonshot Kimi",
+        "智谱 GLM"
+      ],
+      "runs": 18
+    },
+    "local_cli_adapter": {
+      "label": "本机 CLI 适配器",
+      "endpoint": "Antigravity CLI（agy，EPRJ3_AI_PROVIDER=agy）",
+      "vendors": [
+        "Google"
+      ],
+      "runs": 4
+    },
+    "official_direct": {
+      "label": "官方直连",
+      "endpoint": "厂商官方 API（本矩阵未使用）",
+      "vendors": [],
+      "runs": 0
+    },
+    "local_reverse_proxy": {
+      "label": "本地反向代理",
+      "endpoint": "http://127.0.0.1:8787/v1（免钥，模型身份以返回 model 字段为准）",
+      "vendors": [
+        "Qwen (Alibaba)"
+      ],
+      "runs": 4
+    }
+  },
+  "vendors": [
+    {
+      "name": "DeepSeek",
+      "channel": "third_party_openai_compatible_proxy",
+      "models": [
+        "deepseek-v4-pro-0813",
+        "deepseek-v4.1-flash-1214"
+      ],
+      "runs": [
+        {
+          "file": "docs/ai-runs/deepseek-v4-pro-0813-client-native-minimal.json",
+          "fixture": "client-native-minimal",
+          "model": "deepseek-v4-pro-0813",
+          "requested_at": "2026-12-16T12:49:28+00:00",
+          "prompt_sha12": "4bc64f7d8a6b",
+          "request_id": "02179742536582039f35c71c8ce3e4a3f933a145650ead9756bb1",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/deepseek-v4-pro-0813-sch-pcb-mismatch.json",
+          "fixture": "sch-pcb-mismatch",
+          "model": "deepseek-v4-pro-0813",
+          "requested_at": "2026-12-16T12:47:19+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "021797425239383c768a416e836e3325baa1ba4dc7f03ab232365",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/deepseek-v4.1-flash-1214-client-native-minimal.json",
+          "fixture": "client-native-minimal",
+          "model": "deepseek-v4.1-flash-1214",
+          "requested_at": "2026-12-16T12:35:31+00:00",
+          "prompt_sha12": "4bc64f7d8a6b",
+          "request_id": "e5a3f309-5186-464f-832b-9cac685027c0",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/deepseek-v4.1-flash-1214-good-board.json",
+          "fixture": "good-board",
+          "model": "deepseek-v4.1-flash-1214",
+          "requested_at": "2026-12-16T12:34:58+00:00",
+          "prompt_sha12": "9fd7ba74902e",
+          "request_id": "48ce0ec9-95fd-44d8-8878-8a87e6c6d611",
+          "static_exit": 0,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/deepseek-v4.1-flash-1214-sch-pcb-mismatch.json",
+          "fixture": "sch-pcb-mismatch",
+          "model": "deepseek-v4.1-flash-1214",
+          "requested_at": "2026-12-16T12:35:09+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "469e7083-1780-4524-bb15-d07c9ae4b89e",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/deepseek-v4.1-flash-1214-silk-over-pad.json",
+          "fixture": "silk-over-pad",
+          "model": "deepseek-v4.1-flash-1214",
+          "requested_at": "2026-12-16T12:35:54+00:00",
+          "prompt_sha12": "bec1fa4d61f3",
+          "request_id": "31d39bdd-1ec3-4604-b523-15b53944a00a",
+          "static_exit": 0,
+          "fact_check": "OK"
+        }
+      ]
+    },
+    {
+      "name": "Google",
+      "channel": "local_cli_adapter",
+      "models": [
+        "gemini-4-hydrogen-high"
+      ],
+      "runs": [
+        {
+          "file": "docs/ai-runs/gemini-4-hydrogen-high-client-native-minimal.json",
+          "fixture": "client-native-minimal",
+          "model": "gemini-4-hydrogen-high",
+          "requested_at": "2026-12-16T12:37:06+00:00",
+          "prompt_sha12": "4bc64f7d8a6b",
+          "request_id": "eb0e3441-f4be-410d-a5c1-a8b5fa9ee8f9",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/gemini-4-hydrogen-high-good-board.json",
+          "fixture": "good-board",
+          "model": "gemini-4-hydrogen-high",
+          "requested_at": "2026-12-16T12:36:07+00:00",
+          "prompt_sha12": "9fd7ba74902e",
+          "request_id": "78d75d42-80c4-4ae5-91db-e05706e1094b",
+          "static_exit": 0,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/gemini-4-hydrogen-high-sch-pcb-mismatch.json",
+          "fixture": "sch-pcb-mismatch",
+          "model": "gemini-4-hydrogen-high",
+          "requested_at": "2026-12-16T12:36:31+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "4b5de519-e62c-4bd9-9a4c-368f8dba1357",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/gemini-4-hydrogen-high-silk-over-pad.json",
+          "fixture": "silk-over-pad",
+          "model": "gemini-4-hydrogen-high",
+          "requested_at": "2026-12-16T12:37:44+00:00",
+          "prompt_sha12": "bec1fa4d61f3",
+          "request_id": "4d46a725-37d4-449d-ab79-59c4fddbc101",
+          "static_exit": 0,
+          "fact_check": "OK"
+        }
+      ]
+    },
+    {
+      "name": "MiniMax",
+      "channel": "third_party_openai_compatible_proxy",
+      "models": [
+        "minimax-m4"
+      ],
+      "runs": [
+        {
+          "file": "docs/ai-runs/minimax-m4-client-native-minimal.json",
+          "fixture": "client-native-minimal",
+          "model": "minimax-m4",
+          "requested_at": "2026-12-16T12:40:35+00:00",
+          "prompt_sha12": "4bc64f7d8a6b",
+          "request_id": "b5c580dee4dd45679c3ad721f4b9014e",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/minimax-m4-good-board.json",
+          "fixture": "good-board",
+          "model": "minimax-m4",
+          "requested_at": "2026-12-16T12:39:57+00:00",
+          "prompt_sha12": "9fd7ba74902e",
+          "request_id": "7500a4c70d9444dc9ab192cfb32dbd4f",
+          "static_exit": 0,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/minimax-m4-sch-pcb-mismatch.json",
+          "fixture": "sch-pcb-mismatch",
+          "model": "minimax-m4",
+          "requested_at": "2026-12-16T12:40:15+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "cb9da4d5aaa44247bcf2d2ee0af4f5a6",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/minimax-m4-silk-over-pad.json",
+          "fixture": "silk-over-pad",
+          "model": "minimax-m4",
+          "requested_at": "2026-12-16T12:40:58+00:00",
+          "prompt_sha12": "bec1fa4d61f3",
+          "request_id": "1f7b1f421c8c4f4fa65d987a90c08b90",
+          "static_exit": 0,
+          "fact_check": "OK"
+        }
+      ]
+    },
+    {
+      "name": "Moonshot Kimi",
+      "channel": "third_party_openai_compatible_proxy",
+      "models": [
+        "kimi-k3.1-pro"
+      ],
+      "runs": [
+        {
+          "file": "docs/ai-runs/kimi-k3.1-pro-client-native-minimal.json",
+          "fixture": "client-native-minimal",
+          "model": "kimi-k3.1-pro",
+          "requested_at": "2026-12-16T12:39:20+00:00",
+          "prompt_sha12": "4bc64f7d8a6b",
+          "request_id": "chatcmpl-6bcbc9e0523f4bf2ade1aa52",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/kimi-k3.1-pro-good-board.json",
+          "fixture": "good-board",
+          "model": "kimi-k3.1-pro",
+          "requested_at": "2026-12-16T12:38:36+00:00",
+          "prompt_sha12": "9fd7ba74902e",
+          "request_id": "chatcmpl-0a3de75ce0b741378fb66f86",
+          "static_exit": 0,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/kimi-k3.1-pro-sch-pcb-mismatch.json",
+          "fixture": "sch-pcb-mismatch",
+          "model": "kimi-k3.1-pro",
+          "requested_at": "2026-12-16T12:38:48+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "chatcmpl-aacfce8a45d141d5b5e04ef2",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/kimi-k3.1-pro-silk-over-pad.json",
+          "fixture": "silk-over-pad",
+          "model": "kimi-k3.1-pro",
+          "requested_at": "2026-12-16T12:39:33+00:00",
+          "prompt_sha12": "bec1fa4d61f3",
+          "request_id": "chatcmpl-2d31fce87ef248dcb4fd18b4",
+          "static_exit": 0,
+          "fact_check": "OK"
+        }
+      ]
+    },
+    {
+      "name": "Qwen (Alibaba)",
+      "channel": "local_reverse_proxy",
+      "models": [
+        "qwen4-max"
+      ],
+      "runs": [
+        {
+          "file": "docs/ai-runs/qwen4-max-client-native-minimal.json",
+          "fixture": "client-native-minimal",
+          "model": "qwen4-max",
+          "requested_at": "2026-12-16T12:50:58+00:00",
+          "prompt_sha12": "4bc64f7d8a6b",
+          "request_id": "chatcmpl-1e5ec856-132c-95c4-b1a8-d745429e8bc9",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/qwen4-max-good-board.json",
+          "fixture": "good-board",
+          "model": "qwen4-max",
+          "requested_at": "2026-12-16T12:41:11+00:00",
+          "prompt_sha12": "9fd7ba74902e",
+          "request_id": "chatcmpl-2a685c64-08e7-9786-bdac-4672a9b750a2",
+          "static_exit": 0,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/qwen4-max-sch-pcb-mismatch.json",
+          "fixture": "sch-pcb-mismatch",
+          "model": "qwen4-max",
+          "requested_at": "2026-12-16T12:41:48+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "chatcmpl-f3168d4d-4910-905d-bddf-8139a7e44e7c",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/qwen4-max-silk-over-pad.json",
+          "fixture": "silk-over-pad",
+          "model": "qwen4-max",
+          "requested_at": "2026-12-16T12:44:05+00:00",
+          "prompt_sha12": "bec1fa4d61f3",
+          "request_id": "chatcmpl-c021083a-4946-953e-8743-defd9c48374f",
+          "static_exit": 0,
+          "fact_check": "OK"
+        }
+      ]
+    },
+    {
+      "name": "智谱 GLM",
+      "channel": "third_party_openai_compatible_proxy",
+      "models": [
+        "glm-5.4"
+      ],
+      "runs": [
+        {
+          "file": "docs/ai-runs/glm-5.4-client-native-minimal.json",
+          "fixture": "client-native-minimal",
+          "model": "glm-5.4",
+          "requested_at": "2026-12-16T12:38:21+00:00",
+          "prompt_sha12": "4bc64f7d8a6b",
+          "request_id": "chatcmpl-25fb343a937f49159b97d394",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/glm-5.4-good-board.json",
+          "fixture": "good-board",
+          "model": "glm-5.4",
+          "requested_at": "2026-12-16T12:38:09+00:00",
+          "prompt_sha12": "9fd7ba74902e",
+          "request_id": "chatcmpl-2a3607e48a7f471fb3ccf847",
+          "static_exit": 0,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/glm-5.4-sch-pcb-mismatch.json",
+          "fixture": "sch-pcb-mismatch",
+          "model": "glm-5.4",
+          "requested_at": "2026-12-16T12:38:14+00:00",
+          "prompt_sha12": "3e322f0f11c1",
+          "request_id": "chatcmpl-854c49a2f5594df4b829ae60",
+          "static_exit": 1,
+          "fact_check": "OK"
+        },
+        {
+          "file": "docs/ai-runs/glm-5.4-silk-over-pad.json",
+          "fixture": "silk-over-pad",
+          "model": "glm-5.4",
+          "requested_at": "2026-12-16T12:38:31+00:00",
+          "prompt_sha12": "bec1fa4d61f3",
+          "request_id": "chatcmpl-781f90944c8e4b8b8c584a58",
+          "static_exit": 0,
+          "fact_check": "OK"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "vendors": 6,
+    "models": 7,
+    "common_benchmark_runs": 24,
+    "extra_model_runs": 2,
+    "total_runs": 26
+  },
+  "fixtures": [
+    "client-native-minimal",
+    "good-board",
+    "sch-pcb-mismatch",
+    "silk-over-pad"
+  ],
+  "prompt_sha_per_fixture": {
+    "client-native-minimal": "4bc64f7d8a6b",
+    "good-board": "9fd7ba74902e",
+    "sch-pcb-mismatch": "3e322f0f11c1",
+    "silk-over-pad": "bec1fa4d61f3"
+  }
+}

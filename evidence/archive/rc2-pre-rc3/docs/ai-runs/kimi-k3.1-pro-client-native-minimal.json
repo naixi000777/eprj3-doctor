@@ -1,0 +1,58 @@
+{
+  "request_body": {
+    "model": "kimi-k3.1-pro",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"xcheck eprj3-xcheck-1797397237884\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\p1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\"\n    ],\n    \"sch_variants\": [],\n    \"pcbs\": [\n      \"pcb\\\\pcb1.epcb2\"\n    ],\n    \"panels\": [\n      \"panel\\\\panel1.epan2\"\n    ]\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 6,\n  \"error\": 5,\n  \"warning\": 1,\n  \"info\": 0,\n  \"by_rule\": {\n    \"unconnected_net_or_pin\": 4,\n    \"duplicate_or_missing_designator\": 1,\n    \"board_outline_missing\": 1\n  },\n  \"passed\": false\n}\n\n【问题明细】（共 6 条，全部展示）\n[\n  {\n    \"rule_id\": \"E001\",\n    \"rule_key\": \"unconnected_net_or_pin\",\n    \"rule_name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"message\": \"单端网络 'GND' 在 PCB 中仅连接 1 个焊盘\",\n    \"location\": {\n      \"designator\": null,\n      \"net_name\": \"GND\",\n      \"x_mm\": 25.4,\n      \"y_mm\": 25.4,\n      \"x_mil\": 1000.0,\n      \"y_mil\": 1000.0,\n      \"file\": \"pcb/pcb1.epcb2\",\n      \"line\": 149\n    },\n    \"extra\": {\n      \"pad_count\": 1,\n      \"pad_id\": \"6903525473d2886e\"\n    }\n  },\n  {\n    \"rule_id\": \"E001\",\n    \"rule_key\": \"unconnected_net_or_pin\",\n    \"rule_name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"message\": \"单端网络 'VCC' 在 PCB 中仅连接 1 个焊盘\",\n    \"location\": {\n      \"designator\": null,\n      \"net_name\": \"VCC\",\n      \"x_mm\": 40.64,\n      \"y_mm\": 25.4,\n      \"x_mil\": 1600.0,\n      \"y_mil\": 1000.0,\n      \"file\": \"pcb/pcb1.epcb2\",\n      \"line\": 151\n    },\n    \"extra\": {\n      \"pad_count\": 1,\n      \"pad_id\": \"84be143f0136425c\"\n    }\n  },\n  {\n    \"rule_id\": \"E001\",\n    \"rule_key\": \"unconnected_net_or_pin\",\n    \"rule_name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"message\": \"原理图页 P1 器件 None 引脚 1 悬空未连接\",\n    \"location\": {\n      \"designator\": null,\n      \"net_name\": null,\n      \"x_mm\": 96.52,\n      \"y_mm\": 101.6,\n      \"x_mil\": 3800.0,\n      \"y_mil\": 4000.0,\n      \"file\": \"sch/Schematic1/p1.esch2\",\n      \"line\": 157\n    },\n    \"extra\": {\n      \"pin_number\": \"1\",\n      \"page\": \"P1\"\n    }\n  },\n  {\n    \"rule_id\": \"E001\",\n    \"rule_key\": \"unconnected_net_or_pin\",\n    \"rule_name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"message\": \"原理图页 P1 器件 None 引脚 2 悬空未连接\",\n    \"location\": {\n      \"designator\": null,\n      \"net_name\": null,\n      \"x_mm\": 106.68,\n      \"y_mm\": 101.6,\n      \"x_mil\": 4200.0,\n      \"y_mil\": 4000.0,\n      \"file\": \"sch/Schematic1/p1.esch2\",\n      \"line\": 157\n    },\n    \"extra\": {\n      \"pin_number\": \"2\",\n      \"page\": \"P1\"\n    }\n  },\n  {\n    \"rule_id\": \"E002\",\n    \"rule_key\": \"duplicate_or_missing_designator\",\n    \"rule_name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"message\": \"原理图器件位号缺失或未编号: ''（页 P1）\",\n    \"location\": {\n      \"designator\": null,\n      \"net_name\": null,\n      \"x_mm\": 101.6,\n      \"y_mm\": 101.6,\n      \"x_mil\": 4000.0,\n      \"y_mil\": 4000.0,\n      \"file\": \"sch/Schematic1/p1.esch2\",\n      \"line\": 157\n    },\n    \"extra\": {\n      \"scope\": \"schematic\",\n      \"component_id\": \"1f43909cc2d0e6f7\"\n    }\n  },\n  {\n    \"rule_id\": \"W003\",\n    \"rule_key\": \"board_outline_missing\",\n    \"rule_name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"message\": \"PCB 'PCB1' 缺少板框（BOARD_OUTLINE），丝印出板框等检查无法执行\",\n    \"location\": {\n      \"designator\": null,\n      \"net_name\": null,\n      \"x_mm\": null,\n      \"y_mm\": null,\n      \"x_mil\": null,\n      \"y_mil\": null,\n      \"file\": \"pcb/pcb1.epcb2\",\n      \"line\": null\n    },\n    \"extra\": {\n      \"pcb\": \"PCB1\"\n    }\n  }\n]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "kimi-k3.1-pro",
+  "api_base": "https://uuapi.io/v1",
+  "requested_at": "2026-12-16T12:39:20+00:00",
+  "project_name": "xcheck eprj3-xcheck-1797397237884",
+  "summary": {
+    "total_findings": 6,
+    "error": 5,
+    "warning": 1,
+    "info": 0,
+    "by_rule": {
+      "unconnected_net_or_pin": 4,
+      "duplicate_or_missing_designator": 1,
+      "board_outline_missing": 1
+    },
+    "passed": false
+  },
+  "provider": "openai-compatible",
+  "response_body": {
+    "id": "chatcmpl-6bcbc9e0523f4bf2ade1aa52",
+    "object": "chat.completion",
+    "created": 1797424768,
+    "model": "kimi-k3.1-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "# 工程体检根因分析与修复清单\n\n## 一、总体结论\n\n本次体检 **未通过（`passed: false`）**：共 6 条问题，其中 **5 条 error、1 条 warning**。\n\n问题集中在 3 类：\n1. **原理图器件未编号 + 引脚悬空**：P1 同一器件（`component_id: 1f43909cc2d0e6f7`，位号为空）同时触发位号缺失和两个引脚悬空，且 `designator` 显示为 `None`，应为同一根因。\n2. **PCB 电源网络单端**：`GND`、`VCC` 各只连到 1 个焊盘，说明至少电源回路未形成有效连接。\n3. **PCB 缺少板框**：`PCB1` 无 `BOARD_OUTLINE`，会阻断丝印出板框等后续检查。\n\n---\n\n## 二、按规则归类的根因分析\n\n### 1）E001 未连接网络 / 悬空引脚（4 条 error）\n报告证据：\n- `GND` 在 PCB 中仅连接 1 个焊盘（`pad_count: 1`，`pad_id: 6903525473d2886e`，坐标 `25.4, 25.4 mm`，`pcb/pcb1.epcb2:149`）。\n- `VCC` 在 PCB 中仅连接 1 个焊盘（`pad_count: 1`，`pad_id: 84be143f0136425c`，坐标 `40.64, 25.4 mm`，`pcb/pcb1.epcb2:151`）。\n- 原理图页 P1 器件 `None` 的引脚 `1`、`2` 悬空（同一位置行 `sch/Schematic1/p1.esch2:157`，坐标分别为 `96.52,101.6` 与 `106.68,101.6 mm`）。\n\n可能工程成因（基于报告可推断范围）：\n- 原理图该器件未参与有效网络连接，两个引脚都未接线/未挂网络标签，导致同步到 PCB 后没有完整的第二连接点。\n- `GND/VCC` 在 PCB 侧呈现“单焊盘网络”，常见于：只放置了电源相关焊盘/封装但未完成原理图网络关联，或设计更新不同步导致网络未正确传递。\n- 由于对应原理图器件位号缺失，注释/同步链路更容易出现异常，建议先修位号，再统一重查网络。\n\n### 2）E002 位号重复 / 缺失（1 条 error）\n报告证据：\n- “原理图器件位号缺失或未编号: ''（页 P1）”，`component_id: 1f43909cc2d0e6f7`，位置 `101.6,101.6 mm`，`sch/Schematic1/p1.esch2:157`。\n\n可能工程成因：\n- 器件放置后未编号，或位号被清空。\n- 这会直接影响原理图可读性、BOM/装配引用以及原理图-PCB 对应关系维护；也与本次“器件 None”的悬空报告相互印证。\n\n### 3）W003 PCB 板框缺失（1 条 warning）\n报告证据：\n- `PCB 'PCB1' 缺少板框（BOARD_OUTLINE）`，文件 `pcb/pcb1.epcb2`。\n\n可能工程成因：\n- 尚未绘制板框，或板框图元未处在被识别的 `BOARD_OUTLINE` 对象/层上。\n- 报告已明确：会导致“丝印出板框等检查无法执行”，即当前体检覆盖不完整。\n\n---\n\n## 三、按优先级排序的修复清单（error → warning）\n\n> 建议顺序：先修原理图源数据（位号、连接），再做原理图-PCB 同步与网络复核，最后补齐板框并重跑检查。\n\n### P0-1：修复 P1 器件位号缺失（E002）\n定位：`sch/Schematic1/p1.esch2:157`，`component_id: 1f43909cc2d0e6f7`，坐标约 `(101.6, 101.6) mm`。\n\n执行步骤：\n1. 在原理图 P1 选中该器件（当前位号为空，报告显示 `None`）。\n2. 为其分配**唯一且非空**的位号，并确认工程内无重复位号。\n3. 保存原理图，执行一次设计更新/同步到 PCB。\n4. 复检 E002 是否清零，并观察 E001 中“器件 None”的两条悬空是否随定位信息更新而更易追踪。\n\n### P0-2：修复该器件引脚 1、2 悬空（E001）\n定位：同文件同行 `p1.esch2:157`，引脚 `1`（约 `(96.52,101.6) mm`）、引脚 `2`（约 `(106.68,101.6) mm`）。\n\n执行步骤：\n1. 对照电路意图，为引脚 1、2 建立明确连接（导线连接或正确的网络标签/端口连接）。\n2. 若某引脚设计上确实不用，按团队规范做“ intentionally unused ”处理并在原理图标注，避免被误认为漏连。\n3. 重新执行原理图电气检查，确认不再出现 P1 该器件引脚悬空。\n4. 再次同步到 PCB，检查对应焊盘网络是否已更新。\n\n### P0-3：修复 PCB `GND` 单端网络（E001）\n定位：`pcb/pcb1.epcb2:149`，`net_name: GND`，`pad_id: 6903525473d2886e`，`(25.4,25.4) mm`。\n\n执行步骤：\n1. 在 PCB 中选中该 `GND` 焊盘，核对其网络来源与原理图 `GND` 连接是否一致。\n2. 回到原理图确认 `GND` 不是仅单点挂名；应形成实际回路连接。\n3. 重新同步后确认 `GND` 不再“仅连接 1 个焊盘”；再完成所需布线/敷铜连接。\n4. 复检 E001，确保 `GND` 单端告警消失。\n\n### P0-4：修复 PCB `VCC` 单端网络（E001）\n定位：`pcb/pcb1.epcb2:151`，`net_name: VCC`，`pad_id: 84be143f0136425c`，`(40.64,25.4) mm`。\n\n执行步骤：\n1. 同上，先核对 `VCC` 在原理图侧的完整连接关系。\n2. 同步到 PCB，确认 `VCC` 关联到全部应有焊盘，而非孤立单点。\n3. 完成供电路径布线并复查网络连通性。\n4. 复检 E001，确保 `VCC` 单端告警消失。\n\n### P1-5：补齐 `PCB1` 板框（W003）\n定位：`pcb/pcb1.epcb2`，`pcb: PCB1`。\n\n执行步骤：\n1. 在 PCB 中绘制闭合板框，并确保其被识别为 `BOARD_OUTLINE`。\n2. 检查板框闭合性与几何有效性（无开口、无异常自交）。\n3. 保存后重新体检，确认 W003 消除。\n4. 板框补齐后，继续执行此前被阻断的相关检查（报告明确指出“丝印出板框等检查无法执行”）。\n\n---\n\n## 四、复检建议与注意事项\n\n- 本轮 **E003 封装缺失、E004 走线宽度与电流不匹配、E005 原理图与 PCB 位号不一致、E006 走线铜边间距预检查** 未产生 findings；但修复连线与板框后仍应全量复检，避免只盯着当前 6 条。\n- `W001` 与板框相关检查在板框缺失时覆盖不完整，必须在补板框后再确认一次。\n- 本报告未提供具体封装型号、BOM/LCSC 信息、走线电流参数，因此不对这些未报告项做具体结论或数值建议。"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 2016,
+      "completion_tokens": 1768,
+      "total_tokens": 3784,
+      "prompt_tokens_details": {
+        "cached_tokens": 2015
+      }
+    }
+  },
+  "request_id": "chatcmpl-6bcbc9e0523f4bf2ade1aa52"
+}

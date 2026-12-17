@@ -1,0 +1,54 @@
+{
+  "request_body": {
+    "model": "kimi-k3.1-pro",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"eprj3-example\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\P1.esch2\",\n      \"sch\\\\Schematic1\\\\P2.esch2\",\n      \"sch\\\\Schematic1\\\\P3.esch2\",\n      \"sch\\\\Simulation1\\\\Simulide1.esch2\",\n      \"sch\\\\Simulation2\\\\NGspice1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\",\n      \"sch\\\\Simulation1\\\\Simulation1.ecfg\",\n      \"sch\\\\Simulation2\\\\Simulation2.ecfg\"\n    ],\n    \"sch_variants\": [\n      \"sch\\\\Schematic1\\\\Schematic1.evar\"\n    ],\n    \"pcbs\": [\n      \"pcb\\\\PCB1.epcb2\"\n    ],\n    \"panels\": [\n      \"panel\\\\Panel1.epan2\"\n    ]\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 0,\n  \"error\": 0,\n  \"warning\": 0,\n  \"info\": 0,\n  \"by_rule\": {},\n  \"passed\": true\n}\n\n【问题明细】（共 0 条，全部展示）\n[]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "kimi-k3.1-pro",
+  "api_base": "https://uuapi.io/v1",
+  "requested_at": "2026-12-16T12:38:36+00:00",
+  "project_name": "eprj3-example",
+  "summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "by_rule": {},
+    "passed": true
+  },
+  "provider": "openai-compatible",
+  "response_body": {
+    "id": "chatcmpl-0a3de75ce0b741378fb66f86",
+    "object": "chat.completion",
+    "created": 1797424724,
+    "model": "kimi-k3.1-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "## 根因分析\n\n本次体检**通过**，静态规则引擎未发现任何问题：\n\n- `total_findings: 0`，`error`、`warning`、`info` 均为 0；\n- `by_rule: {}`，即没有任何规则命中；\n- `passed: true`，与问题明细 `[]` 一致。\n\n因此不存在可进一步归因的 error、warning 或 info，也无需根据问题明细推断器件、网络、位号或 PCB 参数异常。\n\n从报告范围看，工程包含 5 个原理图页文件、3 个原理图配置文件、1 个原理图变体文件、1 个 PCB 文件和 1 个拼板文件。规则目录中的 E001～E006、W001～W004 均标记为 `enabled: true`，本次均未产生命中。W005“测试点覆盖统计建议”为 `enabled: false`，因此不能将其解释为“测试点覆盖已检查且通过”，只能说明该规则未启用。\n\n需要注意：该结论仅表示**本次静态规则检查未发现问题**，不等同于完整的电气仿真、信号完整性、热设计、安规或实际制造验证通过。\n\n## 修复清单\n\n当前没有需要修复的报告问题，优先级清单为空：\n\n1. **Error：0 项**——无需处理。\n2. **Warning：0 项**——无需处理。\n3. **Info：0 项**——无需处理。\n\n## 通用 DFM 建议\n\n以下仅为后续设计和送板前的一般性建议，不代表报告中存在相应问题：\n\n1. **保存并复核当前版本**  \n   将本次体检通过结果与当前工程版本关联保存；后续原理图、PCB 或拼板文件发生变更后，应重新运行同一套检查，避免沿用旧结论。\n\n2. **结合板厂工艺能力做人工 DFM 复核**  \n   下单前按目标板厂当期的工艺能力，人工核对最小线宽线距、最小孔径与孔环、铜到板边距离、阻焊桥、丝印清晰度、拼板与工艺边要求。这些项目应使用实际设计和板厂参数复核，不能仅凭本报告推定全部满足量产要求。\n\n3. **检查生产输出资料的一致性**  \n   在正式输出 Gerber、钻孔、BOM、坐标及装配资料前，确认它们均来自同一设计版本，并检查资料是否齐全、层对应是否正确、正反面及装配方向是否明确。\n\n4. **按需启用测试点覆盖统计**  \n   如果后续有 ICT、飞针或功能测试需求，可评估是否启用 W005。启用前应明确测试点覆盖的判定口径；启用后如产生建议，再依据实际明细处理。当前不能据此推断测试点数量或覆盖率。\n\n5. **补充规则之外的工程验证**  \n   根据产品用途另行完成必要的电气规则检查、功耗与温升评估、关键信号检查、可装配性检查及样机验证。对于本次未命中的规则，也应在设计发生实质修改后重新检查，而不是将当前“0 问题”视为永久结论。"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 984,
+      "completion_tokens": 654,
+      "total_tokens": 1638,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  "request_id": "chatcmpl-0a3de75ce0b741378fb66f86"
+}

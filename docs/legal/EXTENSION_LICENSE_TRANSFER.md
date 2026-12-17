@@ -1,54 +1,32 @@
-# EPRJ3 Doctor EDA 扩展 v0.3.1 许可传递说明
+# EDA 扩展许可传递说明（历史 v0.3.1 与本地候选 v0.3.2）
 
-> 适用对象：冻结扩展 `eprj3-doctor_v0.3.1.eext`（SHA256 `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`）。  
-> 本文件不修改 `.eext`；用于解释独立附件、仓库和扩展广场分发的许可传递方式。它不是法律意见。
+> **状态（extension-fixes 完成后同步）：** 历史冻结 `eprj3-doctor_v0.3.1.eext`（SHA256 `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`）没有内嵌 Apache-2.0 全文，旧 Release 的独立许可 companion 不改变旧包事实。新候选 **v0.3.2** 已由 extension-fixes 在本地构建、lead 确认版本，已将完整原文与声明放进包内；**仍是待发布候选：未上传 Release/扩展广场、未在真实 EDA 客户端复验**。工程说明不是法律意见。
 
-## 1. 实际审计事实（2026-12-17）
+## 1. 已核事实
 
-- 上游模板：`https://github.com/easyeda/easyeda-api-sdk`，package.json 版本 `1.6.32`，`license: Apache-2.0`，作者 `JLCEDA <support@lceda.cn>`。
-- 审计时上游 `main` HEAD：`a74bb5bc2646dc3f9a43dd8f24c33937cf01a5f0`（2026-12-15），package.json 同为 1.6.32；浅克隆根目录只有 LICENSE，没有 NOTICE 文件；`raw.githubusercontent.com/.../main/NOTICE` 和 `NOTICE.txt` 均返回 404。
-- 上游 LICENSE 原文（11083 字节）保存在 `docs/legal/licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt`，SHA256 `4fc23796769bab80a753ecdd30515e48dc576c3837847be46b912dff351af716`。
-- 扩展 `extensions/lceda/.sdk-manifest.json` 记录模板 v1.6.32、生成时间 2026-12-08 与 6 个框架文件哈希。把扩展的 `build/`、`config/` 12 个文件与上游同版本目录比较：**11 个字节一致**，`build/utils.ts` 多出两行（`fs.ensureDirSync(path.dirname(outputPath));` 与行内注释），用于 fresh clone 时自动创建 `build/dist`。该修改已在源码中有行内说明，是否构成 Apache-2.0 §4(b) 的“显著通知”存在解释空间；保守方案是在后续版本文件头增加明确修改声明，本轮不改产品文件以保持指纹。
-- 冻结 `.eext` 的 ZIP 条目只含：`.edaignore`、`.sdk-manifest.json`、`CHANGELOG.md`、`extension.json`、`LICENSE`、`README.md`、`dist/index.js`、`iframe/doctor.html`、`images/`、`locales/` 等运行文件；**不含** `build/`、`config/` 模板源文件。扩展 `LICENSE` 已说明模板归属 Apache-2.0、扩展自有代码 MIT、演示工程 MIT。
-- 上游未发现 NOTICE；不能据此断言所有历史版本都不存在 NOTICE。模板生成时的精确 commit 未记录，是审计不确定点。
+- 上游模板 `https://github.com/easyeda/easyeda-api-sdk`，`package.json` 版本 `1.6.32`、`license: Apache-2.0`、作者 `JLCEDA <support@lceda.cn>`；审计时 HEAD `a74bb5bc2646dc3f9a43dd8f24c33937cf01a5f0`。
+- **初始化清单锚 `4a474e7299f604e636ec97c11627cd5b69bf64b3`**：`extensions/lceda/.sdk-manifest.json`（641 B）与该提交的 `.sdk-manifest.json` 原字节一致（`version=1.6.32`、`generatedAt=2026-12-08T09:32:53.466Z`、六个框架文件哈希）；旧稿「精确 commit 未记录」已由实际比对更正。清单锚不等同整个扩展来自该单一提交。
+- `docs/legal/licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt` 与上游 LICENSE 原文逐字节一致：10,882 B，SHA256 `4822eb00dda345a406cc96b8dc352f5d851c5fb216c0fcc14190a107b56222e4`；旧稿 `4fc23796…` 不实已更正。上游所查 HEAD 无 NOTICE，只覆盖审计 revision。
+- 相对上游框架基线，最终修改为两文件，均有显著文件头 `Modified by EPRJ3 Doctor contributors` 声明：
+  - `build/utils.ts`：上游 2,449 B / SHA256 `2b6a3b52b0b2b0381fac0b9b68ce00ff05643753c76c4a157304b3009e76beb7` → 先前仅行内 `ensureDirSync` 修复 2,620 B / `ecb07640…7754b` → **最终 2,907 B / `0af2c307bc904ad496c234c475b31bf187d4fbacca0a3502883a0e43bc05d43f`**（顶部声明保留目录确保功能）。
+  - `build/packaged.ts`：上游 1,280 B / `c28f6dd4c7b777cd8e1bc83edcb640b3903a980cb8476b1961ffd724cf7d27ce` → **最终 2,059 B / `23db5356fba6ba64735aca0ac0bd3364da978ae7a6aa7427976fd46aeb8df3ec`**（顶部声明 + 打包前校验必需许可/声明存在）。
+- 其余 `build/`+`config/` 10 文件与上游 HEAD 字节一致；`build/build.ts`、`dev-repack.ts`、`version-utils.ts`、`version.ts` 是较晚上游引入。修改声明与逐项比较见[来源事实](THIRD_PARTY_PROVENANCE.md)。
 
-## 2. 推荐传递方案
+## 2. v0.3.2 候选包内嵌实测（本地已构建，未发布）
 
-### A. 源码仓库
+文档代理读盘/解包核对（测试数字另为扩展代理报告）：
 
-- `extensions/lceda/LICENSE`：扩展自有 MIT + 模板 Apache-2.0 说明。
-- `extensions/lceda/build/`、`config/`：模板源文件按 Apache-2.0 分发；修改文件保留修改说明。
-- `docs/legal/licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt`：上游精确许可证全文。
-- `docs/legal/THIRD_PARTY_LICENSES.md`：来源、revision、NOTICE 检查与不确定事项。
-- 若后续修改 `build/utils.ts`，建议在文件头给出“Modified by eprj3-doctor contributors: ensure build/dist directory before packaging; see ...”。
+| 项目 | 实测 |
+|---|---|
+| 本地候选 | `extensions/lceda/build/dist/eprj3-doctor_v0.3.2.eext`，69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38` |
+| ZIP 结构 | 16 个文件项 + 6 个目录项；根 `LICENSE`、`THIRD_PARTY_NOTICES.md`、`LICENSES/Apache-2.0.txt` 均在包内；不存在旧中间路径 `licenses/Apache-2.0-easyeda-api-sdk.txt` |
+| 内嵌许可 | `LICENSES/Apache-2.0.txt` 10,882 B，SHA256 `4822eb00dda345a406cc96b8dc352f5d851c5fb216c0fcc14190a107b56222e4`，与仓库 canonical 及上游原文逐字节一致；构建前脚本校验后原字节复制，不改换行 |
+| 根声明 | `LICENSE` 1,475 B，SHA256 `d3c70bb837972c62c6ed7c00a8951401ffd271b6bf7e0c644ebf60cc61f961f6`；`THIRD_PARTY_NOTICES.md` 2,261 B，SHA256 `fe2b62a7be41a8aed6d917a1edb77eaf7ab320e9af18a0fa0d7cc1b0a46c4ee1`，写明模板 1.6.32、Apache-2.0、作者、清单 commit、审计范围、许可哈希与两处修改声明 |
+| 版本/产物 | `package.json`、`extension.json`、`package-lock.json` 根版本 `0.3.2`；`dist/index.js` 48,591 B SHA256 `b52a2d297f4fb6d9b99ef959a8655ef534461f39ba0074d134b58698c286e7f0`；`iframe/doctor.html` 60,681 B SHA256 `db522de7c1d02378cd2d6a53d4dcb99cd9473228ace7c32faf28aba01dfab6d9`，与工作树对应文件一致 |
+| 扩展代理自测（报告值） | 最终 `npm.cmd run verify` 全绿：legacy 22/22、menu 26/26、browser 18/18 Chrome、mutation 4/4，key lint exit 0；根 unittest 6/6。Playwright 缺失场景模拟为条件 skip 1、其余 5 过。文档代理未重跑 npm/浏览器测试 |
+| 尚未完成 | 上传/附到 GitHub Release 或扩展广场、由平台实际分发；**真实嘉立创 EDA 客户端复验 v0.3.2 未执行**（旧 v0.3.1 V4.1.123 历史记录不自动覆盖新候选）；是否将候选纳入下一版由 lead 决定并实际发布 |
 
-### B. GitHub Release 的扩展独立附件
+## 3. 历史 v0.3.1 与外部边界
 
-冻结 `.eext` 不修改，与 `extension-license-companion-v0.3.1.zip` 放在同一 Release：
-
-- `eprj3-doctor_v0.3.1.eext`（原哈希）；
-- `extension-license-companion-v0.3.1.zip`：至少包含 `LICENSE`（扩展自有 MIT+说明）、`LICENSE-easyeda-api-sdk-Apache-2.0.txt`、本文件、`THIRD_PARTY_LICENSES.md` 与上游 HEAD/无 NOTICE 的审计记录；也可直接随附 `licenses-3rd-party.zip`。
-- Release 正文写明“扩展自有代码 MIT；模板框架 Apache-2.0（JLCEDA/EasyEDA）；上游审计未发现 NOTICE”。
-
-这样下载 `.eext` 的接收者在同一分发渠道获得许可副本；不要求修改冻结包。
-
-### C. 扩展广场单独上传
-
-- 上传文件保持冻结 `.eext` 不变。
-- 在扩展广场的版本说明 / 开源许可 / 仓库链接字段同时写明：
-  - 自有代码：MIT；
-  - 模板：`easyeda-api-sdk` v1.6.32，Apache-2.0，Copyright [2024] JLCEDA；
-  - 许可全文与第三方审计：`https://github.com/naixi000777/eprj3-doctor/blob/main/docs/legal/THIRD_PARTY_LICENSES.md`（已生效）；
-  - 本项目非嘉立创官方产品，使用 EDA 名称仅说明兼容性。
-- 若平台允许在扩展条目附加文件，上传 `extension-license-companion-v0.3.1.zip` 或在详情中附完整 Apache-2.0 文本。若平台仅接受单个 `.eext` 且描述无法提供完整许可副本，严格满足 Apache-2.0 §4(a) 的保守路径是后续版本重新打包、把 `LICENSES/` 放进 `.eext` 并重新验收；本轮不这样做，因为会改变冻结 `.eext` 和哈希。上传前请核对平台实际字段能力。
-
-### D. 源码与二进制边界
-
-- 模板 `build/`、`config/` 是构建期工具，不在 `.eext` 运行包内；`.eext` 的 `dist/index.js` 来自扩展自有 `src/` 的构建。保守做法仍随扩展附件提供完整许可，以覆盖不同司法辖区的解释差异。
-- 任何未来修改 `.eext` 都需要重新构建、逐文件哈希比较、重新验收并更新扩展版本/签名/哈希；本轮禁止，亦未执行。
-
-## 3. 分发与平台核对事项
-
-1. 扩展广场是否支持除 `.eext` 外的许可附件、或因版本说明承载完整 Apache 文本。
-2. 是否接受“行内修改注释”作为§4(b)通知，或在未来版本增加更明确文件头声明。
-3. 上游 NOTICE 的历史范围：当前审计 HEAD 无 NOTICE；若 YG 要求穷尽核验，需要取得模板生成时的精确 commit 再确认。
+- 历史冻结 v0.3.1 包字节与旧附件哈希不由本仓库文档更新；旧 Release 的 companion 只属旧分发补救，不使旧包变内嵌，也不能替代新候选已内嵌事实。扩展代理工作区已移除旧中间 0.3.1 产物，不代表 GitHub 旧附件已被撤回；线上旧 Release 是否编辑/撤回由 lead 操作。
+- 扩展广场审核、上架、是否支持附加附件以平台实际为准；本仓库未代上传或联系平台。新候选源码/构建需在干净提交后按版本化流程重建、复验和登记实际附件哈希，发布前不将本地哈希写成已发布附件值。

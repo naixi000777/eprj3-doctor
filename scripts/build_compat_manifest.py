@@ -3,7 +3,11 @@
 
 设计原则（评审 P0.1）：
 - 所有计数（totals）与逐 run 字段均从归档**真实提取/计算**，不硬编码结果数字；
-- 唯一允许的常量是冻结代码版本 freeze_code_commit（赛事冻结锚点，非统计结果）；
+- 归档是混合版本：14 组为 RC2 历史运行（c287c76），12 组是 9b35fe5 的 RC3 重跑
+  （704abfb，见 docs/rc3/evidence/model-matrix-rc3.json）。逐 run 记录 run_set 与
+  freeze_code_commit；顶层 freeze_code_commit 明确标为混合版本，不冒充单一冻结。
+- 未登记的归属不明归档直接报错，不猜版本；版本锚从 RC3 矩阵证据与归档的旧 RC2
+  清单快照读取，避免把旧 RC2 行元数据套到同路径的 RC3 新回执上；
 - 通道类型如实披露：第三方 OpenAI 兼容代理 / 本机 CLI 适配器 / 官方直连（当前 0）；
 - fact_check 复用 scripts/validate_ai_runs.py 的权威事实校验（子进程），不重复实现；
 - prompt_sha12 = SHA-256(request_body.messages, ensure_ascii=False, sort_keys=True) 前 12 位，
@@ -28,7 +32,18 @@ REPO = Path(__file__).resolve().parents[1]
 AI_RUNS = REPO / "docs" / "ai-runs"
 OUT = REPO / "docs" / "compat-manifest.json"
 SCHEMA_VERSION = 1
-FREEZE_CODE_COMMIT = "c287c768936e2ba87a3ec150c8842e5104a4fb48"  # RC2 候选冻结代码版本（rc2-dev；锚点常量，非统计结果）。RC1 历史锚点 0aef1b5 见 tag rc1。
+LEGACY_RC2_FREEZE_CODE_COMMIT = "c287c768936e2ba87a3ec150c8842e5104a4fb48"  # RC2 候选冻结（rc2-dev）；历史锚点。
+RC3_RERUN_COMMIT = "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
+RC3_SRC_TREE = "799e7b03f987052ca19a9c63fa86daef99050c6a"
+# 顶层兼容字段：不再伪称所有 26 组来自单一 freeze。tests/test_doc_consistency.py
+# 仍校验 manifest["freeze_code_commit"] == bcm.FREEZE_CODE_COMMIT。
+FREEZE_CODE_COMMIT = (
+    f"mixed:rc2={LEGACY_RC2_FREEZE_CODE_COMMIT};rc3-rerun={RC3_RERUN_COMMIT}"
+)
+RC3_MATRIX_EVIDENCE = REPO / "docs" / "rc3" / "evidence" / "model-matrix-rc3.json"
+LEGACY_MANIFEST_SNAPSHOT = (
+    REPO / "evidence" / "archive" / "legacy" / "compat-manifest.d975319.json"
+)
 
 # 模型快照前缀 → 厂商名（同一家厂商只计一次）。
 VENDOR_BY_MODEL_PREFIX: tuple[tuple[str, str], ...] = (
@@ -111,6 +126,65 @@ def request_id_of(d: dict) -> str | None:
     return None
 
 
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def run_provenance() -> dict[str, dict]:
+    """按真实来源给每个归档定版本；禁止把未知文件默认归到 RC2/RC3。
+
+    RC3 重跑证据列出 12 个 archive 路径（同路径覆盖了旧 RC2 文件，旧原件保存在
+    evidence/archive/rc2-pre-rc3/）；其余归档必须能在归档的旧 RC2 清单快照中找到。
+    """
+    if not RC3_MATRIX_EVIDENCE.is_file():
+        raise RuntimeError(f"缺少 RC3 重跑证据锚: {RC3_MATRIX_EVIDENCE}")
+    rc3 = json.loads(RC3_MATRIX_EVIDENCE.read_text(encoding="utf-8"))
+    if rc3.get("freeze_code_commit") != RC3_RERUN_COMMIT:
+        raise RuntimeError("RC3 重跑证据的 freeze_code_commit 与生成器锚不一致")
+    if rc3.get("freeze_src_tree") != RC3_SRC_TREE:
+        raise RuntimeError("RC3 重跑证据的 freeze_src_tree 与生成器锚不一致")
+    legacy_path = REPO / "evidence" / "archive" / "legacy" / "compat-manifest.d975319.json"
+    if not legacy_path.is_file():
+        raise RuntimeError(f"缺少旧 RC2 清单快照: {legacy_path}")
+    legacy = json.loads(legacy_path.read_text(encoding="utf-8"))
+    if legacy.get("freeze_code_commit") != LEGACY_RC2_FREEZE_CODE_COMMIT:
+        raise RuntimeError("旧 RC2 清单快照的 freeze_code_commit 与历史锚不一致")
+    legacy_files = {
+        r["file"] for v in legacy.get("vendors", []) for r in v.get("runs", [])
+    }
+    provenance: dict[str, dict] = {}
+    for r in rc3.get("runs", []):
+        rel = r.get("archive")
+        if not rel:
+            raise RuntimeError("RC3 重跑证据存在缺少 archive 的行")
+        if rel in provenance:
+            raise RuntimeError(f"RC3 重跑证据重复登记 archive: {rel}")
+        if r.get("status") != "PASS" or not r.get("ai_call_pass"):
+            raise RuntimeError(f"RC3 重跑证据不是有效 PASS: {rel}")
+        provenance[rel] = {
+            "run_set": "rc3-rerun",
+            "freeze_code_commit": RC3_RERUN_COMMIT,
+            "freeze_src_tree": RC3_SRC_TREE,
+            "provenance": "docs/rc3/evidence/model-matrix-rc3.json",
+        }
+    if not provenance:
+        raise RuntimeError("RC3 重跑证据没有 runs")
+    for rel in legacy_files:
+        if rel in provenance:
+            continue
+        provenance[rel] = {
+            "run_set": "rc2-historical",
+            "freeze_code_commit": LEGACY_RC2_FREEZE_CODE_COMMIT,
+            "freeze_src_tree": None,
+            "provenance": "evidence/archive/legacy/compat-manifest.d975319.json",
+        }
+    return provenance
+
+
 def static_exit_of(d: dict) -> int:
     """静态体检退出码（默认非 strict 语义）：归档 summary.error>0 → 1，否则 0。"""
     summary = d.get("summary") or {}
@@ -154,11 +228,18 @@ def fact_check_map() -> dict[str, str]:
 def build_manifest() -> dict:
     fixtures = discover_fixtures()
     fc = fact_check_map()
+    provenance = run_provenance()
     runs: list[dict] = []
     files = sorted(AI_RUNS.glob("*.json"))
     if not files:
         raise RuntimeError("docs/ai-runs/ 下无归档 json")
     for p in files:
+        rel = p.relative_to(REPO).as_posix()
+        if rel not in provenance:
+            raise ValueError(
+                f"{rel}: 归属不明，未登记于 RC3 重跑证据或旧 RC2 清单快照；"
+                "请先归档旧件/登记版本锚再生成，不默认归入任一版本"
+            )
         d = json.loads(p.read_text(encoding="utf-8"))
         model = str(d.get("model") or d.get("request_body", {}).get("model") or "")
         if not model:
@@ -172,7 +253,7 @@ def build_manifest() -> dict:
         sha = prompt_sha12(messages)
         fact = fc.get(p.name, "OK")
         runs.append({
-            "file": p.relative_to(REPO).as_posix(),
+            "file": rel,
             "fixture": fx,
             "model": model,
             "vendor": vendor,
@@ -182,6 +263,8 @@ def build_manifest() -> dict:
             "request_id": request_id_of(d),
             "static_exit": static_exit_of(d),
             "fact_check": fact,
+            "archive_sha256": sha256_file(p),
+            **provenance[rel],
         })
 
     # 厂商聚合（保持首次出现顺序，模型按名排序）。
@@ -190,7 +273,14 @@ def build_manifest() -> dict:
     for r in runs:
         v = by_vendor.setdefault(r["vendor"], {"name": r["vendor"], "channel": r["channel"], "models": set(), "runs": []})
         v["models"].add(r["model"])
-        v["runs"].append({k: r[k] for k in ("file", "fixture", "model", "requested_at", "prompt_sha12", "request_id", "static_exit", "fact_check")})
+        v["runs"].append({
+            k: r[k]
+            for k in (
+                "file", "fixture", "model", "requested_at", "prompt_sha12",
+                "request_id", "static_exit", "fact_check", "archive_sha256",
+                "run_set", "freeze_code_commit",
+            )
+        })
     for name in sorted(by_vendor):
         v = by_vendor[name]
         vendors.append({"name": name, "channel": v["channel"], "models": sorted(v["models"]), "runs": v["runs"]})
@@ -256,10 +346,27 @@ def build_manifest() -> dict:
         "extra_model_runs": len(extra),
         "total_runs": len(runs),
     }
+    run_sets: dict[str, dict] = {}
+    for r in runs:
+        key = r["run_set"]
+        bucket = run_sets.setdefault(
+            key,
+            {
+                "freeze_code_commit": r["freeze_code_commit"],
+                "freeze_src_tree": r["freeze_src_tree"],
+                "runs": 0,
+            },
+        )
+        bucket["runs"] += 1
 
     return {
         "schema_version": SCHEMA_VERSION,
         "freeze_code_commit": FREEZE_CODE_COMMIT,
+        "freeze_code_commit_note": (
+            "混合版本归档：rc2-historical 保留 RC2 原回执；rc3-rerun 为同路径 RC3 重跑新回执。"
+            "逐 run 的真实版本见 run_set/freeze_code_commit；旧 RC2 被覆盖原件见 evidence/reconciliation.json。"
+        ),
+        "run_sets": run_sets,
         "generated_from": "docs/ai-runs/*.json",
         "counting_rule": "共同基准=覆盖全部 fixture 的(厂商,模型)运行；额外模型补充=其余运行；厂商按家计一次",
         "channel_types": channel_types,
@@ -285,7 +392,11 @@ def main() -> int:
             return 1
         print("compat-manifest.json 与归档一致")
         return 0
-    OUT.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     t = manifest["totals"]
     print(f"wrote {OUT.relative_to(REPO).as_posix()}")
     print(f"totals: vendors={t['vendors']} models={t['models']} "

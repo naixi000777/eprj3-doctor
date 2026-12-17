@@ -1,5 +1,7 @@
 # 已知局限（统一仓库视角 · 诚实披露）
 
+> **历史口径（整改后）：** 本页主要列 CC1 冻结 v0.3.1 旧包的项目方披露；旧包存在审计缺陷，不豁免。extension-fixes 已本地重建并自测 v0.3.2 候选（69,382 B，SHA256 `f0fa7dc0…bb1c38`，内嵌原文/声明，npm 回归报告见当前状态）；候选尚未发布、真实 EDA 客户端 v0.3.2 复验未执行，修复后的准确能力边界以扩展代理实际改动/测试记录为准，不从旧页推断已解决全部问题。见[发布与证据状态](../../RELEASE_STATUS.md)及[来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)。
+
 > 版本 v0.3.1。本文汇总官方 API / 环境、产品能力、流程三层局限。
 > 已验收原始披露见 [`extensions/lceda/docs/KNOWN_LIMITATIONS.md`](../../../extensions/lceda/docs/KNOWN_LIMITATIONS.md)；能力定位见 [能力边界说明](CAPABILITY_BOUNDARY.md)。
 

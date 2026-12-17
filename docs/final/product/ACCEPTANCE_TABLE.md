@@ -1,11 +1,10 @@
-# EPRJ3 Doctor Studio 目标验收表
+# EPRJ3 Doctor Studio — CC1 历史验收记录（冻结快照，不是当前版本）
 
 #嘉立创EDA AI生态热身赛
 
-> 版本：`competition-candidate-1`（CC1），已通过独立技术验收，并作为 GitHub Pre-release **`competition-rc1`** 发布。产品提交 `6e9be39155794273e3c28d58944543b904e54903`，发行 Git Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`。
-> 状态更新时间：2026-12-17。
-> 口径：只有实际运行或已留存真实运行证据的项目标为「已验证」。平台跳过、能力边界与尚未运行的项目单独列出，不混入通过数。  
-> 验收对象：冻结源码快照 `competition-candidate-1-source-no-git.zip`（1281 文件，SHA256 `2ba4ba5d3a92ce2a42b9d3a29aa5ce850347c1e291876093fcf3d1f5f28759a5`）与 `competition-rc1` 发行附件。
+> **历史归档说明（文档整改后口径）：** 本页只保存 CC1 项目方在冻结时点的验收记录；其中「已验证/已完成/独立」等是当时作者表述，不是本仓库独立复现或对 0.2.0 候选的结论。记录时源码已升 **0.2.0**、修复候选集成并在本地离线验证 PASS（867/865/2 skip），Windows 本地候选已实构但未签名，扩展本地候选 v0.3.2 已内嵌许可原文自测；尚未 commit/发布新附件，正式最终验收及真实 EDA/模型/REAL 验收仍未完成。现行状态只以[发布与证据状态](../../RELEASE_STATUS.md)为准；下文旧数字不用于当前宣称。
+> 历史版本：`competition-candidate-1`（CC1），GitHub Pre-release **`competition-rc1`**；提交 `6e9be39155794273e3c28d58944543b904e54903`，Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`；状态记录时间 2026-12-17，本次整改未重跑。
+> 历史验收对象：冻结源码快照 `competition-candidate-1-source-no-git.zip`（1281 文件，SHA256 `2ba4ba5d3a92ce2a42b9d3a29aa5ce850347c1e291876093fcf3d1f5f28759a5`）与 `competition-rc1` 历史附件。以下绝对通过数为项目方记录，完整独立验收原件未随仓库公开。
 
 ## A. 比赛要求与交付目标
 
@@ -19,7 +18,7 @@
 | A6 | 真实功能演示视频 | 已完成并公开 | 正式主视频 V2.1（约 3 分 57 秒、7106 帧）已在 [B 站发布](https://www.bilibili.com/video/BV1BFmozxEVS/)；社区短片 V2.1 已制作并锁定。视频保留受控案例说明与 AI 主动披露口径，不把受控构造说成实物装配失败。 |
 | A7 | 已知限制 | 已披露 | 根 README 的[已知局限](../../../README.md#已知局限)、本表 D 节与[扩展已知限制](../extension/KNOWN_LIMITATIONS.md)。 |
 | A8 | 统一参赛话题 | 已保留 | 根 README 顶部与底部、B 站正式视频话题均已保留 `#嘉立创EDA AI生态热身赛`。 |
-| A9 | 第三方许可与署名 | 审计已完成并随发行提供 | [第三方许可审计](../../legal/THIRD_PARTY_LICENSES.md)；P01/P02/P03 改版设计源保持不分发，许可审计包与扩展许可伴随包随 Release 提供。 |
+| A9 | 第三方许可与署名（整改后重评） | 部分更正，风险未闭合 | [许可审计](../../legal/THIRD_PARTY_LICENSES.md)/[来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)：easyeda 示例许可待权利方确认（旧稿误套 MIT）；旧扩展未内嵌 Apache 全文；历史旗舰 PNG 在 rc3 标签/历史归档仍存 14 张，未清偿；P01/P03 设计源不分发。旧 Release 的 companion 只属历史分发。 |
 | A10 | 正式对外发行 | GitHub 预发行已完成 | [`competition-rc1` Pre-release](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1)，7 份发行附件加 `SHA256SUMS.txt`。扩展广场审核与赛事申报属于外部流程，状态以对应平台为准，本表不将其写成已上架或已提交。 |
 
 ## B. 产品能力与独立验收结果
@@ -37,8 +36,8 @@
 | B9 | Studio 本地工作台 | 已验证（本机 WebView2） | 仅监听 `127.0.0.1`；打开工程、三内置案例、双画布、失败定位、约束锁定、HTML/JSON 导出、并发实例、正常退出、端口释放；独立验收用真实 WebView2 DOM 与 CLI 对照。 |
 | B10 | Windows 便携版 ZIP | 已验证并随 Release 提供 | `EPRJ3-Doctor-Studio-Windows-x64.zip`，SHA256 `833545e4df7a3033d62936c1bdd9970164f106716a5b2f28688b9d33c3c4f260`，1230 项内容哈希全过；74 项本机回归 0 失败；独立验收核对内置八视图、四外部工程 CLI 对照、双实例八份并发报告与退出。干净 Windows 虚拟机未复验。 |
 | B11 | 嘉立创 EDA 扩展 | 已验证并随 Release 提供 | `eprj3-doctor_v0.3.1.eext`，SHA256 `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`；真实客户端 V4.1.123 验证 R1 物料冲突与定位回读。独立重建按源码形态区分：发行源码 ZIP 原始字节重建 **14/14 entry 内容字节一致**；Git LF 检出树重建 **9/14 entry 字节一致**，另 5 个仅 CRLF→LF 差异，规范化后内容一致。比较的是逐 entry 内容哈希，不是 ZIP 容器哈希；独立验收未重新安装扩展。 |
-| B12 | Project REAL 证据包 | 已验证并随 Release 提供 | `Project-REAL-Evidence-v2.1.zip`，SHA256 `ae381b5081193ad9690ccac3e9d1d2d4ccd17119a9fd370a0604f287bcc11137`；独立验收 24/24 项通过；结论为文件级证据，不是实物电气验证。 |
-| B13 | REAL 新核心复跑 | 已验证 | 首轮 85 断言：原核心 65 PASS / 15 FAIL / 5 INCONCLUSIVE；新核心 75 PASS / 8 FAIL / 2 INCONCLUSIVE；十次整体 8 FAIL + 2 INCONCLUSIVE。见 [RELIABILITY_COMPARISON](../evidence/RELIABILITY_COMPARISON.md)。 |
+| B12 | Project REAL 证据包（V2.1 历史） | 内部研究展示，非全量可复现 | 旧包 `Project-REAL-Evidence-v2.1.zip` 哈希 `ae381b50…11137` 是历史附件身份；作者加工报告/结果内部自洽，原始规格、交付、runs、官方回执未公开，不能据此给第三方独立验证满分；文件级非实物。 |
+| B13 | REAL 新核心复跑 | 内部研究记录，非最终验收 | 原核心首轮 65/15/5 是 V2.1 内部研究数字；新核心列 75/8/2、十次 8 FAIL+2 INC 来自内部 `<R3_ACCEPTANCE>/summary.json`，**正式最终 JSON 尚未产出**，且当前 main 核心已再修改。仅列内部对照，不标「已验证」，不作为 CC1 新核心最终独立验收。见 [RELIABILITY_COMPARISON](../evidence/RELIABILITY_COMPARISON.md)。 |
 | B14 | 物料快照 | 已验证 | 立创商城公开产品页 C23186 / C23189 / C25804 的事实性参数，含来源 URL、查询时间与内容哈希；判定不联网。 |
 | B15 | 无模型 API 也能运行核心 | 已验证 | 核心仅 Python 标准库；三案例与全量离线测试不需要模型 API Key。 |
 
@@ -46,14 +45,14 @@
 
 | 编号 | 项目 | 状态 | 说明 |
 |---|---|---|---|
-| C1 | CC1 最终版多模型兼容性矩阵 | 已完成并公开 | 7 家参测、6 家 4/4 完整通过：DeepSeek、智谱 GLM、OpenAI、Google、Anthropic、Moonshot AI；MiniMax 3/4，M2 将对象 ID `878b7700aa00b06f` 写成 `878b7704aa00b06f`，保留为事实失败。共 4 份输入、28 份最终自然结束回答；公开记录与离线复现见 [CC1 实测矩阵](../../cc1-matrix/README.md)。结论仅限给定报告诊断任务，身份依据第三方中转的请求/响应记录，不是上游官方认证。历史 RC2（6 厂商 / 7 模型 / 26 组）与 RC3（3 厂商 / 3 模型 / 12 组）不计入 CC1。 |
+| C1 | CC1 发行后补充诊断案例 | 作者加工案例，未独立认证 | 渠道返回七个模型 ID，作者记录 28 份加工回答、27 份符合其判据、六个模型 ID 归档 4/4、MiniMax 归档 3/4（M2 把输入 C3 的 ID `878b7700aa00b06f` 写成 `878b7704aa00b06f`，可由机械探针确认）。原始 HTTP 回执/请求头/渠道签名未公开，上游身份未认证；非官方认证，当前修复版未重测，不写「六家全部通过/最新版兼容」。见 [案例归档](../../cc1-matrix/README.md)。 |
 | C2 | 干净 Windows 10/11 虚拟机 | 未执行 | 本机最小 PATH 模拟不等于干净系统实证，公开材料不把这一项写成已验证。 |
 | C3 | 真实 EDA 客户端重新导入最终扩展 | 未重做 | v0.3.1 已有真实客户端 V4.1.123 验收与独立包/源码重建核验；最终验收轮次未操作用户的 EDA 客户端。 |
 | C4 | MCP 外部宿主端到端 | 未全面覆盖 | 已做真实 stdio 协议与工具枚举；具体宿主（Claude Code、DSH 等）的完整 UI 流程未逐一验证。 |
-| C5 | Project REAL 全部十组实验第三方复刻 | 非开箱即用 | 公开包包含报告、证据索引、来源与获取/转换方法；部分改版设计源、冻结规格和实验私有输入仅内部留存，未宣称为可复刻全部十组。 |
+| C5 | Project REAL 全部十组实验第三方复刻 | 不可全量复现 | 公开包是加工报告/结果/索引；冻结规格基线、交付副本、原始 runs/workspaces 与官方原始回执在内部档案。缺这些材料不能重做十次交付或独立核验内部统计，不宣称开箱/全量可复现。 |
 | C6 | 实物打样/上电验证 | 未执行 | 文件级静态验收不等于实物电气验证，不对真实产品完成度作超出证据的承诺。 |
 | C7 | 正式主视频与赛事申报 | 视频已公开；申报看官网 | V2.1 正式主视频已在 B 站发布；赛事申报由项目负责人在官网操作，仓库不声称已提交。 |
-| C8 | 扩展广场与 GitHub Release | GitHub 已发布；广场看平台 | `competition-rc1` Pre-release 与发行附件已公开；扩展附件已随 Release 提供，扩展广场是否上架与审核结果以平台实际页面为准。 |
+| C8 | 扩展广场与 GitHub Release | 仅历史 Pre-release；0.2.0/0.3.2 本地候选未发布 | `competition-rc1` 与旧附件是历史发布，存在已知缺陷且未撤回/替换。记录时源码0.2.0/本地离线PASS，Windows本地候选实构版本资源匹配但NotSigned，扩展本地候选v0.3.2已内嵌原文并自测；均尚未上传 Release/扩展广场，无已发布新附件，真实 EDA 客户端 v0.3.2 复验未执行。旧 v0.3.1 包本身未内嵌，不把历史表或本地候选当已发布。 |
 | C9 | 扩展审核 SLA | 未知 | 官方未公开确定时长；上架须留复审余量，比赛不强制上架。 |
 
 ## D. 已知局限
@@ -64,10 +63,10 @@
 4. **采购权威范围有限**：仅 3 条贴片电阻冻结快照；其余器件「待核实」，不猜测电气参数。
 5. **扩展是轻量检查层**：不包含完整 18 种断言与 v2 完整信任锚，未与 Windows 便携版/CLI 完整联动，不替代完整引擎。
 6. **基线迁移是保护行为**：旧基线/旧规格采购锁定可能返回 `baseline_migration_required` / `baseline_full_anchor_required`，属于预期未决，不是静默 PASS；需重建 v2 基线或补齐外部完整锚。
-7. **历史数字不混用**：RC3 的 537 项测试、RC2 模型矩阵与 RC3 三厂商结果均为历史版本记录；CC1 本地独立验收为 B2 的 686 项，CC1 多模型结论为 C1 的正式矩阵。历史 [STATUS.json](../compatibility/STATUS.json) 只是正式实测前的框架准备快照，不用于计分。
+7. **历史数字不混用**：RC3 的 537 项测试、RC2/RC3 模型记录均为历史版本材料，且 RC2 归档含原位覆盖的 RC3 重跑与脱敏，具体见[证据对账](../../../evidence/RECONCILIATION.md)；CC1 的 686 项是旧项目方 B2 记录，C1 是作者加工诊断案例而非官方认证或当前修复版兼容。历史 [STATUS.json](../compatibility/STATUS.json) 只是准备快照，不用于当前计分；当前 main 未验收。
 8. **展示≠复刻**：Project REAL 展示包不能单独让外部用户复刻全部十组实验；可能复刻的公开子集与限制在[复现说明](../../project-real/REPRODUCE.md)和[许可审计](../../legal/THIRD_PARTY_LICENSES.md)中列出。
 9. **未签名**：Windows 二进制未做代码签名，公开分发以 Release 附件 SHA256 和来源说明核验。
-10. **许可采用保守分发策略**：P01/P02/P03 改版设计源与许可不明确的布局截图不分发；未来扩大分发范围须按[第三方许可审计](../../legal/THIRD_PARTY_LICENSES.md)重新评估。
+10. **许可仍有开放项**：P01/P02/P03 改版设计源不分发；easyeda 示例实际来自 `easyeda-eprj3-format @211ebee…` 且缺 LICENSE，许可待确认，已更正并加 NOTICE；旧 v0.3.1 扩展未内嵌 Apache 全文；当前 main/CC1 树无历史旗舰 PNG，但 rc3 标签/旧归档仍含 14 张且 Git 历史保留，未清偿/未撤回，不能称已从所有归档清除。详见[许可审计](../../legal/THIRD_PARTY_LICENSES.md)与[来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)。
 11. **Windows 冻结包的构建来源不是洁净标签**：包内 `_internal/_build_info.json` 记录历史 RC3 `0270307…` 基线、`working_tree_dirty=true`（14 个修改文件、2 个未跟踪路径）及实际输入指纹 `9aaaac…`。Release ZIP 的 SHA256 与公布值一致，但该哈希只证明附件完整性；后续发行须从洁净标签重建并更新包内构建元数据。
 
 ## E. 复现入口

@@ -2,12 +2,15 @@
 
 本 fixture `typec-breath-led`（typec_555_breath_led，555+Type-C 呼吸灯板）来自公开 MIT 许可项目：
 
-- 来源项目：agent-eda-flow（easyeda 官方 AI 硬件开发示例集）
-- 来源 URL：https://github.com/easyeda/agent-eda-flow
+- 来源项目：agent-eda-flow（作者 Jeason Liu / linxi27667 的公开示例集）
+- 来源 URL：https://github.com/linxi27667/agent-eda-flow
+- 固定 revision：`fb441236815e7c0d1c26ed79307064250c25a8cc`（`docs/real-projects-manifest.json` 同源记录）
 - 子目录：examples/case1-555-typec-breath-led/board_eprj3
 - 许可证：MIT License, Copyright (c) 2026 Jeason Liu (linxi27667)
 - 检索时间：2026-12-16（RC2 真实工程压测期间获取，见 docs/real-projects-manifest.json）
 - 用途：RC3 设计测试框架自包含测试 fixture（器件值/采购物料/引脚拓扑/位置约束回归）。
+
+> 来源名更正：旧版 NOTICE 将来源组织写成 `easyeda/agent-eda-flow`；核对作者仓库与 `docs/real-projects-manifest.json` 后统一为 `linxi27667/agent-eda-flow`。旧组织名不是本 fixture 的署名来源，留给提交历史追溯。本次只更新 NOTICE，不改工程 fixture 字节。
 
 ## MIT 许可全文（再分发须保留）
 

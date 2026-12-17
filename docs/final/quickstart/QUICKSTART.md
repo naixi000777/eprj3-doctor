@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-> 适用版本：`competition-candidate-1`（CC1）。产品已通过独立技术验收，并作为 GitHub Pre-release **`competition-rc1`** 发布；可在 [Release 页面](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1)下载 Windows 便携版、wheel、EDA 扩展和公开源码附件。本页命令在冻结源码快照上实际运行核对过（2026-12-17，Python 3.11.9 / Windows）；预期退出码与判定是真实运行结果，不是设想。
+> **状态（整改后）：** 本页命令、预期数字与旧附件说明是 **CC1 冻结历史记录**，不是 0.2.0 候选的发布验收。记录时源码已升 **0.2.0**、修复候选集成且本地 `verify.py --offline` PASS（867/865/2 skip），Windows/扩展本地候选见状态页但仍未发布；文档代理未重跑本页交互演示或真实 EDA。旧 `competition-rc1` 附件有已知缺陷、脏构建/未签名/旧扩展未内嵌全文，不作为修复版下载推荐；0.2.0 正式发布后的演示命令/输出以 lead 发布材料为准。现行口径见[发布与证据状态](../../RELEASE_STATUS.md)。
 
 ## 0. 环境要求
 
@@ -48,7 +48,7 @@ python -m venv .venv
 .\.venv\Scripts\eprj3-doctor.exe studio ..\rc3-demo\before --compare ..\rc3-demo\after-moved --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json
 ```
 
-脚本从仓库内署名 MIT fixture（`tests/fixtures/typec-breath-led`，来源 easyeda/agent-eda-flow）派生到**仓库外独立目录** `../rc3-demo`：
+脚本从仓库内署名 MIT fixture（`tests/fixtures/typec-breath-led`，来源作者 `linxi27667/agent-eda-flow` @ `fb441236…`，完整署名见 fixture NOTICE）派生到**仓库外独立目录** `../rc3-demo`：
 
 - `before/`（原始副本）、`after-moved/`（J1 沿 +X 平移 1.2mm）、`after-deleted/`（删除 R4）——后两者为**受控脚本构造的实验性错误案例**（`provenance.json` 明确标注）；
 - `baseline.json`（before 语义基线）、`design-tests.json`（T001 位置约束 + T002 禁新增错误，绑定基线哈希）；
@@ -209,7 +209,7 @@ PY
 .\.venv\Scripts\python.exe scripts\verify.py --all           # 再追加归档证据完整性校验
 ```
 
-独立验收结果：683 项离线 + 3 项官方格式集成 = **686 项，685 通过，1 平台跳过，0 失败，0 错误**。缺 Node.js 时集成项记 SKIP，不混入 PASS。RC3 的 537 项是历史基线结果，不能冒充当前候选。
+历史 CC1 项目方验收记录：683 项离线 + 3 项官方格式集成 = **686 项，685 通过，1 平台跳过，0 失败，0 错误**（旧独立验收完整原件未随仓库公开，本次未重跑）。缺 Node.js 时集成项记 SKIP，不混入 PASS。RC3 的 537、RC2 的 376 都是历史；记录时 0.2.0 本地修复候选的当前离线记录是 discovered 867 / passed 865 / failed 0 / errors 0 / skipped 2（symlink），Offline verification PASS——仅为未提交本地候选的离线结果，不是正式发布验收；真实 EDA/模型/REAL 最终验收仍未完成，详见[当前状态](../../RELEASE_STATUS.md)。
 
 | 症状 | 处理 |
 |---|---|

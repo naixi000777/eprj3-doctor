@@ -1,6 +1,19 @@
 {
   "schema_version": 1,
-  "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48",
+  "freeze_code_commit": "mixed:rc2=c287c768936e2ba87a3ec150c8842e5104a4fb48;rc3-rerun=704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4",
+  "freeze_code_commit_note": "混合版本归档：rc2-historical 保留 RC2 原回执；rc3-rerun 为同路径 RC3 重跑新回执。逐 run 的真实版本见 run_set/freeze_code_commit；旧 RC2 被覆盖原件见 evidence/reconciliation.json。",
+  "run_sets": {
+    "rc2-historical": {
+      "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48",
+      "freeze_src_tree": null,
+      "runs": 14
+    },
+    "rc3-rerun": {
+      "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4",
+      "freeze_src_tree": "799e7b03f987052ca19a9c63fa86daef99050c6a",
+      "runs": 12
+    }
+  },
   "generated_from": "docs/ai-runs/*.json",
   "counting_rule": "共同基准=覆盖全部 fixture 的(厂商,模型)运行；额外模型补充=其余运行；厂商按家计一次",
   "channel_types": {
@@ -10,10 +23,9 @@
       "vendors": [
         "DeepSeek",
         "MiniMax",
-        "Moonshot Kimi",
         "智谱 GLM"
       ],
-      "runs": 18
+      "runs": 14
     },
     "local_cli_adapter": {
       "label": "本机 CLI 适配器",
@@ -33,9 +45,10 @@
       "label": "本地反向代理",
       "endpoint": "http://127.0.0.1:8787/v1（免钥，模型身份以返回 model 字段为准）",
       "vendors": [
+        "Moonshot Kimi",
         "Qwen (Alibaba)"
       ],
-      "runs": 4
+      "runs": 8
     }
   },
   "vendors": [
@@ -55,7 +68,10 @@
           "prompt_sha12": "4bc64f7d8a6b",
           "request_id": "02179742536582039f35c71c8ce3e4a3f933a145650ead9756bb1",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "04a05f75571c664109c3762efb1ce593ae6cb81808a60469ecb77de17c7b8649",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         },
         {
           "file": "docs/ai-runs/deepseek-v4-pro-0813-sch-pcb-mismatch.json",
@@ -65,7 +81,10 @@
           "prompt_sha12": "3e322f0f11c1",
           "request_id": "021797425239383c768a416e836e3325baa1ba4dc7f03ab232365",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "bce7db33a391eb2136f3951f5df7e6c7b76c0fd03975686d265d87da11d08fe5",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         },
         {
           "file": "docs/ai-runs/deepseek-v4.1-flash-1214-client-native-minimal.json",
@@ -75,7 +94,10 @@
           "prompt_sha12": "4bc64f7d8a6b",
           "request_id": "e5a3f309-5186-464f-832b-9cac685027c0",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "0f7e4fb2fd31d785ad573682076325fd4303b4993f593347b61d317af360a1f7",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         },
         {
           "file": "docs/ai-runs/deepseek-v4.1-flash-1214-good-board.json",
@@ -85,7 +107,10 @@
           "prompt_sha12": "9fd7ba74902e",
           "request_id": "48ce0ec9-95fd-44d8-8878-8a87e6c6d611",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "84e9123d5be144670a29413972bd432c1de8f471bd380b284d0e3f94aeece569",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         },
         {
           "file": "docs/ai-runs/deepseek-v4.1-flash-1214-sch-pcb-mismatch.json",
@@ -95,7 +120,10 @@
           "prompt_sha12": "3e322f0f11c1",
           "request_id": "469e7083-1780-4524-bb15-d07c9ae4b89e",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "8cecd6e93f41815f208e39c20f3d38bbffa5ecfbf423525eea7d619146a0adda",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         },
         {
           "file": "docs/ai-runs/deepseek-v4.1-flash-1214-silk-over-pad.json",
@@ -105,7 +133,10 @@
           "prompt_sha12": "bec1fa4d61f3",
           "request_id": "31d39bdd-1ec3-4604-b523-15b53944a00a",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "35eb7eb957fa0fd1f476798dc0e7720d3483970b65ed9f5f0a6947df6b114e0b",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         }
       ]
     },
@@ -120,41 +151,53 @@
           "file": "docs/ai-runs/gemini-4-hydrogen-high-client-native-minimal.json",
           "fixture": "client-native-minimal",
           "model": "gemini-4-hydrogen-high",
-          "requested_at": "2026-12-16T12:37:06+00:00",
+          "requested_at": "2026-12-16T16:40:51+00:00",
           "prompt_sha12": "4bc64f7d8a6b",
-          "request_id": "eb0e3441-f4be-410d-a5c1-a8b5fa9ee8f9",
+          "request_id": "bb87902e-19b0-401c-829e-048f9130d2d1",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "b9fc61b84de7493e204e2c10cc94a0e8fbe32b27c1fc686b363a401290ff90e3",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         },
         {
           "file": "docs/ai-runs/gemini-4-hydrogen-high-good-board.json",
           "fixture": "good-board",
           "model": "gemini-4-hydrogen-high",
-          "requested_at": "2026-12-16T12:36:07+00:00",
+          "requested_at": "2026-12-16T16:39:53+00:00",
           "prompt_sha12": "9fd7ba74902e",
-          "request_id": "78d75d42-80c4-4ae5-91db-e05706e1094b",
+          "request_id": "ed78a073-57bf-4dd4-acf3-19f0c1c38a70",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "57c6e988d3460c43241c74f8f95761b45e2dc688d891446f2f8ed704ae20b60b",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         },
         {
           "file": "docs/ai-runs/gemini-4-hydrogen-high-sch-pcb-mismatch.json",
           "fixture": "sch-pcb-mismatch",
           "model": "gemini-4-hydrogen-high",
-          "requested_at": "2026-12-16T12:36:31+00:00",
+          "requested_at": "2026-12-16T16:40:22+00:00",
           "prompt_sha12": "3e322f0f11c1",
-          "request_id": "4b5de519-e62c-4bd9-9a4c-368f8dba1357",
+          "request_id": "8816e9d0-a39f-41f3-a361-b27d11045df7",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "f1cac64f4ce4f8b6e93ca713f7ce5cacf05d1877c697720a44d26be37e0f58e1",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         },
         {
           "file": "docs/ai-runs/gemini-4-hydrogen-high-silk-over-pad.json",
           "fixture": "silk-over-pad",
           "model": "gemini-4-hydrogen-high",
-          "requested_at": "2026-12-16T12:37:44+00:00",
+          "requested_at": "2026-12-16T16:41:40+00:00",
           "prompt_sha12": "bec1fa4d61f3",
-          "request_id": "4d46a725-37d4-449d-ab79-59c4fddbc101",
+          "request_id": "b31da8c7-8792-484a-8533-a975f9a7f290",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "c082f723bc63d7b1ddad2fdb34a82692972facc9bac5d772ceedf0d2e3090aa7",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         }
       ]
     },
@@ -173,7 +216,10 @@
           "prompt_sha12": "4bc64f7d8a6b",
           "request_id": "b5c580dee4dd45679c3ad721f4b9014e",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "1cafaa605597efeed546d0a5c246b1843660e679079bac1f8dafab15cb68a326",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         },
         {
           "file": "docs/ai-runs/minimax-m4-good-board.json",
@@ -183,7 +229,10 @@
           "prompt_sha12": "9fd7ba74902e",
           "request_id": "7500a4c70d9444dc9ab192cfb32dbd4f",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "c3bb3b6f9ecba0c081259b6bbd29c7ce7cf9e856148195ccc31e4076037d2bab",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         },
         {
           "file": "docs/ai-runs/minimax-m4-sch-pcb-mismatch.json",
@@ -193,7 +242,10 @@
           "prompt_sha12": "3e322f0f11c1",
           "request_id": "cb9da4d5aaa44247bcf2d2ee0af4f5a6",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "4a0def65f7a1f94c5c507f5c8fc506f09204377169776b027b5b5877b6ed2f02",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         },
         {
           "file": "docs/ai-runs/minimax-m4-silk-over-pad.json",
@@ -203,13 +255,16 @@
           "prompt_sha12": "bec1fa4d61f3",
           "request_id": "1f7b1f421c8c4f4fa65d987a90c08b90",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "8507edcc3e65c633c91859057dc9a5d2649e9d5504b67c76f9b97093417a4688",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         }
       ]
     },
     {
       "name": "Moonshot Kimi",
-      "channel": "third_party_openai_compatible_proxy",
+      "channel": "local_reverse_proxy",
       "models": [
         "kimi-k3.1-pro"
       ],
@@ -218,41 +273,53 @@
           "file": "docs/ai-runs/kimi-k3.1-pro-client-native-minimal.json",
           "fixture": "client-native-minimal",
           "model": "kimi-k3.1-pro",
-          "requested_at": "2026-12-16T12:39:20+00:00",
+          "requested_at": "2026-12-16T16:34:16+00:00",
           "prompt_sha12": "4bc64f7d8a6b",
-          "request_id": "chatcmpl-6bcbc9e0523f4bf2ade1aa52",
+          "request_id": "01a27fb44d699109a97a0a57ce0144db",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "54edc9dd70ad40c9d4f9eaffb9b52734878799d93b50bef215fc7b100638232e",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         },
         {
           "file": "docs/ai-runs/kimi-k3.1-pro-good-board.json",
           "fixture": "good-board",
           "model": "kimi-k3.1-pro",
-          "requested_at": "2026-12-16T12:38:36+00:00",
+          "requested_at": "2026-12-16T16:29:22+00:00",
           "prompt_sha12": "9fd7ba74902e",
-          "request_id": "chatcmpl-0a3de75ce0b741378fb66f86",
+          "request_id": "01a27fb004d51fd6d176d72b9865fedd",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "99eb61ec692fd812adfb14fc0f0912c2798f2ff51a39e6b23888a2f95095e426",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         },
         {
           "file": "docs/ai-runs/kimi-k3.1-pro-sch-pcb-mismatch.json",
           "fixture": "sch-pcb-mismatch",
           "model": "kimi-k3.1-pro",
-          "requested_at": "2026-12-16T12:38:48+00:00",
+          "requested_at": "2026-12-16T16:30:34+00:00",
           "prompt_sha12": "3e322f0f11c1",
-          "request_id": "chatcmpl-aacfce8a45d141d5b5e04ef2",
+          "request_id": "01a27fb0c2f5cd24ac4e697af0931c72",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "d8c0ec63835388fab26cf1980d17eda2a3fbaa2c20d96543411a182d303c23b4",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         },
         {
           "file": "docs/ai-runs/kimi-k3.1-pro-silk-over-pad.json",
           "fixture": "silk-over-pad",
           "model": "kimi-k3.1-pro",
-          "requested_at": "2026-12-16T12:39:33+00:00",
+          "requested_at": "2026-12-16T16:37:55+00:00",
           "prompt_sha12": "bec1fa4d61f3",
-          "request_id": "chatcmpl-2d31fce87ef248dcb4fd18b4",
+          "request_id": "01a27fb7a60ce1145cdb41ca1fe19df5",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "c6a78f90a4a3b470403456347e890768a39b27387ee537b5eb420a204b5b4e35",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         }
       ]
     },
@@ -267,41 +334,53 @@
           "file": "docs/ai-runs/qwen4-max-client-native-minimal.json",
           "fixture": "client-native-minimal",
           "model": "qwen4-max",
-          "requested_at": "2026-12-16T12:50:58+00:00",
+          "requested_at": "2026-12-16T16:42:20+00:00",
           "prompt_sha12": "4bc64f7d8a6b",
-          "request_id": "chatcmpl-1e5ec856-132c-95c4-b1a8-d745429e8bc9",
+          "request_id": "chatcmpl-b8713441-0c10-94d0-a58f-6390d9e73f0e",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "d6abced2b2f26734ab692ec87094605af773b1f7ca44aef22dacf120a88ba4d8",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         },
         {
           "file": "docs/ai-runs/qwen4-max-good-board.json",
           "fixture": "good-board",
           "model": "qwen4-max",
-          "requested_at": "2026-12-16T12:41:11+00:00",
+          "requested_at": "2026-12-16T16:25:44+00:00",
           "prompt_sha12": "9fd7ba74902e",
-          "request_id": "chatcmpl-2a685c64-08e7-9786-bdac-4672a9b750a2",
+          "request_id": "chatcmpl-9316a3a8-bcd5-9b1b-8d8f-1cf6ef2c8202",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "add0a82fcdcd561a7a5d9b58f65abd8a4ac503df70fe2d9a56ab1e51575fc6cb",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         },
         {
           "file": "docs/ai-runs/qwen4-max-sch-pcb-mismatch.json",
           "fixture": "sch-pcb-mismatch",
           "model": "qwen4-max",
-          "requested_at": "2026-12-16T12:41:48+00:00",
+          "requested_at": "2026-12-16T16:26:19+00:00",
           "prompt_sha12": "3e322f0f11c1",
-          "request_id": "chatcmpl-f3168d4d-4910-905d-bddf-8139a7e44e7c",
+          "request_id": "chatcmpl-997189e9-ad09-9703-b0d7-528daabc6f89",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "4774386493c1a839f085fdb9316fc0eb7e5157c1c61f1c3377fab5f8f5459e19",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         },
         {
           "file": "docs/ai-runs/qwen4-max-silk-over-pad.json",
           "fixture": "silk-over-pad",
           "model": "qwen4-max",
-          "requested_at": "2026-12-16T12:44:05+00:00",
+          "requested_at": "2026-12-16T16:28:41+00:00",
           "prompt_sha12": "bec1fa4d61f3",
-          "request_id": "chatcmpl-c021083a-4946-953e-8743-defd9c48374f",
+          "request_id": "chatcmpl-5c7527b0-1166-92ea-b335-57ab53be67cc",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "1939b02c1969755491938a3d8f6118f5e86f5918d16333e52ebac63b458e78ce",
+          "run_set": "rc3-rerun",
+          "freeze_code_commit": "704abfbb6ad0d63c0f86fd621d5656d3daaf4ee4"
         }
       ]
     },
@@ -320,7 +399,10 @@
           "prompt_sha12": "4bc64f7d8a6b",
           "request_id": "chatcmpl-25fb343a937f49159b97d394",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "14dcf6563c8e0133690db0cdf9814033e2cd531f254ae43c02c204475dfb36a5",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         },
         {
           "file": "docs/ai-runs/glm-5.4-good-board.json",
@@ -330,7 +412,10 @@
           "prompt_sha12": "9fd7ba74902e",
           "request_id": "chatcmpl-2a3607e48a7f471fb3ccf847",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "04481dc3740810f970af72654446246be5235fa41a3436f74830e4b8e1218e97",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         },
         {
           "file": "docs/ai-runs/glm-5.4-sch-pcb-mismatch.json",
@@ -340,7 +425,10 @@
           "prompt_sha12": "3e322f0f11c1",
           "request_id": "chatcmpl-854c49a2f5594df4b829ae60",
           "static_exit": 1,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "ff9a80b27d2b8e9c726e01e0af804272aecf48aede7c6ea49a346bcfe925c2a2",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         },
         {
           "file": "docs/ai-runs/glm-5.4-silk-over-pad.json",
@@ -350,7 +438,10 @@
           "prompt_sha12": "bec1fa4d61f3",
           "request_id": "chatcmpl-781f90944c8e4b8b8c584a58",
           "static_exit": 0,
-          "fact_check": "OK"
+          "fact_check": "OK",
+          "archive_sha256": "ff5a9db12f70657730c0598b636dd35869f60371360805d92004713e33762ae4",
+          "run_set": "rc2-historical",
+          "freeze_code_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48"
         }
       ]
     }

@@ -1,7 +1,8 @@
 # 可靠性核心整合后的 Windows 层兼容说明
 
-批准可靠性核心已合入（第三轮批准补丁 SHA256 `6a6eb972…`，独立还原 src tree `abccf6ce…`）。
-统一候选 `competition-candidate-1` 已通过独立技术验收，并作为 GitHub Pre-release `competition-rc1` 公开发布。
+> **状态（整改后）：** 本页是 CC1 历史兼容说明，不能当作 0.2.0 候选验证结果；旧记录所称「批准核心/独立验收」不是对 0.2.0 的独立重验，旧 Windows 包为脏构建、未签名、已发现缺陷。记录时 0.2.0 修复候选已集成并在本地离线验证 PASS（867/865/2 skip），Windows 本地实构候选版本资源 0.2.0.0/0.2.0 但仍 NotSigned，未上传未发布，真实 EDA/模型/REAL 最终验收仍未完成。现行状态见[发布与证据状态](../../RELEASE_STATUS.md)。
+
+历史记录称第三轮内部核心补丁 SHA256 `6a6eb972…` 合入旧整合树、还原 src tree `abccf6ce…`；统一候选 `competition-candidate-1` 曾作为旧 Pre-release `competition-rc1` 发布。这些都是冻结历史信息，不表示当前 main 已验收。
 
 ## 基线 v2 与完整锚
 

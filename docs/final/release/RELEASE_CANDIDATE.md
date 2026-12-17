@@ -1,8 +1,8 @@
-# EPRJ3 Doctor Studio — 发行候选与 Pre-release 记录
+# EPRJ3 Doctor Studio — CC1 历史 Pre-release 记录（不是修复版发行）
 
-> **当前状态：** `competition-candidate-1`（CC1）产品功能冻结并通过独立技术验收，已作为 GitHub **Pre-release `competition-rc1`** 公开发布。
-> **发行身份：** 产品提交 `6e9be39155794273e3c28d58944543b904e54903`；解引用 Git Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`；公开源码 1253 文件。
-> `main` 在发行后继续追加 CI、首页、兼容性证据与文档维护提交；这些提交不移动 `competition-rc1` 标签，也不替换冻结发行附件。
+> **历史状态（整改后）：** 本页只记录 CC1 冻结项目方验收与旧 Pre-release `competition-rc1`，不是当前 main 状态，也不是新修复版说明。现行口径仅以[发布与证据状态](../../RELEASE_STATUS.md)为准。
+> **历史发行身份：** 解引用提交 `6e9be39155794273e3c28d58944543b904e54903`；Git Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`；旧记录称公开源码 1253 文件。
+> `main` 在旧标签之后已有**功能源码修复、CI 与文档变更**（如 `2aa7131`），不是“只有维护提交”；记录时修复候选在未提交工作树中，源码已升 **0.2.0** 并通过本地离线验证（867/865/2 skip），Windows 两个 EXE 已本地实构（版本资源 0.2.0.0/0.2.0，NotSigned），扩展本地候选 v0.3.2 已内嵌许可原文自测。均未移动旧标签、未替换旧附件、**未 commit/上传/发布新版本**；真实 EDA/干净 Windows 虚拟机/模型/REAL 最终验收仍未完成。现行口径见[发布与证据状态](../../RELEASE_STATUS.md)。
 
 ## 1. 发行身份
 
@@ -29,15 +29,15 @@
 
 公开候选副本仅做文档/证据脱敏、内部记录移除与公开材料补充，**产品源码指纹、样例指纹和四个冻结二进制保持原值**。文档清理会改变构建输入指纹，变化原因与前后对照见公开发行交付清单。公开源码 ZIP 与 Git 检出树的产品指纹差异仅来自 46 个文本文件的换行规范化，详见[版本关系](../product/VERSION_RELATIONS.md)。
 
-## 3. 实际验收结果
+## 3. CC1 历史验收记录（项目方记录，本次未重跑/独立重新认证）
 
 - **独立测试**：683 项离线 + 3 项官方格式集成 = **686 项，685 通过，1 平台跳过，0 失败，0 错误**（2026-12-17，本机 Windows / Python 3.11.9）。
 - **GitHub Actions**：发行后修复 Python 3.10 验证工具兼容性，五个 job 成功（Ubuntu 3.10/3.11/3.12、Windows 3.11、upstream-compatibility）；各 runner 为 686 discovered / 681 passed / 5 environment-skipped / 0 failed。
 - **核心**：可靠性第三轮通过；信任锚反例（替换、删除、重算、降级、错目标）全部阻断；CLI/MCP 的退出码、错误输入中文提示与 13 个只读 MCP 工具已验证。
 - **Windows 便携版**：ZIP 1230 项内容哈希全过；74 项本机 WebView2 DOM 回归 0 失败；独立验收复核四外部工程 CLI 对照、八视图、并发实例、报告与退出。**未在干净 Windows 虚拟机复验。**
 - **EDA 扩展**：v0.3.1 包校验通过，真实客户端 V4.1.123 历史验收覆盖 R1 物料错误与定位回读。独立重建按源码形态区分：发行源码 ZIP 的原始字节重建 **14/14 entry 内容字节一致**；Git LF 检出树重建 **9/14 entry 字节一致**，另 5 个仅 CRLF→LF 差异，规范化后内容一致。ZIP 容器 SHA256 因时间戳等元数据不同而不同，比较单位是逐 entry 内容哈希；冻结 `.eext` 未改。最终独立验收未重新安装到客户端。
-- **Project REAL**：证据包 24/24 项独立验收通过；新核心首轮 75 PASS / 8 FAIL / 2 INCONCLUSIVE，十次整体 8 FAIL + 2 INCONCLUSIVE；详见[可靠性对照](../evidence/RELIABILITY_COMPARISON.md)。
-- **多厂商兼容性**：CC1 正式实测共 7 家参测，DeepSeek、智谱 GLM、OpenAI、Google、Anthropic、Moonshot AI **6 家四任务全部通过**；MiniMax 3/4，M2 的真实对象 ID 错误保留为失败反例。公开 4 份输入、28 份最终自然结束回答、判定和离线复核脚本，见 [CC1 实测矩阵](../../cc1-matrix/README.md)。结论仅限给定报告诊断任务，不代表通用准确率或官方认证。
+- **Project REAL（旧记录/内部研究）**：V2.1 展示包 24/24 是作者历史核查记录，不是公开可全量复现的独立验收；内部新核心重跑摘要 75 PASS / 8 FAIL / 2 INCONCLUSIVE、十次 8 FAIL + 2 INC 的来源是内部 summary，**正式最终 JSON 待产出**且 main 核心已再变，不称新核心最终验收。详见[内部对照记录](../evidence/RELIABILITY_COMPARISON.md)。
+- **多模型兼容性（降级为加工案例）**：CC1 发行后补充的是作者经第三方中转/渠道调用后整理的加工答案；渠道返回七个模型 ID，作者记录 28 份回答、27 份符合其判据、六个模型 ID 归档 4/4、MiniMax 3/4（M2 含可机械复核的 ID 抄写差异）。公开包没有原始 HTTP 回执/请求头/渠道签名，上游身份未认证；**不等同官方认证，当前修复版未重测**，不称「六家全部通过/已兼容最新版」。本地脚本只核归档完整性/字面输入与标签一致性/有限 ID 探针并有明确局限，见 [CC1 案例归档](../../cc1-matrix/README.md)与[证据对账](../../../evidence/RECONCILIATION.md)。
 
 ## 4. 已知边界
 
@@ -46,16 +46,16 @@
 3. 离线检查不替代官方完整 DRC，不证明实物电气正确性，不提供完整电路仿真，不支持全部 EDA 格式。
 4. 采购权威判定仅覆盖冻结快照内 3 条贴片电阻；其余料号待核实，不猜测电气参数。
 5. 旧基线/旧规格迁移是预期保护行为，不静默 PASS；需重建 v2 基线或补齐 `full_sha256` 外部锚。
-6. Project REAL 第三方原始工程与改版设计源不随仓库分发；公开展示包不宣称可以复刻全部十组实验。
-7. Windows 二进制未代码签名；许可采用保守分发策略，详见 [第三方许可审计](../../legal/THIRD_PARTY_LICENSES.md)。
+6. Project REAL 是内部研究展示，第三方规格/基线、交付、原始 runs/官方回执未公开，不能全量复现十次；T03/T06 披露仅按加工审计引文强度（T03 较弱、未点名 PARTTYPE），不称最终新核心验收。
+7. 旧 Windows 二进制未签名，脏构建披露见前；许可风险未全部闭合：easyeda 示例许可待确认、旧扩展未内嵌 Apache 全文、历史 rc3 标签旗舰 PNG 未清偿。详见[第三方来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)与[许可审计](../../legal/THIRD_PARTY_LICENSES.md)。
 
-## 5. 公开发行记录
+## 5. 历史公开发行记录（本次未更新线上 Release）
 
 - GitHub 仓库与 `competition-rc1` Pre-release 已公开，发行附件可通过 [Release 附件页](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1)取得。
 - 正式主视频 V2.1 已在 [B 站](https://www.bilibili.com/video/BV1BFmozxEVS/)公开；社区短片 V2.1 已制作并锁定。
-- 多厂商实测证据已随文档提交公开于 [docs/cc1-matrix](../../cc1-matrix/README.md)。
+- 发行后补充的加工诊断案例在 [docs/cc1-matrix](../../cc1-matrix/README.md)（非官方认证/未重测修复版）。
 - EDA 扩展附件已随 Release 提供；扩展广场审核、技术文章审核与正式赛事申报属于外部流程，以对应平台实际状态为准，本仓库不将其表述为必然已上架或已提交。
-- 除继续修复文档与必要 CI 外，产品核心功能保持冻结；未来任何功能或二进制改动应作为独立版本重新验收，不复用 CC1 的身份与哈希。
+- 上述「功能保持冻结」只描述当时发行阶段，不代表其后 main 现状；实际已有源码修复，未来/下一修复版本须独立提交、重新构建与验收，不复用 CC1 身份、哈希或验收结论。
 
 ## 6. 参赛话题
 

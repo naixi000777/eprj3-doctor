@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-> 回答口径：`competition-candidate-1`（CC1）已通过独立技术验收，并作为 GitHub Pre-release **`competition-rc1`** 发布；正式主视频 V2.1 已在 B 站公开；CC1 多厂商实测为 7 家参测、6 家完整通过。未实测或未独立确认的事项不写成已验证。
+> **整改后口径：** 本 FAQ 主要保留 CC1 历史产品说明；记录时修复源码已升 **0.2.0**、集成候选本地离线验证 PASS（867/865/2 skip），Windows 本地实构候选版本资源 0.2.0.0/0.2.0 但仍 NotSigned，扩展本地候选 v0.3.2 已内嵌许可并自测；尚未 commit/上传/发布，真实 EDA 客户端/干净 Windows 虚拟机/0.2.0 模型/REAL 最终验收仍未完成。历史 CC1 是旧 Pre-release；模型仅作者经第三方渠道加工后的诊断案例，非官方认证且 0.2.0 未重测；Project REAL 为内部研究展示不可全量复现、正式最终 JSON 待产出。现行总口径见[发布与证据状态](../../RELEASE_STATUS.md)，具体答案中的旧数字按历史读。
 
 ## 定位与能力
 
@@ -63,19 +63,19 @@ CLI 需要 Python 3.10+（核心运行时零第三方依赖）。`git clone` 需
 ## 证据与参赛
 
 **Q16：537 项测试（RC3 历史口径）是全部通过吗？**
-不是「全部通过」口径：RC3 `verify.py --integration` = **537 项 / 536 通过 / 1 平台跳过 / 零失败**，这是 **RC3 公开基线历史结果**。独立验收当前候选为 **686 项 / 685 通过 / 1 平台跳过 / 0 失败 / 0 错误**；缺 Node.js 时集成项记 SKIP，不混入 PASS，也不以历史数字冒充最终结果。
+不是「全部通过」口径：RC3 旧记录 537/536/1 skip、CC1 历史项目方记录 686/685/1 skip 都只属历史，不能代替新结果。记录时 0.2.0 本地修复候选的 `scripts/verify.py --offline` 实际记录为 discovered 867 / passed 865 / failed 0 / errors 0 / inconclusive 0 / skipped 2（symlink），离线验证 PASS；这是本地未提交候选的离线结果，不是正式发布验收，`--integration/--all/live`、真实 EDA/模型/REAL 最终验收未由该数字覆盖；缺 Node.js 等项按 SKIP，不混入 PASS。
 
 **Q17：多模型兼容性是最终版本的结果吗？**
-是，CC1 已完成正式实测：7 家厂商参测，DeepSeek、智谱 GLM、OpenAI、Google、Anthropic、Moonshot AI 共 **6 家四任务全部通过（4/4）**；MiniMax 为 3/4，M2 把对象 ID `878b7700aa00b06f` 写成 `878b7704aa00b06f`，保留为事实失败。公开 4 份输入、28 份最终自然结束回答及离线复核脚本，见 [CC1 多厂商实测矩阵](../../cc1-matrix/README.md)。任务仅是给定体检报告的诊断与建议，不等于自动布板、通用准确率或官方认证；请求均经第三方中转，型号依据请求/响应记录，输出上限因模型而异。RC2（6 厂商/7 模型/26 组）与 RC3（3 厂商/3 模型/12 组）仍只作历史记录，不计入 CC1。
+不是当前修复版的正式认证结果。CC1 发行后补充的是作者经第三方中转/渠道调用后整理的加工诊断案例：4 份固定输入、渠道返回七个模型 ID、28 份回答；作者记录 27 份符合其判据、六个模型 ID 归档判定 4/4、MiniMax 归档 3/4（M2 将输入 C3 的对象 ID `878b7700aa00b06f` 写成 `878b7704aa00b06f`，此差异可由机械探针复核）。公开包没有原始 HTTP 请求/响应、完整回执或上游身份认证；**不等同官方认证，不说明通用准确率、自动布板能力或最新修复版兼容**；输出上限有差异、记录时间晚于旧 Release。本地 [verify.py](../../cc1-matrix/verify.py) 只核归档哈希/字面输入与标签一致性/有限 ID 探针并标明自报局限。RC2/RC3 历史记录按[证据对账](../../../evidence/RECONCILIATION.md)分开，不冒作当前结论。
 
 **Q18：Project REAL 里 AI 是不是完全没发现问题？**
-不是。T03/T06 中 AI 均**主动披露**了旧库绑定残留（T03 原始报告第 47 行、T06 第 35–38 行）；Doctor 的价值是独立定位跨来源一致性风险并以官方回读确认，不是「AI 隐瞒」。十次严格整体验收均 FAIL、工具自身误报逐项记录、TD-007 人工反例单列——完整诚实口径见 [Project REAL](../../project-real/README.md)。
+不能简单概括为「均充分披露」或「均未发现」。V2.1 加工审计称 T06 完成报告第 35–38 行较完整准确披露旧器件绑定、PARTTYPE 与 R13 共享风险；T03 第 47 行披露旧 DeviceName 链接残留，但**未显式点名 Protel2 PARTTYPE 后果、完成声明仍标 success**，披露较弱；原始 final-report/workspaces 未公开，只能核加工引文，不断言隐瞒。Project REAL 是内部研究展示，不能全量复现；冻结 RC3 十次机器内部记录均 FAIL、作者工具误报与 TD-007 受控反例单列；内部新核心摘要 75/8/2 正式最终 JSON 待产出，且当前 main 核心之后又改，不称最终独立验收。见 [Project REAL](../../project-real/README.md) 与[当前状态](../../RELEASE_STATUS.md)。
 
 **Q19：1.2mm 和 2.0mm 两个连接器案例什么关系？**
-两套独立案例，不混用：便携版内置最小演示 = case1 fixture J1 移动 **1.2mm**（容差 0.05mm，24 倍）；历史真实四层工程 prompt-badge-4layer 受控改版 = J1 移动 **2.0mm**（40 倍）。四层工程布局截图因上游许可不明确已从第二轮公开候选移除；板卡/数据不混用。
+两套独立案例，不混用：最小演示 = case1 fixture J1 移动 **1.2mm**（容差 0.05mm，24 倍）；历史四层工程 prompt-badge-4layer 受控改版 = J1 移动 **2.0mm**（40 倍）。四层布局图当前 main/CC1 树已移除，但 rc3 标签及历史归档仍有许可未明确的图，未清偿/未撤回旧 Release；板卡/数据不混用。
 
 **Q20：在哪里反馈问题？**
 [GitHub Issues](https://github.com/naixi000777/eprj3-doctor/issues)。附脱敏工程片段或 `check --diagnostic-bundle issue.zip`（默认去除路径/用户名/工程名/网络名/位号/型号/BOM/坐标，写包后打印清单供预览）。
 
 **Q21：可靠性核心合入后，是不是所有漏报/错误 PASS 都修好了？**
-不是，也不这样宣传。核心已合入并通过独立验收：REAL 新核心对照中**仅 1 条是真实采购漏报修复**（control-order 受控反例 PASS→FAIL），9 条 INCONCLUSIVE→PASS 属「未决转通过·证据补全」（不宣传为漏报修复），7 条真实误报消除；修复后**多数任务整体仍 FAIL/INCONCLUSIVE**（理由合理、证据正确，追求正确结论不追求全绿）。T03/T06 底层旧器件绑定风险仍保留（`device_binding_residue` FAIL）。详见[目标验收表](ACCEPTANCE_TABLE.md) B13 与 [REAL 回归对照矩阵](../../reliability/REAL_REGRESSION_MATRIX.md)。
+不是，也不这样宣传。作者内部对照记录称仅 1 条已确认采购漏报修复是受控反例 control-order（不计自然 AI），其余变化被作者解释为误报消除、证据补全或保守未决，多数任务整体仍 FAIL/INCONCLUSIVE。这些新核心数字来自内部 summary，**正式最终 JSON 待产出**，不是公开独立验收，当前 main 又改核心；T03/T06 底层绑定仍是真实风险。详见[内部研究对照](../evidence/RELIABILITY_COMPARISON.md)及[当前状态](../../RELEASE_STATUS.md)，不标「已最终独立验收」。

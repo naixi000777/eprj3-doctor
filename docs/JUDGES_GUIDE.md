@@ -2,7 +2,7 @@
 
 > **历史版本（RC2）｜不作为当前评审指南。** 本页保留的是 RC2 历史口径：373 项离线核验、376 项测试、六厂商 7 模型 26 组与当时的 MCP 工具数，均不代表 CC1，只供追溯。
 >
-> **当前评审入口：** [CC1 评委三分钟指南](final/judges/JUDGES_3MIN.md) ｜ [CC1 目标验收表](final/product/ACCEPTANCE_TABLE.md) ｜ [CC1 多厂商实测矩阵](cc1-matrix/README.md)（当前口径：686 项测试、11 条规则、18 种断言、13 个只读 MCP 工具、7 家模型厂商参测且 6 家四任务全过、28 份最终回答、扩展 v0.3.1、`competition-rc1` 预发行）。
+> **现行入口（整改后）：** 现行发布/证据口径只以[发布与证据状态](RELEASE_STATUS.md)与[根 README](../README.md)为准。记录时源码已升 **0.2.0**、修复候选集成且本地离线验证 PASS（867/865/2 skip），Windows 本地实构候选版本资源匹配但 NotSigned，扩展本地候选 v0.3.2 已内嵌原文并自测；尚未 commit/上传/发布，真实 EDA/模型/REAL 最终验收仍未完成。旧 [CC1 操作指南](final/judges/JUDGES_3MIN.md)、[CC1 历史验收记录](final/product/ACCEPTANCE_TABLE.md)只作历史归档；模型只是作者加工诊断案例（非官方认证、0.2.0 未重测、六个模型 ID 归档 4/4、MiniMax 3/4），见[CC1 案例归档](cc1-matrix/README.md)。旧 686/537/373 等不混算为本轮结果。
 
 > 以下为 RC2 原文（历史资料）：来源均为仓库已有材料，本页不新建统计口径。RC2 候选冻结 `c287c76`（rc2-dev）；RC1 历史基线 `rc1=0aef1b5` 保留。候选冻结后提交仅证据/文档/核验锚点，**产品源码 src/ 与候选一致**（`git diff c287c76 -- src/` 为空）。
 

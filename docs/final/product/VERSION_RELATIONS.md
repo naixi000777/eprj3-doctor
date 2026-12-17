@@ -1,68 +1,41 @@
-# 版本关系与发布命名
+# 版本关系与发布命名（CC1 历史 + 0.2.0/0.3.2 本地候选）
 
-> 本文件说明 EPRJ3 Doctor Studio 各组件版本为什么不同、如何对应，以及实际采用的公开发行标签。
-> **当前状态：** CC1 已通过独立技术验收，并作为 GitHub Pre-release **`competition-rc1`** 发布；未修改包号或冻结二进制版本。
+> **状态口径（记录时）：** 源码版本已实际升 **0.2.0**，修复候选已集成并通过本地离线验证（867 discovered / 865 passed / 2 skipped，0 failed/errors）；Windows 两个 EXE 已本地实构（版本资源 0.2.0.0/0.2.0，NotSigned），扩展本地候选 v0.3.2 已内嵌许可原文并自测。全部仍在未提交工作树，**尚未 commit/push、未上传新 tag/Release 附件、未发布**；正式 commit/tag/URL/归档哈希待 lead 完成后回填。现行唯一入口为[发布与证据状态](../../RELEASE_STATUS.md)；旧 CC1 标签/附件保持冻结历史，不被本次修改。
 
-## 1. 当前身份
+## 1. 版本身份与组件关系
 
 | 层次 | 标识/版本 | 说明 |
 |---|---|---|
-| 统一参赛候选 | `competition-candidate-1` | 产品候选标识；对应冻结源码快照与已验证发行附件 |
-| 公开发行标签 | `competition-rc1` | GitHub Pre-release；指向产品提交 `6e9be39155794273e3c28d58944543b904e54903`，发行 Git Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123` |
-| 公开历史基线 | `rc3` / commit `027030790f47238a6ea4ee0c93398bfb267fe8b6` | 已公开的 RC3 Release |
-| Python 包 | `eprj3-doctor 0.1.0` | `pyproject.toml` 与 `__version__` 一致；wheel 文件名 `eprj3_doctor-0.1.0-py3-none-any.whl` |
-| Windows 便携版 | 内部 build_tag `competition-candidate-1` | 应用显示 `0.1.0 · competition-candidate-1`；ZIP 为 `EPRJ3-Doctor-Studio-Windows-x64.zip` |
-| 嘉立创 EDA 扩展 | `v0.3.1` | `.eext` 包内与 package.json 版本；功能冻结 |
-| Project REAL 研究证据 | `v2.1` | 最终审计版证据包；历史 RC3/RC2 证据保留各自原版本标注 |
+| 历史 CC1 项目 | `competition-candidate-1` | 只对应旧冻结源码快照与历史发行附件，不是 0.2.0 候选 |
+| 历史公开标签 | `competition-rc1` | GitHub Pre-release；解引用 `6e9be39155794273e3c28d58944543b904e54903`，Git Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`；不移动、不改附件 |
+| 当前本地修复候选 | 源码 **0.2.0**；Git HEAD 记录时仍 `2aa7131`，修复在未提交工作树 | 尚未形成正式发布 commit/tag/Release；正式 `<PUBLISH_COMMIT>`/`<PUBLISH_TAG>` 待 lead 回填 |
+| Python 包 | **本地源码/集成安装 `eprj3-doctor 0.2.0`** | `pyproject.toml`、`src/eprj3_doctor/__init__.py` 均实际 0.2.0，本地安装/CLI `--version` 记录为 0.2.0；正式上传 wheel 的最终文件名/大小/SHA256 `<WHEEL_SHA256>` 待发布回填，不拿旧 0.1.0 wheel 充当候选 |
+| Windows 便携版 | 本地构建候选 **0.2.0** | 安全/打包代理报告两个 EXE 已本地实构，FileVersion `0.2.0.0`、ProductVersion `0.2.0`；`Get-AuthenticodeSignature` 状态 `NotSigned`，仍未签名；未上传正式 ZIP，归档身份待回填 |
+| 嘉立创 EDA 扩展 | 历史冻结 `v0.3.1`；本地候选 **`v0.3.2`** | v0.3.1 旧包未内嵌 Apache 全文；v0.3.2 本地候选 `extensions/lceda/build/dist/eprj3-doctor_v0.3.2.eext`，69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`，包内嵌原文/声明、版本三处一致、扩展代理回归报告通过；尚未上传 Release/扩展广场、真实 EDA 客户端 v0.3.2 复验未执行 |
+| Project REAL 研究展示 | 冻结 `v2.1`；新核心正式最终 JSON 待产出 | 内部研究加工展示包，不可全量复现，不是 0.2.0 验收/发布物；旧 RC3/RC2 材料保留原标注 |
 
-这些版本号是**组件版本**：Python 包版本 0.1.0、Windows 构建标识 `competition-candidate-1`、EDA 扩展 v0.3.1 和 Project REAL v2.1 分别独立，不因同一产品候选而强行改成同一个数字。产品对外名称统一为 **EPRJ3 Doctor Studio**。
+这些版本是组件身份：修复候选源码版本 0.2.0、扩展候选 v0.3.2、历史 REAL v2.1 各自独立；对外产品名仍 EPRJ3 Doctor Studio。**版本号/组件已实际改动与「已上传/已发布」是两件事**，未回填的发布字段一律保持待办。
 
-> **提交口径**：`027030790f47238a6ea4ee0c93398bfb267fe8b6` 是 RC3 历史基线 commit，不是 CC1 或 `competition-rc1` 的公开提交。CC1 的公开产品提交是 `6e9be39155794273e3c28d58944543b904e54903`，对应 `competition-rc1` 与 Git Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`；不得用 RC3 的 commit/tree 冒充新版本。`main` 后续的 CI 与文档维护提交不移动该预发行标签。
+## 2. 历史 CC1 冻结身份锚（仅追溯，不是 0.2.0 哈希）
 
-> 冻结 Windows ZIP 内的 `CANDIDATE.txt` 写于独立验收之前，仍保留“待独立技术复验/尚未公开发布”旧状态；为不改变冻结二进制哈希，本轮未改包内文本。功能与验收状态以本仓库验收表为准。
-> 冻结 Windows ZIP 内的 `_internal/_build_info.json` 如实记录了**脏工作树构建**：`base_commit`/`head_commit` 为历史 RC3 `0270307…`，`working_tree_dirty=true`，含 14 个修改文件与 2 个未跟踪路径，实际输入指纹 `9aaaac…`。公布的 SHA256 与冻结附件一致，但该哈希只证明附件完整性；该 ZIP 不能仅凭 `competition-rc1` 标签洁净复现，后续正式发行应从该标签重建并更新包内元数据，或另行公开逐文件映射。
+旧发行清单记录的冻结产物 SHA256/大小：Windows ZIP `833545e4df7a3033d62936c1bdd9970164f106716a5b2f28688b9d33c3c4f260`（20,140,015 B）；wheel `eprj3_doctor-0.1.0-py3-none-any.whl` `074c8311768e84a4d793db65c1a3411465fa4de1912ec8ef168e98954c762b3f`（243,861 B）；扩展 `eprj3-doctor_v0.3.1.eext` `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`（59,875 B）；Project REAL `Project-REAL-Evidence-v2.1.zip` `ae381b5081193ad9690ccac3e9d1d2d4ccd17119a9fd370a0604f287bcc11137`（109,535 B）；旧候选快照 `2ba4ba5d…`（1281 文件，去 `.git`）。这些只证明旧附件身份，**不是 0.2.0/0.3.2 的实际归档值**。
 
-## 2. 冻结产物的身份锚
+- `027030790f47238a6ea4ee0c93398bfb267fe8b6` 是 RC3 历史基线；`6e9be39…` 是 CC1 冻结提交，两者都不冒充修复候选。`2aa7131` 修改过 `src/` 与测试，故旧标签后并非只有文档/CI；当前整改继续在未提交工作树。
+- 旧 Windows ZIP 的 `CANDIDATE.txt` 仍为验收前旧字样；旧 `_build_info.json` 记历史 RC3 基线与脏工作树，旧包哈希只证附件完整性，不证明洁净构建或已含修复。本地新 Windows 候选的洁净提交/最终归档仍待 lead 发布时固定与验证；未签名状态已如实披露。
 
-| 产物 | 大小 | SHA256 |
-|---|---:|---|
-| `EPRJ3-Doctor-Studio-Windows-x64.zip` | 20,140,015 B | `833545e4df7a3033d62936c1bdd9970164f106716a5b2f28688b9d33c3c4f260` |
-| `eprj3_doctor-0.1.0-py3-none-any.whl` | 243,861 B | `074c8311768e84a4d793db65c1a3411465fa4de1912ec8ef168e98954c762b3f` |
-| `eprj3-doctor_v0.3.1.eext` | 59,875 B | `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39` |
-| `Project-REAL-Evidence-v2.1.zip` | 109,535 B | `ae381b5081193ad9690ccac3e9d1d2d4ccd17119a9fd370a0604f287bcc11137` |
-| 冻结源码快照（去 .git 指针） | 1281 文件 | `2ba4ba5d3a92ce2a42b9d3a29aa5ce850347c1e291876093fcf3d1f5f28759a5` |
+## 3. 标签/Release 状态
 
-源码身份并列保存**双产品指纹**（算法与 `scripts/competition/qa_common.py` 一致）；核验时必须注明所比较的源码形态：
-
-| 源码形态 | 产品源码指纹（145 个产品文件） | 适用场景 |
+| 名称 | 当前状态 | 说明 |
 |---|---|---|
-| **公开发行源码 ZIP／冻结源码（原始字节）** | `bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc` | 手工制作的发行源码 ZIP、冻结快照与发布源身份锚 |
-| **Git LF 检出树** | `712059e7cdaf39700fff4691668673def95e79a52d3a4e65d5bb6b29c0f5750d` | 从公开 Git 仓库检出、按 `.gitattributes` 做 LF 规范化后的源码树 |
+| `competition-rc1` | 已存在的历史 Pre-release，未撤回 | 解引用 `6e9be391…`，旧附件保持旧哈希；不作为 0.2.0 修复版下载入口 |
+| `rc1` / `rc2` / `rc3` | 历史基线 | 解引用分别 `0aef1b5…` / `3d07c35…` / `0270307…`；不复用为修复版 |
+| 0.2.0 修复候选 | **本地已升版/集成/离线验证；尚未 commit、tag、Release** | 新 tag 名称、Release URL `<RELEASE_URL>`、附件名/大小/实际 SHA256 待 lead 发布后回填；不得写成已发布/已签名 |
+| 扩展 v0.3.2 | **本地候选已构建自测；尚未上传** | 候选路径/大小/SHA256见上表；是否原样上传/重建后使用新哈希由 lead 实际发布决定；真实 EDA 客户端复验未执行 |
 
-其他冻结快照指纹：
+## 4. 历史数字与当前本地验证分开
 
-- 构建输入指纹（冻结快照原始字节）：`a9caa5e7e7b842b4cc8ca0502c68eabe923bbf953631c4a9efc4531d3978ece1`（314 文件）
-- 验证样例指纹（两种源码形态一致）：`53d3fa14a6681e92d0739d73bf60f3577f2adc9fc28526609b2ba3e013003498`（432 文件）
-
-**公开文档清理说明**：公开候选副本对 README、部分 `docs/final` 文档与历史证据中的开发机路径做了脱敏，并移除了内部验收记录、草稿与第三方研究页面副本。这些文档修改**不改变产品源码指纹、验证样例指纹与冻结二进制**；构建输入指纹会因文档内容变化而变化，其新值以公开发行清单中的指纹文件为准，不宣称与冻结快照的构建输入指纹相同。
-
-**Git 换行说明（第二轮实测）**：仓库 `.gitattributes` 规定 `* text=auto eol=lf`（部分 fixture/证据标记为 binary）。从 Git index/checkout 还原的源码树会对部分文本文件做 CRLF→LF 归一化，因此 Git 检出树原始字节指纹为 `712059e7…`，与公开 ZIP/冻结源码原始字节指纹 `bd4b0ceb…` 不同。逐文件比较确认共 **46 个文本文件仅换行规范化**、无内容或语义变化，其中 **19 个属于产品指纹范围**（均位于 `extensions/lceda/**`）；验证样例指纹在两种源码形态下均为 `53d3fa14…`。详细逐文件清单见发行整改交付的 Git 演练报告。
-
-## 3. 已采用的公开发行标签
-
-实际公开采用的是 **`competition-rc1`（GitHub Pre-release）**。产品功能已冻结并通过独立验收，但仍处公开预发行阶段；组件版本保持各自语义（Python 0.1.0 / Windows build_tag competition-candidate-1 / 扩展 v0.3.1 / REAL v2.1），公开标签只承担整包发行标识，不冒充任何内部组件版本。
-
-| 标签 | 当前状态 | 说明 |
-|---|---|---|
-| `competition-rc1` | **已发布，Pre-release** | 指向 CC1 产品提交 `6e9be391…` 与发行树 `a0245cdf…`；8 个 Release 附件可公开下载 |
-| `v1.0.0-rc1`、`v1.0.0`、`rc4` | 未采用 | 发行准备阶段的备选方案，不是当前公开版本 |
-
-既有 RC2/RC3 历史标签保持不变，历史未重写，冻结二进制内部版本号未修改。Release 正文、根 README 与本页统一使用「`competition-rc1` 公开预发行标签 ↔ CC1 组件版本」的对应关系。
-
-## 4. 历史版本保留
-
-- RC2/RC3 的开发报告、测试结果、模型矩阵与证据保留当时版本号与统计口径。
-- CC1 的测试统计与 RC3 的 537 项历史结果分开；CC1 独立验收为 686 项（685 通过 / 1 平台跳过 / 0 失败 / 0 错误）。CC1 多厂商正式实测为 7 家参测、6 家完整通过，详见 [CC1 实测矩阵](../../cc1-matrix/README.md)，不计入历史 RC2/RC3 数字。
-- REAL V2.1 包不因本次文档清理而改写；历史 RC3 对照数据保留原标注。
+- CC1 旧 686 项/643 项核心、RC3 537、RC2 376 等均只属对应历史记录，不能混算。**当前本地候选的实际离线验证记录：discovered 867 / passed 865 / failed 0 / errors 0 / inconclusive 0 / skipped 2（symlink），Offline verification PASS**；这是本轮未提交工作树的本地结果，不是正式 0.2.0 发布验收或外部认证。
+- 模型兼容性仍是作者加工后的 CC1 诊断案例，0.2.0 未重测、非官方认证；Project REAL 为内部研究展示不可全量复现，新核心正式最终 JSON 待产出。旧 RC2/RC3 归档混合口径见[证据对账](../../../evidence/RECONCILIATION.md)。
+- 待 lead 干净提交并发布后，更新本节/状态页/README/验收书的正式 commit、tag、Release URL、附件实际大小/哈希与发布测试环境；本页旧 CC1 锚保持历史原值。
 
 #嘉立创EDA AI生态热身赛
