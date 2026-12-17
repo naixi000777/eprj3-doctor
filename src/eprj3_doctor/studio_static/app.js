@@ -13,6 +13,7 @@ const fx = (v, n = 3) => (typeof v === 'number' && isFinite(v) ? v.toFixed(n) : 
 /* ── 全局状态 ── */
 const S = {
   state: null, before: null, after: null,
+  projectAvailable: false,
   scenes: { before: null, after: null },
   padMaps: { before: new Map(), after: new Map() },
   boardUuid: null,
@@ -43,39 +44,81 @@ const opts = {
 let cvBefore = null, cvAfter = null;
 
 /* ── 工具 ── */
+function errorText(err, fallback = '操作失败') {
+  if (err == null) return fallback;
+  if (typeof err === 'string') return err.trim() || fallback;
+  const msg = err.message ?? err.error ?? err.reason;
+  return typeof msg === 'string' && msg.trim() ? msg.trim() : fallback;
+}
+function apiError(message, status, code, data) {
+  const err = new Error(message);
+  err.name = 'ApiError';
+  err.status = status;
+  err.code = code;
+  err.data = data;
+  return err;
+}
 function toast(msg, kind = 'ok', ms = 3600) {
   const el = document.createElement('div');
-  el.className = 'toast' + (kind !== 'ok' ? ' ' + kind : '');
-  el.textContent = msg;
+  const k = kind === 'error' || kind === 'warn' ? kind : 'ok';
+  el.className = 'toast' + (k !== 'ok' ? ' ' + k : '');
+  el.textContent = errorText(msg, '操作完成');
   $('toasts').appendChild(el);
   setTimeout(() => el.remove(), ms);
 }
 function log(msg, level = 'info') {
   const t = new Date();
   const ts = [t.getHours(), t.getMinutes(), t.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
-  S.logs.unshift({ ts, msg, level });
+  const lv = ['info', 'ok', 'warn', 'error'].includes(level) ? level : 'info';
+  S.logs.unshift({ ts, msg: errorText(msg, '（无消息）'), level: lv });
   if (S.logs.length > 300) S.logs.pop();
   renderLog();
 }
 async function api(path, body) {
-  const r = await fetch(path, body === undefined ? {} : {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-  });
-  return r.json();
+  let r;
+  try {
+    r = await fetch(path, body === undefined ? {} : {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+  } catch (e) {
+    throw apiError('本地服务连接失败: ' + errorText(e), 0, 'network_error', null);
+  }
+  const raw = await r.text();
+  let data = null;
+  let parseFailed = false;
+  if (raw.trim()) {
+    try { data = JSON.parse(raw); } catch { parseFailed = true; }
+  }
+  if (!r.ok) {
+    const msg = data && typeof data === 'object'
+      ? (typeof data.message === 'string' && data.message ? data.message : (typeof data.error === 'string' ? data.error : ''))
+      : '';
+    const code = data && typeof data === 'object' && typeof data.error === 'string' && data.error ? data.error : `http_${r.status}`;
+    throw apiError(msg || `请求失败（HTTP ${r.status}）`, r.status, code, data);
+  }
+  if (parseFailed || data === null || typeof data !== 'object' || Array.isArray(data)) {
+    throw apiError('服务返回了无效的 JSON 响应', r.status, 'invalid_response', data);
+  }
+  return data;
 }
 function fmtLen(mm) {
   if (typeof mm !== 'number' || !isFinite(mm)) return '—';
   return S.settings.unit === 'mil' ? `${(mm / MM_PER_MIL).toFixed(1)} mil` : `${mm.toFixed(3)} mm`;
 }
+const STATUS_ICONS = Object.freeze({
+  PASS: ['i-check', 'PASS'], FAIL: ['i-x', 'FAIL'], INCONCLUSIVE: ['i-help', 'INCONCL.'],
+  ERROR: ['i-alert', 'ERROR'], SKIP: ['i-dash', 'SKIP'],
+  PASS_WITH_REMAINING: ['i-alert', 'PASS*'],
+  warning: ['i-alert', '警告'], error: ['i-x', '错误'], info: ['i-help', '提示'],
+});
 function statusIcon(status) {
-  const map = {
-    PASS: ['i-check', 'PASS'], FAIL: ['i-x', 'FAIL'], INCONCLUSIVE: ['i-help', 'INCONCL.'],
-    ERROR: ['i-alert', 'ERROR'], SKIP: ['i-dash', 'SKIP'],
-    PASS_WITH_REMAINING: ['i-alert', 'PASS*'],
-    warning: ['i-alert', '警告'], error: ['i-x', '错误'], info: ['i-help', '提示'],
-  };
-  const [ic, txt] = map[status] || ['i-help', String(status || '—')];
-  return `<span class="st st-${esc(status)}"><svg class="ic"><use href="#${ic}"/></svg>${txt}</span>`;
+  // 只把白名单 key 写进 class / 图标引用；未知严重度只作为转义后的纯文本展示。
+  const key = typeof status === 'string' ? status : '';
+  if (Object.prototype.hasOwnProperty.call(STATUS_ICONS, key)) {
+    const [ic, txt] = STATUS_ICONS[key];
+    return `<span class="st st-${key}"><svg class="ic" aria-hidden="true"><use href="#${ic}"/></svg>${txt}</span>`;
+  }
+  return `<span class="st st-unknown"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>${esc(key || '—')}</span>`;
 }
 function download(filename, text, mime = 'application/json') {
   const a = document.createElement('a');
@@ -83,6 +126,53 @@ function download(filename, text, mime = 'application/json') {
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ── 弹窗焦点管理：进入弹窗、Tab 陷阱、Esc 关闭、归还触发控件 ── */
+const modalReturnFocus = new Map();
+const FOCUSABLE = 'button:not([disabled]), a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+function modalFocusable(mask) {
+  return [...mask.querySelectorAll(FOCUSABLE)].filter(el => !el.closest('[hidden]') && el.getAttribute('aria-hidden') !== 'true');
+}
+function openModal(id, preferredSelector = '') {
+  const mask = $(id);
+  if (!mask) return;
+  if (mask.hidden) {
+    const active = document.activeElement;
+    modalReturnFocus.set(id, active && active !== document.body ? active : null);
+  }
+  mask.hidden = false;
+  const preferred = preferredSelector ? mask.querySelector(preferredSelector) : null;
+  const target = preferred || modalFocusable(mask)[0] || mask.querySelector('.modal') || mask;
+  if (target && typeof target.focus === 'function') target.focus();
+}
+function closeModal(id) {
+  const mask = $(id);
+  if (!mask || mask.hidden) return;
+  mask.hidden = true;
+  const previous = modalReturnFocus.get(id);
+  modalReturnFocus.delete(id);
+  if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
+}
+function topOpenModal() {
+  return [...document.querySelectorAll('.modal-mask')].find(m => !m.hidden) || null;
+}
+function trapModalFocus(mask, e) {
+  if (e.key !== 'Tab') return;
+  const items = modalFocusable(mask);
+  if (!items.length) {
+    e.preventDefault();
+    mask.querySelector('.modal')?.focus();
+    return;
+  }
+  const first = items[0], last = items[items.length - 1];
+  const active = document.activeElement;
+  if (e.shiftKey) {
+    if (active === first || !mask.contains(active)) { e.preventDefault(); last.focus(); }
+  } else if (active === last || !mask.contains(active)) {
+    e.preventDefault();
+    first.focus();
+  }
 }
 
 /* ── 场景与布局 ── */
@@ -162,6 +252,7 @@ function applyLayout(refit = false) {
     const allowed = (S.mode === 'compare' || S.mode === 'verify') && S.scenes.after;
     b.disabled = !allowed && v !== 'single';
     b.classList.toggle('active', S.view === v);
+    b.setAttribute('aria-pressed', String(S.view === v));
   });
 }
 
@@ -367,10 +458,10 @@ function renderCompList() {
   const selIds = new Set(S.selection.filter(s => s.kind === 'component').map(s => s.id));
   $('comp-list').innerHTML = shown.length ? shown.map(ci => {
     const c = ci.comp;
-    return `<div class="row${selIds.has(c.id) ? ' active' : ''}" data-comp="${esc(c.id)}">
+    return `<button type="button" class="row${selIds.has(c.id) ? ' active' : ''}" data-comp="${esc(c.id)}">
       <span class="desig">${esc(c.designator)}</span>
       <span class="main-txt sub">${esc(c.value || c.name || '')}</span>
-      <span class="sub">${esc(c.footprint_title || '')}</span></div>`;
+      <span class="sub">${esc(c.footprint_title || '')}</span></button>`;
   }).join('') : '<div class="empty-note">无匹配元件</div>';
   $('comp-list').querySelectorAll('[data-comp]').forEach(el => {
     el.addEventListener('click', () => { S.selDiff = null; setSelection([{ kind: 'component', id: el.dataset.comp }], true); });
@@ -381,9 +472,9 @@ function renderNetList() {
   const nets = S.before?.nets || [];
   $('net-count').textContent = String(nets.length);
   $('net-list').innerHTML = nets.length ? nets.map(n =>
-    `<div class="row${S.netName === n.name ? ' active' : ''}" data-net="${esc(n.name)}">
+    `<button type="button" class="row${S.netName === n.name ? ' active' : ''}" data-net="${esc(n.name)}" aria-pressed="${S.netName === n.name}">
       <span class="desig" style="min-width:0">${esc(n.name)}</span>
-      <span class="sub" style="margin-left:auto">${n.pcb_pad_count}P · ${n.pcb_track_count}T</span></div>`).join('')
+      <span class="sub" style="margin-left:auto">${n.pcb_pad_count}P · ${n.pcb_track_count}T</span></button>`).join('')
     : '<div class="empty-note">无网络数据</div>';
   $('net-list').querySelectorAll('[data-net]').forEach(el => {
     el.addEventListener('click', () => {
@@ -431,12 +522,14 @@ function renderSpecList() {
   $('spec-list').innerHTML = tests.length ? tests.map((t, i) => {
     const st = testStatus(t.id);
     const dis = t.skip ? ' skip' : '';
-    return `<div class="row spec-row${S.selSpecIdx === i ? ' active' : ''}${dis}" data-spec="${i}">
+    return `<div class="row spec-row${S.selSpecIdx === i ? ' active' : ''}${dis}">
+      <button type="button" class="spec-main" data-spec="${i}">
       ${st ? statusIcon(st) : '<span class="st st-SKIP"><svg class="ic"><use href="#i-dash"/></svg>未跑</span>'}
       <span class="lock-glyph" title="${esc(t.assert)}">${lockGlyph[t.assert] || '约'}</span>
       <span class="desig">${esc(t.id)}</span>
       <span class="main-txt sub" title="${esc(t.assert)}">${esc(t.name || t.assert)}</span>
-      <button class="mini-toggle" data-toggle="${i}" title="${t.skip ? '启用' : '停用'}约束">${t.skip ? '○' : '●'}</button></div>`;
+      </button>
+      <button type="button" class="mini-toggle" data-toggle="${i}" title="${t.skip ? '启用' : '停用'}约束" aria-label="${t.skip ? '启用' : '停用'}约束 ${esc(t.id)}" aria-pressed="${!t.skip}">${t.skip ? '○' : '●'}</button></div>`;
   }).join('') : '<div class="empty-note">暂无约束 — 选中元件右键「锁定」，或点「生成」/「硬件约束」</div>';
   $('spec-list').querySelectorAll('[data-spec]').forEach(el => {
     el.addEventListener('click', (ev) => {
@@ -514,7 +607,7 @@ function addConstraint(type, desig) {
   else if (type === 'no_delete') test = { id, name: `禁止删除 ${desig}`, assert: 'no_unexpected_deletions', allow_deletions: [] };
   else if (type === 'pad_net') { const pad = prompt(`保持 ${desig} 哪个焊盘的网络？`, '1'); if (!pad) return; const net = prompt('期望网络名（留空用基线）', ''); test = { id, name: `${desig}:${pad} 保持网络`, assert: 'preserve_pad_net', target: { designator: desig, pad } }; if (net) test.expected_net = net; }
   else if (type === 'value') { const val = prompt(`${desig} 期望属性值（如 10k）`, ''); if (!val) return; test = { id, name: `${desig} 标称值=${val}`, assert: 'component_value_equals', target: { designator: desig }, expected_value: val }; }
-  else if (type === 'distance') { $('hw-type').value = 'pad_distance_max'; $('hw-from-desig').value = desig; $('hw-from-pad').value = '1'; $('hw-to-desig').value = desig === 'J1' ? 'R1' : 'J1'; $('hw-to-pad').value = '1'; $('hw-pad-fields').hidden = false; $('hw-net-fields').hidden = true; $('modal-hw').hidden = false; return; }
+  else if (type === 'distance') { $('hw-type').value = 'pad_distance_max'; $('hw-from-desig').value = desig; $('hw-from-pad').value = '1'; $('hw-to-desig').value = desig === 'J1' ? 'R1' : 'J1'; $('hw-to-pad').value = '1'; $('hw-pad-fields').hidden = false; $('hw-net-fields').hidden = true; openModal('modal-hw', '#hw-from-desig'); return; }
   if (!test) return;
   spec.tests.push(test);
   S.selSpecIdx = spec.tests.length - 1;
@@ -529,9 +622,9 @@ function renderResultList() {
   const mig = rs.filter(r => MIGRATION_REASONS.has(r.reason));
   const banner = mig.length ? `<div class="insp-note" style="border-left:3px solid #d29922;background:#1c1810;margin-bottom:6px">⚠ ${mig.length} 项迁移未决：旧规格/旧基线需绑定完整摘要（full_sha256）或重建基线后方可锁定采购身份，详见各测试详情。</div>` : '';
   $('result-list').innerHTML = rs.length ? banner + rs.map(r =>
-    `<div class="row${S.selTest?.id === r.id ? ' active' : ''}" data-test="${esc(r.id)}">
+    `<button type="button" class="row${S.selTest?.id === r.id ? ' active' : ''}" data-test="${esc(r.id)}">
       ${statusIcon(r.status)}<span class="desig">${esc(r.id)}</span>
-      <span class="main-txt sub">${esc(r.name || r.assertion)}</span></div>`).join('')
+      <span class="main-txt sub">${esc(r.name || r.assertion)}</span></button>`).join('')
     : '<div class="empty-note">尚未运行 — 点顶部「运行测试」</div>';
   $('result-list').querySelectorAll('[data-test]').forEach(el => {
     el.addEventListener('click', () => selectTest(el.dataset.test, true));
@@ -642,9 +735,9 @@ function inspObject() {
       <div id="impact-box"></div>
       <div id="review-box"></div>
       ${relTests.length ? `<div class="insp-title" style="margin-top:10px"><svg class="ic"><use href="#i-list"/></svg>相关测试</div>` +
-        relTests.map(r => `<div class="row" data-reltest="${esc(r.id)}">${statusIcon(r.status)}<span class="desig">${esc(r.id)}</span><span class="main-txt sub">${esc(r.name || '')}</span></div>`).join('') : ''}
+        relTests.map(r => `<button type="button" class="row" data-reltest="${esc(r.id)}">${statusIcon(r.status)}<span class="desig">${esc(r.id)}</span><span class="main-txt sub">${esc(r.name || '')}</span></button>`).join('') : ''}
       ${issues.length ? `<div class="insp-title" style="margin-top:10px"><svg class="ic"><use href="#i-alert"/></svg>相关问题 (${issues.length})</div>` +
-        issues.map((x, i) => `<div class="issue-row" data-issue-loc="${esc(JSON.stringify(x.location || {}))}">${statusIcon(x.severity || 'warning')}<span class="i-msg">${esc(x.message)}</span></div>`).join('') : ''}
+        issues.map((x, i) => `<button type="button" class="issue-row" data-issue-loc="${esc(JSON.stringify(x.location || {}))}">${statusIcon(x.severity || 'warning')}<span class="i-msg">${esc(errorText(x.message, ''))}</span></button>`).join('') : ''}
     </div>`;
   }
   if (sel.kind === 'pad') {
@@ -845,7 +938,7 @@ function inspVerdict() {
   const total = Math.max((pr.resolved || 0) + (pr.remaining || 0) + (pr.new || 0), 1);
   const pct = n => ((n || 0) / total * 100).toFixed(1) + '%';
   const list = (arr, label, st) => (arr || []).length ? `<details style="margin-top:6px"><summary class="insp-title" style="cursor:pointer;margin:0">${label} (${arr.length})</summary>` +
-    arr.map(f => `<div class="issue-row" data-issue-loc="${esc(JSON.stringify(f.location || {}))}">${statusIcon(f.severity || st)}<span class="i-msg">${esc(f.message || f.rule_name || f.rule_id)}</span><span class="i-loc">${esc(f.location?.file || '')}:${f.location?.line ?? ''}</span></div>`).join('') + '</details>' : '';
+    arr.map(f => `<button type="button" class="issue-row" data-issue-loc="${esc(JSON.stringify(f.location || {}))}">${statusIcon(f.severity || st)}<span class="i-msg">${esc(f.message || f.rule_name || f.rule_id)}</span><span class="i-loc">${esc(f.location?.file || '')}:${esc(f.location?.line ?? '')}</span></button>`).join('') + '</details>' : '';
   return `<div class="insp-sec">
     <div class="verdict-card v-${esc(v)}">
       <div class="vd-head"><svg class="ic"><use href="#${icon}"/></svg>${esc(VERDICT_TXT[v] || v)}<span class="mono" style="margin-left:auto;font-size:11px">${esc(v)}</span></div>
@@ -908,7 +1001,7 @@ function renderInspector() {
       const box = $('impact-box'); if (!box) return;
       box.innerHTML = '<div class="insp-note">影响分析中…</div>';
       try {
-        const r = await fetch(`/api/impact?designator=${encodeURIComponent(selComp.designator)}`).then(x => x.json());
+        const r = await api(`/api/impact?designator=${encodeURIComponent(selComp.designator)}`);
         const im = r.impact;
         if (!im || !im.found) { box.innerHTML = '<div class="insp-note">无影响数据</div>'; return; }
         const nets = (im.nets || []).map(n => `<div class="row"><span class="desig">${esc(n.net)}</span><span class="main-txt sub">${n.pad_count}盘·${n.track_count}线·${n.via_count}孔 → ${esc(n.connected_components.join(', ') || '—')}</span></div>`).join('');
@@ -916,13 +1009,13 @@ function renderInspector() {
           <div class="kv">${kv('影响器件', esc(im.affected_components.join(', ') || '—'), 'mono')}</div>${nets}
           <div class="insp-note">${esc(im.semantics)}</div>`;
         log(`影响分析 ${selComp.designator}: ${im.affected_nets.length} 网 / ${im.affected_components.length} 器件`, 'ok');
-      } catch (e) { box.innerHTML = '<div class="insp-note">影响分析失败: ' + esc(e.message) + '</div>'; }
+      } catch (e) { box.innerHTML = '<div class="insp-note">影响分析失败: ' + esc(errorText(e)) + '</div>'; }
     });
     bind('ia-review', async () => {
       const box = $('review-box'); if (!box) return;
       box.innerHTML = '<div class="insp-note">跨文档对照中…</div>';
       try {
-        const r = await fetch(`/api/review?designator=${encodeURIComponent(selComp.designator)}`).then(x => x.json());
+        const r = await api(`/api/review?designator=${encodeURIComponent(selComp.designator)}`);
         if (!r.found) { box.innerHTML = '<div class="insp-note">无对照数据（' + esc(r.reason || '') + '）</div>'; return; }
         const ST = { consistent: ['一致', '#2dd4bf'], confirmed_inconsistent: ['已确认不一致', '#f85149'], missing: ['缺失', '#8b949e'], unverified: ['待核实', '#f0883e'], not_applicable: ['不适用', '#8b949e'] };
         const badge = s => { const m = ST[s] || [s, '#8b949e']; return `<span class="rv-badge" style="color:${m[1]};border-color:${m[1]}">${m[0]}</span>`; };
@@ -953,7 +1046,7 @@ function renderInspector() {
           try { const loc = JSON.parse(el.dataset.reviewLoc); if (loc.file) log(`定位证据记录 ${loc.file}:${loc.line ?? '—'}`, 'info'); } catch { /* */ }
         }));
         log(`跨文档对照 ${selComp.designator}: 阻值${c.value.status}`, c.value.status === 'confirmed_inconsistent' ? 'error' : 'ok');
-      } catch (e) { box.innerHTML = '<div class="insp-note">跨文档对照失败: ' + esc(e.message) + '</div>'; }
+      } catch (e) { box.innerHTML = '<div class="insp-note">跨文档对照失败: ' + esc(errorText(e)) + '</div>'; }
     });
   }
   bind('ia-lock-sel', () => {
@@ -1023,11 +1116,19 @@ function collectIssues() {
   for (const w of S.before?.parse_warnings || []) items.push({ cat: '解析警告', sev: 'warning', msg: `${w.message || JSON.stringify(w)}`, loc: w });
   return items;
 }
+const ISSUE_CAT_CLASS = Object.freeze({
+  '修改影响': 'cat-修改影响', '体检告警': 'cat-体检告警', '体检错误': 'cat-体检告警',
+  '设计测试': 'cat-设计测试', '解析警告': 'cat-解析警告',
+});
+function issueCatClass(cat) {
+  return Object.prototype.hasOwnProperty.call(ISSUE_CAT_CLASS, cat) ? ISSUE_CAT_CLASS[cat] : 'cat-other';
+}
 function issueRow(it, i) {
-  return `<div class="issue-row" data-issue="${i}">${statusIcon(it.sev)}
-    <span class="i-cat cat-${it.cat}">${esc(it.cat)}</span>
+  const locLine = it.loc?.line ? ':' + esc(it.loc.line) : '';
+  return `<button type="button" class="issue-row" data-issue="${i}">${statusIcon(it.sev)}
+    <span class="i-cat ${issueCatClass(it.cat)}">${esc(it.cat)}</span>
     <span class="i-msg">${esc(it.msg)}</span>
-    <span class="i-loc">${esc(it.loc?.file || '')}${it.loc?.line ? ':' + it.loc.line : ''}${typeof it.loc?.x_mm === 'number' ? ` @(${fx(it.loc.x_mm, 2)}, ${fx(it.loc.y_mm, 2)})` : ''}</span></div>`;
+    <span class="i-loc">${esc(it.loc?.file || '')}${locLine}${typeof it.loc?.x_mm === 'number' ? ` @(${fx(it.loc.x_mm, 2)}, ${fx(it.loc.y_mm, 2)})` : ''}</span></button>`;
 }
 function renderIssues() {
   const items = collectIssues();
@@ -1046,7 +1147,7 @@ function renderIssues() {
   for (const g of groups.values()) {
     if (g.indices.length > 1 && g.it.rule_id) {
       const children = g.indices.map(i => issueRow(items[i], i)).join('');
-      body += `<details class="issue-group"><summary>${statusIcon(g.it.sev)}<span class="i-cat cat-${g.it.cat}">${esc(g.it.cat)}</span><span class="i-msg"><b>${esc(g.it.rule_id)}</b> ${esc(g.it.rule_name || '')}<span class="grp-count">×${g.indices.length}</span></span></summary><div class="grp-children">${children}</div></details>`;
+      body += `<details class="issue-group"><summary>${statusIcon(g.it.sev)}<span class="i-cat ${issueCatClass(g.it.cat)}">${esc(g.it.cat)}</span><span class="i-msg"><b>${esc(g.it.rule_id)}</b> ${esc(g.it.rule_name || '')}<span class="grp-count">×${g.indices.length}</span></span></summary><div class="grp-children">${children}</div></details>`;
     } else {
       body += issueRow(g.it, g.indices[0]);
     }
@@ -1065,7 +1166,7 @@ function renderIssues() {
 }
 function renderLog() {
   $('log-list').innerHTML = S.logs.map(l =>
-    `<div class="log-row"><span class="log-time">${l.ts}</span><span class="log-${l.level}">${esc(l.msg)}</span></div>`).join('');
+    `<div class="log-row"><span class="log-time">${esc(l.ts)}</span><span class="log-${['info', 'ok', 'warn', 'error'].includes(l.level) ? l.level : 'info'}">${esc(l.msg)}</span></div>`).join('');
 }
 function renderStats() {
   const c = S.results?.counts;
@@ -1151,7 +1252,7 @@ async function addLocks(designators, locks) {
     if (added) invalidateResultsForSpecChange();
     toast(added ? `${designators.join(', ')}：已加入 ${added} 条「${lockName}」断言（未保存）` : '断言已存在，未重复添加', added ? 'ok' : 'warn');
     log(`规格生成: ${designators.join(',')} locks=${locks.join(',')} → 新增 ${added} 条`, 'ok');
-  } catch (e) { toast('生成断言失败: ' + e.message, 'error'); }
+  } catch (e) { toast('生成断言失败: ' + errorText(e), 'error'); }
 }
 async function generateAll() {
   const sc = S.scenes.before || S.scenes.after;
@@ -1160,35 +1261,58 @@ async function generateAll() {
   await addLocks(ds, ['position', 'footprint', 'no_delete']);
 }
 async function validateSpec(spec, silentOk = false) {
-  const r = await api('/api/spec/validate', { spec });
-  if (r.ok) { if (!silentOk) toast('规格校验通过'); return true; }
-  showSpecErrors(r.errors || ['未知校验错误']);
-  return false;
+  try {
+    const r = await api('/api/spec/validate', { spec });
+    if (r.ok === true) { if (!silentOk) toast('规格校验通过'); return true; }
+    const errs = Array.isArray(r.errors) && r.errors.length ? r.errors : ['未知校验错误'];
+    showSpecErrors(errs);
+    if (!silentOk) toast('规格校验未通过: ' + errs.join('; '), 'error');
+    return false;
+  } catch (e) {
+    const msg = '规格校验失败: ' + errorText(e);
+    showSpecErrors([msg]);
+    toast(msg, 'error');
+    return false;
+  }
 }
 function showSpecErrors(errors, ok = false) {
   const box = $('spec-json-errors');
   box.hidden = false;
   box.className = 'err-box' + (ok ? ' ok-box' : '');
-  box.innerHTML = ok ? '✓ 校验通过' : errors.map(e => `<div>✗ ${esc(e)}</div>`).join('');
+  const list = Array.isArray(errors) ? errors : [errors];
+  box.innerHTML = ok ? '✓ 校验通过' : list.map(e => `<div>✗ ${esc(errorText(e, '未知校验错误'))}</div>`).join('');
 }
 async function saveSpec() {
   const spec = ensureSpec();
-  const r = await api('/api/spec/save', { spec });
-  if (r.ok) {
-    S.specDirty = false; renderSpecList();
-    // 规格已变更：前端旧结果不得再标作当前结论（rc3-win2 P0-2，与服务端失效一致）
-    S.results = null; if (S.state) S.state.results = null;
-    updateBadges(); renderResultList(); renderIssues(); renderStats(); renderInspector();
-    toast(`规格已保存: ${r.path}（结果已失效，请重新运行）`); log(`规格保存 → ${r.path}，旧结果已失效`, 'ok');
-  } else if (r.error === 'no_spec_path') {
-    toast('启动时未指定 --spec，无法保存到服务端；请用 JSON 弹窗下载', 'warn', 5200);
-  } else {
-    toast('保存失败: ' + (r.spec_errors || []).join('; '), 'error', 5200);
-    openSpecModal(); showSpecErrors(r.spec_errors || [r.message || r.error]);
+  try {
+    const r = await api('/api/spec/save', { spec });
+    if (r.ok === true) {
+      S.specDirty = false; renderSpecList();
+      // 规格已变更：前端旧结果不得再标作当前结论（rc3-win2 P0-2，与服务端失效一致）
+      S.results = null; if (S.state) S.state.results = null;
+      updateBadges(); renderResultList(); renderIssues(); renderStats(); renderInspector();
+      toast(`规格已保存: ${r.path}（结果已失效，请重新运行）`); log(`规格保存 → ${r.path}，旧结果已失效`, 'ok');
+    } else if (r.error === 'no_spec_path') {
+      toast('启动时未指定 --spec，无法保存到服务端；请用 JSON 弹窗下载', 'warn', 5200);
+    } else {
+      const errs = Array.isArray(r.spec_errors) && r.spec_errors.length ? r.spec_errors : [r.message || r.error || '未知保存错误'];
+      toast('保存失败: ' + errs.join('; '), 'error', 5200);
+      openSpecModal(); showSpecErrors(errs);
+    }
+  } catch (e) {
+    const msg = '保存失败: ' + errorText(e);
+    toast(msg, 'error', 5200);
+    log(msg, 'error');
   }
 }
 async function runTests(spec) {
   const btn = $('btn-run');
+  if (!canOperate()) {
+    const msg = '尚未打开工程，请先返回首页选择工程或打开演示案例';
+    toast(msg, 'warn', 5000);
+    log('运行中止: ' + msg, 'warn');
+    return;
+  }
   btn.disabled = true;
   const gen0 = S.specGen;   // 运行期间若规格再变更，迟到结果不得恢复旧结论（rc3-win3）
   log('运行设计测试 POST /api/run …');
@@ -1206,9 +1330,14 @@ async function runTests(spec) {
     }
     if (r.error === 'invalid_spec') {
       toast('规格校验失败，已打开 JSON 编辑器', 'error');
-      openSpecModal(); showSpecErrors(r.spec_errors || []);
+      openSpecModal(); showSpecErrors(Array.isArray(r.spec_errors) && r.spec_errors.length ? r.spec_errors : ['规格校验失败']);
       log('运行中止: 规格无效', 'error');
       return;
+    }
+    // HTTP 200 但载荷不是成功测试结果（例如网关错误对象）时不得写进结果/统计。
+    if (r.error || !Array.isArray(r.results) || !r.counts || typeof r.counts !== 'object'
+        || typeof r.overall_status !== 'string' || !r.overall_status) {
+      throw apiError(r.message || r.error || '后端返回的测试结果格式无效', 200, r.error || 'invalid_result', r);
     }
     S.results = r;
     if (S.state) S.state.results = r;
@@ -1216,14 +1345,20 @@ async function runTests(spec) {
     updateBadges(); renderSpecList(); renderResultList(); renderIssues(); renderStats();
     computeOverlays(); renderInspector(); drawAll();
     const c = r.counts || {};
-    log(`运行完成: ${r.overall_status} · 通过 ${c.pass}/${c.total} · 失败 ${c.fail} · 未决 ${c.inconclusive}`, r.overall_status === 'PASS' ? 'ok' : 'error');
-    toast(`测试完成: ${r.overall_status}（${c.pass}/${c.total} 通过）`, r.overall_status === 'PASS' ? 'ok' : 'error');
+    log(`运行完成: ${r.overall_status} · 通过 ${c.pass ?? 0}/${c.total ?? 0} · 失败 ${c.fail ?? 0} · 未决 ${c.inconclusive ?? 0}`, r.overall_status === 'PASS' ? 'ok' : 'error');
+    toast(`测试完成: ${r.overall_status}（${c.pass ?? 0}/${c.total ?? 0} 通过）`, r.overall_status === 'PASS' ? 'ok' : 'error');
     const firstFail = (r.results || []).find(x => x.status === 'FAIL' || x.status === 'ERROR');
     if (firstFail) selectTest(firstFail.id, true);
   } catch (e) {
-    toast('运行失败: ' + e.message, 'error');
-    log('运行异常: ' + e.message, 'error');
-  } finally { btn.disabled = false; }
+    if (e?.status === 409 || e?.code === 'no_project') {
+      showProjectUnavailable(e);
+      toast('运行中止: ' + errorText(e, '尚未打开工程，请先返回首页选择工程'), 'warn', 5000);
+      log('运行中止: ' + errorText(e, '尚未打开工程'), 'warn');
+    } else {
+      toast('运行失败: ' + errorText(e), 'error');
+      log('运行异常: ' + errorText(e), 'error');
+    }
+  } finally { btn.disabled = !canOperate(); }
 }
 
 /* ── JSON 弹窗 ── */
@@ -1239,7 +1374,7 @@ function specDraft() {
 function openSpecModal() {
   $('spec-json').value = JSON.stringify(specDraft(), null, 2);
   $('spec-json-errors').hidden = true;
-  $('modal-spec').hidden = false;
+  openModal('modal-spec', '#spec-json');
 }
 function parseModalSpec() {
   try { return { spec: JSON.parse($('spec-json').value) }; }
@@ -1253,7 +1388,10 @@ async function exportReport() {
   let r;
   try {
     r = await api('/api/export/html', { spec: S.spec ?? undefined });
-  } catch (e) { log('报告导出失败: ' + e.message, 'error'); toast('报告导出失败: ' + e.message, 'error'); return; }
+  } catch (e) {
+    if (e?.status === 409 || e?.code === 'no_project') showProjectUnavailable(e);
+    log('报告导出失败: ' + errorText(e), 'error'); toast('报告导出失败: ' + errorText(e), 'error'); return;
+  }
   if (!r || r.error || !r.html) { toast('报告导出失败: ' + (r?.message || r?.error || '无内容'), 'error'); return; }
   const payload = r.payload || {};
   const report = {
@@ -1311,16 +1449,45 @@ function setMode(mode) {
   S.mode = mode;
   if (mode === 'inspect' || mode === 'tests') S.view = 'single';
   else if (S.view === 'single') S.view = 'dual';
-  document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  document.querySelectorAll('.mode-tab').forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
   applyLayout(true);
   renderInspector();
   log(`切换模式: ${{ inspect: '工程体检', tests: '设计测试', compare: '版本对比', verify: '修复验收' }[mode]}`);
+}
+
+function canOperate() {
+  return !!(S.projectAvailable && S.state && S.before);
+}
+function setProjectActionsEnabled(enabled) {
+  $('btn-run').disabled = !enabled;
+  $('btn-export').disabled = !enabled;
+}
+function showProjectUnavailable(err) {
+  S.projectAvailable = false;
+  setProjectActionsEnabled(false);
+  const noProject = err?.status === 409 || err?.code === 'no_project';
+  const box = $('canvas-empty'), msg = $('canvas-empty-msg'), home = $('btn-home'), retry = $('btn-retry');
+  box.hidden = false;
+  home.hidden = !noProject;
+  retry.hidden = false;
+  retry.textContent = noProject ? '重新加载' : '重试加载';
+  msg.textContent = noProject
+    ? '尚未打开工程。请先返回首页选择工程，或打开内置演示案例后再进入工作台。'
+    : '加载工程失败：' + errorText(err) + '。请确认本地服务正在运行，然后点击「重试加载」。';
 }
 
 /* ── 初始化 ── */
 async function init() {
   try {
     const state = await api('/api/state');
+    if (!state || typeof state.meta !== 'object' || !state.meta || !state.before || typeof state.before !== 'object') {
+      throw apiError('工程状态响应缺少必要字段', 200, 'invalid_state', state);
+    }
+    S.projectAvailable = true;
     S.state = state;
     S.before = state.before;
     S.after = state.after;
@@ -1343,9 +1510,11 @@ async function init() {
       }
     });
     $('canvas-empty').hidden = true;
+    $('btn-home').hidden = true;
     renderTree(); renderCompList(); renderNetList(); renderLayerList();
     renderSpecList(); renderResultList(); renderIssues(); renderStats(); renderLog();
     updateBadges();
+    setProjectActionsEnabled(true);
     setMode(hasAfter ? 'compare' : 'inspect');
     updateStatusbar();
     const sm = S.before?.summary || {};
@@ -1353,9 +1522,9 @@ async function init() {
     log(`模式: ${m.mode === 'compare' ? '版本对比（before/after 已加载）' : '单工程'} · 覆盖 ${state.coverage?.coverage_status}`);
     if (S.results) log(`已有运行结果: ${S.results.overall_status}（${S.results.counts?.pass}/${S.results.counts?.total} 通过）`);
   } catch (e) {
-    $('canvas-empty').hidden = false;
-    $('canvas-empty-msg').textContent = '连接本地服务失败: ' + e.message + ' — 请确认 eprj3-doctor studio 正在运行';
-    log('状态加载失败: ' + e.message, 'error');
+    S.projectAvailable = false;
+    showProjectUnavailable(e);
+    log('状态加载失败: ' + errorText(e), 'error');
   }
 }
 
@@ -1390,7 +1559,7 @@ function bindUI() {
   document.querySelectorAll('.mode-tab').forEach(b => b.addEventListener('click', () => !b.disabled && setMode(b.dataset.mode)));
   $('btn-run').addEventListener('click', () => runTests());
   $('btn-export').addEventListener('click', exportReport);
-  $('btn-settings').addEventListener('click', () => { $('modal-settings').hidden = false; });
+  $('btn-settings').addEventListener('click', () => openModal('modal-settings'));
   $('btn-retry').addEventListener('click', init);
   $('board-select').addEventListener('change', e => {
     S.boardUuid = e.target.value;
@@ -1408,13 +1577,24 @@ function bindUI() {
   $('btn-reset-view').addEventListener('click', () => cvBefore.fit(activeBounds()));
   $('btn-zoom-in').addEventListener('click', () => cvBefore.zoomAt(1.3, cvBefore.cssW / 2, cvBefore.cssH / 2));
   $('btn-zoom-out').addEventListener('click', () => cvBefore.zoomAt(1 / 1.3, cvBefore.cssW / 2, cvBefore.cssH / 2));
-  $('btn-toggle-left').addEventListener('click', () => { $('main').classList.toggle('no-left'); setTimeout(() => { cvBefore.resize(); cvAfter.resize(); }, 30); });
-  $('btn-toggle-right').addEventListener('click', () => { $('main').classList.toggle('no-right'); setTimeout(() => { cvBefore.resize(); cvAfter.resize(); }, 30); });
-  const toggleBottom = () => { $('bottom-panel').classList.toggle('collapsed'); setTimeout(() => { cvBefore.resize(); cvAfter.resize(); }, 30); };
+  const syncPanels = () => {
+    const main = $('main');
+    $('btn-toggle-left').setAttribute('aria-expanded', String(!main.classList.contains('no-left')));
+    $('btn-toggle-right').setAttribute('aria-expanded', String(!main.classList.contains('no-right')));
+    const expanded = String(!$('bottom-panel').classList.contains('collapsed'));
+    $('btn-toggle-bottom').setAttribute('aria-expanded', expanded);
+    $('btn-bottom-collapse').setAttribute('aria-expanded', expanded);
+  };
+  $('btn-toggle-left').addEventListener('click', () => { $('main').classList.toggle('no-left'); syncPanels(); setTimeout(() => { cvBefore.resize(); cvAfter.resize(); }, 30); });
+  $('btn-toggle-right').addEventListener('click', () => { $('main').classList.toggle('no-right'); syncPanels(); setTimeout(() => { cvBefore.resize(); cvAfter.resize(); }, 30); });
+  const toggleBottom = () => { $('bottom-panel').classList.toggle('collapsed'); syncPanels(); setTimeout(() => { cvBefore.resize(); cvAfter.resize(); }, 30); };
   $('btn-toggle-bottom').addEventListener('click', toggleBottom);
   $('btn-bottom-collapse').addEventListener('click', toggleBottom);
   // 左侧分区折叠
-  document.querySelectorAll('.lsec-head').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('closed')));
+  document.querySelectorAll('.lsec-head').forEach(h => h.addEventListener('click', () => {
+    h.parentElement.classList.toggle('closed');
+    h.setAttribute('aria-expanded', String(!h.parentElement.classList.contains('closed')));
+  }));
   // 搜索
   $('comp-search').addEventListener('input', renderCompList);
   $('comp-search').addEventListener('keydown', e => {
@@ -1424,9 +1604,13 @@ function bindUI() {
   });
   // 底部 tabs
   document.querySelectorAll('.btab').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.btab').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.btab').forEach(x => {
+      x.classList.toggle('active', x === b);
+      x.setAttribute('aria-pressed', String(x === b));
+    });
     document.querySelectorAll('.bpane').forEach(p => p.classList.toggle('active', p.id === 'bpane-' + b.dataset.btab));
     $('bottom-panel').classList.remove('collapsed');
+    syncPanels();
   }));
   // 规格工具栏
   $('btn-spec-gen').addEventListener('click', generateAll);
@@ -1440,9 +1624,9 @@ function bindUI() {
     $('hw-net-fields').hidden = t === 'pad_distance_max';
     $('hw-net-mm').value = t === 'track_width_min' ? '0.3' : '50';
   };
-  $('btn-hw').addEventListener('click', () => { hwSyncFields(); $('modal-hw').hidden = false; });
+  $('btn-hw').addEventListener('click', () => { hwSyncFields(); openModal('modal-hw', '#hw-type'); });
   $('hw-type').addEventListener('change', hwSyncFields);
-  $('hw-cancel').addEventListener('click', () => { $('modal-hw').hidden = true; });
+  $('hw-cancel').addEventListener('click', () => closeModal('modal-hw'));
   $('hw-add').addEventListener('click', () => {
     const spec = ensureSpec();
     const type = $('hw-type').value;
@@ -1464,7 +1648,7 @@ function bindUI() {
     spec.tests.push(test);
     S.selSpecIdx = spec.tests.length - 1;
     renderSpecList(); invalidateResultsForSpecChange();
-    $('modal-hw').hidden = true;
+    closeModal('modal-hw');
     toast(`硬件约束 ${id} 已加入规格（未保存）`);
     log(`创建硬件约束 ${id} ${type}`, 'ok');
   });
@@ -1496,8 +1680,11 @@ function bindUI() {
   // JSON 弹窗
   $('btn-json-validate').addEventListener('click', async () => {
     const p = parseModalSpec(); if (!p) return;
-    const r = await api('/api/spec/validate', { spec: p.spec });
-    if (r.ok) showSpecErrors([], true); else showSpecErrors(r.errors || []);
+    try {
+      const r = await api('/api/spec/validate', { spec: p.spec });
+      if (r.ok === true) showSpecErrors([], true);
+      else showSpecErrors(Array.isArray(r.errors) && r.errors.length ? r.errors : ['未知校验错误']);
+    } catch (e) { showSpecErrors(['规格校验失败: ' + errorText(e)]); }
   });
   $('btn-json-download').addEventListener('click', () => {
     const p = parseModalSpec(); if (!p) return;
@@ -1508,16 +1695,19 @@ function bindUI() {
     if (!(await validateSpec(p.spec, true))) return;
     S.spec = p.spec; S.specDirty = true; S.selSpecIdx = null;
     renderSpecList(); invalidateResultsForSpecChange();
-    $('modal-spec').hidden = true;
+    closeModal('modal-spec');
     toast('规格已应用（未保存到服务端，旧结果已失效，请重新运行）');
   });
   $('btn-json-run').addEventListener('click', async () => {
     const p = parseModalSpec(); if (!p) return;
-    $('modal-spec').hidden = true;
+    closeModal('modal-spec');
     await runTests(p.spec);
   });
-  document.querySelectorAll('.modal-close').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).hidden = true; }));
-  document.querySelectorAll('.modal-mask').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.hidden = true; }));
+  document.querySelectorAll('.modal-close').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.modal-mask').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+    m.addEventListener('keydown', e => trapModalFocus(m, e));
+  });
   // 设置
   const sBind = (id, key, isNum = false) => {
     const el = $(id);
@@ -1536,14 +1726,17 @@ function bindUI() {
   $('set-label-th-val').textContent = S.settings.labelThreshold + 'px';
   // 快捷键
   window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const modal = topOpenModal();
+      if (modal) { e.preventDefault(); closeModal(modal.id); return; }
+    }
+    if (topOpenModal()) return;
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') {
       if (e.key === 'Escape') e.target.blur();
       return;
     }
     if (e.key === 'Escape') {
-      if (!$('modal-spec').hidden) { $('modal-spec').hidden = true; return; }
-      if (!$('modal-settings').hidden) { $('modal-settings').hidden = true; return; }
       S.selection = []; S.selTest = null; S.selDiff = null; S.focusOverlay = null;
       S.netName = null; opts.netName = null; opts.selectionIds = new Set();
       computeOverlays(); renderInspector(); renderNetList(); renderCompList(); renderResultList(); drawAll(); updateStatusbar();
@@ -1562,4 +1755,7 @@ init();
 
 /* 测试/调试句柄（浏览器中无副作用；供自动化验证驱动交互路径） */
 export { S, opts, view, setMode, selectTest, setSelection, runTests, addLocks, applyLayout, renderInspector, focusWorld, drawAll };
-window.__studio = { S, opts, view, cvBefore: () => cvBefore, cvAfter: () => cvAfter, addConstraint, runTests, setSelection, computeLocks };
+window.__studio = {
+  S, opts, view, cvBefore: () => cvBefore, cvAfter: () => cvAfter, addConstraint, runTests,
+  setSelection, computeLocks, api, statusIcon, renderIssues, errorText, openModal, closeModal, modalFocusable,
+};

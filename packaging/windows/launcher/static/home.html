@@ -20,12 +20,12 @@
     </div>
     <div class="top-actions">
       <span class="mode-badge" id="mode-badge" title="当前窗口宿主模式">—</span>
-      <button class="btn" id="btn-help">帮助</button>
-      <button class="btn" id="btn-about">关于</button>
+      <button type="button" class="btn" id="btn-help" aria-haspopup="dialog">帮助</button>
+      <button type="button" class="btn" id="btn-about" aria-haspopup="dialog">关于</button>
     </div>
   </header>
 
-  <div id="error-banner" hidden></div>
+  <div id="error-banner" role="alert" hidden><span id="error-text"></span><button type="button" class="btn btn-sm" id="btn-retry-refresh">重试连接</button></div>
 
   <main id="content">
     <!-- 核心操作 -->
@@ -36,7 +36,7 @@
           <div class="card-head"><span class="card-ic">📂</span><h3>打开工程</h3></div>
           <p class="card-desc">选择嘉立创 EDA 专业版 <span class="mono">.eprj3</span> 文件夹工程，原始工程只读。</p>
           <div class="path-row">
-            <input type="text" id="open-path" class="path-input mono" placeholder="工程文件夹路径（支持中文与空格）" spellcheck="false">
+            <input type="text" id="open-path" class="path-input mono" placeholder="工程文件夹路径（支持中文与空格）" spellcheck="false" aria-label="工程文件夹路径">
             <button class="btn btn-sm" id="btn-pick-project">浏览…</button>
           </div>
           <button class="btn btn-primary btn-block" id="btn-open">打开工程</button>
@@ -45,7 +45,7 @@
         <div class="card core-card">
           <div class="card-head"><span class="card-ic">⬇</span><h3>拖入工程文件夹</h3></div>
           <p class="card-desc" id="drop-desc">把工程文件夹拖到下方区域，或拖到桌面 EXE 图标上。</p>
-          <div id="dropzone" tabindex="0">
+          <div id="dropzone" role="button" tabindex="0" aria-label="选择或拖入 .eprj3 工程文件夹" aria-describedby="drop-desc dz-sub">
             <div class="dz-inner">
               <div class="dz-ic">⬇</div>
               <div class="dz-text">拖放 .eprj3 工程文件夹到这里</div>
@@ -58,11 +58,11 @@
           <div class="card-head"><span class="card-ic">⇄</span><h3>比较两个版本</h3></div>
           <p class="card-desc">修改前 / 修改后双画布同步对照，语义 Diff 与修复验收。</p>
           <div class="path-row">
-            <input type="text" id="cmp-before" class="path-input mono" placeholder="修改前工程" spellcheck="false">
+            <input type="text" id="cmp-before" class="path-input mono" placeholder="修改前工程" spellcheck="false" aria-label="修改前工程文件夹路径">
             <button class="btn btn-sm" id="btn-pick-before">浏览…</button>
           </div>
           <div class="path-row">
-            <input type="text" id="cmp-after" class="path-input mono" placeholder="修改后工程" spellcheck="false">
+            <input type="text" id="cmp-after" class="path-input mono" placeholder="修改后工程" spellcheck="false" aria-label="修改后工程文件夹路径">
             <button class="btn btn-sm" id="btn-pick-after">浏览…</button>
           </div>
           <button class="btn btn-primary btn-block" id="btn-compare">加载双版本对照</button>
@@ -130,8 +130,8 @@
 
 <!-- 帮助 -->
 <div class="modal-mask" id="modal-help" hidden>
-  <div class="modal">
-    <div class="modal-head"><h3>帮助 · 三步完成检查</h3><button class="btn btn-sm modal-close" data-close="modal-help">关闭</button></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-help-title" tabindex="-1">
+    <div class="modal-head"><h3 id="modal-help-title">帮助 · 三步完成检查</h3><button type="button" class="btn btn-sm modal-close" data-close="modal-help" aria-label="关闭帮助">关闭</button></div>
     <ol class="help-steps">
       <li><b>打开工程</b>：点击「浏览…」选择 <span class="mono">.eprj3</span> 文件夹，或直接把文件夹拖到窗口 / EXE 图标。没有工程？先玩下方三个内置案例。</li>
       <li><b>查看问题</b>：进入工作台后，左侧「工程体检」看规则问题，「设计测试」运行声明式断言；点击失败项可在 PCB 画布上定位对象。</li>
@@ -143,8 +143,8 @@
 
 <!-- 关于 -->
 <div class="modal-mask" id="modal-about" hidden>
-  <div class="modal">
-    <div class="modal-head"><h3>关于 EPRJ3 Doctor Studio</h3><button class="btn btn-sm modal-close" data-close="modal-about">关闭</button></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-about-title" tabindex="-1">
+    <div class="modal-head"><h3 id="modal-about-title">关于 EPRJ3 Doctor Studio</h3><button type="button" class="btn btn-sm modal-close" data-close="modal-about" aria-label="关闭关于">关闭</button></div>
     <div class="about-body">
       <img class="about-logo" src="/home/static/logo.svg" alt="">
       <div>
@@ -158,7 +158,7 @@
   </div>
 </div>
 
-<div id="toast" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="exit-overlay" hidden><div class="exit-box">应用已退出，本地服务已停止。<br>可以关闭此页面。</div></div>
 <script src="/home/static/home.js"></script>
 </body>

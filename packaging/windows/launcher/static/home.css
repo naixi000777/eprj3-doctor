@@ -2,9 +2,9 @@
 :root {
   --bg0: #101317; --bg1: #16191f; --bg2: #1c2027; --bg3: #232833; --bg4: #2b3140;
   --line: #2a2f3a; --line2: #363d4d;
-  --tx0: #e8ecf2; --tx1: #aab3c2; --tx2: #6d7686;
+  --tx0: #e8ecf2; --tx1: #aab3c2; --tx2: #94a0b3;
   --teal: #2dd4bf; --teal-dim: #1a8f80; --teal-bg: rgba(45, 212, 191, 0.12);
-  --red: #f0564f; --red-bg: rgba(240, 86, 79, 0.12);
+  --red: #ff786f; --red-bg: rgba(240, 86, 79, 0.12);
   --orange: #f5a623; --purple: #a78bfa;
   --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
   --sans: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
@@ -12,6 +12,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 html, body { height: 100%; }
 body { background: var(--bg0); color: var(--tx0); font: 13px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
 .mono { font-family: var(--mono); font-size: 12px; }
@@ -73,7 +74,7 @@ body { background: var(--bg0); color: var(--tx0); font: 13px/1.6 var(--sans); -w
   flex: 1; min-width: 0; background: var(--bg0); border: 1px solid var(--line2);
   color: var(--tx0); border-radius: var(--r); padding: 6px 8px; font-size: 11.5px;
 }
-.path-input:focus { outline: none; border-color: var(--teal-dim); }
+.path-input:focus { outline: 2px solid var(--teal); outline-offset: 1px; border-color: var(--teal-dim); }
 .cur-proj {
   background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r);
   padding: 8px 10px; color: var(--tx1); font-size: 12px; min-height: 36px;
@@ -87,6 +88,7 @@ body { background: var(--bg0); color: var(--tx0); font: 13px/1.6 var(--sans); -w
   background: var(--bg2); transition: border-color 0.15s, background 0.15s;
 }
 #dropzone:hover, #dropzone.dz-over { border-color: var(--teal); background: var(--teal-bg); }
+#dropzone:focus-visible { outline-offset: -3px; border-color: var(--teal); }
 .dz-inner { text-align: center; padding: 10px; }
 .dz-ic { font-size: 22px; color: var(--teal); }
 .dz-text { font-size: 12.5px; margin-top: 4px; }
@@ -113,6 +115,7 @@ body { background: var(--bg0); color: var(--tx0); font: 13px/1.6 var(--sans); -w
 .recent-item {
   display: flex; align-items: center; gap: 8px; background: var(--bg2); border: 1px solid var(--line);
   border-radius: var(--r); padding: 6px 10px; cursor: pointer; font-size: 12px;
+  width: 100%; color: var(--tx1); font-family: inherit; text-align: left; appearance: none;
 }
 .recent-item:hover { border-color: var(--teal-dim); }
 .recent-item .r-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -137,7 +140,9 @@ body { background: var(--bg0); color: var(--tx0); font: 13px/1.6 var(--sans); -w
 #error-banner {
   margin: 10px 22px 0; padding: 10px 14px; border-radius: var(--r);
   background: var(--red-bg); border: 1px solid rgba(240,86,79,0.4); color: var(--red); font-size: 12.5px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
 }
+#error-banner #error-text { flex: 1; min-width: 240px; }
 #toast {
   position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 60;
   background: var(--bg3); border: 1px solid var(--line2); color: var(--tx0);

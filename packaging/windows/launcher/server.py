@@ -93,14 +93,23 @@ def make_server(holder: StateHolder, ctx: AppContext, port: int = 0):
             self.wfile.write(data)
 
         def _static(self, rel: str):
-            target = (static_dir / rel).resolve()
-            if not str(target).startswith(str(static_dir.resolve())) or not target.is_file():
+            root = static_dir.resolve()
+            try:
+                target = (root / rel).resolve()
+                allowed = target.is_relative_to(root) and target.is_file()
+            except (OSError, ValueError):
+                allowed = False
+            if not allowed:
                 return self._json({"error": "not_found"}, 404)
             ctype = {".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
                      ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml",
                      ".ico": "image/x-icon", ".png": "image/png", ".json": "application/json"}.get(
                          target.suffix, "application/octet-stream")
-            return self._file(target, ctype)
+            extra = None
+            if target.suffix.lower() in (".html", ".htm"):
+                extra = {"Content-Security-Policy": rc3_studio.STUDIO_CSP,
+                         "Referrer-Policy": "no-referrer", "Cache-Control": "no-store"}
+            return self._file(target, ctype, extra)
 
         def _body(self) -> dict:
             length = int(self.headers.get("Content-Length", 0))
@@ -122,6 +131,9 @@ def make_server(holder: StateHolder, ctx: AppContext, port: int = 0):
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Content-Security-Policy", rc3_studio.STUDIO_CSP)
             self.end_headers()
             self.wfile.write(data)
 

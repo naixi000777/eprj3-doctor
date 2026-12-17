@@ -2,8 +2,19 @@
    不修改 RC3 核心源码；仅在发行版响应中注入。 */
 'use strict';
 (function () {
-  function api(method, path, body) {
-    return fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then((r) => r.json());
+  async function api(method, path, body) {
+    const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const raw = await r.text();
+    let data = null;
+    try { data = raw.trim() ? JSON.parse(raw) : null; } catch { data = null; }
+    if (!r.ok) {
+      const err = new Error((data && (data.message || data.error)) || `请求失败（HTTP ${r.status}）`);
+      err.status = r.status;
+      err.code = (data && data.error) || `http_${r.status}`;
+      throw err;
+    }
+    if (data === null || typeof data !== 'object') throw new Error('服务返回了无效的 JSON 响应');
+    return data;
   }
   function notify(msg, ok) {
     if (typeof window.toast === 'function') { window.toast(msg, ok ? 'ok' : 'error'); return; }
@@ -46,16 +57,25 @@
       open.style.cssText += 'position:fixed;right:10px;bottom:66px;z-index:9999;';
       document.body.appendChild(open);
       setTimeout(() => open.remove(), 12000);
-    } catch (e) { notify('报告导出失败: ' + e.message, false); }
+    } catch (e) { notify('报告导出失败: ' + ((e && e.message) || '本地服务连接失败'), false); }
   }, true);
 
   /* 未打开工程时给出返回首页的明确指引 */
-  fetch('/launch/api/state').then((r) => r.json()).then((s) => {
+  fetch('/launch/api/state').then((r) => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  }).then((s) => {
     if (s && s.loaded === false) {
       const tip = document.createElement('div');
+      tip.setAttribute('role', 'status');
       tip.style.cssText = 'position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:9999;background:#1c2027;border:1px solid #f5a623;color:#f5a623;padding:8px 16px;border-radius:6px;font:12.5px "Segoe UI","Microsoft YaHei",sans-serif;';
-      tip.innerHTML = '尚未打开工程。<a href="/" style="color:#2dd4bf;">返回首页选择工程</a>';
+      tip.append('尚未打开工程。');
+      const link = document.createElement('a');
+      link.href = '/';
+      link.textContent = '返回首页选择工程';
+      link.style.color = '#2dd4bf';
+      tip.appendChild(link);
       document.body.appendChild(tip);
     }
-  }).catch(() => { /* ignore */ });
+  }).catch(() => { /* Studio 页面自身会显示可操作的加载错误 */ });
 })();

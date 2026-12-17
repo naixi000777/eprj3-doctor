@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    EPRJ3 Doctor Studio — 深色石墨灰 EDA 工作台主题
-   主色：青绿 #2dd4bf · 风险红 #f0564f · 待确认橙 #f5a623 · 特殊紫 #a78bfa
+  主色：青绿 #2dd4bf · 风险红 #ff786f · 待确认橙 #f5a623 · 特殊紫 #a78bfa
    ═══════════════════════════════════════════════════════════════ */
 :root {
   --bg0: #101317;        /* 最深背景（画布底） */
@@ -12,17 +12,17 @@
   --line2: #363d4d;
   --tx0: #e8ecf2;        /* 主文字 */
   --tx1: #aab3c2;        /* 次文字 */
-  --tx2: #6d7686;        /* 弱文字 */
+  --tx2: #94a0b3;        /* 弱文字（深色面板上对比度 ≥ 4.5:1） */
   --teal: #2dd4bf;
   --teal-dim: #1a8f80;
   --teal-bg: rgba(45, 212, 191, 0.12);
-  --red: #f0564f;
+  --red: #ff786f;        /* 在 bg0–bg4 及红色提示底上均 ≥ 4.5:1 */
   --red-bg: rgba(240, 86, 79, 0.12);
   --orange: #f5a623;
   --orange-bg: rgba(245, 166, 35, 0.12);
   --purple: #a78bfa;
   --purple-bg: rgba(167, 139, 250, 0.13);
-  --blue: #5b8def;
+  --blue: #7aa8ff;
   --copper-top: #e05252;
   --copper-bot: #4f7fd9;
   --silk: #e8e8e8;
@@ -32,6 +32,7 @@
   --r: 4px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; }
 body {
   background: var(--bg0); color: var(--tx0);
@@ -45,6 +46,7 @@ body {
 ::-webkit-scrollbar-thumb { background: #333a48; border-radius: 5px; border: 2px solid var(--bg1); }
 ::-webkit-scrollbar-thumb:hover { background: #434c60; }
 ::-webkit-scrollbar-corner { background: transparent; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 #app { display: grid; grid-template-rows: 46px 1fr 26px; height: 100vh; }
 
@@ -97,9 +99,9 @@ body {
 .btn:hover { background: var(--bg4); border-color: #465064; }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-.btn-primary { background: var(--teal-dim); border-color: var(--teal-dim); color: #06211d; font-weight: 700; }
+.btn-primary { background: var(--teal-dim); border-color: var(--teal-dim); color: #021713; font-weight: 700; }
 .btn-primary:hover { background: var(--teal); border-color: var(--teal); }
-.btn-primary .ic { color: #06211d; }
+.btn-primary .ic { color: #021713; }
 .btn-sm { padding: 3px 8px; font-size: 11.5px; }
 .btn-icon { padding: 4px 6px; }
 .btn-sm.btn-icon { padding: 3px 5px; }
@@ -122,7 +124,9 @@ body {
   display: flex; align-items: center; gap: 7px; padding: 7px 10px;
   cursor: pointer; user-select: none; color: var(--tx1); font-weight: 600; font-size: 11.5px;
   letter-spacing: 0.4px; position: sticky; top: 0; background: var(--bg1); z-index: 2;
+  width: 100%; border: 0; border-radius: 0; text-align: left; font-family: inherit;
 }
+.lsec-head:focus-visible { outline-offset: -2px; }
 .lsec-head:hover { color: var(--tx0); background: var(--bg2); }
 .lsec-head .ic { color: var(--tx2); }
 .lsec-head .chev { margin-left: auto; transform: rotate(90deg); transition: transform 0.15s; width: 12px; height: 12px; }
@@ -147,6 +151,11 @@ body {
 }
 .row:hover { background: var(--bg3); }
 .row.active { background: var(--teal-bg); border-color: rgba(45, 212, 191, 0.35); }
+button.row {
+  width: 100%; background: transparent; color: inherit; font: inherit;
+  text-align: left; appearance: none;
+}
+button.row:focus-visible, button.issue-row:focus-visible, .issue-row:focus-visible { outline-offset: -2px; }
 .row .main-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
 .row .sub { color: var(--tx2); font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .desig { font-family: var(--mono); font-weight: 600; color: var(--tx0); min-width: 34px; }
@@ -172,6 +181,7 @@ body {
 .st-SKIP { color: var(--tx2); }
 .st-warning { color: var(--orange); }
 .st-info { color: var(--blue); }
+.st-unknown { color: var(--tx1); }
 .st-PASS_WITH_REMAINING { color: var(--orange); }
 
 .spec-toolbar { display: flex; gap: 4px; padding: 2px 4px 6px; flex-wrap: wrap; }
@@ -230,6 +240,8 @@ body {
 }
 #canvas-empty[hidden] { display: none; } /* hidden 属性优先于 flex（UA display:none 会被 flex 覆盖） */
 #canvas-empty .ic { color: var(--orange); }
+#canvas-empty-msg { max-width: 620px; text-align: center; line-height: 1.7; }
+.empty-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
 
 /* ── 底部栏 ─────────────────────────────── */
 #bottom-panel { background: var(--bg1); border-top: 1px solid var(--line); display: flex; flex-direction: column; height: 190px; }
@@ -305,7 +317,7 @@ body {
 .diff-group > summary .row, .issue-group > summary .i-msg { flex: 1; min-width: 0; }
 .grp-count { color: var(--teal); font-family: var(--mono); font-size: 10.5px; margin-left: 6px; white-space: nowrap; }
 .grp-children { padding-left: 16px; border-left: 1px solid var(--line2); margin: 2px 0 4px 6px; }
-.grp-children .row, .grp-children .issue-row { font-size: 11px; opacity: 0.92; }
+.grp-children .row, .grp-children .issue-row { font-size: 11px; }
 /* 右键约束菜单（M3） */
 .ctx-menu { position: fixed; z-index: 100; background: var(--bg2); border: 1px solid var(--line2); border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); min-width: 200px; padding: 4px; }
 .ctx-menu .ctx-head { font-size: 11px; color: var(--teal); padding: 4px 8px; border-bottom: 1px solid var(--line); font-family: var(--mono); }
@@ -313,7 +325,14 @@ body {
 .ctx-menu .ctx-item:hover { background: var(--bg3); color: var(--teal); }
 /* 约束管理行 */
 .spec-row .lock-glyph { flex: 0 0 auto; width: 16px; height: 16px; line-height: 16px; text-align: center; font-size: 9px; border-radius: 3px; background: rgba(45,212,191,0.15); color: var(--teal); border: 1px solid rgba(45,212,191,0.4); }
-.spec-row.skip { opacity: 0.5; }
+.spec-row.skip .desig, .spec-row.skip .main-txt, .spec-row.skip .lock-glyph { color: var(--tx2); text-decoration: line-through; }
+.spec-main {
+  display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0;
+  background: transparent; border: 0; border-radius: 2px; color: inherit;
+  font: inherit; text-align: left; cursor: pointer; padding: 0;
+}
+.spec-main:focus-visible { outline-offset: 1px; }
+.spec-row .lock-glyph { flex: 0 0 auto; }
 .spec-row .mini-toggle { flex: 0 0 auto; background: none; border: none; color: var(--teal); cursor: pointer; font-size: 11px; padding: 0 2px; }
 .spec-row.skip .mini-toggle { color: var(--tx2); }
 .spec-path .fp { font-size: 10px; color: var(--tx2); font-family: var(--mono); }
@@ -364,17 +383,22 @@ body {
 
 .issue-row { display: flex; gap: 8px; align-items: baseline; padding: 4px 8px; border-radius: 3px; cursor: pointer; }
 .issue-row:hover { background: var(--bg3); }
+button.issue-row {
+  width: 100%; background: transparent; color: inherit; font: inherit;
+  border: 0; text-align: left; appearance: none;
+}
 .issue-row .i-msg { flex: 1; min-width: 0; color: var(--tx1); }
 .issue-row .i-loc { color: var(--tx2); font-size: 10.5px; font-family: var(--mono); white-space: nowrap; }
 /* 口径分类（评审 P1-4：区分解析警告/体检告警/设计测试/修改影响） */
 .issues-summary { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--line); font-size: 11px; color: var(--tx2); position: sticky; top: 0; background: var(--bg1); }
 .issues-summary .cat-sum b { color: var(--tx0); font-family: var(--mono); }
-.issues-summary .cat-note { color: var(--tx2); font-size: 10px; opacity: 0.8; }
+.issues-summary .cat-note { color: var(--tx2); font-size: 10px; }
 .i-cat { font-size: 10px; padding: 0 6px; border-radius: 3px; border: 1px solid var(--line2); color: var(--tx2); white-space: nowrap; }
 .i-cat.cat-设计测试 { color: var(--purple); border-color: rgba(210,168,255,0.4); }
 .i-cat.cat-体检告警 { color: var(--orange); border-color: rgba(240,136,62,0.4); }
 .i-cat.cat-修改影响 { color: var(--red); border-color: rgba(248,81,73,0.4); }
 .i-cat.cat-解析警告 { color: var(--tx2); }
+.i-cat.cat-other { color: var(--tx1); }
 
 .test-form { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .test-form label { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: var(--tx2); }

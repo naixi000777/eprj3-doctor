@@ -60,49 +60,49 @@
     <div class="proj-box">
       <span class="proj-label">工程</span>
       <span class="proj-name" id="project-name">加载中…</span>
-      <select id="board-select" class="select" title="选择板卡"></select>
+      <select id="board-select" class="select" title="选择板卡" aria-label="选择板卡"></select>
     </div>
-    <nav class="mode-tabs" id="mode-tabs">
-      <button class="mode-tab" data-mode="inspect">工程体检</button>
-      <button class="mode-tab" data-mode="tests">设计测试</button>
-      <button class="mode-tab" data-mode="compare">版本对比</button>
-      <button class="mode-tab" data-mode="verify">修复验收</button>
+    <nav class="mode-tabs" id="mode-tabs" aria-label="工作模式">
+      <button type="button" class="mode-tab" data-mode="inspect" aria-pressed="false">工程体检</button>
+      <button type="button" class="mode-tab" data-mode="tests" aria-pressed="false">设计测试</button>
+      <button type="button" class="mode-tab" data-mode="compare" aria-pressed="false">版本对比</button>
+      <button type="button" class="mode-tab" data-mode="verify" aria-pressed="false">修复验收</button>
     </nav>
     <div class="top-actions">
       <span class="badge" id="coverage-badge" title="解析覆盖范围">覆盖 —</span>
       <span class="badge" id="run-badge" title="最近一次运行状态">未运行</span>
-      <button class="btn btn-primary" id="btn-run"><svg class="ic"><use href="#i-play"/></svg>运行测试</button>
-      <button class="btn" id="btn-export"><svg class="ic"><use href="#i-download"/></svg>导出报告</button>
-      <button class="btn btn-icon" id="btn-settings" title="设置"><svg class="ic"><use href="#i-gear"/></svg></button>
+      <button type="button" class="btn btn-primary" id="btn-run" disabled><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>运行测试</button>
+      <button type="button" class="btn" id="btn-export" disabled><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>导出报告</button>
+      <button type="button" class="btn btn-icon" id="btn-settings" title="设置" aria-label="工作台设置" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
     </div>
   </header>
 
   <!-- ══════════ 主区域 ══════════ -->
   <div id="main">
-    <!-- 左侧栏 -->
+      <!-- 左侧栏 -->
     <aside id="leftbar">
       <section class="lsec" data-sec="tree">
-        <header class="lsec-head"><svg class="ic"><use href="#i-tree"/></svg><span>工程结构</span><svg class="ic chev"><use href="#i-chev"/></svg></header>
+        <button type="button" class="lsec-head" aria-expanded="true" aria-controls="tree-box"><svg class="ic" aria-hidden="true"><use href="#i-tree"/></svg><span>工程结构</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
         <div class="lsec-body" id="tree-box"></div>
       </section>
       <section class="lsec" data-sec="components">
-        <header class="lsec-head"><svg class="ic"><use href="#i-chip"/></svg><span>元件</span><span class="count mono" id="comp-count"></span><svg class="ic chev"><use href="#i-chev"/></svg></header>
-        <div class="lsec-body">
-          <div class="search-box"><svg class="ic"><use href="#i-search"/></svg><input id="comp-search" type="text" placeholder="位号搜索，回车定位" spellcheck="false"></div>
+        <button type="button" class="lsec-head" aria-expanded="true" aria-controls="components-body"><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg><span>元件</span><span class="count mono" id="comp-count"></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div class="lsec-body" id="components-body">
+          <div class="search-box"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><input id="comp-search" type="text" placeholder="位号搜索，回车定位" spellcheck="false" aria-label="搜索元件位号或值"></div>
           <div class="vlist" id="comp-list"></div>
         </div>
       </section>
       <section class="lsec" data-sec="nets">
-        <header class="lsec-head"><svg class="ic"><use href="#i-net"/></svg><span>网络</span><span class="count mono" id="net-count"></span><svg class="ic chev"><use href="#i-chev"/></svg></header>
-        <div class="lsec-body"><div class="vlist" id="net-list"></div></div>
+        <button type="button" class="lsec-head" aria-expanded="true" aria-controls="nets-body"><svg class="ic" aria-hidden="true"><use href="#i-net"/></svg><span>网络</span><span class="count mono" id="net-count"></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div class="lsec-body" id="nets-body"><div class="vlist" id="net-list"></div></div>
       </section>
       <section class="lsec" data-sec="layers">
-        <header class="lsec-head"><svg class="ic"><use href="#i-layers"/></svg><span>图层管理</span><svg class="ic chev"><use href="#i-chev"/></svg></header>
+        <button type="button" class="lsec-head" aria-expanded="true" aria-controls="layer-list"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span>图层管理</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
         <div class="lsec-body" id="layer-list"></div>
       </section>
       <section class="lsec" data-sec="spec">
-        <header class="lsec-head"><svg class="ic"><use href="#i-shield"/></svg><span>测试规格</span><span class="count mono" id="spec-count"></span><svg class="ic chev"><use href="#i-chev"/></svg></header>
-        <div class="lsec-body">
+        <button type="button" class="lsec-head" aria-expanded="true" aria-controls="spec-body"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>测试规格</span><span class="count mono" id="spec-count"></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div class="lsec-body" id="spec-body">
           <div class="spec-toolbar">
             <button class="btn btn-sm" id="btn-spec-gen" title="从当前工程生成候选断言"><svg class="ic"><use href="#i-plus"/></svg>生成</button>
             <button class="btn btn-sm" id="btn-hw" title="可视化创建硬件约束（焊盘距离/线宽/走线长度）"><svg class="ic"><use href="#i-target"/></svg>硬件约束</button>
@@ -115,8 +115,8 @@
         </div>
       </section>
       <section class="lsec" data-sec="results">
-        <header class="lsec-head"><svg class="ic"><use href="#i-list"/></svg><span>测试结果</span><span class="count mono" id="result-count"></span><svg class="ic chev"><use href="#i-chev"/></svg></header>
-        <div class="lsec-body"><div class="vlist" id="result-list"></div></div>
+        <button type="button" class="lsec-head" aria-expanded="true" aria-controls="results-body"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>测试结果</span><span class="count mono" id="result-count"></span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div class="lsec-body" id="results-body"><div class="vlist" id="result-list"></div></div>
       </section>
     </aside>
 
@@ -124,45 +124,45 @@
     <div id="center">
       <div id="canvas-toolbar">
         <div class="tb-group" id="view-btns">
-          <button class="btn btn-sm tb-toggle" data-view="single" title="单工程视图"><svg class="ic"><use href="#i-box"/></svg>单视图</button>
-          <button class="btn btn-sm tb-toggle" data-view="dual" title="双画布同步对比"><svg class="ic"><use href="#i-split"/></svg>双画布</button>
-          <button class="btn btn-sm tb-toggle" data-view="overlay" title="差异叠加：幽灵轮廓 + 位移箭头"><svg class="ic"><use href="#i-overlay"/></svg>差异叠加</button>
+          <button type="button" class="btn btn-sm tb-toggle" data-view="single" title="单工程视图" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg>单视图</button>
+          <button type="button" class="btn btn-sm tb-toggle" data-view="dual" title="双画布同步对比" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-split"/></svg>双画布</button>
+          <button type="button" class="btn btn-sm tb-toggle" data-view="overlay" title="差异叠加：幽灵轮廓 + 位移箭头" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-overlay"/></svg>差异叠加</button>
         </div>
         <div class="tb-sep"></div>
         <div class="tb-group">
-          <button class="btn btn-sm btn-icon" id="btn-fit" title="适配视图 (F)"><svg class="ic"><use href="#i-fit"/></svg></button>
-          <button class="btn btn-sm btn-icon" id="btn-zoom-in" title="放大 (+)"><svg class="ic"><use href="#i-zin"/></svg></button>
-          <button class="btn btn-sm btn-icon" id="btn-zoom-out" title="缩小 (-)"><svg class="ic"><use href="#i-zout"/></svg></button>
-          <button class="btn btn-sm btn-icon" id="btn-reset-view" title="重置视图"><svg class="ic"><use href="#i-reset"/></svg></button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-fit" title="适配视图 (F)" aria-label="适配视图"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-in" title="放大 (+)" aria-label="放大视图"><svg class="ic" aria-hidden="true"><use href="#i-zin"/></svg></button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-out" title="缩小 (-)" aria-label="缩小视图"><svg class="ic" aria-hidden="true"><use href="#i-zout"/></svg></button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-reset-view" title="重置视图" aria-label="重置视图"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg></button>
         </div>
         <div class="tb-sep"></div>
         <div id="legend" class="legend"></div>
         <div class="tb-spacer"></div>
         <div class="tb-group">
-          <button class="btn btn-sm btn-icon" id="btn-toggle-left" title="折叠/展开左侧栏"><svg class="ic"><use href="#i-panel-l"/></svg></button>
-          <button class="btn btn-sm btn-icon" id="btn-toggle-bottom" title="折叠/展开底部栏"><svg class="ic"><use href="#i-panel-b"/></svg></button>
-          <button class="btn btn-sm btn-icon" id="btn-toggle-right" title="折叠/展开右侧栏"><svg class="ic"><use href="#i-panel-r"/></svg></button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-toggle-left" title="折叠/展开左侧栏" aria-label="折叠或展开左侧栏" aria-controls="leftbar" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-panel-l"/></svg></button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-toggle-bottom" title="折叠/展开底部栏" aria-label="折叠或展开底部栏" aria-controls="bottom-panel" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-panel-b"/></svg></button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-toggle-right" title="折叠/展开右侧栏" aria-label="折叠或展开右侧栏" aria-controls="rightbar" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-panel-r"/></svg></button>
         </div>
       </div>
       <div id="canvas-area">
         <div class="canvas-pane" id="pane-before">
           <div class="pane-head"><span class="pane-dot before"></span><span id="pane-before-label">before · 基线版本</span><span class="pane-sub mono" id="pane-before-sub"></span></div>
-          <div class="canvas-wrap"><canvas id="cv-before"></canvas><div class="cv-tip" id="tip-before" hidden></div></div>
+          <div class="canvas-wrap"><canvas id="cv-before" role="img" aria-label="PCB 工程视图（before）。可用左侧元件、网络、测试规格和结果列表完成键盘操作"></canvas><div class="cv-tip" id="tip-before" hidden></div></div>
         </div>
         <div class="canvas-pane" id="pane-after">
           <div class="pane-head"><span class="pane-dot after"></span><span id="pane-after-label">after · 修改版本</span><span class="pane-sub mono" id="pane-after-sub"></span></div>
-          <div class="canvas-wrap"><canvas id="cv-after"></canvas><div class="cv-tip" id="tip-after" hidden></div></div>
+          <div class="canvas-wrap"><canvas id="cv-after" role="img" aria-label="PCB 工程视图（after）。可用左侧元件、网络、测试规格和结果列表完成键盘操作"></canvas><div class="cv-tip" id="tip-after" hidden></div></div>
         </div>
-        <div id="canvas-empty" hidden><svg class="ic big"><use href="#i-alert"/></svg><div id="canvas-empty-msg">正在连接本地服务…</div><button class="btn" id="btn-retry">重试连接</button></div>
+        <div id="canvas-empty" hidden role="alert"><svg class="ic big" aria-hidden="true"><use href="#i-alert"/></svg><div id="canvas-empty-msg">正在连接本地服务…</div><div class="empty-actions"><button type="button" class="btn" id="btn-retry">重试加载</button><a class="btn" id="btn-home" href="/" hidden>返回首页选择工程</a></div></div>
       </div>
       <!-- 底部栏 -->
       <div id="bottom-panel">
         <div id="bottom-tabs">
-          <button class="btab active" data-btab="issues">问题列表 <span class="count mono" id="issue-count">0</span></button>
-          <button class="btab" data-btab="log">执行日志</button>
-          <button class="btab" data-btab="stats">测试统计</button>
+          <button type="button" class="btab active" data-btab="issues" aria-pressed="true">问题列表 <span class="count mono" id="issue-count">0</span></button>
+          <button type="button" class="btab" data-btab="log" aria-pressed="false">执行日志</button>
+          <button type="button" class="btab" data-btab="stats" aria-pressed="false">测试统计</button>
           <div class="tb-spacer"></div>
-          <button class="btn btn-sm btn-icon" id="btn-bottom-collapse" title="折叠底部栏"><svg class="ic chev down"><use href="#i-chev"/></svg></button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-bottom-collapse" title="折叠底部栏" aria-label="折叠或展开底部栏" aria-controls="bottom-panel" aria-expanded="true"><svg class="ic chev down" aria-hidden="true"><use href="#i-chev"/></svg></button>
         </div>
         <div id="bottom-body">
           <div class="bpane active" id="bpane-issues"><div class="vlist" id="issues-list"></div></div>
@@ -194,10 +194,10 @@
 
 <!-- ══════════ 规格 JSON 弹窗 ══════════ -->
 <div class="modal-mask" id="modal-spec" hidden>
-  <div class="modal">
-    <div class="modal-head"><svg class="ic"><use href="#i-shield"/></svg><span>测试规格 JSON</span><div class="tb-spacer"></div><button class="btn btn-sm btn-icon modal-close" data-close="modal-spec"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-spec-title" tabindex="-1">
+    <div class="modal-head"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span id="modal-spec-title">测试规格 JSON</span><div class="tb-spacer"></div><button type="button" class="btn btn-sm btn-icon modal-close" data-close="modal-spec" aria-label="关闭测试规格 JSON"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="modal-body">
-      <textarea id="spec-json" class="mono" spellcheck="false"></textarea>
+      <textarea id="spec-json" class="mono" spellcheck="false" aria-label="测试规格 JSON 内容"></textarea>
       <div id="spec-json-errors" class="err-box" hidden></div>
     </div>
     <div class="modal-foot">
@@ -212,8 +212,8 @@
 
 <!-- ══════════ 设置弹窗 ══════════ -->
 <div class="modal-mask" id="modal-settings" hidden>
-  <div class="modal modal-sm">
-    <div class="modal-head"><svg class="ic"><use href="#i-gear"/></svg><span>工作台设置</span><div class="tb-spacer"></div><button class="btn btn-sm btn-icon modal-close" data-close="modal-settings"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title" tabindex="-1">
+    <div class="modal-head"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span id="modal-settings-title">工作台设置</span><div class="tb-spacer"></div><button type="button" class="btn btn-sm btn-icon modal-close" data-close="modal-settings" aria-label="关闭工作台设置"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="modal-body settings-body">
       <label class="set-row"><span>显示坐标网格</span><input type="checkbox" id="set-grid" checked></label>
       <label class="set-row"><span>显示标尺</span><input type="checkbox" id="set-rulers" checked></label>
@@ -228,7 +228,7 @@
   </div>
 </div>
 
-<div id="toasts"></div>
+<div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
 <!-- 右键约束菜单（M3 可视化锁定） -->
 <div id="ctx-menu" class="ctx-menu" hidden>
   <div class="ctx-head" id="ctx-title">约束</div>
@@ -242,8 +242,8 @@
 </div>
 <!-- ══════════ 硬件约束创建弹窗（M4） ══════════ -->
 <div class="modal-mask" id="modal-hw" hidden>
-  <div class="modal modal-sm">
-    <div class="modal-head"><svg class="ic"><use href="#i-target"/></svg><span>创建硬件约束</span><div class="tb-spacer"></div><button class="btn btn-sm btn-icon modal-close" data-close="modal-hw"><svg class="ic"><use href="#i-close"/></svg></button></div>
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="modal-hw-title" tabindex="-1">
+    <div class="modal-head"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span id="modal-hw-title">创建硬件约束</span><div class="tb-spacer"></div><button type="button" class="btn btn-sm btn-icon modal-close" data-close="modal-hw" aria-label="关闭创建硬件约束"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <div class="modal-body settings-body">
       <label class="set-row"><span>约束类型</span><select id="hw-type" class="select">
         <option value="pad_distance_max">焊盘中心距离上限（去耦/供电）</option>
