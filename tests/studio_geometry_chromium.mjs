@@ -153,10 +153,10 @@ async function clickWorld(wx, wy) {
 }
 
 async function main() {
-  const port = await getFreePort();
   await new Promise((resolve, reject) => { server.on('error', reject); server.listen(0, '127.0.0.1', resolve); });
   const url = `http://127.0.0.1:${server.address().port}/`;
-  browser = await launchBrowser({ port });
+  browser = await launchBrowser({ port: 0 });
+  const port = browser.port;
   const target = await newTab(port, 'about:blank');
   cdp = await attach(port, target);
   await cdp.send('Log.enable');

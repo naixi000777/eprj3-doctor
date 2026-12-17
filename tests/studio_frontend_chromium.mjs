@@ -231,8 +231,8 @@ async function test(name, fn) {
 async function main() {
   const studioPort = await listen(studioServer); studioUrl = `http://127.0.0.1:${studioPort}`;
   const homePort = await listen(homeServer); homeUrl = `http://127.0.0.1:${homePort}`;
-  const port = await getFreePort();
-  browser = await launchBrowser({ port });
+  browser = await launchBrowser({ port: 0 });
+  const port = browser.port;
   const target = await newTab(port, 'about:blank');
   cdp = await attach(port, target);
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });

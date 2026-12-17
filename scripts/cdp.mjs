@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const CHROME_CANDIDATES = [
+  process.env.EPRJ3_CHROME || '',
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -13,34 +14,69 @@ const CHROME_CANDIDATES = [
 ];
 
 export function findBrowser() {
-  for (const p of CHROME_CANDIDATES) if (fs.existsSync(p)) return p;
+  for (const p of CHROME_CANDIDATES) if (p && fs.existsSync(p)) return p;
   throw new Error('未找到 Chrome/Edge');
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function launchBrowser({ port = 9222, headless = true } = {}) {
-  const exe = findBrowser();
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rc3-cdp-'));
-  const args = [
-    headless ? '--headless=new' : '',
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${userDataDir}`,
-    '--no-first-run', '--no-default-browser-check', '--disable-gpu',
-    '--hide-scrollbars', '--disable-extensions', '--force-device-scale-factor=1',
-    'about:blank',
-  ].filter(Boolean);
-  const proc = spawn(exe, args, { stdio: 'ignore' });
-  let version = null;
-  for (let i = 0; i < 60; i++) {
-    try {
-      const r = await fetch(`http://127.0.0.1:${port}/json/version`);
-      version = await r.json();
-      break;
-    } catch { await sleep(250); }
+// port=0 lets Chrome pick a free loopback port and write it to DevToolsActivePort.
+// This avoids ephemeral-port races on hosted Windows runners. If one installed
+// browser (e.g. Chrome) cannot start, try the other installed browser before failing.
+export async function launchBrowser({ port = 0, headless = true } = {}) {
+  const candidates = [...new Set(CHROME_CANDIDATES.filter((p) => p && fs.existsSync(p)))];
+  if (!candidates.length) throw new Error('未找到 Chrome/Edge');
+  const failures = [];
+  for (const exe of candidates) {
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rc3-cdp-'));
+    const args = [
+      headless ? '--headless=new' : '',
+      `--remote-debugging-port=${port}`,
+      '--remote-debugging-address=127.0.0.1',
+      `--user-data-dir=${userDataDir}`,
+      '--no-first-run', '--no-default-browser-check', '--disable-gpu',
+      '--hide-scrollbars', '--disable-extensions', '--force-device-scale-factor=1',
+      '--no-sandbox', '--disable-dev-shm-usage', '--disable-background-networking',
+      '--disable-component-update', '--disable-sync', '--metrics-recording-only',
+      '--mute-audio', '--enable-logging=stderr', '--v=0',
+      'about:blank',
+    ].filter(Boolean);
+    const proc = spawn(exe, args, { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+    let stderr = '';
+    let exited = false;
+    let exitInfo = '';
+    proc.stderr?.on('data', (chunk) => { stderr = (stderr + chunk.toString()).slice(-3000); });
+    proc.once('error', (err) => { exited = true; exitInfo = `spawn error: ${err.message}`; });
+    proc.once('exit', (code, signal) => { exited = true; exitInfo = `exit code=${code} signal=${signal}`; });
+    let version = null;
+    let actualPort = port;
+    for (let i = 0; i < 80; i++) {
+      if (!exited) {
+        try {
+          if (port === 0) {
+            const activePortFile = path.join(userDataDir, 'DevToolsActivePort');
+            if (fs.existsSync(activePortFile)) {
+              const candidatePort = Number(fs.readFileSync(activePortFile, 'utf8').split(/\r?\n/)[0]);
+              if (Number.isInteger(candidatePort) && candidatePort > 0) actualPort = candidatePort;
+            }
+          }
+          if (actualPort > 0) {
+            const r = await fetch(`http://127.0.0.1:${actualPort}/json/version`, { signal: AbortSignal.timeout(700) });
+            if (r.ok) { version = await r.json(); break; }
+          }
+        } catch { /* browser still starting */ }
+      }
+      if (exited) break;
+      await sleep(250);
+    }
+    if (version) return { proc, port: actualPort, userDataDir, version, exe };
+    try { if (!exited) proc.kill(); } catch { /* ignore */ }
+    const tail = stderr.replace(/\s+/g, ' ').trim().slice(-700);
+    failures.push(`${path.basename(exe)} (${exitInfo || 'debug endpoint timeout'}${tail ? '; stderr: ' + tail : ''})`);
+    await sleep(250);
+    try { fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); } catch { /* best effort */ }
   }
-  if (!version) { proc.kill(); throw new Error('浏览器调试端口未就绪'); }
-  return { proc, port, userDataDir, version, exe };
+  throw new Error(`浏览器调试端口未就绪；已尝试 ${failures.join(' | ')}`);
 }
 
 export async function newTab(port, url = 'about:blank') {
