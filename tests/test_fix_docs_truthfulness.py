@@ -37,12 +37,17 @@ class CompatibilityClaimTests(unittest.TestCase):
 
     def test_root_readme_downgrades_and_keeps_history_separate(self) -> None:
         t = read("README.md")
-        self.assertIn("加工后的", t)
-        self.assertIn("诊断案例", t)
+        self.assertIn("加工后的历史诊断案例", t)
         self.assertIn("不等同任何厂商官方认证", t)
-        self.assertIn("v0.2.2 均未重测模型", t)
+        self.assertIn("docs/history/README.md", t)
+        self.assertIn("docs/release/V0.3.1_RELEASE_NOTES.md", t)
+        self.assertIn("v0.3.1", t)
+        self.assertNotIn("v0.2.2 均未重测模型", t)
         self.assertNotIn("当前 7 家已完成", t)
         self.assertNotIn("6 家四任务全部通过", t)
+        hist = read("docs/history/README_v0.3.0.md")
+        for phrase in ("v0.2.2 均未重测模型", "不等同任何厂商官方认证"):
+            self.assertIn(phrase, hist)
         rel = read("docs/RELEASE_STATUS.md")
         self.assertIn("v0.2.0/v0.2.1 及 v0.2.2 均未重测模型", rel)
         self.assertIn("c287c768936e2ba87a3ec150c8842e5104a4fb48", rel)
@@ -95,7 +100,8 @@ class ProjectRealTruthTests(unittest.TestCase):
         self.assertNotIn("本页为正式新旧对照", c)
 
     def test_t03_and_t06_are_not_equated(self) -> None:
-        root = read("README.md")
+        # 细节随旧 README 迁入历史归档；主 README 只保留边界摘要与入口。
+        root = read("docs/history/README_v0.3.0.md")
         self.assertNotIn("T03 和 T06 的修改 AI 均已", root)
         self.assertIn("T03 第 47 行只较弱披露旧 `DeviceName` 链接残留", root)
         self.assertIn("未显式点名 Protel2 PARTTYPE 后果", root)
@@ -104,12 +110,12 @@ class ProjectRealTruthTests(unittest.TestCase):
         self.assertIn("原始完成报告/workspaces 未公开", root)
 
     def test_historical_cc1_numbers_live_in_explicit_history_sections(self) -> None:
-        root = read("README.md")
+        root = read("docs/history/README_v0.3.0.md")
         self.assertIn("### CC1 历史记录（不是当前验收）", root)
         history = root.split("### CC1 历史记录（不是当前验收）", 1)[1].split("## 模型兼容性", 1)[0]
         self.assertIn("686", history)
-        acc = read("ACCEPTANCE.md")
-        self.assertIn("unsigned prerelease", acc.splitlines()[0])
+        acc = read("docs/history/ACCEPTANCE_v0.2.2.md")
+        self.assertIn("v0.2.2 已发布验收台账（unsigned prerelease）", acc)
         self.assertIn("不宣称全部验收或独立最终验收完成", acc)
         hist = acc.split("## D. 历史 CC1 记录", 1)[1]
         self.assertIn("686", hist)
@@ -161,22 +167,40 @@ class VersionTruthTests(unittest.TestCase):
         self.assertIn("均未重测模型", t)
         self.assertIn("11 目录/265", t)
 
-    def test_source_metadata_v022_published_and_limitations_are_synchronized(self) -> None:
-        self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.3\.0"$')
+    def test_source_metadata_v031_candidate_and_history_are_synchronized(self) -> None:
+        self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.3\.1"$')
         self.assertRegex(read("pyproject.toml"), r'(?m)^readme = "packaging/PYPI_README\.md"$')
-        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.3\.0"$')
-        root = read("README.md"); status = read("docs/RELEASE_STATUS.md"); notes = read("docs/RELEASE_NOTES.md")
-        acc = read("ACCEPTANCE.md"); ver = read("docs/final/product/VERSION_RELATIONS.md")
+        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.3\.1"$')
+        root = read("README.md"); acc = read("ACCEPTANCE.md")
+        old_root = read("docs/history/README_v0.3.0.md")
+        old_acc = read("docs/history/ACCEPTANCE_v0.2.2.md")
+        status = read("docs/RELEASE_STATUS.md"); notes = read("docs/RELEASE_NOTES.md")
+        ver = read("docs/final/product/VERSION_RELATIONS.md")
         candidate = read("packaging/windows/docs/CANDIDATE.txt")
-        self.assertIn("EPRJ3 Doctor Studio 0.3.0", candidate); self.assertIn("unsigned prerelease", candidate)
+        self.assertIn("EPRJ3 Doctor Studio 0.3.1", candidate); self.assertIn("unsigned prerelease", candidate)
         self.assertNotIn("0.2.1", candidate)
-        for text in (root, status, notes, acc, ver):
-            self.assertIn("0.2.2", text); self.assertIn("v0.2.1", text)
+        for text in (root, acc, old_root, old_acc, status, notes, ver):
             self.assertNotIn("<PUBLISH_", text); self.assertNotIn("<WHEEL_SHA256>", text)
+        for phrase in ("v0.3.1", "未签名预发行候选", "本地预发行候选", "docs/assets/studio-v031-realpass.png",
+                       "docs/assets/studio-v031-polygon-detail.png", "docs/history/README.md",
+                       "ACCEPTANCE.md", "docs/release/V0.3.1_RELEASE_NOTES.md", "30 秒安装",
+                       "good-board", "dup-refdes", "typec-breath-led", "219", "14", "1121", "1114",
+                       "7/7", "13/13", "8/8", "演示视频", "赛事话题"):
+            self.assertIn(phrase, root)
+        for phrase in ("v0.3.1 验收台账", "本地 unsigned prerelease 候选", "205", "219", "14",
+                       "7/7", "13/13", "8/8", "1121", "1114", "discovered", "docs/history/ACCEPTANCE_v0.2.2.md",
+                       "v031-real-projects-gate.json", "演示视频"):
+            self.assertIn(phrase, acc)
+        # 旧 README / 旧验收原文迁入 docs/history 后保持可追溯，旧发布细节不删除。
         for phrase in ("v0.2.2 已作为 unsigned prerelease", "packaging/PYPI_README.md", "旧 v0.2.1 wheel 不改",
                        "1116", "unresolved=0", "approved_roots=12", "first_party_roots=5", "292", "52",
                        "238 项", "27 文件", "7/7", "50111087730", "c27e1f0cbb15877b12d82a85b1dda69f6331e876"):
-            self.assertIn(phrase, root)
+            self.assertIn(phrase, old_root)
+        for phrase in ("v0.2.2 已发布验收台账（unsigned prerelease）", "c27e1f0cbb15877b12d82a85b1dda69f6331e876",
+                       "test_v022_baseline_trust", "test_v022_pin_classification", "raw_board_uuid",
+                       "snapshot_semantic_inconsistency", "1096", "1091", "FileVersion `0.2.1.0`",
+                       "50111087730", "NotSigned"):
+            self.assertIn(phrase, old_acc)
         for phrase in ("v0.2.2 已发布回填", 'readme = "packaging/PYPI_README.md"', "旧 v0.2.1 wheel 不改",
                        "构建时冻结的预发布草案", "files_scanned=1116", "unresolved=0", "approved_roots=12",
                        "first_party_roots=5", "292", "52", "238", "7/7", "1093", "1088", "1096", "1091",
@@ -188,16 +212,10 @@ class VersionTruthTests(unittest.TestCase):
                        "packaging/PYPI_README.md", "旧 v0.2.1 wheel 不改", "1116", "unresolved=0",
                        "292", "52", "7/7", "238", "27", "50111087730", "可选 BOM 归一未实施"):
             self.assertIn(phrase, notes)
-        for phrase in ("v0.2.2 已发布验收台账（unsigned prerelease）", "c27e1f0cbb15877b12d82a85b1dda69f6331e876",
-                       "test_v022_baseline_trust", "14", "test_v022_pin_classification", "9",
-                       "raw_board_uuid", "非有限", "snapshot_semantic_inconsistency", "1116", "unresolved=0",
-                       "approved_roots=12", "first_party_roots=5", "292", "52", "238", "7/7",
-                       "1096", "1091", "FileVersion `0.2.1.0`", "50111087730", "NotSigned"):
-            self.assertIn(phrase, acc)
         for phrase in ("v0.2.2 已发布 unsigned prerelease", "packaging/PYPI_README.md", "旧 v0.2.1 wheel 不改",
                        "4768", "eprj3_doctor-0.2.2-py3-none-any.whl", "50111087730", "1116", "unresolved=0"):
             self.assertIn(phrase, ver)
-        for text in (root, status, notes, acc, ver):
+        for text in (root, acc, old_root, old_acc, status, notes, ver):
             self.assertNotIn("v0.2.2 整改候选，尚未发布", text)
             self.assertNotIn("v0.2.2 代码/合规整改候选", text)
         hist = read("docs/release/V0.2.1_RELEASE_NOTES.md")

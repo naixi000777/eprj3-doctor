@@ -42,6 +42,97 @@ export function layerInfo(id) {
 }
 
 const num = (v, d = 0) => (typeof v === 'number' && isFinite(v) ? v : d);
+const finiteNum = v => typeof v === 'number' && Number.isFinite(v);
+
+/** IR 的 bbox_mm 为 [min_x, min_y, max_x, max_y]（全局世界坐标，mm）。 */
+function bboxFromArray(value) {
+  if (!Array.isArray(value) || value.length < 4) return null;
+  const [x0, y0, x1, y1] = value;
+  if (![x0, y0, x1, y1].every(finiteNum) || x1 < x0 || y1 < y0) return null;
+  return { x0, y0, x1, y1 };
+}
+
+function bboxOfPoints(points) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of points) {
+    x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]);
+    y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
+  }
+  if (![x0, y0, x1, y1].every(finiteNum)) return null;
+  return { x0, y0, x1, y1 };
+}
+
+/**
+ * 把焊盘 IR 归一为可绘制、可命中、可裁剪的统一几何。
+ *
+ * 原生 POLYGON 的 width_mm/height_mm 为 null（不是 0）：
+ * - 线性多边形优先用 polygon_points_mm（已是全局 mm 坐标，不再套器件旋转）；
+ * - POLYGON 的 CIRCLE path 用 circle_mm（缺失时从真实 bbox_mm 推导）；
+ * - 裁剪/命中外框优先用有限且非空的 bbox_mm，缺失时才从真实几何求 bbox；
+ * - RECT/OVAL/ELLIPSE 等尺寸型焊盘保持原中心 + 宽高路径。
+ * 无法得到真实几何时返回 invalid，绝不把 null 宽高退化为 1px 焊盘。
+ */
+export function padGeometry(pad) {
+  const shape = String(pad.shape || 'RECT').toUpperCase();
+  const geometryType = String(pad.geometry_type || '').toLowerCase();
+  const isPolygonPath = geometryType === 'polygon' || (shape === 'POLYGON' && Array.isArray(pad.polygon_points_mm));
+  const isCirclePath = geometryType === 'circle' || (shape === 'POLYGON' && Array.isArray(pad.circle_mm));
+
+  if (isPolygonPath) {
+    const raw = Array.isArray(pad.polygon_points_mm) ? pad.polygon_points_mm : [];
+    const pointsValid = raw.length >= 3 && raw.every(pt =>
+      Array.isArray(pt) && pt.length >= 2 && finiteNum(pt[0]) && finiteNum(pt[1]));
+    if (!pointsValid) return { kind: 'invalid', bbox: null };
+    const points = raw.map(pt => [pt[0], pt[1]]);
+    let bbox = bboxFromArray(pad.bbox_mm);
+    if (!bbox || bbox.x1 <= bbox.x0 || bbox.y1 <= bbox.y0) bbox = bboxOfPoints(points);
+    if (!bbox || bbox.x1 <= bbox.x0 || bbox.y1 <= bbox.y0) return { kind: 'invalid', bbox: null };
+    return { kind: 'polygon', points, bbox, closed: pad.closed !== false };
+  }
+
+  if (isCirclePath) {
+    let cx = null, cy = null, r = null;
+    if (Array.isArray(pad.circle_mm) && pad.circle_mm.length >= 3 &&
+        finiteNum(pad.circle_mm[0]) && finiteNum(pad.circle_mm[1]) && finiteNum(pad.circle_mm[2]) &&
+        pad.circle_mm[2] > 0) {
+      [cx, cy, r] = pad.circle_mm;
+    }
+    let bbox = bboxFromArray(pad.bbox_mm);
+    if (r === null && bbox && bbox.x1 > bbox.x0 && bbox.y1 > bbox.y0) {
+      cx = (bbox.x0 + bbox.x1) / 2;
+      cy = (bbox.y0 + bbox.y1) / 2;
+      const rx = (bbox.x1 - bbox.x0) / 2, ry = (bbox.y1 - bbox.y0) / 2;
+      if (Math.abs(rx - ry) <= 1e-9 * Math.max(1, rx, ry)) {
+        r = rx;
+      } else {
+        return { kind: 'ellipse', cx, cy, rx, ry, bbox };
+      }
+    }
+    if (cx === null || cy === null || r === null || r <= 0) return { kind: 'invalid', bbox: null };
+    if (!bbox || bbox.x1 <= bbox.x0 || bbox.y1 <= bbox.y0) {
+      bbox = { x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r };
+    }
+    return { kind: 'circle', cx, cy, r, bbox };
+  }
+
+  // 尺寸型焊盘：只有真实有限数值才参与尺寸计算；null/缺失不走 num()→0。
+  let w = finiteNum(pad.width_mm) && pad.width_mm >= 0 ? pad.width_mm : null;
+  let h = finiteNum(pad.height_mm) && pad.height_mm >= 0 ? pad.height_mm : null;
+  let cx = finiteNum(pad.center_x_mm) ? pad.center_x_mm : null;
+  let cy = finiteNum(pad.center_y_mm) ? pad.center_y_mm : null;
+  if (cx === null || cy === null || w === null || h === null) {
+    // 兼容只带真实 bbox_mm 的原生形状：从外接框推回几何，不伪造 0 尺寸。
+    const bb = bboxFromArray(pad.bbox_mm);
+    if (!bb || bb.x1 <= bb.x0 || bb.y1 <= bb.y0) return { kind: 'invalid', bbox: null };
+    cx = (bb.x0 + bb.x1) / 2; cy = (bb.y0 + bb.y1) / 2;
+    w = bb.x1 - bb.x0; h = bb.y1 - bb.y0;
+    if (shape === 'RECT') return { kind: 'rect', cx, cy, halfW: w / 2, halfH: h / 2, bbox: bb };
+    return { kind: 'ellipse', cx, cy, rx: w / 2, ry: h / 2, bbox: bb };
+  }
+  const bbox = { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+  if (shape === 'RECT') return { kind: 'rect', cx, cy, halfW: w / 2, halfH: h / 2, bbox };
+  return { kind: 'ellipse', cx, cy, rx: w / 2, ry: h / 2, bbox };
+}
 
 /** 由焊盘推导器件包围盒（契约：无精确 courtyard IR）。 */
 function componentBBox(comp, pads) {
@@ -51,13 +142,26 @@ function componentBBox(comp, pads) {
   }
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const p of pads) {
+    // 原生几何的 bbox 已是全局真实范围，直接并入；再套器件旋转会放大/错位。
+    // 尺寸型焊盘沿用原有按器件角度保守扩展，避免改变既有板的外观语义。
+    if (p._geom && (p._geom.kind === 'polygon' || p._geom.kind === 'circle' || !finiteNum(p.width_mm) || !finiteNum(p.height_mm))) {
+      if (p._bbox) {
+        x0 = Math.min(x0, p._bbox.x0); y0 = Math.min(y0, p._bbox.y0);
+        x1 = Math.max(x1, p._bbox.x1); y1 = Math.max(y1, p._bbox.y1);
+      }
+      continue;
+    }
     const hw = num(p.width_mm) / 2, hh = num(p.height_mm) / 2;
-    // 器件 angle≠0 时焊盘外接框按旋转角扩展（保守包围，标注非精确装配外形）
+    // 器件 angle≠0 时尺寸型焊盘外接框按旋转角扩展（保守包围，标注非精确装配外形）
     const a = (num(comp.angle) * Math.PI) / 180;
     const ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a));
     const ew = hw * ca + hh * sa, eh = hw * sa + hh * ca;
     x0 = Math.min(x0, p.center_x_mm - ew); x1 = Math.max(x1, p.center_x_mm + ew);
     y0 = Math.min(y0, p.center_y_mm - eh); y1 = Math.max(y1, p.center_y_mm + eh);
+  }
+  if (![x0, y0, x1, y1].every(finiteNum)) {
+    const x = num(comp.x_mm), y = num(comp.y_mm);
+    return { x0: x - 0.6, y0: y - 0.6, x1: x + 0.6, y1: y + 0.6, derived: false };
   }
   return { x0, y0, x1, y1, derived: true };
 }
@@ -88,11 +192,25 @@ export function buildScene(ir, boardUuid) {
   const pcb = (ir && ir.pcb) || {};
   const docs = (pcb.documents || []).filter(d => !boardUuid || d.board_uuid === boardUuid);
   const titles = new Set(docs.map(d => d.title));
+  const docUuids = new Set(docs.map(d => d.uuid).filter(id => id != null));
   const comps = (pcb.components || []).filter(c => !boardUuid || c.board_uuid === boardUuid);
   const compById = new Map(comps.map(c => [c.id, c]));
-  const pads = (pcb.pads || []).filter(p => compById.has(p.component_id));
+  // 独立焊盘没有器件归属，但属于某块板/PCB 文档；作用域判定必须独立于 compById。
+  const padInBoard = p => {
+    if (!boardUuid) return true;
+    if (p.board_uuid != null) return p.board_uuid === boardUuid;
+    if (p.pcb_uuid != null) return docUuids.has(p.pcb_uuid);
+    if (p.pcb != null) return titles.has(p.pcb);
+    return false;
+  };
+  const pads = (pcb.pads || []).filter(p => {
+    const boundPad = p.component_id != null && compById.has(p.component_id);
+    const standalonePad = p.component_id == null && p.source === 'standalone';
+    return (boundPad || standalonePad) && padInBoard(p);
+  });
   const padsByComp = new Map();
   for (const p of pads) {
+    if (p.component_id == null) continue;
     if (!padsByComp.has(p.component_id)) padsByComp.set(p.component_id, []);
     padsByComp.get(p.component_id).push(p);
   }
@@ -103,8 +221,8 @@ export function buildScene(ir, boardUuid) {
 
   // ── 预计算包围盒 ──
   for (const p of pads) {
-    const hw = num(p.width_mm) / 2, hh = num(p.height_mm) / 2;
-    p._bbox = { x0: p.center_x_mm - hw, y0: p.center_y_mm - hh, x1: p.center_x_mm + hw, y1: p.center_y_mm + hh };
+    p._geom = padGeometry(p);
+    p._bbox = p._geom.bbox;
   }
   for (const t of tracks) {
     if (t.type === 'VIA') {
@@ -144,6 +262,7 @@ export function buildScene(ir, boardUuid) {
   let b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   const eat = bb => { b.x0 = Math.min(b.x0, bb.x0); b.y0 = Math.min(b.y0, bb.y0); b.x1 = Math.max(b.x1, bb.x1); b.y1 = Math.max(b.y1, bb.y1); };
   outlines.forEach(o => eat(o._bbox));
+  pads.forEach(p => { if (p._bbox) eat(p._bbox); });
   compItems.forEach(ci => eat(ci.bbox));
   tracks.forEach(t => eat(t._bbox));
   silks.forEach(s => eat(s._bbox));
@@ -162,6 +281,7 @@ export function buildScene(ir, boardUuid) {
   const CELL = 4; // mm
   const grid = new Map();
   const insert = (kind, obj, bbox, prio) => {
+    if (!bbox || ![bbox.x0, bbox.y0, bbox.x1, bbox.y1].every(finiteNum)) return;
     const item = { kind, obj, bbox, prio };
     for (let ix = Math.floor(bbox.x0 / CELL); ix <= Math.floor(bbox.x1 / CELL); ix++) {
       for (let iy = Math.floor(bbox.y0 / CELL); iy <= Math.floor(bbox.y1 / CELL); iy++) {
@@ -171,7 +291,7 @@ export function buildScene(ir, boardUuid) {
       }
     }
   };
-  pads.forEach(p => insert('pad', p, p._bbox, 40));
+  pads.forEach(p => { if (p._bbox) insert('pad', p, p._bbox, 40); });
   tracks.forEach(t => insert('track', t, t._bbox, 30));
   compItems.forEach(ci => insert('component', ci, ci.bbox, 20));
   silks.forEach(s => insert('silk', s, s._bbox, 10));
@@ -304,10 +424,27 @@ export class PcbCanvas {
       let hit = false;
       if (it.kind === 'pad') {
         if (!vis(o.layer_id)) continue;
-        const dx = Math.abs(wx - o.center_x_mm), dy = Math.abs(wy - o.center_y_mm);
-        const hw = num(o.width_mm) / 2 + tol, hh = num(o.height_mm) / 2 + tol;
-        hit = (o.shape === 'RECT' || !o.shape) ? (dx <= hw && dy <= hh)
-          : ((dx / hw) ** 2 + (dy / hh) ** 2 <= 1);
+        const g = o._geom;
+        if (!g || g.kind === 'invalid') continue;
+        if (g.kind === 'polygon') {
+          const pts = g.points;
+          hit = pointInPoly(wx, wy, pts);
+          if (!hit) {
+            for (let i = 0; i < pts.length; i++) {
+              const a = pts[i], b = pts[(i + 1) % pts.length];
+              if (distToSeg(wx, wy, a[0], a[1], b[0], b[1]) <= tol) { hit = true; break; }
+            }
+          }
+        } else if (g.kind === 'circle') {
+          hit = Math.hypot(wx - g.cx, wy - g.cy) <= g.r + tol;
+        } else if (g.kind === 'rect') {
+          const dx = Math.abs(wx - g.cx), dy = Math.abs(wy - g.cy);
+          hit = dx <= g.halfW + tol && dy <= g.halfH + tol;
+        } else if (g.kind === 'ellipse') {
+          const dx = Math.abs(wx - g.cx), dy = Math.abs(wy - g.cy);
+          const rx = g.rx + tol, ry = g.ry + tol;
+          hit = rx > 0 && ry > 0 && (dx / rx) ** 2 + (dy / ry) ** 2 <= 1;
+        }
       } else if (it.kind === 'track') {
         if (!vis(o.layer_id)) continue;
         const w = num(o.width_mm) / 2 + tol;
@@ -505,13 +642,30 @@ export class PcbCanvas {
     // 焊盘
     for (const p of sc.pads) {
       if (!vis(p.layer_id) || !inView(p._bbox)) continue;
+      const g = p._geom || padGeometry(p);
+      if (!g || g.kind === 'invalid' || !g.bbox) continue;
       ctx.globalAlpha = alphaFor({ kind: 'pad', obj: p });
-      const x = this.sx(p.center_x_mm), y = this.sy(p.center_y_mm);
-      const w = Math.max(num(p.width_mm) * v.scale, 1), h = Math.max(num(p.height_mm) * v.scale, 1);
+      const x = this.sx(finiteNum(p.center_x_mm) ? p.center_x_mm : g.cx ?? g.bbox.x0),
+            y = this.sy(finiteNum(p.center_y_mm) ? p.center_y_mm : g.cy ?? g.bbox.y1);
       ctx.fillStyle = p.plated === false ? '#8b93a3' : layerInfo(p.layer_id).color;
       ctx.beginPath();
-      if (p.shape === 'RECT' || !p.shape) ctx.rect(x - w / 2, y - h / 2, w, h);
-      else ctx.ellipse(x, y, w / 2, h / 2, 0, 0, Math.PI * 2);
+      if (g.kind === 'polygon') {
+        // 顶点已是后端变换后的全局 mm 坐标；仅做画布 Y 翻转，绝不再次套器件旋转。
+        const pts = g.points;
+        ctx.moveTo(this.sx(pts[0][0]), this.sy(pts[0][1]));
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(this.sx(pts[i][0]), this.sy(pts[i][1]));
+        ctx.closePath();
+      } else if (g.kind === 'circle') {
+        ctx.arc(this.sx(g.cx), this.sy(g.cy), Math.max(g.r * v.scale, 0.5), 0, Math.PI * 2);
+      } else if (g.kind === 'rect') {
+        const px = this.sx(g.cx), py = this.sy(g.cy);
+        const w = Math.max(g.halfW * 2 * v.scale, 1), h = Math.max(g.halfH * 2 * v.scale, 1);
+        ctx.rect(px - w / 2, py - h / 2, w, h);
+      } else {
+        const px = this.sx(g.cx), py = this.sy(g.cy);
+        const rx = Math.max(g.rx * v.scale, 0.5), ry = Math.max(g.ry * v.scale, 0.5);
+        ctx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2);
+      }
       ctx.fill();
       const hw = num(p.hole_width_mm) * v.scale, hh = num(p.hole_height_mm) * v.scale;
       if (hw > 0.5 && hh > 0.5) {

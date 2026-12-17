@@ -233,7 +233,7 @@ class LauncherBoundaryTests(unittest.TestCase):
 
 
 class ChromiumFrontendTests(unittest.TestCase):
-    def test_real_chrome_cdp_frontend_regressions(self):
+    def _run_chrome_script(self, script_name: str, summary_pattern: str):
         if os.environ.get("EPRJ3_SKIP_BROWSER") == "1":
             self.skipTest("EPRJ3_SKIP_BROWSER=1")
         node = shutil.which("node")
@@ -246,13 +246,20 @@ class ChromiumFrontendTests(unittest.TestCase):
         ]
         if not node or not any(p and Path(p).is_file() for p in browsers):
             self.skipTest("未找到 Node 或 Chrome/Edge，真实浏览器层未执行")
-        script = ROOT / "tests" / "studio_frontend_chromium.mjs"
+        script = ROOT / "tests" / script_name
         env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
         proc = subprocess.run([node, str(script)], cwd=ROOT, env=env, capture_output=True,
                               text=True, encoding="utf-8", errors="replace", timeout=180)
         details = f"exit={proc.returncode}\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
         self.assertEqual(proc.returncode, 0, details)
-        self.assertRegex(proc.stdout, r"Chromium CDP: \d+ passed, 0 failed", details)
+        self.assertRegex(proc.stdout, summary_pattern, details)
+
+    def test_real_chrome_cdp_frontend_regressions(self):
+        self._run_chrome_script("studio_frontend_chromium.mjs", r"Chromium CDP: \d+ passed, 0 failed")
+
+    def test_real_chrome_polygon_and_standalone_regression(self):
+        """v0.3.1:合成双板 fixture 真实 Chrome 验证原生 POLYGON 与 standalone 渲染/命中。"""
+        self._run_chrome_script("studio_geometry_chromium.mjs", r"Studio geometry CDP: \d+ passed, 0 failed")
 
 
 if __name__ == "__main__":

@@ -105,6 +105,37 @@ function fmtLen(mm) {
   if (typeof mm !== 'number' || !isFinite(mm)) return '—';
   return S.settings.unit === 'mil' ? `${(mm / MM_PER_MIL).toFixed(1)} mil` : `${mm.toFixed(3)} mm`;
 }
+const finiteNum = v => typeof v === 'number' && Number.isFinite(v);
+function isStandalonePad(p) { return !p.component_id || p.source === 'standalone'; }
+function padDisplayLabel(p) {
+  if (isStandalonePad(p)) return p.num != null ? `独立焊盘 #${p.num}` : '独立焊盘';
+  const designator = p.component_designator || '—';
+  return p.num != null ? `${designator}:${p.num}` : designator;
+}
+function padGeometryKind(p) {
+  const shape = String(p.shape || '').toUpperCase();
+  if (p.geometry_type === 'polygon') {
+    const n = Array.isArray(p.polygon_points_mm) ? p.polygon_points_mm.length : 0;
+    return `线性多边形 · ${n} 顶点`;
+  }
+  if (p.geometry_type === 'circle') return '圆形路径';
+  return shape || '—';
+}
+function padSizeInfo(p) {
+  const native = p.geometry_type === 'polygon' || p.geometry_type === 'circle' || String(p.shape || '').toUpperCase() === 'POLYGON';
+  if (!native && finiteNum(p.width_mm) && finiteNum(p.height_mm)) {
+    return { label: '尺寸', w: p.width_mm, h: p.height_mm };
+  }
+  const b = p.bbox_mm;
+  if (Array.isArray(b) && b.length >= 4 && b.slice(0, 4).every(finiteNum)) {
+    const w = b[2] - b[0], h = b[3] - b[1];
+    if (finiteNum(w) && finiteNum(h) && w >= 0 && h >= 0 && w + h > 0) return { label: '外接框', w, h };
+  }
+  if (finiteNum(p.width_mm) && finiteNum(p.height_mm)) {
+    return { label: '尺寸', w: p.width_mm, h: p.height_mm };
+  }
+  return null;
+}
 const STATUS_ICONS = Object.freeze({
   PASS: ['i-check', 'PASS'], FAIL: ['i-x', 'FAIL'], INCONCLUSIVE: ['i-help', 'INCONCL.'],
   ERROR: ['i-alert', 'ERROR'], SKIP: ['i-dash', 'SKIP'],
@@ -482,7 +513,8 @@ function decorateEntry(e) {
       if (cb && ca) { e.from = [cb.comp.x_mm, cb.comp.y_mm]; e.to = [ca.comp.x_mm, ca.comp.y_mm]; }
     } else if (e.kind === 'pad') {
       const pb = S.padMaps.before.get(e.object_id), pa = S.padMaps.after.get(e.object_id);
-      e.designator = (pa || pb)?.component_designator || e.sourceDesignator || e.object_id;
+      const pp = pa || pb;
+      e.designator = pp?.component_designator || e.sourceDesignator || (pp ? padDisplayLabel(pp) : e.object_id);
       e.bboxBefore = pb?._bbox; e.bboxAfter = pa?._bbox;
       if (pb && pa) { e.from = [pb.center_x_mm, pb.center_y_mm]; e.to = [pa.center_x_mm, pa.center_y_mm]; }
     } else {
@@ -866,7 +898,7 @@ function inspObject() {
   if (S.selection.length > 1) {
     const names = S.selection.map(s => {
       const f = findObj(s.kind, s.id);
-      return f?.ci?.comp.designator || f?.pad?.component_designator + ':' + f?.pad?.num || s.id;
+      return f?.ci?.comp.designator || (f?.pad ? padDisplayLabel(f.pad) : s.id);
     });
     return `<div class="insp-sec"><div class="insp-title"><svg class="ic"><use href="#i-box"/></svg>框选结果<span class="tag mono">${S.selection.length} 个器件</span></div>
       <div class="kv">${kv('位号', esc(names.join(', ')), 'mono')}</div>
@@ -878,9 +910,11 @@ function inspObject() {
       const sc = S.scenes.after || S.scenes.before;
       const pads = (sc?.pads || []).filter(p => p.net_name === S.netName);
       const tracks = (sc?.tracks || []).filter(t => t.net_name === S.netName);
+      const designators = [...new Set(pads.filter(p => p.component_designator).map(p => p.component_designator))];
+      const standaloneCount = pads.filter(p => isStandalonePad(p)).length;
       return `<div class="insp-sec"><div class="insp-title"><svg class="ic"><use href="#i-net"/></svg>网络高亮</div>
         <div class="kv">${kv('网络', esc(S.netName), 'mono teal')}${kv('焊盘', pads.length, 'mono')}${kv('走线', tracks.length, 'mono')}
-        ${kv('连接位号', esc([...new Set(pads.map(p => p.component_designator))].join(', ')), 'mono')}</div>
+        ${kv('连接位号', esc(designators.join(', ') || '—'), 'mono')}${standaloneCount ? kv('独立焊盘', standaloneCount, 'mono') : ''}</div>
         <div class="insp-note">再次点击网络列表项或按 Esc 取消高亮。</div></div>`;
     }
     return '<div class="insp-empty">在画布或左侧列表中选择对象<br>查看属性、创建断言、定位失败测试</div>';
@@ -925,18 +959,22 @@ function inspObject() {
     if (!f) return '';
     const p = f.pad;
     const li = layerInfo(p.layer_id);
+    const standalone = isStandalonePad(p);
+    const size = padSizeInfo(p);
     return `<div class="insp-sec"><div class="insp-title"><svg class="ic"><use href="#i-target"/></svg>焊盘属性<span class="tag mono">${esc(f.side)}</span></div>
       <div class="kv">
-        ${kv('所属器件', esc(p.component_designator), 'mono teal')}${kv('编号', esc(p.num), 'mono')}
-        ${kv('网络', esc(p.net_name), 'mono')}${kv('形状', esc(p.shape), 'mono')}
-        ${kv('尺寸', `${fmtLen(p.width_mm)} × ${fmtLen(p.height_mm)}`, 'mono')}
+        ${kv('所属器件', standalone ? '独立焊盘（无器件归属）' : esc(p.component_designator ?? '—'), 'mono teal')}${kv('编号', esc(p.num ?? '—'), 'mono')}
+        ${kv('网络', esc(p.net_name ?? '—'), 'mono')}${kv('形状', esc(p.shape ?? '—'), 'mono')}${kv('几何', esc(padGeometryKind(p)), 'mono')}
+        ${kv(size?.label || '尺寸', size ? `${fmtLen(size.w)} × ${fmtLen(size.h)}` : '按实际轮廓', 'mono')}
         ${kv('孔', p.hole_width_mm > 0 ? `${fmtLen(p.hole_width_mm)} × ${fmtLen(p.hole_height_mm)}` : '无孔', 'mono')}
         ${kv('中心', `${fmtLen(p.center_x_mm)}, ${fmtLen(p.center_y_mm)}`, 'mono')}
         ${kv('电镀', p.plated ? '是' : '否')}
         ${kv('层', esc(li.name))}${kv('类型', esc(p.pad_type), 'mono')}
         ${kv('来源', `${esc(p.source)} · ${esc(p.file)}:${p.line ?? '—'}`, 'mono')}
       </div>
-      <div class="insp-actions"><button class="btn btn-sm" id="ia-goto-comp"><svg class="ic"><use href="#i-chip"/></svg>选中所属器件</button></div></div>`;
+      ${standalone ? '<div class="insp-note">该焊盘直接属于当前 PCB 板，不归属任何器件；不参与器件位置/封装断言。</div>'
+        : '<div class="insp-actions"><button class="btn btn-sm" id="ia-goto-comp"><svg class="ic"><use href="#i-chip"/></svg>选中所属器件</button></div>'}
+    </div>`;
   }
   if (sel.kind === 'track') {
     const sc = S.scenes.after || S.scenes.before;
@@ -1278,7 +1316,7 @@ function renderInspector() {
   });
   bind('ia-goto-comp', () => {
     const p = findObj('pad', S.selection[0]?.id)?.pad;
-    if (p) setSelection([{ kind: 'component', id: p.component_id }], true);
+    if (p && p.component_id) setSelection([{ kind: 'component', id: p.component_id }], true);
   });
   bind('ia-focus-test', () => S.selTest && selectTest(S.selTest.id, true));
   bind('ia-apply-test', () => {
@@ -1679,9 +1717,10 @@ function tooltipFor(hit) {
       row('网络', o.nets.join(', ') || '—');
   }
   if (hit.kind === 'pad') {
-    return `<div class="t-title">${esc(o.component_designator)}:${esc(o.num)}</div>` +
-      row('网络', o.net_name || '—') + row('形状', o.shape) +
-      row('尺寸', `${fx(o.width_mm, 2)}×${fx(o.height_mm, 2)}mm`) +
+    const size = padSizeInfo(o);
+    return `<div class="t-title">${esc(padDisplayLabel(o))}</div>` +
+      row('网络', o.net_name || '—') + row('形状', o.shape || '—') + row('几何', padGeometryKind(o)) +
+      (size ? row(size.label, `${fx(size.w, 2)}×${fx(size.h, 2)}mm`) : row('尺寸', '按实际轮廓')) +
       (o.hole_width_mm > 0 ? row('孔', `${fx(o.hole_width_mm, 2)}mm`) : '');
   }
   if (hit.kind === 'track') {

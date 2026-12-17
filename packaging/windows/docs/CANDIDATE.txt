@@ -1,18 +1,18 @@
-EPRJ3 Doctor Studio 0.3.0 — 未签名修复预发行（unsigned prerelease）
+EPRJ3 Doctor Studio 0.3.1 — 未签名修复预发行（unsigned prerelease）
 ================================================================
 
 版本与状态
 ----------
-- 产品版本：0.3.0（Python 包版本与两个主 EXE 的 FileVersion 0.3.0.0 /
-  ProductVersion 0.3.0 一致）。
-- 默认发行构建标识：release-0.3.0（BuildTag 由包 __version__ 推导）。
-- 状态：GitHub unsigned Pre-release 修复版本的发布包所附说明；本说明文件随包分发。
+- 产品版本：0.3.1（Python 包版本与两个主 EXE 的 FileVersion 0.3.1.0 /
+  ProductVersion 0.3.1 一致）。
+- 默认发行构建标识：release-0.3.1（BuildTag 由包 __version__ 推导）。
+- 状态：GitHub unsigned Pre-release 修复版本的发布包所附说明；本补丁候选待维护者确认发布。本说明文件随包分发。
   不代表已经通过独立技术验收或正式稳定版验收。
 
 来源与追溯
 ----------
-- 来源：eprj3-doctor v0.3.0 源码树（src、Windows 启动层、打包脚本与署名样例）。
-- 对应版本标识：`v0.3.0`（构建标识 `release-0.3.0`）；包内
+- 来源：eprj3-doctor v0.3.1 源码树（src、Windows 启动层、打包脚本与署名样例）。
+- 对应版本标识：`v0.3.1`（构建标识 `release-0.3.1`）；包内
   _internal/_build_info.json 记录构建时 head_commit、base_commit、
   build_tag、working_tree_dirty、dirty_files、input_fingerprint 与逐文件 SHA256 清单。
 - 若 working_tree_dirty=true、存在 dirty_files，或源码输入与 input_manifest
@@ -22,13 +22,15 @@ EPRJ3 Doctor Studio 0.3.0 — 未签名修复预发行（unsigned prerelease）
 
 随包复核范围（不替代独立验收）
 ------------------------------
-- 本版重点：原生 POLYGON 焊盘 path 的严格校验与几何保留、全图元有限小数
-  zIndex 兼容、UNSUPPORTED_NATIVE_VARIANT 与 MALFORMED 分流、规则不可判定披露。
-- Python unittest/回归覆盖：语法正反例、真实原生边界、coverage/CLI 阻断、
-  焊盘几何与基线/修复契约回归，以及打包工具链、版本资源、输入清单、
-  wheel 元数据与包哈希校验。
+- 本版重点：Studio 画布与命中层消费原生 POLYGON 的 bbox_mm / polygon_points_mm /
+  circle_mm，恢复 CIRCLE path 与 linear polygon 的真实轮廓；按板/文档作用域保留
+  standalone 独立焊盘；器件外框、检查器、悬停提示、网络高亮与差异定位不再把
+  width_mm/height_mm=null 当成 0 尺寸。
+- Python unittest/真实 Chrome 回归覆盖：双板合成 fixture 的计数、像素轮廓、bbox、
+  命中、选中/悬停检查器、板切换作用域和无 JS 错误，以及打包工具链、版本资源、
+  输入清单、wheel 元数据与包哈希校验。
 - Windows x64 onedir 构建使用锁定 CPython 3.11.9 与固定构建依赖；随包核对
-  两个 EXE 的 0.3.0 版本资源、包内 SHA256SUMS.txt、_build_info.json
+  两个 EXE 的 0.3.1 版本资源、包内 SHA256SUMS.txt、_build_info.json
   与 ZIP 内容。实际结果以对应提交的重新构建与验证记录为准。
 
 尚未完成 / 本包不作的声明
@@ -39,7 +41,7 @@ EPRJ3 Doctor Studio 0.3.0 — 未签名修复预发行（unsigned prerelease）
   mock/回归通过不等同于真实客户端验证。
 - 未在全新、无开发环境的 Windows 10/11 虚拟机完成解压、启动、浏览器交互
   与全路径端到端复验。
-- 未对 0.3.0 重新实测各模型厂商的 AI 兼容性矩阵；可选 AI 解读默认关闭，
+- 未对 0.3.1 重新实测各模型厂商的 AI 兼容性矩阵；可选 AI 解读默认关闭，
   其可用性不构成本次预发行的已验收声明。
 - 未由独立第三方完成技术验收；签名保留为未完成项，撤回流程未演练。
 - 曲线 POLYGON path（ARC/CARC/C）及未知新焊盘形状当前按
@@ -48,4 +50,4 @@ EPRJ3 Doctor Studio 0.3.0 — 未签名修复预发行（unsigned prerelease）
 核心说明
 --------
 - 核心引擎离线确定性检查，不依赖大模型；可选 AI 解读默认关闭。
-- 本说明与本地测试记录仅供复核该 0.3.0 unsigned Pre-release，不表示通过独立验收或正式稳定版认证。
+- 本说明与本地测试记录仅供复核该 0.3.1 unsigned prerelease 候选，不表示通过独立验收或正式稳定版认证。

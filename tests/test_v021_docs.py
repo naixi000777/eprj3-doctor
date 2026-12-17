@@ -62,12 +62,12 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
     def test_real_release_identity_and_assets_are_locked(self) -> None:
         status = read("docs/RELEASE_STATUS.md")
         notes = read("docs/RELEASE_NOTES.md")
-        acc = read("ACCEPTANCE.md")
-        readme = read("README.md")
+        acc = read("docs/history/ACCEPTANCE_v0.2.2.md")
+        readme = read("docs/history/README_v0.3.0.md")
         self.assertEqual(status.splitlines()[0], "# 当前发布与证据状态（v0.2.2 已发布回填）")
         self.assertIn("v0.2.2 公开发行说明（unsigned prerelease）", notes.splitlines()[0])
-        self.assertIn("v0.2.2 已发布验收台账（unsigned prerelease）", acc.splitlines()[0])
-        for rel, text in (("README.md", readme), ("ACCEPTANCE.md", acc),
+        self.assertIn("v0.2.2 已发布验收台账（unsigned prerelease）", acc)
+        for rel, text in (("docs/history/README_v0.3.0.md", readme), ("docs/history/ACCEPTANCE_v0.2.2.md", acc),
                           ("docs/RELEASE_STATUS.md", status), ("docs/RELEASE_NOTES.md", notes)):
             with self.subTest(doc=rel):
                 for phrase in ("v0.2.2", "已发布", "unsigned prerelease", V022_COMMIT, V022_TAG_OBJECT,
@@ -91,7 +91,8 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
         self.assertIn("EPRJ3 Doctor Studio 0.2.2 - baseline trust, pin precision and provenance cleanup (unsigned prerelease)", status)
 
     def test_actual_verification_clone_wheel_windows_provenance_and_ci(self) -> None:
-        rels = ("README.md", "ACCEPTANCE.md", "docs/RELEASE_STATUS.md", "docs/RELEASE_NOTES.md")
+        rels = ("docs/history/README_v0.3.0.md", "docs/history/ACCEPTANCE_v0.2.2.md",
+                "docs/RELEASE_STATUS.md", "docs/RELEASE_NOTES.md")
         for rel in rels:
             text = read(rel)
             with self.subTest(doc=rel):
@@ -132,9 +133,9 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
 
     def test_static_version_stable_wheel_readme_and_old_wheel_history(self) -> None:
         pyproject = read("pyproject.toml")
-        self.assertRegex(pyproject, r'(?m)^version = "0\.3\.0"$')
+        self.assertRegex(pyproject, r'(?m)^version = "0\.3\.1"$')
         self.assertRegex(pyproject, r'(?m)^readme = "packaging/PYPI_README\.md"$')
-        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.3\.0"$')
+        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.3\.1"$')
         stable = read("packaging/PYPI_README.md")
         self.assertTrue(stable.startswith("# EPRJ3 Doctor\n"))
         for heading in ("## 主要能力", "## 安装", "## 基本用法", "## 兼容性",
@@ -142,7 +143,8 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
             self.assertIn(heading, stable)
         for temporal in ("尚未发布", "当前阶段", "发布状态", "待发布", "草案", "v0.2.1"):
             self.assertNotIn(temporal, stable)
-        for rel in ("README.md", "ACCEPTANCE.md", "docs/RELEASE_STATUS.md", "docs/RELEASE_NOTES.md"):
+        for rel in ("docs/history/README_v0.3.0.md", "docs/history/ACCEPTANCE_v0.2.2.md",
+                    "docs/RELEASE_STATUS.md", "docs/RELEASE_NOTES.md"):
             text = read(rel)
             with self.subTest(doc=rel):
                 self.assertIn("packaging/PYPI_README.md", text)
@@ -156,11 +158,12 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
         self.assertIn("内部 sdist 未发布", status)
         self.assertIn("provenance 扫 115 文件 PASS", status)
         candidate = read("packaging/windows/docs/CANDIDATE.txt")
-        self.assertIn("EPRJ3 Doctor Studio 0.3.0", candidate)
+        self.assertIn("EPRJ3 Doctor Studio 0.3.1", candidate)
         self.assertNotIn("0.2.1", candidate)
 
     def test_v022_fixes_bom_boundary_and_model_real_limits_retained(self) -> None:
-        for rel in ("README.md", "ACCEPTANCE.md", "docs/RELEASE_STATUS.md", "docs/RELEASE_NOTES.md"):
+        for rel in ("docs/history/README_v0.3.0.md", "docs/history/ACCEPTANCE_v0.2.2.md",
+                    "docs/RELEASE_STATUS.md", "docs/RELEASE_NOTES.md"):
             text = read(rel)
             with self.subTest(doc=rel):
                 for phrase in ("N-01", "C-R09", "v4", "raw_board_uuid", "snapshot_semantic_inconsistency",
@@ -220,7 +223,10 @@ class V022LicensingAndProvenanceDocsTests(unittest.TestCase):
         self.assertTrue((REPO / "scripts/verify_provenance.py").is_file())
 
     def test_docs_describe_current_migration_final_scan_and_history_boundaries(self) -> None:
-        rels = ("README.md", "ACCEPTANCE.md", "THIRD_PARTY_NOTICES.md", "docs/RELEASE_STATUS.md",
+        # v0.2.2 时点的 README / ACCEPTANCE 原文迁入 docs/history；当前主 README/验收表
+        # 不再重复旧 provenance/隐私长文，只保留摘要与入口（另有 v0.3.1 当前口径测试）。
+        rels = ("docs/history/README_v0.3.0.md", "docs/history/ACCEPTANCE_v0.2.2.md",
+                "THIRD_PARTY_NOTICES.md", "docs/RELEASE_STATUS.md",
                 "docs/RELEASE_NOTES.md", "docs/legal/THIRD_PARTY_PROVENANCE.md",
                 "docs/legal/THIRD_PARTY_LICENSES.md", "docs/legal/PRIVACY_AND_PROVENANCE.md")
         for rel in rels:
@@ -275,7 +281,7 @@ class V022LicensingAndProvenanceDocsTests(unittest.TestCase):
         for digest in V021_ASSETS.values():
             self.assertIn(digest, hist)
             self.assertIn(digest, read("docs/RELEASE_STATUS.md"))
-            self.assertIn(digest, read("ACCEPTANCE.md"))
+            self.assertIn(digest, read("docs/history/ACCEPTANCE_v0.2.2.md"))
         status = read("docs/RELEASE_STATUS.md")
         self.assertIn("## 5. 历史已发布 v0.2.1", status)
         self.assertIn("仅历史；不用于 v0.2.2", status)
@@ -284,7 +290,7 @@ class V022LicensingAndProvenanceDocsTests(unittest.TestCase):
         self.assertIn("265", status)
         self.assertIn("1001", status)
         self.assertIn("999", status)
-        acc = read("ACCEPTANCE.md")
+        acc = read("docs/history/ACCEPTANCE_v0.2.2.md")
         self.assertIn("## C. 历史已发布 v0.2.1", acc)
         self.assertIn("旧 v0.2.1 wheel 内嵌预发布草案长描述不改", acc)
         hist0 = read("docs/release/V0.2.0_RELEASE_NOTES.md")
@@ -349,7 +355,8 @@ class V022EvidencePrivacyDocsTests(unittest.TestCase):
         self.assertFalse(any(old in "\n".join(manifest) for old in withheld_old))
 
     def test_docs_describe_7_withdrawal_and_history_not_erased(self) -> None:
-        for rel in ("README.md", "ACCEPTANCE.md", "docs/RELEASE_STATUS.md", "docs/RELEASE_NOTES.md",
+        for rel in ("docs/history/README_v0.3.0.md", "docs/history/ACCEPTANCE_v0.2.2.md",
+                    "docs/RELEASE_STATUS.md", "docs/RELEASE_NOTES.md",
                     "docs/legal/PRIVACY_AND_PROVENANCE.md"):
             text = read(rel)
             with self.subTest(doc=rel):
@@ -397,6 +404,8 @@ class V022DocumentationLinkTests(unittest.TestCase):
     def test_changed_docs_have_no_broken_relative_links(self) -> None:
         docs = [
             "README.md", "ACCEPTANCE.md", "THIRD_PARTY_NOTICES.md",
+            "docs/history/README.md", "docs/history/README_v0.3.0.md", "docs/history/ACCEPTANCE_v0.2.2.md",
+            "docs/release/V0.3.1_RELEASE_NOTES.md",
             "docs/RELEASE_STATUS.md", "docs/RELEASE_NOTES.md",
             "docs/release/V0.2.1_RELEASE_NOTES.md", "docs/release/V0.2.0_RELEASE_NOTES.md",
             "docs/release/REPAIR_RELEASE_DRAFT.md", "docs/final/product/VERSION_RELATIONS.md",
