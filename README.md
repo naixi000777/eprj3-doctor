@@ -6,11 +6,13 @@
 
 > 参赛赛事：嘉立创「AI 驱动硬件开发工具生态热身赛」· 工具生态赛道（[赛事主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)）。
 > 自有代码许可证：[MIT](LICENSE)。环境：Python 3.10+（核心运行时零第三方依赖）。上游仓库：[naixi000777/eprj3-doctor](https://github.com/naixi000777/eprj3-doctor)。
-> **现行状态唯一入口：[发布与证据状态](docs/RELEASE_STATUS.md)。** **v0.2.2 已作为 unsigned prerelease（未签名 GitHub Pre-release）公开发行**：最终发布源码提交 **`c27e1f0cbb15877b12d82a85b1dda69f6331e876`**，annotated tag `v0.2.2` 对象 **`ed3dfad021dda8a7a6e8f45088023c6ac42dde28`** 解引用该提交，[Release id 486751144](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2)（`prerelease=true`、`draft=false`）；正式说明见 [v0.2.2 公开发行说明](docs/RELEASE_NOTES.md)。**历史 v0.2.1 已发布**（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id `486652121`），见 [v0.2.1 历史公开发行说明](docs/release/V0.2.1_RELEASE_NOTES.md)；历史 v0.2.0 见 [v0.2.0 历史发行说明](docs/release/V0.2.0_RELEASE_NOTES.md)。v0.2.2 两 EXE 实测 `NotSigned`/`timestamped=false`；签名不作为本轮目标/成果，不称已签名、正式稳定版或全部/独立验收完成。本页标「历史」的数字只适用于对应旧版本，不能与 v0.2.2 混算。
+> **现行发布：v0.3.0 原生兼容修复已作为 unsigned prerelease 公开发行**（源码 `30d324e84332a707f0ce662615e3dc736aaf3d36`、tag `v0.3.0`、Release `486827534`）：真实板原生 POLYGON 焊盘与有限小数 zIndex 兼容，11 个 pinned 真实工程全 FULL/PARSE=0；详见 [v0.3.0 兼容修复发行说明](docs/release/V0.3.0_RELEASE_NOTES.md) 与 [发布与证据状态](docs/RELEASE_STATUS.md)。两 EXE 仍为 `NotSigned`、无受信时间戳，不称正式稳定版或独立验收完成。
+>
+> **以下为冻结的历史 v0.2.2 发布记录（已由 v0.3.0 替代）：** **v0.2.2 已作为 unsigned prerelease（未签名 GitHub Pre-release）公开发行**：最终发布源码提交 **`c27e1f0cbb15877b12d82a85b1dda69f6331e876`**，annotated tag `v0.2.2` 对象 **`ed3dfad021dda8a7a6e8f45088023c6ac42dde28`** 解引用该提交，[Release id 486751144](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2)（`prerelease=true`、`draft=false`）；正式说明见 [v0.2.2 公开发行说明](docs/RELEASE_NOTES.md)。**历史 v0.2.1 已发布**（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id `486652121`），见 [v0.2.1 历史公开发行说明](docs/release/V0.2.1_RELEASE_NOTES.md)；历史 v0.2.0 见 [v0.2.0 历史发行说明](docs/release/V0.2.0_RELEASE_NOTES.md)。v0.2.2 两 EXE 实测 `NotSigned`/`timestamped=false`；签名不作为本轮目标/成果，不称已签名、正式稳定版或全部/独立验收完成。本页标「历史」的数字只适用于对应旧版本，不能与 v0.3.0 或 v0.2.2 混算。
 
 ## 当前版本状态
 
-| 对象 | 真实状态（v0.2.2 已发布回填） |
+| 对象 | v0.2.2 历史发布事实（现行 v0.3.0 见上方发行说明） |
 |---|---|
 | 已发布 v0.2.2（unsigned prerelease） | 最终发布源码提交 **`c27e1f0cbb15877b12d82a85b1dda69f6331e876`** 已推送；annotated tag **`v0.2.2`** 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28` 解引用该提交并已推送；GitHub Release **id 486751144**，<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2>，标题 `EPRJ3 Doctor Studio 0.2.2 - baseline trust, pin precision and provenance cleanup (unsigned prerelease)`，`prerelease=true`、`draft=false`，5 个实际资产。两 EXE 实测 `NotSigned`/`timestamped=false`。 |
 | 产品版本、wheel 与长描述 | 静态版本 **0.2.2**；`pyproject.toml` `readme = "packaging/PYPI_README.md"` 稳定包装说明已根治新 wheel 内嵌发布状态。从 tag 洁净克隆 `python -m build` 实构，`verify_pypi_metadata.py` PASS（Name eprj3-doctor、Version 0.2.2、Requires-Python>=3.10、License MIT、text/markdown）；安装后 METADATA Description 稳定 **4768 chars**、无禁词。隔离 venv `--no-index --no-deps` 安装后导入 site-packages、`__version__`/METADATA/CLI 均 **0.2.2**；隔离安装上 N-01/pin/lowrisk **37 tests OK**。内部 sdist 未发布，provenance 扫 115 文件 PASS。旧 v0.2.1 wheel 不改，其内嵌长描述为构建时冻结预发布草案、版本字段 0.2.1 正确，属历史附件。 |

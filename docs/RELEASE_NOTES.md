@@ -2,6 +2,8 @@
 
 #嘉立创EDA AI生态热身赛
 
+> **历史版本提示：** 本文仅记录已冻结的 **v0.2.2** 发布；现行版本为 **v0.3.0**，见 [v0.3.0 兼容修复发行说明](release/V0.3.0_RELEASE_NOTES.md)。
+
 > **实际发布状态：** v0.2.2 已作为 GitHub **Pre-release（unsigned prerelease，未签名预发行）** 公开发行：`prerelease=true`、`draft=false`；Release id `486751144`；地址 <https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2>；发布标题 `EPRJ3 Doctor Studio 0.2.2 - baseline trust, pin precision and provenance cleanup (unsigned prerelease)`。本文是实际发布后的正式说明，不预称发布后文档回填提交的托管 CI 已绿。历史 v0.2.1 见 [v0.2.1 历史公开发行说明](release/V0.2.1_RELEASE_NOTES.md)，历史 v0.2.0 见 [v0.2.0 历史发行说明](release/V0.2.0_RELEASE_NOTES.md)，旧 CC1 仅作历史追溯。现行口径见[发布与证据状态](RELEASE_STATUS.md)。
 
 ## 1. 版本、提交、tag 与打包元数据

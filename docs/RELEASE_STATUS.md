@@ -1,5 +1,7 @@
 # 当前发布与证据状态（v0.2.2 已发布回填）
 
+> **现行版本提示（v0.3.0 已发布）：** 最新发布为 **v0.3.0 unsigned prerelease**（源码 `30d324e84332a707f0ce662615e3dc736aaf3d36`、tag 对象 `aaef1cc02212af54f4bc0c891b501127c2f62a64`、Release 数字 ID `486827534`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.0>），P0 原生 POLYGON 焊盘/有限小数 zIndex 修复与三路径证据见 [v0.3.0 兼容修复发行说明](release/V0.3.0_RELEASE_NOTES.md)。**本文件以下正文是已冻结的 v0.2.2 历史发布状态/证据，不再是当前版本口径；旧 tag、附件与历史数字均不改。**
+
 > **当前状态：v0.2.2 修复候选已作为 unsigned prerelease（未签名 GitHub Pre-release）公开发行。** 最终发布源码提交 **`c27e1f0cbb15877b12d82a85b1dda69f6331e876`** 已推送到 `main`；annotated tag **`v0.2.2`** 对象 **`ed3dfad021dda8a7a6e8f45088023c6ac42dde28`** 解引用到该提交并已推送。GitHub Release **id `486751144`**：[`v0.2.2`](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2)，标题 `EPRJ3 Doctor Studio 0.2.2 - baseline trust, pin precision and provenance cleanup (unsigned prerelease)`，`prerelease=true`、`draft=false`，实际 5 个资产。发布身份为 unsigned prerelease：Windows 两 EXE 实测 `NotSigned`、`timestamped=false`，不称已签名、正式稳定版或全部/独立验收完成。本文及发布后文档回填不改已发布源码、tag、附件或哈希。
 
 ## 1. 已发布身份与资产（v0.2.2 实际发布事实）
