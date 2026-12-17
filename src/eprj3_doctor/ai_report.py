@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from .rules_config import DEFAULT_RULES_CONFIG
 
@@ -49,6 +49,67 @@ class AiReportError(RuntimeError):
     def __init__(self, message: str, *, response_body: str | None = None) -> None:
         super().__init__(message)
         self.response_body = response_body
+
+
+def _redact_text(value: str, secret: str) -> str:
+    return value.replace(secret, "[REDACTED]") if secret else value
+
+
+def _redact_obj(value: Any, secret: str) -> Any:
+    """服务端回显或异常文本也不把 API key 带入报告/归档。"""
+    if not secret:
+        return value
+    if isinstance(value, str):
+        return _redact_text(value, secret)
+    if isinstance(value, dict):
+        return {k: _redact_obj(v, secret) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_redact_obj(v, secret) for v in value]
+    return value
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """拒绝一切 HTTP 重定向并先校验 Location，绝不复用携带 Bearer 的请求。
+
+    urllib 默认 RedirectHandler 会复制 Authorization 到新目标；即使限制为同源，
+    重定向本身也不是诊断请求所需能力。默认 opener 中本处理器替换标准实现。
+    """
+
+    def redirect_request(  # type: ignore[override]
+        self,
+        req: urllib.request.Request,
+        fp: Any,
+        code: int,
+        msg: str,
+        headers: Any,
+        newurl: str,
+    ) -> None:
+        location = headers.get("Location") if headers is not None else None
+        if (
+            not isinstance(location, str)
+            or not location.strip()
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in location)
+        ):
+            raise AiReportError(f"AI 接口返回 HTTP {code} 重定向，但 Location 缺失或非法；已拒绝跟随")
+        try:
+            target = urlsplit(urljoin(req.full_url, location.strip()))
+            origin = urlsplit(req.full_url)
+            valid_target = (
+                target.scheme.lower() in ("http", "https")
+                and bool(target.hostname)
+                and target.username is None
+                and target.password is None
+            )
+        except ValueError as exc:
+            raise AiReportError(f"AI 接口返回 HTTP {code} 重定向，但 Location 无法解析；已拒绝跟随") from exc
+        if not valid_target:
+            raise AiReportError(f"AI 接口返回 HTTP {code} 非法重定向目标；已拒绝跟随")
+        if origin.scheme.lower() == "https" and target.scheme.lower() == "http":
+            raise AiReportError(f"AI 接口返回 HTTP {code} HTTPS→HTTP 降级重定向；已拒绝跟随")
+        # 不创建新的 Request，从而不转发 Authorization / POST body 到任何新目标。
+        raise AiReportError(
+            f"AI 接口返回 HTTP {code} 重定向；已拒绝跟随（防止 Authorization 跨源或降级转发）"
+        )
 
 
 def utc_now_iso() -> str:
@@ -88,11 +149,15 @@ def resolve_ai_config(
 
 def _validate_api_base(api_base: str) -> None:
     """URL 安全检查：非 localhost/127.0.0.1 的 http:// 一律拒绝（要求 https）。"""
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in api_base):
+        raise AiReportError("AI 接口地址无效：包含控制字符")
     parts = urlsplit(api_base)
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise AiReportError(
             f"AI 接口地址无效：{api_base!r}（应为 https://host/v1 形式的 OpenAI 兼容 base url）"
         )
+    if parts.username is not None or parts.password is not None:
+        raise AiReportError("AI 接口地址无效：不接受内嵌用户名/密码，凭据仅通过 Authorization 头发送")
     if parts.scheme == "http" and parts.hostname.lower() not in _LOOPBACK_HTTP_HOSTS:
         raise AiReportError(
             f"AI 接口地址必须使用 https：{api_base!r}"
@@ -290,22 +355,27 @@ def request_ai_analysis(
         ),
         method="POST",
     )
+    # 仅使用本项目构造、替换了 RedirectHandler 的 opener；不调用默认跟随重定向的 urlopen。
+    opener = urllib.request.build_opener(_NoRedirectHandler())
 
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with opener.open(req, timeout=timeout) as resp:
             raw_text = resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
         body_text = ""
         detail = ""
         try:
             body_text = exc.read().decode("utf-8", errors="replace")
+            body_text = _redact_text(body_text, api_key)
             err_payload = json.loads(body_text)
             detail = str((err_payload.get("error") or {}).get("message") or "")
         except (ValueError, AttributeError, OSError):
             pass
+        body_text = _redact_text(body_text, api_key)
+        detail = _redact_text(detail, api_key)
         if capture is not None and body_text:
             capture["response_body"] = body_text
-        snippet = (detail or body_text or str(exc.reason) or "")[:300]
+        snippet = _redact_text(detail or body_text or str(exc.reason) or "", api_key)[:300]
         raise AiReportError(
             f"AI 接口返回 HTTP {exc.code}：{snippet or '无响应正文'}",
             response_body=body_text or None,
@@ -313,37 +383,38 @@ def request_ai_analysis(
     except urllib.error.URLError as exc:
         if isinstance(exc.reason, socket.timeout):
             raise AiReportError(f"AI 请求超时（> {timeout:g} 秒）：{url}") from exc
-        raise AiReportError(f"AI 接口网络错误：{exc.reason}（{url}）") from exc
+        raise AiReportError(f"AI 接口网络错误：{_redact_text(str(exc.reason), api_key)}（{url}）") from exc
     except socket.timeout as exc:
         raise AiReportError(f"AI 请求超时（> {timeout:g} 秒）：{url}") from exc
     except OSError as exc:
-        raise AiReportError(f"AI 接口连接失败：{exc}（{url}）") from exc
+        raise AiReportError(f"AI 接口连接失败：{_redact_text(str(exc), api_key)}（{url}）") from exc
 
     try:
         payload = json.loads(raw_text)
         content = payload["choices"][0]["message"]["content"]
     except (ValueError, KeyError, IndexError, TypeError) as exc:
+        safe_raw = _redact_text(raw_text, api_key)
         if capture is not None:
-            capture["response_body"] = raw_text
+            capture["response_body"] = safe_raw
         raise AiReportError(
-            f"AI 接口响应格式异常（缺少 choices[0].message.content）：{raw_text[:300]}",
-            response_body=raw_text,
+            f"AI 接口响应格式异常（缺少 choices[0].message.content）：{safe_raw[:300]}",
+            response_body=safe_raw,
         ) from exc
     if not isinstance(content, str) or not content.strip():
         if capture is not None:
-            capture["response_body"] = payload
-        raise AiReportError("AI 接口返回了空内容", response_body=raw_text)
+            capture["response_body"] = _redact_obj(payload, api_key)
+        raise AiReportError("AI 接口返回了空内容", response_body=_redact_text(raw_text, api_key))
 
     if capture is not None:
-        capture["response_body"] = payload
+        capture["response_body"] = _redact_obj(payload, api_key)
     result: dict[str, Any] = {
         "provider": "openai-compatible",
         "model": model,
         "api_base": api_base,
-        "content": content,
+        "content": _redact_text(content, api_key),
         "requested_at": requested_at,
     }
     usage = payload.get("usage")
     if isinstance(usage, dict) and usage:
-        result["usage"] = usage
+        result["usage"] = _redact_obj(usage, api_key)
     return result

@@ -10,14 +10,20 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import math
+import os
 import re
 import shutil
+import stat
 import subprocess
+import tempfile
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
+from .log_parser import parse_log_text
 from .project_parser import parse_eprj3_project
 
 SUPPORTED_ACTIONS = ("move_silkscreen", "set_track_width", "assign_designator")
@@ -28,10 +34,9 @@ _EDA_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "eda" / "move-si
 class EdaClientInconclusive(RuntimeError):
     """客户端环境性失败（冷启动超时/打开失败）：非规则回归，核验记 INCONCLUSIVE。"""
 
-_XY_RE = re.compile(r'"x":(-?\d+(?:\.\d+)?),"y":(-?\d+(?:\.\d+)?)')
-_WIDTH_RE = re.compile(r'"width":(-?\d+(?:\.\d+)?)')
-_VALUE_RE = re.compile(r'"value":(null|"(?:[^"\\]|\\.)*")')
 _COORD_TOL_MM = 0.001
+_SAFE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")
+_SAFE_DESIGNATOR_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$")
 
 
 def _mm_to_mil(mm: float) -> float:
@@ -45,76 +50,207 @@ def _read_text(path: Path) -> tuple[str, bool]:
 
 
 def _write_text(path: Path, text: str, bom: bool) -> None:
+    """同目录临时文件 + fsync + os.replace，避免半写入损坏工程记录。"""
     data = text.encode("utf-8")
     if bom:
         data = b"\xef\xbb\xbf" + data
-    path.write_bytes(data)
+    if _is_reparse_point(path):
+        raise ValueError("目标文件已变为重解析点/符号链接，拒绝写入")
+    try:
+        mode: int | None = stat.S_IMODE(os.stat(path, follow_symlinks=False).st_mode)
+    except OSError:
+        mode = None
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        if mode is not None:
+            os.chmod(tmp_name, mode)
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
-def _find_line(lines: list[str], object_id: str) -> int | None:
-    needle = f'"id":"{object_id}"'
-    for idx, line in enumerate(lines):
-        if needle in line:
-            return idx
-    return None
+def _is_reparse_point(path: Path) -> bool:
+    """符号链接或任意 Windows 重解析点（junction/mount point 等）。"""
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    if stat.S_ISLNK(st.st_mode):
+        return True
+    attrs = getattr(st, "st_file_attributes", 0)
+    return bool(attrs & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+
+
+def _safe_target_path(work_dir: Path, rel_file: Any) -> Path:
+    """把 target.file 限制在 work_dir 内，拒绝绝对/../UNC/ADS/重解析点。"""
+    if not isinstance(rel_file, str) or not rel_file.strip():
+        raise ValueError("缺少 target.file")
+    if any(ord(ch) < 32 or ch == "\x7f" for ch in rel_file):
+        raise ValueError("target.file 含非法控制字符")
+    win = PureWindowsPath(rel_file)
+    posix = PurePosixPath(rel_file)
+    if (
+        rel_file.startswith(("/", "\\"))
+        or win.is_absolute()
+        or win.anchor
+        or win.drive
+        or posix.is_absolute()
+    ):
+        raise ValueError("target.file 必须为相对路径（拒绝绝对路径/盘符/UNC）")
+    parts = rel_file.replace("\\", "/").split("/")
+    for part in parts:
+        if part in ("", ".", "..") or ":" in part:
+            raise ValueError("target.file 含非法路径分量（拒绝 ../空分量/ADS）")
+    root = work_dir.resolve(strict=True)
+    current = root
+    for part in parts:
+        current = current / part
+        if _is_reparse_point(current):
+            raise ValueError("target.file 路径包含重解析点/符号链接，拒绝访问")
+    try:
+        candidate = current.resolve(strict=True)
+    except FileNotFoundError as exc:
+        raise ValueError(f"文件不存在: {rel_file}") from exc
+    if not candidate.is_relative_to(root):
+        raise ValueError("target.file 解析后越出工作目录")
+    if not candidate.is_file():
+        raise ValueError(f"文件不存在: {rel_file}")
+    return candidate
+
+
+def _require_id(value: Any, label: str) -> str:
+    if not isinstance(value, str) or not _SAFE_ID_RE.fullmatch(value):
+        raise ValueError(f"{label} 字符集非法或为空（仅允许安全 ASCII 标识符）")
+    return value
+
+
+def _require_designator(value: Any) -> str:
+    # 位号同时作为 EDA JSON 的字符串值：先限制字符集，再由 json.dumps 编码。
+    if not isinstance(value, str) or not _SAFE_DESIGNATOR_RE.fullmatch(value):
+        raise ValueError("suggested_designator 字符集非法（拒绝引号/换行/控制字符/路径分隔符）")
+    return value
+
+
+def _finite_number(value: Any, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{label} 必须为数值")
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"{label} 必须为有限数值")
+    return result
+
+
+def _active_atoms(text: str) -> list[Any]:
+    return [atom for sec in parse_log_text(text) for atom in sec.atoms if not atom.deleted]
+
+
+def _replace_payload(raw_line: str, data: dict[str, Any]) -> str:
+    """保留记录头/行尾，仅用标准 JSON 序列化替换内层载荷。"""
+    body = raw_line.rstrip("\r\n")
+    ending = raw_line[len(body) :]
+    suffix = ""
+    if body.endswith("|"):
+        body = body[:-1]
+        suffix = "|"
+    sep = body.find("||")
+    if sep < 0:
+        raise ValueError("EDA 记录缺少 || 分隔符")
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return body[: sep + 2] + payload + suffix + ending
 
 
 def _apply_move_silkscreen(file_path: Path, action: dict[str, Any]) -> str:
     params = action["params"]
+    object_id = _require_id(params.get("object_id"), "object_id")
     text, bom = _read_text(file_path)
     lines = text.splitlines(keepends=True)
-    idx = _find_line(lines, str(params["object_id"]))
-    if idx is None:
-        raise ValueError(f"对象 {params['object_id']} 不存在（可能已被修改）")
-    m = _XY_RE.search(lines[idx])
-    if m is None:
-        raise ValueError("对象行缺少 x/y 字段")
-    cur_x_mm = float(m.group(1)) * 0.0254
-    cur_y_mm = float(m.group(2)) * 0.0254
-    if abs(cur_x_mm - float(params["from_x_mm"])) > _COORD_TOL_MM or abs(
-        cur_y_mm - float(params["from_y_mm"])
-    ) > _COORD_TOL_MM:
+    matches = [a for a in _active_atoms(text) if a.type in ("STRING", "ATTR") and a.id == object_id]
+    if not matches:
+        raise ValueError(f"对象 {object_id} 不存在（可能已被修改）")
+    if len(matches) != 1:
+        raise ValueError(f"对象 {object_id} 记录不唯一")
+    atom = matches[0]
+    if not isinstance(atom.data, dict):
+        raise ValueError("对象行缺少 JSON 载荷")
+    cur_x_mil = _finite_number(atom.data.get("x"), "当前 x")
+    cur_y_mil = _finite_number(atom.data.get("y"), "当前 y")
+    cur_x_mm = cur_x_mil * 0.0254
+    cur_y_mm = cur_y_mil * 0.0254
+    from_x = _finite_number(params.get("from_x_mm"), "from_x_mm")
+    from_y = _finite_number(params.get("from_y_mm"), "from_y_mm")
+    to_x = _finite_number(params.get("to_x_mm"), "to_x_mm")
+    to_y = _finite_number(params.get("to_y_mm"), "to_y_mm")
+    if abs(cur_x_mm - from_x) > _COORD_TOL_MM or abs(cur_y_mm - from_y) > _COORD_TOL_MM:
         raise ValueError(f"坐标漂移：当前 ({cur_x_mm:.4f},{cur_y_mm:.4f})mm 与建议 from 不符")
-    new_xy = f'"x":{_mm_to_mil(float(params["to_x_mm"]))},"y":{_mm_to_mil(float(params["to_y_mm"]))}'
-    lines[idx] = lines[idx][: m.start()] + new_xy + lines[idx][m.end() :]
+    updated = dict(atom.data)
+    updated["x"] = _mm_to_mil(to_x)
+    updated["y"] = _mm_to_mil(to_y)
+    idx = atom.winner.file_line - 1
+    lines[idx] = _replace_payload(lines[idx], updated)
     _write_text(file_path, "".join(lines), bom)
-    return f"x/y -> ({params['to_x_mm']}, {params['to_y_mm']})mm"
+    return f"x/y -> ({to_x}, {to_y})mm"
 
 
 def _apply_set_track_width(file_path: Path, action: dict[str, Any]) -> str:
     params = action["params"]
+    track_id = _require_id(params.get("track_id"), "track_id")
+    width_mm = _finite_number(params.get("width_mm"), "width_mm")
+    if width_mm <= 0:
+        raise ValueError("width_mm 必须为正数")
     text, bom = _read_text(file_path)
     lines = text.splitlines(keepends=True)
-    idx = _find_line(lines, str(params["track_id"]))
-    if idx is None:
-        raise ValueError(f"走线 {params['track_id']} 不存在")
-    m = _WIDTH_RE.search(lines[idx])
-    if m is None:
-        raise ValueError("走线行缺少 width 字段")
-    width_mil = _mm_to_mil(float(params["width_mm"]))
-    lines[idx] = lines[idx][: m.start()] + f'"width":{width_mil}' + lines[idx][m.end() :]
+    matches = [a for a in _active_atoms(text) if a.type in ("LINE", "ARC") and a.id == track_id]
+    if not matches:
+        raise ValueError(f"走线 {track_id} 不存在")
+    if len(matches) != 1:
+        raise ValueError(f"走线 {track_id} 记录不唯一")
+    atom = matches[0]
+    if not isinstance(atom.data, dict):
+        raise ValueError("走线行缺少 JSON 载荷")
+    _finite_number(atom.data.get("width"), "当前 width")
+    updated = dict(atom.data)
+    updated["width"] = _mm_to_mil(width_mm)
+    idx = atom.winner.file_line - 1
+    lines[idx] = _replace_payload(lines[idx], updated)
     _write_text(file_path, "".join(lines), bom)
-    return f"width -> {params['width_mm']}mm"
+    return f"width -> {width_mm}mm"
 
 
 def _apply_assign_designator(file_path: Path, action: dict[str, Any]) -> str:
     params = action["params"]
-    comp_id = str(params["component_id"])
-    des = str(params["suggested_designator"])
+    comp_id = _require_id(params.get("component_id"), "component_id")
+    des = _require_designator(params.get("suggested_designator"))
     text, bom = _read_text(file_path)
     lines = text.splitlines(keepends=True)
-    target_idx: int | None = None
-    for idx, line in enumerate(lines):
-        if f'"parentId":"{comp_id}"' in line and '"key":"Designator"' in line:
-            target_idx = idx
-            break
-    if target_idx is not None:
-        m = _VALUE_RE.search(lines[target_idx])
-        if m is None:
-            raise ValueError("Designator ATTR 缺少 value 字段")
-        lines[target_idx] = (
-            lines[target_idx][: m.start()] + f'"value":"{des}"' + lines[target_idx][m.end() :]
-        )
+    atoms = _active_atoms(text)
+    if not any(a.type == "COMPONENT" and a.id == comp_id for a in atoms):
+        raise ValueError(f"器件 {comp_id} 不存在")
+    matches = [
+        a
+        for a in atoms
+        if a.type == "ATTR"
+        and isinstance(a.data, dict)
+        and a.data.get("parentId") == comp_id
+        and a.data.get("key") == "Designator"
+    ]
+    if len(matches) > 1:
+        raise ValueError(f"器件 {comp_id} 存在多个 Designator ATTR，拒绝猜测")
+    if matches:
+        atom = matches[0]
+        updated = dict(atom.data)
+        updated["value"] = des
+        idx = atom.winner.file_line - 1
+        lines[idx] = _replace_payload(lines[idx], updated)
     else:
         # 追加完整必填字段的 SCH ATTR（ticket 取文件内最大值 +1）
         tickets = [int(t) for t in re.findall(r'"ticket":(\d+)', text)]
@@ -140,8 +276,21 @@ def _apply_assign_designator(file_path: Path, action: dict[str, Any]) -> str:
             "fontWeight": "normal",
             "align": "left",
         }
-        head = {"type": "ATTR", "ticket": ticket, "id": f"doctor_des_{comp_id[:12]}"}
-        lines.append(json.dumps(head, ensure_ascii=False) + "||" + json.dumps(payload, ensure_ascii=False) + "|\n")
+        used_ids = {a.id for sec in parse_log_text(text) for a in sec.atoms}
+        base = f"doctor_des_{hashlib.sha256(comp_id.encode('utf-8')).hexdigest()[:16]}"
+        new_id = base
+        suffix = 2
+        while new_id in used_ids:
+            new_id = f"{base}_{suffix}"
+            suffix += 1
+        _require_id(new_id, "新 ATTR id")
+        head = {"type": "ATTR", "ticket": ticket, "id": new_id}
+        lines.append(
+            json.dumps(head, ensure_ascii=False, separators=(",", ":"))
+            + "||"
+            + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+            + "|\n"
+        )
     _write_text(file_path, "".join(lines), bom)
     return f"Designator -> {des}"
 
@@ -269,6 +418,18 @@ def apply_actions(
     if in_place and not backup and not dry_run:
         raise ValueError("--in-place 必须配合 --backup（强制备份可回滚）")
 
+    # 受信动作只来自内置确定性规则/建议引擎，调用者提交的 risk_level/params/target
+    # 全部视为不可信输入：按 action_id 重算并与原始源工程比对，必须逐字段一致。
+    from .fix_contract import suggest_fixes
+    from .rules import run_rules
+
+    intaken_ir = parse_eprj3_project(src).to_dict()
+    trusted_actions = {
+        action["action_id"]: action
+        for action in suggest_fixes(run_rules(intaken_ir), intaken_ir)
+        if isinstance(action, dict) and isinstance(action.get("action_id"), str)
+    }
+
     work_dir = src
     backup_dir: Path | None = None
     if not dry_run:
@@ -284,32 +445,52 @@ def apply_actions(
 
     applied: list[dict[str, Any]] = []
     skipped: list[dict[str, Any]] = []
-    ir = parse_eprj3_project(work_dir).to_dict() if backend == "lceda" and not dry_run else None
     for action in actions:
+        if not isinstance(action, dict):
+            skipped.append({"action_id": None, "reason": "动作必须是 JSON 对象，须人工决策"})
+            continue
         aid = action.get("action_id")
-        kind = action.get("action")
-        if action.get("risk_level") != "safe" or kind not in SUPPORTED_ACTIONS:
+        if not isinstance(aid, str):
+            skipped.append({"action_id": None, "reason": "缺少可信 action_id，须人工决策"})
+            continue
+        target = action.get("target")
+        submitted_file = target.get("file") if isinstance(target, dict) else None
+        try:
+            file_path = _safe_target_path(work_dir, submitted_file)
+        except ValueError as exc:
+            skipped.append({"action_id": aid, "reason": f"target.file 被拒绝: {exc}"})
+            continue
+        trusted = trusted_actions.get(aid)
+        if trusted is None:
+            skipped.append({"action_id": aid, "reason": "非内置 suggest_fixes 生成的可信动作，拒绝执行"})
+            continue
+        if trusted.get("risk_level") != "safe":
+            skipped.append({"action_id": aid, "reason": "manual 或不支持的动作，须人工决策"})
+            continue
+        if action != trusted:
+            skipped.append(
+                {
+                    "action_id": aid,
+                    "reason": "动作与内置可信建议不一致（疑似参数漂移或伪造），拒绝执行",
+                }
+            )
+            continue
+        kind = trusted["action"]
+        rel_file = trusted["target"]["file"]
+        if kind not in SUPPORTED_ACTIONS:
             skipped.append({"action_id": aid, "reason": "manual 或不支持的动作，须人工决策"})
             continue
         if backend == "lceda" and kind != "move_silkscreen":
             skipped.append({"action_id": aid, "reason": "lceda 官方后端仅验证 move_silkscreen；其余动作用 --backend text"})
-            continue
-        rel_file = (action.get("target") or {}).get("file")
-        if not rel_file:
-            skipped.append({"action_id": aid, "reason": "缺少 target.file"})
-            continue
-        file_path = work_dir / rel_file
-        if not file_path.is_file():
-            skipped.append({"action_id": aid, "reason": f"文件不存在: {rel_file}"})
             continue
         if dry_run:
             applied.append({"action_id": aid, "action": kind, "file": rel_file, "detail": "dry-run 校验通过"})
             continue
         try:
             if backend == "lceda":
-                detail = _apply_move_silkscreen_lceda(work_dir, action, ir)
+                detail = _apply_move_silkscreen_lceda(work_dir, trusted, intaken_ir)
             else:
-                detail = _APPLIERS[kind](file_path, action)
+                detail = _APPLIERS[kind](file_path, trusted)
         except ValueError as exc:
             skipped.append({"action_id": aid, "reason": str(exc)})
             continue

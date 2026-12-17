@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 """原创产品图标：芯片 + 心电脉冲（Doctor 信号），石墨灰底 + 青绿强调。
 
-与 launcher/static/logo.svg 同一设计。输出 assets/app.ico（多尺寸）与
-launcher/static/logo.ico（favicon）。仅构建期使用 Pillow，运行时不依赖。
+与 launcher/static/logo.svg 同一设计。构建时用 ``--out-dir <staging assets>``
+把 app.ico/app.png/logo.ico 全部写入独立 build dir，不触碰源码树；仅在显式
+手动重新生成源图标时才省略 --out-dir（默认仍为 assets 目录）。
 """
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -41,16 +43,22 @@ def render(size: int) -> Image.Image:
     return img
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out-dir", type=Path, default=HERE, help="图标输出目录（构建期传独立 staging）")
+    args = parser.parse_args(argv)
+    out_dir = args.out_dir.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
     base = render(256)
-    ico_path = HERE / "app.ico"
+    ico_path = out_dir / "app.ico"
     base.save(ico_path, format="ICO", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
-    base.save(HERE / "app.png")
-    fav = WIN / "launcher" / "static" / "logo.ico"
-    base.save(fav, format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
+    base.save(out_dir / "app.png")
+    logo_path = out_dir / "logo.ico"
+    base.save(logo_path, format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
     print(f"[icon] {ico_path} ({ico_path.stat().st_size} bytes)")
-    print(f"[icon] {fav}")
+    print(f"[icon] {logo_path}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

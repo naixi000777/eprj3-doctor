@@ -1,0 +1,18 @@
+{
+  "schema_version": "eprj3-doctor.build-toolchain/v1",
+  "python": {
+    "implementation": "CPython",
+    "version": "3.11.9",
+    "architecture": "64-bit"
+  },
+  "build_dependencies": {
+    "pyinstaller": "6.22.3",
+    "pyinstaller-hooks-contrib": "2026.11",
+    "pywebview": "6.2.1",
+    "pythonnet": "3.2.1",
+    "clr_loader": "0.3.1",
+    "tkinterdnd2": "0.7.0",
+    "pillow": "13.0.0"
+  },
+  "pip_policy": "Do not self-upgrade pip during builds; use the venv-bundled pip with --disable-pip-version-check."
+}

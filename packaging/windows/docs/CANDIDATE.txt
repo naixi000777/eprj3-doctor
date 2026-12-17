@@ -1,14 +1,47 @@
-EPRJ3 Doctor Studio — 统一候选 competition-candidate-1
-============================================================
+EPRJ3 Doctor Studio 0.2.0 — 修复发行候选
+========================================
 
-本包为统一候选（competition-candidate-1），已整合 Windows 启动层与可靠性核心。
+版本与状态
+----------
+- 产品版本：0.2.0（Python 包版本与两个主 EXE 的 FileVersion 0.2.0.0 /
+  ProductVersion 0.2.0 一致）。
+- 默认发行构建标识：release-0.2.0（BuildTag 由包 __version__ 推导）。
+- 状态：0.2.0 修复发行候选，由本地整改构建产生；尚未公开发布，
+  不代表已经通过独立技术验收。是否转为正式发行以最终发布记录为准。
 
-- 状态：统一候选，待独立技术复验。尚未公开发布。
-- 基线：正式 RC3（commit 027030790f47238a6ea4ee0c93398bfb267fe8b6）
-  + Windows 启动层（rc3-win5 已验收）+ 可靠性核心（经独立核验与三方合并）。
-- 核心引擎离线确定性判定，不依赖大模型；可选 AI 解读默认关闭。
-- 本包供独立技术复验与评审使用；公开发布须另行授权。
+来源与追溯
+----------
+- 来源：eprj3-doctor 0.2.0 源码树（src、Windows 启动层、打包脚本与署名样例）。
+- 最终发行 tag 及对应 commit 以仓库最终发布记录/标签为准；包内
+  _internal/_build_info.json 记录构建时 head_commit、base_commit、
+  build_tag、working_tree_dirty、dirty_files、input_fingerprint 与逐文件 SHA256 清单。
+- 若 working_tree_dirty=true、存在 dirty_files，或源码输入与 input_manifest
+  不一致，则该包是含未提交修改的本地候选，不等同于最终 tag 的干净重建包。
+- 包外 build-summary.json 记录 ZIP SHA256/大小、签名状态和输入指纹；
+  包内全部文件哈希见 SHA256SUMS.txt，可用 verify_build.py 独立复算。
 
-构建追溯：_internal/_build_info.json（base_commit / input_fingerprint /
-dirty_files / build_tag）；包外 build-summary.json（ZIP SHA256 与大小）。
-包内全部文件哈希见 SHA256SUMS.txt。
+本地已复核范围（不替代独立验收）
+--------------------------------
+- Python 本地 unittest/回归：静态规则与修复契约、动作写入可信动作校验与
+  路径/原子写入边界、AI 请求重定向与密钥脱敏、演示脚本输出目录边界，
+  以及打包工具链、版本资源、输入清单与包哈希校验。
+- Windows x64 本地实构自检：锁定 CPython 3.11.9 与固定构建依赖；
+  两个 EXE 的 0.2.0 版本资源、包内 SHA256SUMS.txt、_build_info.json
+  与 ZIP 内容核验。实构记录以最终提交后的重新构建与测试记录为准。
+
+尚未完成 / 本包不作的声明
+-------------------------
+- 未代码签名：当前没有正式受信的代码签名证书，两个主 EXE 均为 NotSigned，
+  未加可信 RFC3161 时间戳；不把自签名或开发证书声称为受信发行签名。
+- 真实嘉立创 EDA 专业版客户端未复验扩展修复候选 v0.3.2；本地构建或
+  mock/回归通过不等同于真实客户端验证。
+- 未在全新、无开发环境的 Windows 10/11 虚拟机完成解压、启动、浏览器交互
+  与全路径端到端复验。
+- 未对 0.2.0 重新实测各模型厂商的 AI 兼容性矩阵；可选 AI 解读默认关闭，
+  其可用性不构成本次发行候选的已验收声明。
+- 未由独立第三方完成技术验收，未完成正式发布、签名与撤回流程演练。
+
+核心说明
+--------
+- 核心引擎离线确定性检查，不依赖大模型；可选 AI 解读默认关闭。
+- 本说明与本地测试记录仅供复核该 0.2.0 修复发行候选，不表示通过独立验收或已公开发行。

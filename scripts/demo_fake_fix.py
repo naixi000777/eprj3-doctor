@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """假修复对照演示：删除出错器件使告警归零，Verified Fix 判 FAIL（视频核心反例）。
 
-    python scripts/demo_fake_fix.py --out <归档目录>
+    python scripts/demo_fake_fix.py --out <全新或本项目生成目录>
+    （省略 --out 时在仓库外系统临时区新建唯一目录，不删除任何已有用户目录）
 
 从 sch-pcb-mismatch 副本删除 sch 侧 C3 与 pcb 侧 C99 记录 → 静态告警归零，
 但语义 Diff 发现非预期器件删除与拓扑变化 → verdict=FAIL。归档 before/after 与判定。
@@ -16,23 +17,36 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(REPO / "src"))
 
 from eprj3_doctor.fix_contract import verify_fix  # noqa: E402
 from eprj3_doctor.project_parser import parse_eprj3_project  # noqa: E402
 from eprj3_doctor.rules import run_rules  # noqa: E402
+from rc3_demo_prepare import OutputSafetyError, prepare_output_dir  # noqa: E402
 
 SRC = REPO / "tests" / "fixtures" / "sch-pcb-mismatch" / "project"
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", default=None, help="输出目录（缺省新建仓库外唯一目录）")
+    ap.add_argument("--force", action="store_true", help="仅覆盖带本项目 marker 的生成目录；须 --confirm-scope")
+    ap.add_argument("--confirm-scope", default=None, help="二次确认：必须等于 --out 解析后的精确路径")
     args = ap.parse_args()
-    out = Path(args.out).resolve()
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+    if not SRC.is_dir():
+        raise SystemExit(f"样例源不存在: {SRC}")
+    try:
+        out = prepare_output_dir(
+            args.out,
+            repo=REPO,
+            source=SRC,
+            force=args.force,
+            confirm_scope=args.confirm_scope,
+            generator="demo-fake-fix",
+        )
+    except OutputSafetyError as exc:
+        raise SystemExit(str(exc)) from None
     before_dir = out / "before-project"
     after_dir = out / "after-project"
     shutil.copytree(SRC, before_dir)
