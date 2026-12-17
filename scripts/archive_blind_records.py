@@ -2,7 +2,8 @@
 """RC2 P0-3：把独立 Agent 盲测原始记录脱敏归档入仓库（可移植）。
 
 将本机运行目录（--src，默认 <runs_root>）的 taskNN/record 原始记录
-脱敏（绝对路径→占位符）后复制到 benchmarks/agent_blind/results/real_agent/records/taskNN/，
+进行 JSON-aware 脱敏（解析对象/数组及内嵌 JSON 文本后，将字符串中的绝对路径→占位符）
+并校验输出可被严格解析，再复制到 benchmarks/agent_blind/results/real_agent/records/taskNN/，
 附 meta.json（宿主/模型/环境/独立性/已知限制，仅记录已知事实，不编造缺失元数据），
 并把 graded 文件的 raw_evidence 改为仓库相对路径。
 
@@ -34,27 +35,76 @@ KNOWN_ENV = {
 AGENT_BY_TASK = {"07": "blind-task07"}  # 其余由 blind-batch 批次执行
 
 
-def desensitize(text: str, task: str, src: Path) -> str:
-    """绝对路径→占位符（保留相对结构，去除本机用户名/工作根）。"""
-    repl = [
-        (str(src / f"task{task}").replace("\\", "/"), "<workdir>"),
-        (str(src / f"task{task}"), "<workdir>"),
-        (str(REPO).replace("\\", "/"), "<repo>"),
-        (str(REPO), "<repo>"),
-        (str(src).replace("\\", "/"), "<runs_root>"),
-        (str(src), "<runs_root>"),
-        ("<workroot>", "<workroot>"),
-        ("<workroot>", "<workroot>"),
-        (str(Path.home()).replace("\\", "/"), "<userhome>"),
-        (str(Path.home()), "<userhome>"),
-        ("<userhome>", "<userhome>"),
-        ("<userhome>", "<userhome>"),
+_WINDOWS_PATH_RE = re.compile(r"(?i)(?<![A-Za-z0-9_])[A-Z]:[\\/][^\s\"'<>|]+")
+
+
+def _path_replacements(task: str, src: Path) -> list[tuple[str, str]]:
+    """已知运行根优先、最长路径优先；同时覆盖本机分隔符与 JSON/POSIX 正斜杠写法。"""
+    roots = [
+        (src / f"task{task}", "<workdir>"),
+        (src, "<runs_root>"),
+        (REPO, "<repo>"),
+        (Path.home(), "<userhome>"),
     ]
-    for a, b in repl:
-        text = text.replace(a, b)
-    # 兜底：残留盘符绝对路径（Windows）→ <abs_path>
-    text = re.sub(r"[A-Za-z]:\\[^\s\"']+", "<abs_path>", text)
-    return text
+    replacements: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for root, placeholder in sorted(roots, key=lambda item: len(str(item[0])), reverse=True):
+        for raw in (str(root), str(root).replace("\\", "/")):
+            if raw and raw not in seen:
+                replacements.append((raw, placeholder))
+                seen.add(raw)
+    return replacements
+
+
+def _desensitize_string(text: str, task: str, src: Path) -> str:
+    """对已经解码的单个字符串值脱敏；不得直接作用于外层 JSON 源文本。"""
+    for old, new in _path_replacements(task, src):
+        text = text.replace(old, new)
+    # 兜底：已知根之外残留的盘符路径也替换。此时没有 JSON 转义层，不会吞掉引号前的反斜杠。
+    return _WINDOWS_PATH_RE.sub("<abs_path>", text)
+
+
+def _desensitize_value(value, task: str, src: Path, depth: int = 0):
+    """递归处理对象/数组；对 MCP content[].text 这类内嵌 JSON 文本先解析再脱敏。"""
+    if isinstance(value, dict):
+        return {
+            _desensitize_value(key, task, src, depth + 1): _desensitize_value(child, task, src, depth + 1)
+            for key, child in value.items()
+        }
+    if isinstance(value, list):
+        return [_desensitize_value(child, task, src, depth + 1) for child in value]
+    if not isinstance(value, str):
+        return value
+    if depth < 12 and value.lstrip().startswith(("{", "[")):
+        try:
+            nested = json.loads(value)
+        except json.JSONDecodeError:
+            nested = None
+        if isinstance(nested, (dict, list)):
+            cleaned = _desensitize_value(nested, task, src, depth + 1)
+            if cleaned == nested:
+                # 属性值本身可能就是一段合法 JSON 文本；无路径替换时保留原字符串，
+                # 避免把 {"a":1} 改写成 {"a": 1} 而改变工程字段的语义值。
+                return value
+            return json.dumps(cleaned, ensure_ascii=False)
+    return _desensitize_string(value, task, src)
+
+
+def desensitize(text: str, task: str, src: Path) -> str:
+    """JSON-aware 脱敏并规范化输出；非 JSON 文本走纯文本兜底。
+
+    旧实现对整份 JSON 源文本做正则，模板中用于转义内层引号的反斜杠会被一并吞掉。
+    这里先严格解析外层；对解析后的字符串值替换路径，再统一序列化，因此外层与
+    MCP 双重编码的 content[].text 都能保持可解析。
+    """
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        return _desensitize_string(text, task, src)
+    if not isinstance(parsed, (dict, list)):
+        return _desensitize_string(text, task, src)
+    cleaned = _desensitize_value(parsed, task, src)
+    return json.dumps(cleaned, ensure_ascii=False, indent=2) + "\n"
 
 
 def read_text_robust(p: Path) -> str:
@@ -76,7 +126,12 @@ def archive_task(task: str, src: Path) -> dict:
     copied = []
     for f in sorted(rec_src.glob("*.json")):
         raw = read_text_robust(f)
-        (dest / f.name).write_text(desensitize(raw, task, src), encoding="utf-8")
+        cleaned = desensitize(raw, task, src)
+        try:
+            json.loads(cleaned)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{f}: 脱敏结果不是有效 JSON，拒绝写入：{exc}") from exc
+        (dest / f.name).write_text(cleaned, encoding="utf-8")
         copied.append(f.name)
     # meta.json：仅已知事实 + 文件时间戳（真实），不编造。
     concl = dest / "conclusion.json"
@@ -97,6 +152,7 @@ def archive_task(task: str, src: Path) -> dict:
             "单一模型路由 qwen4-max（偶发 503）；未跨多宿主",
             "Agent 自主修正脚本字段命名/类型/编码计 0 人工干预（非人工介入）",
             "原始运行目录为本机临时目录，已脱敏归档；绝对路径以占位符表示",
+            "路径脱敏为 JSON-aware 处理并校验可解析；归档仍含工具输出中来自公开测试夹具的衍生工程结构，不用于私有工程数据",
         ],
         "files": copied,
     }

@@ -73,3 +73,9 @@ python benchmarks/agent_blind/runner.py grade --logdir /tmp/agent_task07/record
 - script_simulation：10/10 任务可解、评分有效（见 results/script_simulation/summary.json）。**这是基准自检，非 Agent 能力实测。**
 - real_agent：材料已备（tasks/answers/setup/grade）；真实 Agent 运行受模型路由（仅 qwen4-max，偶发 503）与预算约束，**已执行项见 results/real_agent/，未执行项明确标 pending，不虚构**。
 - MCP 宿主兼容性：官方 @modelcontextprotocol/inspector 2.13.0 实测（docs/rc2-inspector-*.txt）。
+
+## 记录归档与隐私边界
+
+- `results/real_agent/records/taskNN/` 的运行记录经 `scripts/archive_blind_records.py` 脱敏归档；各任务 `meta.json` 的 `known_limitations` 也记录本机临时运行目录与路径占位符事实。归档器先解析外层 JSON，再递归处理对象、数组及 MCP `content[].text` 这类内嵌 JSON 文本；路径替换发生在已解码的字符串上，最后统一序列化并校验输出可严格解析。不要把原始运行目录或未脱敏私有记录直接复制进仓库。
+- **脱敏范围只针对路径/身份标识，不等于把工具输出匿名化。** 归档仍保留工具返回的工程衍生结构：任务 02 的 `parse_raw.json` 含完整解析 IR（元件、引脚、网络、坐标、UUID 等），部分 `verify_fix_raw.json`、`independent_diff.json` 与 `suggest_fixes_raw.json` 也保留位号、网络或变更对象。这些记录来自本仓库公开测试夹具（任务 02 的嵌套工程是 `runner.py` 复制的 `tests/fixtures/sch-pcb-mismatch/project`；该夹具在许可台账中登记为 MIT 样例的衍生夹具），不是私有客户工程。公开归档前仍应确认来源与许可；不要将同一流程直接用于私有工程或敏感设计数据。
+- **历史损坏记录修复（2026-12-18）：** 旧路径正则在双层编码 JSON 中破坏了任务 02 `parse_raw.json` 的引号转义。已用 JSON-aware 归档器修复该记录，现 78/78 个 `.json` 均可严格解析，且该记录的 `result.content[0].text` 解析结果与 `result.structuredContent` 完全相等；未改动任务结论、评分或原始工具数据。回归见 `tests/test_blind_record_archive.py`。

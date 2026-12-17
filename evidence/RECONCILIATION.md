@@ -2,6 +2,8 @@
 
 > 生成依据：`evidence/reconciliation.json`（机器可读逐项账本）、实际旧/新文件 SHA-256 与 git 历史原始字节。本文与账本只陈述可复核事实；SHA-256 绑定文件字节，不替模型输出真实性、厂商官方认证或独立性背书。
 
+> **后续修复附记（2026-12-18）：** 本页第 1–7 节是 v0.2.2 的原始对账记录，其中“当前 238 项、archive 27 文件、31 项账本”等均指当时状态，继续保留。此后对 `benchmarks/agent_blind/results/real_agent/records/task02/parse_raw.json` 做了一次有档的完整性修复：旧脱敏正则破坏 MCP 内嵌 JSON 的引号转义，当前已恢复为可解析 JSON，语义对象不变。原始 `entries` **仍为 31 项**；`subsequent_repairs` 新增 **1 项** `repair_json_escaping`，old SHA256 `87576174c28a2715d16e1b63487a332f6aecddea20f74e268a4e2f511ddec193`（坏字节保存于 `evidence/archive/repairs/...`）→ new SHA256 `87c193ffed4f7f9bad5834e149ffbeb373af6387f9dd73eefa5f9af7631ed04c`。因此现在 `evidence/checksums.sha256` 为 **239 项**、`evidence/archive/` 为 **28 个文件**（原 27 + 修复前坏字节1）；7/7 隐私撤回和24个重跑原件均未改变。修复旧/新两端均受证据门禁硬校验，未重写 Git 历史或旧发行物。
+
 ## 1. 基线实跑（改动前）
 
 - 审计基线日志：`run/head-evidence-check.log`（UTF-16，原始 43 条诊断）。

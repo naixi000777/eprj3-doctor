@@ -307,10 +307,10 @@ class V022LicensingAndProvenanceDocsTests(unittest.TestCase):
 
 
 class V022EvidencePrivacyDocsTests(unittest.TestCase):
-    def test_current_privacy_withdrawal_is_7_of_7_and_238_files(self) -> None:
+    def test_current_privacy_withdrawal_is_7_of_7_and_239_files(self) -> None:
         manifest = read("evidence/checksums.sha256").splitlines()
-        self.assertEqual(len(manifest), 238)
-        self.assertEqual(len(set(manifest)), 238)
+        self.assertEqual(len(manifest), 239)
+        self.assertEqual(len(set(manifest)), 239)
         rec = json.loads(read("evidence/reconciliation.json"))
         entries = rec["entries"]
         self.assertEqual(len(entries), 31)
@@ -348,7 +348,7 @@ class V022EvidencePrivacyDocsTests(unittest.TestCase):
             self.assertTrue((REPO / e["archived_original"]).is_file(), e["archived_original"])
             self.assertEqual(sha256(REPO / e["archived_original"]), e["old_sha256"])
         archive_files = [p for p in (REPO / "evidence/archive").rglob("*") if p.is_file()]
-        self.assertEqual(len(archive_files), 27)
+        self.assertEqual(len(archive_files), 28)
         pre_publication = REPO / "evidence/archive/pre-publication"
         if pre_publication.exists():
             self.assertEqual([p for p in pre_publication.rglob("*") if p.is_file() or p.is_symlink()], [])
@@ -397,7 +397,7 @@ class V022EvidencePrivacyDocsTests(unittest.TestCase):
                               env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
                               timeout=60)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("evidence integrity OK (238 files", proc.stdout)
+        self.assertIn("evidence integrity OK (239 files", proc.stdout)
         self.assertIn("reconciliation OK", proc.stdout)
 
 

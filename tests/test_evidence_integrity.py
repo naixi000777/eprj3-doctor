@@ -3,8 +3,9 @@
 两层覆盖：
 1. 临时目录负向测试：缺失/篡改/未登记/重复/坏清单、真实清单篡改副本、
    对账账本缺项/原始件损坏、--write 门禁、矩阵悬浮/未登记/缺格/计数/过期行；
-2. 真实仓库回归：当前 238 项清单、兼容矩阵、31 项对账账本必须通过；其中 24 项重跑原件
-   仍在，7 项脱敏前 raw 均为显式隐私撤回（raw 必须不存在且不得留在清单）；当前矩阵与生成器全量
+2. 真实仓库回归：当前 239 项清单、兼容矩阵、31 项历史对账与1项后续修复账本必须通过；其中 24 项重跑原件
+    仍在，7 项脱敏前 raw 均为显式隐私撤回（raw 必须不存在且不得留在清单），另有1个已修复的脱敏回执旧字节在档；
+    当前矩阵与生成器全量
    复算一致，CI 必须实际调用仓库证据门禁（不是只测函数）。
 """
 
@@ -163,11 +164,11 @@ class RepositoryEvidenceTest(unittest.TestCase):
 
     def test_real_repository_privacy_withdrawal_and_remaining_gates(self) -> None:
         """v0.2.2：7/7 脱敏前 raw 均为显式隐私撤回并移出当前树/清单；24 个重跑原件、
-        7 个已脱敏当前副本与 238 项清单哈希仍逐项硬校验。"""
+        7 个已脱敏当前副本与 239 项清单哈希仍逐项硬校验；另有1项后续 JSON 修复。"""
         checksums, rels, issues = ve.parse_manifest(ve.MANIFEST)
         self.assertEqual(issues, [])
-        self.assertEqual(len(rels), 238)
-        self.assertEqual(len(checksums), 238)
+        self.assertEqual(len(rels), 239)
+        self.assertEqual(len(checksums), 239)
         rec = json.loads((REPO_ROOT / "evidence" / "reconciliation.json").read_text(encoding="utf-8"))
         entries = rec["entries"]
         self.assertEqual(len(entries), 31)
@@ -206,7 +207,7 @@ class RepositoryEvidenceTest(unittest.TestCase):
             self.assertEqual(ve.sha256(ap), x["old_sha256"], x["archived_original"])
             self.assertIn(x["archived_original"], checksums)
         archive_files = [p for p in (REPO_ROOT / "evidence" / "archive").rglob("*") if p.is_file()]
-        self.assertEqual(len(archive_files), 27)  # 24 RC2 raw + 2 legacy + .gitattributes
+        self.assertEqual(len(archive_files), 28)  # 24 RC2 raw + 2 legacy + .gitattributes + 1 repaired旧回执
 
     def test_real_verifier_cli_reports_238_files_and_exit_zero(self) -> None:
         env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
@@ -216,7 +217,7 @@ class RepositoryEvidenceTest(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn(
-            "evidence integrity OK (238 files; compat matrix coverage/rows verified; reconciliation OK)",
+            "evidence integrity OK (239 files; compat matrix coverage/rows verified; reconciliation OK)",
             proc.stdout,
         )
 

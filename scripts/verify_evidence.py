@@ -17,6 +17,8 @@
   版本、CI 记录与视频共同支撑（见 docs/VERIFICATION.md）。
 - 既有文件被覆盖/脱敏后，旧哈希不得被静默替换：evidence/reconciliation.json 必须逐项记录
   旧哈希、新哈希、原始件归档位置与版本锚；--write 遇到未登记改动会拒绝更新。
+- v0.2.2 之后的显式修复另记入 `subsequent_repairs`（`repair_*` 类别），不混入 31 项历史对账；
+  每项须保留归档的旧损坏字节、当前新字节、两者哈希及原因，同样受 --write/完整性门禁约束。
 - 旧 RC2 运行结果不覆盖历史真实结果；被 RC3 重跑原位覆盖的原始字节另存于 evidence/archive。
 - 隐私撤回例外（v0.2.1 起；v0.2.2 覆盖全部 7 份脱敏前 raw）：仅当账本条目显式声明
   `privacy_withheld: true` 且 `original_bytes_available: false`、给出非空
@@ -500,14 +502,65 @@ def check_reconciliation(
         if not isinstance(anchor, str) or not _HEX40.fullmatch(anchor):
             bad.append(f"RECONCILIATION BAD_ANCHOR {rel}")
 
+    # 旧清单之后的显式修复单独入账，不混入 v0.2.2 的 31 项历史对账计数。
+    # 每项必须同时给出：旧/新摘要、仍在档的旧字节（位于 evidence/archive/）、
+    # 当前文件、合法锚点与修复原因。唯一允许的类别前缀是 repair_。
+    repairs = data.get("subsequent_repairs", [])
+    repair_index: dict[str, dict] = {}
+    if not isinstance(repairs, list):
+        bad.append("RECONCILIATION subsequent_repairs not-a-list")
+        repairs = []
+    for i, entry in enumerate(repairs):
+        label = f"subsequent_repairs[{i}]"
+        if not isinstance(entry, dict):
+            bad.append(f"RECONCILIATION INVALID_REPAIR_ENTRY {label}")
+            continue
+        rel = entry.get("path")
+        category = entry.get("category")
+        if not _safe_rel(rel):
+            bad.append(f"RECONCILIATION INVALID_REPAIR_PATH {label}")
+            continue
+        if rel in index or rel in repair_index:
+            bad.append(f"RECONCILIATION DUPLICATE_REPAIR_ENTRY {rel}")
+            continue
+        repair_index[rel] = entry
+        if not isinstance(category, str) or not category.startswith("repair_"):
+            bad.append(f"RECONCILIATION REPAIR_CATEGORY_INVALID {rel}")
+        for key in ("old_sha256", "new_sha256", "archived_original", "anchor_commit", "category", "explanation"):
+            if not isinstance(entry.get(key), str) or not entry[key].strip():
+                bad.append(f"RECONCILIATION REPAIR_MISSING_FIELD {rel} {key}")
+        old = entry.get("old_sha256")
+        new = entry.get("new_sha256")
+        if not isinstance(old, str) or not _HEX64.fullmatch(old) or not isinstance(new, str) or not _HEX64.fullmatch(new):
+            bad.append(f"RECONCILIATION REPAIR_BAD_SHA {rel}")
+        elif old == new:
+            bad.append(f"RECONCILIATION REPAIR_NO_CHANGE {rel}")
+        current = repo / rel
+        if not current.is_file():
+            bad.append(f"RECONCILIATION REPAIR_CURRENT_MISSING {rel}")
+        elif isinstance(new, str) and sha256(current) != new:
+            bad.append(f"RECONCILIATION REPAIR_NEW_SHA_MISMATCH {rel}")
+        archived = entry.get("archived_original")
+        if not isinstance(archived, str) or not _safe_rel(archived) or not archived.startswith(_ARCHIVE_RAW_PREFIX):
+            bad.append(f"RECONCILIATION REPAIR_ORIGINAL_OUTSIDE_ARCHIVE {rel}")
+        else:
+            ap = repo / archived
+            if not ap.is_file() or ap.is_symlink():
+                bad.append(f"RECONCILIATION REPAIR_MISSING_ORIGINAL {rel} -> {archived}")
+            elif isinstance(old, str) and sha256(ap) != old:
+                bad.append(f"RECONCILIATION REPAIR_ORIGINAL_SHA_MISMATCH {rel}")
+        if isinstance(entry.get("anchor_commit"), str) and not _HEX40.fullmatch(entry["anchor_commit"]):
+            bad.append(f"RECONCILIATION REPAIR_BAD_ANCHOR {rel}")
+
     # 以归档旧清单为基线：任何现存旧受管文件若已变化，必须逐项入账。
+    covered = set(index) | set(repair_index)
     for rel, old in sorted(legacy_checksums.items()):
         p = repo / rel
         if not p.is_file():
-            if rel not in index:
+            if rel not in covered:
                 bad.append(f"RECONCILIATION UNDOCUMENTED_MISSING {rel}")
             continue
-        if sha256(p) != old and rel not in index:
+        if sha256(p) != old and rel not in covered:
             bad.append(f"RECONCILIATION UNDOCUMENTED_CHANGE {rel}")
 
     # 根路径出现检查之外，再按旧原件摘要扫描受管当前树：把 raw 改名/移到受管目录的另一路径
@@ -599,9 +652,12 @@ def write_manifest(
         try:
             rec = json.loads(reconciliation.read_text(encoding="utf-8"))
             entries = rec.get("entries") if isinstance(rec, dict) else None
+            repairs = rec.get("subsequent_repairs", []) if isinstance(rec, dict) else None
         except Exception:  # noqa: BLE001
             entries = None
-        gate.extend(_pending_manifest_changes(old_checksums, desired, entries if isinstance(entries, list) else None))
+            repairs = None
+        accounted = (entries + repairs) if isinstance(entries, list) and isinstance(repairs, list) else None
+        gate.extend(_pending_manifest_changes(old_checksums, desired, accounted))
         if gate:
             print("\n".join(gate))
             return 1

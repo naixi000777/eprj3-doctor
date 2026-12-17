@@ -89,9 +89,9 @@ class RealRepositoryV022PrivacyTest(unittest.TestCase):
 
     def test_withheld_raws_absent_from_tree_manifest_and_managed_digests(self) -> None:
         self.assertEqual(self.manifest_issues, [])
-        self.assertEqual(len(self.rels), 238)
-        self.assertEqual(len(set(self.rels)), 238)
-        self.assertEqual(len(self.checksums), 238)
+        self.assertEqual(len(self.rels), 239)
+        self.assertEqual(len(set(self.rels)), 239)
+        self.assertEqual(len(self.checksums), 239)
         self.assertEqual(len(self.rec["entries"]), 31)
         withheld_old_digests = {e["old_sha256"]: e for e in self.redacted}
         managed_digests = {
@@ -115,7 +115,7 @@ class RealRepositoryV022PrivacyTest(unittest.TestCase):
                 self.assertNotEqual(ve.sha256(current), e["old_sha256"])
         self.assertEqual(set(withheld_old_digests), {e["old_sha256"] for e in self.redacted})
         archive_files = [p for p in (REPO_ROOT / "evidence" / "archive").rglob("*") if p.is_file()]
-        self.assertEqual(len(archive_files), 27)  # 24 个 RC3 前原件 + 2 个 legacy 文件 + .gitattributes
+        self.assertEqual(len(archive_files), 28)  # 24 个 RC3 前原件 + 2 个 legacy 文件 + .gitattributes + 1 个已修复回执的旧坏字节
 
     def test_real_repository_passes_file_gate_and_reconciliation(self) -> None:
         self.assertEqual(ve.evaluate(REPO_ROOT, REPO_ROOT / "evidence" / "checksums.sha256", ve.TARGETS), [])

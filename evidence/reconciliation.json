@@ -15,7 +15,9 @@
     "privacy_withheld_originals": 7,
     "missing_or_untracked_at_baseline": 0,
     "root_cause": "校验清单停留在 d975319（RC2）；9b35fe5 将 24 个 RC3 重跑记录覆盖到同路径但未更新清单，6e9be39 又对 7 个已发布证据做路径脱敏，同样未更新清单。",
-    "privacy_withheld_note": "v0.2.2：7 个脱敏前 raw 均显式 privacy_withheld=true、original_bytes_available=false、privacy_reason 非空；当前树/清单仅保留 7 个已脱敏副本及其独立 new_sha256，旧哈希仅作 legacy/账本摘要锚。旧 Git 历史/已发布附件不因当前树删除而撤回。"
+    "privacy_withheld_note": "v0.2.2：7 个脱敏前 raw 均显式 privacy_withheld=true、original_bytes_available=false、privacy_reason 非空；当前树/清单仅保留 7 个已脱敏副本及其独立 new_sha256，旧哈希仅作 legacy/账本摘要锚。旧 Git 历史/已发布附件不因当前树删除而撤回。",
+    "subsequent_repairs": 1,
+    "subsequent_repair_note": "2026-12-18：任务02 parse_raw.json 的旧路径正则破坏了双层JSON转义；保留31项历史对账不变，另以 subsequent_repairs 记录1项完整性修复。旧损坏字节仍在 evidence/archive/repairs/，新字节可严格解析且内容语义不变。"
   },
   "historical_matrix_snapshot": {
     "path": "docs/compat-manifest.json",
@@ -602,5 +604,20 @@
     ],
     "current_matrix_sha256": "b24c9f4058c902686e977e0c2263815a63fa58add824a7b1968e1c8446ad2166",
     "generator_sha256": "c58e1bdbed89acfb43336ec3ab8efadead79dc1e5b2d9defd1d82e56e2686655"
-  }
+  },
+  "subsequent_repairs": [
+    {
+      "path": "benchmarks/agent_blind/results/real_agent/records/task02/parse_raw.json",
+      "category": "repair_json_escaping",
+      "change_type": "归档脱敏工具缺陷修复（非重新采集、非模型重跑、非评分变更）",
+      "old_sha256": "87576174c28a2715d16e1b63487a332f6aecddea20f74e268a4e2f511ddec193",
+      "new_sha256": "87c193ffed4f7f9bad5834e149ffbeb373af6387f9dd73eefa5f9af7631ed04c",
+      "archived_original": "evidence/archive/repairs/benchmarks/agent_blind/results/real_agent/records/task02/parse_raw.json",
+      "anchor_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48",
+      "previous_current_commit": "473359c897932e9e4b864bb70ffe50bd78de4aee",
+      "repair_reason": "旧 scripts/archive_blind_records.py 对整份 JSON 文本做路径正则，吞掉 result.content[0].text 内层用于关闭引号的反斜杠，导致外层 JSON 不可解析。",
+      "semantic_preservation": "仅在内存恢复内嵌文本的两处转义边界，再经 JSON-aware 脱敏器规范化。修复前后解析对象语义完全相等，content[0].text 解析结果与 structuredContent 完全相等；未改评分、判定或工具数据。",
+      "explanation": "修复任务02原始回执的 JSON 转义，保留旧损坏字节于归档供复核；只恢复序列化完整性。"
+    }
+  ]
 }
