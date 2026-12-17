@@ -1,6 +1,6 @@
 # 第三方来源与许可声明
 
-> 原则：不把未经确认许可的完整第三方工程 vendor 进仓库；随仓库再分发项逐一保留署名/来源/修订。工程合规记录不是法律意见。**当前源码是 v0.2.2 代码/合规整改候选（尚未发布、无 v0.2.2 tag/Release/最终资产）；v0.2.1 与更早版本的真实发布事实及遗留风险保留为历史。** 当前树许可事实以机器台账 `evidence/license_fixture_audit.json`、`evidence/license_legacy_blocklist.json`、`scripts/verify_provenance.py` 门禁及[当前状态](docs/RELEASE_STATUS.md)为准；不把“当前树扫描 unresolved=0”扩大成“旧 tags/已发布附件/Git 历史已清偿或清除”。
+> 原则：不把未经确认许可的完整第三方工程 vendor 进仓库；随仓库再分发项逐一保留署名/来源/修订。工程合规记录不是法律意见。**v0.2.2 已作为 unsigned prerelease 发布**（最终源码提交 `c27e1f0cbb15877b12d82a85b1dda69f6331e876`、annotated tag 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28`、Release id `486751144`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2>；两 EXE 实测 NotSigned/timestamped=false，签名不作为目标/成果），旧 v0.2.1/v0.2.0 真实发布事实及遗留风险保留为历史。当前树许可事实以机器台账 `evidence/license_fixture_audit.json`、`evidence/license_legacy_blocklist.json`、`scripts/verify_provenance.py` 门禁及[当前状态](docs/RELEASE_STATUS.md)为准；最终发行物 wheel37/sdist115/source ZIP1116/eext16/Win ZIP1223/解包目录1223 全部 PASS violations0（脚本修复真实 sdist 目录成员误报并拒绝 link/special，回归在最终 tag）。不把“当前树/新发行物扫描 PASS”扩大成“旧 tags/已发布附件/Git 历史已清偿或清除”。
 
 ## 1. 当前 v0.2.2 树：明确来源的 fixtures 与原创合成样例
 
@@ -24,7 +24,7 @@
 - 原本项目自有最小样例：`client-native-minimal`、`nc-minimal`、`real-boundary-fragmented-outline`、`real-boundary-malformed-fields`；均为项目原创最小测试数据，按仓库 MIT，登记为 first-party roots。
 
 ### 1.5 当前许可门禁与历史边界
-- 台账/门禁：`evidence/license_fixture_audit.json` 记录 approved_roots=12、first_party_roots=5 与逐文件哈希；`evidence/license_legacy_blocklist.json` 记录旧 easyeda 来源/相似性 blocklist。`scripts/verify_provenance.py` 已硬接入 `verify.py --all` 与 CI，支持 `--all-tree`（当前工作树/受管集）与 `--release-zips`（最终发行 ZIP 复扫）。当前整改阶段本地 `--all-tree` 实测：`files_scanned=1116 unresolved=0 identical=0 modified_same_origin=0 approved_roots=12 first_party_roots=5`、`RESULT: PASS violations=0`；新 v0.2.2 发行 ZIP 的实际 `--release-zips` 结果待最终构建后回填。
+- 台账/门禁：`evidence/license_fixture_audit.json` 记录 approved_roots=12、first_party_roots=5 与逐文件哈希；`evidence/license_legacy_blocklist.json` 记录旧 easyeda 来源/相似性 blocklist。`scripts/verify_provenance.py` 已硬接入 `verify.py --all` 与 CI，支持 `--all-tree`（当前工作树/受管集）与 `--release-zips`（最终发行 ZIP 复扫）。当前 v0.2.2 发布树实测：`files_scanned=1116 unresolved=0 identical=0 modified_same_origin=0 approved_roots=12 first_party_roots=5`、`RESULT: PASS violations=0`；最终发布物复扫实际 PASS：wheel37、sdist115（内部未发布）、source ZIP1116、eext16、Win ZIP1223、解包目录1223，全部 violations0；如实保留安全目录成员修复回归与最终 tag 事实，不预称文档回填提交 CI 已绿。
 - 历史不追改：v0.2.0/v0.2.1 已发布资产、tag、Git 历史、旧 easyeda 示例/旧同源派生/旧 raw 均未从历史中清除；原 easyeda 权利方并未向项目授权，v0.2.2 当前树整改不是法律意见或对所有旧历史的清偿声明。历史 `rc3` 标签仍有 14 张无明确许可的 `prompt-badge-4layer`/旗舰布局截图，Git 历史保留，未撤回旧归档/Release、未重写历史，不称“已清偿/已从所有归档清除”。
 
 ### 1.6 历史 AI/RUN 输出与闭环归档
@@ -50,7 +50,7 @@
 - 初始化清单锚：`4a474e7299f604e636ec97c11627cd5b69bf64b3`；本仓库 `extensions/lceda/.sdk-manifest.json` 与该提交清单逐字节一致（version/generatedAt/六个框架文件哈希）；审计时上游 HEAD `a74bb5bc2646dc3f9a43dd8f24c33937cf01a5f0`。该锚不等同整个扩展来自单一提交。
 - 许可全文：`docs/legal/licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt`（10,882 B，SHA256 `4822eb00dda345a406cc96b8dc352f5d851c5fb216c0fcc14190a107b56222e4`，与上游原字节一致）；旧记录 `4fc23796…` 不实，已更正。所查上游 HEAD 未发现 NOTICE。
 - 修改事实：`build/utils.ts` 最终 2,907 B / SHA256 `0af2c307bc904ad496c234c475b31bf187d4fbacca0a3502883a0e43bc05d43f`；`build/packaged.ts` 最终 2,059 B / SHA256 `23db5356fba6ba64735aca0ac0bd3364da978ae7a6aa7427976fd46aeb8df3ec`。二者均含 `Modified by EPRJ3 Doctor contributors` 文件头声明；其余 `build/`+`config/` 10 文件与上游审计 HEAD 一致。详见[来源核对](docs/legal/THIRD_PARTY_PROVENANCE.md)。
-- **历史附件事实（不改）**：v0.3.1 `.eext` 未内嵌 Apache 全文；v0.3.2 `.eext`（69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`）已作为 v0.2.0 附件发布，并在 v0.2.1 Release 复用同一资产（扩展源码 v0.2.0→v0.2.1 diff 为空，非新构建字节）；包内 16 文件条目（另 6 目录）含根 `LICENSE`、`THIRD_PARTY_NOTICES.md` 与 `LICENSES/Apache-2.0.txt`（10,882 B，SHA256 `4822eb00…622e4`），包内声明覆盖版本/commit/修改。历史洁净 HEAD `caa6932` 重跑 npm verify exit0 重建的本地 ignored 新字节 SHA256 `4c6a859403cac95ef0bbe0beccc50b032c3d43a28674737bc9653b67debd49bc`（同 69,382 B，JSZip 时间戳非确定性；非上传资产，不是已上传附件哈希）保留为历史本地重建记录。真实嘉立创 EDA 客户端 v0.3.2 复验未执行（历史复用不扩大为新验证）、扩展广场上架未宣称；v0.2.2 尚未发布、无新扩展附件结论，最终发布事实待回填。
+- **历史附件事实（不改）**：v0.3.1 `.eext` 未内嵌 Apache 全文；v0.3.2 `.eext`（69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`）已作为 v0.2.0 附件发布，并在 v0.2.1、v0.2.2 Release 复用同一资产（extensions 源码 v0.2.0..v0.2.2 diff 为空，非新构建字节）；包内 16 文件条目（另 6 目录）含根 `LICENSE`、`THIRD_PARTY_NOTICES.md` 与 `LICENSES/Apache-2.0.txt`（10,882 B，SHA256 `4822eb00…622e4`），包内声明覆盖版本/commit/修改。历史洁净 HEAD `caa6932` 重跑 npm verify exit0 重建的本地 ignored 新字节 SHA256 `4c6a859403cac95ef0bbe0beccc50b032c3d43a28674737bc9653b67debd49bc`（同 69,382 B，JSZip 时间戳非确定性；非上传资产，不是已上传附件哈希）保留为历史本地重建记录。真实嘉立创 EDA 客户端 v0.3.2 复验未执行（历史复用不扩大为新验证）、扩展广场上架未宣称；v0.2.2 Release 已实际复用同包并在最终发行物扫描 eext16/provenance PASS；回填提交 CI 由 lead 推送后核验，不预称已绿。
 
 ## 4. 证据隐私、物料事实与密钥
 

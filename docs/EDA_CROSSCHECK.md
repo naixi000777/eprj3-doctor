@@ -1,6 +1,6 @@
 # eprj3-doctor 离线解析器 × 嘉立创EDA专业版客户端 交叉验证报告
 
-> **历史归档说明：** 本报告是 2026-12-16 RC1/RC2 时点以旧 `tests/fixtures/eprj3-example` 为载体的历史实测，不是 v0.2.0/v0.2.1 或当前 v0.2.2 的独立验证。当前 v0.2.2 为整改候选、尚未发布；当前树旧独立样例目录与旧派生已按许可台账迁移/原创性再派生，历史归档输出用 [冻结事实](ai-runs-frozen-report-facts.json) 校验；下文命令/路径/样本名均为历史，**不可按当前仓库路径原样重跑**。旧 tags/附件/Git 历史中的旧样例/旧风险未撤回、不称旧历史清偿，见[第三方声明](../THIRD_PARTY_NOTICES.md)。本报告不据旧样例重新认证当前版本。
+> **历史归档说明：** 本报告是2026-12-16 RC1/RC2时点以旧`tests/fixtures/eprj3-example`为载体的历史实测，不是v0.2.0/v0.2.1或v0.2.2的独立验证。v0.2.2已作为unsigned prerelease发布；当前发布树旧独立样例目录与旧派生已按许可台账迁移/原创性再派生，历史归档输出用[冻结事实](ai-runs-frozen-report-facts.json)校验；下文命令/路径/样本名均为历史，**不可按当前仓库路径原样重跑**。旧tags/附件/Git历史中的旧样例/旧风险未撤回、不称旧历史清偿，见[第三方声明](../THIRD_PARTY_NOTICES.md)。本报告不据旧样例重新认证当前版本。
 
 - **验证日期**：2026-12-16
 - **验证对象**：`eprj3-doctor` 离线解析器 `src/eprj3_doctor/project_parser.py`（`parse_eprj3_project`）的 `summary` 统计口径

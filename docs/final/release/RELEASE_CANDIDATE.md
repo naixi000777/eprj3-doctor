@@ -2,7 +2,7 @@
 
 > **历史状态（整改后）：** 本页只记录 CC1 冻结项目方验收与旧 Pre-release `competition-rc1`，不是当前 main 状态，也不是新修复版说明。现行口径仅以[发布与证据状态](../../RELEASE_STATUS.md)为准。
 > **历史发行身份：** 解引用提交 `6e9be39155794273e3c28d58944543b904e54903`；Git Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`；旧记录称公开源码 1253 文件。
-`main` 在旧标签之后已有修复提交 `2aa7131`、`3e7e73b`、`d59c207`、`e397c12`、`1012499`。**当前源码为 v0.2.2 代码/合规整改候选，尚未发布**（静态版本 0.2.2，无 v0.2.2 tag/Release/最终资产/最终全量或 CI 结论，待 lead 收尾回填），见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.2 整改与候选说明](../../RELEASE_NOTES.md)。历史 **v0.2.1** 已作为 unsigned prerelease 发布（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id486652121，正式历史说明见 [v0.2.1 历史公开发行说明](../../release/V0.2.1_RELEASE_NOTES.md)）；历史 **v0.2.0** 已发布（产品基线 `caa6932…`、tag 对象 `ccaf0dc…`、Release id486568183，见 [v0.2.0 历史发行说明](../../release/V0.2.0_RELEASE_NOTES.md)）。v0.2.0 发布后先有文档回填，随后 CI/测试/打包维护无运行时变化、含 CI/测试/打包维护（不只是 docs-only），不移动旧标签、不替换旧附件；之后进入含运行时修复的 v0.2.1 并发布。旧 `competition-rc1` Release id485689953 原 tag/附件未动，正文已加历史/缺陷/替代声明。v0.2.1 历史遗留（旧 easyeda 旧树 11 目录/265 文件、旧 wheel 草案长描述、旧 raw、历史 rc3 PNG）未追改；v0.2.2 当前树台账/门禁 `--all-tree` 1116 扫描/unresolved=0、12 approved roots、5 first-party，旧 292/52 副本不再保留当前树；隐私 7/7 撤回、238/27；旧 tags/附件/Git 历史未撤回、不称旧历史清除。模型/REAL 降级、真实客户端/干净 VM/FIX40 等未完成；不称 v0.2.2 已发布或全部/独立验收完成。
+`main` 在旧标签之后已有修复提交 `2aa7131`、`3e7e73b`、`d59c207`、`e397c12`、`1012499`。**v0.2.2 已作为 unsigned prerelease 公开发行**（最终发布源码提交 `c27e1f0cbb15877b12d82a85b1dda69f6331e876`、annotated tag 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28`、Release id `486751144`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2>；两EXE实测NotSigned/timestamped=false，签名不作为目标/成果；回填提交CI由lead推送后核验，不预称已绿），见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.2 公开说明](../../RELEASE_NOTES.md)。历史 v0.2.1（提交36d5e0d…、tag对象1b4d446…、Release id486652121；旧1001/999/2与旧树11目录/265文件等遗留）及 v0.2.0（Release id486568183）仅历史不追改。v0.2.2 发布源本地全量exit0（离线1093/1088/skip5、official3/3、合计1096/1091/5）、独立干净克隆1093/1086/skip7/official3/3、发布源run `50111087730` 8/8成功；当前树许可/隐私/旧历史边界见状态页。旧competition-rc1原tag/附件未动；模型/REAL/真实客户端/干净VM/FIX40等未完成；可选BOM归一未实施；不称全部/独立验收完成。
 
 ## 1. 发行身份
 
@@ -47,7 +47,7 @@
 4. 采购权威判定仅覆盖冻结快照内 3 条贴片电阻；其余料号待核实，不猜测电气参数。
 5. 旧基线/旧规格迁移是预期保护行为，不静默 PASS；需重建 v2 基线或补齐 `full_sha256` 外部锚。
 6. Project REAL 是内部研究展示，第三方规格/基线、交付、原始 runs/官方回执未公开，不能全量复现十次；T03/T06 披露仅按加工审计引文强度（T03 较弱、未点名 PARTTYPE），不称最终新核心验收。
-7. 旧 CC1 Windows 二进制未签名，脏构建披露见前；CC1/v0.2.0/v0.2.1 发布时旧 easyeda 示例/派生风险为历史遗留，旧 v0.3.1 未内嵌 Apache。v0.2.2 当前树已按机器台账/门禁 `--all-tree`（1116 扫描/unresolved=0、12 approved MIT roots、5 first-party）原创性再派生/迁移，旧 292 旧文件/52 闭环副本不再保留当前树；旧 v0.2.1 旧树 11 目录/265 文件、旧 tags/附件/Git 历史、rc3 14 张旗舰 PNG 未撤回、不称旧历史清偿；`--release-zips` 待最终构建；非法律意见。v0.2.2 目标 unsigned prerelease，签名/构建/最终验证待发布回填。详见[第三方来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)与[许可审计](../../legal/THIRD_PARTY_LICENSES.md)。
+7. 旧CC1 Windows二进制未签名、脏构建披露见前；CC1/v0.2.0/v0.2.1旧easyeda示例/派生风险为历史遗留，旧v0.3.1未内嵌Apache。v0.2.2已发布：当前树按机器台账/门禁`--all-tree`1116扫描/unresolved=0、12 MIT approved roots、5 first-party，旧292旧文件/52闭环副本不再当前树；最终发行物 provenance wheel37/sdist115/source1116/eext16/Win1223/解包1223全PASS；旧v0.2.1旧树11目录/265文件、旧raw、旧tags/附件/Git历史、rc3 14张PNG未撤回、不称旧历史清偿、非法律意见。v0.2.2两EXE实测NotSigned/timestamped=false，签名不作为目标/成果；可选BOM归一未实施。详见[第三方来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)与[许可审计](../../legal/THIRD_PARTY_LICENSES.md)。
 
 ## 5. 历史公开发行记录（本次未更新线上 Release）
 
@@ -55,7 +55,7 @@
 - 正式主视频 V2.1 已在 [B 站](https://www.bilibili.com/video/BV1BFmozxEVS/)公开；社区短片 V2.1 已制作并锁定。
 - 发行后补充的加工诊断案例在 [docs/cc1-matrix](../../cc1-matrix/README.md)（非官方认证/未重测修复版）。
 - EDA 扩展附件已随 Release 提供；扩展广场审核、技术文章审核与正式赛事申报属于外部流程，以对应平台实际状态为准，本仓库不将其表述为必然已上架或已提交。
-- 上述「功能保持冻结」只描述当时发行阶段，不代表其后 main 现状；后续已有源码修复与 v0.2.0、v0.2.1 发布（v0.2.1 提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id486652121）；当前 main 为 v0.2.2 整改候选，尚未发布，最终身份/资产待 lead 冻结回填，不复用 CC1 身份、哈希或验收结论。
+- 上述「功能保持冻结」只描述当时发行阶段，不代表其后main现状；后续已有v0.2.0、v0.2.1及v0.2.2发布，v0.2.2最终提交c27e1f0…/tag对象ed3dfad…/Release id486751144，不复用CC1身份、哈希或验收结论。
 
 ## 6. 参赛话题
 

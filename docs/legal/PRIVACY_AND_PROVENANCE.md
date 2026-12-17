@@ -1,8 +1,8 @@
-# 公开材料隐私、路径与来源说明（v0.2.2 整改候选阶段）
+# 公开材料隐私、路径与来源说明（v0.2.2 已发布 unsigned prerelease）
 
 #嘉立创EDA AI生态热身赛
 
-> **当前口径：** 当前源码为 **v0.2.2 代码/合规整改候选，尚未发布**（静态版本 0.2.2；无 v0.2.2 tag/Release/最终资产/最终全量或 CI 结论）。本页记录当前树隐私整改、历史阶段事实与不可撤回边界，不是法律意见。**历史 v0.2.1** 已作为 unsigned prerelease 发布（提交 `36d5e0d5917a20dbd5409f51c18d130006722a7e`、tag 对象 `1b4d4466b84b86e3429f8a019403856fb42d9b46`、Release id `486652121`），v0.2.0/CC1 等历史见[发布与证据状态](../RELEASE_STATUS.md)；历史发布事实与旧风险不因当前树整改追改。
+> **当前口径：** **v0.2.2 已作为 unsigned prerelease 公开发行**（最终发布源码提交 `c27e1f0cbb15877b12d82a85b1dda69f6331e876`、annotated tag 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28`、Release id `486751144`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2>、`prerelease=true`、`draft=false`；两 EXE 实测 NotSigned/timestamped=false，签名不作为目标/成果）。本页记录当前树隐私整改、历史阶段事实与不可撤回边界，不是法律意见。**历史 v0.2.1** 已作为 unsigned prerelease 发布（提交 `36d5e0d5917a20dbd5409f51c18d130006722a7e`、tag 对象 `1b4d4466b84b86e3429f8a019403856fb42d9b46`、Release id `486652121`），v0.2.0/CC1 等历史见[发布与证据状态](../RELEASE_STATUS.md)；历史发布事实与旧风险不因当前树整改追改。
 
 ## 1. 当前 v0.2.2 树证据隐私：7/7 撤回
 
@@ -21,7 +21,7 @@
 
 ## 3. 旧样例、旧附件与历史风险的边界
 
-- **旧 easyeda 来源**：`easyeda/easyeda-eprj3-format @211ebee8cb269a7c7b05950e4f9f1d443b293859` 的旧样例 revision 无 LICENSE，旧稿误套 `easyeda-format-skill` MIT 已更正；v0.2.1 发行树当时仍有旧 easyeda 派生 11 目录/265 个旧文件等未清偿问题。v0.2.2 当前树已按 `evidence/license_fixture_audit.json`/`license_legacy_blocklist.json` 与 `scripts/verify_provenance.py` 迁移：旧 10 个 board-shaped fixtures 的 292 个旧文件、4 个 docs 闭环工程副本 52 文件已不再保留当前树，`--all-tree` 当前实测 1116 扫描/unresolved=0、12 approved roots、5 first-party roots；最终发行 ZIP 的 `--release-zips` 待构建后复扫。旧历史对象/旧附件不清除、不称旧历史已清偿。
+- **旧 easyeda 来源**：`easyeda/easyeda-eprj3-format @211ebee8cb269a7c7b05950e4f9f1d443b293859` 的旧样例 revision 无 LICENSE，旧稿误套 `easyeda-format-skill` MIT 已更正；v0.2.1 发行树当时仍有旧 easyeda 派生 11 目录/265 个旧文件等未清偿问题。v0.2.2 已发布，当前树按 `evidence/license_fixture_audit.json`/`license_legacy_blocklist.json` 与 `scripts/verify_provenance.py` 迁移：旧 10 个 board-shaped fixtures 的 292 个旧文件、4 个 docs 闭环工程副本 52 文件已不再保留当前树；`--all-tree` 当前实测 1116 扫描/unresolved=0、12 approved roots、5 first-party roots；最终发行物 `--release-zips` 复核 wheel37/sdist115/source1116/eext16/Win1223/解包1223 全 PASS violations0。旧历史对象/旧附件不清除、不称旧历史已清偿。
 - **历史旗舰 PNG**：`rc3` 标签仍保有 14 张未明确许可的 `docs/rc3/evidence/flagship-*.png`/`m3-flagship-*.png`，Git 历史保留；当前树不含不改变旧标签/历史归档风险，未重写历史/未撤回旧归档，不称已清偿。
 - **视频/FIX40**：历史 B 站视频仍保留原发布素材，简介旧口径未更新为 v0.2.0/v0.2.1/v0.2.2；不把历史视频当作新版本签名/模型重测/全部验收证据。公开仓库不含内部录制 runbook；公开截图来源/哈希历史见 `docs/final/assets/provenance.json`，含嘉立创 EDA 商标的界面仅作兼容说明，非官方产品/无背书。
 - 历史冻结附件内旧文本保持原样；当前 v0.2.2 文档与打包源按 unsigned prerelease 草案/最终发布回填维护，不把历史包内文字或旧草案当作当前状态。现行状态唯一以[发布与证据状态](../RELEASE_STATUS.md)与根 [README](../../README.md)为准。

@@ -1,6 +1,6 @@
 # v0.2.0 发布后回填与历史占位对照（旧计划已由实际发布取代）
 
-> **状态（历史归档）：** 本文件只保留 v0.2.0 发布计划/历史发布对照，不再是当前状态来源。v0.2.0 已实际发布（提交 `caa6932ca177d81c5841bf4b7c7a1f3716039ee8`、tag 对象 `ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419`、Release id `486568183`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0>）；v0.2.1 已作为 unsigned prerelease 发布（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id `486652121`），历史正式说明见 [v0.2.1 历史公开发行说明](V0.2.1_RELEASE_NOTES.md)与 [v0.2.0 历史说明](V0.2.0_RELEASE_NOTES.md)。**当前源码为 v0.2.2 整改候选，尚未发布**（静态版本0.2.2；无 v0.2.2 tag/Release/最终资产/最终 CI，待 lead 收尾回填），现行口径见[发布与证据状态](../RELEASE_STATUS.md)与 [v0.2.2 候选说明](../RELEASE_NOTES.md)。v0.2.0 发布后 CI/测试/打包维护无运行时变化（含 CI/测试/打包，不只是 docs-only）；后续 v0.2.1 已发布，v0.2.2 另行整改，不复用旧资产。
+> **状态（历史归档）：** 本文件只保留 v0.2.0 发布计划/历史发布对照，不再是当前状态来源。v0.2.0 已实际发布（提交 `caa6932ca177d81c5841bf4b7c7a1f3716039ee8`、tag 对象 `ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419`、Release id `486568183`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0>）；v0.2.1 已发布（提交36d5e0d…、tag对象1b4d446…、Release id486652121），见 [v0.2.1 历史公开发行说明](V0.2.1_RELEASE_NOTES.md)与 [v0.2.0 历史说明](V0.2.0_RELEASE_NOTES.md)。**v0.2.2 已作为 unsigned prerelease 公开发行**（最终发布源码提交 `c27e1f0cbb15877b12d82a85b1dda69f6331e876`、annotated tag 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28`、Release id `486751144`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2>；两EXE实测NotSigned/timestamped=false，签名不作为目标/成果），现行口径见[发布与证据状态](../RELEASE_STATUS.md)与 [v0.2.2 公开发行说明](../RELEASE_NOTES.md)。v0.2.0发布后CI/测试/打包维护无运行时变化（含CI/测试/打包，不只是docs-only）；后续v0.2.1/v0.2.2已发布，回填提交CI由lead核验，不预称已绿。
 
 ## 1. 历史计划槽位 → 实际发布身份
 
@@ -32,10 +32,10 @@
 - **未做独立干净 Windows 虚拟机最终验收**：洁净 HEAD 重建、版本资源与包内哈希/清单校验通过不替代该环境证据。
 - **0.2.0 与已发布 v0.2.1 均未重测模型兼容性**：CC1 加工诊断案例非官方认证、原始完整回执缺失；不称这两个版本兼容。
 - **Project REAL 正式最终 JSON 待产出**，内部研究展示不可全量复现；非 0.2.0 发布验收。
-- **许可历史限制**：v0.2.0 发布时旧 easyeda 示例 revision 缺 LICENSE、待权利方确认；v0.2.1 当时仅删独立目录并新增 mit-example，旧树仍有旧 easyeda 派生 11 目录/265 文件等残余未清（历史，不追改）；v0.2.2 当前树按机器台账/门禁 `--all-tree` 实测 1116 扫描/unresolved=0、12 个明确 MIT approved roots（原 typec/mit-example＋10 个由 mit-example 原创性再派生的新样例，各 NOTICE/SPDX/哈希，新字节/新 ID，非旧数据改名）＋5 first-party roots，旧 292 旧文件/52 闭环副本不再保留当前树，`--release-zips` 待最终构建。旧权利方未确认、旧 tags/附件/Git 历史/历史 rc3 旗舰 PNG 14 张未撤回、未重写历史，不称旧历史清偿（见 [第三方来源事实](../legal/THIRD_PARTY_PROVENANCE.md)）。P01/P03 强互惠设计源不分发。历史 v0.3.2 内嵌 Apache 原文只覆盖历史附件模板传递事实。
+- **许可历史限制**：v0.2.0发布时旧easyeda示例revision缺LICENSE、待权利方确认；v0.2.1旧树仍有旧派生11目录/265文件等残余（历史不追改）；v0.2.2已发布，当前树按台账/门禁实测1116扫描/unresolved=0、12个明确MIT approved roots（原typec、mit-example＋10个由mit-example原创性再派生的新样例，各NOTICE/SPDX/哈希，新字节/新ID，非旧数据改名）＋5 first-party roots，旧10 board-shaped fixtures 292旧文件、4 docs闭环副本52文件不再当前树；最终发行物 provenance wheel37/sdist115/source1116/eext16/Win1223/解包1223全PASS。旧权利方未确认、旧tags/附件/Git历史/历史rc3旗舰PNG14张未撤回、未重写历史、不称旧历史清偿、非法律意见（见 [第三方来源事实](../legal/THIRD_PARTY_PROVENANCE.md)）。P01/P03强互惠设计源不分发；历史v0.3.2内嵌Apache只覆盖历史附件模板传递事实；可选BOM归一未实施。
 - **FIX40 视频简介未改**：B 站历史视频及简介保留旧素材/旧口径，未更新为 v0.2.0 或 v0.2.1；不当作新版本签名/模型重测/全部验收证据。
-- 离线有限 DFM 不替代官方完整 DRC/实物验证；v0.2.0 发布后的维护无运行时变化、含 CI/测试/打包，不改已发布产物；v0.2.1 已另行冻结/验证并作为 unsigned prerelease 发布；当前 v0.2.2 整改候选尚未发布，最终事实待 lead 回填（见 [v0.2.2 候选说明](../RELEASE_NOTES.md)）。
+- 离线有限DFM不替代官方完整DRC/实物验证；v0.2.0发布后的维护无运行时变化、含CI/测试/打包，不改已发布产物；v0.2.1/v0.2.2已另行冻结/验证并作为unsigned prerelease发布；v0.2.2发布源本地全量exit0（1096/1091/5）、独立干净克隆、发布源run`50111087730` 8/8成功见[发布状态](../RELEASE_STATUS.md)。回填提交CI由lead推送后核验，不在文档预称已绿。
 
 ## 4. 后续发布说明模板（仅当另发新版本时）
 
-> 本页历史模板不再对应 v0.2.0 的实际说明；v0.2.0 正式说明已归档为 [v0.2.0 历史说明](V0.2.0_RELEASE_NOTES.md)，v0.2.1 历史说明为 [v0.2.1 历史公开发行说明](V0.2.1_RELEASE_NOTES.md)。v0.2.2 当前仅为整改候选草案（[候选说明](../RELEASE_NOTES.md)），尚未发布；最终冻结/发布须使用真实新 commit/tag/归档与实测数，不复用旧资产或旧数字。
+> 本页历史模板不再对应v0.2.0的实际说明；v0.2.0正式说明归档为[v0.2.0历史说明](V0.2.0_RELEASE_NOTES.md)，v0.2.1历史说明为[v0.2.1历史公开发行说明](V0.2.1_RELEASE_NOTES.md)。v0.2.2已实际发布，正式说明为[v0.2.2公开发行说明](../RELEASE_NOTES.md)；实际验证/资产为新结果，不复用旧资产或旧数字；回填提交CI由lead推送后核验。

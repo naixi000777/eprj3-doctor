@@ -1,6 +1,6 @@
-# EDA 扩展许可传递说明（v0.2.2 整改候选阶段；v0.3.2 为历史已发布资产事实）
+# EDA 扩展许可传递说明（v0.2.2 已发布 unsigned prerelease；v0.3.2 为复用历史资产）
 
-> **状态口径：** 当前源码为 **v0.2.2 整改候选，尚未发布**（静态版本 0.2.2；无 v0.2.2 tag/Release/最终资产或 CI 结论）。本页记录扩展 **v0.3.2** 的 Apache-2.0 模板许可传递事实、历史已发布资产与 v0.2.2 的待回填边界。**历史 v0.2.1 已作为 unsigned prerelease 发布**（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id `486652121`），v0.2.0 见历史记录；旧 tag/附件不因 v0.2.2 整改追改。工程说明不是法律意见，模板许可内嵌不等于其他许可/法务全部确认。
+> **状态口径：** **v0.2.2 已作为 unsigned prerelease 公开发行**（最终发布源码提交 `c27e1f0cbb15877b12d82a85b1dda69f6331e876`、annotated tag 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28`、Release id `486751144`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2>、`prerelease=true`、`draft=false`；两 EXE 实测 NotSigned/timestamped=false，签名不作为目标/成果）。本页记录扩展 **v0.3.2** 的 Apache-2.0 模板许可传递事实、v0.2.2 Release 复用同一资产与历史遗留边界。**历史 v0.2.1 已作为 unsigned prerelease 发布**（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id `486652121`），v0.2.0 见历史记录；旧 tag/附件不因 v0.2.2 整改追改。工程说明不是法律意见，模板许可内嵌不等于其他许可/法务全部确认。
 
 ## 1. 已核来源与模板修改事实
 
@@ -22,6 +22,6 @@
 
 ## 3. v0.2.2 当前状态与后续分发边界
 
-- v0.2.2 尚无 v0.2.2 tag/Release/最终资产；扩展是复用既有 v0.3.2 包还是重建新版，以及相应的最终 SHA256/包内声明/版本验证，由 lead 在最终构建/发布后回填，当前不预称新包或新客户端验证。
+- v0.2.2 Release 已实际复用既有 v0.3.2 `.eext`（v0.2.0..v0.2.2 extensions 源码 diff 为空，不是新构建字节）；最终发行物 eext 16 文件 provenance PASS violations0。真实 EDA 客户端 v0.3.2 复验未执行，扩展广场上架未宣称，不把复用当作新构建或新客户端验证；旧 v0.3.1 未内嵌全文。
 - 当前树许可/provenance 整改（MIT 派生样例与旧 easyeda 残留迁移、`verify_provenance.py` 门禁）详见 [THIRD_PARTY_NOTICES](../../THIRD_PARTY_NOTICES.md)、[许可审计](THIRD_PARTY_LICENSES.md)与[来源事实](THIRD_PARTY_PROVENANCE.md)；不把当前树迁移写成旧历史已经清偿，也不追改历史扩展附件。
 - 历史冻结 v0.3.1 `.eext` 未内嵌全文、保持历史；旧 `competition-rc1` Release id `485689953` 的 tag/附件未撤；历史 `rc3` 旗舰 PNG 未清偿仍开放。任何未来新发布只可把实际新构建物按新版本登记真实哈希，不覆盖已发布 v0.2.0/v0.2.1 资产身份。

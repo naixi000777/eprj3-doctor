@@ -3,7 +3,7 @@
 #嘉立创EDA AI生态热身赛
 
 > EPRJ3 Doctor Studio 提供三种体验入口：Windows 工作台与 Python CLI/MCP 使用完整确定性核心（离线解析 `.eprj3` → 声明式设计测试 → 语义 Diff → 基线信任校验）；EDA 原生扩展在编辑器内执行 TypeScript 轻量检查子集。本页帮你 30 秒选对入口。
-> **状态：** 当前源码为 **v0.2.2 代码/合规整改候选（unsigned prerelease 草案，尚未发布）**：静态版本 0.2.2，无 v0.2.2 tag/Release/最终资产/最终全量或 CI 结论，待 lead 收尾回填；见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.2 整改与候选说明](../../RELEASE_NOTES.md)。本页操作说明保留 CC1 历史口径，不是 v0.2.2 完整新指南。最近已发布为历史 **v0.2.1** unsigned prerelease（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id486652121；历史 1001/999/2 skip、Windows/wheel/EXE 8/8 与 tests-only `a4dee41` 后托管 CI 等仅属 v0.2.1，见 [v0.2.1 历史公开发行说明](../../release/V0.2.1_RELEASE_NOTES.md)）。旧 `competition-rc1` 附件只属历史，正文已加替代/缺陷声明且旧 tag/附件未动。v0.2.2 当前树许可台账/门禁 `--all-tree` 实测 1116 扫描/unresolved=0、12 MIT approved roots、5 first-party（旧 292 旧文件/52 闭环副本不再保留当前树）；隐私 7/7 撤回、238 清单/27 archive 文件；旧 v0.2.1 旧样例/raw/历史旗舰 PNG 等未撤回、不称旧历史清偿。模型全版本未重测、REAL 最终 JSON 待产出、真实客户端/干净 VM 等未完成、FIX40 未改；不称 v0.2.2 已发布或全部/独立验收完成。
+> **状态：** **v0.2.2 已作为 unsigned prerelease 公开发行**（最终发布源码提交 `c27e1f0cbb15877b12d82a85b1dda69f6331e876`、annotated tag 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28`、Release id `486751144`；两 EXE 实测 NotSigned/timestamped=false，签名不作为目标/成果；回填提交 CI 由 lead 推送后核验，不预称已绿），现行状态见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.2 公开说明](../../RELEASE_NOTES.md)。发布源本地全量 exit0（离线1093/1088/skip5、official3/3、合计1096/1091/5；12 fixtures、证据238、provenance1116/unresolved0）；独立干净克隆1093/1086/skip7、official3/3；新专项92；发布源 run `50111087730` 8/8成功。当前树许可台账/门禁1116扫描/unresolved=0、12 MIT approved roots、5 first-party（旧292/52不复当前树），最终发行物 provenance 全 PASS；隐私7/7撤回、238/27。旧 v0.2.1/v0.2.0 资产/旧树残余/旧 tags/附件/Git历史/rc3 PNG 未撤回、不称旧历史清偿。模型/REAL/真实客户端/干净VM/FIX40等边界保留，可选 BOM 归一未实施；不称全部/独立验收完成。本页操作说明保留 CC1 历史口径。
 
 ## 一张表选入口
 

@@ -1,12 +1,12 @@
 # 第三方来源可核事实与 v0.2.2 整改记录
 
-> 工程合规核对，不是法律意见；不替代权利方确认或律师意见。**当前源码是 v0.2.2 代码/合规整改候选（尚未发布；无 v0.2.2 tag/Release/最终资产/最终 CI 结论）。** 本文分开记录：当前 v0.2.2 树已实施的许可迁移与门禁、历史 easyeda 残留的准确来源、旧 tags/Release/Git 历史不可撤回的边界，以及 Apache 扩展资产事实。旧 v0.2.0/v0.2.1 发布事实不因当前树整改追改。
+> 工程合规核对，不是法律意见；不替代权利方确认或律师意见。**v0.2.2 已作为 unsigned prerelease 公开发行**（最终发布源码提交 `c27e1f0cbb15877b12d82a85b1dda69f6331e876`、annotated tag 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28`、Release id `486751144`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2>、`prerelease=true`、`draft=false`；两 EXE 实测 NotSigned/timestamped=false，签名不作为目标/成果）。本文分开记录：当前 v0.2.2 发布树许可迁移与门禁、历史 easyeda 残留的准确来源、旧 tags/Release/Git 历史不可撤回的边界，以及 Apache 扩展资产事实。旧 v0.2.0/v0.2.1 发布事实不因当前树整改追改。
 
 ## 1. 当前 v0.2.2 树：明确 MIT、原创性再派生与 provenance 门禁
 
 ### 1.1 机器事实与当前门禁
 - 台账：`evidence/license_fixture_audit.json`（schema 1，source_snapshot `easyeda/eprj3-format@211ebee8cb269a7c7b05950e4f9f1d443b293859`、source_license `NO_LICENSE_DECLARED`、approved_roots/first_party_roots 与每文件哈希/审批依据）与 `evidence/license_legacy_blocklist.json`（旧无许可样例哈希/token 指纹 blocklist）。
-- 门禁：`scripts/verify_provenance.py` 已硬接入 `verify.py --all` 与 CI；支持 `--all-tree` 扫当前工作树/受管集与 `--release-zips` 扫最终发行 ZIP。整改阶段本地 `--all-tree` 实测：**`files_scanned=1116 unresolved=0 identical=0 modified_same_origin=0 approved_roots=12 first_party_roots=5`、`RESULT: PASS violations=0`**；`--release-zips` 对尚未构建的 v0.2.2 新发行物待最终构建后执行，不预称通过。
+- 门禁：`scripts/verify_provenance.py` 已硬接入 `verify.py --all` 与 CI；支持 `--all-tree` 扫当前工作树/受管集与 `--release-zips` 扫最终发行 ZIP。最终 v0.2.2 发布树本地实测：**`files_scanned=1116 unresolved=0 identical=0 modified_same_origin=0 approved_roots=12 first_party_roots=5`、`RESULT: PASS violations=0`**。脚本修复真实 setuptools sdist 目录成员误报后接受安全目录成员、仍拒绝 link/special（新增回归在最终 tag `c27e1f0`）；最终发行物实际复核：wheel37、sdist115（内部未发布）、source ZIP1116、eext16、Win ZIP1223、解包目录1223 全部 PASS violations0。文档回填提交的新托管 CI 由 lead 推送后核验，不预称已绿。
 - **approved_roots=12（明确 MIT）**：原 `tests/fixtures/typec-breath-led`、`tests/fixtures/mit-example`，以及 10 个由 `mit-example` 原创性再派生的新样例：`good-board`、`dfm-annular`、`dfm-clearance`、`dfm-testpoint`、`sch-pcb-mismatch`、`silk-over-pad`、`no-outline`、`dup-refdes`、`floating-net`、`multiboard-scope`。每个目录有独立 `NOTICE.md`（SPDX/来源/修改/逐文件 SHA256）。
 - **first_party_roots=5**：`drc-cases` 自创合成 12 场景，及 4 个原本项目自有最小样例（`client-native-minimal`、`nc-minimal`、`real-boundary-fragmented-outline`、`real-boundary-malformed-fields`），按仓库 MIT。当前树 `unresolved=0` 只陈述台账/门禁事实，不是法律意见或对旧权利方的授权。
 

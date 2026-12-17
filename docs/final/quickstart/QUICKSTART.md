@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-> **状态：** 当前源码为 **v0.2.2 代码/合规整改候选（unsigned prerelease 草案，尚未发布）**：静态版本 0.2.2，无 v0.2.2 tag/Release/最终资产/最终全量或 CI 结论，待 lead 收尾回填；见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.2 整改与候选说明](../../RELEASE_NOTES.md)。本页命令、预期数字与旧附件说明为 CC1 历史记录，不为 v0.2.2 完整新指南；未重跑交互演示或真实 EDA。历史 v0.2.1 已作为 unsigned prerelease 发布（Release id `486652121`）：其 1001/999/2 skip、12 fixtures、wheel/Windows/EXE 8/8 与 `a4dee41` tests-only 后托管 CI 等仅属 v0.2.1，见 [v0.2.1 历史公开发行说明](../../release/V0.2.1_RELEASE_NOTES.md)。v0.2.2 当前树许可台账/门禁 `--all-tree` 1116 扫描/unresolved=0、12 approved MIT roots、5 first-party；隐私 7/7 撤回、238/27；旧 v0.2.1 旧树残余/旧 raw/旧 tags/附件/Git 历史/rc3 PNG 未撤回、不称旧历史清除；模型/REAL 降级、真实客户端/干净 VM/签名等待回填，不称 v0.2.2 已发布或全部验收。历史 `competition-rc1` 仅历史追溯。
+> **状态：** **v0.2.2 已作为 unsigned prerelease 公开发行**（最终发布源码提交 `c27e1f0cbb15877b12d82a85b1dda69f6331e876`、annotated tag 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28`、Release id `486751144`；两 EXE 实测 NotSigned/timestamped=false，签名不作为目标/成果；回填提交 CI 由 lead 推送后核验，不预称已绿），现行状态见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.2 公开说明](../../RELEASE_NOTES.md)。发布源干净树实际 full exit0（离线1093/1088/skip5、official3/3、合计1096/1091/5；12 fixtures、证据238、provenance1116）；独立本地新克隆 offline1093/1086/skip7、official3/3、证据/provenance PASS；新专项92；发布源 run `50111087730` 8/8成功。当前树许可台账/门禁1116扫描/unresolved=0、12 MIT approved roots、5 first-party（旧292/52不复当前树），最终发行物 provenance 全 PASS；隐私7/7撤回、238/27。旧 v0.2.1/v0.2.0 资产/旧树残余/旧 tags/附件/Git历史/rc3 PNG 未撤回、不称旧历史清偿。模型/REAL/真实客户端/干净VM/FIX40等边界保留；本页交互命令与旧数字为 CC1 历史记录，不把旧输出写成新实测。
 
 ## 0. 环境要求
 
