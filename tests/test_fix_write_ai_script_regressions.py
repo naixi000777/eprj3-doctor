@@ -145,6 +145,8 @@ class ApplyFixHardeningTest(unittest.TestCase):
                 self.assertEqual((self.silk_src / canonical["target"]["file"]).read_bytes(), before)
 
     def test_reparse_point_target_rejected(self) -> None:
+        if os.name != "nt":
+            self.skipTest("目录联接（junction）的 reparse-point 行为仅在 Windows 上可测")
         src = self.tmp / "linked-project"
         shutil.copytree(self.silk_src, src)
         canonical = _safe_actions(src)[0]
@@ -520,8 +522,13 @@ class PackagingHardeningTest(unittest.TestCase):
         pins = check_toolchain.expected_pins()
         self.assertEqual(pins["pyinstaller"], "6.22.3")
         self.assertEqual(pins["pillow"], "13.0.0")
-        self.assertEqual(check_toolchain.check_python(), [])
         lock = check_toolchain.load_lock()
+        expected_python = lock["python"]["version"]
+        if sys.version.split()[0] == expected_python:
+            self.assertEqual(check_toolchain.check_python(), [])
+        else:
+            # 核心 CI 覆盖 3.10/3.11/3.12；打包只允许锁定的 3.11.9，校验器必须拒绝其它宿主。
+            self.assertTrue(any("!= pinned" in e for e in check_toolchain.check_python()))
         versions = lock["build_dependencies"]
 
         def fake_version(name: str) -> str:
