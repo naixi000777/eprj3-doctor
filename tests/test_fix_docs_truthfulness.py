@@ -131,9 +131,16 @@ class ProjectRealTruthTests(unittest.TestCase):
 
 
 class VersionTruthTests(unittest.TestCase):
-    def test_current_status_distinguishes_published_v022_and_history(self) -> None:
+    def test_current_status_distinguishes_published_v031_v022_history(self) -> None:
         t = read("docs/RELEASE_STATUS.md")
-        self.assertEqual(t.splitlines()[0], "# 当前发布与证据状态（v0.2.2 已发布回填）")
+        self.assertEqual(t.splitlines()[0], "# 当前发布与证据状态（v0.3.1 已发布回填）")
+        for phrase in ("v0.3.1 已作为 GitHub unsigned prerelease 发布",
+                       "054d81464463d61e34c6f6137f83ca15762787b5",
+                       "c923aeae54c7f46369a682ec7fe10880239c2079", "486897742",
+                       "https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.1",
+                       "prerelease=true", "draft=false", "50134801752", "completed/success",
+                       "v0.2.2 已发布回填", "以下正文为原「v0.2.2 已发布回填」的历史冻结快照"):
+            self.assertIn(phrase, t)
         for phrase in ("v0.2.2", "已发布", "unsigned prerelease", "c27e1f0cbb15877b12d82a85b1dda69f6331e876",
                        "ed3dfad021dda8a7a6e8f45088023c6ac42dde28", "486751144",
                        "https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2",
@@ -167,7 +174,7 @@ class VersionTruthTests(unittest.TestCase):
         self.assertIn("均未重测模型", t)
         self.assertIn("11 目录/265", t)
 
-    def test_source_metadata_v031_candidate_and_history_are_synchronized(self) -> None:
+    def test_source_metadata_v031_published_and_history_are_synchronized(self) -> None:
         self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.3\.1"$')
         self.assertRegex(read("pyproject.toml"), r'(?m)^readme = "packaging/PYPI_README\.md"$')
         self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.3\.1"$')
@@ -181,16 +188,47 @@ class VersionTruthTests(unittest.TestCase):
         self.assertNotIn("0.2.1", candidate)
         for text in (root, acc, old_root, old_acc, status, notes, ver):
             self.assertNotIn("<PUBLISH_", text); self.assertNotIn("<WHEEL_SHA256>", text)
-        for phrase in ("v0.3.1", "未签名预发行候选", "本地预发行候选", "docs/assets/studio-v031-realpass.png",
+        for stale in ("未签名预发行候选", "本地预发行候选", "本地 unsigned prerelease 候选",
+                      "待确认发布", "上传后以下地址生效", "本地阶段不预填", "尚未推送、创建 tag/Release",
+                      "未构建最终发布资产", "尚未 commit/push", "未创建 `v0.3.1` tag"):
+            for label, text in (("README", root), ("ACCEPTANCE", acc), ("V0.3.1 notes", read("docs/release/V0.3.1_RELEASE_NOTES.md"))):
+                with self.subTest(doc=label, stale=stale):
+                    self.assertNotIn(stale, text)
+        for phrase in ("v0.3.1", "已作为 GitHub unsigned prerelease 发布",
+                       "054d81464463d61e34c6f6137f83ca15762787b5",
+                       "c923aeae54c7f46369a682ec7fe10880239c2079", "486897742",
+                       "2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047",
+                       "7b7150bc71a03ef7f16eb05b75328ca7609ce0caa48e0786159d419e8c6ef49a",
+                       "a337d0547e2d6d53ea39e20af4fe857c009edf24d2be84623cb382bad025c1a4",
+                       "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38",
+                       "072d9c2e72280fd71c092c194d84660141997d424c4d3496843d773141f55f06",
+                       "docs/assets/studio-v031-realpass.png",
                        "docs/assets/studio-v031-polygon-detail.png", "docs/history/README.md",
                        "ACCEPTANCE.md", "docs/release/V0.3.1_RELEASE_NOTES.md", "30 秒安装",
-                       "good-board", "dup-refdes", "typec-breath-led", "219", "14", "1121", "1114",
-                       "7/7", "13/13", "8/8", "演示视频", "赛事话题"):
+                       "good-board", "dup-refdes", "typec-breath-led", "219", "14", "1121", "1115",
+                       "7/7", "13/13", "8/8", "50134801752", "NotSigned", "演示视频", "赛事话题"):
             self.assertIn(phrase, root)
-        for phrase in ("v0.3.1 验收台账", "本地 unsigned prerelease 候选", "205", "219", "14",
-                       "7/7", "13/13", "8/8", "1121", "1114", "discovered", "docs/history/ACCEPTANCE_v0.2.2.md",
-                       "v031-real-projects-gate.json", "演示视频"):
+        for phrase in ("v0.3.1 验收台账", "unsigned prerelease 已发布", "486897742",
+                       "054d81464463d61e34c6f6137f83ca15762787b5",
+                       "c923aeae54c7f46369a682ec7fe10880239c2079",
+                       "205", "219", "14", "7/7", "13/13", "8/8", "1121", "1115", "discovered",
+                       "docs/history/ACCEPTANCE_v0.2.2.md", "wheel-real-gate.json",
+                       "cli-gates-validation.json", "50134801752", "242 passed", "NotSigned", "演示视频"):
             self.assertIn(phrase, acc)
+        rn31 = read("docs/release/V0.3.1_RELEASE_NOTES.md")
+        self.assertEqual(rn31.splitlines()[0], "# EPRJ3 Doctor Studio 0.3.1 - Studio standalone pads and native POLYGON rendering (unsigned prerelease)")
+        for phrase in ("486897742", "https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.1",
+                       "054d81464463d61e34c6f6137f83ca15762787b5",
+                       "c923aeae54c7f46369a682ec7fe10880239c2079", "prerelease=true", "draft=false",
+                       "50133043564", "50134801752", "completed/success", "NotSigned", "timestamped=false",
+                       "2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047",
+                       "7b7150bc71a03ef7f16eb05b75328ca7609ce0caa48e0786159d419e8c6ef49a",
+                       "a337d0547e2d6d53ea39e20af4fe857c009edf24d2be84623cb382bad025c1a4",
+                       "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38",
+                       "072d9c2e72280fd71c092c194d84660141997d424c4d3496843d773141f55f06",
+                       "非本次重建", "非新客户端验证", "242 passed", "1121", "1115", "219", "14",
+                       "RealPassKeyBand", "verify_build.py", "演示视频", "外部盲测", "未重测"):
+            self.assertIn(phrase, rn31)
         # 旧 README / 旧验收原文迁入 docs/history 后保持可追溯，旧发布细节不删除。
         for phrase in ("v0.2.2 已作为 unsigned prerelease", "packaging/PYPI_README.md", "旧 v0.2.1 wheel 不改",
                        "1116", "unresolved=0", "approved_roots=12", "first_party_roots=5", "292", "52",

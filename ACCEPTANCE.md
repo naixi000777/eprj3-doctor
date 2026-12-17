@@ -1,52 +1,75 @@
-# EPRJ3 Doctor Studio v0.3.1 验收台账（本地 unsigned prerelease 候选）
+# EPRJ3 Doctor Studio v0.3.1 验收台账（unsigned prerelease 已发布）
 
-> **当前结论（2026-12-18，Asia/Shanghai）：** Studio 前端的 POLYGON / standalone 残留缺陷已在本地修复并通过真实 Chrome 回归；产品静态版本、README、验收表与 v0.3.1 补丁说明已对齐 **0.3.1**。**本补丁尚未 commit/push、未创建 `v0.3.1` tag 或 Release、未上传 wheel/EXE/视频，也未运行补丁提交的远端 CI；不是已发布资产或独立最终验收。** 已发布 v0.3.0（`main@ff3eaee`）及更早 tag/Release/附件保持不变。v0.2.2 验收原文见 [历史快照](docs/history/ACCEPTANCE_v0.2.2.md)，旧发布记录与 provenance/隐私长文见 [历史归档](docs/history/README.md)。
+> **当前结论（2026-12-18，Asia/Shanghai）：** v0.3.1 已作为 GitHub **unsigned prerelease** 发布：`prerelease=true`、`draft=false`，Release 数字 ID **`486897742`**，<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.1>；发布源码 **`054d81464463d61e34c6f6137f83ca15762787b5`**，annotated tag `v0.3.1` 对象 **`c923aeae54c7f46369a682ec7fe10880239c2079`**（类型 `tag`）→ 解引用上述源码提交。最终 wheel、Windows ZIP、源码 ZIP、复用 `.eext` 与 `SHA256SUMS.txt` 已上传，五个资产的本地字节数/SHA256、GitHub API 读回 digest/size 及重新下载字节全部一致。Studio 的 POLYGON / standalone 修复、最终安装包隔离实测、真实 Chrome、真实工程门禁与发布源 CI 均已核验；仍是未签名预发行，不是正式稳定版、签名版、独立第三方认证或全部验收完成。旧 v0.3.0（tag 对象 `aaef1cc02212af54f4bc0c891b501127c2f62a64`）及更早 tag/Release/附件保持不变；历史 v0.2.2 原文见 [历史快照](docs/history/ACCEPTANCE_v0.2.2.md)。
 
-## A. v0.3.1 当前验收台账
+## A. v0.3.1 最终验收台账
 
 | 编号 | 项目 | 状态 | 实际证据 / 边界 |
 |---|---|---|---|
-| A1 | 产品版本与发布边界 | **本地候选 0.3.1；未发布** | `pyproject.toml` 与 `src/eprj3_doctor/__init__.py` 均为 **0.3.1**；`packaging/windows/docs/CANDIDATE.txt`、`packaging/windows/README.md`、`build.ps1` 注释同步 0.3.1。无新 tag/Release/附件；README 中 v0.3.1 wheel/EXE 链接为发布后生效的规范地址，不预填未上传资产的字节数/SHA256。 |
-| A2 | P0 Studio 根因修复 | **已实现（纯前端）** | `canvas.js`：`buildScene` 按板/文档作用域纳入 `source="standalone"` 焊盘、不再依赖 `compById`；新增 `padGeometry` 统一消费 `bbox_mm` / `polygon_points_mm` / `circle_mm`，`width_mm:null/height_mm:null` 不再退化为 0；线性多边形按全局 mm 顶点 + Y 翻转绘制，不重复套器件旋转；真实轮廓命中（含边界容差、凹口不误中）与 circle 半径命中；器件外框、场景边界、网格索引与高亮使用真实几何。`app.js`：检查器/悬停提示显示 POLYGON 几何与真实外接框，standalone 显示“独立焊盘（无器件归属）”且不提供“选中所属器件”；网络、diff、选中、悬浮与缩放平移消费同一几何。后端解析/规则/API 架构未改。 |
-| A3 | 新增真实 Chrome 合成回归 | **PASS 7/7** | `tests/studio_geometry_chromium.mjs`（Python 测试 `tests/test_fix_studio_frontend.py::ChromiumFrontendTests::test_real_chrome_polygon_and_standalone_regression` 自动执行）。自包含双板 fixture：Board-A `1 器件 · 7 焊盘`（4 个尺寸型 + 2 个 standalone + 1 个 CIRCLE-path POLYGON），Board-B `1 器件 · 3 焊盘` 且复用同一 raw component id。断言场景计数、standalone 按板筛选、bbox（4×4 mm、3×3 mm、2×2 mm）、真实像素轮廓（凹口不填铜、CIRCLE 圆填充）、命中（实体/凹口/边界容差/bbox 角部）、真实鼠标点击选中与检查器、standalone 悬停 tooltip、缩小平移、板卡切换，以及 **0 JS `pageerror` / 0 控制台错误**。 |
-| A4 | RealPassKeyBand 真实 Chrome 加验 | **PASS（本地源码 path）** | `/api/health.tool_version=0.3.1`，页面 `v0.3.1`；后端 `before.summary.pcb_pads=219`、场景 219、工程树 `50C/219P`、画布由 v0.3.0 的 205 恢复为 `50 器件 · 219 焊盘 · 734 走线`，四处一致；14 个 standalone 全部进入场景并与 API id 集一致；4 个 POLYGON（SW1:3/SW1:4/SW2:3/SW2:4）均 `_geom.kind=polygon`、8 顶点、bbox 非零（约 1.300 × 1.050 mm），四点逐一点击均选中并显示“线性多边形 · 8 顶点 / 外接框 1.300 mm × 1.050 mm”，无 `NaN`/`undefined`/`— × —`；独立焊盘 BAT+ 点击命中并显示独立归属；缩放至 46.06 px/mm 后四个 L 形轮廓清晰、凹口不填铜。**`pageErrors=[]`；控制台仅 1 条与 v0.3.0 相同的既有静态资源 404 噪声，无新增错误。** 截图见 `docs/assets/studio-v031-realpass.png`、`docs/assets/studio-v031-polygon-detail.png`；原始 JSON/截图/脚本保存在 `D:\new\eprj3-doctor-v031-results\`。 |
-| A5 | 完整 Python 离线回归（本地源码树） | **PASS** | 使用独立 venv 运行 `python -X utf8 scripts/verify.py --offline`：`discovered=1121 / passed=1114 / failed=0 / errors=0 / inconclusive=0 / skipped=7`，exit 0；另运行 `verify.py --all` 同样 exit 0，证据归档与 `verify_provenance.py --all-tree`（`RESULT: PASS violations=0`）通过；官方 validate-source 校验器本机未定位故该项 SKIP，live EDA/模型 NOT RUN。跳过项为环境/未构建的扩展集成等，**不计入通过**。日志 `verify-offline.log`、`verify-all.log`。 |
-| A6 | 既有 Studio 与原生焊盘回归 | **PASS** | 原有真实 Chrome 套件 **13/13**、v0.2.1 多板 diff Chrome 套件 **8/8**、新增几何套件 **7/7**；Python Studio 定向套件 `test_fix_studio_frontend.py` **6/6**、`test_studio_rc3.py` **22/22**、`test_v021_studio_diff_a11y.py` **3/3** 通过。既有 RECT/OVAL/ELLIPSE、走线、丝印、缩放平移与多板 diff 未见回归。Chrome 日志保存在 `D:\new\eprj3-doctor-v031-results\chrome-*.log`。 |
-| A7 | 后端 P0 不回退（参考 + 加验） | **PASS：v0.3.1 源码 11/11 真实工程 FULL** | 本轮未改后端 runtime。在 v0.3.1 工作树上复跑 `scripts/verify_real_projects.py --samples-root D:\new\eprj3-doctor-real-samples --out ...v031-real-projects-gate.json`：exit 0，**11/11 passed；gate=PASS**；11 个工程全部 `coverage=FULL`、`parse_errors=0`，RealPassKeyBand 219 焊盘/12216 记录/175 error/63 warning，其他 10 个工程计数与 v0.3.0 冻结预期一致（原始日志 `real-projects-gate.log`、JSON `v031-real-projects-gate.json`）。上轮独立复测的源码/wheel/EXE 三路径 11/11 FULL 仍作为 v0.3.0 已发布证据；不拿旧三路径冒充 v0.3.1 新构建验证（本轮未构建 v0.3.1 wheel/EXE）。 |
-| A8 | 三个 README 案例实跑 | **PASS（实际退出码）** | ① `good-board`：`总问题: 0 (error=0, warning=0, info=0)`，`FULL`，**exit 0**；② `dup-refdes`：`总问题: 3 (error=3, warning=0, info=0)`（E002×2、E005×1），`FULL`，**exit 1**；③ `typec-breath-led --strict`：`总问题: 9 (error=0, warning=9, info=0)`（9×W001），`FULL`，**exit 1**；不加 `--strict` 对照 **exit 0**。原始输出在 `D:\new\eprj3-doctor-v031-results\cases\`，README 命令与实际 CLI 一致；不再使用不可直接执行的打包 launcher `fakefix/ruleoff` 视图命令。 |
-| A9 | v0.3.1 发行物/元数据/签名 | **未构建最终发布资产（有意留待确认）** | 包元数据/候选说明与 Windows 打包脚本的版本默认值已对齐 0.3.1；本轮未生成最终 wheel/EXE/ZIP，未上传，故不宣称 v0.3.1 的隔离 wheel/EXE 实测、洁净重建、哈希、签名或远端 CI。签名定位仍是 `unsigned prerelease` / `NotSigned`；最终发布前后续需按维护者确认的 tag/Release 流程构建并核对。 |
-| A10 | 参赛文档结构与一致性 | **已完成本地更新** | 主 [README](README.md) 重写为产品页：一句话价值 → v0.3.1 真实截图 → 30 秒安装与发布待生效资产地址 → 3 个实际可跑案例（命令/预期/退出码）→ 真实板验收故事 → 视频占位/验收表/复现入口 → 赛事话题。v0.2.2 及更早记录、哈希、commit、provenance/隐私长文迁移至 [历史归档](docs/history/README.md)（含 v0.3.0 README 与 v0.2.2 ACCEPTANCE 快照）；README 集中保留一次诚实边界。新增 [v0.3.1 补丁说明](docs/release/V0.3.1_RELEASE_NOTES.md)。旧 v0.3.0 Release 说明与旧 tag 未改。 |
-| A11 | 诚实边界（不随文档重写扩大） | **保留** | `FULL` 仅指解析覆盖，不等于完整 DRC/电气正确性/可制造/实物签核；有限规则不替代官方全量 DRC。曲线 POLYGON 与未知 pad 形状 fail-closed。模型矩阵历史口径为 **6 家厂商 / 7 个模型 / 26 组运行（24 组共同基准 + 2 组额外模型补充）**，是作者加工后的诊断案例、原始回执未公开，不等同任何厂商官方认证，v0.2.2 及更早未重测、v0.3.1 也未重测。Project REAL 是内部研究展示，不可全量复现，正式最终 JSON 待产出。真实嘉立创 EDA 客户端扩展未复验；v0.3.1 干净独立 Windows VM 未做。历史旧样例/旧派生/旧 raw/历史 rc3 PNG 等未撤回、不称已清偿：例如 v0.2.1 当时 11 个旧派生目录/265 个文件与 rc3 14 张 PNG 仍留于历史边界，完整 provenance/隐私（7/7、238、27 等）见历史快照与 [证据入口](evidence/README.md)。 |
+| A1 | 产品版本、发布源与发布边界 | **PASS：0.3.1 已作为 unsigned prerelease 发布** | `pyproject.toml` 与 `src/eprj3_doctor/__init__.py` 均为 **0.3.1**；wheel METADATA、隔离安装 CLI、打包 CLI 与两 EXE 版本资源一致。发布源 `054d814…` 已推 `main`；annotated tag `v0.3.1` 对象 `c923aea…` 解引用到同一提交；Release `486897742` flags 已由 API 读回确认。发布前基线 `9ed68944518e4b96944260d7d768fc63435b93d0` 的交付内容与独立复审保留；该提交的托管 Windows CI 曾失败（见 A9d），仅在最终发布源追加测试启动器可靠性修复与对应测试端口调整，不回退产品修复。 |
+| A2 | P0 Studio 根因修复 | **已实现并随最终资产验证（纯前端）** | `canvas.js`：`buildScene` 按板/文档作用域纳入 `source="standalone"` 焊盘、不再依赖 `compById`；新增统一几何消费 `bbox_mm` / `polygon_points_mm` / `circle_mm`，`width_mm:null/height_mm:null` 不再退化为 0；线性多边形按全局 mm 顶点 + Y 翻转绘制，不重复套器件旋转；真实轮廓命中（含边界容差、凹口不误中）与 circle 半径命中；器件外框、场景边界、网格索引与高亮使用真实几何。`app.js`：检查器/悬停提示显示 POLYGON 几何与真实外接框，standalone 显示“独立焊盘（无器件归属）”且不提供“选中所属器件”；网络、diff、选中、悬浮与缩放平移消费同一几何。后端解析/规则/API 架构未改。 |
+| A3 | 新增真实 Chrome 合成回归 | **PASS 7/7（最终源码；CI Windows 未跳过）** | `tests/studio_geometry_chromium.mjs`（Python 测试 `tests/test_fix_studio_frontend.py::ChromiumFrontendTests::test_real_chrome_polygon_and_standalone_regression`）。自包含双板 fixture：计数、standalone 按板筛选、bbox、真实像素轮廓（凹口不填铜、CIRCLE 圆填充）、实体/凹口/边界/bbox 角部命中、真实鼠标点击选中与检查器、standalone 悬停 tooltip、缩放平移、板卡切换，以及 **0 JS `pageerror` / 0 控制台错误**。最终本地日志 `D:\new\eprj3-doctor-v031-release\logs\local-geometry-launchfix.log`；发布源 Windows CI 未把真实 Chrome 测试列入 SKIP。 |
+| A4 | RealPassKeyBand 最终 wheel 与打包 EXE 实测 | **PASS（两条最终交付路径，真实已安装 Chrome）** | 画布由 v0.3.0 的 **205** 恢复为 **219** 焊盘。**最终 wheel CLI** `eprj3-doctor studio RealPassKeyBand --no-browser`：`/api/health.tool_version=0.3.1`，state 219 焊盘、FULL；画布 `50 器件 · 219 焊盘 · 734 走线`，`invalid=0`，197 rect/4 polygon/18 ellipse，**14 standalone、4 POLYGON（8 顶点，bbox 约 1.300 × 1.050 mm）**；四个多边形均真实内部点命中、凹口空白不误中、逐一点击选中自身，tooltip 可见，检查器含“线性多边形 / 1.300 mm × 1.050 mm”；BAT+ standalone id `6505af31f5e7ca16` 实际点击命中并显示独立归属、`gotoButton=0`；`pageErrors=[]`，控制台仅 1 条既有 favicon 404 噪声。**解压后的 `EPRJ3 Doctor Studio.exe --no-window --view studio`**：`/launch/api/health` 报 `0.3.1 · release-0.3.1`、mode headless、项目 loaded；真实 Chrome 在 `/studio` 重现全部 219/14/4 计数与四次多边形点击、BAT+ 点击和检查器结论，`pageErrors=[]`、`consoleErrors=[]`、`failedResponses=[]`。两条路径运行中 HTTP 实际下发的 `canvas.js` 46,485 B（`bac45eb8…8fd8a`）与 `app.js` 116,190 B（`8f42f174…f84b`）均与 tag/wheel/打包输入清单字节一致，排除旧前端。原始结果：`D:\new\eprj3-doctor-v031-release\verify\studio\wheel-studio-evidence.json`、`exe-studio-evidence.json`、各自 `*-browser-probe.json` 与 `*-v031-realpass*.png`。 |
+| A5 | 完整 Python 离线回归（最终发布源） | **PASS（本地最终树与托管 CI）** | 在发布源 `054d814…` 干净树本地运行 `python -X utf8 scripts/verify.py --offline`：exit 0，`discovered=1121 / passed=1115 / failed=0 / errors=0 / inconclusive=0 / skipped=6`；跳过为未构建扩展/无本地扩展候选/环境符号链接权限，**不计通过**。日志 `D:\new\eprj3-doctor-v031-release\logs\precommit-verify-offline.log`。发布源托管 CI Windows job 为 `1121 discovered / 1111 passed / 0 failed / 0 errors / 10 skipped` 且 Offline verification PASS；Ubuntu 3.10/3.11/3.12 及扩展/meta/provenance/upstream jobs 均成功（A9d）。冻结前独立复审的 1121/1114/0/7 仍保留于 `D:\new\eprj3-doctor-v0.3.1-独立复审.md`，不替代最终发布源结果。 |
+| A6 | 既有 Studio 与原生焊盘回归 | **PASS** | 在最终发布源/启动器上本地真实 Chrome：新增几何 **7/7**、既有 Studio **13/13**、v0.2.1 多板 diff **8/8**，均 0 failed；日志 `D:\new\eprj3-doctor-v031-release\logs\local-*.log`。发布源 Windows CI run `50134801752` 的离线 10 条 SKIP 全部属于扩展未构建、无 EDA 客户端、真实样本/符号链接等环境项，`ChromiumFrontendTests` 与 `ChromiumV021DiffA11yTests` 均不在 SKIP 清单中；失败基线中实际启动失败的正是该套 Chrome 回归，修复后全套通过。 |
+| A7 | 真实工程门禁不回退 | **PASS：三条最终交付路径各 11/11 FULL/PARSE=0** | 固定 11 个真实工程（输入树 pin 前后不变）：**① 最终 wheel 隔离安装的 Python API** 运行 `verify_real_projects.py` exit 0，11/11 passed、gate PASS；**② 最终 wheel CLI** `parse` + `check -f json` 11/11 对账通过；**③ 解压后打包内 `eprj3-doctor.exe` CLI** 同口径 11/11 对账通过。全部工程 `coverage=FULL`、`parse_error_records=0`、PARSE findings=0、unsupported/malformed=0；11 工程计数与冻结预期一致，RealPassKeyBand 219 焊盘/12216 记录/175 error/63 warning，prompt-badge-4layer 719、STM32Ruler 181、case1-555 26、KicadConv 12、emc-faulty 28、emc-fixed 30、io-rev-a 18、io-rev-b 20、signoff-before 28、signoff-after 28。证据：`verify\wheel-real-gate.json`、`verify\cli-gates-validation.json`、`verify\logs\wheel-cli-real-gate.log`、`exe-cli-real-gate.log` 及 `verify\wheel-cli-results\`、`exe-cli-results\`。 |
+| A8 | 三个 README 案例实跑 | **PASS（实际退出码；wheel CLI 与打包 CLI 一致）** | ① `good-board`：`总问题: 0 (error=0, warning=0, info=0)`、FULL、**exit 0**；② `dup-refdes`：`总问题: 3 (error=3, warning=0, info=0)`（E002×2、E005×1）、FULL、**exit 1**；③ `typec-breath-led --strict`：`总问题: 9 (error=0, warning=9, info=0)`（9×W001）、FULL、**exit 1**；不加 `--strict` 对照 **exit 0**。两条最终 CLI 路径均一致。证据 `verify\wheel-readme-cases.json`、`exe-readme-cases.json`、`verify\logs\wheel-case*.txt`、`exe-case*.txt`。 |
+| A9 | v0.3.1 发布资产、构建、来源与 CI | **PASS：已上传并读回一致；unsigned** | 精确五资产见下表 B；Release API `id=486897742`、`draft=false`、`prerelease=true`，body 与已发布说明一致。新 wheel/Windows ZIP/source ZIP/SHA256SUMS 从最终 tag 洁净构建/生成；`.eext` 是复用 v0.3.0 同一旧字节（非新构建）。五个附件经 API digest/size 与再次公开下载 SHA256 双重对账。发布源 CI run `50134801752` completed/success，8/8 jobs。具体子项见 A9a–A9e。 |
+| A9a | wheel 隔离安装、元数据与适用专项 | **PASS** | 全新 venv `--no-index --no-deps` 安装最终 wheel，exit 0；import 指向 `D:\new\eprj3-doctor-v031-release\verify\wheel-venv\Lib\site-packages\eprj3_doctor\__init__.py`，`__version__=0.3.1`，CLI `eprj3-doctor 0.3.1`。`verify_pypi_metadata.py` PASS：Name `eprj3-doctor`、Version `0.3.1`、Requires-Python `>=3.10`、License `MIT`、Description-Content-Type `text/markdown`、Description 4,886 chars、`Requires-Dist` 为空；wheel 38 成员，zip test 通过。在不含源码包的镜像中用该 wheel 运行核心/兼容/文档适用专项：244 tests，**242 passed / 0 failed / 0 errors / 2 skipped**（跳过为无本地 ignored 扩展候选、无 git tags）；明确排除依赖外置 `validate-source.js` 或读取源码检出文件而不适用于纯 wheel 的用例。证据 `verify\wheel-inventory.json`、`verify\logs\wheel-install.log`、`wheel-targeted-tests-applicable.log`。 |
+| A9b | Windows ZIP 洁净解压、重现构建与版本/签名 | **PASS（NotSigned）** | 最终 ZIP 重新解压到独立目录；`verify_build.py --package-dir … --source-root <洁净 tag 检出> --zip …` exit 0：**60 输入文件**、`input_fingerprint=46f6141df9d5e7b88f8ae89ae1762dbbe4161040c776cf1503b28e69ede776a4`、包内 1,222 文件 SHA256 与 ZIP 1,223 条目（含目录）全部一致，toolchain verified。`_internal/_build_info.json`：core_version `0.3.1`、build_tag `release-0.3.1`、head_commit `054d81464463d61e34c6f6137f83ca15762787b5`、working_tree_dirty=false、dirty_files=[]、CPython 3.11.9 x64/PyInstaller 6.22.3。两 EXE：`EPRJ3 Doctor Studio.exe` 7,008,869 B 与 `eprj3-doctor.exe` 2,492,725 B，均 **FileVersion `0.3.1.0`、ProductVersion `0.3.1`、ProductName `EPRJ3 Doctor Studio`、Authenticode `NotSigned`、timestamped=false、signer/timestamp null**。内置 CLI `--version` 为 `eprj3-doctor 0.3.1`；GUI EXE `--version`/launcher health 显示 `0.3.1 · release-0.3.1`。证据 `verify\logs\windows-build.log`、`windows-verify-build.log`、`verify\exe-identity.json`、`windows-out\build-summary.json`。 |
+| A9c | 许可/来源与归档完整性 | **PASS** | `verify_provenance.py --root <洁净 tag 检出> --all-tree --release-zips <五类归档>` exit 0：树 `files_scanned=1127 unresolved=0 approved_roots=12 first_party_roots=5`；wheel 38、复用 eext 16、source ZIP 1,127、Windows ZIP 1,223 文件扫描全部 PASS，`RESULT: PASS violations=0`。source ZIP 为最终 annotated tag 的 `git archive`（1392 文件条目、单根 `eprj3-doctor-0.3.1/`、zip test 正常），关键源码/启动器/README 字节与 tag 检出相同。日志 `verify\logs\provenance-release.log`。 |
+| A9d | 发布源托管 CI | **PASS：run `50134801752` completed/success，8/8 jobs** | commit `054d81464463d61e34c6f6137f83ca15762787b5`（push），<https://github.com/naixi000777/eprj3-doctor/actions/runs/50134801752>。成功 jobs：`release-verification (ubuntu-latest, 3.10/3.11/3.12)`、`release-verification (windows-latest, 3.11)`、`pypi-metadata-verification`、`provenance-release-verification`、`extension-verification`、`upstream-compatibility`。Windows offline `1121 discovered / 1111 passed / 0 failed / 0 errors / 10 skipped`、official-validator 3/3、fixtures/provenance PASS；10 SKIP 未计通过。**失败基线已真实定位：** 原 `9ed6894…` run `50133043564` 为 7 success + Windows job failure（`test_real_chrome_cdp_frontend_regressions` 自启动 Chrome 后调试端口 15 秒未就绪）；发布源 `054d814…` 的 `scripts/cdp.mjs` 改用 Chrome 自选空闲端口/`DevToolsActivePort`、后备浏览器与失败诊断，并将两套 Chrome 回归切到实际端口，随后上述 8/8 全成功。原始 JSON/日志：`D:\new\eprj3-doctor-v031-release\released\ci-release-source.json`、`ci-release-source-windows-evidence.txt`、`baseline\ci-50133043564-win.log`、`baseline\ci-50134801752-win.log`。 |
+| A9e | 扩展 `.eext` 复用事实 | **PASS（仅同字节复用；非新构建/非新验证）** | `eprj3-doctor_v0.3.2.eext` 从 v0.3.0 Release 下载取回，69,382 B、SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`，与 v0.3.0 API digest 和本版上传后 API digest 一致。`git diff v0.3.0..v0.3.1 -- extensions` 为空；不称 v0.3.1 重建扩展或真实嘉立创 EDA 客户端新验证，扩展广场上架未宣称。 |
+| A10 | 参赛文档回填、产品页结构与一致性 | **已完成真实发布回填** | 主 [README](README.md) 保持产品页结构：一句话价值 → 已发布状态/真实截图 → 30 秒安装/五资产实际大小与 SHA256 → 3 个可跑案例 → 真实板验收故事 → 视频占位/最终验收摘要/复现入口 → 赛事话题；已清理候选阶段的占位措辞，保留正确相对链接、截图、三案例与话题。本 [ACCEPTANCE](ACCEPTANCE.md)、[v0.3.1 正式发行说明](docs/release/V0.3.1_RELEASE_NOTES.md)、[当前发布状态入口](docs/RELEASE_STATUS.md) 与 [历史索引](docs/history/README.md) 同步 v0.3.1 实际发布身份；文档一致性测试改锁真实发布状态，不修改旧 v0.3.0/v0.2.2 冻结说明与历史正文。本回填是发布源之后的独立文档/文档测试 commit；它另行触发新的 CI，最终结果记录在交付报告，**不用发布源 run `50134801752` 冒充回填提交 CI**。 |
+| A11 | 诚实边界（不随发布扩大） | **保留** | `FULL` 仅指解析覆盖，不等于完整 DRC/电气正确性/可制造/实物签核；有限规则不替代官方全量 DRC。曲线 POLYGON 与未知 pad 形状 fail-closed，W004 带孔对象不可判定。两 EXE `NotSigned`、无受信时间戳，不称正式稳定版/签名版/独立第三方认证。模型矩阵历史口径为 **6 家厂商、7 个模型、26 组运行（24 组共同基准 + 2 组额外模型补充）**，是作者加工后的历史诊断案例、原始回执未公开，不等同厂商官方认证，v0.3.1 未重测。Project REAL 为内部研究展示、不可全量复现、正式最终 JSON 待产出。真实嘉立创 EDA 客户端扩展未复验；独立干净 Windows 10/11 VM、模型重测、视频、社区传播、外部盲测/采用未做。旧样例许可/隐私（如 v0.2.1 当时 11 个旧派生目录/265 个文件、历史 rc3 14 张 PNG 等）未撤回、不称已清偿，见 [历史归档](docs/history/README.md) 与 [证据入口](evidence/README.md)。 |
 
-## B. v0.3.1 本地证据索引
+## B. v0.3.1 Release 实际资产（本地重算 = API digest/size = 重新下载）
 
-- 真实板 Studio 浏览器结果：`D:\new\eprj3-doctor-v031-results\studio-v031-browser.json`（含 health、state 摘要、场景几何、逐点点击/检查器、pageErrors/consoleErrors、Chrome 版本）。
-- 真实板截图（工作树副本）：`docs/assets/studio-v031-realpass.png`、`docs/assets/studio-v031-polygon-detail.png`；原始截图：`D:\new\eprj3-doctor-v031-results\studio-v031-realpass.png`、`studio-v031-polygon-detail.png`；复现脚本：`D:\new\eprj3-doctor-v031-results\studio_realpass_v031.cjs`。
-- 三案例原始 stdout/stderr：`D:\new\eprj3-doctor-v031-results\cases\case1-good-board.txt`、`case2-dup-refdes.txt`、`case3-typec-strict.txt`（及 `case3-typec-nonstrict.txt` 对照）。
-- 完整 Python 离线日志：`D:\new\eprj3-doctor-v031-results\verify-offline.log`；Chrome 主套件/多板 diff 日志：`chrome-existing.log`、`chrome-diff-existing.log`。
-- 上轮独立复测原件：`D:\new\eprj3-doctor-v030-results\`（未覆盖、未改写），其中包含 v0.3.0 的 `studio-v030-realpass.png` 与后端三路径证据。
+| v0.3.1 Release 实际资产 | 精确字节数 | SHA-256 | 来源 |
+|---|---:|---|---|
+| `eprj3_doctor-0.3.1-py3-none-any.whl` | 305,979 | `2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047` | 从最终 tag 洁净检出 `python -m build --wheel`；新构建 |
+| `EPRJ3-Doctor-Studio-Windows-x64.zip` | 20,336,439 | `7b7150bc71a03ef7f16eb05b75328ca7609ce0caa48e0786159d419e8c6ef49a` | 从最终 tag 洁净检出仓库 `build.ps1`；新构建 |
+| `eprj3-doctor-0.3.1-source.zip` | 17,299,013 | `a337d0547e2d6d53ea39e20af4fe857c009edf24d2be84623cb382bad025c1a4` | 最终 annotated tag `git archive`；新生成 |
+| `eprj3-doctor_v0.3.2.eext` | 69,382 | `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38` | **复用 v0.3.0 旧已发布同字节附件；非本次重建、非新客户端验证** |
+| `SHA256SUMS.txt` | 391 | `072d9c2e72280fd71c092c194d84660141997d424c4d3496843d773141f55f06` | 前四项本地 SHA256 清单；新生成 |
 
-## C. v0.3.1 待维护者确认 / 尚未完成
+- GitHub Release：`id=486897742`；HTML URL <https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.1>；API URL <https://api.github.com/repos/naixi000777/eprj3-doctor/releases/486897742>；`prerelease=true`、`draft=false`、`published_at=2026-12-17T19:17:30Z`（Asia/Shanghai 2026-12-18 03:17:30）。标题 `EPRJ3 Doctor Studio 0.3.1 - Studio standalone pads and native POLYGON rendering (unsigned prerelease)`。
+- 五资产 Release asset id：wheel `897400940`、Windows ZIP `897400947`、source ZIP `897400943`、eext `897400948`、`SHA256SUMS.txt` `897400950`；API `state=uploaded`、`digest=sha256:<本地哈希>`、size 全等。重新公开下载到 `D:\new\eprj3-doctor-v031-release\released\downloads\` 后逐文件 SHA256/字节再次一致。
 
-1. 审阅本地 diff 后 commit/push；确认后创建 **v0.3.1** tag/Release，构建并上传 wheel、Windows ZIP、`SHA256SUMS.txt` 等资产，再回填真实大小/哈希与 CI 结果（不修改旧 v0.3.0 及更早 tag/附件）。
-2. 录制并上传 v0.3.1 演示视频（带 `#嘉立创EDA AI生态热身赛`），替换 README 的明确视频占位；社区传播、外部采用/盲测与真实用户反馈尚未开展。
-3. 最终 Windows 签名/NotSigned 复核、干净 Windows 10/11 VM 端到端复核、真实嘉立创 EDA 客户端扩展复验；真实 EDA 扩展能力仍属后续工作。
-4. 后端深层限制保持诚实：曲线/带孔/复杂铺铜等覆盖边界、完整 DRC 对照与规则准确率盲测、可选 BOM 归一、Project REAL 正式最终 JSON 等未在本补丁扩围。
+## C. 最终证据路径索引（本地发布工作区，不写入已发布 tag/附件）
 
-## D. 复现入口
+- 发布身份/制品/读回：`D:\new\eprj3-doctor-v031-release\tag-identity.json`、`local-assets.json`、`dist\SHA256SUMS.txt`、`released\release.json`、`released\downloads\`、`windows-out\build-summary.json`。
+- 构建日志/环境：`verify\logs\windows-build.log`、`wheel-build.log`、`wheel-install.log`、`verify\windows-clean\EPRJ3-Doctor-Studio-Windows-x64\`、`source\` 与 `source-wheel\`（均在最终 tag `v0.3.1` 的洁净检出上构建）。
+- wheel：`verify\wheel-inventory.json`、`verify\wheel-readme-cases.json`、`verify\wheel-real-gate.json`、`verify\logs\wheel-targeted-tests-applicable.log`、`verify\logs\wheel-cli-real-gate.log`、`verify\wheel-cli-results\`。
+- Windows/EXE：`verify\logs\windows-verify-build.log`、`verify\exe-identity.json`、`verify\exe-readme-cases.json`、`verify\logs\exe-cli-real-gate.log`、`verify\exe-cli-results\`、`verify\cli-gates-validation.json`。
+- Studio 真实 Chrome：`verify\studio\wheel-studio-evidence.json`、`exe-studio-evidence.json`、`wheel-browser-probe.json`、`exe-browser-probe.json`、`wheel-v031-realpass*.png`、`exe-v031-realpass*.png`、`verify\logs\studio-*-orchestrator.log`、`studio-*-probe.std*.txt`。探测脚本：`tools\verify_studio.py`（只读真实工程，使用已安装 Chrome 与既有独立浏览器探针 `D:\new\eprj3-doctor-v031-independent\browser_probe.cjs`）。
+- 来源/CI：`verify\logs\provenance-release.log`、`released\ci-release-source.json`、`released\ci-release-source-windows-evidence.txt`、`baseline\ci-50133043564-win.log`。冻结前独立复审原件：`D:\new\eprj3-doctor-v0.3.1-独立复审.md`、`D:\new\eprj3-doctor-v031-independent\`（只读保留，不被本次结果覆盖）。
+
+## D. 发布后仍未做 / 保留边界
+
+1. **视频与外部采用：** v0.3.1 演示视频待维护者录制并带统一话题 `#嘉立创EDA AI生态热身赛`；社区传播、外部盲测/采用、真实用户反馈尚未开展。历史视频不冒充当前视频。
+2. **签名与外部环境：** 两 EXE 仍未代码签名（`NotSigned`/`timestamped=false`）；未做独立干净 Windows 10/11 VM 最终端到端验收、真实嘉立创 EDA 客户端扩展复验、扩展广场上架、官方认证或模型厂商矩阵重测。
+3. **产品/证据边界：** 完整官方 DRC/电气/仿真/实物签核、曲线与未知焊盘精确支持、可选 BOM 归一、Project REAL 正式最终 JSON 等未在本补丁扩围；旧 tags/Release/附件/Git 历史与历史许可/隐私边界未改写、未撤回。
+
+## E. 复现入口
 
 ```powershell
-# 完整离线回归（独立 venv 或已安装环境；源码树方式示例）
-D:\new\eprj3-doctor-v030-retest-venv\Scripts\python.exe -X utf8 scripts\verify.py --offline
+# 最终 tag 对照（在发布源提交的干净检出；发布后源码环境按 pyproject.toml 安装）
+git cat-file -t v0.3.1
+git rev-parse v0.3.1
+git rev-parse 'v0.3.1^{commit}'
+python -X utf8 scripts\verify.py --offline
+python -X utf8 scripts\verify_real_projects.py --samples-root D:\new\eprj3-doctor-real-samples
 
-# 新增真实 Chrome 几何/交互回归（自包含合成 fixture）
+# 真实 Chrome 回归
 node tests\studio_geometry_chromium.mjs
-
-# 既有 Chrome 回归
 node tests\studio_frontend_chromium.mjs
 node tests\studio_v021_diff.mjs
+
+# 最终 Windows ZIP（先在独立目录同时放置 ZIP 并解压出同名顶层目录）
+python packaging\windows\verify_build.py --package-dir .\EPRJ3-Doctor-Studio-Windows-x64 --source-root <clean-tag-checkout> --zip .\EPRJ3-Doctor-Studio-Windows-x64.zip
 ```
 
-现行版本与资产状态以本页、[README](README.md)、[v0.3.1 补丁说明](docs/release/V0.3.1_RELEASE_NOTES.md) 及发布后的 GitHub Release 为准；历史冻结事实见 [历史归档](docs/history/README.md)。
+现行验收结论以本页、[README](README.md)、[v0.3.1 正式发行说明](docs/release/V0.3.1_RELEASE_NOTES.md) 与 GitHub Release `486897742` 读回为准；历史冻结事实见 [历史归档](docs/history/README.md)。
 
 #嘉立创EDA AI生态热身赛
