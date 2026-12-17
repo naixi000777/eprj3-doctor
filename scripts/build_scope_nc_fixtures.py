@@ -28,53 +28,14 @@ def rewrite_uuids(text: str, mapping: dict[str, str]) -> str:
 
 
 def build_multiboard() -> None:
-    dst = FX / "multiboard-scope" / "project"
-    if dst.exists():
-        shutil.rmtree(dst)
-    shutil.copytree(FX / "good-board" / "project", dst)
-    idx_path = next(dst.glob("*.eprj3"))
-    idx = json.loads(idx_path.read_text(encoding="utf-8"))
-    prof = idx["profile"]
-    old_board = next(iter(prof["boards"]))
-    old_sch = next(iter(prof["schematics"]))
-    old_pcb = next(iter(prof["pcbs"]))
-    old_sheets = list(prof["sheets"])
-    new_board, new_sch, new_pcb = "board2uuid0000001", "sch2uuid00000001", "pcb2uuid00000001"
-    sheet_map = {u: f"sheet2uuid{i:07d}" for i, u in enumerate(old_sheets)}
-    mapping = {old_board: new_board, old_sch: new_sch, old_pcb: new_pcb}
-    mapping.update(sheet_map)
-    # 复制 sch 目录与 pcb 文件并重写 uuid
-    sch_src = dst / "sch" / "Schematic1"
-    sch_dst = dst / "sch" / "Schematic2"
-    shutil.copytree(sch_src, sch_dst)
-    for p in sch_dst.rglob("*"):
-        if p.is_file():
-            p.write_text(rewrite_uuids(p.read_text(encoding="utf-8"), mapping), encoding="utf-8")
-    pcb_src = dst / "pcb" / "PCB1.epcb2"
-    pcb_dst = dst / "pcb" / "PCB2.epcb2"
-    pcb_text = rewrite_uuids(pcb_src.read_text(encoding="utf-8"), mapping)
-    pcb_text = pcb_text.replace('"title":"PCB1"', '"title":"PCB2"')
-    pcb_dst.write_text(pcb_text, encoding="utf-8")
-    # 索引 profile 增加 Board2 关联
-    prof["boards"][new_board] = {"uuid": new_board, "title": "Board2", "zIndex": 2}
-    prof["schematics"][new_sch] = {**prof["schematics"][old_sch], "uuid": new_sch, "name": "Schematic2", "board": new_board}
-    for old_u, new_u in sheet_map.items():
-        prof["sheets"][new_u] = {**prof["sheets"][old_u], "uuid": new_u, "schematic_uuid": new_sch}
-    prof["pcbs"][new_pcb] = {**prof["pcbs"][old_pcb], "uuid": new_pcb, "title": "PCB2", "board": new_board}
-    idx_path.write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
-    # Board1 内同板重复：P1 的 R2 → R1
-    p1 = dst / "sch" / "Schematic1" / "P1.esch2"
-    text = p1.read_text(encoding="utf-8")
-    lines = text.splitlines(keepends=True)
-    lines = [
-        ln.replace('"value":"R2"', '"value":"R1"')
-        if '"key":"Designator"' in ln and '"value":"R2"' in ln
-        else ln
-        for ln in lines
-    ]
-    text = "".join(lines)
-    p1.write_text(text, encoding="utf-8")
-    print("multiboard-scope built")
+    # v0.2.2: the canonical builder is the MIT-derivative generator (fresh
+    # document/object identities, NOT the withdrawn legacy fixture).
+    import subprocess
+
+    subprocess.run(
+        [sys.executable, str(REPO / "scripts" / "build_synthetic_fixtures.py"), "--only", "multiboard-scope"],
+        check=True,
+    )
 
 
 def build_nc() -> None:

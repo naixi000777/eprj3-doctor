@@ -1,10 +1,10 @@
 {
   "expected": "clean",
   "pair_ids": [
-    "c02_a",
-    "c02_b"
+    "s02_vcc",
+    "s02_gnd"
   ],
-  "geometry_note": "层1 平行异网，中心距20mil → 间隙10mil(0.254mm) > 要求0.102mm",
+  "geometry_note": "层1 异网平行，线宽10mil，中心距20mil，铜边间隙10mil=0.254mm > 0.102mm",
   "truth_source": "human_constructed",
   "requirement_mm": 0.102,
   "gap_mm": 0.254

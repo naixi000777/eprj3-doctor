@@ -1,10 +1,10 @@
 {
   "expected": "violation",
   "pair_ids": [
-    "c01_a",
-    "c01_b"
+    "s01_vcc",
+    "s01_gnd"
   ],
-  "geometry_note": "层1 平行异网 VCC/GND，宽10mil，中心距12mil → 铜边间隙2mil(0.0508mm) < 要求0.102mm",
+  "geometry_note": "层1 异网 VCC/GND 平行走线，线宽10mil，中心距12mil，铜边间隙2mil=0.0508mm < 0.102mm",
   "truth_source": "human_constructed",
   "requirement_mm": 0.102,
   "gap_mm": 0.0508

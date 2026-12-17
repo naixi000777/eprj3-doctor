@@ -22,6 +22,7 @@ _CATEGORY_DIMENSION = {
     "capacitor": "capacitance", "capacitance": "capacitance",
     "inductor": "inductance", "inductance": "inductance",
 }
+_PHYSICAL_DIMENSIONS = frozenset({"resistance", "capacitance", "inductance"})
 
 
 def _canonical(obj: Any) -> str:
@@ -151,6 +152,10 @@ def evaluate_material_spec(supplier: str | None, manufacturer: str | None,
       INCONCLUSIVE / material_dimension_unverified（数值 parse 相等也不得 PASS）。
       已知 category（resistor/capacitor/inductor）可把无量纲值解析到对应物理量纲；
       双方均有显式单位时，只有归一后属于同一已知物理量纲才可比较/通过。
+    - 已知 category 且快照 value 自带显式物理单位时，该单位量纲必须与 category
+      一致；如 resistor 10F/capacitor 10H/inductor 10F 属快照自相矛盾，返回
+      INCONCLUSIVE / snapshot_semantic_inconsistency，不能据其 PASS（也不当作
+      权威 FAIL）。未识别单位仍按原语义保守返回 uninterpretable。
     """
     from .electrical_value import compare_electrical
     if not isinstance(part, dict):
@@ -191,6 +196,15 @@ def evaluate_material_spec(supplier: str | None, manufacturer: str | None,
     cmp = compare_electrical(trusted_value, design_value, context_category=cat_dim, rel_tol=rel_tol)
     material_dimension = cmp["expected"].get("resolved_dimension", cmp["expected"]["dimension"])
     design_dimension = cmp["actual"].get("resolved_dimension", cmp["actual"]["dimension"])
+    # 快照内 category 是可信记录自身声明的器件类别；value 的显式单位若指向另一已知
+    # 物理量纲，则证据自相矛盾，既不能凭数值/类别上下文 PASS，也不把矛盾快照当作
+    # 权威物料规格去 FAIL 设计。解析/比较始终针对原始不可变 parts，不改写缓存或哈希。
+    snapshot_inconsistency = bool(
+        cat_dim is not None
+        and cmp["expected"].get("explicit_unit") is True
+        and material_dimension in _PHYSICAL_DIMENSIONS
+        and material_dimension != cat_dim
+    )
     # 无量纲只表示“只有倍率/纯数”，并未证明物料与设计值具有同一物理量纲。
     # category 未知时即使 10000 == 10k 也不能把纯数比较当作阻容感规格一致。
     dimension_unverified = (
@@ -198,7 +212,9 @@ def evaluate_material_spec(supplier: str | None, manufacturer: str | None,
         and material_dimension == "dimensionless"
         and design_dimension == "dimensionless"
     )
-    if dimension_unverified:
+    if snapshot_inconsistency:
+        value_match = "uninterpretable"
+    elif dimension_unverified:
         value_match = "uninterpretable"
     elif cmp["status"] == "equal":
         value_match = "match"
@@ -206,7 +222,9 @@ def evaluate_material_spec(supplier: str | None, manufacturer: str | None,
         value_match = "mismatch"
     else:
         value_match = "uninterpretable"
-    if correspondence == "mismatch":
+    if snapshot_inconsistency:
+        overall, reason = "inconclusive", "snapshot_semantic_inconsistency"
+    elif correspondence == "mismatch":
         overall, reason = "fail", "supplier_manufacturer_mismatch"
     elif not design_mpn_present:
         overall, reason = "inconclusive", "manufacturer_part_missing"

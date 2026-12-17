@@ -1,6 +1,7 @@
 {
   "case": "sch-pcb-mismatch",
-  "description": "坏板：PCB 中 C3 位号被改为 C99，原理图侧 C3 缺失 + PCB 侧 C99 多余，触发 E005 两条 error 并返回非零退出码",
+  "description": "MIT 派生：PCB 的 C3 改为 C99 → E005 missing_in_pcb C3 与 extra_in_pcb C99",
+  "strict": false,
   "expected_exit_code": 1,
   "expected_error": 2,
   "expected_warning": 0,
@@ -10,13 +11,13 @@
   "findings": [
     {
       "rule_id": "E005",
-      "designator": "C99",
-      "kind": "extra_in_pcb"
+      "designator": "C3",
+      "kind": "missing_in_pcb"
     },
     {
       "rule_id": "E005",
-      "designator": "C3",
-      "kind": "missing_in_pcb"
+      "designator": "C99",
+      "kind": "extra_in_pcb"
     }
   ]
 }

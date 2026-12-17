@@ -1,0 +1,14 @@
+{
+  "name": "original-synthetic-03-same-net-close",
+  "format": "folder",
+  "boards": [],
+  "profile": {
+    "boards": {},
+    "schematics": {},
+    "sheets": {},
+    "pcbs": {},
+    "panels": {},
+    "simSchematics": {},
+    "simulations": {}
+  }
+}

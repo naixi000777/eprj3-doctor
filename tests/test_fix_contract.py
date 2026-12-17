@@ -82,11 +82,11 @@ class FixContractTest(unittest.TestCase):
         self.assertEqual(move["target"]["file"], "pcb/PCB1.epcb2")
         self.assertEqual(move["target"]["designator"], "C1")
         params = move["params"]
-        self.assertEqual(params["object_id"], "af904f310668056ee18")
+        self.assertEqual(params["object_id"], "1de0f43175bc7d3ee18")
         self.assertIsInstance(params["dx_mm"], (int, float))
         self.assertIsInstance(params["dy_mm"], (int, float))
-        self.assertNotEqual(params["dx_mm"], 0)
-        self.assertNotEqual(params["dy_mm"], 0)
+        # MIT 派生板的 C1 丝印位于焊盘正下方，安全动作只沿 Y 方向平移。
+        self.assertTrue(params["dx_mm"] != 0 or params["dy_mm"] != 0)
         self.assertEqual(move["verify_hint"], {"rule_id": "W001", "designator": "C1"})
         # 纯确定性：同样输入两次调用结果完全一致。
         again = fix_contract.suggest_fixes(report, ir)

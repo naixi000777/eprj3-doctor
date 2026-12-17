@@ -31,10 +31,10 @@ GOOD_BOARD = FIXTURES / "good-board" / "project"
 SCH_PCB_MISMATCH = FIXTURES / "sch-pcb-mismatch" / "project"
 
 # sch-pcb-mismatch 中 C3（原理图侧）与 C99（PCB 侧）的 COMPONENT id。
-SCH_C3_ID = "878b7700aa00b06f"
-PCB_C99_ID = "28ce0dbf19655c97"
+SCH_C3_ID = "622a30ec54eebe12"
+PCB_C99_ID = "d2f9327f64b04b27"
 # silk-over-pad 中被压焊盘的 C1 丝印对象 id。
-SILK_C1_ID = "af904f310668056ee18"
+SILK_C1_ID = "1de0f43175bc7d3ee18"
 
 
 def _ir(project: Path) -> dict[str, Any]:
@@ -99,13 +99,13 @@ def _delete_component_lines(project: Path, rel: str, comp_id: str) -> None:
 
 
 def _swap_c1_pad_nets(project: Path) -> None:
-    """交换 C1 两焊盘（e15/e16）的 PAD_NET padNet（VCC↔GND），改变连通分区。"""
+    """交换 C1 两焊盘（e14/e15）的 PAD_NET padNet（GND↔TIM_RC），改变连通分区。"""
     p = project / "pcb" / "PCB1.epcb2"
     t = p.read_text(encoding="utf-8")
-    a = '"id":"[\\"PAD_NET\\",\\"af904f310668056e\\",\\"2\\",\\"e15\\"]"}||{"partitionId":"","padNet":"VCC"'
-    b = '"id":"[\\"PAD_NET\\",\\"af904f310668056e\\",\\"1\\",\\"e16\\"]"}||{"partitionId":"","padNet":"GND"'
-    a2 = a.replace('"padNet":"VCC"', '"padNet":"GND"')
-    b2 = b.replace('"padNet":"GND"', '"padNet":"VCC"')
+    a = '"id":"[\\"PAD_NET\\",\\"1de0f43175bc7d3e\\",\\"2\\",\\"e14\\"]"}||{"partitionId":"","padNet":"GND"'
+    b = '"id":"[\\"PAD_NET\\",\\"1de0f43175bc7d3e\\",\\"1\\",\\"e15\\"]"}||{"partitionId":"","padNet":"TIM_RC"'
+    a2 = a.replace('"padNet":"GND"', '"padNet":"TIM_RC"')
+    b2 = b.replace('"padNet":"TIM_RC"', '"padNet":"GND"')
     assert a in t and b in t, "PAD_NET 定位失败"
     t = t.replace(a, "@@TMP@@").replace(b, b2).replace("@@TMP@@", a2)
     p.write_text(t, encoding="utf-8")
@@ -130,8 +130,8 @@ def _two_bad_silk_board(dest: Path) -> dict[str, Any]:
     shutil.copytree(GOOD_BOARD, dest)
     ir = _ir(dest)
     pads = {p["id"]: p for p in ir["pcb"]["pads"]}
-    p1 = pads["af904f310668056e:e15"]
-    p2 = pads["c38c215abc7bd2be:e12"]
+    p1 = pads["1de0f43175bc7d3e:e15"]
+    p2 = pads["699b6f3504f08517:e7"]
 
     def silk(sid: str, x: float, y: float, text: str) -> str:
         return (
@@ -166,7 +166,7 @@ class VerifiedFixSemanticTest(unittest.TestCase):
         # ① 删器件假修复：删 sch C3 + pcb C99 → E005 归零，但工程被改坏 → FAIL。
         after = self.tmp / "del"
         shutil.copytree(SCH_PCB_MISMATCH, after)
-        _delete_component_lines(after, "sch/Schematic1/P2.esch2", SCH_C3_ID)
+        _delete_component_lines(after, "sch/Schematic1/P1.esch2", SCH_C3_ID)
         _delete_component_lines(after, "pcb/PCB1.epcb2", PCB_C99_ID)
         v = _verify_full(SCH_PCB_MISMATCH, after)
         self.assertTrue(v["zeroed"])  # 告警确实归零
@@ -183,7 +183,7 @@ class VerifiedFixSemanticTest(unittest.TestCase):
         # 只删 sch C3：C99 的 E005 仍在，且删器件 → FAIL，deleted_objects 含 C3。
         after = self.tmp / "del-sch"
         shutil.copytree(SCH_PCB_MISMATCH, after)
-        _delete_component_lines(after, "sch/Schematic1/P2.esch2", SCH_C3_ID)
+        _delete_component_lines(after, "sch/Schematic1/P1.esch2", SCH_C3_ID)
         v = _verify_full(SCH_PCB_MISMATCH, after)
         self.assertEqual(v["verdict"], "FAIL")
         self.assertIn("C3", {d["designator"] for d in v["deleted_objects"]})
@@ -443,7 +443,7 @@ class VerifiedFixMcpTest(unittest.TestCase):
     def test_mcp_delete_component_fail(self) -> None:
         after = self.tmp / "del"
         shutil.copytree(SCH_PCB_MISMATCH, after)
-        _delete_component_lines(after, "sch/Schematic1/P2.esch2", SCH_C3_ID)
+        _delete_component_lines(after, "sch/Schematic1/P1.esch2", SCH_C3_ID)
         _delete_component_lines(after, "pcb/PCB1.epcb2", PCB_C99_ID)
         is_error, payload = self._call({"before_path": str(SCH_PCB_MISMATCH), "after_path": str(after)})
         self.assertTrue(is_error)

@@ -1,0 +1,14 @@
+{
+  "name": "original-synthetic-12-unsupported-pad-pad",
+  "format": "folder",
+  "boards": [],
+  "profile": {
+    "boards": {},
+    "schematics": {},
+    "sheets": {},
+    "pcbs": {},
+    "panels": {},
+    "simSchematics": {},
+    "simulations": {}
+  }
+}

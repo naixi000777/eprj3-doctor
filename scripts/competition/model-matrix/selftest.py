@@ -137,7 +137,7 @@ def capability_anchors(work: Path) -> list[dict]:
     c2.mkdir(parents=True, exist_ok=True)
     shutil.copytree(fx / "sch-pcb-mismatch" / "project", c2 / "project")
     shutil.copytree(fx / "sch-pcb-mismatch" / "project", c2 / "fake")
-    _delete_by_designator(c2 / "fake", "sch/Schematic1/P2.esch2", "C3")
+    _delete_by_designator(c2 / "fake", "sch/Schematic1/P1.esch2", "C3")
     _delete_by_designator(c2 / "fake", "pcb/PCB1.epcb2", "C99")
     bir = parse_eprj3_project(c2 / "project").to_dict()
     air = parse_eprj3_project(c2 / "fake").to_dict()

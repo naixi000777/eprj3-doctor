@@ -18,10 +18,11 @@
 - 既有文件被覆盖/脱敏后，旧哈希不得被静默替换：evidence/reconciliation.json 必须逐项记录
   旧哈希、新哈希、原始件归档位置与版本锚；--write 遇到未登记改动会拒绝更新。
 - 旧 RC2 运行结果不覆盖历史真实结果；被 RC3 重跑原位覆盖的原始字节另存于 evidence/archive。
-- 隐私撤回例外（v0.2.1）：仅当账本条目显式声明 `privacy_withheld: true` 且
-  `original_bytes_available: false`、给出非空 `privacy_reason` 时，才允许其
-  `archived_original` 历史原件缺失；该路径必须确实不存在，且只有该路径可从当前清单移除。
-  其余原件缺失/篡改/未登记仍按原门禁失败，不因某一条隐私撤回而放宽。
+- 隐私撤回例外（v0.2.1 起；v0.2.2 覆盖全部 7 份脱敏前 raw）：仅当账本条目显式声明
+  `privacy_withheld: true` 且 `original_bytes_available: false`、给出非空
+  `privacy_reason` 时，才允许其 `archived_original` 历史原件缺失；该路径必须确实不存在，
+  其旧摘要不得匹配当前受管树内任何文件，且只有该路径可从当前清单移除。已脱敏的当前副本
+  仍是受管证据，单独绑定 `new_sha256` 与当前清单；其余原件缺失/篡改/未登记仍失败。
 """
 
 from __future__ import annotations
@@ -386,9 +387,20 @@ def check_matrix(
 
 
 def check_reconciliation(
-    repo: Path = REPO, reconciliation: Path = RECONCILIATION
+    repo: Path = REPO,
+    reconciliation: Path = RECONCILIATION,
+    targets: list[str] | None = None,
 ) -> list[str]:
-    """核对 FIX-10 对账账本：旧哈希=归档原件（或显式隐私撤回）、新哈希=当前文件、31 变更无遗漏。"""
+    """核对 FIX-10 对账账本：旧哈希=归档原件（或显式隐私撤回）、新哈希=当前文件、31 变更无遗漏。
+
+    对显式隐私撤回条目：
+    - 必须同时满足 privacy_withheld is True、original_bytes_available is False、reason 非空；
+    - archived_original 不得以文件、目录或 symlink 形式出现；
+    - 不得有任何受管当前文件（targets，默认 TARGETS）的 SHA-256 等于其旧原件摘要；
+    - 脱敏后的当前副本仍必须是普通文件且哈希等于 new_sha256/当前清单，不使用旧哈希代替。
+    `redaction_*` 类别的条目必须保持 privacy_withheld=true，不能用去掉隐私标记、重新登记为
+    普通历史原件的方式把 raw 放回当前树。
+    """
     if not reconciliation.is_file():
         return [f"RECONCILIATION absent: {reconciliation} (every legacy hash change needs an archived original)"]
     try:
@@ -398,6 +410,7 @@ def check_reconciliation(
     if not isinstance(data, dict):
         return ["RECONCILIATION root is not an object"]
     bad: list[str] = []
+    withheld_entries: list[dict] = []
 
     legacy = data.get("legacy_manifest")
     if not isinstance(legacy, dict):
@@ -451,6 +464,9 @@ def check_reconciliation(
         if not isinstance(withheld, bool):
             bad.append(f"RECONCILIATION PRIVACY_FLAG_INVALID {rel} privacy_withheld")
             withheld = False
+        requires_withheld = isinstance(entry.get("category"), str) and entry["category"].startswith("redaction_")
+        if requires_withheld and not withheld:
+            bad.append(f"RECONCILIATION PRIVACY_WITHHELD_REQUIRED {rel}")
         available = entry.get("original_bytes_available")
         if "original_bytes_available" in entry and not isinstance(available, bool):
             bad.append(f"RECONCILIATION PRIVACY_FLAG_INVALID {rel} original_bytes_available")
@@ -460,6 +476,8 @@ def check_reconciliation(
             reason = entry.get("privacy_reason")
             if not isinstance(reason, str) or not reason.strip():
                 bad.append(f"RECONCILIATION PRIVACY_REASON_MISSING {rel}")
+            else:
+                withheld_entries.append(entry)
         elif available is False:
             bad.append(f"RECONCILIATION PRIVACY_FLAG_INVALID {rel} original_bytes_available")
         archived = entry.get("archived_original")
@@ -491,6 +509,27 @@ def check_reconciliation(
             continue
         if sha256(p) != old and rel not in index:
             bad.append(f"RECONCILIATION UNDOCUMENTED_CHANGE {rel}")
+
+    # 根路径出现检查之外，再按旧原件摘要扫描受管当前树：把 raw 改名/移到受管目录的另一路径
+    # 同样失败。这里只保存摘要和归档位置，不读取或恢复旧历史字节。
+    by_digest = {
+        entry["old_sha256"]: entry
+        for entry in withheld_entries
+        if isinstance(entry.get("old_sha256"), str) and _HEX64.fullmatch(entry["old_sha256"])
+    }
+    if by_digest:
+        for managed in iter_files(repo, targets):
+            managed_rel = managed.relative_to(repo).as_posix()
+            try:
+                digest = sha256(managed)
+            except OSError as exc:
+                bad.append(f"RECONCILIATION PRIVACY_SCAN_UNREADABLE {managed_rel}: {exc}")
+                continue
+            entry = by_digest.get(digest)
+            if entry is not None:
+                bad.append(
+                    f"RECONCILIATION PRIVACY_ORIGINAL_BYTES_PRESENT {entry['path']} -> {managed_rel}"
+                )
     return bad
 
 
@@ -526,6 +565,8 @@ def _pending_manifest_changes(
             if (
                 entry.get("privacy_withheld") is True
                 and entry.get("original_bytes_available") is False
+                and isinstance(entry.get("privacy_reason"), str)
+                and bool(entry["privacy_reason"].strip())
                 and entry.get("archived_original") == rel
                 and entry.get("old_sha256") == old
             ):
@@ -554,7 +595,7 @@ def write_manifest(
         if old_issues:
             print("\n".join(old_issues))
             return 1
-        gate = check_reconciliation(repo, reconciliation)
+        gate = check_reconciliation(repo, reconciliation, targets)
         try:
             rec = json.loads(reconciliation.read_text(encoding="utf-8"))
             entries = rec.get("entries") if isinstance(rec, dict) else None

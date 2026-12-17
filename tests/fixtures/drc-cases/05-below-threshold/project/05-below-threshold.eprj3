@@ -1,0 +1,14 @@
+{
+  "name": "original-synthetic-05-below-threshold",
+  "format": "folder",
+  "boards": [],
+  "profile": {
+    "boards": {},
+    "schematics": {},
+    "sheets": {},
+    "pcbs": {},
+    "panels": {},
+    "simSchematics": {},
+    "simulations": {}
+  }
+}

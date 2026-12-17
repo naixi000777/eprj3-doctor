@@ -1,0 +1,70 @@
+{
+  "schema_version": "eprj3-doctor.closed-loop-derivation/v1",
+  "group": "closed-loop",
+  "generated_in": "system temporary directory (removed on exit)",
+  "repository_project_copies": false,
+  "input_fixture": "tests/fixtures/silk-over-pad/project",
+  "input_license": "MIT authorized derivative of tests/fixtures/mit-example; upstream Jeason Liu / linxi27667 @ fb441236815e7c0d1c26ed79307064250c25a8cc",
+  "action": {
+    "object_id": "1de0f43175bc7d3ee18",
+    "before": {
+      "x": 860,
+      "y": 520
+    },
+    "after": {
+      "x": 860,
+      "y": 620
+    },
+    "changed_lines": 1
+  },
+  "before_project": {
+    "file_count": 5,
+    "files": {
+      "pcb/PCB1.epcb2": {
+        "bytes": 149019,
+        "sha256": "ab76beabd170ec8abcdddbf0dbed38c3f2b1d756e7d76ed63732c00736d41680"
+      },
+      "sch/Schematic1/P1.esch2": {
+        "bytes": 258428,
+        "sha256": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900"
+      },
+      "sch/Schematic1/schematic1.ecfg": {
+        "bytes": 308,
+        "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+      },
+      "sch/Schematic1/Schematic1.evar": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "silk-over-pad.eprj3": {
+        "bytes": 1791,
+        "sha256": "d0264506fcad5aa810af0d7da79a3eb0dd8f5928f3cb4e6c3a4cb9bcb81288b4"
+      }
+    }
+  },
+  "after_project": {
+    "file_count": 5,
+    "files": {
+      "pcb/PCB1.epcb2": {
+        "bytes": 149019,
+        "sha256": "ab76beabd170ec8abcdddbf0dbed38c3f2b1d756e7d76ed63732c00736d41680"
+      },
+      "sch/Schematic1/P1.esch2": {
+        "bytes": 258428,
+        "sha256": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900"
+      },
+      "sch/Schematic1/schematic1.ecfg": {
+        "bytes": 308,
+        "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+      },
+      "sch/Schematic1/Schematic1.evar": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "silk-over-pad.eprj3": {
+        "bytes": 1791,
+        "sha256": "d0264506fcad5aa810af0d7da79a3eb0dd8f5928f3cb4e6c3a4cb9bcb81288b4"
+      }
+    }
+  }
+}

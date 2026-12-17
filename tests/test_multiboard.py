@@ -55,7 +55,7 @@ class MultiboardScopeTest(unittest.TestCase):
 
         idx = json.loads(idx_path.read_text(encoding="utf-8"))
         # 移除 Board2 的 schematic 关联 → 关联不明
-        sch2 = [u for u, s in idx["profile"]["schematics"].items() if s.get("board") == "board2uuid0000001"]
+        sch2 = [u for u, s in idx["profile"]["schematics"].items() if s.get("board") == "b0a2d00000000002"]
         for u in sch2:
             del idx["profile"]["schematics"][u]
         idx_path.write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
@@ -71,7 +71,7 @@ class MultiboardScopeTest(unittest.TestCase):
     def test_single_board_no_regression(self) -> None:
         ir = parse_eprj3_project(GOOD).to_dict()
         s = ir["summary"]
-        self.assertEqual((s["schematic_device_components"], s["schematic_raw_components"], s["pcb_pads"], s["pcb_tracks"]), (12, 21, 25, 2))
+        self.assertEqual((s["schematic_device_components"], s["schematic_raw_components"], s["pcb_pads"], s["pcb_tracks"]), (10, 37, 28, 2))
         self.assertEqual(run_rules(ir)["summary"]["total_findings"], 0)
 
 

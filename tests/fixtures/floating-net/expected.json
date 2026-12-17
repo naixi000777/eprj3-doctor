@@ -1,6 +1,6 @@
 {
   "case": "floating-net",
-  "description": "坏板：R1 引脚脱离导线悬空，触发 E001（2 个引脚悬空 error）",
+  "description": "MIT 派生：原理图 R1 移离导线 → E001 两引脚悬空",
   "strict": false,
   "expected_exit_code": 1,
   "expected_error": 2,

@@ -1,0 +1,14 @@
+{
+  "name": "original-synthetic-06-at-threshold",
+  "format": "folder",
+  "boards": [],
+  "profile": {
+    "boards": {},
+    "schematics": {},
+    "sheets": {},
+    "pcbs": {},
+    "panels": {},
+    "simSchematics": {},
+    "simulations": {}
+  }
+}

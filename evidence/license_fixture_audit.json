@@ -1,0 +1,410 @@
+{
+  "schema_version": "eprj3-doctor.license-fixture-audit/v1",
+  "generated_by": "scripts/verify_provenance.py --write-audit",
+  "generated_at_utc": "2026-12-17T17:06:24Z",
+  "source_snapshot": "easyeda/eprj3-format@211ebee8cb269a7c7b05950e4f9f1d443b293859",
+  "source_license": "NO_LICENSE_DECLARED",
+  "legacy_blocklist": {
+    "path": "evidence/license_legacy_blocklist.json",
+    "sha256": "2d9f9b1981ca6630d2f2ed5259b7e80783efd5a1baaca564c3b2622c7ceb5cda"
+  },
+  "approved_roots": [
+    "tests/fixtures/typec-breath-led",
+    "tests/fixtures/mit-example",
+    "tests/fixtures/good-board",
+    "tests/fixtures/dfm-annular",
+    "tests/fixtures/dfm-clearance",
+    "tests/fixtures/dfm-testpoint",
+    "tests/fixtures/sch-pcb-mismatch",
+    "tests/fixtures/silk-over-pad",
+    "tests/fixtures/no-outline",
+    "tests/fixtures/dup-refdes",
+    "tests/fixtures/floating-net",
+    "tests/fixtures/multiboard-scope"
+  ],
+  "approvals": [
+    {
+      "root": "tests/fixtures/typec-breath-led",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "upstream-mit",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "files": {
+        "NOTICE.md": "98b21e312cb75a2e39c7d3e8af959a203fc471575ce79f6e0aec5758c1195953",
+        "pcb/PCB1.epcb2": "a7be115c022e7d0eda0f6320d6668e43ea1009b5245a66f564e441ca69820a16",
+        "sch/Schematic1/P1.esch2": "f70e87ac5dd8193d3a399ce686203a1b6d7584d4c54ed2c33852b890851b4891",
+        "sch/Schematic1/Schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "typec_555_breath_led.eprj3": "a668643e08c6d991026fecf1694af8a3765411d681cabb1693e150ed1a358490"
+      }
+    },
+    {
+      "root": "tests/fixtures/mit-example",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "mit-fixture-derived",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "derived_from": "tests/fixtures/typec-breath-led",
+      "files": {
+        "NOTICE.md": "876f59a33c6f022780dd3210400514b8200cc601f40922d045a7c5463a1175f9",
+        "pcb/PCB1.epcb2": "f79a2cf14f495b477ddd33e7205c0bb00fbc457a49e95e89bc102d43b3e2e405",
+        "sch/Schematic1/P1.esch2": "f70e87ac5dd8193d3a399ce686203a1b6d7584d4c54ed2c33852b890851b4891",
+        "sch/Schematic1/Schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "typec_555_breath_led.eprj3": "a668643e08c6d991026fecf1694af8a3765411d681cabb1693e150ed1a358490"
+      }
+    },
+    {
+      "root": "tests/fixtures/good-board",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "mit-fixture-derived",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "derived_from": "tests/fixtures/mit-example",
+      "files": {
+        "NOTICE.md": "f36b0d7e91e609fe4b47b39863aa2ee33448686d1f4e2c01e09a33f62d36b029",
+        "expected.json": "9f6bcb435c090de19b2f8b3ee53c20d706189f68fa31c8a7cdce5e752a527778",
+        "project/good-board.eprj3": "63937f38d5735550af5ee051d77fa0051ae22af7db7587312921a463fe94627d",
+        "project/pcb/PCB1.epcb2": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7",
+        "project/sch/Schematic1/P1.esch2": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900",
+        "project/sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project/sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "run.py": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+      }
+    },
+    {
+      "root": "tests/fixtures/dfm-annular",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "mit-fixture-derived",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "derived_from": "tests/fixtures/mit-example",
+      "files": {
+        "NOTICE.md": "f5bb84f78f42f1e30d14d0bc5188c9bffb843fcfe3d66bccb10de70e95c84ff0",
+        "expected.json": "5bdd95624a2c61210360679250b16f6a3aeb450d3a1983204cee0a43b0e692b3",
+        "project/dfm-annular.eprj3": "9bc267fb12add6a02a29058d2dd6103f42a8070341c096634c47cb57a65da0af",
+        "project/pcb/PCB1.epcb2": "cb5490c5e0283fc09053ac6f21607a0be27dd4c85a65b5c21229f525ff5356cd",
+        "project/sch/Schematic1/P1.esch2": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900",
+        "project/sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project/sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "run.py": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+      }
+    },
+    {
+      "root": "tests/fixtures/dfm-clearance",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "mit-fixture-derived",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "derived_from": "tests/fixtures/mit-example",
+      "files": {
+        "NOTICE.md": "bfa2968b6e1a0aaca8c44ee193addc6a4823c5166b0e8150400694fd424f84d9",
+        "expected.json": "250093c1e0255faf74884cca8be510983cae817283863479ddf7088b3b9361d1",
+        "project/dfm-clearance.eprj3": "e1970eb5d12516b57454c556180642a1153b4317e55737148fc9b92efe711d98",
+        "project/pcb/PCB1.epcb2": "61e31f0d2353d9d429de83e467909c758ae86bbf1b94fa2f3b45a68eda3572d2",
+        "project/sch/Schematic1/P1.esch2": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900",
+        "project/sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project/sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "run.py": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+      }
+    },
+    {
+      "root": "tests/fixtures/dfm-testpoint",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "mit-fixture-derived",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "derived_from": "tests/fixtures/mit-example",
+      "files": {
+        "NOTICE.md": "daf9a85c2e00fc03d451647952a733437aa729ed1d0b5cb73254424bd97f0927",
+        "expected.json": "d49e11bcb846068e3e5949f46ceea1201dfc581a31aad3d199f9ccd791157500",
+        "project/.eprj3doctor.json": "2c762853282fa3032693667994101dcd07d91469d3d1b7e3aa1d0995da2c6475",
+        "project/dfm-testpoint.eprj3": "c5bda4fcc74267259c048a96559020d26d72e8146ebc944fc13aa00d1b522adc",
+        "project/pcb/PCB1.epcb2": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7",
+        "project/sch/Schematic1/P1.esch2": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900",
+        "project/sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project/sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "run.py": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+      }
+    },
+    {
+      "root": "tests/fixtures/sch-pcb-mismatch",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "mit-fixture-derived",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "derived_from": "tests/fixtures/mit-example",
+      "files": {
+        "NOTICE.md": "59c3712dcd467ffa77c09bdbac733fb55f1b07f34766ac7354f07df63ee48565",
+        "expected.json": "f62731b2b4d5e3b8d535d122d49dbf0c339d4c323b6b66e1c408d8cb9dc0b398",
+        "project/pcb/PCB1.epcb2": "6254c767510237d3c5aa09d2050001dd7709baf45ec779a487a353d90c757bd0",
+        "project/sch-pcb-mismatch.eprj3": "8817c8c0a6bd7e92a36b206f7c9f1a31ac722cc3c23fb12a6a74fa78f8b7b7c0",
+        "project/sch/Schematic1/P1.esch2": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900",
+        "project/sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project/sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "run.py": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+      }
+    },
+    {
+      "root": "tests/fixtures/silk-over-pad",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "mit-fixture-derived",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "derived_from": "tests/fixtures/mit-example",
+      "files": {
+        "NOTICE.md": "f25d5648bb6ceeb9e9f1dacd2d802103843980ace3fdf827036532b47e3a7e3d",
+        "expected.json": "809cf1d6de5b228a1768ebb8dfeca9368d76fae0890e293957c6baeda8de7231",
+        "project/pcb/PCB1.epcb2": "d75e4f3fffd1e8a4bb47e53d999d46ae3f6b6040a24ed5fe510cfac3d4c46c90",
+        "project/sch/Schematic1/P1.esch2": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900",
+        "project/sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project/sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "project/silk-over-pad.eprj3": "d0264506fcad5aa810af0d7da79a3eb0dd8f5928f3cb4e6c3a4cb9bcb81288b4",
+        "run.py": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+      }
+    },
+    {
+      "root": "tests/fixtures/no-outline",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "mit-fixture-derived",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "derived_from": "tests/fixtures/mit-example",
+      "files": {
+        "NOTICE.md": "90eace979b811d75ee87a54e11e8f8d2f8883dcd7a08f57b50ace82a6d1c6310",
+        "expected.json": "ea1719a6ae488c93813c5d06ac3323ea4317fb3d4a99c76a6419901570b7eee6",
+        "project/no-outline.eprj3": "cb128b7dfa97643d969395f6a9e118dc35346adab2cff7038fe8b6352fc827f1",
+        "project/pcb/PCB1.epcb2": "6dcf129cef6a5733889c2953da043c76b841859b05bc2b48f1ff40b0cc1ee5e0",
+        "project/sch/Schematic1/P1.esch2": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900",
+        "project/sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project/sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "run.py": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+      }
+    },
+    {
+      "root": "tests/fixtures/dup-refdes",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "mit-fixture-derived",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "derived_from": "tests/fixtures/mit-example",
+      "files": {
+        "NOTICE.md": "bca46a7af1e57ea4bb46fa318403f7605f675a372e41e9321c34e90ce72a3925",
+        "expected.json": "42ec41783d2d485f02ae5ad47c195550c201233e88a2944f7b64b64951c294c3",
+        "project/dup-refdes.eprj3": "1cc8f40f06d900425ab5df71759125ab6454a3bb31073130438896be8e1fe0d8",
+        "project/pcb/PCB1.epcb2": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7",
+        "project/sch/Schematic1/P1.esch2": "df204645c10c7ed9ae39bb93bc4a841d85403a1478c5d47a7b5a5fb9b64a4cbc",
+        "project/sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project/sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "run.py": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+      }
+    },
+    {
+      "root": "tests/fixtures/floating-net",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "mit-fixture-derived",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "derived_from": "tests/fixtures/mit-example",
+      "files": {
+        "NOTICE.md": "bf30cdfc914ba7a27a2b76755176b9aaa5329216a07ed3b6a579b005fd55d74e",
+        "expected.json": "8c2b0cdee69f60f4b489049a214dd6a5126d6648de2a2b73ae617be1fc8644bc",
+        "project/floating-net.eprj3": "a915955b603dd8ff18855e90001623436311782dbadc78da2dcf96a9819cf502",
+        "project/pcb/PCB1.epcb2": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7",
+        "project/sch/Schematic1/P1.esch2": "b6408cb1872e332b3d7398b54d7cbf0a7100c4273930ced86ef47f505ee9e99b",
+        "project/sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project/sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "run.py": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+      }
+    },
+    {
+      "root": "tests/fixtures/multiboard-scope",
+      "spdx": "MIT",
+      "approval": "explicit-reviewed-license",
+      "notice": "NOTICE.md",
+      "origin": "mit-fixture-derived",
+      "upstream_project": "linxi27667/agent-eda-flow",
+      "upstream_url": "https://github.com/linxi27667/agent-eda-flow",
+      "upstream_revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "derived_from": "tests/fixtures/mit-example",
+      "files": {
+        "NOTICE.md": "1c9b362b8aa5ae3291fce4aedfead64d3b090e3cccd8778ae1a3f67a013801ea",
+        "expected.json": "cd87c45eecfad18fc9f1d7a9775aa75d035b2d26a2f9b0d91f36bc932fd606f6",
+        "project/multiboard-scope.eprj3": "9027abe31c86498e71e6c6a1b0f75cb5514a9185eca0276d7067113d0270d866",
+        "project/pcb/PCB1.epcb2": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7",
+        "project/pcb/PCB2.epcb2": "b14ddff5112e40670590b5806a16a2c239b8506fc7bb87d94cf93045df1df25c",
+        "project/sch/Schematic1/P1.esch2": "df204645c10c7ed9ae39bb93bc4a841d85403a1478c5d47a7b5a5fb9b64a4cbc",
+        "project/sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project/sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0",
+        "project/sch/Schematic2/P1.esch2": "37f63f8737600a234472f91d79727c7d794c3396277cf339300b86314b8bc414",
+        "project/sch/Schematic2/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "project/sch/Schematic2/schematic1.ecfg": "a67107c36c3d23d439b4b795c11bdce0c97b57faba8d2b146283a54b49bd9127",
+        "run.py": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+      }
+    }
+  ],
+  "first_party_roots": [
+    {
+      "root": "tests/fixtures/drc-cases",
+      "spdx": "MIT",
+      "approval": "explicit-first-party-declaration",
+      "license_source": "NOTICE.md",
+      "notice": "NOTICE.md",
+      "basis": "project-owned original synthetic fixture; project MIT (see NOTICE.md)",
+      "files": {
+        "01-same-layer-diffnet-violation/human-truth.json": "45318f8f26fb6a20c2e59ae367dd4509614547ce7d41c63213e53759e15e603a",
+        "01-same-layer-diffnet-violation/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "01-same-layer-diffnet-violation/project/01-same-layer-diffnet-violation.eprj3": "1fbed8e54772b1a44aad6fcf54104552b47559792f80f057b6090dbbb7a63fa1",
+        "01-same-layer-diffnet-violation/project/pcb/PCB1.epcb2": "7cb8f55b728e0b6d5095f9c86ad6a7107384999cb9555ad19c25ee288243d8e6",
+        "02-same-layer-diffnet-ok/human-truth.json": "dbdfab00582b915e7177878ef3caa38bc174d91247867af157aefc0eaf65b570",
+        "02-same-layer-diffnet-ok/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "02-same-layer-diffnet-ok/project/02-same-layer-diffnet-ok.eprj3": "fe8a2bd86dc9fea01530708dd47dc9c25893acc66351bb78f7b5c2d7ada43cd7",
+        "02-same-layer-diffnet-ok/project/pcb/PCB1.epcb2": "106c9d47a2cd95e4febb32cc732267c0eb1ac9a878a7a685a04ef82dedcd8641",
+        "03-same-net-close/human-truth.json": "9f22993fe85232c755c29d74f5bf8bac181a8f14bb4edfee66b8aafaa4c98e6e",
+        "03-same-net-close/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "03-same-net-close/project/03-same-net-close.eprj3": "f442c4d017335baac2dd7df4a5a635a5774e4ac41f5c0e6a3635ca0a1b2d3977",
+        "03-same-net-close/project/pcb/PCB1.epcb2": "2dc4fbdf0fabed9f4ec5697861c2e7f0051e578ec5aa95a179897721144fc22c",
+        "04-diff-layer-projection-cross/human-truth.json": "921c394310381387ab650b3d4e02e7a8208f71e90aa2491ddc51e8eedd944935",
+        "04-diff-layer-projection-cross/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "04-diff-layer-projection-cross/project/04-diff-layer-projection-cross.eprj3": "6690a0970945659be22355c432dba8bdb4b8db5a2102cb98c0ef532699380d31",
+        "04-diff-layer-projection-cross/project/pcb/PCB1.epcb2": "148bb2ec8e2987dbc341b4a91d8fc03a01018e523fdf2cf5aecfd282cb704049",
+        "05-below-threshold/human-truth.json": "b2230448e3ebf9be8ce0f4b0f9ade9ce251f1c22607a48ab01d6836bef963bc0",
+        "05-below-threshold/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "05-below-threshold/project/05-below-threshold.eprj3": "1be36d66e8e6dbba38b60f255eb1f2e44d272559121cc6e009d94b6f22c0bbd9",
+        "05-below-threshold/project/pcb/PCB1.epcb2": "424bb28c32f4dc3cc6f884870a87badef9bb9a756dc1d7b076bab2fa3a7d4ed2",
+        "06-at-threshold/human-truth.json": "53ee2d0ab496e56d9dcbfe0d0e6edb687feb76e5fbad3e2a2a0dc31f8f08ca8e",
+        "06-at-threshold/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "06-at-threshold/project/06-at-threshold.eprj3": "9d0bd3ed82cbf5bad47c274c81c5e6da7ad82957cf52a2d77fbb80ee0a080461",
+        "06-at-threshold/project/pcb/PCB1.epcb2": "b8ebfb709e91b77238633f14123b0cba6fa58c39ba1f86186e9afe2d2f75b167",
+        "07-above-threshold/human-truth.json": "c345800c4b5841c138e8c889025eb99e26575cda45880ff61d2ec381fa7bc49f",
+        "07-above-threshold/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "07-above-threshold/project/07-above-threshold.eprj3": "93a4d1c147751dffb16241c0bcd1aa57a499d518164bacdb5d189733d4a4554b",
+        "07-above-threshold/project/pcb/PCB1.epcb2": "c85051b3ef6652927ebccc417a5654d3497caf3322ad06c136e3d690251ad37c",
+        "08-crossing-tracks/human-truth.json": "b82ee5d5eba92faa7968716da256762aa0827e41a06c972988e51f67a920d625",
+        "08-crossing-tracks/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "08-crossing-tracks/project/08-crossing-tracks.eprj3": "5434e360abea2ee253c182ffb4426b65bee9b423f9f874aa7a3a92f92253c1f3",
+        "08-crossing-tracks/project/pcb/PCB1.epcb2": "47cf83a6353ecb99b2eda59a48660472962844fecfe9219c5c96edfd2aa49545",
+        "09-parallel-tracks/human-truth.json": "0b08c46a72c0d45e893f854624f2fced81c92e8e9e5d3af235449041dcf42fb5",
+        "09-parallel-tracks/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "09-parallel-tracks/project/09-parallel-tracks.eprj3": "baba5b5eac70244a58cad3d49155a8481bb5f5334c6a3da50f7bf874384706ba",
+        "09-parallel-tracks/project/pcb/PCB1.epcb2": "9688451428c046bfd2a4accdc809394790f20d5b8e7513fad19e7d0934e8dd31",
+        "10-endpoint-near/human-truth.json": "7ad977a5287561cd70470db2563832cb062ebcfe46fa9879caa139ab01b2c506",
+        "10-endpoint-near/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "10-endpoint-near/project/10-endpoint-near.eprj3": "5bb8595d7c9e664f4ed7a43a1f8ec4bcfdb32d13d67a21578655b9282b8778df",
+        "10-endpoint-near/project/pcb/PCB1.epcb2": "36e6aa55e025d42df099a4e823be24e3a8caf046e45a9d0e2352db661d12e297",
+        "11-unsupported-arc/human-truth.json": "10240dd32d39092270dc5bfc479d7dd19c124d9fb9de8c1882425c3f6db9c771",
+        "11-unsupported-arc/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "11-unsupported-arc/project/11-unsupported-arc.eprj3": "a220b55f7c65e78029fd4f12f39829ad472627d9e3bb5877a96df618db21100d",
+        "11-unsupported-arc/project/pcb/PCB1.epcb2": "1beb47229be24d4dade26a58842b4158e02c31ad5fbc7f223201a83464dafa85",
+        "12-unsupported-pad-pad/human-truth.json": "cb066c9537f7b59bcf39a6868a960e2f11c1f0d631edd3fcb6626554b9884960",
+        "12-unsupported-pad-pad/project/.eprj3doctor.json": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3",
+        "12-unsupported-pad-pad/project/12-unsupported-pad-pad.eprj3": "fcaf877d2a3a1f6f7626f0d1d7d2d61aa8e7546f37e8c58aabe250276b9cd316",
+        "12-unsupported-pad-pad/project/pcb/PCB1.epcb2": "65c080b0646e18ee4d4a245be3f3f6e211bf46cdc846be402a03004304a90e30",
+        "NOTICE.md": "ee0ad5d930164fab46cd4cab165600e972ff6f8ef52bf14d5c564572863393c7"
+      }
+    },
+    {
+      "root": "tests/fixtures/client-native-minimal",
+      "spdx": "MIT",
+      "approval": "explicit-first-party-declaration",
+      "license_source": "LICENSE",
+      "basis": "project-authored original synthetic/minimal fixture created for this repository; distributed under repository MIT LICENSE",
+      "files": {
+        "expected.json": "2b18a6918f511089a1b47fb18b535886cbea19f47727265af5f6b4665f7b9a22",
+        "project/eprj3-intro.md": "562c143f175d6d8f86f9566f28444a5154caa9d4c01ee4d57eea092910486c5f",
+        "project/panel/panel1.epan2": "9017a9c897b39de76b594d9836434d07964274f0f040542ee2cfb526889e7c99",
+        "project/pcb/pcb1.epcb2": "a243b3bbec81c1ef950ac404b9f72d7d214acc4d5428a86470ec5c5690dcc8fd",
+        "project/sch/Schematic1/p1.esch2": "ad527f0e4b2dde093b26d4701e154af0c8705cb4de211c055a560aec758475f6",
+        "project/sch/Schematic1/schematic1.ecfg": "fac42086822303771cdcb6636602bfa6ebde7f409f66c8bcc68e9ee1c3e4f38b",
+        "project/xcheck eprj3-xcheck-1797397237884.eprj3": "e7645029a2ab87e61f26833eff7976c01a1bda7113a67e0b1e55ac01d0de29e4",
+        "run.py": "342a222767ea531e9943982a0aef186d1995e4f6cb67bb43140bccaca84d0074"
+      }
+    },
+    {
+      "root": "tests/fixtures/nc-minimal",
+      "spdx": "MIT",
+      "approval": "explicit-first-party-declaration",
+      "license_source": "LICENSE",
+      "basis": "project-authored original synthetic/minimal fixture created for this repository; distributed under repository MIT LICENSE",
+      "files": {
+        "expected.json": "5cbe9a008b5e6cdb42f3c67fca1c371ae418dd005296dd305d628fb676e69cd1",
+        "project/eprj3-intro.md": "562c143f175d6d8f86f9566f28444a5154caa9d4c01ee4d57eea092910486c5f",
+        "project/panel/panel1.epan2": "9017a9c897b39de76b594d9836434d07964274f0f040542ee2cfb526889e7c99",
+        "project/pcb/pcb1.epcb2": "a243b3bbec81c1ef950ac404b9f72d7d214acc4d5428a86470ec5c5690dcc8fd",
+        "project/sch/Schematic1/p1.esch2": "51b1cad5e3cca8a476f390d69182b9e01be616b932ae1884f89fad6902086ba0",
+        "project/sch/Schematic1/schematic1.ecfg": "fac42086822303771cdcb6636602bfa6ebde7f409f66c8bcc68e9ee1c3e4f38b",
+        "project/xcheck eprj3-xcheck-1797397237884.eprj3": "e7645029a2ab87e61f26833eff7976c01a1bda7113a67e0b1e55ac01d0de29e4",
+        "run.py": "342a222767ea531e9943982a0aef186d1995e4f6cb67bb43140bccaca84d0074"
+      }
+    },
+    {
+      "root": "tests/fixtures/real-boundary-fragmented-outline",
+      "spdx": "MIT",
+      "approval": "explicit-first-party-declaration",
+      "license_source": "LICENSE",
+      "basis": "project-authored original synthetic/minimal fixture created for this repository; distributed under repository MIT LICENSE",
+      "files": {
+        "project/fragmented-outline.eprj3": "6f9da7086819442110336cf1c19b20eb345e8668646a18c2f4aea467cdc547d4",
+        "project/pcb/P1.epcb2": "adaff2a54c98c44d5f957ef5627f30cb0a9ff7e5c0060fa076bf558c9cf4681e"
+      }
+    },
+    {
+      "root": "tests/fixtures/real-boundary-malformed-fields",
+      "spdx": "MIT",
+      "approval": "explicit-first-party-declaration",
+      "license_source": "LICENSE",
+      "basis": "project-authored original synthetic/minimal fixture created for this repository; distributed under repository MIT LICENSE",
+      "files": {
+        "project/malformed-fields.eprj3": "682cbebae2ae8754050c83840ed661f2a641c3f34fd11373498125e8cda0ddb4",
+        "project/pcb/P1.epcb2": "277d821a525f8bc46ee52ea441c54c5d5cc3230d2db269d291da9fc93691db07",
+        "project/sch/S1/P1.esch2": "ae7b4cd521e23890b795f78121e5d65e0c2ad0152d288bd011d04975277155b4"
+      }
+    }
+  ],
+  "unresolved_content": [],
+  "scan_summary": {
+    "files_scanned": 1116,
+    "legacy_blocklist_entries": 13,
+    "approved_root_count": 12,
+    "first_party_root_count": 5,
+    "unresolved_total": 0,
+    "unresolved_identical": 0,
+    "unresolved_modified_same_origin": 0,
+    "unresolved_group_count": 0,
+    "unresolved_groups": [],
+    "fixture_dirs_not_declared": []
+  }
+}

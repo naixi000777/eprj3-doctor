@@ -27,19 +27,19 @@ FIXTURES = REPO_ROOT / "tests" / "fixtures"
 MULTIBOARD = FIXTURES / "multiboard-scope" / "project"
 GOOD_BOARD = FIXTURES / "good-board" / "project"
 
-PCB1 = "31fcc6617aca97ff"
-PCB2 = "pcb2uuid00000001"
-BOARD1 = "b928e3404d112d89"
-BOARD2 = "board2uuid0000001"
-SCH_PAGE1 = "ea6d0c40a1576515"
-SCH_PAGE2 = "sheet2uuid0000000"
+PCB1 = "d9c5b34c145e606b"
+PCB2 = "d0c2f00000000002"
+BOARD1 = "2fc63e381df6ae5d"
+BOARD2 = "b0a2d00000000002"
+SCH_PAGE1 = "2e143e91ae3d099b"
+SCH_PAGE2 = "e2a2d00000000002"
 
-R1_ID = "c38c215abc7bd2be"
-PAD_ID = "af904f310668056e:e15"
-TRACK_ID = "62c924ee718e4734"
-SILK_ID = "af904f310668056ee18"
+R1_ID = "699b6f3504f08517"
+PAD_ID = "1de0f43175bc7d3e:e15"
+TRACK_ID = "synth_track_gnd_a"
+SILK_ID = "1de0f43175bc7d3ee18"
 OUTLINE_ID = "06bf6d5071462681"
-SCH_COMP_ID = "fde235b382218cb5"
+SCH_COMP_ID = "aaed9a0886e06b0e"
 
 _IR_CACHE: dict[str, dict[str, Any]] = {}
 
@@ -368,7 +368,7 @@ class DuplicateCompositeIdentityTest(unittest.TestCase):
         self.assertEqual(diff["unexpected_changes"], [])
         indexed = fix_contract._index_by_id(base["pcb"]["pads"], "pads", scope_kind="pcb",
                                             legacy_unscoped=False)
-        self.assertEqual(len(indexed), 50)
+        self.assertEqual(len(indexed), 56)
         self.assertIn(f"pcb:{PCB1}:pads:{PAD_ID}", indexed)
         self.assertIn(f"pcb:{PCB2}:pads:{PAD_ID}", indexed)
         self.assertEqual(indexed[f"pcb:{PCB1}:pads:{PAD_ID}"]["pcb_uuid"], PCB1)
@@ -710,9 +710,9 @@ class ScopedNetFingerprintTest(unittest.TestCase):
 
     def test_fingerprint_uses_scoped_pad_ids_without_collision(self) -> None:
         mapping, partition = fix_contract._net_fingerprints(self.base)
-        self.assertEqual(len(mapping), 50)
+        self.assertEqual(len(mapping), 56)
         tokens = [token for token, _net in mapping]
-        self.assertEqual(len(set(tokens)), 50)
+        self.assertEqual(len(set(tokens)), 56)
         self.assertIn(f"pcb:{PCB1}:pads:{PAD_ID}", tokens)
         self.assertIn(f"pcb:{PCB2}:pads:{PAD_ID}", tokens)
         flat = [token for group in partition for token in group]

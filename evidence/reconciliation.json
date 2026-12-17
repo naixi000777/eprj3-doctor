@@ -11,10 +11,11 @@
     "mismatched_files": 31,
     "rc3_rerun_overwrite": 24,
     "publication_redaction": 7,
-    "publication_redaction_raw_present": 6,
-    "privacy_withheld_originals": 1,
+    "publication_redaction_raw_present": 0,
+    "privacy_withheld_originals": 7,
     "missing_or_untracked_at_baseline": 0,
-    "root_cause": "校验清单停留在 d975319（RC2）；9b35fe5 将 24 个 RC3 重跑记录覆盖到同路径但未更新清单，6e9be39 又对 7 个已发布证据做路径脱敏，同样未更新清单。"
+    "root_cause": "校验清单停留在 d975319（RC2）；9b35fe5 将 24 个 RC3 重跑记录覆盖到同路径但未更新清单，6e9be39 又对 7 个已发布证据做路径脱敏，同样未更新清单。",
+    "privacy_withheld_note": "v0.2.2：7 个脱敏前 raw 均显式 privacy_withheld=true、original_bytes_available=false、privacy_reason 非空；当前树/清单仅保留 7 个已脱敏副本及其独立 new_sha256，旧哈希仅作 legacy/账本摘要锚。旧 Git 历史/已发布附件不因当前树删除而撤回。"
   },
   "historical_matrix_snapshot": {
     "path": "docs/compat-manifest.json",
@@ -473,6 +474,9 @@
       "anchor_commit": "5ac97c0d6657fb6fb06d708c87e1cd9ca58e3a28",
       "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
       "path_only_verified": true,
+      "privacy_withheld": true,
+      "original_bytes_available": false,
+      "privacy_reason": "脱敏前的原始归档在 source_project/work_dir 中保留含本机工作区的绝对路径；为隐私将其标为撤回原件：从当前树与当前清单移除 raw，仅保留已脱敏当前副本 docs/closed-loop/after-project.apply-manifest.json 的独立哈希与 legacy old_sha256 摘要锚，不表示旧原件仍可用。",
       "explanation": "source_project/work_dir 的工作区前缀替换为 <workspace>（2 处）；仅脱敏路径。"
     },
     {
@@ -485,6 +489,9 @@
       "anchor_commit": "0aef1b501d9cb41d958d75af50fcb04f5728625e",
       "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
       "path_only_verified": true,
+      "privacy_withheld": true,
+      "original_bytes_available": false,
+      "privacy_reason": "脱敏前的原始归档在 apply_result.work_dir/manifest_path 中保留含本机工作区的绝对路径；为隐私将其标为撤回原件：从当前树与当前清单移除 raw，仅保留已脱敏当前副本 docs/closed-loop/run-log.json 的独立哈希与 legacy old_sha256 摘要锚，不表示旧原件仍可用。",
       "explanation": "apply_result.work_dir/manifest_path 的工作区前缀替换为 <workspace>（2 处）；仅脱敏路径。"
     },
     {
@@ -497,6 +504,9 @@
       "anchor_commit": "cb4c5323e5f0223f22eb1d367c7cd55084a1bfbb",
       "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
       "path_only_verified": true,
+      "privacy_withheld": true,
+      "original_bytes_available": false,
+      "privacy_reason": "脱敏前的原始归档保留 EDA 安装目录的本机绝对路径；为隐私将其标为撤回原件：从当前树与当前清单移除 raw，仅保留已脱敏当前副本 docs/eda-evidence/detect.txt 的独立哈希与 legacy old_sha256 摘要锚，不表示旧原件仍可用。",
       "explanation": "EDA 安装绝对路径替换为 <lceda-install>（3 处）；仅脱敏路径。"
     },
     {
@@ -509,6 +519,9 @@
       "anchor_commit": "cb4c5323e5f0223f22eb1d367c7cd55084a1bfbb",
       "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
       "path_only_verified": true,
+      "privacy_withheld": true,
+      "original_bytes_available": false,
+      "privacy_reason": "脱敏前的原始归档在打开工程结果的 path 中保留含本机工作区的绝对路径；为隐私将其标为撤回原件：从当前树与当前清单移除 raw，仅保留已脱敏当前副本 docs/eda-evidence/open.txt 的独立哈希与 legacy old_sha256 摘要锚，不表示旧原件仍可用。",
       "explanation": "打开工程结果的 path 中工作区前缀替换为 <workspace>；仅脱敏路径。"
     },
     {
@@ -521,6 +534,9 @@
       "anchor_commit": "fdbf72f3bd1f53a019915d939bc60e1c5c9f678d",
       "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
       "path_only_verified": true,
+      "privacy_withheld": true,
+      "original_bytes_available": false,
+      "privacy_reason": "脱敏前的原始归档在 content[0].text 内嵌报告的 project.root_dir/index_file 中保留含本机工作区的绝对路径；为隐私将其标为撤回原件：从当前树与当前清单移除 raw，仅保留已脱敏当前副本 docs/verify-evidence/inspector-check-bad.json 的独立哈希与 legacy old_sha256 摘要锚，不表示旧原件仍可用。",
       "explanation": "content[0].text 内嵌报告 project.root_dir/index_file 的工作区前缀替换为 <workspace>（2 处）；仅脱敏路径，isError/判定不变。"
     },
     {
@@ -533,6 +549,9 @@
       "anchor_commit": "fdbf72f3bd1f53a019915d939bc60e1c5c9f678d",
       "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
       "path_only_verified": true,
+      "privacy_withheld": true,
+      "original_bytes_available": false,
+      "privacy_reason": "脱敏前的原始归档在 content[0].text 内嵌报告的 project.root_dir/index_file 中保留含本机工作区的绝对路径；为隐私将其标为撤回原件：从当前树与当前清单移除 raw，仅保留已脱敏当前副本 docs/verify-evidence/inspector-check-good.json 的独立哈希与 legacy old_sha256 摘要锚，不表示旧原件仍可用。",
       "explanation": "content[0].text 内嵌报告 project.root_dir/index_file 的工作区前缀替换为 <workspace>（2 处）；仅脱敏路径，isError/判定不变。"
     }
   ],

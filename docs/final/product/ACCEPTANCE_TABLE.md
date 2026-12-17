@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-> **历史归档说明（v0.2.1 已发布口径）：** 本页只保存 CC1 项目方在冻结时点的验收记录；其中「已验证/已完成/独立」等是当时作者表述，不是本仓库独立复现或对后续版本的独立认证。**v0.2.1 已作为 unsigned prerelease 发布**（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id `486652121`；两 EXE 实测 `NotSigned`，签名非目标），见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.1 公开发行说明](../../RELEASE_NOTES.md)。历史 v0.2.0 已作为 unsigned Pre-release 发布（Release id486568183），其资产/验证见 [v0.2.0 历史发行说明](../../release/V0.2.0_RELEASE_NOTES.md)。仍不称全部/独立验收完成；真实 EDA 客户端 v0.3.2、独立干净 Windows 虚拟机、v0.2.0/v0.2.1 模型重测、REAL 最终 JSON、历史旗舰 PNG、FIX40 视频简介保留未完成/限制；v0.2.1 虽已删除旧 easyeda 独立目录并新增明确 MIT 派生 `mit-example`，但仍有 11 个旧 easyeda 派生 fixture 目录、265 个文件与原无许可样例逐字节相同且无 NOTICE，残余许可风险发布后未清偿；旧历史未清除。下文旧数字不用于 v0.2.0 或 v0.2.1 宣称。
+> **历史归档说明（v0.2.2 整改候选阶段；v0.2.1 为历史已发布口径）：** 本页只保存 CC1 项目方在冻结时点的验收记录；其中「已验证/已完成/独立」等是当时作者表述，不是本仓库独立复现或对后续版本的独立认证。当前源码为 **v0.2.2 代码/合规整改候选，尚未发布**（静态版本 0.2.2，无 v0.2.2 tag/Release/最终资产/最终全量或 CI 结论，待 lead 收尾回填）；见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.2 整改与候选说明](../../RELEASE_NOTES.md)。历史 v0.2.1 已作为 unsigned prerelease 发布（Release id486652121；其 1001/999/2 等验证与旧树许可/隐私遗留见 [v0.2.1 历史说明](../../release/V0.2.1_RELEASE_NOTES.md)），v0.2.0/更早历史不追改。当前 v0.2.2 树按新台账/门禁 `--all-tree` 实测 1116 扫描/unresolved=0、12 MIT approved roots、5 first-party，旧 292/52 副本不再保留当前树；隐私 7/7 撤回、238 清单/27 archive；旧 tags/附件/Git 历史/旧样例风险/历史旗舰 PNG 未撤回、不称旧历史清除。真实 EDA 客户端 v0.3.2、独立干净 VM、模型重测、REAL 最终 JSON、FIX40 等限制保留；下文旧数字不用于后续版本宣称。
 > 历史版本：`competition-candidate-1`（CC1），GitHub Pre-release **`competition-rc1`**；提交 `6e9be39155794273e3c28d58944543b904e54903`，Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`；状态记录时间 2026-12-17，本次整改未重跑。
 > 历史验收对象：冻结源码快照 `competition-candidate-1-source-no-git.zip`（1281 文件，SHA256 `2ba4ba5d3a92ce2a42b9d3a29aa5ce850347c1e291876093fcf3d1f5f28759a5`）与 `competition-rc1` 历史附件。以下绝对通过数为项目方记录，完整独立验收原件未随仓库公开。
 
@@ -18,7 +18,7 @@
 | A6 | 真实功能演示视频 | 已完成并公开 | 正式主视频 V2.1（约 3 分 57 秒、7106 帧）已在 [B 站发布](https://www.bilibili.com/video/BV1BFmozxEVS/)；社区短片 V2.1 已制作并锁定。视频保留受控案例说明与 AI 主动披露口径，不把受控构造说成实物装配失败。 |
 | A7 | 已知限制 | 已披露 | 根 README 的[已知局限](../../../README.md#已知局限)、本表 D 节与[扩展已知限制](../extension/KNOWN_LIMITATIONS.md)。 |
 | A8 | 统一参赛话题 | 已保留 | 根 README 顶部与底部、B 站正式视频话题均已保留 `#嘉立创EDA AI生态热身赛`。 |
-| A9 | 第三方许可与署名（CC1 时点） | 当轮部分更正，仍有历史与残余风险 | [许可审计](../../legal/THIRD_PARTY_LICENSES.md)/[来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)：CC1 时旧 easyeda 示例无明确许可（v0.2.1 后删除旧独立目录并新增明确 MIT 派生 `mit-example`，但仍有 11 个旧 easyeda 派生 fixture 目录、265 个文件与原无许可样例逐字节相同且无 NOTICE，残余许可风险发布后未清偿；旧权利方未确认、历史附件/Git 历史未清除）；旧扩展未内嵌 Apache 全文；历史旗舰 PNG 在 rc3 标签/历史归档仍存 14 张，未清偿；P01/P03 设计源不分发。旧 Release 的 companion 只属历史分发。 |
+| A9 | 第三方许可与署名（CC1 时点） | 当轮部分更正；后续 v0.2.2 另行整改 | [许可审计](../../legal/THIRD_PARTY_LICENSES.md)/[来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)：CC1 时旧 easyeda 示例无明确许可；v0.2.1 仅删独立目录并新增 mit-example，当时残余 11 目录/265 文件未清（历史）；v0.2.2 当前树按机器台账原创性再派生/迁移（1116 扫描/unresolved=0、12 MIT approved roots、5 first-party），旧 292/52 副本不再保留当前树，`--release-zips` 待构建；旧权利方未确认、旧 tags/附件/Git 历史旧风险未撤回、不称旧历史清偿。旧扩展未内嵌 Apache 全文；历史旗舰 PNG 在 rc3 标签/历史归档仍存 14 张，未清偿；P01/P03 设计源不分发。旧 Release companion 只属历史分发。
 | A10 | 正式对外发行 | GitHub 预发行已完成 | [`competition-rc1` Pre-release](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1)，7 份发行附件加 `SHA256SUMS.txt`。扩展广场审核与赛事申报属于外部流程，状态以对应平台为准，本表不将其写成已上架或已提交。 |
 
 ## B. 产品能力与独立验收结果
@@ -66,7 +66,7 @@
 7. **历史数字不混用**：RC3 的 537 项测试、RC2/RC3 模型记录均为历史版本材料，且 RC2 归档含原位覆盖的 RC3 重跑与脱敏，具体见[证据对账](../../../evidence/RECONCILIATION.md)；CC1 的 686 项是旧项目方 B2 记录，C1 是作者加工诊断案例而非官方认证或当前修复版兼容。历史 [STATUS.json](../compatibility/STATUS.json) 只是准备快照，不用于当前计分；当前 main 未验收。
 8. **展示≠复刻**：Project REAL 展示包不能单独让外部用户复刻全部十组实验；可能复刻的公开子集与限制在[复现说明](../../project-real/REPRODUCE.md)和[许可审计](../../legal/THIRD_PARTY_LICENSES.md)中列出。
 9. **未签名**：Windows 二进制未做代码签名，公开分发以 Release 附件 SHA256 和来源说明核验。
-10. **许可仍有开放项**：P01/P02/P03 改版设计源不分发；CC1/v0.2.0 时旧 easyeda 示例无明确许可，v0.2.1 已删除旧独立目录并新增明确 MIT 派生样例 `tests/fixtures/mit-example`，但专项审计仍有 11 个旧 easyeda 派生 fixture 目录、265 个文件与原无许可样例逐字节相同且无 NOTICE（残余风险发布后未清偿、待权利方确认/重派生；旧 v0.2.0 附件/Git 历史未清除，不称全部替换/许可清零/旧许可已清偿）；旧 v0.3.1 扩展未内嵌 Apache 全文；当前发布版本/CC1 树无历史旗舰 PNG，但 rc3 标签/旧归档仍含 14 张且 Git 历史保留，未清偿/未撤回。详见[许可审计](../../legal/THIRD_PARTY_LICENSES.md)与[来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)。
+10. **许可与历史风险**：P01/P02/P03 改版设计源不分发；CC1/v0.2.0/v0.2.1 旧 easyeda 示例及旧派生风险保留于旧 tags/附件/Git 历史，未由权利方确认、未撤回；v0.2.2 当前树台账/门禁 `--all-tree` 实测 1116 扫描/unresolved=0、12 approved MIT roots（原 typec、mit-example＋10 个新再派生样例，各 NOTICE/SPDX/哈希，新字节/新 ID，非旧数据改名）＋5 first-party（drc-cases 自创合成＋4 个自有最小样例），旧 292 旧文件/52 闭环副本不再保留当前树，旧 11 目录/265 文件等仅属旧历史；最终新发行 ZIP 的 `--release-zips` 待构建。旧 v0.3.1 未内嵌 Apache；当前树/CC1 无历史旗舰 PNG，但 rc3 标签/旧归档仍含 14 张且 Git 历史保留，未清偿/未撤回；非法律意见。详见[许可审计](../../legal/THIRD_PARTY_LICENSES.md)与[来源事实](../../legal/THIRD_PARTY_PROVENANCE.md)。
 11. **Windows 冻结包的构建来源不是洁净标签**：包内 `_internal/_build_info.json` 记录历史 RC3 `0270307…` 基线、`working_tree_dirty=true`（14 个修改文件、2 个未跟踪路径）及实际输入指纹 `9aaaac…`。Release ZIP 的 SHA256 与公布值一致，但该哈希只证明附件完整性；后续发行须从洁净标签重建并更新包内构建元数据。
 
 ## E. 复现入口

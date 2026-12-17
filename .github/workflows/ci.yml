@@ -44,10 +44,40 @@ jobs:
         run: |
           eprj3-doctor --help
           eprj3-doctor check --help
+      - name: License provenance gate (full tree; truthful failure on residual)
+        run: python scripts/verify_provenance.py --all-tree
       - name: Unified verification (offline + integration + fixtures + repository evidence gate)
         env:
           EPRJ3_VALIDATE_SOURCE_JS: ${{ github.workspace }}/../easyeda-format-skill
         run: python scripts/verify.py --all
+
+  # wheel 元数据门禁：独立构建 wheel，校验 METADATA 的静态名称/版本、许可证与稳定长描述。
+  pypi-metadata-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build wheel
+        run: python -m pip wheel . --no-deps --wheel-dir dist-wheel
+      - name: Verify wheel METADATA and stable PyPI description
+        run: python scripts/verify_pypi_metadata.py dist-wheel
+
+  # 发布物许可复扫：构建 wheel/sdist 后逐个列哈希、解压到临时目录复扫（不改动压缩包）。
+  provenance-release-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build wheel and sdist release artifacts
+        run: |
+          python -m pip install --disable-pip-version-check build
+          python -m build
+      - name: License provenance gate for tree and built release artifacts
+        run: python scripts/verify_provenance.py --all-tree --release-zips
 
   # EDA 原生扩展门禁：真实构建产物 + 回归/变异/浏览器测试 + 关键 lint（不是只测函数）
   extension-verification:

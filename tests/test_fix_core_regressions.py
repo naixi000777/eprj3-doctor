@@ -205,7 +205,7 @@ class Fix11ProcurementIdentityTest(unittest.TestCase):
             p1 = proj / "sch" / "Schematic1" / "P1.esch2"
             clear = (
                 '{"type":"ATTR","ticket":999999,"id":"fix11_empty_supplier"}||'
-                '{"value":"","key":"Supplier Part","parentId":"6797984a16179876"}|'
+                '{"value":"","key":"Supplier Part","parentId":"eb1ae846ee83c62c"}|'
             )
             _append_records(p1, [clear])
             ir = parse_eprj3_project(proj).to_dict()
@@ -218,17 +218,19 @@ class Fix11ProcurementIdentityTest(unittest.TestCase):
             self.assertEqual(extra["supplier_part"], "")
             self.assertEqual(extra["supplier_part_source"], "instance_attr_explicit_empty")
             self.assertTrue(extra["identity_cleared"]["supplier_part"])
-            self.assertTrue(any(c.get("kind") == "explicit_empty_clear" for c in extra["identity_conflicts"]))
+            # MIT 派生板 R1 的采购身份仅来自实例 ATTR；清空后没有更低的库来源可冲突。
+            self.assertEqual(extra["identity_conflicts"], [])
             r1_groups = [g for g in rep["bom"] if "R1" in g.get("designators", [])]
             self.assertEqual(len(r1_groups), 1)
             self.assertIsNone(r1_groups[0]["lcsc_part"])
-            self.assertNotEqual(r1_groups[0]["lcsc_part"], "C2107912")
+            self.assertNotEqual(r1_groups[0]["lcsc_part"], "C23189")
             self.assertEqual(r1_groups[0]["supplier_part_source"], "instance_attr_explicit_empty")
 
-    def test_normal_library_inheritance_still_works(self) -> None:
+    def test_normal_procurement_identity_still_works(self) -> None:
         rep = run_rules(parse_eprj3_project(GOOD).to_dict(), load_rules_config())
         self.assertEqual(rep["summary"]["total_findings"], 0)
-        self.assertTrue(any(g["lcsc_part"] == "C2107912" for g in rep["bom"]))
+        # MIT 派生 good-board 的采购身份来自实例 ATTR；R1 的原始 C23189 仍被正确识别。
+        self.assertTrue(any(g["lcsc_part"] == "C23189" for g in rep["bom"]))
 
 
 class Fix12KnownBoardTest(unittest.TestCase):
@@ -238,7 +240,7 @@ class Fix12KnownBoardTest(unittest.TestCase):
             shutil.copytree(MULTIBOARD, proj)
             idx_path = next(proj.glob("*.eprj3"))
             idx = json.loads(idx_path.read_text(encoding="utf-8"))
-            ghost = "board2uuid0000001"
+            ghost = "b0a2d00000000002"
             del idx["profile"]["boards"][ghost]
             idx_path.write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
             ir = parse_eprj3_project(proj).to_dict()
@@ -260,7 +262,7 @@ class Fix12KnownBoardTest(unittest.TestCase):
             self.assertTrue(any(s.startswith("sheet:") for s in cov["board_association_unknown"]))
             self.assertEqual(cov["coverage_status"], "PARTIAL")
             self.assertEqual(cov["rules"]["sch_pcb_consistency"]["status"], "executed")
-            self.assertEqual(cov["rules"]["sch_pcb_consistency"]["objects_checked"], 23)
+            self.assertEqual(cov["rules"]["sch_pcb_consistency"]["objects_checked"], 19)
 
     def test_rule_filters_unknown_board_even_if_object_carries_board_uuid(self) -> None:
         sch = [
@@ -369,10 +371,10 @@ class Fix28ImpactTest(unittest.TestCase):
         self.assertTrue(pcb1["found"])
         self.assertTrue(pcb2["found"])
         self.assertNotEqual(pcb1["board_uuid"], pcb2["board_uuid"])
-        gnd2 = next(n for n in pcb2["nets"] if n["net"] == "GND")
-        self.assertEqual(gnd2["pad_count"], 13)
-        self.assertEqual(gnd2["track_count"], 2)
-        self.assertNotEqual((gnd2["pad_count"], gnd2["track_count"]), (26, 4))
+        vcc2 = next(n for n in pcb2["nets"] if n["net"] == "VCC")
+        self.assertEqual(vcc2["pad_count"], 5)
+        self.assertEqual(vcc2["track_count"], 0)
+        self.assertNotEqual((vcc2["pad_count"], vcc2["track_count"]), (10, 0))
         # 以板 UUID / PCB 文档 UUID 指定同样严格解析。
         by_board_uuid = analyze_impact(ir, "R1", pcb2["board_uuid"])
         self.assertTrue(by_board_uuid["found"])
@@ -383,7 +385,7 @@ class Fix28ImpactTest(unittest.TestCase):
         r = analyze_impact(ir, "R1")
         self.assertTrue(r["found"])
         self.assertEqual(r["pad_count"], 2)
-        self.assertEqual(r["affected_nets"], ["GND", "VCC"])
+        self.assertEqual(r["affected_nets"], ["PWR_LED_A", "VCC"])
 
 
 class Fix30CacheTest(unittest.TestCase):
@@ -458,11 +460,12 @@ class Fix31ActualCoverageTest(unittest.TestCase):
     def test_counts_match_actual_filtered_candidates(self) -> None:
         ir = parse_eprj3_project(GOOD).to_dict()
         cfg, _, cov = _coverage(ir, load_rules_config(profile="jlcpcb-precision"))
-        # good-board 实际有 2 条同层已知网络 LINE、1 个带圆孔电镀圆焊盘、12 个丝印、24 个参与 E005 比较的器件对象。
+        # MIT 派生 good-board 实际有 2 条同层已知网络 LINE、2 个带圆孔电镀圆焊盘、
+        # 10 个丝印、20 个参与 E005 比较的器件对象（10 原理图 + 10 PCB）。
         self.assertEqual(cov["rules"]["clearance"]["objects_checked"], 2)
-        self.assertEqual(cov["rules"]["annular_ring"]["objects_checked"], 1)
-        self.assertEqual(cov["rules"]["silkscreen_clearance"]["objects_checked"], 12)
-        self.assertEqual(cov["rules"]["sch_pcb_consistency"]["objects_checked"], 24)
+        self.assertEqual(cov["rules"]["annular_ring"]["objects_checked"], 2)
+        self.assertEqual(cov["rules"]["silkscreen_clearance"]["objects_checked"], 10)
+        self.assertEqual(cov["rules"]["sch_pcb_consistency"]["objects_checked"], 20)
         self.assertEqual(cov["rules"]["testpoint_coverage"]["status"], "executed")
         self.assertEqual(cov["rules"]["testpoint_coverage"]["objects_checked"], 2)
 

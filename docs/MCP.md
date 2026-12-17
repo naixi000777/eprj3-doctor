@@ -130,7 +130,7 @@ RC3 七个设计测试工具的完整参数与 `outputSchema` 以 `tools/list` �
 
 ## 实测示例会话
 
-以下为历史 RC/CC1 时点真实跑通的会话节选（好板 fixture、包版本 0.1.0；`serverInfo.version` 随包版本动态读取）。**它只说明协议形状，不是 v0.2.1 的验证结果**；v0.2.1 发布树已删除旧 `tests/fixtures/eprj3-example` 并新增明确 MIT 派生 `tests/fixtures/mit-example`，报告节选中的旧工程名 `eprj3-example`、BOM 数值/定位仅属历史输出，当前代码对 `good-board`/`mit-example` 的实际输出应以本轮真实运行结果为准；其他旧无许可同源派生夹具许可风险发布后仍未清偿，见[第三方声明](../THIRD_PARTY_NOTICES.md)。
+以下为历史 RC/CC1 时点真实跑通的会话节选（好板 fixture、包版本 0.1.0；`serverInfo.version` 随包版本动态读取）。**它只说明协议形状，不是 v0.2.1 或 v0.2.2 的验证结果**；当前 v0.2.2 整改候选尚未发布，当前树许可已按台账迁移（引用旧工程名/输出的 `docs/ai-runs` 等仅历史归档，不表示旧样例仍随当前树分发）；报告节选的旧工程名/BOM/定位仅历史，当前输出以真实运行为准；旧历史风险未撤回，见[第三方声明](../THIRD_PARTY_NOTICES.md)。
 
 请求（stdin 逐行发送）：
 

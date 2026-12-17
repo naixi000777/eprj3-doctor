@@ -24,6 +24,7 @@ import math
 import re
 from collections import Counter
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
 
 from .electrical_value import parse_electrical
@@ -56,34 +57,48 @@ _ANGLE_FIELDS = frozenset({"angle", "rotation"})
 
 # 语义投影版本：v2 起器件电气/采购/属性字段、来源归一后的有效身份与完整板框几何
 # 均进入 Diff；v3 起所有对象身份带物理文档作用域（PCB pcb_uuid / 原理图 page_uuid），
-# 输出稳定 semantic_key 与 scope。版本变化时 verification_scope.semantic_projection_version
-# 一并变化。
-SEMANTIC_PROJECTION_VERSION = 3
+# 输出稳定 semantic_key 与 scope；v4 起 board_uuid/raw_board_uuid 作为逻辑板归属
+# 进入组件、焊盘、走线、丝印、板框与文档/页的字段投影（pcb_uuid/page_uuid 不变时
+# 仍能检出归属变化），同时非有限数值的 Diff/验收结果显式标记为不可判定。
+# 版本变化时 verification_scope.semantic_projection_version 一并变化。
+SEMANTIC_PROJECTION_VERSION = 4
+
+# 逻辑板归属字段：与物理文档作用域（pcb_uuid/page_uuid）互补。pcb_uuid 相同时仍需
+# 比较 board_uuid（已确认板归属）与 raw_board_uuid（原始板引用），避免以物理文档
+# 短路逻辑归属。空串/纯空白在比较时与缺失等价，字符串去首尾空白后精确比较。
+_OWNERSHIP_FIELDS = ("board_uuid", "raw_board_uuid")
+_OWNERSHIP_FIELD_SET = frozenset(_OWNERSHIP_FIELDS)
 
 # 各类别参与字段级 Diff 的字段（缺失字段两侧同为 None 时不产生变化）。
 _COMPONENT_PCB_FIELDS = (
     "designator", "name", "device_uuid", "footprint_uuid", "footprint_title",
     "value", "manufacturer_part", "supplier_part", "attrs", "embedded_attrs",
     "effective_identity", "layer_id", "angle", "x_mm", "y_mm",
+    *_OWNERSHIP_FIELDS,
 )
 _COMPONENT_SCH_FIELDS = (
     "kind", "designator", "name", "device_uuid", "symbol_uuid", "footprint_uuid",
     "value", "manufacturer_part", "supplier_part", "add_into_bom", "global_net_name",
     "attrs", "embedded_attrs", "effective_identity", "rotation", "is_mirror", "x_mm", "y_mm",
+    *_OWNERSHIP_FIELDS,
 )
 _PAD_FIELDS = (
     "num", "component_id", "net_name", "layer_id", "pad_type", "shape", "plated",
     "center_x_mm", "center_y_mm", "width_mm", "height_mm", "hole_width_mm", "hole_height_mm",
+    *_OWNERSHIP_FIELDS,
 )
 _TRACK_FIELDS = (
     "type", "net_name", "layer_id", "start_x_mm", "start_y_mm", "end_x_mm", "end_y_mm",
     "width_mm", "angle", "center_x_mm", "center_y_mm", "hole_diameter_mm", "via_diameter_mm",
+    *_OWNERSHIP_FIELDS,
 )
 _SILK_FIELDS = (
     "text", "layer_id", "angle", "font_size_mil", "x_mm", "y_mm",
     "min_x_mm", "min_y_mm", "max_x_mm", "max_y_mm",
+    *_OWNERSHIP_FIELDS,
 )
 _SILK_BBOX_FIELDS = ("min_x_mm", "min_y_mm", "max_x_mm", "max_y_mm")
+_DOCUMENT_FIELDS = _OWNERSHIP_FIELDS
 
 # 需要语义归一后才比较的器件字段。
 _ELECTRICAL_VALUE_FIELDS = frozenset({"value"})
@@ -93,7 +108,10 @@ _SEMANTIC_TEXT_FIELDS = frozenset({
 })
 _ATTR_MAP_FIELDS = frozenset({"attrs", "embedded_attrs", "attributes"})
 _EFFECTIVE_IDENTITY_FIELDS = frozenset({"effective_identity"})
-_PROJECTED_COMPONENT_FIELDS = _ELECTRICAL_VALUE_FIELDS | _SEMANTIC_TEXT_FIELDS | _ATTR_MAP_FIELDS | _EFFECTIVE_IDENTITY_FIELDS
+_PROJECTED_COMPONENT_FIELDS = (
+    _ELECTRICAL_VALUE_FIELDS | _SEMANTIC_TEXT_FIELDS | _ATTR_MAP_FIELDS
+    | _EFFECTIVE_IDENTITY_FIELDS | _OWNERSHIP_FIELD_SET
+)
 
 
 def _boxes_overlap(
@@ -935,6 +953,8 @@ def _canonical_attr_value(key: str, value: Any) -> Any:
 
 
 def _normalize_semantic_field(field: str, value: Any) -> Any:
+    if field in _OWNERSHIP_FIELD_SET:
+        return _scope_value(value)
     if field in _ATTR_MAP_FIELDS:
         return _canonical_attr_mapping(value)
     if field in _ELECTRICAL_VALUE_FIELDS:
@@ -974,17 +994,167 @@ def _project_components(items: Any, devices: Any) -> list[dict[str, Any]]:
     return projected
 
 
+def _project_documents(items: Any, *, scope_kind: str) -> list[dict[str, Any]]:
+    """给 PCB 文档/原理图页补齐可索引的自身标识与物理文档作用域。
+
+    IR 中 documents/pages 使用 ``uuid``，而通用集合索引使用 ``id``；PCB 文档的
+    uuid 即其子对象的 pcb_uuid，原理图页的 uuid 即其子对象的 page_uuid。仅在缺失
+    时补齐，不改变输入 IR，也不猜测归属。
+    """
+    projected: list[dict[str, Any]] = []
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        copy_item = dict(item)
+        uuid = copy_item.get("uuid")
+        if copy_item.get("id") is None and uuid is not None:
+            copy_item["id"] = uuid
+        if scope_kind == "pcb" and copy_item.get("pcb_uuid") is None and uuid is not None:
+            copy_item["pcb_uuid"] = uuid
+        elif scope_kind == "schematic" and copy_item.get("page_uuid") is None and uuid is not None:
+            copy_item["page_uuid"] = uuid
+        projected.append(copy_item)
+    return projected
+
+
+def _non_finite_scalar(value: Any, *, coerce_strings: bool = False) -> bool | None:
+    """识别标量非有限数值；非数值返回 None，正常有限数值返回 False。
+
+    角度/线性坐标允许数字字符串参与 float() 比较，因此这两类字段额外开启
+    coerce_strings（如 ``"NaN"``/``"inf"`` 也不得被容差吞掉）。
+    """
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, float):
+        return not math.isfinite(value)
+    if isinstance(value, Decimal):
+        return not value.is_finite()
+    if isinstance(value, int):
+        return False
+    if isinstance(value, str) and coerce_strings:
+        text = value.strip()
+        if not text:
+            return None
+        try:
+            number = float(text)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        return not math.isfinite(number)
+    return None
+
+
+def _contains_non_finite(
+    value: Any, *, coerce_strings: bool = False, _active: set[int] | None = None
+) -> bool:
+    """递归识别任意嵌套序列/映射中的非有限数值（NaN / ±Infinity）。"""
+    scalar = _non_finite_scalar(value, coerce_strings=coerce_strings)
+    if scalar is not None:
+        return scalar
+    if isinstance(value, (dict, list, tuple, set, frozenset)):
+        active = _active if _active is not None else set()
+        marker = id(value)
+        if marker in active:
+            return False
+        active.add(marker)
+        try:
+            children = value.values() if isinstance(value, dict) else value
+            return any(
+                _contains_non_finite(child, coerce_strings=coerce_strings, _active=active)
+                for child in children
+            )
+        finally:
+            active.remove(marker)
+    return False
+
+
+def _collect_non_finite(
+    value: Any,
+    *,
+    side: str,
+    path: str,
+    out: list[dict[str, Any]],
+    _active: set[int] | None = None,
+) -> None:
+    """收集 IR 中所有非有限数值的诊断路径（不修改输入，不用于替换 Diff）。"""
+    scalar = _non_finite_scalar(value)
+    if scalar is True:
+        out.append({"side": side, "path": path, "value": str(value)})
+        return
+    if scalar is False:
+        return
+    if isinstance(value, dict):
+        active = _active if _active is not None else set()
+        marker = id(value)
+        if marker in active:
+            return
+        active.add(marker)
+        try:
+            for key in sorted(value, key=lambda item: str(item)):
+                key_text = str(key)
+                child_path = (
+                    f"{path}.{key_text}" if key_text.isidentifier()
+                    else f"{path}[{key_text!r}]"
+                )
+                _collect_non_finite(
+                    value[key], side=side, path=child_path, out=out, _active=active
+                )
+        finally:
+            active.remove(marker)
+    elif isinstance(value, (list, tuple)):
+        active = _active if _active is not None else set()
+        marker = id(value)
+        if marker in active:
+            return
+        active.add(marker)
+        try:
+            for index, child in enumerate(value):
+                _collect_non_finite(
+                    child, side=side, path=f"{path}[{index}]", out=out, _active=active
+                )
+        finally:
+            active.remove(marker)
+    elif isinstance(value, (set, frozenset)):
+        for index, child in enumerate(sorted(value, key=repr)):
+            _collect_non_finite(
+                child, side=side, path=f"{path}{{#set:{index}}}", out=out
+            )
+
+
+def _field_has_non_finite(field: str, before: Any, after: Any) -> bool:
+    """字段级非有限检测：嵌套值递归；线性/角度字段同时检查可被 float() 接收的文本。"""
+    if _contains_non_finite(before) or _contains_non_finite(after):
+        return True
+    if field in _MM_FIELDS or field in _ANGLE_FIELDS:
+        return any(
+            _non_finite_scalar(value, coerce_strings=True) is True
+            for value in (before, after)
+        )
+    return False
+
+
 def _field_differ(field: str, before: Any, after: Any) -> bool:
-    """按字段类型选择容差比较：线性 mm / 角度 / 其余精确比较。"""
+    """按字段类型选择容差比较：线性 mm / 角度 / 其余精确比较。
+
+    任一数值（含序列/嵌套容器内）为非有限值时先返回 True 记录差异，绝不依赖
+    ``abs(nan-b) > tol`` 的假值；verify_fix 据 non_finite 标记返回 INCONCLUSIVE。
+    """
+    if _field_has_non_finite(field, before, after):
+        return True
     if field in _MM_FIELDS:
         try:
             b = float(before or 0)
             a = float(after or 0)
         except (TypeError, ValueError):
             return before != after
+        if not math.isfinite(b) or not math.isfinite(a):
+            return True
         return abs(a - b) > GEOM_TOL_MM
     if field in _ANGLE_FIELDS:
-        diff = abs(_norm_angle(before) - _norm_angle(after))
+        b = _norm_angle(before)
+        a = _norm_angle(after)
+        if not math.isfinite(b) or not math.isfinite(a):
+            return True
+        diff = abs(b - a)
         diff = min(diff, 360.0 - diff)
         return diff > ANGLE_TOL_DEG
     if field in _PROJECTED_COMPONENT_FIELDS:
@@ -1387,6 +1557,9 @@ def _outline_signature(
             "id": identity.object_id,
             "semantic_key": identity.semantic_key,
             "scope": dict(identity.scope),
+            # 逻辑板归属与物理文档作用域分开：pcb_uuid 不变时仍在语义 Diff 中比较。
+            "board_uuid": _scope_value(outline.get("board_uuid")),
+            "raw_board_uuid": _scope_value(outline.get("raw_board_uuid")),
             "fragments": fragments,
         })
     # 多板框 / 多板文档顺序不是语义；按稳定作用域身份排序。
@@ -1394,8 +1567,30 @@ def _outline_signature(
     return result
 
 
+def _outline_geometry_has_non_finite(signature: dict[str, Any]) -> bool:
+    """板框几何签名/单板框记录中的顶点或原始路径含非有限数值时拒绝容差比较。"""
+    if "fragments" in signature:
+        geometries = [
+            fragment.get("geometry") or {}
+            for fragment in signature.get("fragments") or []
+            if isinstance(fragment, dict)
+        ]
+    else:
+        geometries = [signature]
+    for geometry in geometries:
+        if not isinstance(geometry, dict):
+            continue
+        if _contains_non_finite(geometry.get("points_mm"), coerce_strings=True):
+            return True
+        if _contains_non_finite(geometry.get("path"), coerce_strings=True):
+            return True
+    return False
+
+
 def _outline_geometry_equal(before: dict[str, Any], after: dict[str, Any]) -> bool:
     """按 GEOM_TOL_MM 比较完整板块几何（顶点坐标、命令、闭合、片段数/身份）。"""
+    if _outline_geometry_has_non_finite(before) or _outline_geometry_has_non_finite(after):
+        return False
     if before.get("kind") != after.get("kind"):
         return False
     if bool(before.get("closed")) != bool(after.get("closed")):
@@ -1510,16 +1705,17 @@ def _diff_collection(
         for field in fields:
             bv, av = b.get(field), a.get(field)
             if _field_differ(field, bv, av):
-                changes.append(
-                    {
-                        "category": category,
-                        "object_id": identity.object_id,
-                        **metadata,
-                        "field": field,
-                        "before": bv,
-                        "after": av,
-                    }
-                )
+                change = {
+                    "category": category,
+                    "object_id": identity.object_id,
+                    **metadata,
+                    "field": field,
+                    "before": bv,
+                    "after": av,
+                }
+                if _field_has_non_finite(field, bv, av):
+                    change["non_finite"] = True
+                changes.append(change)
     for key, (identity, a) in after_by_id.items():
         if key not in before_by_id:
             added.append({
@@ -1772,11 +1968,19 @@ def semantic_diff(
 
     类别：components / pads / net_topology / tracks / silkscreens / outlines / documents。
     容差：坐标 / 宽度 / 孔径 / 板框顶点 0.001mm，角度 0.001°（归一化），拓扑 / ID 0 容差。
-    v3 语义投影：在 v2（器件 name/value(电气单位归一)/manufacturer_part/supplier_part/
+    v4 语义投影：在 v3（器件 name/value(电气单位归一)/manufacturer_part/supplier_part/
     attrs/embedded_attrs（键序、空占位、内嵌 JSON 归一）及由实例/内嵌/器件库统一解析的
     effective_identity；板框比较完整 geometry）基础上，所有对象按物理文档作用域建身份：
     PCB 对象 (pcb_uuid 或 board_uuid, id)，原理图对象 (page_uuid, id)。每条变化/删除/新增
     携带稳定 semantic_key（pcb:<uuid>:<类别>:<id> / schematic:<uuid>:<类别>:<id>）与 scope。
+    v4 将 board_uuid 与 raw_board_uuid 作为规范化逻辑归属纳入组件（PCB/原理图）、焊盘、
+    走线、丝印、板框以及 PCB 文档/原理图页的字段投影：当 pcb_uuid/page_uuid 不变时，
+    归属变化以同 semantic_key 下的字段变化列出并进入 unexpected（不会被 scope 短路），
+    只有白名单显式允许 board_uuid/raw_board_uuid 才对相应变化豁免。空串/纯空白与缺失
+    等价，首尾空白不构成变化；semantic_key 本身仍以物理文档作用域为准以兼容 v0.2.1。
+    任一被比较的数值（含序列/嵌套容器，以及板框顶点/路径）为非有限值时记录差异并带
+    ``non_finite`` 标记，同时 ``non_finite_inputs`` 给出输入中的诊断路径；verify_fix
+    据此返回 INCONCLUSIVE/non_finite_numeric，白名单不能把非有限输入变成 PASS。
     旧单板白名单 allowed_changes=[{object_id, fields:[...]}] 继续生效；多板时裸 object_id
     不再生效，须用 semantic_key 或 object_id + scope（也可把 semantic_key 填进 object_id）。
     fields 含 "add"/"delete" 才允许该对象增删；"*" 通配字段但不含增删。
@@ -1791,6 +1995,9 @@ def semantic_diff(
     changes: list[dict[str, Any]] = []
     deleted: list[dict[str, Any]] = []
     added: list[dict[str, Any]] = []
+    non_finite_inputs: list[dict[str, Any]] = []
+    _collect_non_finite(before_ir, side="before", path="$", out=non_finite_inputs)
+    _collect_non_finite(after_ir, side="after", path="$", out=non_finite_inputs)
 
     b_pcb = before_ir.get("pcb", {})
     a_pcb = after_ir.get("pcb", {})
@@ -1816,10 +2023,16 @@ def semantic_diff(
     _diff_collection("silkscreens", b_pcb.get("silkscreens", []), a_pcb.get("silkscreens", []),
                      _SILK_FIELDS, changes, deleted, added,
                      scope_kind="pcb", legacy_unscoped=legacy_unscoped)
-    _diff_collection("documents", b_pcb.get("documents", []), a_pcb.get("documents", []),
-                     (), changes, deleted, added, legacy_unscoped=legacy_unscoped)
-    _diff_collection("documents", b_sch.get("pages", []), a_sch.get("pages", []),
-                     (), changes, deleted, added, legacy_unscoped=legacy_unscoped)
+    _diff_collection("documents",
+                     _project_documents(b_pcb.get("documents", []), scope_kind="pcb"),
+                     _project_documents(a_pcb.get("documents", []), scope_kind="pcb"),
+                     _DOCUMENT_FIELDS, changes, deleted, added,
+                     scope_kind="pcb", legacy_unscoped=legacy_unscoped)
+    _diff_collection("documents",
+                     _project_documents(b_sch.get("pages", []), scope_kind="schematic"),
+                     _project_documents(a_sch.get("pages", []), scope_kind="schematic"),
+                     _DOCUMENT_FIELDS, changes, deleted, added,
+                     scope_kind="schematic", legacy_unscoped=legacy_unscoped)
 
     # 板框：按物理文档作用域逐板框比较完整几何（类型/全部顶点/段序/闭合/命令/片段），
     # 沿用 GEOM_TOL_MM；两板同 outline id 时仍分别跟踪，互不覆盖。
@@ -1842,7 +2055,7 @@ def semantic_diff(
         if not _outlines_equal([b_record], [a_record]):
             # 单板输出保留历史汇总 object_id="board_outlines"；多板以板框自身 id 区分。
             object_id = b_record["id"] if multi_board else "board_outlines"
-            changes.append({
+            geometry_change = {
                 "category": "outlines",
                 "object_id": object_id,
                 "semantic_key": key,
@@ -1851,7 +2064,27 @@ def semantic_diff(
                 # 单板旧消费者按 [{id, fragments}] 读取；多板每行仍只包含本板框记录。
                 "before": [b_record],
                 "after": [a_record],
-            })
+            }
+            if (_outline_geometry_has_non_finite(b_record)
+                    or _outline_geometry_has_non_finite(a_record)):
+                geometry_change["non_finite"] = True
+            changes.append(geometry_change)
+        # 板框逻辑归属与几何分开记录：仅放行 geometry 的旧白名单不能顺带豁免归属篡改。
+        for field in _OWNERSHIP_FIELDS:
+            bv, av = b_record.get(field), a_record.get(field)
+            if _field_differ(field, bv, av):
+                ownership_change = {
+                    "category": "outlines",
+                    "object_id": b_record["id"],
+                    "semantic_key": key,
+                    "scope": dict(scope),
+                    "field": field,
+                    "before": bv,
+                    "after": av,
+                }
+                if _field_has_non_finite(field, bv, av):
+                    ownership_change["non_finite"] = True
+                changes.append(ownership_change)
     for key, a_record in a_outline_by_key.items():
         if key not in b_outline_by_key:
             added.append({
@@ -1921,6 +2154,18 @@ def semantic_diff(
                 "after": obj.get("designator"),
             })
 
+    non_finite_changes = [
+        {
+            "category": ch.get("category"),
+            "object_id": ch.get("object_id"),
+            "semantic_key": ch.get("semantic_key"),
+            "scope": dict(ch.get("scope") or {}),
+            "field": ch.get("field"),
+        }
+        for ch in changes
+        if ch.get("non_finite")
+    ]
+
     return {
         "projection_version": SEMANTIC_PROJECTION_VERSION,
         "scope_model": {
@@ -1933,6 +2178,8 @@ def semantic_diff(
         "added_objects": added,
         "net_topology_equal": net_topology_equal,
         "unexpected_changes": unexpected,
+        "non_finite_inputs": non_finite_inputs,
+        "non_finite_changes": non_finite_changes,
     }
 
 
@@ -2199,12 +2446,15 @@ def verify_fix(
     - 覆盖范围不足（coverage_status=MINIMAL 或目标位号落在板级关联不明集合）→ INCONCLUSIVE。
 
     verdict：
-    - FAIL：unexpected_changes 非空 / new 非空 / 上下文不等 / 覆盖度回归 / 网络拓扑不等（未白名单）
+    - FAIL：存在非有限数值以外的 unexpected_changes / new 非空 / 上下文不等 / 覆盖度回归 / 网络拓扑不等（未白名单）
       / 目标化验收中指定目标不存在 / 声称修复范围内仍有问题（scoped_zeroed=False）。
     - PASS：归零且无上述问题、无 remaining。
     - PASS_WITH_REMAINING：remaining 非空但无上述问题。
     - INCONCLUSIVE：缺 IR 且调用方声明需要语义验证 / 覆盖范围不足致目标无法验证。
     - INCONCLUSIVE（原理图保护）：未建模的原理图电气记录发生无法归因/白名单覆盖的变化。
+    - INCONCLUSIVE（non_finite_numeric）：IR 中存在 NaN/±Infinity（直接、嵌套容器或板框
+      几何）；记录为带 non_finite 标记的字段差异，verification_error 同为稳定原因码，
+      白名单与 fix-intent 豁免均不能将其变为 PASS；有其他具体 FAIL 时仍判 FAIL。
     """
     if scope is not None:
         if not isinstance(scope, dict):
@@ -2266,6 +2516,8 @@ def verify_fix(
     added_objects: list[dict[str, Any]] = []
     net_topology_equal: bool | None = None
     semantic_error: str | None = None
+    non_finite_inputs: list[dict[str, Any]] = []
+    non_finite_changes: list[dict[str, Any]] = []
     context_equal = _context_equal(context_before, context_after)
     coverage_regression = _coverage_regression(context_before, context_after)
 
@@ -2288,6 +2540,8 @@ def verify_fix(
             deleted_objects = diff["deleted_objects"]
             added_objects = diff["added_objects"]
             net_topology_equal = diff["net_topology_equal"]
+            non_finite_inputs = list(diff.get("non_finite_inputs") or [])
+            non_finite_changes = list(diff.get("non_finite_changes") or [])
             exemptions = _fix_intent_exemptions(resolved, before_ir, after_ir)
             unexpected = [ch for ch in diff["unexpected_changes"] if not _is_exempt(ch, exemptions)]
             guard = sch_electrical_guard(before_ir, after_ir, resolved, allowed_changes)
@@ -2298,11 +2552,21 @@ def verify_fix(
             semantic_changes, unexpected = [], []
             deleted_objects, added_objects = [], []
             net_topology_equal = None
+            non_finite_inputs, non_finite_changes = [], []
 
     topology_unexpected = any(ch.get("category") == "net_topology" for ch in unexpected)
+    non_finite_unverified = bool(
+        non_finite_inputs or non_finite_changes
+        or any(ch.get("non_finite") for ch in semantic_changes)
+    )
+    # 非有限数值本身只说明语义验收不可判定，不能被白名单洗成 PASS；若还存在其他
+    # 独立的具体失败（新 finding / 其他 unexpected / 上下文变化等），仍按 FAIL 处理。
+    only_nonfinite_unexpected = bool(unexpected) and all(
+        ch.get("non_finite") for ch in unexpected
+    )
     hard_fail = (
         bool(semantic_error)
-        or bool(unexpected)
+        or (bool(unexpected) and not only_nonfinite_unexpected)
         or bool(new)
         or context_equal is False
         or coverage_regression
@@ -2399,6 +2663,9 @@ def verify_fix(
             reason = "coverage_regression"
         else:
             reason = "topology_changed"
+    elif non_finite_unverified:
+        verdict, reason = "INCONCLUSIVE", "non_finite_numeric"
+        completeness = "full" if has_ir else "findings_only"
     elif coverage_minimal:
         verdict, reason = "INCONCLUSIVE", "coverage_minimal"
         completeness = "full" if has_ir else "findings_only"
@@ -2427,7 +2694,9 @@ def verify_fix(
 
     if not has_ir:
         verification_completeness = "findings_only"
-    elif verdict == "INCONCLUSIVE" and reason in ("coverage_minimal", "target_association_unknown"):
+    elif verdict == "INCONCLUSIVE" and reason in (
+        "coverage_minimal", "target_association_unknown", "non_finite_numeric"
+    ):
         verification_completeness = "coverage_limited"
     elif verdict == "INCONCLUSIVE":
         verification_completeness = "partial_sch_guarded"
@@ -2437,7 +2706,8 @@ def verify_fix(
     # 覆盖不足/无法验证时不得声称目标已满足（target_satisfied 须以可验证为前提）。
     if verdict == "INCONCLUSIVE" and reason in (
         "coverage_minimal", "target_association_unknown", "unverified_electrical_changes",
-        "semantic_verification_required", "target_rule_disabled", "target_rule_na"
+        "semantic_verification_required", "target_rule_disabled", "target_rule_na",
+        "non_finite_numeric",
     ):
         scope_analysis["target_satisfied"] = False
 
@@ -2464,7 +2734,11 @@ def verify_fix(
         "deleted_objects": deleted_objects,
         "added_objects": added_objects,
         "net_topology_equal": net_topology_equal,
-        "verification_error": semantic_error,
+        "non_finite_inputs": non_finite_inputs,
+        "non_finite_changes": non_finite_changes,
+        "verification_error": semantic_error or (
+            "non_finite_numeric" if non_finite_unverified else None
+        ),
         "sch_electrical_changes": guard["sch_electrical_changes"],
         "unverified_electrical_changes": guard["unverified_electrical_changes"],
         "informational_text_changes": guard["informational_text_changes"],

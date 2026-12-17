@@ -307,15 +307,21 @@ class LauncherRuleOffTest(unittest.TestCase):
         self.assertFalse(detail["actual"]["config_changed"])
         self.assertEqual(detail["actual"]["unresolved_rules"], {"W001": "disabled"})
 
-    def test_same_config_tampered_runtime_before_still_error_exit2(self):
+    def test_same_config_tampered_runtime_before_is_diagnostic_only_with_baseline(self):
+        # v0.2.2 N-01：有存储基线时，断言真值只来自通过完整性/外部绑定的 baseline.snapshot；
+        # 运行时 before 被篡改只作诊断，不能覆盖冻结真值，也不应据此把合法基线判成篡改。
         ws, spec, baseline, before_ir, after_ir = self._fakefix_inputs()
         forged_before = copy.deepcopy(before_ir)
         target = next(c for c in forged_before["pcb"]["components"] if c.get("designator") == "R1")
-        target["x_mm"] += 10.0  # 有效配置未变，运行时 before 与存储基线语义不符
+        target["x_mm"] += 10.0  # 有效配置未变；仅运行时 before 被篡改，baseline 与 after 仍是原板
         r = run_design_tests(spec, after_ir, baseline=baseline, before_ir=forged_before)
-        self.assertEqual((r["overall_status"], r["exit_code"]), ("ERROR", 2))
-        self.assertIn("before_snapshot_binding_mismatch", r["baseline_trust_errors"])
-        self.assertTrue(all(item["reason"] == "baseline_integrity_blocked" for item in r["results"]))
+        self.assertEqual((r["overall_status"], r["exit_code"]), ("PASS", 0), r.get("baseline_trust_errors"))
+        self.assertNotIn("baseline_trust_errors", r)
+        detail = next(item for item in r["results"] if item["id"] == "T003")
+        self.assertEqual((detail["status"], detail["reason"]), ("PASS", "position_within_tolerance"))
+        stored = next(c for c in baseline["snapshot"]["components"] if c.get("designator") == "R1")
+        self.assertAlmostEqual(detail["expected"]["x_mm"], stored["x_mm"])
+        self.assertNotAlmostEqual(target["x_mm"], detail["expected"]["x_mm"])
 
     def test_explicit_cfg_dict_override_with_legacy_and_full_bindings(self):
         ir = parse_eprj3_project(TYPC).to_dict()

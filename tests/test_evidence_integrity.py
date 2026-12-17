@@ -3,8 +3,8 @@
 两层覆盖：
 1. 临时目录负向测试：缺失/篡改/未登记/重复/坏清单、真实清单篡改副本、
    对账账本缺项/原始件损坏、--write 门禁、矩阵悬浮/未登记/缺格/计数/过期行；
-2. 真实仓库回归：当前 244 项清单、兼容矩阵、31 项对账账本必须通过；其中 30 项原件
-   仍在，1 项为显式隐私撤回（raw 必须不存在且不得留在清单）；当前矩阵与生成器全量
+2. 真实仓库回归：当前 238 项清单、兼容矩阵、31 项对账账本必须通过；其中 24 项重跑原件
+   仍在，7 项脱敏前 raw 均为显式隐私撤回（raw 必须不存在且不得留在清单）；当前矩阵与生成器全量
    复算一致，CI 必须实际调用仓库证据门禁（不是只测函数）。
 """
 
@@ -162,54 +162,53 @@ class RepositoryEvidenceTest(unittest.TestCase):
         )
 
     def test_real_repository_privacy_withdrawal_and_remaining_gates(self) -> None:
-        """v0.2.1：仅显式隐私撤回的 1 项 raw 消失/移出清单；其余 30 原件、6 脱敏原件、
-        已脱敏当前文件与 244 项清单哈希仍逐项硬校验。"""
+        """v0.2.2：7/7 脱敏前 raw 均为显式隐私撤回并移出当前树/清单；24 个重跑原件、
+        7 个已脱敏当前副本与 238 项清单哈希仍逐项硬校验。"""
         checksums, rels, issues = ve.parse_manifest(ve.MANIFEST)
         self.assertEqual(issues, [])
-        self.assertEqual(len(rels), 244)
-        self.assertEqual(len(checksums), 244)
+        self.assertEqual(len(rels), 238)
+        self.assertEqual(len(checksums), 238)
         rec = json.loads((REPO_ROOT / "evidence" / "reconciliation.json").read_text(encoding="utf-8"))
         entries = rec["entries"]
         self.assertEqual(len(entries), 31)
         by_current = {e["path"]: e for e in entries}
-        target_path = "docs/ai-runs/google-adapter-identity.txt"
-        raw_rel = "evidence/archive/pre-publication/docs/ai-runs/google-adapter-identity.txt"
-        e = by_current[target_path]
-        self.assertEqual(e["category"], "redaction_home_path")
-        self.assertEqual(e["old_sha256"], "f9b6327ce484da9c41835cf5643c0fcccae004da2196d78483653b32e661f379")
-        self.assertTrue(e["privacy_withheld"] is True)
-        self.assertTrue(e["original_bytes_available"] is False)
-        self.assertIsInstance(e["privacy_reason"], str)
-        self.assertTrue(e["privacy_reason"].strip())
-        self.assertEqual(e["archived_original"], raw_rel)
-        raw = REPO_ROOT / raw_rel
-        self.assertFalse(raw.exists())
-        self.assertFalse(raw.is_symlink())
-        self.assertNotIn(raw_rel, checksums, "隐私撤回 raw 不得仍在当前校验清单")
-        self.assertEqual(len([x for x in entries if x.get("privacy_withheld") is True]), 1)
+        withheld = [x for x in entries if x.get("privacy_withheld") is True]
+        self.assertEqual(len(withheld), 7)
+        self.assertEqual({x["path"] for x in withheld},
+                         {x["path"] for x in entries if x["category"].startswith("redaction_")})
+        for e in withheld:
+            with self.subTest(path=e["path"]):
+                target_path = e["path"]
+                raw_rel = e["archived_original"]
+                self.assertEqual(raw_rel, "evidence/archive/pre-publication/" + target_path)
+                self.assertTrue(e["privacy_withheld"] is True)
+                self.assertTrue(e["original_bytes_available"] is False)
+                self.assertIsInstance(e["privacy_reason"], str)
+                self.assertTrue(e["privacy_reason"].strip())
+                raw = REPO_ROOT / raw_rel
+                self.assertFalse(raw.exists())
+                self.assertFalse(raw.is_symlink())
+                self.assertNotIn(raw_rel, checksums, "隐私撤回 raw 不得仍在当前校验清单")
+                # 已脱敏 current 文件仍是当前证据，单独继续绑定新哈希。
+                current = REPO_ROOT / target_path
+                self.assertTrue(current.is_file())
+                self.assertEqual(ve.sha256(current), e["new_sha256"])
+                self.assertEqual(checksums[target_path], e["new_sha256"])
+                self.assertNotEqual(e["old_sha256"], e["new_sha256"])
 
-        # 已脱敏 current 文件仍是当前证据，继续绑定新哈希。
-        current = REPO_ROOT / target_path
-        self.assertTrue(current.is_file())
-        self.assertEqual(ve.sha256(current), e["new_sha256"])
-        self.assertEqual(checksums[target_path], e["new_sha256"])
-
-        # 其余 30 条（含其余 6 个脱敏前 raw）一个都不能少、不能改哈希。
+        # 其余 24 条 RC3 重跑旧原件一个都不能少、不能改哈希。
         still_present = [x for x in entries if x.get("privacy_withheld") is not True]
-        self.assertEqual(len(still_present), 30)
+        self.assertEqual(len(still_present), 24)
+        self.assertTrue(all(x["category"] == "rc3_rerun_overwrite" for x in still_present))
         for x in still_present:
             ap = REPO_ROOT / x["archived_original"]
             self.assertTrue(ap.is_file(), x["archived_original"])
             self.assertEqual(ve.sha256(ap), x["old_sha256"], x["archived_original"])
             self.assertIn(x["archived_original"], checksums)
-        other_redaction_raws = [
-            x for x in still_present if x["category"].startswith("redaction_")
-        ]
-        self.assertEqual(len(other_redaction_raws), 6)
         archive_files = [p for p in (REPO_ROOT / "evidence" / "archive").rglob("*") if p.is_file()]
-        self.assertEqual(len(archive_files), 33)  # 24 RC2 raw + 6 pre-publication raw + 2 legacy + .gitattributes
+        self.assertEqual(len(archive_files), 27)  # 24 RC2 raw + 2 legacy + .gitattributes
 
-    def test_real_verifier_cli_reports_244_files_and_exit_zero(self) -> None:
+    def test_real_verifier_cli_reports_238_files_and_exit_zero(self) -> None:
         env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
         proc = subprocess.run(
             [sys.executable, str(REPO_ROOT / "scripts" / "verify_evidence.py")],
@@ -217,7 +216,7 @@ class RepositoryEvidenceTest(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn(
-            "evidence integrity OK (244 files; compat matrix coverage/rows verified; reconciliation OK)",
+            "evidence integrity OK (238 files; compat matrix coverage/rows verified; reconciliation OK)",
             proc.stdout,
         )
 

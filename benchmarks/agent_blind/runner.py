@@ -51,8 +51,8 @@ SCH_PCB_MISMATCH = FIXTURES / "sch-pcb-mismatch" / "project"
 SILK_OVER_PAD = FIXTURES / "silk-over-pad" / "project"
 GOOD_BOARD = FIXTURES / "good-board" / "project"
 CLIENT_NATIVE = FIXTURES / "client-native-minimal" / "project"
-SCH_C3_ID = "878b7700aa00b06f"
-PCB_C99_ID = "28ce0dbf19655c97"
+SCH_C3_ID = "622a30ec54eebe12"
+PCB_C99_ID = "d2f9327f64b04b27"
 
 
 # ---------------------------------------------------------------------------

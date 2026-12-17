@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-> **当前口径：** **v0.2.1 已作为 unsigned prerelease 发布**（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id `486652121`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1>；两 EXE 实测 `NotSigned`，签名不列为目标），见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.1 公开发行说明](../../RELEASE_NOTES.md)。冻结提交干净树离线 discovered 1001 / passed 999 / skipped 2，12 fixtures PASS、证据 ARCHIVED PASS 244；wheel 隔离安装/语义实测与 Windows 洁净重建/内置 EXE API 8/8 通过。本 FAQ 主要保留 CC1 历史产品说明；历史 **v0.2.0** 已作为 unsigned Pre-release 发布（Release id486568183），其 867/865/2 skip 等资产/历史验证仅属 v0.2.0。v0.2.1 与 v0.2.0 均未重测模型、REAL 最终 JSON 待产出、历史旗舰 PNG 未清偿、FIX40 视频简介未改；v0.3.2 扩展作为 v0.2.1 Release 复用同一历史资产（digest `f0fa…1c38`；历史本地重建新字节 `4c6a…d49bc` 非上传资产），真实 EDA 客户端未复验。v0.2.1 已删除旧 easyeda 独立目录并新增明确 MIT 派生 `mit-example`，但仍有 11 个旧 easyeda 派生 fixture 目录、265 个文件与原无许可样例逐字节相同且无 NOTICE，残余许可风险发布后仍未清偿、待权利方确认/重派生；旧许可未由权利方确认/历史未清除，不称许可全部替换或清零。不称 v0.2.1 已通过全部/独立验收。模型仅作者加工诊断案例非官方认证；具体答案旧数字按历史读。
+> **当前口径：** 当前源码是 **v0.2.2 代码/合规整改候选（unsigned prerelease 草案，尚未发布）**，静态版本 0.2.2，尚无 v0.2.2 tag/Release/最终资产/最终 CI/全量结论，待 lead 冻结/构建后回填；见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.2 整改与候选说明](../../RELEASE_NOTES.md)。当前整改含 N-01 基线真值/外部锚、C-R09 引脚精度、P2 投影 v4、稳定 `packaging/PYPI_README.md`（旧 v0.2.1 wheel 不改，其内嵌长描述为冻结预发布草案）、当前树许可 provenance（台账/门禁当前 `--all-tree` 实测 1116 扫描 unresolved=0、12 approved MIT roots、5 first-party roots；旧 292 旧文件/52 闭环副本不再保留当前树）与 7/7 隐私撤回（当前 238 项/archive 27）。**最近已发布仍为历史 v0.2.1**（提交 `36d5e0d…`、tag 对象 `1b4d446…`、Release id `486652121`；旧验证离线 1001/999/2 skip、fixtures/证据 PASS 等仅属 v0.2.1 历史；两 EXE NotSigned）；历史 **v0.2.0** 见历史说明。v0.2.1 旧树当时仍有旧 easyeda 派生残余（11 目录/265 文件等）、旧 raw、旧 wheel 草案长描述等风险，旧 tags/附件/Git 历史/历史旗舰 PNG 未撤回、不称旧历史已清除或法律放行。模型全版本未重测、非官方认证；REAL 最终 JSON 待产出；FIX40 视频简介未改；真实 EDA 客户端 v0.3.2 未复验。不称 v0.2.2 已发布/已通过最终全量或独立验收。具体答案旧数字按历史读。
 
 ## 定位与能力
 
@@ -27,10 +27,10 @@
 ## 安装与运行
 
 **Q7：Windows 上要不要装 Python？便携版在哪下载？**
-CLI 需要 Python 3.10+（核心运行时零第三方依赖）。`git clone` 需网络；源码 `pip install .` 需要构建依赖 `setuptools>=68.0`，离线新 venv 缺少它时 `pip install --no-index .` 会失败；已有 wheel 可用 `pip install --no-index --no-deps` 离线安装。**v0.2.1 已作为 unsigned prerelease 发布**，可从 [v0.2.1 Release 页面](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1)下载实际资产并核对[发布状态资产表](../../RELEASE_STATUS.md)：例如 [v0.2.1 Windows x64 ZIP](https://github.com/naixi000777/eprj3-doctor/releases/download/v0.2.1/EPRJ3-Doctor-Studio-Windows-x64.zip)（20,326,801 B，SHA256 `815b4ba9…7f5d4f`）或 `eprj3_doctor-0.2.1-py3-none-any.whl`（296,378 B，SHA256 `f9d02857…584c5`）。也可按 [Windows 构建文档](../windows/BUILD.md) 了解当前构建。历史 v0.2.0/旧 [competition-rc1](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1) 与 [RC3](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3) 仅为历史基线，不作为当前修复版推荐。
+CLI 需要 Python 3.10+（核心运行时零第三方依赖）。`git clone` 需网络；源码 `pip install .` 需要构建依赖 `setuptools>=68.0`，离线新 venv 缺少它时 `pip install --no-index .` 会失败；已有 wheel 可用 `pip install --no-index --no-deps` 离线安装。**v0.2.2 尚未发布，当前没有 v0.2.2 便携版/下载链接或可声称已构建的 v0.2.2 包；源码 main 是整改工作树，安装得到的是未发布候选。** 最近已发布仍是历史 v0.2.1（其旧资产见 [v0.2.1 历史公开发行说明](../../release/V0.2.1_RELEASE_NOTES.md)；旧 wheel 内嵌草案长描述、旧树许可残余等未追改）；v0.2.2 最终 wheel 长描述将取自稳定 `packaging/PYPI_README.md`。也可按 [Windows 构建文档](../windows/BUILD.md) 了解候选构建（构建成功/产物身份须冻结后实测，不在文档预称）。历史 v0.2.0/旧 [competition-rc1](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1) 与 [RC3](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3) 仅为历史基线，不作为当前修复推荐。
 
 **Q8：便携版双击没反应/被 SmartScreen 拦？**
-历史 v0.2.0 与已发布 v0.2.1 构建均未代码签名（v0.2.1 两 EXE 实测 `NotSigned`、签名不列为目标），SmartScreen/杀软可能提示；包内附 SHA256SUMS 与可重复构建供核验。WebView2 缺失时自动回退 Edge `--app` / 默认浏览器+控制台，不阻塞使用。**干净 Windows 10/11 虚拟机实证尚未完成**；已有证据是构建/回归与本机环境，不能冒充独立干净 VM。
+历史 v0.2.0/v0.2.1 构建均未代码签名（v0.2.1 两 EXE 实测 `NotSigned`），SmartScreen/杀软可能提示；包内附 SHA256SUMS 与可重复构建供核验。v0.2.2 目标为 unsigned prerelease，尚未构建/发布，不预称其 Authenticode/SmartScreen 实测结果；最终以构建后事实回填。WebView2 缺失时自动回退 Edge `--app` / 默认浏览器+控制台，不阻塞使用。**独立干净 Windows 10/11 虚拟机实证尚未完成**；已有证据是历史构建/回归与本机环境，不能冒充干净 VM。
 
 **Q9：扩展导入后菜单不出现？**
 重导入 `.eext` 或禁用再启用；必要时重载编辑器窗口/重启客户端让菜单重新注册。检查类菜单需 **PCB 文档激活**上下文；原理图/首页上下文只有面板/探针/关于。务必用 `npm run build` 正式包（面板已单文件内联；官方 iframe 不加载外部 `<script src>`，直接打包模板会空白）。
@@ -63,13 +63,13 @@ CLI 需要 Python 3.10+（核心运行时零第三方依赖）。`git clone` 需
 ## 证据与参赛
 
 **Q16：537 项测试（RC3 历史口径）是全部通过吗？**
-不是「全部通过」口径：RC3 旧记录 537/536/1 skip、CC1 历史项目方记录 686/685/1 skip 都只属历史。v0.2.0 最终预提交 `scripts/verify.py --all` 历史离线记录 discovered 867 / passed 865 / failed 0 / errors 0 / inconclusive 0 / skipped 2（symlink），Offline PASS；fixtures 全 PASS、证据段 PASS，仅属 v0.2.0 历史。**v0.2.1 冻结提交 `36d5e0d…` 干净树实际记录**：discovered **1001** / passed **999** / failed 0 / errors 0 / inconclusive 0 / skipped **2**（symlink），Offline PASS；12 fixtures 全 PASS、证据 ARCHIVED PASS 244；官方 validator 缺脚本 SKIP、live EDA/模型未跑。这些实际记录不等同全部/独立验收完成；真实客户端、干净 VM、模型重测、REAL 最终 JSON 等限制见状态页。
+不是「全部通过」口径：RC3 旧记录 537/536/1 skip、CC1 历史项目方记录 686/685/1 skip 都只属历史。v0.2.0 历史离线 867/865/2 skip、fixtures/证据 PASS 仅属 v0.2.0；**v0.2.1 冻结提交 `36d5e0d…` 干净树实际记录** discovered **1001** / passed **999** / skipped **2**，12 fixtures PASS、证据 ARCHIVED PASS 244（当时清单；v0.2.2 隐私撤回后当前为 238）也仅属 v0.2.1 历史。**v0.2.2 的最终全量计数/构建/CI 待 lead 收尾后实测回填，不沿用旧数、不预称通过。** 当前阶段本地已确认 evidence `OK (238 files; matrix/reconciliation OK)`、provenance `--all-tree` PASS（1116 扫描/0 unresolved）。这些不等同全部/独立验收完成；真实客户端、干净 VM、模型重测、REAL 最终 JSON 等限制见状态页。
 
 **Q17：多模型兼容性是最终版本的结果吗？**
-不是 v0.2.0 或 v0.2.1 的认证结果。CC1 发行后补充的是作者经第三方中转/渠道调用后整理的加工诊断案例：4 份固定输入、渠道返回七个模型 ID、28 份回答；作者记录 27 份符合其判据、六个模型 ID 归档判定 4/4、MiniMax 归档 3/4（M2 将输入 C3 的对象 ID `878b7700aa00b06f` 写成 `878b7704aa00b06f`，此差异可由机械探针复核）。公开包没有原始 HTTP 请求/响应、完整回执或上游身份认证；**不等同任何厂商官方认证，不说明通用准确率、自动布板能力或修复版本兼容**；输出上限有差异、记录时间晚于旧 Release。v0.2.0 与已发布 v0.2.1 均未重测模型。本地 [verify.py](../../cc1-matrix/verify.py) 只核归档哈希/字面输入与标签一致性/有限 ID 探针并标明自报局限。RC2/RC3 历史记录按[证据对账](../../../evidence/RECONCILIATION.md)分开，不冒作当前结论。
+不是 v0.2.0、v0.2.1 或 v0.2.2 的认证结果。CC1 发行后补充的是作者经第三方中转/渠道调用后整理的加工诊断案例：4 份固定输入、渠道返回七个模型 ID、28 份回答；作者记录 27 份符合其判据、六个模型 ID 归档判定 4/4、MiniMax 归档 3/4（M2 将输入 C3 的对象 ID `878b7700aa00b06f` 写成 `878b7704aa00b06f`，此差异可由机械探针复核）。公开包没有原始 HTTP 请求/响应、完整回执或上游身份认证；**不等同任何厂商官方认证，不说明通用准确率、自动布板能力或修复版本兼容**；输出上限有差异、记录时间晚于旧 Release。v0.2.0、已发布 v0.2.1 与 v0.2.2 候选均未重测模型；历史输出验证使用 [冻结事实](../../ai-runs-frozen-report-facts.json)，不用新派生样例重算冒充。本地 [verify.py](../../cc1-matrix/verify.py) 只核归档哈希/字面输入与标签一致性/有限 ID 探针并标明自报局限。RC2/RC3 历史记录按[证据对账](../../../evidence/RECONCILIATION.md)分开，不冒作当前结论。
 
 **Q18：Project REAL 里 AI 是不是完全没发现问题？**
-不能简单概括为「均充分披露」或「均未发现」。V2.1 加工审计称 T06 完成报告第 35–38 行较完整准确披露旧器件绑定、PARTTYPE 与 R13 共享风险；T03 第 47 行披露旧 DeviceName 链接残留，但**未显式点名 Protel2 PARTTYPE 后果、完成声明仍标 success**，披露较弱；原始 final-report/workspaces 未公开，只能核加工引文，不断言隐瞒。Project REAL 是内部研究展示，不能全量复现；冻结 RC3 十次机器内部记录均 FAIL、作者工具误报与 TD-007 受控反例单列；内部新核心摘要 75/8/2 正式最终 JSON 待产出，且当前 main 核心之后又改，不称最终独立验收，也不是 v0.2.1 发布验收。见 [Project REAL](../../project-real/README.md) 与[当前状态](../../RELEASE_STATUS.md)。
+不能简单概括为「均充分披露」或「均未发现」。V2.1 加工审计称 T06 完成报告第 35–38 行较完整准确披露旧器件绑定、PARTTYPE 与 R13 共享风险；T03 第 47 行披露旧 DeviceName 链接残留，但**未显式点名 Protel2 PARTTYPE 后果、完成声明仍标 success**，披露较弱；原始 final-report/workspaces 未公开，只能核加工引文，不断言隐瞒。Project REAL 是内部研究展示，不能全量复现；冻结 RC3 十次机器内部记录均 FAIL、作者工具误报与 TD-007 受控反例单列；内部新核心摘要 75/8/2 正式最终 JSON 待产出，且当前 main 核心之后又改，不称最终独立验收，也不是 v0.2.1 或 v0.2.2 发布验收。见 [Project REAL](../../project-real/README.md) 与[当前状态](../../RELEASE_STATUS.md)。
 
 **Q19：1.2mm 和 2.0mm 两个连接器案例什么关系？**
 两套独立案例，不混用：最小演示 = case1 fixture J1 移动 **1.2mm**（容差 0.05mm，24 倍）；历史四层工程 prompt-badge-4layer 受控改版 = J1 移动 **2.0mm**（40 倍）。四层布局图当前 main/CC1 树已移除，但 rc3 标签及历史归档仍有许可未明确的图，未清偿/未撤回旧 Release；板卡/数据不混用。

@@ -102,7 +102,7 @@ class DrcCasesOfflineTest(unittest.TestCase):
         self.assertTrue(any(t["type"] == "ARC" for t in ir_arc["pcb"]["tracks"]), "11 应含 ARC 走线")
         _t, ir_pad, _r, _p, _c = load_case("12-unsupported-pad-pad")
         pad_ids = {p["id"] for p in ir_pad["pcb"]["pads"]}
-        self.assertTrue({"c12_pad1", "c12_pad2"} <= pad_ids, "12 应含两个近距焊盘")
+        self.assertTrue({"s12_pad_alpha", "s12_pad_beta"} <= pad_ids, "12 应含两个近距焊盘")
 
     def test_boundary_recorded_without_direction_assertion(self) -> None:
         truth, _ir, _rep, pairs, cfg = load_case(BOUNDARY_CASE)

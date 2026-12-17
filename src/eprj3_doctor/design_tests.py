@@ -896,8 +896,9 @@ def _assert_component_unchanged(test, ctx) -> dict:
         "manufacturer_part": ("manufacturer_part",),
         "supplier_part": ("supplier_part",),
     }
-    # P0-3/R3：采购身份字段按「有效身份」比较。新增身份投影字段（effective_identity）不受 legacy 哈希覆盖，
-    # 必须由独立外部 full 锚绑定（或 before_ir 直接回归的可信输入）才能用于锁定；否则明确未决（防合法基线替换）。
+    # P0-3/R3/v0.2.2：采购身份字段按「有效身份」比较。新增身份投影字段（effective_identity）不受 legacy 哈希覆盖，
+    # 只有存储基线通过独立外部 full 锚绑定，或无基线兼容路径的 runtime before 通过独立外部 full 锚绑定，
+    # 才能用于锁定；否则明确未决（防合法基线替换，也防调用方传 before_ir 即自动可信）。
     from .material_identity import resolve_component_identity, _present
     procurement_keys = {"value", "manufacturer_part", "supplier_part"}
     after_eff = resolve_component_identity(after, ctx["devices"])["effective_identity"]
@@ -919,6 +920,15 @@ def _assert_component_unchanged(test, ctx) -> dict:
             has_indep = any(_present(before.get(k)) for k in procurement_keys)
             has_embedded = isinstance(before.get("embedded_attrs"), dict)
             if has_indep or has_embedded:
+                # 直接单元调用旧 helper 的最小上下文没有 v0.2.2 信任标记，沿用旧重建语义；
+                # run_design_tests 生成的上下文始终显式携带该标记，未受 full 锚保护时不得锁定。
+                if ("baseline_new_identity_trusted" in ctx
+                        and not ctx.get("baseline_new_identity_trusted", False)):
+                    return _result(test, "INCONCLUSIVE", reason="baseline_full_anchor_required",
+                                   expected={"fields": fields},
+                                   actual={"procurement_fields": sorted(set(requested_proc)),
+                                           "note": "旧基线采购锁定缺少可验证的独立 full 锚，无法抗替换"},
+                                   suggestion="规格须绑定独立 full_semantic_sha256，并重建含有效身份的新版基线")
                 before_eff = resolve_component_identity(before, ctx["devices"])["effective_identity"]
             else:
                 return _result(test, "INCONCLUSIVE", reason="baseline_migration_required",
@@ -1307,10 +1317,10 @@ def _assert_no_new_findings(test, ctx) -> dict:
         rule_values = []
     severities = set(severity_values)
     rule_ids = set(rule_values)
-    # no_new_findings 比较的「修改前」是冻结的存储基线；显式覆盖配置只影响当前运行时
-    # 的 before/after 比较快照。直接单元调用未提供 baseline_snapshot 时沿用 before_snapshot。
+    # no_new_findings 比较的「修改前」始终是冻结的存储基线（无存储基线的旧 regression
+    # 兼容路径才使用已校验的运行时 before）。显式配置只影响 after 的运行时规则结果。
     baseline_snapshot = ctx.get("baseline_snapshot")
-    if baseline_snapshot is None:
+    if not isinstance(baseline_snapshot, dict):
         baseline_snapshot = ctx["before_snapshot"]
     b_cfg = (baseline_snapshot.get("config") or {}).get("config_sha256")
     a_cfg = (ctx["coverage"].get("effective_config") or {}).get("sha256")
@@ -1596,17 +1606,23 @@ def _build_context(
     )
     after_report = run_rules(after_ir, after_cfg)
     coverage = build_coverage(after_ir, after_cfg, after_report, profile=profile, config_path=config_path)
+    runtime_before_snapshot = None
     if before_ir is not None:
         b_cfg = cfg if cfg is not None else _load_config_for_ir(
             before_ir, profile=profile, config_path=config_path
         )
         b_report = run_rules(before_ir, b_cfg)
         b_cov = build_coverage(before_ir, b_cfg, b_report, profile=profile, config_path=config_path)
-        before_snapshot = build_semantic_snapshot(before_ir, b_cfg, b_report, b_cov)
-    elif baseline is not None:
-        before_snapshot = baseline.get("snapshot")
+        runtime_before_snapshot = build_semantic_snapshot(before_ir, b_cfg, b_report, b_cov)
+    if baseline is not None:
+        # v0.2.2 N-01：有存储基线时，断言真值只能是冻结的存储快照。
+        # 运行时重算的 before 仅供诊断，绝不能用当前配置把它「认证」成新真值。
+        stored = baseline.get("snapshot") if isinstance(baseline, dict) else None
+        before_snapshot = stored if isinstance(stored, dict) else None
     else:
-        before_snapshot = None
+        # 仅无存储基线的旧 regression/API 兼容路径允许运行时 before 作真值；
+        # 若调用方声明了外部摘要绑定，_check_baseline_trust 会实际校验该快照。
+        before_snapshot = runtime_before_snapshot
     # P0-4：板登记统一含 PCB 文档 uuid / PCB 文档名 / 板 uuid，供准确解析板指定符。
     boards = [
         {"uuid": d.get("uuid"), "title": d.get("title"), "board_uuid": d.get("board_uuid")}
@@ -1622,6 +1638,8 @@ def _build_context(
         "after_report": after_report,
         "coverage": coverage,
         "before_snapshot": before_snapshot,
+        # 仅作诊断：运行时 before 的真值身份从不进入任何断言比较。
+        "runtime_before_snapshot": runtime_before_snapshot,
         # 基线存储的冻结快照（未经当前显式配置重算）；仅供规则结果比较使用。
         "baseline_snapshot": (
             baseline.get("snapshot")
@@ -1664,21 +1682,33 @@ def run_design_tests(
     ctx = _build_context(after_ir, baseline=baseline, before_ir=before_ir, cfg=cfg,
                          profile=profile, config_path=config_path,
                          allowed_material_roots=allowed_material_roots)
-    # 基线完整性 + 绑定信任校验（评审 P0-1）：完整性/绑定错误必须阻断验收，
+    # 基线完整性 + 绑定信任校验（评审 P0-1 / v0.2.2 N-01）：完整性/绑定错误必须阻断验收，
     # 返回 ERROR + 非零退出码，strict=false 也不得判 PASS。绝不修改/重生成基线。
-    # 存储基线始终按自身快照与外部摘要校验；before_ir 的比较快照仅在有效配置与
-    # 存储基线一致时另行校验绑定。显式覆盖配置不同导致 before 快照不同不是篡改，
-    # 由 no_new_findings 以 config_changed 披露。
+    # 存储基线始终按自身快照与外部摘要校验；runtime before 仅在无存储基线的兼容路径
+    # 担任真值，并在此处按调用方外部摘要实际校验。配置变化不能成为跳过校验的理由。
     binding = spec.get("baseline") or {}
-    bound_sha = expected_baseline_sha256 or binding.get("sha256")
-    bound_full_sha = expected_baseline_full_sha256 or binding.get("full_sha256")
+    bound_sha = (expected_baseline_sha256 if expected_baseline_sha256 is not None
+                 else binding.get("sha256"))
+    bound_full_sha = (expected_baseline_full_sha256 if expected_baseline_full_sha256 is not None
+                      else binding.get("full_sha256"))
     trust_errors, trust_info = _check_baseline_trust(
-        baseline, ctx["before_snapshot"], bound_sha, before_ir_provided=before_ir is not None,
-        expected_full_sha256=bound_full_sha,
+        baseline, ctx["runtime_before_snapshot"], bound_sha,
+        before_ir_provided=before_ir is not None, expected_full_sha256=bound_full_sha,
     )
-    # R3 P0：新增身份是否受外部信任锚保护（before_ir 直接回归视为可信输入；存储基线文件须独立 full 锚）。
-    ctx["baseline_new_identity_trusted"] = (
-        before_ir is not None or trust_info.get("new_identity_externally_bound", False)
+    # R3 P0 / v0.2.2 N-01：新增身份只在以下两种情形成立：
+    # 1) 存储基线通过 verify_baseline_integrity 的独立外部 full 锚绑定；
+    # 2) 无存储基线的兼容路径，调用方给出 full 锚且 runtime before 实际哈希匹配。
+    # 其它情形（包括仅传 before_ir、仅 legacy 绑定或只改配置）采购锁定只能未决。
+    runtime_full_bound = (
+        baseline is None
+        and before_ir is not None
+        and isinstance(ctx["runtime_before_snapshot"], dict)
+        and bound_full_sha is not None
+        and trust_info.get("new_identity_externally_bound", False) is True
+    )
+    ctx["baseline_new_identity_trusted"] = bool(
+        (baseline is not None and trust_info.get("new_identity_externally_bound", False) is True)
+        or runtime_full_bound
     )
     ctx["baseline_has_new_identity"] = trust_info.get("has_new_identity_fields", False)
     if trust_errors:
@@ -1727,16 +1757,19 @@ def run_design_tests(
 
 
 def _check_baseline_trust(
-    baseline: dict | None, before_snapshot: dict | None, bound_sha: str | None,
+    baseline: dict | None, runtime_before_snapshot: dict | None, bound_sha: str | None,
     *, before_ir_provided: bool, expected_full_sha256: str | None = None,
 ) -> tuple[list[str], dict[str, Any]]:
-    """集中式基线信任校验：完整性（内容哈希 vs 登记值）+ 绑定（vs 规格/CI 预期摘要）。
+    """集中式基线信任校验：完整性（内容哈希 vs 登记值）+ 绑定（vs 外部预期摘要）。
 
-    - 基线存在时校验其完整性与绑定（覆盖 test 模式与篡改反例）；新增身份须独立 full 锚绑定（R3 P0）。
-    - regression 直接传 before_ir 时，对有明确绑定的规格校验 before 快照 legacy/full 哈希；
-      若同时有存储基线且运行时 before 的有效配置哈希与存储基线不同，则跳过对该重算
-      快照的绑定比较。存储基线自身的完整性与外部绑定始终校验，不因配置覆盖而豁免。
-    - 有绑定摘要却无基线且无 before_ir → 无法校验 → 阻断。
+    - 有存储基线：只校验并信任 `baseline["snapshot"]`（verify_baseline_integrity 同时核对
+      内部登记摘要和调用方外部 legacy/full 绑定）。runtime before 仅作配置/结构诊断，
+      绝不因配置变化改写真值，也不再拿它重算的结果替代存储快照。
+    - 无存储基线（旧 regression/API 兼容）：runtime before 可作断言的 before 真值；
+      调用方若声明 bound legacy/full，必须对该 runtime 快照实际重算哈希并比对，
+      失败沿用旧错误名 `before_snapshot_binding_mismatch` /
+      `before_snapshot_full_binding_mismatch`。
+    - 任一绑定摘要存在，却没有可验证快照（无 baseline 且无 runtime before）→ 阻断。
     """
     errors: list[str] = []
     info: dict[str, Any] = {}
@@ -1747,32 +1780,37 @@ def _check_baseline_trust(
         info["has_new_identity_fields"] = integ.get("has_new_identity_fields", False)
         info["new_identity_externally_bound"] = integ.get("new_identity_externally_bound", False)
         errors.extend(integ["errors"])
-    check_before_binding = before_ir_provided and before_snapshot is not None
-    if check_before_binding and isinstance(baseline, dict):
-        stored = baseline.get("snapshot")
-        stored_cfg = ((stored.get("config") if isinstance(stored, dict) else None) or {}).get("config_sha256")
-        runtime_cfg = (before_snapshot.get("config") or {}).get("config_sha256")
-        if stored_cfg is not None and runtime_cfg is not None and stored_cfg != runtime_cfg:
-            check_before_binding = False
-            info["before_snapshot_config_changed"] = True
-            info["stored_config_sha256"] = stored_cfg
-            info["runtime_before_config_sha256"] = runtime_cfg
-    if check_before_binding:
-        if bound_sha:
-            actual = semantic_sha256(before_snapshot)
+        stored = baseline.get("snapshot") if isinstance(baseline, dict) else None
+        if isinstance(stored, dict) and isinstance(runtime_before_snapshot, dict):
+            stored_cfg = (stored.get("config") or {}).get("config_sha256")
+            runtime_cfg = (runtime_before_snapshot.get("config") or {}).get("config_sha256")
+            if stored_cfg is not None and runtime_cfg is not None and stored_cfg != runtime_cfg:
+                info["runtime_before_config_changed"] = True
+                info["stored_config_sha256"] = stored_cfg
+                info["runtime_before_config_sha256"] = runtime_cfg
+                info["runtime_before_sha256"] = semantic_sha256(runtime_before_snapshot)
+                info["runtime_before_full_sha256"] = full_semantic_sha256(runtime_before_snapshot)
+        return errors, info
+
+    runtime_verifiable = before_ir_provided and isinstance(runtime_before_snapshot, dict)
+    if runtime_verifiable:
+        if bound_sha is not None:
+            actual = semantic_sha256(runtime_before_snapshot)
             info["before_snapshot_sha256"] = actual
             if actual != bound_sha:
                 errors.append("before_snapshot_binding_mismatch")
-        if expected_full_sha256:
-            actual_full = full_semantic_sha256(before_snapshot)
+        if expected_full_sha256 is not None:
+            actual_full = full_semantic_sha256(runtime_before_snapshot)
             info["before_snapshot_full_sha256"] = actual_full
             if actual_full != expected_full_sha256:
                 errors.append("before_snapshot_full_binding_mismatch")
             info["new_identity_externally_bound"] = (actual_full == expected_full_sha256)
-        info["has_new_identity_fields"] = info.get("has_new_identity_fields", False) or \
-            any("effective_identity" in c or "pcb_uuid" in c for c in before_snapshot.get("components", []) if isinstance(c, dict))
-    if bound_sha and baseline is None and not before_ir_provided:
-        errors.append("binding_without_baseline")
+        info["has_new_identity_fields"] = any(
+            "effective_identity" in c or "pcb_uuid" in c
+            for c in runtime_before_snapshot.get("components", []) if isinstance(c, dict)
+        )
+    elif bound_sha is not None or expected_full_sha256 is not None:
+        errors.append("binding_without_verifiable_snapshot")
     return errors, info
 
 

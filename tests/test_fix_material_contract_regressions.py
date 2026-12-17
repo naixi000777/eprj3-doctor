@@ -160,11 +160,12 @@ class MaterialTrustRegressionTest(unittest.TestCase):
         self.assertEqual(wrong_value["overall"], "fail")
         self.assertEqual(wrong_value["reason"], "material_value_mismatch")
 
-    def test_malicious_category_cannot_override_word_unit_dimension(self) -> None:
+    def test_category_conflicting_with_explicit_word_unit_is_inconclusive(self) -> None:
         r = evaluate_material_spec("C25804", MPN, "10 ohm", self._part(category="resistor", value="10 farad"))
-        self.assertEqual(r["overall"], "fail")
-        self.assertEqual(r["reason"], "material_dimension_mismatch")
+        self.assertEqual(r["overall"], "inconclusive")
+        self.assertEqual(r["reason"], "snapshot_semantic_inconsistency")
         self.assertEqual(r["compare_status"], "dimension_mismatch")
+        self.assertEqual(r["value_match"], "uninterpretable")
         self.assertEqual(r["material_dimension"], "capacitance")
         self.assertEqual(r["design_dimension"], "resistance")
 
@@ -343,10 +344,25 @@ class VerifyFixSemanticRegressionTest(unittest.TestCase):
 
     def test_device_library_tamper_reflected_in_effective_identity_projection(self) -> None:
         base = _ir(GOOD_BOARD)
-        after = copy.deepcopy(base)
-        r2 = self._r2(after, "pcb")
+        r2 = self._r2(base, "pcb")
         device_uuid = r2["device_uuid"]
-        self.assertIn(device_uuid, after["devices"])
+        self.assertIn(device_uuid, base["devices"])
+        # 本用例专门验证器件库被篡改时有效身份投影会变化；部分样例把采购身份
+        # 显式写在实例上（实例 ATTR 优先于器件库），先在内存中移除实例覆盖并
+        # 为器件库补齐基准身份，避免测试因样例身份来源不同而失去区分力。
+        for field in ("value", "manufacturer_part", "supplier_part"):
+            r2.pop(field, None)
+        for attr_field in ("attrs", "embedded_attrs"):
+            attrs = r2.get(attr_field)
+            if isinstance(attrs, dict):
+                for key in ("Value", "Manufacturer Part", "Supplier Part"):
+                    attrs.pop(key, None)
+        lib_attrs = base["devices"][device_uuid].setdefault("attributes", {})
+        lib_attrs["Value"] = RES_10K
+        lib_attrs["Manufacturer Part"] = MPN
+        lib_attrs["Supplier Part"] = "C25804"
+
+        after = copy.deepcopy(base)
         after["devices"][device_uuid]["attributes"]["Value"] = "100kΩ"
         after["devices"][device_uuid]["attributes"]["Manufacturer Part"] = "ATTACKER-PART"
         diff = fix_contract.semantic_diff(base, after)

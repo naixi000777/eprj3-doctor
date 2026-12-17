@@ -1,0 +1,14 @@
+{
+  "name": "original-synthetic-10-endpoint-near",
+  "format": "folder",
+  "boards": [],
+  "profile": {
+    "boards": {},
+    "schematics": {},
+    "sheets": {},
+    "pcbs": {},
+    "panels": {},
+    "simSchematics": {},
+    "simulations": {}
+  }
+}

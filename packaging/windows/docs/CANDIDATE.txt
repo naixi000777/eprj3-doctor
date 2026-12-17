@@ -1,18 +1,18 @@
-EPRJ3 Doctor Studio 0.2.1 — 未签名修复预发行（unsigned prerelease）
+EPRJ3 Doctor Studio 0.2.2 — 未签名修复预发行（unsigned prerelease）
 ================================================================
 
 版本与状态
 ----------
-- 产品版本：0.2.1（Python 包版本与两个主 EXE 的 FileVersion 0.2.1.0 /
-  ProductVersion 0.2.1 一致）。
-- 默认发行构建标识：release-0.2.1（BuildTag 由包 __version__ 推导）。
-- 状态：GitHub unsigned Pre-release 修复版本的发布包；本说明文件随包分发。
+- 产品版本：0.2.2（Python 包版本与两个主 EXE 的 FileVersion 0.2.2.0 /
+  ProductVersion 0.2.2 一致）。
+- 默认发行构建标识：release-0.2.2（BuildTag 由包 __version__ 推导）。
+- 状态：GitHub unsigned Pre-release 修复版本的发布包所附说明；本说明文件随包分发。
   不代表已经通过独立技术验收或正式稳定版验收。
 
 来源与追溯
 ----------
-- 来源：eprj3-doctor v0.2.1 源码树（src、Windows 启动层、打包脚本与署名样例）。
-- 对应发布 tag `v0.2.1`；包内
+- 来源：eprj3-doctor v0.2.2 源码树（src、Windows 启动层、打包脚本与署名样例）。
+- 对应版本标识：`v0.2.2`（构建标识 `release-0.2.2`）；包内
   _internal/_build_info.json 记录构建时 head_commit、base_commit、
   build_tag、working_tree_dirty、dirty_files、input_fingerprint 与逐文件 SHA256 清单。
 - 若 working_tree_dirty=true、存在 dirty_files，或源码输入与 input_manifest
@@ -20,14 +20,14 @@ EPRJ3 Doctor Studio 0.2.1 — 未签名修复预发行（unsigned prerelease）
 - 包外 build-summary.json 记录 ZIP SHA256/大小、签名状态和输入指纹；
   包内全部文件哈希见 SHA256SUMS.txt，可用 verify_build.py 独立复算。
 
-本地已复核范围（不替代独立验收）
---------------------------------
-- Python 本地 unittest/回归：静态规则与修复契约、动作写入可信动作校验与
+随包复核范围（不替代独立验收）
+------------------------------
+- Python unittest/回归覆盖：静态规则与修复契约、动作写入可信动作校验与
   路径/原子写入边界、AI 请求重定向与密钥脱敏、演示脚本输出目录边界，
-  以及打包工具链、版本资源、输入清单与包哈希校验。
-- Windows x64 本地实构自检：锁定 CPython 3.11.9 与固定构建依赖；
-  两个 EXE 的 0.2.1 版本资源、包内 SHA256SUMS.txt、_build_info.json
-  与 ZIP 内容核验。实构记录以最终提交后的重新构建与测试记录为准。
+  以及打包工具链、版本资源、输入清单、wheel 元数据与包哈希校验。
+- Windows x64 onedir 构建使用锁定 CPython 3.11.9 与固定构建依赖；随包核对
+  两个 EXE 的 0.2.2 版本资源、包内 SHA256SUMS.txt、_build_info.json
+  与 ZIP 内容。实际结果以对应提交的重新构建与验证记录为准。
 
 尚未完成 / 本包不作的声明
 -------------------------
@@ -37,11 +37,11 @@ EPRJ3 Doctor Studio 0.2.1 — 未签名修复预发行（unsigned prerelease）
   mock/回归通过不等同于真实客户端验证。
 - 未在全新、无开发环境的 Windows 10/11 虚拟机完成解压、启动、浏览器交互
   与全路径端到端复验。
-- 未对 0.2.1 重新实测各模型厂商的 AI 兼容性矩阵；可选 AI 解读默认关闭，
+- 未对 0.2.2 重新实测各模型厂商的 AI 兼容性矩阵；可选 AI 解读默认关闭，
   其可用性不构成本次预发行的已验收声明。
 - 未由独立第三方完成技术验收；签名保留为未完成项，撤回流程未演练。
 
 核心说明
 --------
 - 核心引擎离线确定性检查，不依赖大模型；可选 AI 解读默认关闭。
-- 本说明与本地测试记录仅供复核该 0.2.1 unsigned Pre-release，不表示通过独立验收或正式稳定版认证。
+- 本说明与本地测试记录仅供复核该 0.2.2 unsigned Pre-release，不表示通过独立验收或正式稳定版认证。

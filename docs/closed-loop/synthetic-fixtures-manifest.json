@@ -1,0 +1,678 @@
+{
+  "schema_version": "eprj3-doctor.synthetic-fixtures/v1",
+  "generator": "scripts/build_synthetic_fixtures.py",
+  "source": "tests/fixtures/mit-example (MIT; Copyright (c) 2026 Jeason Liu / linxi27667)",
+  "original_synthetic_cases": "tests/fixtures/drc-cases/** (EPRJ3 Doctor contributors, project MIT)",
+  "files": [
+    {
+      "path": "tests/fixtures/good-board/expected.json",
+      "bytes": 318,
+      "sha256": "9f6bcb435c090de19b2f8b3ee53c20d706189f68fa31c8a7cdce5e752a527778"
+    },
+    {
+      "path": "tests/fixtures/good-board/NOTICE.md",
+      "bytes": 3044,
+      "sha256": "f36b0d7e91e609fe4b47b39863aa2ee33448686d1f4e2c01e09a33f62d36b029"
+    },
+    {
+      "path": "tests/fixtures/good-board/project/good-board.eprj3",
+      "bytes": 1788,
+      "sha256": "63937f38d5735550af5ee051d77fa0051ae22af7db7587312921a463fe94627d"
+    },
+    {
+      "path": "tests/fixtures/good-board/project/pcb/PCB1.epcb2",
+      "bytes": 149429,
+      "sha256": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7"
+    },
+    {
+      "path": "tests/fixtures/good-board/project/sch/Schematic1/P1.esch2",
+      "bytes": 258428,
+      "sha256": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900"
+    },
+    {
+      "path": "tests/fixtures/good-board/project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 308,
+      "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+    },
+    {
+      "path": "tests/fixtures/good-board/project/sch/Schematic1/Schematic1.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/fixtures/good-board/run.py",
+      "bytes": 2886,
+      "sha256": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+    },
+    {
+      "path": "tests/fixtures/dfm-annular/expected.json",
+      "bytes": 396,
+      "sha256": "5bdd95624a2c61210360679250b16f6a3aeb450d3a1983204cee0a43b0e692b3"
+    },
+    {
+      "path": "tests/fixtures/dfm-annular/NOTICE.md",
+      "bytes": 3046,
+      "sha256": "f5bb84f78f42f1e30d14d0bc5188c9bffb843fcfe3d66bccb10de70e95c84ff0"
+    },
+    {
+      "path": "tests/fixtures/dfm-annular/project/dfm-annular.eprj3",
+      "bytes": 1789,
+      "sha256": "9bc267fb12add6a02a29058d2dd6103f42a8070341c096634c47cb57a65da0af"
+    },
+    {
+      "path": "tests/fixtures/dfm-annular/project/pcb/PCB1.epcb2",
+      "bytes": 150265,
+      "sha256": "cb5490c5e0283fc09053ac6f21607a0be27dd4c85a65b5c21229f525ff5356cd"
+    },
+    {
+      "path": "tests/fixtures/dfm-annular/project/sch/Schematic1/P1.esch2",
+      "bytes": 258428,
+      "sha256": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900"
+    },
+    {
+      "path": "tests/fixtures/dfm-annular/project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 308,
+      "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+    },
+    {
+      "path": "tests/fixtures/dfm-annular/project/sch/Schematic1/Schematic1.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/fixtures/dfm-annular/run.py",
+      "bytes": 2886,
+      "sha256": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+    },
+    {
+      "path": "tests/fixtures/dfm-clearance/expected.json",
+      "bytes": 279,
+      "sha256": "250093c1e0255faf74884cca8be510983cae817283863479ddf7088b3b9361d1"
+    },
+    {
+      "path": "tests/fixtures/dfm-clearance/NOTICE.md",
+      "bytes": 3050,
+      "sha256": "bfa2968b6e1a0aaca8c44ee193addc6a4823c5166b0e8150400694fd424f84d9"
+    },
+    {
+      "path": "tests/fixtures/dfm-clearance/project/dfm-clearance.eprj3",
+      "bytes": 1791,
+      "sha256": "e1970eb5d12516b57454c556180642a1153b4317e55737148fc9b92efe711d98"
+    },
+    {
+      "path": "tests/fixtures/dfm-clearance/project/pcb/PCB1.epcb2",
+      "bytes": 150263,
+      "sha256": "61e31f0d2353d9d429de83e467909c758ae86bbf1b94fa2f3b45a68eda3572d2"
+    },
+    {
+      "path": "tests/fixtures/dfm-clearance/project/sch/Schematic1/P1.esch2",
+      "bytes": 258428,
+      "sha256": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900"
+    },
+    {
+      "path": "tests/fixtures/dfm-clearance/project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 308,
+      "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+    },
+    {
+      "path": "tests/fixtures/dfm-clearance/project/sch/Schematic1/Schematic1.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/fixtures/dfm-clearance/run.py",
+      "bytes": 2886,
+      "sha256": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+    },
+    {
+      "path": "tests/fixtures/dfm-testpoint/expected.json",
+      "bytes": 297,
+      "sha256": "d49e11bcb846068e3e5949f46ceea1201dfc581a31aad3d199f9ccd791157500"
+    },
+    {
+      "path": "tests/fixtures/dfm-testpoint/NOTICE.md",
+      "bytes": 3152,
+      "sha256": "daf9a85c2e00fc03d451647952a733437aa729ed1d0b5cb73254424bd97f0927"
+    },
+    {
+      "path": "tests/fixtures/dfm-testpoint/project/.eprj3doctor.json",
+      "bytes": 84,
+      "sha256": "2c762853282fa3032693667994101dcd07d91469d3d1b7e3aa1d0995da2c6475"
+    },
+    {
+      "path": "tests/fixtures/dfm-testpoint/project/dfm-testpoint.eprj3",
+      "bytes": 1791,
+      "sha256": "c5bda4fcc74267259c048a96559020d26d72e8146ebc944fc13aa00d1b522adc"
+    },
+    {
+      "path": "tests/fixtures/dfm-testpoint/project/pcb/PCB1.epcb2",
+      "bytes": 149429,
+      "sha256": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7"
+    },
+    {
+      "path": "tests/fixtures/dfm-testpoint/project/sch/Schematic1/P1.esch2",
+      "bytes": 258428,
+      "sha256": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900"
+    },
+    {
+      "path": "tests/fixtures/dfm-testpoint/project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 308,
+      "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+    },
+    {
+      "path": "tests/fixtures/dfm-testpoint/project/sch/Schematic1/Schematic1.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/fixtures/dfm-testpoint/run.py",
+      "bytes": 2886,
+      "sha256": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+    },
+    {
+      "path": "tests/fixtures/sch-pcb-mismatch/expected.json",
+      "bytes": 503,
+      "sha256": "f62731b2b4d5e3b8d535d122d49dbf0c339d4c323b6b66e1c408d8cb9dc0b398"
+    },
+    {
+      "path": "tests/fixtures/sch-pcb-mismatch/NOTICE.md",
+      "bytes": 3056,
+      "sha256": "59c3712dcd467ffa77c09bdbac733fb55f1b07f34766ac7354f07df63ee48565"
+    },
+    {
+      "path": "tests/fixtures/sch-pcb-mismatch/project/pcb/PCB1.epcb2",
+      "bytes": 149430,
+      "sha256": "6254c767510237d3c5aa09d2050001dd7709baf45ec779a487a353d90c757bd0"
+    },
+    {
+      "path": "tests/fixtures/sch-pcb-mismatch/project/sch/Schematic1/P1.esch2",
+      "bytes": 258428,
+      "sha256": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900"
+    },
+    {
+      "path": "tests/fixtures/sch-pcb-mismatch/project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 308,
+      "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+    },
+    {
+      "path": "tests/fixtures/sch-pcb-mismatch/project/sch/Schematic1/Schematic1.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/fixtures/sch-pcb-mismatch/project/sch-pcb-mismatch.eprj3",
+      "bytes": 1794,
+      "sha256": "8817c8c0a6bd7e92a36b206f7c9f1a31ac722cc3c23fb12a6a74fa78f8b7b7c0"
+    },
+    {
+      "path": "tests/fixtures/sch-pcb-mismatch/run.py",
+      "bytes": 2886,
+      "sha256": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+    },
+    {
+      "path": "tests/fixtures/silk-over-pad/expected.json",
+      "bytes": 391,
+      "sha256": "809cf1d6de5b228a1768ebb8dfeca9368d76fae0890e293957c6baeda8de7231"
+    },
+    {
+      "path": "tests/fixtures/silk-over-pad/NOTICE.md",
+      "bytes": 3050,
+      "sha256": "f25d5648bb6ceeb9e9f1dacd2d802103843980ace3fdf827036532b47e3a7e3d"
+    },
+    {
+      "path": "tests/fixtures/silk-over-pad/project/pcb/PCB1.epcb2",
+      "bytes": 149429,
+      "sha256": "d75e4f3fffd1e8a4bb47e53d999d46ae3f6b6040a24ed5fe510cfac3d4c46c90"
+    },
+    {
+      "path": "tests/fixtures/silk-over-pad/project/sch/Schematic1/P1.esch2",
+      "bytes": 258428,
+      "sha256": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900"
+    },
+    {
+      "path": "tests/fixtures/silk-over-pad/project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 308,
+      "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+    },
+    {
+      "path": "tests/fixtures/silk-over-pad/project/sch/Schematic1/Schematic1.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/fixtures/silk-over-pad/project/silk-over-pad.eprj3",
+      "bytes": 1791,
+      "sha256": "d0264506fcad5aa810af0d7da79a3eb0dd8f5928f3cb4e6c3a4cb9bcb81288b4"
+    },
+    {
+      "path": "tests/fixtures/silk-over-pad/run.py",
+      "bytes": 2886,
+      "sha256": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+    },
+    {
+      "path": "tests/fixtures/no-outline/expected.json",
+      "bytes": 351,
+      "sha256": "ea1719a6ae488c93813c5d06ac3323ea4317fb3d4a99c76a6419901570b7eee6"
+    },
+    {
+      "path": "tests/fixtures/no-outline/NOTICE.md",
+      "bytes": 3044,
+      "sha256": "90eace979b811d75ee87a54e11e8f8d2f8883dcd7a08f57b50ace82a6d1c6310"
+    },
+    {
+      "path": "tests/fixtures/no-outline/project/no-outline.eprj3",
+      "bytes": 1788,
+      "sha256": "cb128b7dfa97643d969395f6a9e118dc35346adab2cff7038fe8b6352fc827f1"
+    },
+    {
+      "path": "tests/fixtures/no-outline/project/pcb/PCB1.epcb2",
+      "bytes": 149217,
+      "sha256": "6dcf129cef6a5733889c2953da043c76b841859b05bc2b48f1ff40b0cc1ee5e0"
+    },
+    {
+      "path": "tests/fixtures/no-outline/project/sch/Schematic1/P1.esch2",
+      "bytes": 258428,
+      "sha256": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900"
+    },
+    {
+      "path": "tests/fixtures/no-outline/project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 308,
+      "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+    },
+    {
+      "path": "tests/fixtures/no-outline/project/sch/Schematic1/Schematic1.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/fixtures/no-outline/run.py",
+      "bytes": 2886,
+      "sha256": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+    },
+    {
+      "path": "tests/fixtures/dup-refdes/expected.json",
+      "bytes": 595,
+      "sha256": "42ec41783d2d485f02ae5ad47c195550c201233e88a2944f7b64b64951c294c3"
+    },
+    {
+      "path": "tests/fixtures/dup-refdes/NOTICE.md",
+      "bytes": 3044,
+      "sha256": "bca46a7af1e57ea4bb46fa318403f7605f675a372e41e9321c34e90ce72a3925"
+    },
+    {
+      "path": "tests/fixtures/dup-refdes/project/dup-refdes.eprj3",
+      "bytes": 1788,
+      "sha256": "1cc8f40f06d900425ab5df71759125ab6454a3bb31073130438896be8e1fe0d8"
+    },
+    {
+      "path": "tests/fixtures/dup-refdes/project/pcb/PCB1.epcb2",
+      "bytes": 149429,
+      "sha256": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7"
+    },
+    {
+      "path": "tests/fixtures/dup-refdes/project/sch/Schematic1/P1.esch2",
+      "bytes": 258428,
+      "sha256": "df204645c10c7ed9ae39bb93bc4a841d85403a1478c5d47a7b5a5fb9b64a4cbc"
+    },
+    {
+      "path": "tests/fixtures/dup-refdes/project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 308,
+      "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+    },
+    {
+      "path": "tests/fixtures/dup-refdes/project/sch/Schematic1/Schematic1.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/fixtures/dup-refdes/run.py",
+      "bytes": 2886,
+      "sha256": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+    },
+    {
+      "path": "tests/fixtures/floating-net/expected.json",
+      "bytes": 459,
+      "sha256": "8c2b0cdee69f60f4b489049a214dd6a5126d6648de2a2b73ae617be1fc8644bc"
+    },
+    {
+      "path": "tests/fixtures/floating-net/NOTICE.md",
+      "bytes": 3048,
+      "sha256": "bf30cdfc914ba7a27a2b76755176b9aaa5329216a07ed3b6a579b005fd55d74e"
+    },
+    {
+      "path": "tests/fixtures/floating-net/project/floating-net.eprj3",
+      "bytes": 1790,
+      "sha256": "a915955b603dd8ff18855e90001623436311782dbadc78da2dcf96a9819cf502"
+    },
+    {
+      "path": "tests/fixtures/floating-net/project/pcb/PCB1.epcb2",
+      "bytes": 149429,
+      "sha256": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7"
+    },
+    {
+      "path": "tests/fixtures/floating-net/project/sch/Schematic1/P1.esch2",
+      "bytes": 258428,
+      "sha256": "b6408cb1872e332b3d7398b54d7cbf0a7100c4273930ced86ef47f505ee9e99b"
+    },
+    {
+      "path": "tests/fixtures/floating-net/project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 308,
+      "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+    },
+    {
+      "path": "tests/fixtures/floating-net/project/sch/Schematic1/Schematic1.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/fixtures/floating-net/run.py",
+      "bytes": 2886,
+      "sha256": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/expected.json",
+      "bytes": 639,
+      "sha256": "cd87c45eecfad18fc9f1d7a9775aa75d035b2d26a2f9b0d91f36bc932fd606f6"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/NOTICE.md",
+      "bytes": 3493,
+      "sha256": "1c9b362b8aa5ae3291fce4aedfead64d3b090e3cccd8778ae1a3f67a013801ea"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/project/multiboard-scope.eprj3",
+      "bytes": 2692,
+      "sha256": "9027abe31c86498e71e6c6a1b0f75cb5514a9185eca0276d7067113d0270d866"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/project/pcb/PCB1.epcb2",
+      "bytes": 149429,
+      "sha256": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/project/pcb/PCB2.epcb2",
+      "bytes": 149429,
+      "sha256": "b14ddff5112e40670590b5806a16a2c239b8506fc7bb87d94cf93045df1df25c"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/project/sch/Schematic1/P1.esch2",
+      "bytes": 258428,
+      "sha256": "df204645c10c7ed9ae39bb93bc4a841d85403a1478c5d47a7b5a5fb9b64a4cbc"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/project/sch/Schematic1/schematic1.ecfg",
+      "bytes": 308,
+      "sha256": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/project/sch/Schematic1/Schematic1.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/project/sch/Schematic2/P1.esch2",
+      "bytes": 258428,
+      "sha256": "37f63f8737600a234472f91d79727c7d794c3396277cf339300b86314b8bc414"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/project/sch/Schematic2/schematic1.ecfg",
+      "bytes": 308,
+      "sha256": "a67107c36c3d23d439b4b795c11bdce0c97b57faba8d2b146283a54b49bd9127"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/project/sch/Schematic2/Schematic1.evar",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/fixtures/multiboard-scope/run.py",
+      "bytes": 2886,
+      "sha256": "8e494b48bcb85988cb54715eee774e98b0a9e912242093f4c559fb6be7a0c6d0"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/01-same-layer-diffnet-violation/human-truth.json",
+      "bytes": 301,
+      "sha256": "45318f8f26fb6a20c2e59ae367dd4509614547ce7d41c63213e53759e15e603a"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/01-same-layer-diffnet-violation/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/01-same-layer-diffnet-violation/project/01-same-layer-diffnet-violation.eprj3",
+      "bytes": 278,
+      "sha256": "1fbed8e54772b1a44aad6fcf54104552b47559792f80f057b6090dbbb7a63fa1"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/01-same-layer-diffnet-violation/project/pcb/PCB1.epcb2",
+      "bytes": 733,
+      "sha256": "7cb8f55b728e0b6d5095f9c86ad6a7107384999cb9555ad19c25ee288243d8e6"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/02-same-layer-diffnet-ok/human-truth.json",
+      "bytes": 281,
+      "sha256": "dbdfab00582b915e7177878ef3caa38bc174d91247867af157aefc0eaf65b570"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/02-same-layer-diffnet-ok/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/02-same-layer-diffnet-ok/project/02-same-layer-diffnet-ok.eprj3",
+      "bytes": 271,
+      "sha256": "fe8a2bd86dc9fea01530708dd47dc9c25893acc66351bb78f7b5c2d7ada43cd7"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/02-same-layer-diffnet-ok/project/pcb/PCB1.epcb2",
+      "bytes": 733,
+      "sha256": "106c9d47a2cd95e4febb32cc732267c0eb1ac9a878a7a685a04ef82dedcd8641"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/03-same-net-close/human-truth.json",
+      "bytes": 273,
+      "sha256": "9f22993fe85232c755c29d74f5bf8bac181a8f14bb4edfee66b8aafaa4c98e6e"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/03-same-net-close/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/03-same-net-close/project/03-same-net-close.eprj3",
+      "bytes": 264,
+      "sha256": "f442c4d017335baac2dd7df4a5a635a5774e4ac41f5c0e6a3635ca0a1b2d3977"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/03-same-net-close/project/pcb/PCB1.epcb2",
+      "bytes": 737,
+      "sha256": "2dc4fbdf0fabed9f4ec5697861c2e7f0051e578ec5aa95a179897721144fc22c"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/04-diff-layer-projection-cross/human-truth.json",
+      "bytes": 241,
+      "sha256": "921c394310381387ab650b3d4e02e7a8208f71e90aa2491ddc51e8eedd944935"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/04-diff-layer-projection-cross/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/04-diff-layer-projection-cross/project/04-diff-layer-projection-cross.eprj3",
+      "bytes": 277,
+      "sha256": "6690a0970945659be22355c432dba8bdb4b8db5a2102cb98c0ef532699380d31"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/04-diff-layer-projection-cross/project/pcb/PCB1.epcb2",
+      "bytes": 733,
+      "sha256": "148bb2ec8e2987dbc341b4a91d8fc03a01018e523fdf2cf5aecfd282cb704049"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/05-below-threshold/human-truth.json",
+      "bytes": 283,
+      "sha256": "b2230448e3ebf9be8ce0f4b0f9ade9ce251f1c22607a48ab01d6836bef963bc0"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/05-below-threshold/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/05-below-threshold/project/05-below-threshold.eprj3",
+      "bytes": 265,
+      "sha256": "1be36d66e8e6dbba38b60f255eb1f2e44d272559121cc6e009d94b6f22c0bbd9"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/05-below-threshold/project/pcb/PCB1.epcb2",
+      "bytes": 761,
+      "sha256": "424bb28c32f4dc3cc6f884870a87badef9bb9a756dc1d7b076bab2fa3a7d4ed2"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/06-at-threshold/human-truth.json",
+      "bytes": 287,
+      "sha256": "53ee2d0ab496e56d9dcbfe0d0e6edb687feb76e5fbad3e2a2a0dc31f8f08ca8e"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/06-at-threshold/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/06-at-threshold/project/06-at-threshold.eprj3",
+      "bytes": 262,
+      "sha256": "9d0bd3ed82cbf5bad47c274c81c5e6da7ad82957cf52a2d77fbb80ee0a080461"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/06-at-threshold/project/pcb/PCB1.epcb2",
+      "bytes": 759,
+      "sha256": "b8ebfb709e91b77238633f14123b0cba6fa58c39ba1f86186e9afe2d2f75b167"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/07-above-threshold/human-truth.json",
+      "bytes": 258,
+      "sha256": "c345800c4b5841c138e8c889025eb99e26575cda45880ff61d2ec381fa7bc49f"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/07-above-threshold/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/07-above-threshold/project/07-above-threshold.eprj3",
+      "bytes": 265,
+      "sha256": "93a4d1c147751dffb16241c0bcd1aa57a499d518164bacdb5d189733d4a4554b"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/07-above-threshold/project/pcb/PCB1.epcb2",
+      "bytes": 761,
+      "sha256": "c85051b3ef6652927ebccc417a5654d3497caf3322ad06c136e3d690251ad37c"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/08-crossing-tracks/human-truth.json",
+      "bytes": 269,
+      "sha256": "b82ee5d5eba92faa7968716da256762aa0827e41a06c972988e51f67a920d625"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/08-crossing-tracks/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/08-crossing-tracks/project/08-crossing-tracks.eprj3",
+      "bytes": 265,
+      "sha256": "5434e360abea2ee253c182ffb4426b65bee9b423f9f874aa7a3a92f92253c1f3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/08-crossing-tracks/project/pcb/PCB1.epcb2",
+      "bytes": 733,
+      "sha256": "47cf83a6353ecb99b2eda59a48660472962844fecfe9219c5c96edfd2aa49545"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/09-parallel-tracks/human-truth.json",
+      "bytes": 286,
+      "sha256": "0b08c46a72c0d45e893f854624f2fced81c92e8e9e5d3af235449041dcf42fb5"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/09-parallel-tracks/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/09-parallel-tracks/project/09-parallel-tracks.eprj3",
+      "bytes": 265,
+      "sha256": "baba5b5eac70244a58cad3d49155a8481bb5f5334c6a3da50f7bf874384706ba"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/09-parallel-tracks/project/pcb/PCB1.epcb2",
+      "bytes": 733,
+      "sha256": "9688451428c046bfd2a4accdc809394790f20d5b8e7513fad19e7d0934e8dd31"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/10-endpoint-near/human-truth.json",
+      "bytes": 297,
+      "sha256": "7ad977a5287561cd70470db2563832cb062ebcfe46fa9879caa139ab01b2c506"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/10-endpoint-near/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/10-endpoint-near/project/10-endpoint-near.eprj3",
+      "bytes": 263,
+      "sha256": "5bb8595d7c9e664f4ed7a43a1f8ec4bcfdb32d13d67a21578655b9282b8778df"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/10-endpoint-near/project/pcb/PCB1.epcb2",
+      "bytes": 733,
+      "sha256": "36e6aa55e025d42df099a4e823be24e3a8caf046e45a9d0e2352db661d12e297"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/11-unsupported-arc/human-truth.json",
+      "bytes": 275,
+      "sha256": "10240dd32d39092270dc5bfc479d7dd19c124d9fb9de8c1882425c3f6db9c771"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/11-unsupported-arc/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/11-unsupported-arc/project/11-unsupported-arc.eprj3",
+      "bytes": 265,
+      "sha256": "a220b55f7c65e78029fd4f12f39829ad472627d9e3bb5877a96df618db21100d"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/11-unsupported-arc/project/pcb/PCB1.epcb2",
+      "bytes": 764,
+      "sha256": "1beb47229be24d4dade26a58842b4158e02c31ad5fbc7f223201a83464dafa85"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/12-unsupported-pad-pad/human-truth.json",
+      "bytes": 296,
+      "sha256": "cb066c9537f7b59bcf39a6868a960e2f11c1f0d631edd3fcb6626554b9884960"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/12-unsupported-pad-pad/project/.eprj3doctor.json",
+      "bytes": 85,
+      "sha256": "560fbbf7c1f9496da196cc4fae17e6e0e480bae665517c59d842b0a1f65bf6b3"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/12-unsupported-pad-pad/project/12-unsupported-pad-pad.eprj3",
+      "bytes": 269,
+      "sha256": "fcaf877d2a3a1f6f7626f0d1d7d2d61aa8e7546f37e8c58aabe250276b9cd316"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/12-unsupported-pad-pad/project/pcb/PCB1.epcb2",
+      "bytes": 1052,
+      "sha256": "65c080b0646e18ee4d4a245be3f3f6e211bf46cdc846be402a03004304a90e30"
+    },
+    {
+      "path": "tests/fixtures/drc-cases/NOTICE.md",
+      "bytes": 7650,
+      "sha256": "ee0ad5d930164fab46cd4cab165600e972ff6f8ef52bf14d5c564572863393c7"
+    }
+  ]
+}

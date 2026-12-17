@@ -674,7 +674,8 @@ class PackagingHardeningTest(unittest.TestCase):
     def test_release_candidate_notice_truthful_and_legacy_preintegration_excluded(self) -> None:
         candidate = (PACKAGING / "docs" / "CANDIDATE.txt").read_text(encoding="utf-8")
         legacy = (PACKAGING / "docs" / "PRE-INTEGRATION.txt").read_text(encoding="utf-8")
-        # Current ordinary release notice describes the published unsigned pre-release, not CC1/pre-integration.
+        # Current ordinary release notice describes the unsigned prerelease, not CC1/pre-integration
+        # and not a time-bound publication state.
         for required in (
             f"EPRJ3 Doctor Studio {CORE_VERSION}",
             "未签名修复预发行（unsigned prerelease）",
@@ -685,7 +686,7 @@ class PackagingHardeningTest(unittest.TestCase):
             "head_commit",
             "input_fingerprint",
             "dirty_files",
-            "本地已复核范围",
+            "随包复核范围",
             "未代码签名",
             "NotSigned",
             "未加可信 RFC3161 时间戳",
@@ -702,6 +703,10 @@ class PackagingHardeningTest(unittest.TestCase):
             "WAITING_INDEPENDENT_ACCEPTANCE",
             "尚未公开发布",
             "尚未发布",
+            "尚未打tag",
+            "HEAD 仍为",
+            "待上传",
+            "唯一已发布仍是",
             "修复发行候选",
             "已独立验收",
             "已通过独立技术验收",

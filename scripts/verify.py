@@ -255,6 +255,19 @@ def main() -> int:
             )
         else:
             record("FAIL", "Evidence integrity", r.stdout.strip()[-300:] + r.stderr.strip()[-300:])
+        # 5b. 许可/来源硬门禁：全树受跟踪+未跟踪非忽略文件、显式 MIT/原创 first-party 根、
+        # 旧无许可 13 文件哈希与同源指纹、unresolved 台账。当前树若有未清偿残余必须如实 FAIL。
+        r = subprocess.run(
+            [sys.executable, str(REPO / "scripts" / "verify_provenance.py"), "--all-tree"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=_child_env(),
+        )
+        prov_lines = [ln for ln in r.stdout.splitlines() if ln.strip()]
+        prov_summary = prov_lines[-1] if prov_lines else (r.stderr.strip()[-200:] or "no output")
+        if r.returncode == 0:
+            record("PASS", "License provenance gate (full tree)", prov_summary)
+        else:
+            first_fail = next((ln for ln in prov_lines if ln.startswith("[FAIL]")), "")
+            record("FAIL", "License provenance gate (full tree)", (prov_summary + ("; " + first_fail if first_fail else ""))[-500:])
         record("ARCHIVED", "EDA client cross-check (4.1.123, 9 metrics)", "docs/EDA_CROSSCHECK.md + docs/eda-evidence/")
         manifest = load_compat_manifest()
         if manifest is None:

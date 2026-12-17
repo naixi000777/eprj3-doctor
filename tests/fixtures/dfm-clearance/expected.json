@@ -1,6 +1,6 @@
 {
   "case": "dfm-clearance",
-  "description": "坏板：好板副本追加两条不同网络平行 LINE（VCC/GND，铜边间距 0.05mm）触发 E006 走线铜边间距预检查（有限几何范围的离线 DFM 预检查，不替代投板前完整 DRC）；同网络近距 LINE 对不误报。焊盘/ARC/铺铜不在 E006 覆盖范围",
+  "description": "MIT 派生：VCC/GND 平行线铜边间距 0.05mm；同网近线不报 → E006×1",
   "strict": false,
   "expected_exit_code": 1,
   "expected_error": 1,

@@ -53,7 +53,7 @@ def main() -> int:
     shutil.copytree(SRC, after_dir)
 
     # 删除 sch 侧 C3 的 COMPONENT 记录与 pcb 侧 C99 的 COMPONENT 记录（按 designator ATTR 定位父 id）
-    for rel, des in (("sch/Schematic1/P2.esch2", "C3"), ("pcb/PCB1.epcb2", "C99")):
+    for rel, des in (("sch/Schematic1/P1.esch2", "C3"), ("pcb/PCB1.epcb2", "C99")):
         p = after_dir / rel
         lines = p.read_text(encoding="utf-8").splitlines(keepends=True)
         parent_ids = set()

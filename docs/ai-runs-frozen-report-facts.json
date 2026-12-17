@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "purpose": "Frozen derived fact tokens for validating historical AI outputs after legacy fixture migration; contains no project files or model output.",
+  "source_snapshot_commit": "85aa601c5d70b7203f25327b2b42b51cfa82d379",
+  "generator": "HEAD scripts/validate_ai_runs.py facts() + report token extraction",
+  "fixtures": {
+    "good-board": {
+      "designators": [
+        "C1",
+        "C2",
+        "C3",
+        "L1",
+        "L2",
+        "L3",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "nets": [],
+      "allowed_report_tokens": [
+        "C1",
+        "C2",
+        "C3",
+        "CR0201",
+        "L1",
+        "L2",
+        "L3",
+        "P1",
+        "P2",
+        "P3",
+        "PCB1",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ]
+    },
+    "sch-pcb-mismatch": {
+      "designators": [
+        "C1",
+        "C2",
+        "C3",
+        "C99",
+        "L1",
+        "L2",
+        "L3",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "nets": [],
+      "allowed_report_tokens": [
+        "C1",
+        "C2",
+        "C3",
+        "C99",
+        "CR0201",
+        "E005",
+        "L1",
+        "L2",
+        "L3",
+        "P1",
+        "P2",
+        "P3",
+        "PCB1",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ]
+    },
+    "client-native-minimal": {
+      "designators": [
+        "1f43909cc2d0e6f7"
+      ],
+      "nets": [
+        "GND",
+        "VCC"
+      ],
+      "allowed_report_tokens": [
+        "1f43909cc2d0e6f7",
+        "E001",
+        "E002",
+        "GND",
+        "P1",
+        "PCB1",
+        "VCC",
+        "W003"
+      ]
+    },
+    "silk-over-pad": {
+      "designators": [
+        "C1",
+        "C2",
+        "C3",
+        "L1",
+        "L2",
+        "L3",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "nets": [
+        "VCC"
+      ],
+      "allowed_report_tokens": [
+        "C1",
+        "C2",
+        "C3",
+        "CR0201",
+        "L1",
+        "L2",
+        "L3",
+        "P1",
+        "P2",
+        "P3",
+        "PCB1",
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "VCC",
+        "W001"
+      ]
+    }
+  }
+}

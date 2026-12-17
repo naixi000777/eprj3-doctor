@@ -1,6 +1,6 @@
 {
   "case": "dup-refdes",
-  "description": "坏板：P1 中 R2 改为 R1 导致位号重复，触发 E002（2 条重复定位 error）；同时 PCB 侧 R2 失去原理图对应器件，连锁触发 E005（1 条 extra_in_pcb error）",
+  "description": "MIT 派生：原理图 R2→R1 重复位号 → E002×2 + E005 extra_in_pcb R2",
   "strict": false,
   "expected_exit_code": 1,
   "expected_error": 3,

@@ -40,9 +40,11 @@ def main() -> int:
     # 1. 复制源码（仅构建所需，排除 .venv/.git/缓存）
     build_src.mkdir()
     shutil.copytree(REPO / "src", build_src / "src")
-    for f in ("pyproject.toml", "README.md"):
+    for f in ("pyproject.toml", "README.md", "packaging/PYPI_README.md"):
         if (REPO / f).is_file():
-            shutil.copy(REPO / f, build_src / f)
+            target = build_src / f
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(REPO / f, target)
     if (REPO / "LICENSE").is_file():
         shutil.copy(REPO / "LICENSE", build_src / "LICENSE")
 

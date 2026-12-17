@@ -1,10 +1,10 @@
 {
   "expected": "violation",
   "pair_ids": [
-    "c09_a",
-    "c09_b"
+    "s09_vcc",
+    "s09_gnd"
   ],
-  "geometry_note": "层1 平行异网，中心距13mil → 间隙3mil(0.0762mm) < 要求0.102mm",
+  "geometry_note": "层1 异网平行，线宽10mil，中心距13mil，铜边间隙3mil=0.0762mm < 0.102mm",
   "truth_source": "human_constructed",
   "requirement_mm": 0.102,
   "gap_mm": 0.0762

@@ -260,7 +260,7 @@ def _prepare_fakefix(ws: Path, fixture: Path, prov: dict) -> None:
     for d in (before, deleted, ruleoff, moved):
         _copy_tree(fixture, d)
     del_info = {
-        "sch": _delete_by_designator(deleted / "sch" / "Schematic1" / "P2.esch2", "C3"),
+        "sch": _delete_by_designator(deleted / "sch" / "Schematic1" / "P1.esch2", "C3"),
         "pcb": _delete_by_designator(deleted / "pcb" / "PCB1.epcb2", "C99"),
     }
     move_info = _move_component(moved / "pcb" / "PCB1.epcb2", r1, 0.8)

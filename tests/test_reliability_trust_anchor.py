@@ -127,13 +127,34 @@ class TrustAnchorTest(unittest.TestCase):
         self.assertEqual(r["status"], "INCONCLUSIVE")
         self.assertEqual(r["reason"], "baseline_migration_required")
 
-    def test_before_ir_regression_trusted(self):
-        # before_ir 直接回归：可信输入，无需 full 锚即可比较有效身份
+    def test_before_ir_regression_requires_external_full_anchor(self):
+        # v0.2.2 N-01：无存储基线的兼容路径不再因“调用方传了 before_ir”自动可信。
+        # 未声明外部 full 绑定时，采购/新身份锁定只能 INCONCLUSIVE。
         spec = {"schema_version": "1.0", "tests": [LOCK]}
-        r = run_design_tests(spec, self.bad_ir, before_ir=self.good_ir)["results"][0]
-        self.assertEqual(r["status"], "FAIL")  # C23162 → C21190 真实变化
-        r2 = run_design_tests(spec, self.good_ir, before_ir=self.good_ir)["results"][0]
-        self.assertEqual(r2["status"], "PASS")
+        for after_ir in (self.bad_ir, self.good_ir):
+            with self.subTest(after_changed=after_ir is self.bad_ir):
+                r = run_design_tests(spec, after_ir, before_ir=self.good_ir)["results"][0]
+                self.assertEqual(r["status"], "INCONCLUSIVE")
+                self.assertEqual(r["reason"], "baseline_full_anchor_required")
+        # 只有调用方给出与 runtime before 实际匹配的独立 full 锚，才恢复旧回归语义：
+        # C23162 → C21190 真实变化 FAIL；原样 PASS；错误 full 锚 ERROR 阻断。
+        anchor = self.good["full_semantic_sha256"]
+        r_changed = run_design_tests(
+            spec, self.bad_ir, before_ir=self.good_ir,
+            expected_baseline_full_sha256=anchor,
+        )["results"][0]
+        self.assertEqual((r_changed["status"], r_changed["reason"]), ("FAIL", "component_changed"))
+        r_same = run_design_tests(
+            spec, self.good_ir, before_ir=self.good_ir,
+            expected_baseline_full_sha256=anchor,
+        )["results"][0]
+        self.assertEqual(r_same["status"], "PASS")
+        r_bad_anchor = run_design_tests(
+            spec, self.good_ir, before_ir=self.good_ir,
+            expected_baseline_full_sha256="0" * 64,
+        )
+        self.assertEqual((r_bad_anchor["overall_status"], r_bad_anchor["exit_code"]), ("ERROR", 2))
+        self.assertIn("before_snapshot_full_binding_mismatch", r_bad_anchor["baseline_trust_errors"])
 
     def test_generated_spec_carries_full_binding(self):
         spec = generate_candidate_tests(self.good_ir, designators=["R12"], locks=["value"],

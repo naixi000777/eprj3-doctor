@@ -356,22 +356,21 @@ def sch_pcb_pin_net_consistency(ir: dict[str, Any], designator: str, board: str 
     set_contradiction = any(n > pcb_counter.get(net, 0) for net, n in sch_known_counter.items())
     nc_conflicts = [m for m in mismatches if m.get("conflict") == "nc_with_pcb_net"]
 
-    # 已确认的逐引脚冲突/NC-PCB 实网/内部状态冲突优先于歧义焊盘与其它未决项。
-    # 保留旧有边界：全部引脚已确证、仅连通多重集相同的号映射互换（无其它歧义/未决）仍不武断 FAIL。
-    confirmed_pin_conflict = bool(
-        internal_conflicts
-        or nc_conflicts
-        or (mismatches and (not connectivity_consistent or ambiguous_pads or inconclusive))
-    )
+    # 已确认冲突仅来自内部状态矛盾/显式 NC↔实网/数学集合矛盾，或逐引脚不符且
+    # 连通多重集确实不同。普通逐引脚不符不能仅因另有歧义/未决项就被升级为 FAIL：
+    # 完整等势互换时，第三引脚悬空或未知并不构成已确认错接。
+    definite_conflict = bool(internal_conflicts or nc_conflicts or set_contradiction)
+    multiset_conflict = bool(mismatches and not connectivity_consistent)
+    confirmed_pin_conflict = definite_conflict or multiset_conflict
     if not sch_pins:
         overall, reason = "inconclusive", "no_sch_pins"
     elif confirmed_pin_conflict:
-        # 逐引脚已知网络确证不同且连通多重集不一致，或 NC↔PCB 实网 → 真实冲突。
-        overall, reason = "mismatch", "confirmed_pin_net_mismatch"
-    elif set_contradiction:
-        # 部分引脚未知/另有歧义焊盘，但已知 sch 网络在 PCB 侧数学确定缺失 → 仍判确证冲突
-        # （已确认的集合矛盾同样不得被无关歧义降级）。
-        overall, reason = "mismatch", "known_sch_net_absent_in_pcb"
+        # 仅由集合矛盾确证时保留既有细分原因；其余确证冲突仍使用通用原因。
+        overall = "mismatch"
+        if set_contradiction and not (internal_conflicts or nc_conflicts or multiset_conflict):
+            reason = "known_sch_net_absent_in_pcb"
+        else:
+            reason = "confirmed_pin_net_mismatch"
     elif ambiguous_pads:
         overall, reason = "inconclusive", "ambiguous_pad_net"
     elif inconclusive:

@@ -33,8 +33,8 @@ GOOD_BOARD = FIXTURES / "good-board" / "project"
 SILK_OVER_PAD = FIXTURES / "silk-over-pad" / "project"
 SCH_PCB_MISMATCH = FIXTURES / "sch-pcb-mismatch" / "project"
 
-SCH_C3_ID = "878b7700aa00b06f"
-PCB_C99_ID = "28ce0dbf19655c97"
+SCH_C3_ID = "622a30ec54eebe12"
+PCB_C99_ID = "d2f9327f64b04b27"
 
 
 def _ir(project: Path) -> dict[str, Any]:
@@ -99,8 +99,8 @@ def _two_bad_silk_board(dest: Path) -> dict[str, Any]:
     shutil.copytree(GOOD_BOARD, dest)
     ir = _ir(dest)
     pads = {p["id"]: p for p in ir["pcb"]["pads"]}
-    p1 = pads["af904f310668056e:e15"]
-    p2 = pads["c38c215abc7bd2be:e12"]
+    p1 = pads["1de0f43175bc7d3e:e15"]
+    p2 = pads["699b6f3504f08517:e7"]
 
     def silk(sid: str, x: float, y: float, text: str) -> str:
         return (
@@ -124,10 +124,10 @@ def _two_bad_silk_board(dest: Path) -> dict[str, Any]:
 def _swap_c1_pad_nets(project: Path) -> None:
     p = project / "pcb" / "PCB1.epcb2"
     t = p.read_text(encoding="utf-8")
-    a = '"id":"[\\"PAD_NET\\",\\"af904f310668056e\\",\\"2\\",\\"e15\\"]"}||{"partitionId":"","padNet":"VCC"'
-    b = '"id":"[\\"PAD_NET\\",\\"af904f310668056e\\",\\"1\\",\\"e16\\"]"}||{"partitionId":"","padNet":"GND"'
-    a2 = a.replace('"padNet":"VCC"', '"padNet":"GND"')
-    b2 = b.replace('"padNet":"GND"', '"padNet":"VCC"')
+    a = '"id":"[\\"PAD_NET\\",\\"1de0f43175bc7d3e\\",\\"2\\",\\"e14\\"]"}||{"partitionId":"","padNet":"GND"'
+    b = '"id":"[\\"PAD_NET\\",\\"1de0f43175bc7d3e\\",\\"1\\",\\"e15\\"]"}||{"partitionId":"","padNet":"TIM_RC"'
+    a2 = a.replace('"padNet":"GND"', '"padNet":"TIM_RC"')
+    b2 = b.replace('"padNet":"TIM_RC"', '"padNet":"GND"')
     assert a in t and b in t, "PAD_NET 定位失败"
     t = t.replace(a, "@@TMP@@").replace(b, b2).replace("@@TMP@@", a2)
     p.write_text(t, encoding="utf-8")
@@ -274,7 +274,7 @@ class ScopeAcceptanceSemanticsTest(unittest.TestCase):
     def test_scenario08_delete_component_zeroed_fail(self) -> None:
         after = self.tmp / "del"
         shutil.copytree(SCH_PCB_MISMATCH, after)
-        _delete_component_lines(after, "sch/Schematic1/P2.esch2", SCH_C3_ID)
+        _delete_component_lines(after, "sch/Schematic1/P1.esch2", SCH_C3_ID)
         _delete_component_lines(after, "pcb/PCB1.epcb2", PCB_C99_ID)
         v = _full_verify(SCH_PCB_MISMATCH, after, None)
         self.assertTrue(v["zeroed"])

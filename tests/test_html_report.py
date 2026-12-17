@@ -36,8 +36,8 @@ GOOD_BOARD = FIXTURES / "good-board" / "project"
 SCH_PCB_MISMATCH = FIXTURES / "sch-pcb-mismatch" / "project"
 
 # sch-pcb-mismatch 中 C3（原理图侧）与 C99（PCB 侧）的 COMPONENT id。
-SCH_C3_ID = "878b7700aa00b06f"
-PCB_C99_ID = "28ce0dbf19655c97"
+SCH_C3_ID = "622a30ec54eebe12"
+PCB_C99_ID = "d2f9327f64b04b27"
 
 # 注入载荷：脚本 + 引号 + & + 事件属性，全部必须被转义为文本。
 PAYLOAD = '<script>alert(1)</script> " \' & <img src=x onerror=alert(2)>'
@@ -284,7 +284,7 @@ class HtmlReportFixtureTest(unittest.TestCase):
         # 删器件假修复：sch C3 + pcb C99 → FAIL，删除/新增风险/网络区块必须出现。
         after = self.tmp / "del"
         shutil.copytree(SCH_PCB_MISMATCH, after)
-        _delete_component_lines(after, "sch/Schematic1/P2.esch2", SCH_C3_ID)
+        _delete_component_lines(after, "sch/Schematic1/P1.esch2", SCH_C3_ID)
         _delete_component_lines(after, "pcb/PCB1.epcb2", PCB_C99_ID)
         v = _verify_full(SCH_PCB_MISMATCH, after)
         self.assertEqual(v["verdict"], "FAIL")

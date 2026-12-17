@@ -37,13 +37,14 @@ class CompatibilityClaimTests(unittest.TestCase):
 
     def test_root_readme_downgrades_and_keeps_history_separate(self) -> None:
         t = read("README.md")
-        self.assertIn("加工后的诊断案例", t)
+        self.assertIn("加工后的", t)
+        self.assertIn("诊断案例", t)
         self.assertIn("不等同任何厂商官方认证", t)
-        self.assertIn("0.2.0 与已发布的 v0.2.1 均未重测模型", t)
+        self.assertIn("v0.2.2 整改候选均未重测模型", t)
         self.assertNotIn("当前 7 家已完成", t)
         self.assertNotIn("6 家四任务全部通过", t)
         rel = read("docs/RELEASE_STATUS.md")
-        self.assertIn("v0.2.0 发布前/后及 v0.2.1 开发/发布均未重测模型兼容性", rel)
+        self.assertIn("v0.2.0/v0.2.1 及 v0.2.2 均未重测模型", rel)
         self.assertIn("c287c768936e2ba87a3ec150c8842e5104a4fb48", rel)
 
     def test_offline_verifier_exposes_self_report_and_mechanically_probes_id(self) -> None:
@@ -96,11 +97,11 @@ class ProjectRealTruthTests(unittest.TestCase):
     def test_t03_and_t06_are_not_equated(self) -> None:
         root = read("README.md")
         self.assertNotIn("T03 和 T06 的修改 AI 均已", root)
-        self.assertIn("T03 第 47 行披露旧 `DeviceName` 链接残留", root)
+        self.assertIn("T03 第 47 行只较弱披露旧 `DeviceName` 链接残留", root)
         self.assertIn("未显式点名 Protel2 PARTTYPE 后果", root)
-        self.assertIn("T06 完成报告", root)
+        self.assertIn("T06 较完整披露", root)
         # Raw reports/workspaces are not shipped; only processed audit text is public.
-        self.assertIn("没有原始完成报告/workspaces", root)
+        self.assertIn("原始完成报告/workspaces 未公开", root)
 
     def test_historical_cc1_numbers_live_in_explicit_history_sections(self) -> None:
         root = read("README.md")
@@ -109,7 +110,7 @@ class ProjectRealTruthTests(unittest.TestCase):
         self.assertIn("686", history)
         acc = read("ACCEPTANCE.md")
         self.assertIn("unsigned prerelease", acc.splitlines()[0])
-        self.assertIn("不宣称全部验收或独立最终验收完成", acc)
+        self.assertIn("不宣称 v0.2.2 已发布、已通过最终全量/独立验收", acc)
         hist = acc.split("## D. 历史 CC1 记录", 1)[1]
         self.assertIn("686", hist)
         # Current release + historical v0.2.0 records their actual totals, separate from CC1's 685/686.
@@ -124,115 +125,121 @@ class ProjectRealTruthTests(unittest.TestCase):
 
 
 class VersionTruthTests(unittest.TestCase):
-    def test_current_status_distinguishes_published_v021_and_v020_history(self) -> None:
+    def test_current_status_distinguishes_v022_candidate_and_v021_history(self) -> None:
         t = read("docs/RELEASE_STATUS.md")
-        for phrase in ("v0.2.1 已发布回填", "v0.2.1 修复候选已作为 unsigned prerelease（未签名 GitHub Pre-release）公开发行",
-                       "36d5e0d5917a20dbd5409f51c18d130006722a7e",
+        self.assertEqual(t.splitlines()[0], "# 当前发布与证据状态（v0.2.2 整改候选，尚未发布）")
+        for phrase in ("v0.2.2", "尚未打 `v0.2.2` tag", "无 v0.2.2 构建资产", "回填真实发布身份",
+                       "待回填", "v0.2.2 整改候选", "packaging/PYPI_README.md",
+                       "1116", "unresolved=0", "approved_roots=12", "first_party_roots=5",
+                       "292", "52", "238 项", "27 文件", "7/7", "privacy_withheld",
+                       "历史已发布 v0.2.1", "36d5e0d5917a20dbd5409f51c18d130006722a7e",
                        "1b4d4466b84b86e3429f8a019403856fb42d9b46", "486652121",
                        "https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1",
-                       "prerelease=true", "draft=false", "discovered **1001**", "passed **999**",
-                       "skipped **2**", "12 个 fixtures 全 PASS", "清单 **244 项**", "NotSigned",
+                       "discovered **1001**", "passed **999**", "skipped **2**",
                        "a4dee41", "50098405085", "REF_DANGLING", "completed/success",
                        "caa6932ca177d81c5841bf4b7c7a1f3716039ee8",
                        "ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419", "486568183",
-                       "https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0",
-                       "历史基线", "competition-rc1", "历史追溯", "485689953", "FIX40 视频简介未改"):
+                       "competition-rc1", "历史追溯", "485689953", "FIX40 视频简介未改"):
             self.assertIn(phrase, t)
-        for stale in ("仍为 **0.1.0**", "尚未升版、未构建", "产品 0.2.0 wheel/Windows 未构建",
-                      "<PUBLISH_COMMIT>", "<PUBLISH_TAG>", "<RELEASE_URL>", "<WHEEL_SHA256>",
-                      "<WINDOWS_ZIP_SHA256>", "<EEXT_SHA256>", "尚未 commit/发布", "尚未上传 Release",
-                      "尚未发布 0.2.0", "v0.2.1 开发候选，尚未发布", "尚未打 `v0.2.1` tag",
-                      "尚未创建 GitHub Release"):
+        for stale in ("v0.2.2 已发布回填", "v0.2.2 已作为 unsigned prerelease 发布",
+                      "v0.2.1 已发布回填", "v0.2.1 修复候选已作为 unsigned prerelease（未签名 GitHub Pre-release）公开发行",
+                      "尚未打 `v0.2.1` tag", "尚未创建 GitHub Release", "仍为 **0.1.0**",
+                      "<PUBLISH_COMMIT>", "<RELEASE_URL>", "<WHEEL_SHA256>"):
             self.assertNotIn(stale, t)
         self.assertIn("6e9be39155794273e3c28d58944543b904e54903", t)
-        self.assertIn("真实嘉立创 EDA 客户端对 v0.3.2", t)
+        self.assertIn("真实嘉立创 EDA 客户端 v0.3.2 复验未执行", t)
         self.assertIn("正式最终 JSON", t)
-        self.assertIn("均未重测模型兼容性", t)
-        self.assertIn("11 个旧 easyeda 派生 fixture 目录", t)
-        self.assertIn("265 个文件", t)
+        self.assertIn("均未重测模型", t)
+        self.assertIn("11 个旧 easyeda 派生目录、265 个文件", t)
 
-    def test_source_metadata_release_identity_and_limitations_are_synchronized(self) -> None:
-        self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.2\.1"$')
-        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.2\.1"$')
+    def test_source_metadata_v022_candidate_and_limitations_are_synchronized(self) -> None:
+        self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.2\.2"$')
+        self.assertRegex(read("pyproject.toml"), r'(?m)^readme = "packaging/PYPI_README\.md"$')
+        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.2\.2"$')
         root = read("README.md")
         status = read("docs/RELEASE_STATUS.md")
+        notes = read("docs/RELEASE_NOTES.md")
+        acc = read("ACCEPTANCE.md")
+        ver = read("docs/final/product/VERSION_RELATIONS.md")
         candidate = read("packaging/windows/docs/CANDIDATE.txt")
-        self.assertIn("EPRJ3 Doctor Studio 0.2.1", candidate)
+        self.assertIn("EPRJ3 Doctor Studio 0.2.2", candidate)
         self.assertIn("unsigned prerelease", candidate)
-        self.assertNotIn("尚未公开发布", candidate)
-        self.assertNotIn("0.2.0 — 修复发行候选", candidate)
-        for t in (root, status, candidate):
-            self.assertIn("0.2.1", t)
+        self.assertNotIn("0.2.1", candidate)
+        for t in (root, status, notes, acc, ver):
+            self.assertIn("0.2.2", t)
+            self.assertIn("v0.2.1", t)
             self.assertNotIn("<PUBLISH_", t)
             self.assertNotIn("<WHEEL_SHA256>", t)
-        for phrase in ("v0.2.1 已作为 unsigned prerelease（未签名 GitHub Pre-release）公开发行",
-                       "36d5e0d5917a20dbd5409f51c18d130006722a7e",
-                       "1b4d4466b84b86e3429f8a019403856fb42d9b46", "486652121",
-                       "v0.2.1", "来源已确认",
-                       "11 个旧 easyeda 派生 fixture 目录", "265 个文件", "未关闭许可风险"):
+        for phrase in ("v0.2.2 代码/合规整改候选（unsigned prerelease 草案，尚未发布）",
+                       "packaging/PYPI_README.md", "旧 v0.2.1 wheel 不改",
+                       "1116", "unresolved=0", "approved_roots=12", "first_party_roots=5",
+                       "292", "52", "238 项", "27 文件", "7/7"):
             self.assertIn(phrase, root)
-        self.assertNotIn("实际仍为 `0.1.0`", root)
-        self.assertNotIn("v0.2.1 开发候选", root)
-        self.assertIn("discovered **1001**", status)
-        self.assertIn("passed **999**", status)
-        self.assertIn("a4dee41", status)
-        local_rebuild = "4c6a859403cac95ef0bbe0beccc50b032c3d43a28674737bc9653b67debd49bc"
-        self.assertIn(local_rebuild, status)
-        self.assertIn("不是已上传附件哈希", status)
-        self.assertIn("包内元数据/CANDIDATE 实测", status)
-        self.assertIn("wheel 隔离安装后", status)
-        acc = read("ACCEPTANCE.md")
-        for phrase in ("v0.2.1 修复候选已作为未签名 GitHub **Pre-release** 公开发行",
-                       "36d5e0d5917a20dbd5409f51c18d130006722a7e",
-                       "1b4d4466b84b86e3429f8a019403856fb42d9b46", "486652121",
-                       "discovered **1001**", "passed **999**",
-                       "FileVersion `0.2.1.0`、ProductVersion `0.2.1`", "NotSigned",
-                       "a4dee41", "50098405085", "FIX40 视频简介未改",
-                       "11 个旧 easyeda 派生 fixture 目录", "265 个文件"):
+        for phrase in ("v0.2.2 整改候选，尚未发布", 'readme = "packaging/PYPI_README.md"',
+                       "旧 v0.2.1 wheel 不改", "构建时冻结的预发布草案", "files_scanned=1116",
+                       "unresolved=0", "approved_roots=12", "first_party_roots=5",
+                       "292", "52", "238 项", "27 文件", "7/7", "1001", "999",
+                       "a4dee41", "50098405085", "REF_DANGLING"):
+            self.assertIn(phrase, status)
+        for phrase in ("v0.2.2 整改与候选发行说明（unsigned prerelease 草案，尚未发布）",
+                       "N-01", "14 项", "C-R09", "9 项", "v4", "raw_board_uuid",
+                       "snapshot_semantic_inconsistency", "packaging/PYPI_README.md",
+                       "旧 v0.2.1 wheel 不改", "1116", "unresolved=0",
+                       "292", "52", "7/7", "238 项", "27 个文件"):
+            self.assertIn(phrase, notes)
+        for phrase in ("v0.2.2 整改候选验收台账（unsigned prerelease 草案，尚未发布）",
+                       "test_v022_baseline_trust.py", "14 项", "test_v022_pin_classification.py", "9 项",
+                       "raw_board_uuid", "非有限", "snapshot_semantic_inconsistency",
+                       "1116", "unresolved=0", "approved_roots=12", "first_party_roots=5",
+                       "292", "52", "238 项", "27 文件", "7/7",
+                       "discovered **1001**", "passed **999**", "FileVersion `0.2.1.0`"):
             self.assertIn(phrase, acc)
-        self.assertIn("仍未清偿", acc)
-        ver = read("docs/final/product/VERSION_RELATIONS.md")
-        for phrase in ("v0.2.1 已作为 GitHub unsigned prerelease", "Python 包与 CANDIDATE",
+        for phrase in ("v0.2.2 代码/合规整改候选（unsigned prerelease 草案，尚未发布）",
+                       "packaging/PYPI_README.md", "旧 v0.2.1 wheel 不改",
                        "eprj3_doctor-0.2.1-py3-none-any.whl",
                        "f9d02857047e518308143e64d4b3aee863e703d111ae3f93587fd7c5aa2584c5",
                        "815b4ba9aebdf3463f047f4813f130b98b96147f4089d6e1ef5162a8117f5d4f",
-                       "a4dee41", "50098405085"):
+                       "a4dee41", "50098405085", "1116", "unresolved=0"):
             self.assertIn(phrase, ver)
-        self.assertIn(local_rebuild, ver)
-        self.assertIn("非上传资产", ver)
-        self.assertIn("不是 v0.2.1 的验证/构建/发布结果", read("docs/release/V0.2.0_RELEASE_NOTES.md"))
+        for text in (status, notes, acc, ver):
+            self.assertNotIn("v0.2.2 已发布回填", text)
+            self.assertNotIn("v0.2.2 已作为 unsigned prerelease 发布", text)
+        self.assertIn("不代表 v0.2.1 或后续 v0.2.2 的状态", read("docs/release/V0.2.0_RELEASE_NOTES.md"))
+        hist = read("docs/release/V0.2.1_RELEASE_NOTES.md")
+        self.assertIn("不是 v0.2.2", hist)
+        self.assertIn("旧 v0.2.1 wheel 不改", hist)
 
-    def test_release_notes_record_actual_v021_publication(self) -> None:
+    def test_release_notes_are_v022_rectification_draft(self) -> None:
         rn = read("docs/RELEASE_NOTES.md")
         self.assertEqual(rn.splitlines()[0],
-                         "# EPRJ3 Doctor Studio v0.2.1 公开发行说明（unsigned prerelease）")
-        for phrase in ("v0.2.1 已作为 GitHub **Pre-release（unsigned prerelease，未签名预发行）** 公开发行",
-                       "Release id `486652121`", "prerelease=true", "draft=false",
-                       "https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1",
-                       "36d5e0d5917a20dbd5409f51c18d130006722a7e",
-                       "1b4d4466b84b86e3429f8a019403856fb42d9b46",
+                         "# EPRJ3 Doctor Studio v0.2.2 整改与候选发行说明（unsigned prerelease 草案，尚未发布）")
+        for phrase in ("v0.2.2 代码/合规整改进行中，尚未发布", "**尚无** `v0.2.2` tag",
+                       "不声称 v0.2.2 最终全量验证、构建、EXE、wheel 或托管 CI 已通过",
+                       "最终发布身份、资产与验证数由 lead", "v0.2.1 历史公开发行说明",
+                       "packaging/PYPI_README.md", "旧 v0.2.1 wheel 不改",
+                       "静态版本为 **0.2.2**", "14 项", "9 项", "raw_board_uuid",
+                       "snapshot_semantic_inconsistency", "evidence/license_fixture_audit.json",
+                       "evidence/license_legacy_blocklist.json", "verify_provenance.py",
+                       "1116", "unresolved=0", "approved_roots=12", "first_party_roots=5",
+                       "292", "52", "docs/ai-runs-frozen-report-facts.json", "validate_ai_runs.py",
+                       "7/7", "238 项", "27 个文件", "privacy_withheld", "original_bytes_available",
+                       "不是法律意见", "旧历史", "未撤回", "不称“旧历史已清偿"):
+            self.assertIn(phrase, rn)
+        for stale in ("<PUBLISH_", "<WHEEL_SHA256>", "v0.2.2 已发布", "v0.2.2 已作为 unsigned prerelease"):
+            self.assertNotIn(stale, rn)
+        hist = read("docs/release/V0.2.1_RELEASE_NOTES.md")
+        self.assertIn("v0.2.1 历史公开发行说明（unsigned prerelease）", hist.splitlines()[0])
+        for phrase in ("486652121", "36d5e0d5917a20dbd5409f51c18d130006722a7e",
                        "f9d02857047e518308143e64d4b3aee863e703d111ae3f93587fd7c5aa2584c5",
                        "815b4ba9aebdf3463f047f4813f130b98b96147f4089d6e1ef5162a8117f5d4f",
-                       "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38",
-                       "717fdb045fb429ee8ae0d6112f61577a7a203296ab52e3b68a79b88d625cf08c",
-                       "31d22321b48641f4f559a8a646bd18fbd3f47c138b4ddae7f35555b7b490c46b",
-                       "discovered **1001**", "passed **999**", "12 个 fixtures 全 PASS",
-                       "清单 **244 项**", "config_changed", "baseline_content_hash_mismatch",
-                       "5105939df2f0c6041cc82c09090ff0b114192dbb90e193b5dd28d4152c6a3788",
-                       "8/8 声明视图", "NotSigned", "a4dee41", "50098405085", "REF_DANGLING",
-                       "v0.2.1 未重测模型兼容性", "正式最终 JSON 待产出",
-                       "11 个旧 easyeda 派生 fixture 目录", "265 个文件",
-                       "不得称全部替换/许可风险清零/已清偿"):
-            self.assertIn(phrase, rn)
-        for stale in ("草案", "尚未发布", "不是已发生的发行记录", "<PUBLISH_", "<WHEEL_SHA256>"):
-            self.assertNotIn(stale, rn)
-        hist = read("docs/release/V0.2.0_RELEASE_NOTES.md")
-        self.assertIn("v0.2.0 历史公开发行说明（unsigned prerelease）", hist.splitlines()[0])
-        self.assertIn("v0.2.0", hist)
-        self.assertIn("486568183", hist)
-        self.assertIn("不是 v0.2.1 的验证/构建/发布结果", hist)
-        self.assertNotIn("当前状态：** `competition-candidate-1`（CC1）已通过", hist)
-        self.assertIn("旧 CC1 历史材料", hist)
+                       "discovered **1001**", "passed **999**", "a4dee41", "50098405085",
+                       "11 个旧 easyeda 派生", "265 个文件", "244 项", "旧 v0.2.1 wheel 不改",
+                       "不是 v0.2.2"):
+            self.assertIn(phrase, hist)
+        hist0 = read("docs/release/V0.2.0_RELEASE_NOTES.md")
+        self.assertIn("v0.2.0 历史公开发行说明（unsigned prerelease）", hist0.splitlines()[0])
+        self.assertIn("不代表 v0.2.1 或后续 v0.2.2 的状态", hist0)
+        self.assertIn("旧 CC1 历史材料", hist0)
 
     def test_draft_is_historical_plan_with_actual_local_state_not_old_unbuilt_claims(self) -> None:
         t = read("docs/release/REPAIR_RELEASE_DRAFT.md")
@@ -244,7 +251,7 @@ class VersionTruthTests(unittest.TestCase):
             "sums": "841a781db7c3a6e8afd414d7ff3669040a182e1c44303f06551750c007f5633d",
         }
         for phrase in ("发布后回填与历史占位对照", "旧计划已由实际发布取代", "Release id `486568183`",
-                       "caa6932ca177d81c5841bf4b7c7a1f3716039ee8", "unsigned Pre-release",
+                       "caa6932ca177d81c5841bf4b7c7a1f3716039ee8", "unsigned prerelease",
                        "discovered 867 / passed 865", "证据段 PASS", "NotSigned", "真实 EDA 客户端 v0.3.2 未复验",
                        "FIX40 视频简介未改", "由 v0.2.0 替代声明"):
             self.assertIn(phrase, t)
@@ -310,13 +317,17 @@ class LicenseAndSourceTruthTests(unittest.TestCase):
         self.assertEqual(table, actual)
         self.assertIn("f79a2cf14f495b477ddd33e7205c0bb00fbc457a49e95e89bc102d43b3e2e405", notice)
         self.assertIn("a668643e08c6d991026fecf1694af8a3765411d681cabb1693e150ed1a358490", notice)
-        # 旧无明确许可样例的其他同源派生仍未清偿，文档不得把新增 MIT 样例写成许可清零。
+        # v0.2.2 当前树已按台账迁移；旧 v0.2.1 残余/旧历史风险仍须如实保留为历史，不称旧历史清零。
+        self.assertIn("approved_roots=12", read("THIRD_PARTY_NOTICES.md"))
+        self.assertIn("first_party_roots=5", read("THIRD_PARTY_NOTICES.md"))
         for rel in ("THIRD_PARTY_NOTICES.md", "README.md", "ACCEPTANCE.md",
                     "docs/RELEASE_STATUS.md", "docs/legal/THIRD_PARTY_PROVENANCE.md"):
             text = read(rel)
             with self.subTest(doc=rel):
                 self.assertIn("265", text)
-                self.assertIn("未清偿", text)
+                self.assertIn("旧", text)
+                self.assertIn("未撤回", text)
+                self.assertNotIn("当前树仍有 11 个旧 easyeda 派生", text)
         self.assertNotIn("许可风险已清零", read("README.md") + read("THIRD_PARTY_NOTICES.md"))
 
     def test_apache_license_facts_match_real_stored_file(self) -> None:
@@ -365,12 +376,13 @@ class LicenseAndSourceTruthTests(unittest.TestCase):
             self.assertRegex(t, r"未复验|未执行|尚未执行")
         self.assertIn("16 个文件条目 + 6 个目录项", prov)
         status = read("docs/RELEASE_STATUS.md")
+        history_v021 = read("docs/release/V0.2.1_RELEASE_NOTES.md")
         self.assertIn("NotSigned", status)
         self.assertNotIn("未构建 wheel/EXE", status)
-        self.assertIn("复用已在 v0.2.0 实测并发布过的同一扩展包", status)
         self.assertIn(eext_published, status)
-        self.assertIn(eext_rebuilt, status)
-        self.assertIn("不是已上传附件哈希", status)
+        for t in (history_v021,):
+            self.assertIn("复用", t)
+            self.assertIn(eext_published, t)
         for t in (audit,):
             self.assertIn(eext_published, t)
             self.assertIn(eext_rebuilt, t)
@@ -392,10 +404,11 @@ class LicenseAndSourceTruthTests(unittest.TestCase):
         self.assertIn(actual, (eext_published, eext_rebuilt))
         status = read("docs/RELEASE_STATUS.md")
         self.assertIn(eext_published, status)
-        self.assertIn(eext_rebuilt, status)
+        notices = read("THIRD_PARTY_NOTICES.md")
+        self.assertIn(eext_rebuilt, notices)
         if actual == eext_rebuilt:
             self.assertNotEqual(eext_published, eext_rebuilt)
-            self.assertIn("JSZip 写入当前时间戳", status)
+            self.assertIn("JSZip", notices)
         canonical = (REPO / "docs/legal/licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt").read_bytes()
         with zipfile.ZipFile(artifact) as z:
             files = [i for i in z.infolist() if not i.is_dir()]

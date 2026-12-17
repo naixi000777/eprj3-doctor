@@ -62,8 +62,8 @@ def _move_silk_onto_pad(board: Path) -> None:
     _mutate_file_lines(
         board / "pcb" / "PCB1.epcb2",
         lambda ls: [
-            l.replace('"x":261.2182,"y":230.3888', '"x":288.889,"y":284.33')
-            if '"id":"af904f310668056ee18"' in l
+            l.replace('"x":860,"y":620', '"x":860,"y":520')
+            if '"id":"1de0f43175bc7d3ee18"' in l
             else l
             for l in ls
         ],

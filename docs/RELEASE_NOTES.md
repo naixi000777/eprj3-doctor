@@ -1,56 +1,44 @@
-# EPRJ3 Doctor Studio v0.2.1 公开发行说明（unsigned prerelease）
+# EPRJ3 Doctor Studio v0.2.2 整改与候选发行说明（unsigned prerelease 草案，尚未发布）
 
 #嘉立创EDA AI生态热身赛
 
-> **实际发布状态：** v0.2.1 已作为 GitHub **Pre-release（unsigned prerelease，未签名预发行）** 公开发行。`prerelease=true`、`draft=false`；Release id `486652121`；地址 <https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1>。本文是实际发布后的正式发行说明；历史 v0.2.0 说明见 [v0.2.0 历史发行说明](release/V0.2.0_RELEASE_NOTES.md)，旧 CC1 材料仅作历史追溯。
+> **草案状态：v0.2.2 代码/合规整改进行中，尚未发布。** 目标是以 unsigned prerelease 形式发布修复版；当前**尚无** `v0.2.2` tag、Release URL、发布回执、已上传资产或最终 SHA256，也**不声称 v0.2.2 最终全量验证、构建、EXE、wheel 或托管 CI 已通过**。最终发布身份、资产与验证数由 lead 在冻结/实际发布后回填。上一已发布版本 v0.2.1 的实际发行记录已归档为 [v0.2.1 历史公开发行说明](release/V0.2.1_RELEASE_NOTES.md)；历史 v0.2.0 见 [v0.2.0 历史发行说明](release/V0.2.0_RELEASE_NOTES.md)。现行状态见[发布与证据状态](RELEASE_STATUS.md)。
 
-## 1. 版本、提交与 tag
+## 1. 版本、打包元数据与旧资产边界
 
-- 产品源码基线提交：`36d5e0d5917a20dbd5409f51c18d130006722a7e`，已推送到 `main`；该提交含 v0.2.1 运行时修复、测试/打包/CI 维护、文档与证据隐私撤回。
-- annotated tag `v0.2.1`：tag 对象 `1b4d4466b84b86e3429f8a019403856fb42d9b46`，解引用到 `36d5e0d5917a20dbd5409f51c18d130006722a7e`，已推送。
-- 本文档回填只记录已经发生的发布事实，不移动 `v0.2.1`/`v0.2.0` 标签，不替换已上传资产。tag 源 `36d5e0d…` 干净树本地全量 `verify.py --all` exit0；其首次托管 CI 未绿仅因两个测试跨平台假设，详见 §3；发布后 tests-only 维护提交 `a4dee41` 的托管 CI run `50098405085` 已全部 6 jobs 成功，不改产品运行时/已发布资产。
-- 产品版本：源码 `pyproject.toml`、`src/eprj3_doctor/__init__.py` 为 0.2.1；隔离 venv 安装的 Release wheel 实测 `__version__`/METADATA/CLI 均 0.2.1，31 个产品文件与 tag 提交逐字节一致、0 失配。
-- 扩展组件独立版本 v0.3.2；Project REAL 仍为历史 v2.1 内部研究材料（见限制）。v0.2.1 没有独立的新扩展版本号，复用已实测且扩展源码 diff 为空的 v0.3.2 包。
+- 当前源码静态版本为 **0.2.2**（`pyproject.toml`、`src/eprj3_doctor/__init__.py`）；这是整改候选版本号，不等于已构建、已 tag 或已发布。
+- **wheel 元数据根治**：`pyproject.toml` 的 `readme` 指向稳定包装说明 `packaging/PYPI_README.md`（产品简介、用法、兼容性、安全边界、项目链接、许可证，不含“尚未发布/待验证/当前阶段”等时间性状态）。v0.2.2 构建的 wheel 长描述应来自该稳定文档，避免根 README 的发布状态被冻结进包元数据；最终 METADATA/CLI/隔离安装仍须在冻结构建后实测。
+- **旧 v0.2.1 wheel 不改**：其版本字段 0.2.1 正确，但内嵌长描述是构建时冻结的预发布草案文本，属不可变历史附件；本次不修改 v0.2.1 wheel、tag、Release 或哈希，也不把该草案文字当作当前状态。
+- 目标发布类型为 unsigned prerelease；签名不作为本轮目标，最终 EXE/包的 Authenticode 状态须构建后实测，当前不填占位或假哈希。扩展若无改动按发布负责人决定复用既有已发布资产；当前没有 v0.2.2 Release 资产事实。
 
-## 2. 已发布资产（实际资产名/大小/digest）
+## 2. v0.2.2 整改范围（当前工作树，最终以冻结报告为准）
 
-下载以 [v0.2.1 Release 页面](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1) 为准；下表为已上传资产身份。
+- **N-01 基线真值与外部锚回归**：有 baseline 的断言只以经完整性/外部绑定验证的 `baseline["snapshot"]` 为 before 真值；运行时 `before_ir` 仅作诊断/一致性提示，不能因配置变化自动成为新真值。无 baseline 的兼容路径若声明外部锚，必须实际匹配 runtime before 快照；采购身份只有通过 full 外部绑定才可信，否则 `INCONCLUSIVE`/`baseline_full_anchor_required`，不得按未绑定新身份 PASS。合法 `ruleoff` 的 `config_changed` 与真实篡改 ERROR 继续区分。对应新矩阵 `tests/test_v022_baseline_trust.py` 含 14 项测试，覆盖默认/profile/config/项目配置与 CLI/Studio/MCP/API 入口；最终全量结果待收尾。
+- **C-R09 引脚确认精度**：仅 definite/internal/NC/set contradiction 或 multiset mismatch 才确认 `mismatch`；完整互换而第三个引脚悬空等证据不足保持 `INCONCLUSIVE`，不再升级为确认错接；原始顺序不影响结果。对应 `tests/test_v022_pin_classification.py` 9 项测试，最终执行结果以冻结复跑为准。
+- **P2 低风险语义清理**：`fix_contract` 语义投影 **v4** 纳入逻辑 `board_uuid`/`raw_board_uuid`，防止 `pcb_uuid` 不变时归属变化漏报；非有限坐标走 `INCONCLUSIVE`/`ERROR` 而非数值容差误判；物料类别/量纲自相矛盾记为 `snapshot_semantic_inconsistency`，不能 PASS。BOM 可选规范化状态与 launcher/demo 收尾由相关代理继续，最终报告据实补记。
+- **旧 AI 归档输出保持真实**：为保留历史输出对旧冻结样本的真实校验，新增 `docs/ai-runs-frozen-report-facts.json`，只保存派生位号/网络/token 事实，不复制工程字节或模型原文；`scripts/validate_ai_runs.py` 对这 4 个历史 fixture 使用冻结事实，不拿新派生样例重算冒充旧输出。历史矩阵/模型案例仍非新版本重测或官方认证。
 
-| 资产 | 大小（字节） | SHA256 |
-|---|---:|---|
-| `eprj3_doctor-0.2.1-py3-none-any.whl` | 296,378 | `f9d02857047e518308143e64d4b3aee863e703d111ae3f93587fd7c5aa2584c5` |
-| `EPRJ3-Doctor-Studio-Windows-x64.zip` | 20,326,801 | `815b4ba9aebdf3463f047f4813f130b98b96147f4089d6e1ef5162a8117f5d4f` |
-| `eprj3-doctor_v0.3.2.eext` | 69,382 | `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38` |
-| `eprj3-doctor-0.2.1-source.zip` | 18,555,885 | `717fdb045fb429ee8ae0d6112f61577a7a203296ab52e3b68a79b88d625cf08c` |
-| `SHA256SUMS.txt` | 395 | `31d22321b48641f4f559a8a646bd18fbd3f47c138b4ddae7f35555b7b490c46b` |
+## 3. 当前源码树许可与 provenance 整改
 
-- 扩展资产 `eprj3-doctor_v0.3.2.eext` 的大小与 SHA256 与 v0.2.0 Release 的历史附件一致：扩展源码 v0.2.0→v0.2.1 diff 为空，复用已实测的同一个 `.eext`；不把它伪称 v0.2.1 重新构建的新文件，也不扩大为真实 EDA 客户端已复验。
-- wheel/Windows/源码 ZIP/SHA256SUMS 均为 v0.2.1 Release 新上传资产；历史 v0.2.0 的哈希不用于本版。
+- 建立机器台账 `evidence/license_fixture_audit.json` 与 `evidence/license_legacy_blocklist.json`；`scripts/verify_provenance.py` 硬门禁已接入 `verify.py --all` 与 CI，支持 `--all-tree --release-zips`。当前树本地实测：`files_scanned=1116`、`unresolved=0`、`identical=0`、`modified_same_origin=0`、`approved_roots=12`、`first_party_roots=5`、`violations=0`（`--release-zips` 的实际新发行物复扫待最终构建后执行）。
+- **12 个 approved roots 均为明确 MIT**：原 `typec-breath-led`、`mit-example`，以及 10 个由 `mit-example` 重新派生的新样例（good-board、dfm-annular、dfm-clearance、dfm-testpoint、sch-pcb-mismatch、silk-over-pad、no-outline、dup-refdes、floating-net、multiboard-scope）。每个目录含独立 `NOTICE.md`（SPDX/来源/修改/哈希），是新字节、新 ID 的再派生，不是旧 easyeda 数据改名。
+- **5 个 first-party roots**：`drc-cases` 为自创合成 12 场景，另有 4 个原本项目自有最小样例（client-native-minimal、nc-minimal、real-boundary-fragmented-outline、real-boundary-malformed-fields），按项目 MIT 声明。
+- **迁移事实**：v0.2.1 发布树当时仍有 11 个旧 easyeda 派生目录、265 个文件等未清偿风险，属历史事实；v0.2.2 树中旧 10 个 board-shaped fixtures 的 292 个旧文件不再保留在当前树，上述 10 目录由 `scripts/build_synthetic_fixtures.py` 从 MIT `mit-example` 原创性再派生。`docs/closed-loop`/`docs/rc2-closed-loop` 的 4 个工程副本 52 个文件已从当前树移除，保留派生脚本/报告/哈希（`docs/closed-loop/` 的相关 manifest/hashes；`docs/rc2-closed-loop` 由脚本临时重建）。这消除的是当前 v0.2.2 树的旧数据依赖，不等于旧权利方授权或旧历史已清除。
+- **历史边界不撤回**：v0.2.0、v0.2.1 已发布 tags/Release 附件、Git 历史对象及历史 `rc3` 标签的 14 张无明确许可旗舰 PNG 仍保留旧内容/旧风险；未撤回旧 Release、未改旧 tag、未重写历史，不称“旧历史已清偿/已从所有归档清除”。本页是工程事实披露，不是法律意见。
 
-## 3. 本版内容与实际验证
+## 4. 当前树证据隐私整理（7/7 撤回）
 
-- **本版内容**：多板语义 Diff 作用域复合身份与全几何检漏；V3 非法载荷 schema 校验隔离与 DELETE_DOC 高低票归并；堆叠引脚完整状态/NC/歧义优先级与未知量纲 fail-closed；关规则演示配置变化 `config_changed` 与基线存储信任分离；BOM 分组按有效值/MPN 和物理 PCB 文档隔离；Studio 多板 Diff 分组与语义行键盘可访问性；CI/测试/打包输入加固；证据归档隐私撤回与明确 MIT 派生样例迁移。逐项设计与边界以实际源码、规范与测试为准，不扩大成所有软件缺陷或外部认证完成。
-- **干净树全量门禁（提交 `36d5e0d…`）**：`python scripts/verify.py --all` **exit 0**；离线 discovered **1001** / passed **999** / failed **0** / errors **0** / inconclusive **0** / skipped **2**（symlink 平台跳过），`Offline verification: PASS`；**12 个 fixtures 全 PASS**；证据段 `[ARCHIVED] Evidence integrity ... verified` PASS（SHA-256 清单 **244 项**、兼容矩阵覆盖/行元数据与 reconciliation 均通过）。官方 validator integration 缺 `validate-source.js` 为 SKIP、live EDA/模型调用未执行；这些结果不等同独立最终验收、真实客户端或全部平台/VM 验证。
-- **托管 CI 与发布后 tests-only 可移植性维护**：tag/发布源 `36d5e0d…` 首次 GitHub Actions 失败仅因两个测试跨平台假设：Linux `rglob` 选页顺序、MIT P1 fixture 上游图片悬空 BLOB 官方校验 `REF_DANGLING`；不否认其干净树本地全量 exit0，也不伪称 tag 自身托管 CI 首跑已绿。发布后 main 提交 `a4dee41` 仅改 `tests/test_parser.py` 与 `tests/test_v021_payload_schema.py`，不触产品运行时/已发布附件；GitHub Actions run `50098405085` @ `a4dee41` = `completed/success`，全部 6 jobs（`extension-verification`、ubuntu-latest Python 3.10/3.11/3.12、windows-latest Python 3.11、`upstream-compatibility`）成功。tag/资产未改。
-- **wheel 隔离安装与语义实测**：Release wheel 在隔离 venv 安装后 `__version__`/METADATA/CLI 均 0.2.1；独立实测关规则演示 `ruleoff` 得 **退出码 3 / INCONCLUSIVE**、T002 reason **`config_changed`**；真正篡改基线得 **退出码 2 / ERROR**、reason **`baseline_content_hash_mismatch`**。合法显式配置变化不误报基线篡改，真正基线篡改仍被拦截。
-- **Windows 洁净 HEAD 重建**：从 `36d5e0d…` 干净树重建的 `_build_info` 记 `dirty=false`、`dirty_files=0`、`core=0.2.1`、`tag=release-0.2.1`、inputs 59、`input_fingerprint=5105939df2f0c6041cc82c09090ff0b114192dbb90e193b5dd28d4152c6a3788`；两个主 EXE 的 FileVersion `0.2.1.0`、ProductVersion `0.2.1`，Authenticode **两 EXE `NotSigned`**；包内 CANDIDATE 为 v0.2.1 unsigned prerelease 口径，包内 1230 文件哈希/manifest 校验通过。
-- **内置 EXE API 实测**：实际启动内置 EXE API，8/8 声明视图符合预期：`material error` FAIL（1 finding）、`material fixed` PASS（0）、`material compare` PASS（0）、`connector compare` FAIL（1）、`connector before` PASS（0）、`fakefix deleted` FAIL（1）、`ruleoff` INCONCLUSIVE（3，T002 `config_changed`）、`moved` FAIL（1）。
-- **发布后维护**：v0.2.0 发布后先有文档回填，随后 CI、测试、打包可移植性维护**无运行时变化、含 CI/测试/打包维护**，不改已发布资产（不是仅 docs-only）；再进入包含运行时修复的 v0.2.1。v0.2.1 的源码/资产固定后，后续文档回填不改产品运行时或已上传附件。
+- 在 v0.2.1 已撤回 google raw 的基础上，v0.2.2 再撤回其余 6 份脱敏前 raw（closed-loop 2、eda-evidence 2、verify-evidence 2）。当前 `evidence/reconciliation.json` **7/7** 脱敏条目全部 `privacy_withheld: true`、`original_bytes_available: false`、非空 `privacy_reason`；旧 `old_sha256` 仅作 legacy/账本摘要锚，7 份已脱敏当前副本保持原字节并独立绑定 `new_sha256`。
+- 当前 `evidence/checksums.sha256` **238 项**（v0.2.1 为 244 项），`evidence/archive/**` 共 **27 个文件**＝24 个 RC3 重跑前原件＋2 个 legacy 版本锚＋`.gitattributes`；`archive/pre-publication/` 不再有 raw 文件。门禁正负回归含原路径/改名复制/原字节异名复现失败，细则见 [evidence/README.md](../evidence/README.md) 与 [证据对账](../evidence/RECONCILIATION.md)。
+- **旧历史不可保证撤回**：旧 Git 历史对象/提交/tag（含 v0.2.1 与更早）与已发布旧附件/源码包/缓存可能仍含原始字节；本次未重写历史、未改旧 tag、未撤回旧 Release，不称已从所有历史或外部分发清除。
 
-## 4. 明确保留的限制与未完成项（发布不消除）
+## 5. 验证状态与待回填（不预填 v0.2.2 结果）
 
-1. **unsigned prerelease**：Windows 主程序与 CLI 两 EXE 实测 `NotSigned`，无受信代码签名/可信时间戳；签名不列为 v0.2.1 目标，不称已签名、正式稳定版或全部独立验收完成。
-2. **真实 EDA 客户端 v0.3.2 未复验**：v0.2.1 Release 复用与 v0.2.0 相同的已发布 `.eext`（扩展源码 diff 为空），但未在真实嘉立创 EDA 客户端重新安装验证 v0.3.2；旧 v0.3.1 的 V4.1.123 历史记录不能套给 v0.3.2；扩展广场上架未由本仓库宣称。
-3. **未做独立干净 Windows 10/11 虚拟机最终验收**：本次完成的是从干净提交重建 Windows 包、版本资源/签名实测、包完整性/哈希及内置 EXE API 8/8 视图，不替代独立干净 VM 的完整端到端验收。
-4. **v0.2.1 未重测模型兼容性**：CC1 后的 4 输入/28 份加工回答仅是作者经第三方渠道调用后整理的诊断案例，渠道返回型号未经上游独立认证，原始完整回执未公开；不等同任何厂商官方认证，不代表 v0.2.0 或 v0.2.1 兼容，也不宣称全部兼容、通用准确率或官方认证。
-5. **Project REAL 正式最终 JSON 待产出**：V2.1 是内部研究加工展示，不可全量复现；冻结规格/基线、交付副本、原始 runs/workspaces、官方原始回执未公开；内部新核心摘要 75/8/2、十次 8 FAIL+2 INC 不是最终独立验收，也不是 v0.2.0/v0.2.1 发布验收。T06 披露较完整、T03 仅较弱披露旧 DeviceName 链接且未点名 PARTTYPE，原始报告未公开，只按加工审计引文强度；不据此作全量认证或隐瞒判定。
-6. **许可仍未全部闭合（v0.2.1 发布后未清偿残余风险）**：`typec-breath-led` 作者 MIT/来源已统一；旧 easyeda 独立样例在 v0.2.0 发布时无明确许可，v0.2.1 已删除旧 `tests/fixtures/eprj3-example` 独立目录并新增明确 MIT 派生 `tests/fixtures/mit-example`、迁移相关引用；但专项逐 SHA256 审计发现当前发布树仍有 **11 个旧 easyeda 派生 fixture 目录、265 个文件与无明确许可旧例逐字节相同且无 NOTICE**（good-board/project、dfm-testpoint 各 13；dfm-annular、dfm-clearance、sch-pcb-mismatch、silk-over-pad、no-outline、dup-refdes、floating-net 各 12；drc-cases 12 场景 144；multiboard-scope 约 11+）。**当前仅 `typec-breath-led` 与 `mit-example` 来源已确认；残余派生待权利方确认/重派生，不得称全部替换/许可风险清零/已清偿**；详见[第三方声明](../THIRD_PARTY_NOTICES.md)与[来源事实](legal/THIRD_PARTY_PROVENANCE.md) §2.2，不混写为已取得旧权利方许可。历史 `rc3` 标签仍有 14 张未明确许可的旗舰布局 PNG、Git 历史保留，**未清偿**，未撤回旧 rc3 归档或重写历史；P01/P03 强互惠设计源不随包分发。历史 v0.2.0 扩展 v0.3.2 内嵌 Apache 全文仅属该历史资产事实，不代表许可全部确认。
-7. **FIX40 视频简介未改**：B 站历史视频及简介保留原发布素材，简介中的旧版本/旧口径未更新为 v0.2.0 或 v0.2.1；不把历史视频当作 v0.2.1 签名、模型重测或全部验收证据。
-8. **历史 CC1/旧附件**：旧 `competition-rc1` Release（id `485689953`）原 tag/附件保留未撤，正文已加历史预发行/已知缺陷/由 v0.2.0 替代声明；旧 CC1 686/643 等项目方数字只属历史，不与 v0.2.0 的 867/865/2 或 v0.2.1 的 1001/999/2 skip 混算。
-9. 离线有限 DFM 不替代完整官方 DRC/实物验证；官方 validator integration 因缺脚本 SKIP、live EDA/模型未跑；未签名、真实客户端、干净 VM 等限制不因发布说明而消失。
+- 当前工作树本地已执行并在收尾复核的专项事实：`python scripts/verify_evidence.py` 成功（238 文件、矩阵与 reconciliation OK）；`python scripts/verify_provenance.py --all-tree` 输出 `[PROVENANCE] files_scanned=1116 unresolved=0 identical=0 modified_same_origin=0 approved_roots=12 first_party_roots=5`、`RESULT: PASS violations=0`。这些是整改阶段局部验证，不替代最终发布门禁。
+- **待 lead 最终冻结/构建后回填**：v0.2.2 冻结构建 commit 与 annotated tag 对象、Release id/URL/`prerelease`/`draft`、5 类资产的真实大小与 SHA256、干净树全量 `verify.py --all` 计数及证据/许可/隐私门禁结果、wheel 隔离安装 METADATA/CLI、Windows `_build_info`/版本资源/Authenticode 实测/包内 1230 清单、内置 EXE 8/8 视图、`verify_provenance.py --all-tree --release-zips`、托管 CI 的实际 run 状态。未执行/未产出前保持“待实测”，不沿用 v0.2.1 的 1001/999/2、244 项或旧资产哈希。
+- 保留边界：模型兼容性仍为 CC1 加工诊断案例、未经独立认证，**不等同任何厂商官方认证**，v0.2.2 未重测模型；Project REAL 仍是内部研究展示、不可全量复现、正式最终 JSON 待产出、非 v0.2.2 发布验收；真实 EDA 客户端 v0.3.2 复验未执行，独立干净 Windows 虚拟机最终验收未完成；FIX40 视频简介未改；扩展广场上架未宣称。有限离线 DFM 不替代官方完整 DRC/实物验证，官方 validator 缺脚本或 live 项仍记 SKIP/NOT RUN。
 
-## 5. 现行入口与证据
+## 6. 历史发布入口（不是 v0.2.2 当前发布事实）
 
-- 现状与资产身份唯一口径：[发布与证据状态](RELEASE_STATUS.md)；验收台账：[ACCEPTANCE](../ACCEPTANCE.md)；版本关系：[VERSION_RELATIONS](final/product/VERSION_RELATIONS.md)。
-- 证据归档隐私：当前树/当前清单已撤回含未脱敏用户目录路径的 raw（旧哈希只作历史锚，244 项清单）；旧 raw 仍可能存在于未重写的 Git 历史对象或旧冻结附件，本声明不扩大为历史对象清除。详见[证据对账](../evidence/RECONCILIATION.md)与 [evidence/README.md](../evidence/README.md)。
-- 历史材料：[v0.2.0 历史发行说明](release/V0.2.0_RELEASE_NOTES.md)、[CC1 预发行记录](final/release/RELEASE_CANDIDATE.md)、[CC1 历史验收记录](final/product/ACCEPTANCE_TABLE.md)、[CC1 加工诊断案例归档](cc1-matrix/README.md)。
+- **v0.2.1** 已作为 unsigned prerelease 发布（提交 `36d5e0d5917a20dbd5409f51c18d130006722a7e`、tag 对象 `1b4d4466b84b86e3429f8a019403856fb42d9b46`、Release id `486652121`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.1>），其实际资产、1001/999/2 验证、托管 CI（tag 首跑测试跨平台问题及 `a4dee41` tests-only 维护后 green）与当时残余风险均见 [v0.2.1 历史公开发行说明](release/V0.2.1_RELEASE_NOTES.md)；旧 wheel 内置草案长描述、旧树许可残余（11 目录/265 文件等）及旧隐私原件均未追改。
+- **v0.2.0** 历史说明见 [v0.2.0 历史发行说明](release/V0.2.0_RELEASE_NOTES.md)；CC1 历史材料见 [CC1 预发行记录](final/release/RELEASE_CANDIDATE.md)、[CC1 历史验收记录](final/product/ACCEPTANCE_TABLE.md)、[CC1 加工诊断案例归档](cc1-matrix/README.md)。

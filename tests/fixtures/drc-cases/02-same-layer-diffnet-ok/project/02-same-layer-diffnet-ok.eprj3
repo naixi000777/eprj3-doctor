@@ -1,0 +1,14 @@
+{
+  "name": "original-synthetic-02-same-layer-diffnet-ok",
+  "format": "folder",
+  "boards": [],
+  "profile": {
+    "boards": {},
+    "schematics": {},
+    "sheets": {},
+    "pcbs": {},
+    "panels": {},
+    "simSchematics": {},
+    "simulations": {}
+  }
+}

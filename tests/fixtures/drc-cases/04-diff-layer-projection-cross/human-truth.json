@@ -1,11 +1,10 @@
 {
   "expected": "clean",
   "pair_ids": [
-    "c04_a",
-    "c04_b"
+    "s04_vcc",
+    "s04_gnd"
   ],
-  "geometry_note": "层1 VCC 横线 × 层2 GND 竖线，投影相交但层不相交 → 无间距违规",
+  "geometry_note": "层1 VCC 横线与层2 GND 竖线投影相交，导电层无交集",
   "truth_source": "human_constructed",
-  "requirement_mm": 0.102,
-  "gap_mm": 0.0
+  "requirement_mm": 0.102
 }
