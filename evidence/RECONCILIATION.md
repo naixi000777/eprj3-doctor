@@ -14,10 +14,10 @@
 | 分类 | 文件数 | 性质 | 旧版本锚 | 当前字节来源 |
 |---|---:|---|---|---|
 | A. RC3 同路径重跑覆盖 | 24 | **重新采集**（Gemini/Kimi/Qwen 各 4 组：JSON + Markdown）；旧 RC2 原始记录被新回执覆盖 | `d975319` | `9b35fe5`（RC3 模型矩阵重跑） |
-| B. 公开发布前脱敏 | 7 | **脱敏后处理**（仅机器路径→占位符，逐字节替换前后全等，判定/数值/回执标识不变） | 见逐项表（各文件最后原样提交） | `6e9be39`（公开发布候选） |
+| B. 公开发布前脱敏 | 7 | **脱敏后处理**（仅机器路径→占位符，逐字节替换前后全等，判定/数值/回执标识不变）；v0.2.1 隐私修复后账本仍 7 项，但**当前仅 6 个 raw 原件在档，另 1 项显式隐私撤回** | 见逐项表（各文件最后原样提交） | `6e9be39`（公开发布候选） |
 | 纯误记/换行/编码导致的内容变化 | 0 | 未发现 | — | — |
 
-结论：43 条诊断中，31 条 `MISMATCH` 对应 31 个文件真实内容变化（24 个重新采集 + 7 个脱敏后处理）；另 12 条 `MATRIX MISMATCH` 是同一批重跑文件在旧矩阵中的哈希影子。根因不是校验器误报，而是清单与矩阵登记没有随两类后继而更新。
+结论：43 条诊断中，31 条 `MISMATCH` 对应 31 个文件真实内容变化（24 个重新采集 + 7 个脱敏后处理）；另 12 条 `MATRIX MISMATCH` 是同一批重跑文件在旧矩阵中的哈希影子。根因不是校验器误报，而是清单与矩阵登记没有随两类后继而更新。上表的 31 是原始对账账本项数，不因 v0.2.1 对其中 1 份脱敏前 raw 的隐私撤回而删除历史对账项或改写旧哈希。
 
 ## 3. A 类：RC3 重跑原位覆盖（24 文件，重新采集）
 
@@ -56,9 +56,9 @@
 
 A 类完整归档原件路径统一为：`evidence/archive/rc2-pre-rc3/{原相对路径}`（例如 `evidence/archive/rc2-pre-rc3/docs/ai-runs/`）。每项 `anchor_commit` 为 `d97531906990f52455fe844a3feaf52aadf2fa2f`，`current_source_commit` 为 `9b35fe559f711015548f10874310ffcdf705c154`。
 
-## 4. B 类：公开发布前路径脱敏（7 文件，后处理）
+## 4. B 类：公开发布前路径脱敏（7 文件后处理核验；当前 6 个 raw 在档 + 1 个隐私撤回）
 
-`6e9be39` 为公开发布候选把开发者机器绝对路径替换为占位符。逐文件用旧/新 UTF-8 文本做替换后全等比较（`path_only_verified: true`），替换之外所有字节与判定一致；没有重新调用模型、没有重算指标。
+`6e9be39` 为公开发布候选把开发者机器绝对路径替换为占位符。逐文件用旧/新 UTF-8 文本做替换后全等比较（`path_only_verified: true`），替换之外所有字节与判定一致；没有重新调用模型、没有重算指标。当时把脱敏前 raw 原样归档以便追溯；**v0.2.1 隐私修复发现其中 `google-adapter-identity.txt` 的 raw 第 16 行保留未脱敏本机用户目录路径，已把该 raw 从当前归档目录和当前 SHA-256 清单移除，仅保留 legacy/账本中的旧哈希摘要锚、账本隐私标记和已脱敏当前文件**。其他 6 个 raw 仍原样在档并继续硬校验；旧 raw 可能仍留在未重写的 Git 历史对象/已发布冻结附件，本修复不声称清除历史对象。
 
 | # | 当前文件 | 旧 SHA-256（脱敏前） | 当前 SHA-256（脱敏后） | 原样锚点 | 脱敏内容与核验 |
 |---:|---|---|---|---|---|
@@ -70,8 +70,8 @@ A 类完整归档原件路径统一为：`evidence/archive/rc2-pre-rc3/{原相�
 | 6 | `docs/verify-evidence/inspector-check-bad.json` | `498e18042e70d785ce9eae39c536242fe978f0729169fcaee44867c605a6e40e` | `e53754f9fb1ea0f254aa1b5071f86318cb09e2f3db0452ddc6f1437f08eb24da` | `fdbf72f` | content[0].text 内嵌报告 project.root_dir/index_file 的工作区前缀替换为 <workspace>（2 处）；仅脱敏路径，isError/判定不变。 |
 | 7 | `docs/verify-evidence/inspector-check-good.json` | `f8ce811bace7a7728b5df0c27c4d1c18ed2a5c0cbd64258da2c7fac8b7a6cdfc` | `afe145cf57246fdb1d8e5e6ee45b162469e7ab90cf7ac8237ae9cd36ac81bf1c` | `fdbf72f` | content[0].text 内嵌报告 project.root_dir/index_file 的工作区前缀替换为 <workspace>（2 处）；仅脱敏路径，isError/判定不变。 |
 
-- 脱敏前原始件统一归档在 `evidence/archive/pre-publication/{原相对路径}`；每项 `current_source_commit`=`6e9be39155794273e3c28d58944543b904e54903`。
-- 这 7 个文件的“候选当前证据”是脱敏后字节，因此清单绑定当前脱敏件；原始件仅作历史追溯，不伪称当前目录仍是脱敏前版本。
+- 仍存的 6 个脱敏前 raw 原件归档在 `evidence/archive/pre-publication/{原相对路径}`；每项 `current_source_commit`=`6e9be39155794273e3c28d58944543b904e54903`。`google-adapter-identity.txt` 的账本条目 `category=redaction_home_path`、`old_sha256=f9b632…f379`（完整值见 JSON）与 `archived_original` 历史路径字符串保留作历史锚，但新增 `privacy_withheld: true`、`original_bytes_available: false`、非空 `privacy_reason`；`old_sha256` 不再宣称有可取得的当前归档原件，不得用脱敏后字节或其他文件冒充旧哈希。
+- 这 7 个文件的“候选当前证据”是脱敏后字节，因此当前清单绑定当前脱敏件；6 个在档 raw 仅作历史追溯，1 个隐私撤回 raw 不再随当前树提供。当前 `evidence/checksums.sha256` 共 **244 项**（原 245 项仅移除该 raw 行，其余哈希行未改写）；`reconciliation.json` 仍 31 条逐项账本，其中仅该条 `privacy_withheld=true`。约束与放回 raw 的负向门禁见 [evidence/README.md](README.md)。
 
 ## 5. 兼容矩阵重建（`docs/compat-manifest.json`）
 
@@ -83,14 +83,15 @@ A 类完整归档原件路径统一为：`evidence/archive/rc2-pre-rc3/{原相�
 
 ## 6. 重建后的可验证闭环
 
-- `evidence/archive/`：31 个历史原始件 + 旧 RC2 清单/旧矩阵快照；`evidence/archive/.gitattributes` 以 `* binary` 保护历史原始字节不被行尾转换。
-- `evidence/reconciliation.json`：31 项逐文件账本（旧/新完整 SHA-256、分类、归档原件路径、版本锚、重跑元数据/脱敏说明）与矩阵对照。
-- `evidence/checksums.sha256`：对当前受管证据、所有归档原件与版本锚重新生成；旧值先经账本门禁核对才更新，不是裸 `--write` 抹平。
-- `scripts/verify_evidence.py`：校验文件存在/缺失/篡改/未登记/重复之外，还校验：(1) 旧→新每项变更必须有账本且旧哈希=归档原始件、新哈希=当前文件、31 项无漏记；(2) 矩阵无幻影/未登记/缺格/重复格，计数由真实行复算，行内哈希与重跑元数据由当前归档独立复算匹配；(3) `--write` 遇未入账的既有哈希变化会拒绝写入。
+- `evidence/archive/`：**30 个当前仍存的历史原始件**（24 个 RC2 重跑前原件 + 6 个仍存的脱敏前 raw）+ 1 项已撤回 raw 的历史摘要锚（不再有文件）+ 旧 RC2 清单/旧矩阵快照；`evidence/archive/.gitattributes` 以 `* binary` 保护历史原始字节不被行尾转换，当前归档案卷共 33 个文件（另含 `.gitattributes`、旧清单、旧矩阵）。
+- `evidence/reconciliation.json`：31 项逐文件账本（旧/新完整 SHA-256、分类、归档原件路径、版本锚、重跑元数据/脱敏说明）与矩阵对照；其中 `google-adapter-identity.txt` 显式标记 `privacy_withheld: true`、`original_bytes_available: false`、非空 `privacy_reason`，其余 30 项不豁免原件要求。
+- `evidence/checksums.sha256`：对当前仍存受管证据、原档原件与版本锚维护的 244 项清单；v0.2.1 隐私修复仅移除 1 行 raw，旧值先经账本门禁核对才更新，不是裸 `--write` 抹平。当前已脱敏 `docs/ai-runs/google-adapter-identity.txt` 仍绑定 `3e5d8c5…71c3`。
+- `scripts/verify_evidence.py`：校验文件存在/缺失/篡改/未登记/重复之外，还校验：(1) 旧→新每项变更必须有账本且新哈希=当前文件、31 项无漏记；旧哈希=归档原始件对 30 项成立，隐私撤回的 1 项只核对 legacy 旧摘要锚并强制 raw 不存在（存在即失败，即使哈希正确也报隐私冲突），不得伪造旧哈希；(2) 矩阵无幻影/未登记/缺格/重复格，计数由真实行复算，行内哈希与重跑元数据由当前归档独立复算匹配；(3) `--write` 遇未入账的既有哈希变化会拒绝写入，仅允许显式隐私撤回条目对应的清单行被移除且旧摘要必须等于账本 `old_sha256`。
 - `.github/workflows/ci.yml`：发布门禁实际执行 `python scripts/verify.py --all`（含真实仓库 `scripts/verify_evidence.py`），另加扩展 `npm run verify` job（以最终扩展脚本为准）；回归测试同时校验真实清单/矩阵并做临时目录篡改负向测试。
 
 ## 7. 边界与需同步口径
 
 - 本次保存的是历史原件与可验证字节绑定，不新增外部模型调用，不把 RC3 的 12 组重跑包装成 6 厂商全部同版本重测，也不把中转通道称为官方直连认证。
+- **隐私撤回边界**：当前仓库/当前归档不再携带 `google-adapter-identity.txt` 的未脱敏 raw；旧摘要仍作为历史锚保留、未改写，已脱敏当前文件未改。该撤回不重写 Git 历史、不撤回已发布冻结附件，也不等于“所有旧字节从所有历史位置清除”；如未来重写仓库历史/发布新证据包须另行评估。
 - `docs/rc3/MODEL_MATRIX_RC3.md`、README/发布说明等等对外文档由 `docs-fixes`/lead 同步：旧 RC2 被覆盖的 24 文件只存在于证据归档，当前目录对应字节是 RC3 重跑；旧矩阵仅历史归档，当前矩阵为混合版本。
 - 本机运行环境缺少的外部 live 项（真实 EDA 客户端、付费模型 API）在 `verify.py --all` 仍只记 SKIP/NOT RUN，不作为 PASS，也不伪造实时复测。

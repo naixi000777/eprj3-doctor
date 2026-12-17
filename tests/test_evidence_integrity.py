@@ -3,8 +3,9 @@
 两层覆盖：
 1. 临时目录负向测试：缺失/篡改/未登记/重复/坏清单、真实清单篡改副本、
    对账账本缺项/原始件损坏、--write 门禁、矩阵悬浮/未登记/缺格/计数/过期行；
-2. 真实仓库回归：当前清单、兼容矩阵、31 项对账账本必须通过，当前矩阵与生成器
-   全量复算一致，CI 必须实际调用仓库证据门禁（不是只测函数）。
+2. 真实仓库回归：当前 244 项清单、兼容矩阵、31 项对账账本必须通过；其中 30 项原件
+   仍在，1 项为显式隐私撤回（raw 必须不存在且不得留在清单）；当前矩阵与生成器全量
+   复算一致，CI 必须实际调用仓库证据门禁（不是只测函数）。
 """
 
 from __future__ import annotations
@@ -15,6 +16,9 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -157,6 +161,66 @@ class RepositoryEvidenceTest(unittest.TestCase):
             },
         )
 
+    def test_real_repository_privacy_withdrawal_and_remaining_gates(self) -> None:
+        """v0.2.1：仅显式隐私撤回的 1 项 raw 消失/移出清单；其余 30 原件、6 脱敏原件、
+        已脱敏当前文件与 244 项清单哈希仍逐项硬校验。"""
+        checksums, rels, issues = ve.parse_manifest(ve.MANIFEST)
+        self.assertEqual(issues, [])
+        self.assertEqual(len(rels), 244)
+        self.assertEqual(len(checksums), 244)
+        rec = json.loads((REPO_ROOT / "evidence" / "reconciliation.json").read_text(encoding="utf-8"))
+        entries = rec["entries"]
+        self.assertEqual(len(entries), 31)
+        by_current = {e["path"]: e for e in entries}
+        target_path = "docs/ai-runs/google-adapter-identity.txt"
+        raw_rel = "evidence/archive/pre-publication/docs/ai-runs/google-adapter-identity.txt"
+        e = by_current[target_path]
+        self.assertEqual(e["category"], "redaction_home_path")
+        self.assertEqual(e["old_sha256"], "f9b6327ce484da9c41835cf5643c0fcccae004da2196d78483653b32e661f379")
+        self.assertTrue(e["privacy_withheld"] is True)
+        self.assertTrue(e["original_bytes_available"] is False)
+        self.assertIsInstance(e["privacy_reason"], str)
+        self.assertTrue(e["privacy_reason"].strip())
+        self.assertEqual(e["archived_original"], raw_rel)
+        raw = REPO_ROOT / raw_rel
+        self.assertFalse(raw.exists())
+        self.assertFalse(raw.is_symlink())
+        self.assertNotIn(raw_rel, checksums, "隐私撤回 raw 不得仍在当前校验清单")
+        self.assertEqual(len([x for x in entries if x.get("privacy_withheld") is True]), 1)
+
+        # 已脱敏 current 文件仍是当前证据，继续绑定新哈希。
+        current = REPO_ROOT / target_path
+        self.assertTrue(current.is_file())
+        self.assertEqual(ve.sha256(current), e["new_sha256"])
+        self.assertEqual(checksums[target_path], e["new_sha256"])
+
+        # 其余 30 条（含其余 6 个脱敏前 raw）一个都不能少、不能改哈希。
+        still_present = [x for x in entries if x.get("privacy_withheld") is not True]
+        self.assertEqual(len(still_present), 30)
+        for x in still_present:
+            ap = REPO_ROOT / x["archived_original"]
+            self.assertTrue(ap.is_file(), x["archived_original"])
+            self.assertEqual(ve.sha256(ap), x["old_sha256"], x["archived_original"])
+            self.assertIn(x["archived_original"], checksums)
+        other_redaction_raws = [
+            x for x in still_present if x["category"].startswith("redaction_")
+        ]
+        self.assertEqual(len(other_redaction_raws), 6)
+        archive_files = [p for p in (REPO_ROOT / "evidence" / "archive").rglob("*") if p.is_file()]
+        self.assertEqual(len(archive_files), 33)  # 24 RC2 raw + 6 pre-publication raw + 2 legacy + .gitattributes
+
+    def test_real_verifier_cli_reports_244_files_and_exit_zero(self) -> None:
+        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+        proc = subprocess.run(
+            [sys.executable, str(REPO_ROOT / "scripts" / "verify_evidence.py")],
+            cwd=REPO_ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn(
+            "evidence integrity OK (244 files; compat matrix coverage/rows verified; reconciliation OK)",
+            proc.stdout,
+        )
+
     def test_current_matrix_records_mixed_run_sets_and_channel_change(self) -> None:
         m = json.loads((REPO_ROOT / "docs" / "compat-manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(m["schema_version"], 1)
@@ -252,11 +316,22 @@ class ReconciliationGateTest(unittest.TestCase):
     def _check(self) -> list[str]:
         return ve.check_reconciliation(self.repo, self.reconciliation)
 
-    def _run_write(self) -> tuple[int, str]:
+    def _run_write(self, targets: list[str] | None = None) -> tuple[int, str]:
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            rc = ve.write_manifest(self.repo, self.manifest, ["ev"], self.reconciliation)
+            rc = ve.write_manifest(self.repo, self.manifest, targets if targets is not None else ["ev"], self.reconciliation)
         return rc, out.getvalue()
+
+    def _withhold_original(self, *, remove_raw: bool = True) -> None:
+        entry = self.rec["entries"][0]
+        entry.update({
+            "privacy_withheld": True,
+            "original_bytes_available": False,
+            "privacy_reason": "test fixture: original contains a private machine path",
+        })
+        if remove_raw:
+            (self.repo / self.archived_rel).unlink()
+        self._save_rec()
 
     def test_valid_ledger_passes(self) -> None:
         self.assertEqual(self._check(), [])
@@ -281,6 +356,103 @@ class ReconciliationGateTest(unittest.TestCase):
         (self.repo / self.archived_rel).unlink()
         bad = self._check()
         self.assertIn(f"RECONCILIATION MISSING_ORIGINAL {self.rel} -> {self.archived_rel}", bad)
+
+    def test_privacy_withheld_missing_original_is_allowed(self) -> None:
+        self._withhold_original()
+        self.assertEqual(self._check(), [])
+
+    def test_privacy_withheld_but_raw_still_present_is_error(self) -> None:
+        self._withhold_original(remove_raw=False)
+        bad = self._check()
+        self.assertIn(
+            f"RECONCILIATION PRIVACY_WITHHELD_BUT_PRESENT {self.rel} -> {self.archived_rel}", bad
+        )
+
+    def test_privacy_withheld_present_raw_wrong_hash_reports_both_errors(self) -> None:
+        self._withhold_original(remove_raw=False)
+        (self.repo / self.archived_rel).write_bytes(self.old + b"leaked-different-bytes")
+        bad = self._check()
+        self.assertIn(
+            f"RECONCILIATION PRIVACY_WITHHELD_BUT_PRESENT {self.rel} -> {self.archived_rel}", bad
+        )
+        self.assertIn(f"RECONCILIATION ORIGINAL_SHA_MISMATCH {self.rel}", bad)
+
+    def test_privacy_withheld_requires_original_bytes_unavailable_false(self) -> None:
+        self._withhold_original()
+        for bad_value in (True, None, "false", 0):
+            with self.subTest(bad_value=bad_value):
+                entry = self.rec["entries"][0]
+                if bad_value is None:
+                    entry.pop("original_bytes_available", None)
+                else:
+                    entry["original_bytes_available"] = bad_value
+                self._save_rec()
+                bad = self._check()
+                self.assertIn(
+                    f"RECONCILIATION PRIVACY_FLAG_INVALID {self.rel} original_bytes_available", bad
+                )
+
+    def test_privacy_withheld_requires_nonempty_reason(self) -> None:
+        self._withhold_original()
+        for bad_value in ("", "   ", None, 123):
+            with self.subTest(bad_value=bad_value):
+                entry = self.rec["entries"][0]
+                if bad_value is None:
+                    entry.pop("privacy_reason", None)
+                else:
+                    entry["privacy_reason"] = bad_value
+                self._save_rec()
+                bad = self._check()
+                self.assertIn(f"RECONCILIATION PRIVACY_REASON_MISSING {self.rel}", bad)
+
+    def test_privacy_flag_must_be_boolean_and_unavailable_alone_not_enough(self) -> None:
+        self._withhold_original()
+        for bad_value in ("true", 1, None):
+            with self.subTest(bad_value=bad_value):
+                entry = self.rec["entries"][0]
+                if bad_value is None:
+                    entry.pop("privacy_withheld", None)
+                else:
+                    entry["privacy_withheld"] = bad_value
+                self._save_rec()
+                bad = self._check()
+                if bad_value is None:
+                    # privacy_withheld 字段缺失时，仅有 original_bytes_available=false 也不构成例外。
+                    self.assertIn(
+                        f"RECONCILIATION PRIVACY_FLAG_INVALID {self.rel} original_bytes_available", bad
+                    )
+                else:
+                    self.assertIn(f"RECONCILIATION PRIVACY_FLAG_INVALID {self.rel} privacy_withheld", bad)
+                # 未显式 privacy_withheld=true 时仍按普通原件缺失硬失败。
+                self.assertIn(f"RECONCILIATION MISSING_ORIGINAL {self.rel} -> {self.archived_rel}", bad)
+
+    def test_privacy_withheld_false_does_not_exempt_missing_original(self) -> None:
+        self._withhold_original()
+        self.rec["entries"][0]["privacy_withheld"] = False
+        self._save_rec()
+        bad = self._check()
+        self.assertIn(f"RECONCILIATION PRIVACY_FLAG_INVALID {self.rel} original_bytes_available", bad)
+        self.assertIn(f"RECONCILIATION MISSING_ORIGINAL {self.rel} -> {self.archived_rel}", bad)
+
+    def test_privacy_withheld_only_exempts_its_own_original(self) -> None:
+        # 另一个原始件的缺失不能借用已隐私撤回的条目。
+        other_rel = "evidence/archive/base/ev/other.txt"
+        other_entry = copy.deepcopy(self.rec["entries"][0])
+        other_entry.update({
+            "path": "ev/other-current.txt",
+            "archived_original": other_rel,
+            "privacy_withheld": False,
+            "original_bytes_available": True,
+        })
+        self.rec["entries"].append(other_entry)
+        self._withhold_original()
+        bad = self._check()
+        self.assertNotIn(
+            f"RECONCILIATION MISSING_ORIGINAL {self.rel} -> {self.archived_rel}", bad
+        )
+        self.assertIn(
+            f"RECONCILIATION MISSING_ORIGINAL ev/other-current.txt -> {other_rel}", bad
+        )
 
     def test_legacy_manifest_digest_bound(self) -> None:
         bad = self._check()
@@ -316,6 +488,63 @@ class ReconciliationGateTest(unittest.TestCase):
         self.assertEqual(self.manifest.read_text(encoding="utf-8"), f"{self.new_sha}  {self.rel}\n")
         self.assertIn("reconciliation checked", out)
         self.assertEqual(self._check(), [])
+
+    def test_write_allows_removing_withheld_original_line_only(self) -> None:
+        self._withhold_original()
+        self.manifest.write_text(
+            f"{self.old_sha}  {self.rel}\n{self.old_sha}  {self.archived_rel}\n", encoding="utf-8"
+        )
+        rc, out = self._run_write(["ev", self.archived_rel])
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.manifest.read_text(encoding="utf-8"), f"{self.new_sha}  {self.rel}\n")
+        self.assertIn("reconciliation checked", out)
+        self.assertEqual(self._check(), [])
+
+    def test_pending_manifest_removal_allowlist_is_narrow(self) -> None:
+        entry = {
+            "path": "docs/example.txt",
+            "old_sha256": "a" * 64,
+            "new_sha256": "b" * 64,
+            "privacy_withheld": True,
+            "original_bytes_available": False,
+            "privacy_reason": "withdrawn",
+            "archived_original": "evidence/archive/raw/docs/example.txt",
+        }
+        old_manifest = {
+            "evidence/archive/raw/docs/example.txt": "a" * 64,
+            "evidence/archive/raw/other.txt": "c" * 64,
+        }
+        ordinary_entry = {
+            "path": "docs/other.txt",
+            "old_sha256": "c" * 64,
+            "new_sha256": "d" * 64,
+            "privacy_withheld": False,
+            "archived_original": "evidence/archive/raw/other.txt",
+        }
+        issues = ve._pending_manifest_changes(old_manifest, {}, [entry, ordinary_entry])
+        self.assertFalse(any("evidence/archive/raw/docs/example.txt" in x for x in issues), issues)
+        self.assertTrue(
+            any(x.startswith("DELETION_NOT_SUPPORTED evidence/archive/raw/other.txt") for x in issues), issues
+        )
+
+    def test_pending_manifest_privacy_removal_requires_matching_old_anchor(self) -> None:
+        entry = {
+            "path": "docs/example.txt",
+            "old_sha256": "a" * 64,
+            "new_sha256": "b" * 64,
+            "privacy_withheld": True,
+            "original_bytes_available": False,
+            "privacy_reason": "withdrawn",
+            "archived_original": "evidence/archive/raw/docs/example.txt",
+        }
+        wrong_old = {"evidence/archive/raw/docs/example.txt": "d" * 64}
+        issues = ve._pending_manifest_changes(wrong_old, {}, [entry])
+        self.assertIn(
+            "RECONCILIATION_OLD_SHA_MISMATCH evidence/archive/raw/docs/example.txt", issues
+        )
+        self.assertTrue(
+            any(x.startswith("DELETION_NOT_SUPPORTED evidence/archive/raw/docs/example.txt") for x in issues), issues
+        )
 
 
 class MatrixNegativeTest(unittest.TestCase):

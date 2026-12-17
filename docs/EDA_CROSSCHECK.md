@@ -1,5 +1,7 @@
 # eprj3-doctor 离线解析器 × 嘉立创EDA专业版客户端 交叉验证报告
 
+> **历史归档说明：** 本报告是 2026-12-16 RC1/RC2 时点以旧 `tests/fixtures/eprj3-example` 为载体的历史实测，不是 v0.2.0 或 v0.2.1 候选的独立验证。v0.2.1 当前源码树已删除 `tests/fixtures/eprj3-example` 独立目录，专项测试改用明确 MIT 派生的 `tests/fixtures/mit-example`；下文命令/路径/样本名中的 `eprj3-example`、`tests/fixtures/eprj3-example` 均为历史记录，**不可按当前仓库路径原样重跑**。同源派生夹具许可风险未清偿，见[第三方声明](../THIRD_PARTY_NOTICES.md)。本报告不据旧样例重新认证当前版本。
+
 - **验证日期**：2026-12-16
 - **验证对象**：`eprj3-doctor` 离线解析器 `src/eprj3_doctor/project_parser.py`（`parse_eprj3_project`）的 `summary` 统计口径
 - **基准工程**：`tests/fixtures/eprj3-example`（客户端仅打开其临时副本，原件零接触）

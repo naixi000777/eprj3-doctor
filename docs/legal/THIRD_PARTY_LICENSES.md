@@ -1,6 +1,6 @@
 # 第三方许可、来源与再分发审计（整改后记录）
 
-> **状态口径（发布回填）：** 本页记录 CC1 历史发行审计事实及整改结果；历史冻结附件未因本页改写。**v0.2.0 已作为 GitHub unsigned Pre-release 发布**（提交 `caa6932…`、annotated tag `v0.2.0`、Release id `486568183`）；实际发布资产/许可内嵌事实/验证见[当前发布与证据状态](../RELEASE_STATUS.md)。Windows 两 EXE 版本资源0.2.0.0/0.2.0、仍 `NotSigned`；扩展 v0.3.2 已上传并内嵌 Apache 原文/声明，洁净 HEAD 本地重建字节因 ZIP 时间戳非确定性另为 `4c6a…`（非上传附件）。**真实 EDA 客户端 v0.3.2、独立干净 Windows 虚拟机、0.2.0 模型/REAL 最终验收仍未完成；easyeda 示例许可与历史旗舰 PNG 未闭合**。本页是工程审计，不是法律意见；权利方确认、法务意见与外部平台操作没有被本页代替。
+> **状态口径（v0.2.1 开发候选，尚未发布）：** 本页记录 CC1 历史发行审计事实、v0.2.0 历史发布事实及当前候选许可整改；历史冻结附件未因本页改写。**当前源码为 0.2.1 开发候选（unsigned prerelease 草案），签名不列为目标；无 v0.2.1 tag/Release/已上传附件或最终全量通过记录**，现行状态见[发布与证据状态](../RELEASE_STATUS.md)。历史 **v0.2.0 已作为 GitHub unsigned Pre-release 发布**（提交 `caa6932…`、annotated tag `v0.2.0`、Release id `486568183`）；当时 Windows 两 EXE `0.2.0.0/0.2.0`、`NotSigned`，扩展 v0.3.2 已上传并内嵌 Apache 原文/声明（历史洁净重建本地 ignored 字节 `4c6a…` 非上传附件）。**历史 easyeda 示例许可待确认问题：v0.2.1 当前候选已删除旧 `tests/fixtures/eprj3-example` 独立目录并新增明确 MIT 派生 `mit-example`，但实测仍有 11 个派生 fixture 目录、265 个文件与旧无明确许可样例逐字节相同且无 NOTICE，残余风险未清偿、待 lead 另评；这不是旧权利方授权或所有历史清偿。真实 EDA 客户端 v0.3.2、独立干净 Windows 虚拟机、模型/REAL 最终验收未完成；历史旗舰 PNG 仍未清偿。** 本页是工程审计，不是法律意见。
 > 实测来源、提交、文件哈希、修改声明与新包接口详见[第三方来源可核事实](THIRD_PARTY_PROVENANCE.md)。
 
 ## 1. 结论摘要与未决项
@@ -9,7 +9,8 @@
 |---|---|---|
 | 项目自有代码与文档 | 根 `LICENSE`/扩展 `LICENSE`：MIT | 保留版权/许可；扩展中第三方模板按各自许可以下分列 |
 | `typec-breath-led` fixture | 作者 `linxi27667/agent-eda-flow` @ `fb441236815e7c0d1c26ed79307064250c25a8cc`，子目录 `examples/case1-555-typec-breath-led/board_eprj3`，MIT，Copyright (c) 2026 Jeason Liu | 已统一 NOTICE/说明的作者 URL、revision 与全文；旧 `easyeda/agent-eda-flow` 仅作更正说明 |
-| `eprj3-example` 及派生 fixture | 实际来自 `easyeda/easyeda-eprj3-format` `example/eprj3-example` @ `211ebee8cb269a7c7b05950e4f9f1d443b293859`；12/13 原始字节一致，一处 `DOCHEAD` 加 `"ticket":2` 并小写文件名 | **许可待权利方确认**：该 revision 无 LICENSE；不能把 `easyeda-format-skill` 的 MIT 套过来；已加 fixture NOTICE，不称已获许可/已清偿 |
+| `mit-example`（v0.2.1 当前候选的明确 MIT 派生样例） | 来源 `linxi27667/agent-eda-flow` @ `fb441236815e7c0d1c26ed79307064250c25a8cc`，经仓库 MIT `typec-breath-led` 派生；仅 10 个位号可见丝印 y 增加 100 mil，其他设计数据未改 | **许可明确为 MIT**（Copyright (c) 2026 Jeason Liu），新样例含完整 LICENSE/NOTICE 与逐文件 SHA256，见 [fixture NOTICE](../../tests/fixtures/mit-example/NOTICE.md)。当前旧 `tests/fixtures/eprj3-example` 已从源码树删除，不作为当前测试样例；不收回旧历史/不称旧许可已清偿 |
+| 残留同源派生 fixtures（未清偿） | 专项代理实测当前仍存 11 个目录、265 个文件与旧无明确许可样例逐字节相同且无 NOTICE（`good-board`、`dfm-testpoint` 13/13；`dfm-annular`、`dfm-clearance`、`sch-pcb-mismatch`、`silk-over-pad`、`no-outline`、`dup-refdes`、`floating-net` 各 12/13；`drc-cases` 144；`multiboard-scope` 11） | **许可风险未闭合**：新增 MIT `mit-example` 与删除旧独立目录不消除这些派生文件的同源风险；须由 lead 另评重派生/替换/权利确认，不称已清偿或全部清零 |
 | EDA 扩展模板 `easyeda-api-sdk` | v1.6.32，Apache-2.0；初始化清单精确锚 `4a474e7299f604e636ec97c11627cd5b69bf64b3`，本地 `.sdk-manifest.json` 与该提交逐字节一致；最终修改 `build/utils.ts`、`build/packaged.ts`（均加声明） | 精确 Apache 原文已在仓库及**已发布 v0.3.2 包内**（SHA256 `4822eb00…622e4`）；**旧冻结 v0.3.1 未内嵌**；v0.3.2 已随 v0.2.0 Release 上传（API digest `f0fa7dc0…bb1c38`），洁净 HEAD 重建本地 ignored 新字节 `4c6a8594…debd49bc` 非上传资产；真实 EDA 客户端 v0.3.2 复验未执行；见 §2.4 与[来源核对](THIRD_PARTY_PROVENANCE.md) §3.2 |
 | Windows 便携版依赖 | 历史冻结包含旧声明；已发布 v0.2.0 Windows ZIP 由洁净 HEAD `caa6932…` 重建（`_build_info` dirty=false、两 EXE 版本资源0.2.0.0/0.2.0/产品名/公司正确、**NotSigned**；包内1230文件哈希/输入清单通过，仅当前CANDIDATE无PRE-INTEGRATION）；PyInstaller/Python/WebView 等见 §4及包内声明 | v0.2.0 ZIP 已上传 Release（SHA `c6a18232…beef6`），不是旧脏包；仍无有效签名，未做独立干净 Windows VM 最终验收；旧包文本保留历史；未把构建/包完整性通过扩称为全部法律/独立验收完成 |
 | P01 gps_tracker | 代码 Apache-2.0、硬件 CERN-OHL-S-2.0、文档 CC-BY-4.0 | 当前不分发原始/改版设计源；仅报告与事实引用，不触发强互惠再分发的判断由发布方/法务确认，不声称获法律放行 |
@@ -20,7 +21,7 @@
 
 ### 1.1 当前开放的合规/分发事项
 
-1. **easyeda 示例许可**：需权利方澄清/授权，或由发布负责人决定用有明确许可的自研/合成 fixture 替换并重跑。文本更正和 NOTICE 不消除权利不确定性。
+1. **旧 easyeda 示例及其派生残留的许可问题**：v0.2.1 当前候选已按发布负责人决策新增明确 MIT 的 `tests/fixtures/mit-example` 并删除旧 `tests/fixtures/eprj3-example` 独立目录；但专项实测仍有 11 个派生 fixture 目录、265 个文件与旧无明确许可样例逐字节相同且无 NOTICE，残余同源许可风险仍未清偿、待 lead 另评。旧权利方并未授权，历史 v0.2.0 附件/Git 历史未清除。不能把“新增 MIT 样例/删除独立旧目录”写成“当前已无旧字节/旧许可已获确认/所有风险已清零”。
 2. **扩展新包许可传递与发布**：旧 v0.3.1 companion 只作旧发布补救。新 v0.3.2 已实际作为 v0.2.0 Release 附件发布（发布 digest `f0fa…1c38`），包内嵌 Apache 原文（10,882 B）与声明；洁净 HEAD 重跑 npm verify 通过、本地新字节 `4c6a…d49bc` 非上传资产。真实 EDA 客户端 v0.3.2 复验未执行，扩展广场上架未由本仓库宣称；旧 v0.3.1 不改称内嵌。
 3. **历史旗舰 PNG**：当前候选移除不等于历史归档清除；`rc3` 标签/旧归档/可能缓存的副本仍存在。是否取得授权或撤回/替换旧归档是 lead/权利方决策，本次无外部操作。
 4. **强互惠设计与商标说明性使用**：继续保守不分发 P01/P03 衍生设计源；精确边界如需法律定论由主办方/律师确认，不写“已获法务确认”。
@@ -30,18 +31,19 @@
 ### 2.1 项目自有部分
 
 - 作者：eprj3-doctor contributors（扩展 LICENSE 署名含 naixi000777）；来源本仓库；自有代码/文档/脚本 MIT。
-- 历史 CC1 与当前修复开发线身份分开；本次只改文档/测试/Notice，不改变旧冻结附件或重写标签。
+- 历史 CC1、已发布 v0.2.0 与当前 v0.2.1 开发候选身份分开；v0.2.1 候选含运行时、测试、CI/打包和文档/许可修复，不是仅 docs-only；旧冻结附件不改写、标签不重写。
 
 ### 2.2 `typec-breath-led`
 
 - 固定 revision、许可与原文见 [fixture NOTICE](../../tests/fixtures/typec-breath-led/NOTICE.md) 及 [real-projects-manifest](../real-projects-manifest.json) 的 `case1-555` 记录。
 - 原始工程用于只读测试；A/B/C/D/control 变体由脚本运行时在临时/用户数据目录派生，不另行 vendor。Windows 冻结包内 `samples/typec-breath-led/NOTICE.md` 属于旧附件，其文本不能由本次仓库更新伪称已改；新构建时由打包代理带入新 NOTICE。
 
-### 2.3 `eprj3-example` 与派生 fixture
+### 2.3 `mit-example`（当前候选）与历史 `eprj3-example`
 
-- 见 [fixture NOTICE](../../tests/fixtures/eprj3-example/NOTICE.md)：固定 `211ebee8…3859`、13 文件逐项哈希、一处实际修改、许可待确认。
-- `easyeda-format-skill` 仍是可选的格式校验工具来源，其自身 LICENSE 为 MIT（[其原文](licenses/MIT-easyeda-format-skill.txt)）；这只能说明该工具仓库的许可，不能证明另一个 `easyeda-eprj3-format` 仓库的示例按 MIT 授权。旧审计混淆两者，已更正。
-- 派生的 `good-board`、`sch-pcb-mismatch`、`silk-over-pad`、`no-outline`、DFM/DRC 夹具等应理解为项目修改的测试派生，不宣称为上游原样。
+- 新增样例为 [tests/fixtures/mit-example NOTICE](../../tests/fixtures/mit-example/NOTICE.md)：来源为 MIT `typec-breath-led`/`agent-eda-flow @ fb4412…a8cc`，自包含派生，仅 10 个位号的可见 Designator 丝印 y 增加 100 mil 以离开焊盘，其他数据保持一致；原始 `typec-breath-led` 不改。新目录逐文件哈希和 MIT 全文可来自 Notice 直接核对，详见[来源事实](THIRD_PARTY_PROVENANCE.md) §2.2。
+- 旧 `tests/fixtures/eprj3-example`（`easyeda/easyeda-eprj3-format @211ebee…`，12/13 一致、原 `ecfg` 有 `ticket:2` 修改、许可待确认）已从 v0.2.1 当前源码树删除，专项测试引用改到 MIT 样例；旧历史 Notice 仅属过去版本，不指向当前文件。**但当前树仍有 11 个派生 fixture 目录、265 个文件与旧无明确许可样例逐字节相同且无 NOTICE（明细见[来源事实](THIRD_PARTY_PROVENANCE.md) §2.2），残余许可风险未清、由 lead 另评；不称当前候选所有 fixture 都有明确许可。**
+- `easyeda-format-skill` 仍是可选的格式校验工具来源，其自身 LICENSE 为 MIT（[其原文](licenses/MIT-easyeda-format-skill.txt)）；这只能说明该工具仓库的许可，不能证明旧 `easyeda-eprj3-format` 示例按 MIT 授权。旧审计混淆两者，已更正。
+- 其余派生夹具/项目修改的测试逻辑仍为项目自有或按各自 Notice；不宣称 MIT 新样例为上游原样。
 
 ### 2.4 EDA 扩展模板与自有代码
 
@@ -66,7 +68,7 @@
 ## 3. 分发范围分类（保守）
 
 1. 自有 MIT 源码与测试脚本：按根 `LICENSE` 分发并保留第三方署名。
-2. 仓库内 fixture：`typec-breath-led` MIT 已核；`eprj3-example` 及其派生中第三方表达的再分发仍待权利方确认，不称许可已闭合。
+2. 仓库内当前 fixture：`typec-breath-led` 与新增 `mit-example` 有明确 MIT 来源/Notice/全文；但另有 11 个派生目录、265 个文件与旧无明确许可样例逐字节相同且无 NOTICE，残余同源风险未清偿、待 lead 另评。历史 `eprj3-example` 独立目录已不在当前树，不把新增 MIT 样例或删除目录写成已取得旧授权/当前已无旧字节/全部风险清零。
 3. Project REAL 研究展示：只含报告、统计、来源索引；不含冻结规格/基线、交付/原始 logs 与官方原始回执，不能宣称全量复现。
 4. 扩展源码：自有 MIT + Apache-2.0 模板；修改已记录；新二进制包内嵌全文为新版本门禁。
 
@@ -81,9 +83,9 @@
 
 ## 5. 后续/外部动作（已发布与仍未执行项分开）
 
-- 权利方确认 easyeda 示例再分发或替换；历史旗舰图实际授权或旧归档处置，不能只改文字。
+- 旧 easyeda 示例的当前候选处置已落地一部分：删除独立旧目录并新增 MIT 派生 `mit-example`、相关专项测试迁移（最终全量由对应代理记录）；但 11 个残留同源派生 fixture 目录/265 文件仍未清偿，须由 lead 另评重派生或替换。旧权利方确认、历史 v0.2.0 附件与 Git 历史并未消除。历史旗舰图实际授权或旧归档处置仍未清偿，不能只改文字或仅删当前副本。
 - 扩展 v0.3.2 已上传为 v0.2.0 Release 资产并内嵌原文/声明，旧 v0.3.1 不改称已内嵌；洁净 HEAD 重建自测通过，本地新字节 `4c6a…` 与上传附件 digest `f0fa…` 区分记录（事实见 §2.4）。**尚未做**：真实 EDA 客户端 v0.3.2 复验、扩展广场上架（本仓库不宣称）。
-- packaging 已在洁净 HEAD 重建 Windows ZIP 并带入版本资源/许可文本/包完整性校验，已上传发布；**仍未签名**（两 EXE NotSigned），未做独立干净 Windows 虚拟机最终验收；旧 Release 正文已 PATCH 替代/缺陷声明且旧附件未撤。若未来取得证书/重新签名，应走新版本发布并更新哈希，不改已上传 v0.2.0 资产。
+- 历史 v0.2.0 packaging 曾在洁净 HEAD 重建 Windows ZIP、带入版本资源/许可文本/包完整性校验并上传；当时两 EXE `NotSigned`，未做独立干净 Windows 虚拟机最终验收；旧 Release 正文已加替代/缺陷声明且旧附件未撤。当前 v0.2.1 尚未冻结构建或发布，目标为 unsigned prerelease，签名不列为目标；若未来实际发布/取得证书，须另行实测更新真实 hash，不改已上传 v0.2.0 资产。
 - 法务问题保留为开放项，不作「已清偿」断言。
 
 #嘉立创EDA AI生态热身赛

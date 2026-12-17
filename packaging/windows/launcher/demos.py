@@ -399,4 +399,5 @@ def run_case_standalone(case: str, view: str | None = None) -> dict:
     result = run_design_tests(spec, after_ir, baseline=baseline,
                               before_ir=before_ir if kw.get("compare") else None, cfg=cfg)
     return {"case": case, "view": view, "overall_status": result.get("overall_status"),
+            "exit_code": result.get("exit_code"),
             "counts": result.get("counts"), "results": result.get("results", [])}

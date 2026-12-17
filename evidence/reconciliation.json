@@ -11,6 +11,8 @@
     "mismatched_files": 31,
     "rc3_rerun_overwrite": 24,
     "publication_redaction": 7,
+    "publication_redaction_raw_present": 6,
+    "privacy_withheld_originals": 1,
     "missing_or_untracked_at_baseline": 0,
     "root_cause": "校验清单停留在 d975319（RC2）；9b35fe5 将 24 个 RC3 重跑记录覆盖到同路径但未更新清单，6e9be39 又对 7 个已发布证据做路径脱敏，同样未更新清单。"
   },
@@ -176,7 +178,10 @@
       "anchor_commit": "5ac97c0d6657fb6fb06d708c87e1cd9ca58e3a28",
       "current_source_commit": "6e9be39155794273e3c28d58944543b904e54903",
       "path_only_verified": true,
-      "explanation": "本机用户目录替换为 <home>；仅脱敏路径，工具输出其余字节一致。"
+      "privacy_withheld": true,
+      "original_bytes_available": false,
+      "privacy_reason": "原始归档第16行含未脱敏的本机用户目录路径；为隐私从当前仓库/当前清单移除 raw 原件，仅保留已脱敏当前文件 docs/ai-runs/google-adapter-identity.txt 与其 SHA-256。old_sha256 仅作 legacy 历史摘要锚，不表示当前可取得原件，不伪造或替换旧哈希。",
+      "explanation": "本机用户目录在公开发布前替换为 <home>；仅脱敏路径，工具输出其余字节一致；旧脱敏前 raw 已按隐私撤回，不再随当前仓库提供。"
     },
     {
       "path": "docs/ai-runs/kimi-k3.1-pro-client-native-minimal.json",

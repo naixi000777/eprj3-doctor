@@ -2,7 +2,7 @@
 
 > 模块：`src/eprj3_doctor/fix_contract.py`（`finding_fid` / `semantic_diff` / `verify_fix`）
 > 工具：MCP `verify_fix`（`src/eprj3_doctor/mcp_server.py`）
-> 测试：`tests/test_fix_contract.py`、`tests/test_verified_fix.py`
+> 测试：`tests/test_fix_contract.py`、`tests/test_verified_fix.py`、`tests/test_v021_multiboard_diff.py`
 > 立场：**告警归零 ≠ 电路正确**。本契约让验收器独立判断「AI/人有没有把工程真正修好」，
 > 拦截「删器件 / 关规则 / 换网络」等把告警抹平、却把设计改坏的假修复。
 
@@ -53,13 +53,29 @@ fid = f"{rule_id}:{subtype}:{object_identity}"
 
 ```json
 {
-  "changes": [{"category","object_id","field","before","after"}],
-  "deleted_objects": [{"category","object_id","designator"}],
-  "added_objects":   [{"category","object_id","designator"}],
+  "projection_version": 3,
+  "scope_model": {"multi_board": false, "legacy_unscoped": true, "raw_object_id_compatible": true},
+  "changes": [{"category","object_id","semantic_key","scope","field","before","after"}],
+  "deleted_objects": [{"category","object_id","semantic_key","scope","designator"}],
+  "added_objects":   [{"category","object_id","semantic_key","scope","designator"}],
   "net_topology_equal": true,
   "unexpected_changes": [ ... 与 changes 同构 ... ]
 }
 ```
+
+### 3.0 v3 作用域身份（v0.2.1）
+
+- PCB 器件、焊盘、走线、丝印、板框以物理文档 `pcb_uuid`（旧 IR 回退 `board_uuid`）限定；
+  原理图组件与页内 wire/netlabel/port/pin 以 `page_uuid` 限定。`semantic_key` 为稳定复合键，
+  `scope` 记录 `kind/scope_id/scope_field/pcb_uuid/page_uuid/board_uuid`；`object_id` 保留原始 id 供显示兼容。
+- 同一复合键重复出现时 `semantic_diff` 抛 `DuplicateSemanticKeyError`；`verify_fix` 捕获后返回
+  `FAIL` / `duplicate_semantic_key` 与 `verification_error`，绝不静默后者覆盖前者。
+- 有作用域工程里缺失作用域的对象不跨快照猜配；一侧独有 `pcb_uuid`、另一侧只有 `board_uuid` 时按删除+新增
+  fail-closed。完全无作用域的旧式合成 IR 才保留 raw-id 兼容。
+- `allowed_changes` 在单板仍接受 `{object_id, fields}`；多板/多页必须使用 `{semantic_key, fields}`、
+  `{object_id: semantic_key, fields}` 或 `{object_id, scope, fields}`，裸 raw id 不再跨板豁免。
+  W001/E004/E002 的修复意图豁免也按作用域目标解析。
+- 板框签名和 PCB 网络连通分区均按物理文档作用域化；完整板框几何/数组比较见 v2 的字段投影与容差，不变。
 
 ### 3.1 类别与字段
 
@@ -238,8 +254,9 @@ verify_fix(before_report, after_report, scope=None, *,
 - **丝印 angle/font/origin 原始值缺失**：IR v1 丝印条目仅暴露锚点与包围盒，旋转/字号/对齐方式变化
   通过包围盒间接体现；修复意图豁免对包围盒做「与锚点平移一致」校验以降低借平移偷改字号的风险，
   但非平移一致的复杂篡改仍可能漏判（待 IR 暴露原始字段后收紧）。
-- **多板位号作用域待办**：当前 fid 与语义 Diff 以对象 id / 位号为身份，多 PCB 文档（多板）场景下
-  同名位号的作用域隔离尚未细化，待后续按 `pcb_uuid` 引入作用域键。
+- **多板作用域（v0.2.1 已修复）**：语义 Diff、板框签名、网络拓扑与白名单采用 `semantic_key/scope`；
+  多板同 raw id 不再吞前板，重复复合键 fail-closed。finding 的 fid 仍以现有稳定字段为身份，跨板同名
+  finding 的多集对齐边界未在本条改动中扩大。
 - **E006 对级身份**： clearance  finding 的 `extra.pair_ids` 未纳入 fid 身份（按 file 回退 + 多集计数），
   同文件多条间距告警的逐对精确对齐待后续增强。
 

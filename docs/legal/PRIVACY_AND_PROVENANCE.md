@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-> **归档说明：** 本页是第二轮发行整改时点的记录，结合来源整改更新许可边界；文中“尚未发布”“本轮未录制”描述当时阶段。CC1 历史 Pre-release `competition-rc1` 与视频是历史发布事实；**v0.2.0 修复候选已作为 unsigned Pre-release 发布**（提交 `caa6932…`、annotated tag `v0.2.0`、Release id `486568183`，实际资产/验证/限制见[当前发布与证据状态](../RELEASE_STATUS.md)）。v0.3.2 已发布包与本地重建哈希不同；仍未签名/未做真实 EDA 客户端 v0.3.2、独立干净 Windows 虚拟机、模型重测或 REAL 最终验收；历史旗舰 PNG 未清偿，FIX40 视频简介未改。现行状态只以状态页和根 [README](../../README.md)为准。
+> **归档与当前口径说明：** 本页主体是第二轮发行整改时点的记录，文中“尚未发布”“本轮未录制”描述当时阶段；CC1 历史 Pre-release `competition-rc1` 与视频是历史发布事实；历史 **v0.2.0** 已作为 unsigned Pre-release 发布（提交 `caa6932…`、annotated tag `v0.2.0`、Release id `486568183`）。**当前源码已进入尚未发布的 v0.2.1 开发候选（unsigned prerelease 草案，签名不列为目标）；无 v0.2.1 tag/Release/已上传附件或最终全量通过声明。** v0.2.0 发布后的维护含 CI/测试/打包、无运行时变化，不只是 docs-only；当前 v0.2.1 开发候选含运行时修复。历史 v0.3.2 已发布包与当时本地重建哈希不同；真实 EDA 客户端 v0.3.2、独立干净 Windows 虚拟机、模型重测与 REAL 最终验收未完成；历史旗舰 PNG 未清偿，FIX40 视频简介未改。v0.2.1 证据归档隐私修复见[证据对账](../../evidence/RECONCILIATION.md)。现行状态只以[状态页](../RELEASE_STATUS.md)和根 [README](../../README.md)为准。
 
 > 审计范围：第二轮发行整改候选源码树、公开文档、公开截图、冻结发行附件、Project REAL 展示包。  
 > 审计日期：2026-12-17。只检查本候选涉及的文件，不浏览其他私人目录；发现问题只报告位置与类型，不在报告中复述实际凭据。
@@ -13,7 +13,7 @@
 |---|---|---|
 | Git 元数据/指针 | 遍历目录与文件，检查 `.git` 目录/文件、嵌套仓库 | 公开源码树无 `.git` 目录、无 `.git` 指针文件 |
 | 构建缓存/无关产物 | 检查文件名与目录：`node_modules`、`.venv`、`venv`、`__pycache__`、`.pytest_cache`、旧 ZIP/wheel/eext、日志 | 源码候选无缓存目录、无旧发行 ZIP、无构建 venv |
-| 开发机绝对路径 | 扫描盘符路径、`Users\...`、`/home/...`、工作区目录名 | 文档与公开证据中的个人路径已脱敏；产品源码中的平台标准路径、测试合成字符串与质量门检测正则单独分类，不作为隐私删除 |
+| 开发机绝对路径 | 扫描盘符路径、`Users\...`、`/home/...`、工作区目录名 | 第二轮时点公开文档/证据的个人路径已脱敏；**该结论不代表历史归档 raw 已清除**：v0.2.1 收尾发现当前证据归档中仍有含未脱敏本机用户目录路径的 raw 文件，已从当前树移除并保留历史摘要锚，见 §2.A 与[证据对账](../../evidence/RECONCILIATION.md)。产品源码中的平台标准路径、测试合成字符串与质量门检测正则单独分类，不作为隐私删除 |
 | 内部流程材料 | 检查验收对话、蜂群/协作调度记录、内部版本门禁、临时日志、等待批准状态、内部路径 | 已从公开源码树移除内部验收报告、提交/视频草稿、独立代理原始日志与旧整合草稿 |
 | 凭据类字符串 | 扫描 GitHub/OpenAI/AWS 形式 token、私钥块、Bearer、API key 赋值 | 命中均为测试合成夹具（见下），未发现真实凭据；未输出实际内容 |
 | 个人数据 | 检查邮箱、用户目录、私人截图、账号、本机配置 | 未发现邮箱、真实账号信息或私人聊天截图 |
@@ -24,8 +24,9 @@
 
 ### A. 必须移除的个人环境路径
 
-已对公开文档/证据中的工作区盘符路径、用户目录与临时目录等开发机绝对路径做脱敏，替换为 `<repo>`、`<workspace>`、`<home>`、`<temp>` 等清晰占位符，并保留真实技术语义。  
-记录性文件（JSON/Markdown 日志）只改环境路径字段，不改 verdict、断言、哈希或计数；逐文件差异见公开发行交付的 `manifests/PUBLIC_DIFF.patch` 与 `manifests/DIFF.json`。
+已对公开发行时点的文档/证据中的工作区盘符路径、用户目录与临时目录等开发机绝对路径做脱敏，替换为 `<repo>`、`<workspace>`、`<home>`、`<temp>` 等清晰占位符，并保留真实技术语义。记录性当前文件（JSON/Markdown 日志）只改环境路径字段，不改 verdict、断言、计数；旧字节摘要只用于对账，不是当前文件哈希。逐文件历史差异见公开发行交付的 `manifests/PUBLIC_DIFF.patch` 与 `manifests/DIFF.json`。
+
+**v0.2.1 证据归档隐私修复：** 当前证据归档曾被保留的“脱敏前 raw 原件”中含一处未脱敏本机用户目录路径（旧校验链为追溯保存了该字节）。v0.2.1 收尾不再随当前源码树携带这份未脱敏 raw：该文件从当前归档目录移除、从当前 SHA-256 清单移除，`reconciliation.json` 保留 legacy 旧哈希锚并明确标记 `privacy_withheld`/`original_bytes_available=false` 与原因；已脱敏的当前 `docs/ai-runs/google-adapter-identity.txt` 保持不变。校验器只对显式隐私移除条目放宽“归档原件必须在场”，其余原件仍硬校验存在/哈希。**不伪造旧哈希、不将脱敏件伪称旧字节；旧 raw 仍可能存在于未重写的 Git 历史对象或已发布冻结附件中，本修复只解决当前树/当前归档再次携带的问题。**
 
 ### B. 已参数化的脚本示例路径
 
@@ -44,7 +45,7 @@
 
 ### D. 影响首次体验的引用
 
-在第二轮发行整改时点，公开根 README、快速开始、评委指南、Windows/扩展入口、Release 候选说明已按当时状态修正命令、版本号、哈希与统计口径。随后 CC1 曾公开发行；其冻结说明保留为历史。**v0.2.0 修复候选已作为 unsigned Pre-release 发布**（提交 `caa6932…`、annotated tag `v0.2.0`、Release id486568183）；发布后本次只做 docs-only 回填，实际资产/限制见[当前发布与证据状态](../RELEASE_STATUS.md)与根 README；旧内部流程与带历史标识文档不作为当前主版本结论；仍未签名、未做真实 EDA 客户端 v0.3.2/独立干净 Windows VM/模型重测/REAL最终验收，easyeda/旗舰PNG许可未闭合，FIX40视频简介未改。
+在第二轮发行整改时点，公开根 README、快速开始、评委指南、Windows/扩展入口、Release 候选说明已按当时状态修正命令、版本号、哈希与统计口径。随后 CC1 曾公开发行；其冻结说明保留为历史。v0.2.0 已作为 unsigned Pre-release 发布（提交 `caa6932…`、annotated tag `v0.2.0`、Release id486568183）；发布后先有文档回填，随后 CI、测试、打包可移植性维护**无运行时变化、含 CI/测试/打包维护，不只是 docs-only**，不改已发布资产。当前已进入含运行时修复的 v0.2.1 开发候选，尚未发布；现行资产/限制以[发布与证据状态](../RELEASE_STATUS.md)与根 README 为准。历史未签名；真实 EDA 客户端 v0.3.2/独立干净 Windows VM/模型重测/REAL 最终验收仍未完成，历史旗舰 PNG 未清偿，FIX40 视频简介未改。v0.2.1 候选已删除旧 easyeda 独立目录并新增明确 MIT 派生 `mit-example`，但仍有 11 个旧 easyeda 派生 fixture 目录、265 个当前文件与无明确许可旧例逐字节相同且无 NOTICE；仅 `typec-breath-led` 与 `mit-example` 来源已确认，残余派生待权利方确认/重派生、未清偿，旧历史未清除，见[来源事实](THIRD_PARTY_PROVENANCE.md) §2.2。
 
 ### E. 冻结文件与后续分发边界
 
@@ -79,14 +80,14 @@
 
 以下文件位于产品指纹或样例指纹覆盖范围。为保持 `product_source_fingerprint = bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc`、`verification_samples_fingerprint = 53d3fa14a6681e92d0739d73bf60f3577f2adc9fc28526609b2ba3e013003498` 与冻结二进制对应关系，本轮**没有修改**它们：
 
-- `packaging/windows/README.md`：历史构建说明，仍含旧验收状态与旧内部路径措辞；公开入口改用 `docs/final/windows/BUILD.md`。
-- `packaging/windows/docs/CANDIDATE.txt`、旧构建说明：保留验收前状态。公开文档已说明其历史性质。
+- `packaging/windows/README.md`：第二轮冻结时点保留的历史构建说明；当前 v0.2.1 候选由打包代理更新构建/版本与预览口径，公开入口仍为 `docs/final/windows/BUILD.md`。
+- `packaging/windows/docs/CANDIDATE.txt`、旧构建说明：历史 v0.2.0/CC1 冻结包内文本保持已发布原样；当前候选源文件已按 v0.2.1 unsigned prerelease 发布包口径更新，不再使用“尚未发布”旧占位。公开文档说明了历史包与当前源文件的区别。
 - `extensions/lceda/README.md`、`extensions/lceda/docs/*`：扩展冻结版本的历史验收/迁移文档；公开入口改用 `docs/final/extension/` 下的重写指南。
 - `extensions/lceda/docs/research/*`：项目自写研究笔记（不是整页抓取副本），含历史内部留档引用；不构成个人隐私或凭据泄露。
 - `packaging/windows/launcher/` 中的系统目录、程序目录、本地路由与盘符字符串，以及部分测试中的扫描器自测：平台标准路径、路由或合成断言，不是个人账号信息。
 - **测试文件中的真实开发机路径（已单独核查）**：`tests/test_annular_regression.py:16` 的 `FLAGSHIP = Path(r"D:\dshwork\rc3-demo-flagship\before")` 和 `tests/test_hardware_constraints.py:20` 的 `PROMPT_BADGE = Path(r"D:\dshwork\tmp-realscan\prompt-badge-4layer\board\rev3-4layer")` 是真实本机工作区路径，用于 `skipUnless` 可选外部工程测试，不是合成夹具；未包含用户名或凭据。为保持样例指纹本轮不修改，建议未来版本改为环境变量/命令行参数（会改变样例指纹，需 YG 批准）。`tests/competition/test_gate_helpers.py:87-95` 则是**合成测试数据**（假路径、假 OpenAI/AWS key、假私钥头），不是真实个人路径或真实凭据。详见 [TEST_PRIVACY_NOTES.md](TEST_PRIVACY_NOTES.md)。
 
-这些冻结目录内历史文档的旧状态继续保留，以不改变产品指纹与已发布附件；它们不作为当前版本状态依据。公开入口与状态口径由 `docs/final/`、根 README 和 `competition-rc1` Release 统一维护。
+已发布冻结附件内的历史文档保持原样；当前 v0.2.1 候选的打包/状态文档按未发布候选口径维护，不把历史包内文字当作当前状态。公开入口与状态口径由 `docs/RELEASE_STATUS.md`、根 README 与历史 Release 记录区分维护。
 
 ## 6. 截图与视频来源
 

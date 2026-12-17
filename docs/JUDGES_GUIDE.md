@@ -2,7 +2,7 @@
 
 > **历史版本（RC2）｜不作为当前评审指南。** 本页保留的是 RC2 历史口径：373 项离线核验、376 项测试、六厂商 7 模型 26 组与当时的 MCP 工具数，均不代表 CC1，只供追溯。
 >
-> **现行入口（发布回填）：** 现行发布/证据口径以[发布与证据状态](RELEASE_STATUS.md)与[根 README](../README.md)为准。**v0.2.0 已作为 unsigned prerelease 发布**（提交 `caa6932…`、annotated tag `v0.2.0`、Release id486568183），正式说明见 [v0.2.0 发行说明](RELEASE_NOTES.md)。离线/证据预检 867/865/2 skip PASS；Windows 两 EXE 洁净 HEAD 重建版本资源匹配但 NotSigned，未做独立干净 VM；扩展 v0.3.2 已发布（附件 digest `f0fa…`，本地重建新字节 `4c6a…`）但真实 EDA 客户端未复验；0.2.0 模型未重测、REAL 最终 JSON 待产出、easyeda/旗舰 PNG 许可未闭合、FIX40 视频简介未改；不称全部/独立验收完成。旧 [CC1 操作指南](final/judges/JUDGES_3MIN.md)、[CC1 历史验收记录](final/product/ACCEPTANCE_TABLE.md)只作历史；模型仅 CC1 加工诊断案例，非官方认证。旧 686/537/373 等不混算为本轮结果。
+> **现行入口：** 发布/证据口径以[发布与证据状态](RELEASE_STATUS.md)与[根 README](../README.md)为准。**当前源码是尚未发布的 v0.2.1 开发候选（unsigned prerelease 草案，签名不列为目标）**，无 v0.2.1 tag/Release/已上传附件或最终全量通过声明，见[候选草案](RELEASE_NOTES.md)。历史 **v0.2.0** 已作为 unsigned prerelease 发布（提交 `caa6932…`、annotated tag `v0.2.0`、Release id486568183），其 867/865/2 skip、Windows 历史洁净重建但 NotSigned、扩展 v0.3.2（附件 digest `f0fa…`、历史本地重建字节 `4c6a…` 非上传资产）均为历史事实，见 [v0.2.0 历史发行说明](release/V0.2.0_RELEASE_NOTES.md)。真实 EDA 客户端 v0.3.2 未复验、未做独立干净 VM；v0.2.0 与 v0.2.1 均未重测模型、REAL 最终 JSON 待产出、FIX40 视频简介未改；旧 easyeda 示例目录已由 v0.2.1 当前候选删除并新增明确 MIT 派生 `mit-example`，但其他历史派生夹具许可边界仍未全部确认、历史旗舰 PNG 未清偿；不称全部/独立验收完成。旧 [CC1 操作指南](final/judges/JUDGES_3MIN.md)、[CC1 历史验收记录](final/product/ACCEPTANCE_TABLE.md)只作历史；模型仅 CC1 加工诊断案例，非官方认证。旧 686/537/373 等不混算为本轮结果。
 
 > 以下为 RC2 原文（历史资料）：来源均为仓库已有材料，本页不新建统计口径。RC2 候选冻结 `c287c76`（rc2-dev）；RC1 历史基线 `rc1=0aef1b5` 保留。候选冻结后提交仅证据/文档/核验锚点，**产品源码 src/ 与候选一致**（`git diff c287c76 -- src/` 为空）。
 

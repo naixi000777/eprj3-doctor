@@ -1,6 +1,6 @@
 # 可靠性核心整合后的 Windows 层兼容说明
 
-> **状态（发布回填）：** 本页是 CC1 历史兼容说明，不是 v0.2.0 的独立验证报告；旧记录所称「批准核心/独立验收」不是对 v0.2.0 的独立重验，旧 Windows 包为脏构建、未签名、已发现缺陷。**v0.2.0 已作为 unsigned Pre-release 发布**：发布 ZIP 20,265,911 B，SHA256 `c6a18232…beef6`，洁净HEAD重建版本资源0.2.0.0/0.2.0、包内1230哈希/清单通过，但两 EXE仍 NotSigned、未做独立干净Windows VM最终验收；离线/证据预检867/865/2 skip PASS。真实EDA客户端v0.3.2未复验、0.2.0模型未重测、REAL最终JSON待产出、easyeda/旗舰PNG许可未闭合、FIX40视频简介未改；不称全部/独立验收完成。现行状态见[发布与证据状态](../../RELEASE_STATUS.md)。
+> **状态：** 本页是 CC1 历史兼容说明，不是 v0.2.0 或 v0.2.1 的独立验证报告；旧记录所称「批准核心/独立验收」不是对后续版本的独立重验，旧 CC1 Windows 包为脏构建、未签名、已发现缺陷。**当前源码是尚未发布的 v0.2.1 开发候选（unsigned prerelease 草案，签名不列为目标）**，无 v0.2.1 tag/Release/已上传附件或最终全量通过声明，现行状态见[发布与证据状态](../../RELEASE_STATUS.md)与[候选草案](../../RELEASE_NOTES.md)。历史 **v0.2.0** 已作为 unsigned Pre-release 发布：发布 ZIP 20,265,911 B，SHA256 `c6a18232…beef6`，历史洁净重建版本资源0.2.0.0/0.2.0、包内1230哈希/清单通过，但当时两 EXE 仍 NotSigned、未做独立干净 Windows VM 最终验收，离线/证据预检867/865/2 skip PASS 仅属 v0.2.0 历史（见 [v0.2.0 历史说明](../../release/V0.2.0_RELEASE_NOTES.md)）。真实 EDA 客户端 v0.3.2 未复验、v0.2.0/v0.2.1 模型未重测、REAL 最终 JSON 待产出、FIX40 视频简介未改；旧 easyeda 示例已由 v0.2.1 当前候选删除并新增明确 MIT 派生 `mit-example`，其他历史派生夹具许可边界未全部确认、历史旗舰 PNG 未清偿；不称全部/独立验收完成。
 
 历史记录称第三轮内部核心补丁 SHA256 `6a6eb972…` 合入旧整合树、还原 src tree `abccf6ce…`；统一候选 `competition-candidate-1` 曾作为旧 Pre-release `competition-rc1` 发布。这些都是冻结历史信息，不表示当前 main 已验收。
 

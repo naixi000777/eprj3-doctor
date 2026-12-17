@@ -13,7 +13,7 @@
 | **W004** 孔环不足 | `annular_ring` | warning | 启用 | `min_annular_ring_mm = 0.15` | **仅同心圆形孔** |
 | **W005** 测试点覆盖统计建议 | `testpoint_coverage` | **info** | **关闭（opt-in）** | `net_patterns` 电源轨 | 统计建议清单 |
 
-> **神圣不变量**：`tests/fixtures/good-board` 与 `eprj3-example` 在 `jlcpcb-standard` 档保持 **0 findings**。
+> **神圣不变量**：`tests/fixtures/good-board` 与 v0.2.1 当前 MIT 派生样例 `tests/fixtures/mit-example` 在 `jlcpcb-standard` 档保持 **0 findings**（`mit-example` 来自 MIT `typec-breath-led`，Notice 与逐文件哈希见 [fixture NOTICE](../tests/fixtures/mit-example/NOTICE.md)）。旧无明确许可的 `tests/fixtures/eprj3-example` 已从当前源码树删除，不再作为当前测试样例；其他历史派生夹具的许可边界仍未全部确认，见[来源事实](legal/THIRD_PARTY_PROVENANCE.md) §2.2。
 > 实测标定：好板仅 2 条**同网 GND** 走线（无异网 LINE 对，E006 天然不触发）；唯一圆形通孔焊盘
 > 外径 1.524mm、孔 0.9144mm → 环 **0.3048mm**，远高于 W004 默认阈值。
 
@@ -150,10 +150,10 @@
 > 完整三档（含线宽/丝印/电源网）对照见 `docs/PROFILES.md`。
 
 ### 好板三档实测（standard 0 findings 不变量）
-| 配置档 | good-board / eprj3-example 结论 |
+| 配置档 | good-board / mit-example 结论 |
 |---|---|
 | `jlcpcb-standard` | **0 findings**（error 0 / warning 0 / info 0） |
-| `jlcpcb-precision` | 1 **info**（W005：VCC 未识别到显式测试点），error 0 / warning 0，`passed=true` |
+| `jlcpcb-precision` | 1 **info**（W005：GND 未识别到显式测试点），error 0 / warning 0，`passed=true` |
 | `prototype-relaxed` | **0 findings** |
 
 ---

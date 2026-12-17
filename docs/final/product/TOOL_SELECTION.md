@@ -3,7 +3,7 @@
 #嘉立创EDA AI生态热身赛
 
 > EPRJ3 Doctor Studio 提供三种体验入口：Windows 工作台与 Python CLI/MCP 使用完整确定性核心（离线解析 `.eprj3` → 声明式设计测试 → 语义 Diff → 基线信任校验）；EDA 原生扩展在编辑器内执行 TypeScript 轻量检查子集。本页帮你 30 秒选对入口。
-> **状态（发布回填）：** 本页操作说明保留 CC1 历史口径，不是 v0.2.0 完整新指南。**v0.2.0 已作为 unsigned Pre-release 发布**（提交 `caa6932…`、annotated tag `v0.2.0`、Release id486568183，资产/哈希见[当前状态](../../RELEASE_STATUS.md)与 [Release](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0)）；Windows ZIP 洁净HEAD重建、两 EXE版本资源0.2.0.0/0.2.0但NotSigned；扩展v0.3.2已发布（附件digest `f0fa…1c38`；本地重建新字节 `4c6a…d49bc` 非上传资产），真实 EDA客户端未复验。旧 `competition-rc1` 附件只属历史， Release正文已PATCH替代/缺陷声明且旧tag/附件未动。仍未做独立干净Windows VM最终验收、0.2.0模型/REAL最终验收，easyeda/旗舰PNG许可未闭合、FIX40视频简介未改；不称全部/独立验收完成。v0.2.0不沿用旧兼容声明。
+> **状态：** 当前源码是尚未发布的 **v0.2.1 开发候选（unsigned prerelease 草案，签名不列为目标）**，尚无 tag/Release/已上传附件或最终全量通过声明，见[发布与证据状态](../../RELEASE_STATUS.md)与[候选草案](../../RELEASE_NOTES.md)。本页操作说明保留 CC1 历史口径，不是 v0.2.1 完整新指南。历史 **v0.2.0** 已作为 unsigned Pre-release 发布（提交 `caa6932…`、annotated tag `v0.2.0`、Release id486568183，资产/哈希见状态页历史资产与 [Release](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0)）；当时 Windows ZIP 洁净重建、两 EXE 版本资源0.2.0.0/0.2.0 但 NotSigned；扩展 v0.3.2 已发布（附件 digest `f0fa…1c38`；历史本地重建字节 `4c6a…d49bc` 非上传资产），真实 EDA 客户端未复验。旧 `competition-rc1` 附件只属历史，Release 正文已加替代/缺陷声明且旧 tag/附件未动。仍未做独立干净 Windows VM 最终验收、v0.2.0/v0.2.1 模型与 REAL 最终验收、FIX40 视频简介未改，历史旗舰 PNG 未清偿；旧 easyeda 示例已由 v0.2.1 当前候选删除并新增明确 MIT 派生 `mit-example`，但其他历史派生夹具许可边界未全部确认，不称全部/独立验收完成。v0.2.0 不沿用旧兼容声明。
 
 ## 一张表选入口
 

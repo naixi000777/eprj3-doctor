@@ -1,6 +1,6 @@
 # v0.2.0 发布后回填与历史占位对照（旧计划已由实际发布取代）
 
-> **状态（发布回填）：** 本文件保留为发布计划/占位的归档对照，不再是当前状态来源。原计划中的未发布占位已被实际 GitHub unsigned Pre-release 取代：产品提交 `caa6932ca177d81c5841bf4b7c7a1f3716039ee8`、annotated tag `v0.2.0`（对象 `ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419`）、Release id `486568183`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0>（prerelease=true、draft=false）。现行口径见[发布与证据状态](../RELEASE_STATUS.md)与正式 [v0.2.0 发行说明](../RELEASE_NOTES.md)。发布后 main 仅文档回填（本次 docs-only），不改已上传资产。
+> **状态（历史归档）：** 本文件只保留 v0.2.0 发布计划/占位与历史实际发布的对照，不再是当前状态来源。v0.2.0 的未发布占位后来由实际 GitHub unsigned Pre-release 取代：产品提交 `caa6932ca177d81c5841bf4b7c7a1f3716039ee8`、annotated tag `v0.2.0`（对象 `ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419`）、Release id `486568183`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0>。**当前源码已进入未发布的 v0.2.1 开发候选**，现行口径见[发布与证据状态](../RELEASE_STATUS.md)、[v0.2.1 候选草案](../RELEASE_NOTES.md)与 [v0.2.0 历史说明](V0.2.0_RELEASE_NOTES.md)。v0.2.0 发布后先有文档回填，随后 CI、测试、打包维护无运行时变化、不改已上传资产（含 CI/测试/打包维护，不只是 docs-only）；当前 v0.2.1 开发候选含运行时变更，尚未发布。
 
 ## 1. 历史计划槽位 → 实际发布身份
 
@@ -12,7 +12,7 @@
 | 扩展 `.eext` 发布哈希占位 | 已上传 `eprj3-doctor_v0.3.2.eext`，69,382 B，**GitHub API 发布附件 digest `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`**。注意：洁净 HEAD `caa6932` 重跑 npm 后本地 ignored 包被重建覆盖，新本地字节同69,382 B、SHA256 `4c6a859403cac95ef0bbe0beccc50b032c3d43a28674737bc9653b67debd49bc`；JSZip 当前时间戳使 ZIP 容器非字节可复现，新本地哈希不是已上传附件哈希 |
 | 源码归档 SHA256 占位 | 已上传 `eprj3-doctor-0.2.0-source.zip`，18,495,900 B，SHA256 `c428b2c848a240aa6f405c29c9859548f5dbe131e8cbb2ad9f9e58c601d7420e` |
 | SHA256SUMS 哈希占位 | 已上传 `SHA256SUMS.txt`，395 B，SHA256 `841a781db7c3a6e8afd414d7ff3669040a182e1c44303f06551750c007f5633d` |
-| 正式说明字段（版本/总数/通过/跳过/签名状态等旧模板项） | v0.2.0 unsigned prerelease；最终预提交 `verify.py --all` 离线 discovered 867 / passed 865 / failed 0 / errors 0 / inconclusive 0 / skipped 2（symlink），Offline PASS，fixtures 全 PASS，证据段 PASS（归档校验）；官方 validator 缺脚本 SKIP、live 未跑；Windows Authenticode NotSigned。正式说明见 [RELEASE_NOTES](../RELEASE_NOTES.md) |
+| 正式说明字段（版本/总数/通过/跳过/签名状态等旧模板项） | 历史 v0.2.0 unsigned prerelease；最终预提交 `verify.py --all` 离线 discovered 867 / passed 865 / failed 0 / errors 0 / inconclusive 0 / skipped 2（symlink），Offline PASS，fixtures 全 PASS，证据段 PASS（归档校验）；官方 validator 缺脚本 SKIP、live 未跑；Windows Authenticode NotSigned。这些仅属 v0.2.0，不套给 v0.2.1；见 [v0.2.0 历史发行说明](V0.2.0_RELEASE_NOTES.md) |
 | Project REAL 新包槽位 | 未产出/未上传；v0.2.0 Release 资产不含新 REAL 包；仍是内部研究展示，正式最终 JSON 待产出，不编造资产 |
 
 旧计划中形如尖括号的 FILL/PUBLISH 占位均为历史模板记号，已经从现行状态/README/验收/版本关系中移除或替换为上面真实值；任何下载以实际 Release 页面与 API digest 为准。
@@ -20,7 +20,7 @@
 ## 2. 发布后核对结果
 
 - [x] 产品源码基线、annotated tag 对象/解引用、main 推送与 GitHub Release id/草稿/预发行状态已由发布负责人实际创建并回填；此前 5 个修复提交已推送。
-- [x] 5 个实际资产的名称、字节大小、SHA256/API digest 已记录；本仓库 docs-only 回填不改源码、构建物、tag 或上传资产。
+- [x] 5 个历史 v0.2.0 实际资产的名称、字节大小、SHA256/API digest 已记录；发布时回填只改文档。其后 CI/测试/打包维护无运行时变化、不改已发布源码、构建物、tag 或上传资产；不能再说发布后仅 docs-only。当前已进入含运行时修复的 v0.2.1 未发布开发候选。
 - [x] 扩展代理洁净 HEAD `caa6932` 执行 `npm.cmd ci` exit0、`npm.cmd run verify` exit0：legacy22/22、fix-menu26/26、Chrome iframe18/18、mutation4/4（FIX-21 变体21/26 exit1、FIX-20 变体14/18 exit1）、lint exit0、根契约unittest6/6；dist/index.js 与 iframe/doctor.html 哈希保持 `b52a2d29…c286e7f0` / `db522de7…ab6d9`，包内许可/声明哈希不变。重建覆盖本地 ignored `.eext` 的哈希差异仅反映 ZIP 时间戳非确定性，不改变已上传附件。
 - [x] 旧 `competition-rc1` Release id `485689953` 原 tag/附件未动，正文已 PATCH 增加历史预发行/已知缺陷/由 v0.2.0 替代声明并保留原正文。原先「建议更正旧 Release 正文」已实际完成，不再列为待办。
 - [x] 最终预提交 `python scripts/verify.py --all` 的离线 867/865/2 skip、fixtures 全 PASS、证据段 PASS 已回填状态/验收/README；官方 validator integration SKIP、live 未跑保持如实披露。
@@ -30,12 +30,12 @@
 - **unsigned prerelease**：Windows 两 EXE `NotSigned`；无有效可信代码签名，不称正式稳定版或已签名。
 - **真实 EDA 客户端 v0.3.2 未复验**；扩展广场上架状态未由本仓库宣称；旧 v0.3.1 历史记录不自动套给 v0.3.2。
 - **未做独立干净 Windows 虚拟机最终验收**：洁净 HEAD 重建、版本资源与包内哈希/清单校验通过不替代该环境证据。
-- **0.2.0 未重测模型兼容性**：CC1 加工诊断案例非官方认证、原始完整回执缺失；不称 0.2.0 兼容。
+- **0.2.0 与 v0.2.1 候选均未重测模型兼容性**：CC1 加工诊断案例非官方认证、原始完整回执缺失；不称这两个版本兼容。
 - **Project REAL 正式最终 JSON 待产出**，内部研究展示不可全量复现；非 0.2.0 发布验收。
-- **许可未全部闭合**：easyeda 示例实际来源 revision 缺 LICENSE，待权利方确认；历史 rc3 旗舰 PNG 14 张/Git 历史仍在，未清偿、旧 rc3 归档未撤；P01/P03 等强互惠设计源不分发。v0.3.2 包内嵌 Apache 原文只覆盖该包模板传递事实。
-- **FIX40 视频简介未改**：B 站历史视频及简介保留旧素材/旧口径，未更新为 v0.2.0；不当作新版本签名/模型重测/全部验收证据。
-- 离线有限 DFM 不替代官方完整 DRC/实物验证；发布后 docs-only 回填不改已发布产物，后续缺陷修复另行新版本。
+- **许可历史限制**：v0.2.0 发布时旧 easyeda 示例 revision 缺 LICENSE，待权利方确认；v0.2.1 已删除旧 easyeda 独立目录并新增明确 MIT 派生 `mit-example`、迁移相关引用，但仍有 11 个旧 easyeda 派生 fixture 目录、265 个当前文件与原无许可样例逐字节相同且无 NOTICE，残余许可风险未清偿、待权利方确认/重派生，不混写为旧权利方确认/全部替换（明细见 [第三方来源事实](../legal/THIRD_PARTY_PROVENANCE.md) §2.2）。历史 rc3 旗舰 PNG 14 张/Git 历史仍在，未清偿、旧 rc3 归档未撤；P01/P03 等强互惠设计源不分发。v0.3.2 包内嵌 Apache 原文只覆盖历史 v0.2.0 包模板传递事实。
+- **FIX40 视频简介未改**：B 站历史视频及简介保留旧素材/旧口径，未更新为 v0.2.0 或 v0.2.1；不当作新版本签名/模型重测/全部验收证据。
+- 离线有限 DFM 不替代官方完整 DRC/实物验证；v0.2.0 发布后的维护无运行时变化、含 CI/测试/打包，不改已发布产物；后续含运行时修复的 v0.2.1 候选另行冻结/验证，尚未发布。
 
 ## 4. 后续发布说明模板（仅当另发新版本时）
 
-> 本页历史模板不再对应 v0.2.0 的实际说明；v0.2.0 正式说明已经发布为 [RELEASE_NOTES](../RELEASE_NOTES.md)。若未来另发新版本，须使用新 commit/tag/实际归档与新实测数，不复用 v0.2.0 资产或把旧 CC1 数字冒充新结果。
+> 本页历史模板不再对应 v0.2.0 的实际说明；v0.2.0 正式说明已归档为 [v0.2.0 历史说明](V0.2.0_RELEASE_NOTES.md)。当前 v0.2.1 只写为由 [候选草案](../RELEASE_NOTES.md)表达、尚未发布的开发候选；若最终冻结/发布，须使用新 commit/tag/实际归档与新实测数，不复用 v0.2.0 资产或把旧 CC1 数字冒充新结果。

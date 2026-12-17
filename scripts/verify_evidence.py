@@ -18,6 +18,10 @@
 - 既有文件被覆盖/脱敏后，旧哈希不得被静默替换：evidence/reconciliation.json 必须逐项记录
   旧哈希、新哈希、原始件归档位置与版本锚；--write 遇到未登记改动会拒绝更新。
 - 旧 RC2 运行结果不覆盖历史真实结果；被 RC3 重跑原位覆盖的原始字节另存于 evidence/archive。
+- 隐私撤回例外（v0.2.1）：仅当账本条目显式声明 `privacy_withheld: true` 且
+  `original_bytes_available: false`、给出非空 `privacy_reason` 时，才允许其
+  `archived_original` 历史原件缺失；该路径必须确实不存在，且只有该路径可从当前清单移除。
+  其余原件缺失/篡改/未登记仍按原门禁失败，不因某一条隐私撤回而放宽。
 """
 
 from __future__ import annotations
@@ -384,7 +388,7 @@ def check_matrix(
 def check_reconciliation(
     repo: Path = REPO, reconciliation: Path = RECONCILIATION
 ) -> list[str]:
-    """核对 FIX-10 对账账本：旧哈希=归档原件、新哈希=当前文件、31 变更无遗漏。"""
+    """核对 FIX-10 对账账本：旧哈希=归档原件（或显式隐私撤回）、新哈希=当前文件、31 变更无遗漏。"""
     if not reconciliation.is_file():
         return [f"RECONCILIATION absent: {reconciliation} (every legacy hash change needs an archived original)"]
     try:
@@ -443,12 +447,34 @@ def check_reconciliation(
             bad.append(f"RECONCILIATION CURRENT_MISSING {rel}")
         elif isinstance(new, str) and sha256(current) != new:
             bad.append(f"RECONCILIATION NEW_SHA_MISMATCH {rel}")
+        withheld = entry.get("privacy_withheld", False)
+        if not isinstance(withheld, bool):
+            bad.append(f"RECONCILIATION PRIVACY_FLAG_INVALID {rel} privacy_withheld")
+            withheld = False
+        available = entry.get("original_bytes_available")
+        if "original_bytes_available" in entry and not isinstance(available, bool):
+            bad.append(f"RECONCILIATION PRIVACY_FLAG_INVALID {rel} original_bytes_available")
+        if withheld:
+            if available is not False:
+                bad.append(f"RECONCILIATION PRIVACY_FLAG_INVALID {rel} original_bytes_available")
+            reason = entry.get("privacy_reason")
+            if not isinstance(reason, str) or not reason.strip():
+                bad.append(f"RECONCILIATION PRIVACY_REASON_MISSING {rel}")
+        elif available is False:
+            bad.append(f"RECONCILIATION PRIVACY_FLAG_INVALID {rel} original_bytes_available")
         archived = entry.get("archived_original")
         if not isinstance(archived, str) or not _safe_rel(archived) or not archived.startswith(_ARCHIVE_RAW_PREFIX):
             bad.append(f"RECONCILIATION ORIGINAL_OUTSIDE_ARCHIVE {rel}")
         else:
             ap = repo / archived
-            if not ap.is_file():
+            present = ap.exists() or ap.is_symlink()
+            if withheld:
+                # 显式隐私撤回：原始字节不应存在；即使意外存在且哈希仍正确也必须失败。
+                if present:
+                    bad.append(f"RECONCILIATION PRIVACY_WITHHELD_BUT_PRESENT {rel} -> {archived}")
+                    if ap.is_file() and isinstance(old, str) and sha256(ap) != old:
+                        bad.append(f"RECONCILIATION ORIGINAL_SHA_MISMATCH {rel}")
+            elif not ap.is_file():
                 bad.append(f"RECONCILIATION MISSING_ORIGINAL {rel} -> {archived}")
             elif isinstance(old, str) and sha256(ap) != old:
                 bad.append(f"RECONCILIATION ORIGINAL_SHA_MISMATCH {rel}")
@@ -474,6 +500,11 @@ def _pending_manifest_changes(
     by_path = {
         e.get("path"): e for e in (entries or []) if isinstance(e, dict) and isinstance(e.get("path"), str)
     }
+    by_archived = {
+        e.get("archived_original"): e
+        for e in (entries or [])
+        if isinstance(e, dict) and isinstance(e.get("archived_original"), str)
+    }
     issues: list[str] = []
     for rel in sorted(set(old_checksums) | set(desired)):
         old = old_checksums.get(rel)
@@ -481,12 +512,24 @@ def _pending_manifest_changes(
         if old == new or old is None:
             continue  # 新登记文件不是掩盖旧哈希
         entry = by_path.get(rel)
+        if new is None and entry is None:
+            # 清单移除项指向账本条目的 archived_original（历史 raw 路径），不是当前 docs 路径。
+            entry = by_archived.get(rel)
         if entry is None:
             issues.append(f"UNDOCUMENTED_CHANGE {rel} (archive old bytes and add evidence/reconciliation.json entry before --write)")
             continue
         if entry.get("old_sha256") != old:
             issues.append(f"RECONCILIATION_OLD_SHA_MISMATCH {rel}")
         if new is None:
+            # 唯一允许的清单移除：显式隐私撤回条目所指的历史原件，且旧 digest 正是账本旧锚。
+            # check_reconciliation/write_manifest 已先验证该路径实际不存在、标志/原因齐全。
+            if (
+                entry.get("privacy_withheld") is True
+                and entry.get("original_bytes_available") is False
+                and entry.get("archived_original") == rel
+                and entry.get("old_sha256") == old
+            ):
+                continue
             issues.append(f"DELETION_NOT_SUPPORTED {rel} (keep evidence; do not silently drop tracked files)")
         elif entry.get("new_sha256") != new:
             issues.append(f"RECONCILIATION_NEW_SHA_MISMATCH {rel}")
