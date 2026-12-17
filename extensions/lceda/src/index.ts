@@ -1,3 +1,5 @@
+import type { PanelMode } from './doctor/panel';
+import type { CheckOutcome, CheckReport } from './doctor/types';
 /**
  * EPRJ3 Doctor · 工程体检与验收 —— 嘉立创EDA专业版原生扩展入口（v0.3.0 整改）
  *
@@ -8,12 +10,11 @@
  * P1：覆盖范围按实际模式生成。
  */
 import extensionConfig from '../extension.json' with { type: 'json' };
-import type { CheckReport, ComponentSnapshot, Finding, ReadState } from './doctor/types';
-import { collectProjectContext, collectPcbComponents } from './doctor/collect';
-import { runChecks, materialFinding, buildReport, RULES_RUN, RULES_MATERIAL_ONLY, RULES_NOT_RUN, type Identity } from './doctor/checks';
-import { evaluateMaterialSpec } from './doctor/materials';
-import { openResultPanel, type PanelMode } from './doctor/panel';
+import { EXTENSION_RULE_IDS, PYTHON_RULE_IDS, PYTHON_RULES_COVERED, RULES_NOT_RUN } from './doctor/checks';
+import { collectPcbComponents, collectProjectContext } from './doctor/collect';
+import { inspectCurrentPcb, inspectMaterials, inspectProject, inspectSelected } from './doctor/inspect';
 import { clearLocate } from './doctor/locate';
+import { openResultPanel } from './doctor/panel';
 
 const VERSION = extensionConfig.version;
 
@@ -40,68 +41,48 @@ function dialog(msg: string, title = 'EPRJ3 Doctor'): void {
 	eda.sys_Dialog.showInformationMessage(msg, title, '知道了');
 }
 
-function requirePcb(doc: { type: number } | null): boolean {
-	if (doc?.type !== 3) {
-		dialog('请先打开并激活一个 PCB 文档，再运行检查。');
-		return false;
-	}
-	return true;
-}
-
-function materialFindings(components: ComponentSnapshot[], boardName: string, identity: Identity): Finding[] {
-	const out: Finding[] = [];
-	for (const c of components) {
-		if (!c.supplierId) continue;
-		const f = materialFinding(c, evaluateMaterialSpec(c.supplierId, c.manufacturerId, c.value), boardName, identity);
-		if (f) out.push(f);
-	}
-	return out;
-}
-
 async function presentReport(report: CheckReport, mode: PanelMode): Promise<void> {
-	const opened = await openResultPanel(mode);
+	const opened = await openResultPanel(mode, report);
 	const s = report.summary;
 	const rs = report.readState;
 	if (s.readFailed) {
-		toast('读取失败，未完整检查（已撤销旧结论）', 'error');
+		toast('读取失败，未完整检查（INCONCLUSIVE）（已撤销旧结论）', 'error');
 	}
 	else if (rs.boardsFailed.length) {
-		toast(`未完整检查：错误 ${s.error} · 警告 ${s.warning} · 待核实 ${s.info}（${rs.boardsFailed.length} 板失败）`, 'warn');
+		toast(`未完整检查（INCONCLUSIVE）：错误 ${s.error} · 警告 ${s.warning} · 待核实 ${s.info}（${rs.boardsFailed.length} 板失败）`, 'warn');
+	}
+	else if (s.conclusion === 'passed') {
+		toast('检查完成：通过（当前范围未发现问题）', 'success');
+	}
+	else if (s.conclusion === 'failed') {
+		toast(`检查完成：发现错误 · 错误 ${s.error} · 警告 ${s.warning} · 待核实 ${s.info}`, 'warn');
 	}
 	else {
-		toast(`检查完成：错误 ${s.error} · 警告 ${s.warning} · 待核实 ${s.info}`, s.error > 0 ? 'warn' : 'success');
+		toast(`检查完成（INCONCLUSIVE）：错误 ${s.error} · 警告 ${s.warning} · 待核实 ${s.info}`, 'warn');
 	}
 	if (!opened) {
-		dialog(`检查完成（面板打开失败）。\n错误 ${s.error} · 警告 ${s.warning} · 待核实 ${s.info}\n${rs.message ?? ''}\n\n${report.findings.slice(0, 8).map(f => `[${f.severity}] ${f.message}`).join('\n')}`, 'EPRJ3 Doctor · 检查结果');
+		dialog(`检查完成（面板打开失败）。\n结论 ${s.conclusion} · 错误 ${s.error} · 警告 ${s.warning} · 待核实 ${s.info}\n${rs.message ?? ''}\n\n${report.findings.slice(0, 8).map(f => `[${f.severity}] ${f.message}`).join('\n')}`, 'EPRJ3 Doctor · 检查结果');
 	}
 }
 
-/** 采集失败/未就绪的统一处理：撤销旧结论与定位，不冒充无错误。 */
-async function handleCollectFailure(status: string, error?: string): Promise<void> {
-	await clearLocate();
-	const msg = status === 'not_ready'
-		? 'PCB 文档未就绪，未采集。请打开并激活 PCB 后重试。'
-		: `器件读取失败（${error ?? '未知'}），未完整检查。已撤销旧结论与定位，请稍后重试。`;
-	toast(msg, 'error');
-	dialog(msg);
+/** 阻止检查/采集失败统一处理：不打开报告、不给通过徽标；采集失败撤销旧定位。 */
+async function handleBlocked(outcome: Extract<CheckOutcome, { kind: 'blocked' }>): Promise<void> {
+	if (outcome.code === 'read_failed' || outcome.code === 'not_ready') {
+		await clearLocate();
+		toast(outcome.message, 'error');
+	}
+	dialog(outcome.message);
 }
 
-/** 检查当前 PCB：确定性规则 + 物料一致性。 */
+/** 检查当前 PCB：统一构建源（确定性规则 + 物料一致性）。 */
 export async function checkCurrentPcb(): Promise<void> {
 	try {
-		const ctx = await collectProjectContext();
-		if (!requirePcb(ctx.doc)) return;
-		const res = await collectPcbComponents();
-		if (res.status === 'read_failed' || res.status === 'not_ready') { await handleCollectFailure(res.status, res.error); return; }
-		const components = res.components;
-		const boardName = ctx.board?.name ?? '(当前板)';
-		const identity: Identity = { projectUuid: ctx.project?.uuid, pcbUuid: ctx.board?.pcbUuid };
-		const findings = [...runChecks(components, boardName, identity), ...materialFindings(components, boardName, identity)];
-		const notes = ['只读检查，未修改工程。', '物料权威判定仅覆盖 RC3 冻结快照内器件；其余待核实。'];
-		if (res.status === 'empty') notes.push('真实空板：当前 PCB 读取到 0 个器件。');
-		const readState: ReadState = { status: res.status, boardsCovered: [boardName], boardsFailed: [] };
-		const report = buildReport(ctx, components, findings, `当前激活 PCB（${boardName}）`, notes, VERSION, { rulesRun: RULES_RUN, readState });
-		await presentReport(report, 'pcb');
+		const outcome = await inspectCurrentPcb();
+		if (outcome.kind === 'blocked') {
+			await handleBlocked(outcome);
+			return;
+		}
+		await presentReport(outcome.report, 'pcb');
 	}
 	catch (e) {
 		dialog(`检查失败：${errText(e)}`);
@@ -111,39 +92,12 @@ export async function checkCurrentPcb(): Promise<void> {
 /** 检查当前工程：遍历各 Board 的 PCB（板级隔离），失败板显式披露，不冒充已覆盖。 */
 export async function checkProject(): Promise<void> {
 	try {
-		const ctx = await collectProjectContext();
-		if (!ctx.project) { dialog('当前没有打开工程。请先打开一个工程。'); return; }
-		const originalDoc = ctx.doc;
-		const allComponents: ComponentSnapshot[] = [];
-		const findings: Finding[] = [];
-		const covered: string[] = [];
-		const failed: string[] = [];
-
-		const boards = ctx.boards.length ? ctx.boards : (ctx.board ? [ctx.board] : []);
-		for (const b of boards) {
-			if (!b.pcbUuid) { failed.push(`${b.name}(无PCB)`); continue; }
-			try {
-				const tabId = await eda.dmt_EditorControl.openDocument(b.pcbUuid);
-				if (!tabId) { failed.push(`${b.name}(打开失败)`); continue; }
-				const res = await collectPcbComponents();
-				if (res.status === 'read_failed' || res.status === 'not_ready') { failed.push(`${b.name}(${res.status})`); continue; }
-				const bid: Identity = { projectUuid: ctx.project.uuid, pcbUuid: b.pcbUuid };
-				allComponents.push(...res.components);
-				findings.push(...runChecks(res.components, b.name, bid), ...materialFindings(res.components, b.name, bid));
-				covered.push(b.name);
-			}
-			catch { failed.push(`${b.name}(读取失败)`); }
+		const outcome = await inspectProject();
+		if (outcome.kind === 'blocked') {
+			await handleBlocked(outcome);
+			return;
 		}
-
-		if (originalDoc?.uuid) { try { await eda.dmt_EditorControl.openDocument(originalDoc.uuid); } catch { /* 忽略 */ } }
-
-		if (!covered.length) { await handleCollectFailure('read_failed', failed.join(', ')); return; }
-
-		const notes = ['只读检查，未修改工程。', `已覆盖 Board：${covered.join(', ')}`];
-		if (failed.length) notes.push(`未覆盖：${failed.join(', ')}`);
-		const readState: ReadState = { status: 'ok', boardsCovered: covered, boardsFailed: failed, message: failed.length ? `未完整检查：${failed.join(', ')}` : undefined };
-		const report = buildReport(ctx, allComponents, findings, `工程 ${ctx.project.friendlyName}（${covered.length}/${boards.length} 板）`, notes, VERSION, { rulesRun: RULES_RUN, readState });
-		await presentReport(report, 'project');
+		await presentReport(outcome.report, 'project');
 	}
 	catch (e) {
 		dialog(`检查失败：${errText(e)}`);
@@ -153,31 +107,12 @@ export async function checkProject(): Promise<void> {
 /** 审查当前选中的器件：仅 MATERIAL（覆盖范围按模式生成）。 */
 export async function reviewSelected(): Promise<void> {
 	try {
-		const ctx = await collectProjectContext();
-		if (!requirePcb(ctx.doc)) return;
-		const ids = await eda.pcb_SelectControl.getAllSelectedPrimitives_PrimitiveId().catch(() => [] as string[]);
-		if (!ids || ids.length === 0) { dialog('请先在 PCB 选择一个或多个器件，再运行审查。'); return; }
-		const res = await collectPcbComponents();
-		if (res.status === 'read_failed' || res.status === 'not_ready') { await handleCollectFailure(res.status, res.error); return; }
-		const selected = res.components.filter(c => ids.includes(c.primitiveId));
-		const boardName = ctx.board?.name ?? '(当前板)';
-		const identity: Identity = { projectUuid: ctx.project?.uuid, pcbUuid: ctx.board?.pcbUuid };
-		const findings = materialFindings(selected, boardName, identity);
-		for (const c of selected) {
-			if (!c.supplierId || !c.manufacturerId) {
-				findings.push({
-					ruleId: 'MATERIAL', ruleKey: 'procurement_identity_consistent', ruleName: '采购身份完整性',
-					severity: 'warning',
-					message: `器件 ${c.designator || '(未编号)'} 采购身份不完整（供应商编号 '${c.supplierId || '(无)'}' / 制造商型号 '${c.manufacturerId || '(无)'}'）`,
-					designator: c.designator, primitiveId: c.primitiveId, x: c.x, y: c.y, board: boardName, ...identity,
-					evidence: { supplier_part: c.supplierId, manufacturer_part: c.manufacturerId },
-					suggestion: '补充供应商编号与制造商型号后再做权威判定。',
-				});
-			}
+		const outcome = await inspectSelected();
+		if (outcome.kind === 'blocked') {
+			await handleBlocked(outcome);
+			return;
 		}
-		const readState: ReadState = { status: res.status, boardsCovered: [boardName], boardsFailed: [] };
-		const report = buildReport(ctx, selected, findings, `选中器件审查（${selected.length} 个）`, ['只读审查，未修改工程。'], VERSION, { rulesRun: RULES_MATERIAL_ONLY, readState });
-		await presentReport(report, 'selected');
+		await presentReport(outcome.report, 'selected');
 	}
 	catch (e) {
 		dialog(`审查失败：${errText(e)}`);
@@ -187,19 +122,12 @@ export async function reviewSelected(): Promise<void> {
 /** 物料一致性检查（全部器件）：仅 MATERIAL。 */
 export async function checkMaterials(): Promise<void> {
 	try {
-		const ctx = await collectProjectContext();
-		if (!requirePcb(ctx.doc)) return;
-		const res = await collectPcbComponents();
-		if (res.status === 'read_failed' || res.status === 'not_ready') { await handleCollectFailure(res.status, res.error); return; }
-		const components = res.components;
-		const boardName = ctx.board?.name ?? '(当前板)';
-		const identity: Identity = { projectUuid: ctx.project?.uuid, pcbUuid: ctx.board?.pcbUuid };
-		const findings = materialFindings(components, boardName, identity);
-		const notes = ['只读检查，未修改工程。', '一致 ≠ 已核实电气参数；无权威记录保持待核实。'];
-		if (res.status === 'empty') notes.push('真实空板：当前 PCB 读取到 0 个器件。');
-		const readState: ReadState = { status: res.status, boardsCovered: [boardName], boardsFailed: [] };
-		const report = buildReport(ctx, components, findings, `物料一致性（${boardName}）`, notes, VERSION, { rulesRun: RULES_MATERIAL_ONLY, readState });
-		await presentReport(report, 'material');
+		const outcome = await inspectMaterials();
+		if (outcome.kind === 'blocked') {
+			await handleBlocked(outcome);
+			return;
+		}
+		await presentReport(outcome.report, 'material');
 	}
 	catch (e) {
 		dialog(`检查失败：${errText(e)}`);
@@ -257,7 +185,8 @@ export function about(): void {
 		'能力：读取当前工程/器件 → 确定性检查 → 中文面板 → 点击定位（身份核验）。',
 		'纪律：只读，不修改工程；采集失败不冒充无错误；未知/无数据明确标注，不猜测物料参数。',
 		'',
-		`未覆盖规则（用离线引擎/官方DRC）：${RULES_NOT_RUN.map(r => r.ruleId).join(', ')}`,
+		`规则覆盖：Python ${PYTHON_RULE_IDS.length} 条规则类别中，扩展仅实现轻量子集 ${PYTHON_RULES_COVERED.join(' / ')}（PCB 局部口径）；另有扩展自有 ${EXTENSION_RULE_IDS.join(' / ')}。`,
+		`未覆盖的 Python 规则类别（${RULES_NOT_RUN.length} 项，用离线引擎/官方DRC）：${RULES_NOT_RUN.map(r => r.ruleId).join(', ')}`,
 		'物料权威快照：C23186 / C23189 / C25804（RC3 冻结，哈希 2851957c…）。',
 	].join('\n');
 	eda.sys_Dialog.showInformationMessage(text, '关于 EPRJ3 Doctor', '知道了');

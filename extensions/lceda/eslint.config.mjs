@@ -14,4 +14,9 @@ export default antfu({
 	rules: {
 		'no-console': ['warn', { allow: ['log', 'warn', 'error'] }],
 	},
+}, {
+	files: ['tests/**/*.mjs'],
+	rules: {
+		'antfu/no-top-level-await': 'off',
+	},
 });

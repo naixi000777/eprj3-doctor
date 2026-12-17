@@ -3,7 +3,7 @@
 	"uuid": "e62f251f370f48f4a53bb9bd72e0f0b8",
 	"displayName": "EPRJ3 Doctor · 工程体检与验收",
 	"description": "第三方开源工程体检工具：在嘉立创EDA专业版内读取当前工程与器件，执行确定性检查，点击问题定位器件，审查采购物料身份一致性。不修改工程。",
-	"version": "0.3.1",
+	"version": "0.3.2",
 	"publisher": "naixi000777",
 	"engines": {
 		"eda": ">=3.2.0"

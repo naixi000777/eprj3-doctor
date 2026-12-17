@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EPRJ3 Doctor · 工程体检与验收</title>
+<style>
+:root{
+  --bg:#f5f7fa; --panel:#ffffff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb;
+  --accent:#2563eb; --error:#dc2626; --warn:#d97706; --info:#0891b2; --ok:#16a34a;
+  --chip-bg:#eef2ff; --hover:#f3f4f6; --code:#f8fafc;
+}
+[data-theme="dark"]{
+  --bg:#111827; --panel:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --border:#374151;
+  --accent:#60a5fa; --error:#f87171; --warn:#fbbf24; --info:#22d3ee; --ok:#4ade80;
+  --chip-bg:#374151; --hover:#374151; --code:#111827;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111827; --panel:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --border:#374151;
+    --accent:#60a5fa; --error:#f87171; --warn:#fbbf24; --info:#22d3ee; --ok:#4ade80;
+    --chip-bg:#374151; --hover:#374151; --code:#111827;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5}
+.wrap{padding:14px 16px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+header h1{font-size:16px;margin:0;font-weight:600}
+.badge{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--chip-bg);color:var(--muted)}
+.badge.third{border:1px solid var(--border)}
+.spacer{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:6px;padding:4px 10px}
+button:hover{background:var(--hover)}
+button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.summary:empty{display:none}
+.stat{display:flex;flex-direction:column;align-items:center;min-width:56px}
+.stat .n{font-size:18px;font-weight:700}
+.stat .l{font-size:11px;color:var(--muted)}
+.n.error{color:var(--error)} .n.warn{color:var(--warn)} .n.info{color:var(--info)}
+.meta{font-size:12px;color:var(--muted);flex:1;min-width:200px}
+.meta b{color:var(--text)}
+.pass{padding:3px 10px;border-radius:12px;font-weight:600;font-size:12px}
+.pass.yes{background:rgba(22,163,74,.15);color:var(--ok)}
+.pass.no{background:rgba(220,38,38,.15);color:var(--error)}
+.pass.warn{background:rgba(217,119,6,.15);color:var(--warn)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.boardtag{font-size:11px;color:var(--muted);white-space:nowrap}
+.empty.err{color:var(--error)}
+.warnnote{color:var(--warn)}
+.errnote{color:var(--error)}
+.oknote{color:var(--ok)}
+#locateMsg:empty{display:none}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.toolbar input[type=search]{flex:1;min-width:160px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font:inherit}
+.filters,.modes{display:flex;gap:4px;flex-wrap:wrap}
+details.coverage{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:10px}
+details.coverage:empty{display:none}
+details.coverage summary{cursor:pointer;font-weight:600;font-size:12px}
+.coverage .cols{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-size:12px}
+.coverage ul{margin:4px 0;padding-left:18px;color:var(--muted)}
+.group{background:var(--panel);border:1px solid var(--border);border-radius:8px;margin-bottom:10px;overflow:hidden}
+.group>summary{cursor:pointer;padding:8px 12px;font-weight:600;display:flex;align-items:center;gap:8px;background:var(--chip-bg)}
+.group .count{font-size:11px;color:var(--muted);font-weight:400}
+.finding{border-top:1px solid var(--border);padding:8px 12px}
+.finding .row{display:flex;align-items:flex-start;gap:8px}
+.chip{font-size:11px;padding:1px 8px;border-radius:10px;font-weight:600;white-space:nowrap}
+.chip.error{background:rgba(220,38,38,.15);color:var(--error)}
+.chip.warning{background:rgba(217,119,6,.15);color:var(--warn)}
+.chip.info{background:rgba(8,145,178,.15);color:var(--info)}
+.des{font-weight:700;color:var(--accent);cursor:pointer;text-decoration:underline;white-space:nowrap}
+.msg{flex:1}
+.locate{white-space:nowrap}
+.detail{margin-top:6px;font-size:12px}
+.detail .sug{color:var(--muted);margin-top:4px}
+.detail pre{background:var(--code);border:1px solid var(--border);border-radius:6px;padding:6px 8px;overflow:auto;font-size:11px;margin:4px 0}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+footer{margin-top:12px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px}
+footer:empty{display:none}
+.note{font-size:12px;color:var(--muted);margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>EPRJ3 Doctor · 工程体检与验收</h1>
+    <span class="badge third">第三方开源 · 非官方</span>
+    <span class="badge" id="ver"></span>
+    <span class="spacer"></span>
+    <button id="themeBtn" title="切换主题">主题</button>
+    <button id="clearBtn">清除标记</button>
+    <button id="reloadBtn">刷新</button>
+  </header>
+
+  <div id="locateMsg"></div>
+  <div class="summary" id="summary"></div>
+  <div class="toolbar">
+    <div class="modes" id="modes">
+      <button data-m="pcb" class="active">检查当前PCB</button>
+      <button data-m="project">检查当前工程</button>
+      <button data-m="material">物料一致性</button>
+      <button data-m="selected">审查选中器件</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="按位号 / 消息检索…" />
+    <div class="filters" id="filters">
+      <button data-f="all" class="active">全部</button>
+      <button data-f="error">错误</button>
+      <button data-f="warning">警告</button>
+      <button data-f="info">待核实</button>
+    </div>
+  </div>
+
+  <details class="coverage" id="coverage"></details>
+  <div id="notes"></div>
+  <div id="list"></div>
+  <footer id="footer"></footer>
+</div>
+<script>
+"use strict";
+(() => {
+  // extension.json
+  var extension_default = {
+    name: "eprj3-doctor",
+    uuid: "e62f251f370f48f4a53bb9bd72e0f0b8",
+    displayName: "EPRJ3 Doctor \xB7 \u5DE5\u7A0B\u4F53\u68C0\u4E0E\u9A8C\u6536",
+    description: "\u7B2C\u4E09\u65B9\u5F00\u6E90\u5DE5\u7A0B\u4F53\u68C0\u5DE5\u5177\uFF1A\u5728\u5609\u7ACB\u521BEDA\u4E13\u4E1A\u7248\u5185\u8BFB\u53D6\u5F53\u524D\u5DE5\u7A0B\u4E0E\u5668\u4EF6\uFF0C\u6267\u884C\u786E\u5B9A\u6027\u68C0\u67E5\uFF0C\u70B9\u51FB\u95EE\u9898\u5B9A\u4F4D\u5668\u4EF6\uFF0C\u5BA1\u67E5\u91C7\u8D2D\u7269\u6599\u8EAB\u4EFD\u4E00\u81F4\u6027\u3002\u4E0D\u4FEE\u6539\u5DE5\u7A0B\u3002",
+    version: "0.3.2",
+    publisher: "naixi000777",
+    engines: {
+      eda: ">=3.2.0"
+    },
+    license: "MIT",
+    repository: {
+      type: "github",
+      url: "https://github.com/naixi000777/eprj3-doctor"
+    },
+    categories: ["PCB", "Project"],
+    keywords: ["Tool", "DRC", "BOM", "\u5DE5\u7A0B\u4F53\u68C0", "\u7269\u6599\u5BA1\u67E5"],
+    images: {
+      logo: "./images/logo.png",
+      banner: "./images/banner.jpg"
+    },
+    homepage: "https://github.com/naixi000777/eprj3-doctor",
+    bugs: "https://github.com/naixi000777/eprj3-doctor/issues",
+    activationEvents: { onStartupFinished: true },
+    entry: "./dist/index",
+    dependentExtensions: {},
+    headerMenus: {
+      home: [
+        {
+          id: "eprj3DoctorHome",
+          title: "EPRJ3 Doctor",
+          menuItems: [
+            { id: "openWorkbench", title: "\u6253\u5F00\u7ED3\u679C\u9762\u677F", registerFn: "openWorkbench" },
+            { id: "probeEnvironment", title: "\u8FD0\u884C\u73AF\u5883\u63A2\u9488", registerFn: "probeEnvironment" },
+            { id: "about", title: "\u5173\u4E8E\u4E0E\u5E2E\u52A9", registerFn: "about" }
+          ]
+        }
+      ],
+      sch: [
+        {
+          id: "eprj3DoctorSch",
+          title: "EPRJ3 Doctor",
+          menuItems: [
+            { id: "openWorkbench", title: "\u6253\u5F00\u7ED3\u679C\u9762\u677F", registerFn: "openWorkbench" },
+            { id: "probeEnvironment", title: "\u8FD0\u884C\u73AF\u5883\u63A2\u9488", registerFn: "probeEnvironment" },
+            { id: "about", title: "\u5173\u4E8E\u4E0E\u5E2E\u52A9", registerFn: "about" }
+          ]
+        }
+      ],
+      pcb: [
+        {
+          id: "eprj3DoctorPcb",
+          title: "EPRJ3 Doctor",
+          menuItems: [
+            { id: "checkProject", title: "\u68C0\u67E5\u5F53\u524D\u5DE5\u7A0B", registerFn: "checkProject" },
+            { id: "checkCurrentPcb", title: "\u68C0\u67E5\u5F53\u524DPCB", registerFn: "checkCurrentPcb" },
+            { id: "reviewSelected", title: "\u5BA1\u67E5\u5F53\u524D\u5668\u4EF6", registerFn: "reviewSelected" },
+            { id: "checkMaterials", title: "\u7269\u6599\u4E00\u81F4\u6027\u68C0\u67E5", registerFn: "checkMaterials" },
+            { id: "openWorkbench", title: "\u6253\u5F00\u7ED3\u679C\u9762\u677F", registerFn: "openWorkbench" },
+            { id: "clearMarkers", title: "\u6E05\u9664\u5B9A\u4F4D\u6807\u8BB0", registerFn: "clearMarkers" },
+            { id: "probeEnvironment", title: "\u8FD0\u884C\u73AF\u5883\u63A2\u9488", registerFn: "probeEnvironment" },
+            { id: "about", title: "\u5173\u4E8E\u4E0E\u5E2E\u52A9", registerFn: "about" }
+          ]
+        }
+      ]
+    }
+  };
+
+  // src/doctor/electrical.ts
+  var MULTIPLIERS = {
+    R: 1,
+    k: 1e3,
+    K: 1e3,
+    M: 1e6,
+    G: 1e9,
+    m: 1e-3,
+    u: 1e-6,
+    n: 1e-9,
+    p: 1e-12,
+    f: 1e-15
+  };
+  var PHYSICAL_DIMS = /* @__PURE__ */ new Set(["resistance", "capacitance", "inductance"]);
+  function parseElectrical(raw, contextCategory) {
+    const invalid = { status: "invalid", value: NaN, dimension: "dimensionless" };
+    if (raw === null || raw === void 0) return invalid;
+    let s = String(raw).trim();
+    if (!s) return invalid;
+    s = s.replace(/[µμ]/g, "u").replace(/Ω/g, "R");
+    s = s.replace(/\s*(ohms?|farads?|henry)\s*$/i, "").trim();
+    let dimension = "dimensionless";
+    if (/F$/.test(s)) {
+      dimension = "capacitance";
+      s = s.slice(0, -1).trim();
+    } else if (/H$/.test(s)) {
+      dimension = "inductance";
+      s = s.slice(0, -1).trim();
+    } else if (/R$/.test(s) && !/\dR\d/.test(s)) {
+      dimension = "resistance";
+      s = s.slice(0, -1).trim();
+    } else if (s.includes("R")) {
+      dimension = "resistance";
+    } else if (/^\d+[kKM]\d+$/.test(s)) {
+      dimension = "resistance";
+    }
+    const embedded = s.match(/^(\d+)([RkKMmpnu])(\d+)$/);
+    if (embedded) {
+      const num = Number(`${embedded[1]}.${embedded[3]}`);
+      const factor = MULTIPLIERS[embedded[2]];
+      if (!Number.isFinite(num) || !Number.isFinite(factor)) return invalid;
+      return finish(num * factor, dimension, contextCategory);
+    }
+    const suffix = s.match(/^(\d*\.?\d+)([RkKMmpnu]?)$/);
+    if (suffix) {
+      const num = Number(suffix[1]);
+      const factor = suffix[2] ? MULTIPLIERS[suffix[2]] : 1;
+      if (!Number.isFinite(num) || !Number.isFinite(factor)) return invalid;
+      return finish(num * factor, dimension, contextCategory);
+    }
+    return invalid;
+  }
+  function finish(value, dimension, contextCategory) {
+    if (!Number.isFinite(value)) return { status: "invalid", value: NaN, dimension: "dimensionless" };
+    let dim = dimension;
+    if (dim === "dimensionless" && contextCategory && PHYSICAL_DIMS.has(contextCategory)) {
+      dim = contextCategory;
+    }
+    return { status: "ok", value, dimension: dim };
+  }
+  function compareElectrical(a, b, contextCategory, relTol) {
+    const pa = parseElectrical(a, contextCategory);
+    const pb = parseElectrical(b, contextCategory);
+    if (pa.status === "invalid" || pb.status === "invalid") return "invalid";
+    const aPhysical = pa.dimension !== "dimensionless";
+    const bPhysical = pb.dimension !== "dimensionless";
+    if (aPhysical && bPhysical) {
+      if (pa.dimension !== pb.dimension) return "dimension_mismatch";
+      return numericCompare(pa.value, pb.value, relTol);
+    }
+    if (aPhysical !== bPhysical) {
+      if (pa.value !== pb.value) return "not_equal";
+      return "inconclusive";
+    }
+    return numericCompare(pa.value, pb.value, relTol);
+  }
+  function numericCompare(a, b, relTol) {
+    if (relTol !== void 0 && relTol !== null) {
+      const scale = Math.max(Math.abs(a), Math.abs(b));
+      const diff = Math.abs(a - b);
+      const equal = scale > 0 ? diff <= relTol * scale : diff === 0;
+      return equal ? "equal" : "not_equal";
+    }
+    return a === b ? "equal" : "not_equal";
+  }
+
+  // src/doctor/materials.ts
+  var SNAPSHOT_SHA256 = "2851957c3fca1c1a5f9ea57c3ef86dd1c2d3fa289b5490238d5e09746b51831c";
+  var PARTS = {
+    C23186: {
+      manufacturer_part: "0603WAF5101T5E",
+      manufacturer: "UNI-ROYAL",
+      value: "5.1k",
+      tolerance: "\xB11%",
+      package: "0603",
+      category: "resistor",
+      power: "100mW",
+      source_url: "https://www.lcsc.com/product-detail/C23186.html",
+      queried_at: "2026-12-16T15:23:57Z"
+    },
+    C23189: {
+      manufacturer_part: "0603WAF5601T5E",
+      manufacturer: "UNI-ROYAL",
+      value: "5.6k",
+      tolerance: "\xB11%",
+      package: "0603",
+      category: "resistor",
+      power: "100mW",
+      source_url: "https://www.lcsc.com/product-detail/C23189.html",
+      queried_at: "2026-12-16T15:23:57Z"
+    },
+    C25804: {
+      manufacturer_part: "0603WAF1002T5E",
+      manufacturer: "UNI-ROYAL",
+      value: "10k",
+      tolerance: "\xB11%",
+      package: "0603",
+      category: "resistor",
+      power: "100mW",
+      source_url: "https://www.lcsc.com/product-detail/C25804.html",
+      queried_at: "2026-12-16T15:23:57Z"
+    }
+  };
+  var CATEGORY_DIM = {
+    resistor: "resistance",
+    capacitor: "capacitance",
+    inductor: "inductance"
+  };
+  function lookupPart(supplierPart) {
+    if (!supplierPart) return null;
+    return PARTS[String(supplierPart)] ?? null;
+  }
+  function lookupByManufacturerPart(manufacturerPart) {
+    if (!manufacturerPart) return null;
+    const key = String(manufacturerPart);
+    const hits = Object.entries(PARTS).filter(([, p]) => p.manufacturer_part === key);
+    if (hits.length !== 1) return null;
+    return { supplierPart: hits[0][0], part: hits[0][1] };
+  }
+  function evaluateMaterialSpec(supplier, manufacturer, designValue) {
+    const part = lookupPart(supplier);
+    if (!part) {
+      return {
+        overall: "inconclusive",
+        reason: "no_trusted_source_for_supplier",
+        correspondence: "unknown",
+        valueMatch: "unknown"
+      };
+    }
+    const mfr = manufacturer ?? "";
+    let correspondence = "unknown";
+    if (mfr && part.manufacturer_part) {
+      correspondence = part.manufacturer_part === mfr ? "match" : "mismatch";
+    } else if (!mfr) {
+      correspondence = "missing";
+    }
+    const dim = CATEGORY_DIM[part.category];
+    const cmp = compareElectrical(part.value, designValue, dim);
+    const valueMatch = cmp === "equal" ? "match" : cmp === "not_equal" || cmp === "dimension_mismatch" ? "mismatch" : "uninterpretable";
+    const trusted = {
+      trustedManufacturerPart: part.manufacturer_part,
+      trustedValue: part.value,
+      sourceUrl: part.source_url,
+      queriedAt: part.queried_at,
+      compareStatus: cmp
+    };
+    if (correspondence === "mismatch") {
+      return { overall: "fail", reason: "supplier_manufacturer_mismatch", correspondence, valueMatch, ...trusted };
+    }
+    if (correspondence === "missing") {
+      return { overall: "inconclusive", reason: "manufacturer_part_missing", correspondence, valueMatch, ...trusted };
+    }
+    if (valueMatch === "mismatch") {
+      const reason = cmp === "dimension_mismatch" ? "material_dimension_mismatch" : "material_value_mismatch";
+      return { overall: "fail", reason, correspondence, valueMatch, ...trusted };
+    }
+    if (valueMatch === "uninterpretable") {
+      return { overall: "inconclusive", reason: "value_uninterpretable", correspondence, valueMatch, ...trusted };
+    }
+    return { overall: "pass", reason: "procurement_spec_matches_design", correspondence, valueMatch, ...trusted };
+  }
+
+  // src/doctor/checks.ts
+  var LCSC_PATTERN = /^C\d+$/;
+  var PLACEHOLDER = /\?$/;
+  var RULES_RUN = ["E002-PCB", "W002", "E003-PCB", "MATERIAL"];
+  var RULES_MATERIAL_ONLY = ["MATERIAL"];
+  var PYTHON_RULE_IDS = ["E001", "E002", "E003", "E004", "E005", "E006", "W001", "W002", "W003", "W004", "W005"];
+  var PYTHON_RULES_COVERED = ["E002", "W002", "E003"];
+  var EXTENSION_RULE_IDS = ["MATERIAL"];
+  var RULES_NOT_RUN = [
+    { ruleId: "E001-SCH", reason: "\u539F\u7406\u56FE\u60AC\u7A7A\u5F15\u811A\u9700\u5BFC\u7EBF/\u5F15\u811A\u5750\u6807\u51E0\u4F55\uFF0C\u6269\u5C55 MVP \u4E0D\u8986\u76D6\uFF08\u7528\u79BB\u7EBF\u5F15\u64CE\uFF09" },
+    { ruleId: "E004", reason: "\u8D70\u7EBF\u5BBD\u5EA6\u4E0E\u7535\u6D41\u4E0D\u5339\u914D\u9700\u8D70\u7EBF\u51E0\u4F55\u3001\u7F51\u7EDC\u4E0E\u8F7D\u6D41\u914D\u7F6E\uFF0C\u6269\u5C55\u4E0D\u8986\u76D6\uFF08\u7528\u79BB\u7EBF\u5F15\u64CE\uFF09" },
+    { ruleId: "E005", reason: "\u539F\u7406\u56FE\u2194PCB \u4F4D\u53F7\u4E00\u81F4\u9700\u4E24\u4FA7\u96C6\u5408\uFF0CMVP \u4EC5 PCB \u4FA7\uFF0C\u6269\u5C55\u4E0D\u8986\u76D6\uFF08\u7528\u79BB\u7EBF\u5F15\u64CE\uFF09" },
+    { ruleId: "E006", reason: "\u94DC\u8FB9\u95F4\u8DDD\u9700\u5168\u91CF\u8D70\u7EBF\u51E0\u4F55\uFF0C\u5B98\u65B9 DRC / \u79BB\u7EBF\u5F15\u64CE\u66F4\u5408\u9002" },
+    { ruleId: "W001", reason: "\u4E1D\u5370\u538B\u710A\u76D8\u9700\u4E1D\u5370/\u710A\u76D8\u5305\u56F4\u76D2\uFF0CMVP \u4E0D\u8986\u76D6" },
+    { ruleId: "W003", reason: "\u677F\u6846\u7F3A\u5931\u9700\u677F\u6846\u5C42\u56FE\u5143\u67E5\u8BE2\uFF0CMVP \u4E0D\u8986\u76D6" },
+    { ruleId: "W004", reason: "\u5B54\u73AF\u4E0D\u8DB3\u9700\u710A\u76D8/\u8FC7\u5B54\u94BB\u5B54\u4E0E\u73AF\u5BBD\u51E0\u4F55\uFF0C\u4EC5\u540C\u5FC3\u5706\u5F62\u5B54\u5B50\u96C6\uFF0C\u6269\u5C55\u4E0D\u8986\u76D6\uFF08\u7528\u79BB\u7EBF\u5F15\u64CE\uFF09" },
+    { ruleId: "W005", reason: "\u6D4B\u8BD5\u70B9\u8986\u76D6\u7EDF\u8BA1\u5EFA\u8BAE\u9700\u710A\u76D8/\u8FC7\u5B54\u7F51\u7EDC\u4E0E\u6D4B\u8BD5\u70B9\u8BC6\u522B\uFF0C\u6269\u5C55\u4E0D\u8986\u76D6\uFF08Python \u9ED8\u8BA4\u5173\u95ED opt-in\uFF09" }
+  ];
+  function isMissingDesignator(des) {
+    return !des || PLACEHOLDER.test(des);
+  }
+  function runChecks(components, boardName, identity) {
+    const findings = [];
+    const id = { board: boardName, projectUuid: identity?.projectUuid, pcbUuid: identity?.pcbUuid };
+    for (const c of components) {
+      if (isMissingDesignator(c.designator)) {
+        findings.push({
+          ruleId: "E002",
+          ruleKey: "duplicate_or_missing_designator",
+          ruleName: "\u4F4D\u53F7\u91CD\u590D / \u7F3A\u5931",
+          severity: "error",
+          message: `PCB \u5143\u4EF6\u4F4D\u53F7\u7F3A\u5931\u6216\u672A\u7F16\u53F7: '${c.designator}'`,
+          primitiveId: c.primitiveId,
+          x: c.x,
+          y: c.y,
+          ...id,
+          evidence: { scope: "pcb", component_id: c.primitiveId },
+          suggestion: "\u4E3A\u8BE5\u5143\u4EF6\u5206\u914D\u552F\u4E00\u4F4D\u53F7\uFF08\u5DE5\u5177 \u2192 \u4F4D\u53F7\u91CD\u6807\u6CE8 \u6216\u624B\u52A8\u4FEE\u6539\uFF09\u3002"
+        });
+      }
+    }
+    const byDes = /* @__PURE__ */ new Map();
+    for (const c of components) {
+      if (isMissingDesignator(c.designator))
+        continue;
+      const arr = byDes.get(c.designator) ?? [];
+      arr.push(c);
+      byDes.set(c.designator, arr);
+    }
+    for (const [des, items] of byDes) {
+      if (items.length > 1) {
+        for (const c of items) {
+          findings.push({
+            ruleId: "E002",
+            ruleKey: "duplicate_or_missing_designator",
+            ruleName: "\u4F4D\u53F7\u91CD\u590D / \u7F3A\u5931",
+            severity: "error",
+            message: `PCB \u4F4D\u53F7 '${des}' \u91CD\u590D\u51FA\u73B0 ${items.length} \u6B21`,
+            designator: des,
+            primitiveId: c.primitiveId,
+            x: c.x,
+            y: c.y,
+            ...id,
+            evidence: { scope: "pcb", component_id: c.primitiveId, count: items.length },
+            suggestion: "\u540C\u677F\u5185\u4F4D\u53F7\u5FC5\u987B\u552F\u4E00\uFF1B\u91CD\u6807\u6CE8\u6D88\u9664\u91CD\u590D\uFF08\u8DE8\u677F\u540C\u540D\u4E0D\u7B97\u91CD\u590D\uFF09\u3002"
+          });
+        }
+      }
+    }
+    for (const c of components) {
+      if (c.addIntoBom && !LCSC_PATTERN.test(c.supplierId)) {
+        findings.push({
+          ruleId: "W002",
+          ruleKey: "bom_and_lcsc_part",
+          ruleName: "BOM \u6C47\u603B\u4E0E LCSC C \u53F7\u7F3A\u5931",
+          severity: "warning",
+          message: `\u5668\u4EF6 ${c.designator || "(\u672A\u7F16\u53F7)"}\uFF08${c.name || "\u672A\u77E5\u578B\u53F7"}\uFF09\u7F3A\u5C11\u6709\u6548\u7684\u7ACB\u521B\u5546\u57CE LCSC C \u53F7\uFF08\u5F53\u524D: '${c.supplierId}'\uFF09`,
+          designator: c.designator,
+          primitiveId: c.primitiveId,
+          x: c.x,
+          y: c.y,
+          ...id,
+          evidence: { device_title: c.name, supplier_part: c.supplierId },
+          suggestion: "\u8865\u5145\u7ACB\u521B\u5546\u57CE\u7F16\u53F7\uFF08C \u5F00\u5934\u6570\u5B57\uFF09\uFF0C\u4FBF\u4E8E BOM \u5339\u914D\u4E0E\u91C7\u8D2D\u3002"
+        });
+      }
+      if (!c.footprintUuid) {
+        findings.push({
+          ruleId: "E003",
+          ruleKey: "missing_footprint",
+          ruleName: "\u5C01\u88C5\u7F3A\u5931",
+          severity: "error",
+          message: `PCB \u5143\u4EF6 ${c.designator || c.primitiveId} \u5C01\u88C5\u7F3A\u5931\uFF08Footprint=''\uFF09`,
+          designator: c.designator,
+          primitiveId: c.primitiveId,
+          x: c.x,
+          y: c.y,
+          ...id,
+          evidence: { scope: "pcb", footprint_uuid: "" },
+          suggestion: "\u4E3A\u5668\u4EF6\u7ED1\u5B9A\u5C01\u88C5\u3002\u3014\u6269\u5C55\u53E3\u5F84\uFF1A\u975E\u7A7A\u5224\u5B9A\uFF1B\u60AC\u7A7A\u5C01\u88C5\u5F15\u7528\u9700\u79BB\u7EBF\u5F15\u64CE\u6821\u9A8C\u3015"
+        });
+      }
+    }
+    return findings;
+  }
+  function materialFinding(c, verdict, boardName, identity) {
+    if (verdict.overall === "pass")
+      return null;
+    const id = { board: boardName, projectUuid: identity?.projectUuid, pcbUuid: identity?.pcbUuid };
+    const des = c.designator || "(\u672A\u7F16\u53F7)";
+    if (verdict.overall === "fail") {
+      const trustedMfr = verdict.trustedManufacturerPart ?? "";
+      const trustedVal = verdict.trustedValue ?? "";
+      const rev = lookupByManufacturerPart(c.manufacturerId);
+      let msg;
+      let suggestion2;
+      const evidence2 = {
+        design_value: c.value,
+        manufacturer_part: c.manufacturerId,
+        supplier_part: c.supplierId,
+        trusted_manufacturer_part: trustedMfr,
+        trusted_value: trustedVal,
+        source_url: verdict.sourceUrl,
+        queried_at: verdict.queriedAt,
+        snapshot_sha256: SNAPSHOT_SHA256,
+        reason: verdict.reason
+      };
+      if (rev) {
+        evidence2.manufacturer_trusted_value = rev.part.value;
+        evidence2.manufacturer_trusted_supplier = rev.supplierPart;
+        evidence2.manufacturer_source_url = rev.part.source_url;
+      }
+      if (verdict.reason === "supplier_manufacturer_mismatch") {
+        const mfrClause = rev ? `\u5DE5\u7A0B\u5236\u9020\u5546\u578B\u53F7 '${c.manufacturerId}' \u5BF9\u5E94 ${rev.part.value}\uFF08${rev.supplierPart}\uFF09` : `\u5DE5\u7A0B\u5236\u9020\u5546\u578B\u53F7 '${c.manufacturerId}'`;
+        msg = `\u5668\u4EF6 ${des} \u91C7\u8D2D\u8EAB\u4EFD\u4E0D\u4E00\u81F4\uFF1A\u4F9B\u5E94\u5546 ${c.supplierId} \u5B98\u65B9\u5BF9\u5E94 '${trustedMfr}'\uFF08${trustedVal}\uFF09\uFF1B${mfrClause}\uFF1B\u8BBE\u8BA1\u503C '${c.value || "(\u65E0)"}'`;
+        suggestion2 = `\u6838\u5BF9\u771F\u5B9E\u7269\u6599\uFF1A${c.supplierId} \u5B98\u65B9\u578B\u53F7\u4E3A ${trustedMfr}\uFF08${trustedVal}\uFF09${rev ? `\uFF1B\u5236\u9020\u5546\u578B\u53F7 ${c.manufacturerId} \u5B98\u65B9\u4E3A ${rev.part.value}\uFF08${rev.supplierPart}\uFF09` : ""}\u3002\u8BF7\u7EDF\u4E00\u8BBE\u8BA1\u503C/\u5236\u9020\u5546\u578B\u53F7/\u4F9B\u5E94\u5546\u7F16\u53F7\uFF0C\u6216\u66F4\u6362\u4E3A\u6B63\u786E\u7269\u6599\u3002\u4E0D\u81EA\u52A8\u66FF\u6362\u3002`;
+      } else if (verdict.reason === "material_value_mismatch") {
+        msg = `\u5668\u4EF6 ${des} \u8BBE\u8BA1\u503C '${c.value}' \u4E0E\u6743\u5A01\u7269\u6599 ${c.supplierId}\uFF08${trustedVal}\uFF09\u4E0D\u7B26`;
+        suggestion2 = `\u6743\u5A01\u7269\u6599 ${c.supplierId} \u4E3A ${trustedVal}\uFF0C\u4E0E\u8BBE\u8BA1 ${c.value} \u4E0D\u7B26\u3002\u8BF7\u6838\u5B9E\u8BBE\u8BA1\u610F\u56FE\u6216\u7269\u6599\u9009\u578B\u3002`;
+      } else {
+        msg = `\u5668\u4EF6 ${des} \u7269\u6599\u91CF\u7EB2\u4E0D\u4E00\u81F4\uFF08${verdict.reason}\uFF09`;
+        suggestion2 = "\u68C0\u67E5\u6807\u79F0\u503C\u91CF\u7EB2\uFF08\u963B\u503C/\u5BB9\u503C/\u611F\u503C\uFF09\u662F\u5426\u4E0E\u7269\u6599\u7C7B\u522B\u4E00\u81F4\u3002";
+      }
+      return {
+        ruleId: "MATERIAL",
+        ruleKey: "procurement_spec_matches_design",
+        ruleName: "\u91C7\u8D2D\u7269\u6599\u8EAB\u4EFD\u4E00\u81F4\u6027",
+        severity: "error",
+        message: msg,
+        designator: c.designator,
+        primitiveId: c.primitiveId,
+        x: c.x,
+        y: c.y,
+        ...id,
+        evidence: evidence2,
+        suggestion: suggestion2
+      };
+    }
+    const part = lookupPart(c.supplierId);
+    let reasonMsg;
+    let suggestion;
+    if (verdict.reason === "manufacturer_part_missing") {
+      reasonMsg = `\u5FEB\u7167\u5DF2\u6536\u5F55 ${c.supplierId}\uFF08${verdict.trustedValue ?? ""}\uFF09\uFF0C\u4F46\u5DE5\u7A0B\u7F3A\u5236\u9020\u5546\u578B\u53F7\uFF0C\u65E0\u6CD5\u6838\u9A8C\u6743\u5A01\u89C4\u683C`;
+      suggestion = "\u8865\u5145\u5236\u9020\u5546\u578B\u53F7\u540E\u590D\u68C0\uFF1B\u5FEB\u7167\u5DF2\u6536\u5F55\u8BE5\u4F9B\u5E94\u5546\u7F16\u53F7\uFF0C\u4E0D\u731C\u6D4B\u7535\u6C14\u53C2\u6570\u3002";
+    } else if (verdict.reason === "value_uninterpretable") {
+      reasonMsg = `\u5FEB\u7167\u5DF2\u6536\u5F55 ${c.supplierId}\uFF08${verdict.trustedValue ?? ""}\uFF09\uFF0C\u4F46\u8BBE\u8BA1\u6807\u79F0\u503C\u7F3A\u5931\u6216\u65E0\u6CD5\u89E3\u6790\uFF0C\u65E0\u6CD5\u6BD4\u5BF9`;
+      suggestion = "\u8865\u5145\u53EF\u89E3\u6790\u7684\u8BBE\u8BA1\u6807\u79F0\u503C\u540E\u590D\u68C0\uFF1B\u4E0D\u731C\u6D4B\u7535\u6C14\u53C2\u6570\u3002";
+    } else {
+      reasonMsg = `\u4F9B\u5E94\u5546 '${c.supplierId || "(\u65E0)"}' \u65E0\u6743\u5A01\u5FEB\u7167\u8BB0\u5F55`;
+      suggestion = "\u5FEB\u7167\u65E0\u8BE5\u7F16\u53F7\u6743\u5A01\u8BB0\u5F55\uFF0C\u4FDD\u6301\u5F85\u6838\u5B9E\uFF1B\u4E0D\u731C\u6D4B\u7535\u6C14\u53C2\u6570\u3002\u53EF\u8865\u5145\u53EF\u4FE1\u7269\u6599\u5FEB\u7167\u540E\u590D\u68C0\u3002";
+    }
+    const evidence = { supplier_part: c.supplierId, reason: verdict.reason, snapshot_sha256: SNAPSHOT_SHA256 };
+    if (part) {
+      evidence.trusted_manufacturer_part = verdict.trustedManufacturerPart;
+      evidence.trusted_value = verdict.trustedValue;
+      evidence.source_url = verdict.sourceUrl;
+    }
+    return {
+      ruleId: "MATERIAL",
+      ruleKey: "procurement_spec_matches_design",
+      ruleName: "\u91C7\u8D2D\u7269\u6599\u8EAB\u4EFD\u4E00\u81F4\u6027",
+      severity: "info",
+      message: `\u5668\u4EF6 ${des} \u7269\u6599\u5F85\u6838\u5B9E\uFF1A${reasonMsg}`,
+      designator: c.designator,
+      primitiveId: c.primitiveId,
+      x: c.x,
+      y: c.y,
+      ...id,
+      evidence,
+      suggestion
+    };
+  }
+  function materialFindings(components, boardName, identity) {
+    const out = [];
+    for (const c of components) {
+      const missingFields = [];
+      if (!c.supplierId)
+        missingFields.push("\u4F9B\u5E94\u5546\u7F16\u53F7");
+      if (!c.manufacturerId)
+        missingFields.push("\u5236\u9020\u5546\u578B\u53F7");
+      if (missingFields.length) {
+        const des = c.designator || "(\u672A\u7F16\u53F7)";
+        out.push({
+          ruleId: "MATERIAL",
+          ruleKey: "procurement_identity_incomplete",
+          ruleName: "\u91C7\u8D2D\u8EAB\u4EFD\u5B8C\u6574\u6027",
+          severity: "warning",
+          message: `\u5668\u4EF6 ${des} \u91C7\u8D2D\u8EAB\u4EFD\u4E0D\u5B8C\u6574\uFF1A\u7F3A\u5C11${missingFields.join("\u3001")}\uFF08\u4F9B\u5E94\u5546\u7F16\u53F7 '${c.supplierId || "(\u65E0)"}' / \u5236\u9020\u5546\u578B\u53F7 '${c.manufacturerId || "(\u65E0)"}'\uFF09\uFF0C\u65E0\u6CD5\u6838\u9A8C\u91C7\u8D2D\u7269\u6599\u3002`,
+          designator: c.designator,
+          primitiveId: c.primitiveId,
+          x: c.x,
+          y: c.y,
+          board: boardName,
+          ...identity,
+          evidence: {
+            supplier_part: c.supplierId,
+            manufacturer_part: c.manufacturerId,
+            missing_fields: missingFields
+          },
+          suggestion: "\u8865\u5145\u4F9B\u5E94\u5546\u7F16\u53F7\u4E0E\u5236\u9020\u5546\u578B\u53F7\u540E\u518D\u590D\u68C0\uFF1B\u8EAB\u4EFD\u4E0D\u5B8C\u6574\u65F6\u4FDD\u6301\u5F85\u6838\u5B9E\uFF0C\u4E0D\u731C\u6D4B\u7269\u6599\u89C4\u683C\u3002"
+        });
+        continue;
+      }
+      const f = materialFinding(c, evaluateMaterialSpec(c.supplierId, c.manufacturerId, c.value), boardName, identity);
+      if (f)
+        out.push(f);
+    }
+    return out;
+  }
+  function buildReport(ctx, components, findings, scope, notes, toolVersion, opts) {
+    const error = findings.filter((f) => f.severity === "error").length;
+    const warning = findings.filter((f) => f.severity === "warning").length;
+    const info = findings.filter((f) => f.severity === "info").length;
+    const readState = opts?.readState ?? { status: "ok", boardsCovered: ctx.board ? [ctx.board.name] : [], boardsFailed: [] };
+    const readFailed = readState.status === "read_failed" || readState.status === "not_ready";
+    const checked = opts?.checked ?? (readState.status !== "not_ready" || readState.boardsFailed.length > 0);
+    const complete = opts?.complete ?? (checked && !readFailed && readState.boardsFailed.length === 0);
+    let conclusion;
+    if (!checked)
+      conclusion = "not_run";
+    else if (error > 0)
+      conclusion = "failed";
+    else if (!complete || readFailed || warning > 0 || info > 0)
+      conclusion = "inconclusive";
+    else conclusion = "passed";
+    const passed = conclusion === "passed";
+    return {
+      schema: "eprj3-doctor.lceda-report/v1",
+      generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      toolVersion,
+      project: ctx.project ? { uuid: ctx.project.uuid, friendlyName: ctx.project.friendlyName, name: ctx.project.name } : null,
+      board: ctx.board,
+      document: ctx.doc,
+      coverage: { scope, componentCount: components.length, rulesRun: opts?.rulesRun ?? RULES_RUN, rulesNotRun: RULES_NOT_RUN },
+      components,
+      findings,
+      summary: { error, warning, info, passed, readFailed, conclusion, complete, checked },
+      readState,
+      notes
+    };
+  }
+
+  // src/doctor/handoff.ts
+  var REPORT_HANDOFF_KEY = "eprj3Doctor.pendingReport";
+  var REPORT_HANDOFF_SCHEMA = "eprj3-doctor.panel-handoff/v1";
+  async function clearReportHandoff() {
+    try {
+      if (typeof eda.sys_Storage.deleteExtensionUserConfig === "function")
+        await eda.sys_Storage.deleteExtensionUserConfig(REPORT_HANDOFF_KEY);
+      else
+        await eda.sys_Storage.setExtensionUserConfig(REPORT_HANDOFF_KEY, "");
+    } catch {
+    }
+  }
+  async function takeReportHandoff(mode2) {
+    let raw;
+    try {
+      raw = await eda.sys_Storage.getExtensionUserConfig(REPORT_HANDOFF_KEY);
+    } catch {
+      return null;
+    }
+    if (raw === void 0 || raw === null || raw === "")
+      return null;
+    let valid = false;
+    let result = null;
+    try {
+      const env = typeof raw === "string" ? JSON.parse(raw) : raw;
+      const r = env?.report;
+      valid = env?.schema === REPORT_HANDOFF_SCHEMA && env?.mode === mode2 && !!r && r.schema === "eprj3-doctor.lceda-report/v1" && Array.isArray(r.findings) && !!r.summary && !!r.readState;
+      if (valid)
+        result = r;
+    } catch {
+    }
+    await clearReportHandoff();
+    return result;
+  }
+
+  // src/doctor/collect.ts
+  var BOARD_READY_TIMEOUT_MS = 3e4;
+  function errText(e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+  async function collectProjectContext() {
+    const p = await eda.dmt_Project.getCurrentProjectInfo().catch(() => void 0);
+    const b = await eda.dmt_Board.getCurrentBoardInfo().catch(() => void 0);
+    const d = await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(() => void 0);
+    const bs = await eda.dmt_Board.getAllBoardsInfo().catch(() => void 0);
+    return {
+      project: p ? { uuid: p.uuid, friendlyName: p.friendlyName, name: p.name, lastModifiedAt: p.lastModifiedAt } : null,
+      board: b ? { name: b.name, pcbUuid: b.pcb?.uuid ?? "", schUuid: b.schematic?.uuid ?? "" } : null,
+      doc: d ? { type: d.documentType, uuid: d.uuid, tabId: d.tabId } : null,
+      boards: (bs ?? []).map((x) => ({ name: x.name, pcbUuid: x.pcb?.uuid ?? "", schUuid: x.schematic?.uuid ?? "" }))
+    };
+  }
+  function snapshotComponent(c) {
+    const otherRaw = c.getState_OtherProperty() ?? {};
+    const other = {};
+    for (const k of Object.keys(otherRaw)) other[k] = String(otherRaw[k]);
+    const value = String(otherRaw.Value ?? "").trim();
+    const fp = c.getState_Footprint();
+    return {
+      primitiveId: c.getState_PrimitiveId(),
+      designator: String(c.getState_Designator() ?? "").trim(),
+      name: c.getState_Name() ?? "",
+      value,
+      valueSource: value ? "instance_attr" : "missing",
+      manufacturer: c.getState_Manufacturer() ?? "",
+      manufacturerId: String(c.getState_ManufacturerId() ?? "").trim(),
+      supplier: c.getState_Supplier() ?? "",
+      supplierId: String(c.getState_SupplierId() ?? "").trim(),
+      footprintName: fp?.name ?? "",
+      footprintUuid: fp?.uuid ?? "",
+      x: c.getState_X(),
+      y: c.getState_Y(),
+      layer: c.getState_Layer(),
+      addIntoBom: !!c.getState_AddIntoBom(),
+      padCount: (c.getState_Pads() ?? []).length,
+      otherProperty: other
+    };
+  }
+  async function collectPcbComponents(expectedPcbUuid) {
+    const doc = await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(() => void 0);
+    if (!doc || doc.documentType !== 3) {
+      return { status: "not_ready", components: [], error: "\u65E0\u6FC0\u6D3B PCB \u6587\u6863" };
+    }
+    if (expectedPcbUuid && doc.uuid !== expectedPcbUuid) {
+      return { status: "read_failed", components: [], error: `\u6587\u6863\u8EAB\u4EFD\u4E0D\u7B26\uFF08\u671F\u671B ${expectedPcbUuid}\uFF0C\u5B9E\u9645 ${doc.uuid || "(\u65E0)"}\uFF09` };
+    }
+    let lastErr = "";
+    for (let i = 0; i < 4; i++) {
+      try {
+        const all = await eda.pcb_PrimitiveComponent.getAll();
+        if (all === null || all === void 0) {
+          lastErr = "getAll \u8FD4\u56DE null/undefined";
+          await new Promise((r) => setTimeout(r, 300));
+          continue;
+        }
+        const comps = all.map(snapshotComponent);
+        return { status: comps.length ? "ok" : "empty", components: comps };
+      } catch (e) {
+        lastErr = errText(e);
+        await new Promise((r) => setTimeout(r, 300));
+      }
+    }
+    return { status: "read_failed", components: [], error: lastErr };
+  }
+  async function collectBoardComponents(board) {
+    if (!board.pcbUuid) {
+      return { status: "not_ready", components: [], error: "\u65E0 PCB \u6587\u6863" };
+    }
+    let tabId;
+    try {
+      tabId = await eda.dmt_EditorControl.openDocument(board.pcbUuid);
+    } catch (e) {
+      return { status: "read_failed", components: [], error: `\u6253\u5F00\u5931\u8D25\uFF1A${errText(e)}` };
+    }
+    if (!tabId) {
+      return { status: "read_failed", components: [], error: "\u6253\u5F00\u5931\u8D25\uFF08\u672A\u8FD4\u56DE\u6807\u7B7E\u9875 ID\uFF09" };
+    }
+    let ready = false;
+    try {
+      ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, BOARD_READY_TIMEOUT_MS);
+    } catch (e) {
+      return { status: "read_failed", components: [], error: `\u7B49\u5F85\u5C31\u7EEA\u5931\u8D25\uFF1A${errText(e)}` };
+    }
+    if (!ready) {
+      return { status: "not_ready", components: [], error: `\u7B49\u5F85\u5C31\u7EEA\u8D85\u65F6\uFF08${BOARD_READY_TIMEOUT_MS}ms\uFF09` };
+    }
+    const doc = await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(() => void 0);
+    if (!doc || doc.documentType !== 3 || doc.uuid !== board.pcbUuid) {
+      return {
+        status: "read_failed",
+        components: [],
+        error: `\u6587\u6863\u56DE\u8BFB\u4E0D\u7B26\uFF08\u671F\u671B ${board.pcbUuid}\uFF0C\u5B9E\u9645 ${doc?.uuid || "(\u65E0)"}\uFF09`
+      };
+    }
+    return collectPcbComponents(board.pcbUuid);
+  }
+
+  // src/doctor/inspect.ts
+  var VERSION = extension_default.version;
+  var READONLY_NOTE = "\u53EA\u8BFB\u68C0\u67E5\uFF0C\u672A\u4FEE\u6539\u5DE5\u7A0B\u3002";
+  var MATERIAL_SNAPSHOT_NOTE = "\u7269\u6599\u6743\u5A01\u5224\u5B9A\u4EC5\u8986\u76D6 RC3 \u51BB\u7ED3\u5FEB\u7167\u5185\u5668\u4EF6\uFF1B\u5176\u4F59\u5F85\u6838\u5B9E\u3002";
+  function blocked(mode2, code, message) {
+    return { kind: "blocked", mode: mode2, code, message };
+  }
+  function reportOutcome(mode2, report2) {
+    return { kind: "report", mode: mode2, report: report2 };
+  }
+  function collectBlocked(mode2, status, error) {
+    if (status === "not_ready") {
+      return blocked(mode2, status, "\u672A\u68C0\u67E5\uFF08INCONCLUSIVE\uFF09\uFF1APCB \u6587\u6863\u672A\u5C31\u7EEA\uFF0C\u672A\u91C7\u96C6\u3002\u8BF7\u6253\u5F00\u5E76\u6FC0\u6D3B PCB \u540E\u91CD\u8BD5\u3002");
+    }
+    return blocked(mode2, status, `\u672A\u5B8C\u6574\u68C0\u67E5\uFF08INCONCLUSIVE\uFF09\uFF1A\u5668\u4EF6\u8BFB\u53D6\u5931\u8D25\uFF08${error ?? "\u672A\u77E5"}\uFF09\u3002\u5DF2\u64A4\u9500\u65E7\u7ED3\u8BBA\u4E0E\u5B9A\u4F4D\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002`);
+  }
+  function findingsFor(components, boardName, identity, materialOnly) {
+    const material = materialFindings(components, boardName, identity);
+    return materialOnly ? material : [...runChecks(components, boardName, identity), ...material];
+  }
+  async function inspectCurrentPcb() {
+    const ctx = await collectProjectContext();
+    if (ctx.doc?.type !== 3) {
+      return blocked("pcb", "no_pcb", "\u672A\u68C0\u67E5\uFF1A\u8BF7\u5148\u6253\u5F00\u5E76\u6FC0\u6D3B\u4E00\u4E2A PCB \u6587\u6863\uFF0C\u518D\u8FD0\u884C\u68C0\u67E5\u3002");
+    }
+    const res = await collectPcbComponents();
+    if (res.status === "read_failed" || res.status === "not_ready") {
+      return collectBlocked("pcb", res.status, res.error);
+    }
+    const boardName = ctx.board?.name ?? "(\u5F53\u524D\u677F)";
+    const identity = { projectUuid: ctx.project?.uuid, pcbUuid: ctx.board?.pcbUuid };
+    const findings = findingsFor(res.components, boardName, identity, false);
+    const notes = [READONLY_NOTE, MATERIAL_SNAPSHOT_NOTE];
+    if (res.status === "empty")
+      notes.push("\u771F\u5B9E\u7A7A\u677F\uFF1A\u5F53\u524D PCB \u8BFB\u53D6\u5230 0 \u4E2A\u5668\u4EF6\u3002");
+    const readState = { status: res.status, boardsCovered: [boardName], boardsFailed: [] };
+    const report2 = buildReport(ctx, res.components, findings, `\u5F53\u524D\u6FC0\u6D3B PCB\uFF08${boardName}\uFF09`, notes, VERSION, {
+      rulesRun: RULES_RUN,
+      readState,
+      complete: true,
+      checked: true
+    });
+    return reportOutcome("pcb", report2);
+  }
+  async function inspectMaterials() {
+    const ctx = await collectProjectContext();
+    if (ctx.doc?.type !== 3) {
+      return blocked("material", "no_pcb", "\u672A\u68C0\u67E5\uFF1A\u8BF7\u5148\u6253\u5F00\u5E76\u6FC0\u6D3B\u4E00\u4E2A PCB \u6587\u6863\uFF0C\u518D\u8FD0\u884C\u7269\u6599\u68C0\u67E5\u3002");
+    }
+    const res = await collectPcbComponents();
+    if (res.status === "read_failed" || res.status === "not_ready") {
+      return collectBlocked("material", res.status, res.error);
+    }
+    const boardName = ctx.board?.name ?? "(\u5F53\u524D\u677F)";
+    const identity = { projectUuid: ctx.project?.uuid, pcbUuid: ctx.board?.pcbUuid };
+    const findings = materialFindings(res.components, boardName, identity);
+    const notes = [READONLY_NOTE, "\u4E00\u81F4 \u2260 \u5DF2\u6838\u5B9E\u7535\u6C14\u53C2\u6570\uFF1B\u65E0\u6743\u5A01\u8BB0\u5F55\u4FDD\u6301\u5F85\u6838\u5B9E\u3002", MATERIAL_SNAPSHOT_NOTE];
+    if (res.status === "empty")
+      notes.push("\u771F\u5B9E\u7A7A\u677F\uFF1A\u5F53\u524D PCB \u8BFB\u53D6\u5230 0 \u4E2A\u5668\u4EF6\u3002");
+    const readState = { status: res.status, boardsCovered: [boardName], boardsFailed: [] };
+    const report2 = buildReport(ctx, res.components, findings, `\u7269\u6599\u4E00\u81F4\u6027\uFF08${boardName}\uFF09`, notes, VERSION, {
+      rulesRun: RULES_MATERIAL_ONLY,
+      readState,
+      complete: true,
+      checked: true
+    });
+    return reportOutcome("material", report2);
+  }
+  async function inspectSelected() {
+    const ctx = await collectProjectContext();
+    if (ctx.doc?.type !== 3) {
+      return blocked("selected", "no_pcb", "\u672A\u68C0\u67E5\uFF1A\u8BF7\u5148\u6253\u5F00\u5E76\u6FC0\u6D3B\u4E00\u4E2A PCB \u6587\u6863\uFF0C\u518D\u8FD0\u884C\u5BA1\u67E5\u3002");
+    }
+    let ids = [];
+    try {
+      ids = await eda.pcb_SelectControl.getAllSelectedPrimitives_PrimitiveId() ?? [];
+    } catch {
+      ids = [];
+    }
+    if (!ids.length) {
+      return blocked("selected", "no_selection", "\u672A\u68C0\u67E5\uFF1A\u8BF7\u5148\u5728 PCB \u9009\u62E9\u4E00\u4E2A\u6216\u591A\u4E2A\u5668\u4EF6\uFF0C\u518D\u8FD0\u884C\u5BA1\u67E5\u3002");
+    }
+    const res = await collectPcbComponents();
+    if (res.status === "read_failed" || res.status === "not_ready") {
+      return collectBlocked("selected", res.status, res.error);
+    }
+    const selected = res.components.filter((c) => ids.includes(c.primitiveId));
+    if (!selected.length) {
+      return blocked("selected", "no_matching_components", "\u672A\u68C0\u67E5\uFF1A\u6240\u9009\u5BF9\u8C61\u4E2D\u6CA1\u6709\u53EF\u68C0\u67E5\u7684 PCB \u5668\u4EF6\uFF0C\u8BF7\u91CD\u65B0\u9009\u62E9\u540E\u518D\u5BA1\u67E5\u3002");
+    }
+    const boardName = ctx.board?.name ?? "(\u5F53\u524D\u677F)";
+    const identity = { projectUuid: ctx.project?.uuid, pcbUuid: ctx.board?.pcbUuid };
+    const findings = materialFindings(selected, boardName, identity);
+    const readState = { status: res.status, boardsCovered: [boardName], boardsFailed: [] };
+    const report2 = buildReport(ctx, selected, findings, `\u9009\u4E2D\u5668\u4EF6\u5BA1\u67E5\uFF08${selected.length} \u4E2A\uFF09`, ["\u53EA\u8BFB\u5BA1\u67E5\uFF0C\u672A\u4FEE\u6539\u5DE5\u7A0B\u3002"], VERSION, {
+      rulesRun: RULES_MATERIAL_ONLY,
+      readState,
+      complete: true,
+      checked: true
+    });
+    return reportOutcome("selected", report2);
+  }
+  async function inspectProject() {
+    const ctx = await collectProjectContext();
+    if (!ctx.project) {
+      return blocked("project", "no_project", "\u672A\u68C0\u67E5\uFF1A\u5F53\u524D\u6CA1\u6709\u6253\u5F00\u5DE5\u7A0B\u3002\u8BF7\u5148\u6253\u5F00\u4E00\u4E2A\u5DE5\u7A0B\u3002");
+    }
+    const boards = ctx.boards.length ? ctx.boards : ctx.board ? [ctx.board] : [];
+    if (!boards.length) {
+      return blocked("project", "no_boards", "\u672A\u68C0\u67E5\uFF08INCONCLUSIVE\uFF09\uFF1A\u5F53\u524D\u5DE5\u7A0B\u6CA1\u6709\u53EF\u68C0\u67E5\u7684 PCB Board\u3002");
+    }
+    const originalDoc = ctx.doc;
+    const allComponents = [];
+    const findings = [];
+    const covered = [];
+    const failed = [];
+    for (const b of boards) {
+      if (!b.pcbUuid) {
+        failed.push(`${b.name}(\u65E0 PCB \u6587\u6863)`);
+        continue;
+      }
+      const res = await collectBoardComponents(b);
+      if (res.status === "read_failed" || res.status === "not_ready") {
+        failed.push(`${b.name}(${res.error ?? res.status})`);
+        continue;
+      }
+      const bid = { projectUuid: ctx.project.uuid, pcbUuid: b.pcbUuid };
+      allComponents.push(...res.components);
+      findings.push(...runChecks(res.components, b.name, bid), ...materialFindings(res.components, b.name, bid));
+      covered.push(b.name);
+    }
+    if (originalDoc?.uuid) {
+      try {
+        await eda.dmt_EditorControl.openDocument(originalDoc.uuid);
+      } catch {
+      }
+    }
+    const complete = covered.length === boards.length && failed.length === 0;
+    const readState = {
+      status: covered.length ? "ok" : "read_failed",
+      boardsCovered: covered,
+      boardsFailed: failed,
+      message: failed.length ? `\u672A\u5B8C\u6574\u68C0\u67E5\uFF08INCONCLUSIVE\uFF09\uFF1A\u672A\u8986\u76D6 ${failed.join("\u3001")}` : void 0
+    };
+    const notes = [READONLY_NOTE, MATERIAL_SNAPSHOT_NOTE];
+    if (covered.length)
+      notes.push(`\u5DF2\u8986\u76D6 Board\uFF1A${covered.join(", ")}`);
+    if (failed.length)
+      notes.push(`\u672A\u8986\u76D6\uFF08\u7ED3\u679C\u4E0D\u5B8C\u6574\uFF09\uFF1A${failed.join(", ")}`);
+    const report2 = buildReport(ctx, allComponents, findings, `\u5DE5\u7A0B ${ctx.project.friendlyName}\uFF08${covered.length}/${boards.length} \u677F\uFF09`, notes, VERSION, {
+      rulesRun: RULES_RUN,
+      readState,
+      complete,
+      checked: true
+    });
+    return reportOutcome("project", report2);
+  }
+  async function inspectMode(mode2) {
+    switch (mode2) {
+      case "project":
+        return inspectProject();
+      case "material":
+        return inspectMaterials();
+      case "selected":
+        return inspectSelected();
+      default:
+        return inspectCurrentPcb();
+    }
+  }
+
+  // src/doctor/locate.ts
+  async function locateComponent(t) {
+    try {
+      if (t.projectUuid) {
+        const proj = await eda.dmt_Project.getCurrentProjectInfo().catch(() => void 0);
+        if (!proj || proj.uuid !== t.projectUuid) {
+          return { ok: false, reason: "project_changed", actualPcbUuid: void 0 };
+        }
+      }
+      let doc = await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(() => void 0);
+      if (t.pcbUuid && doc?.uuid !== t.pcbUuid) {
+        const tab = await eda.dmt_EditorControl.openDocument(t.pcbUuid).catch(() => void 0);
+        if (!tab) return { ok: false, reason: "open_board_failed", actualPcbUuid: doc?.uuid };
+        await eda.dmt_EditorControl.waitForDocumentReady(tab).catch(() => false);
+        doc = await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(() => void 0);
+        if (doc?.uuid !== t.pcbUuid) {
+          return { ok: false, reason: "cross_board_unsupported", actualPcbUuid: doc?.uuid };
+        }
+      }
+      const got = await eda.pcb_PrimitiveComponent.get([t.primitiveId]).catch(() => void 0);
+      const comp = Array.isArray(got) ? got[0] : got;
+      if (!comp) return { ok: false, reason: "object_not_found", actualPcbUuid: doc?.uuid };
+      const actualDesignator = String(comp.getState_Designator() ?? "").trim();
+      if ((t.designator ?? "") !== actualDesignator) {
+        return { ok: false, reason: "identity_mismatch", actualPcbUuid: doc?.uuid, actualDesignator };
+      }
+      const selOk = await eda.pcb_SelectControl.doSelectPrimitives([t.primitiveId]);
+      const selectedIds = await eda.pcb_SelectControl.getAllSelectedPrimitives_PrimitiveId().catch(() => []);
+      if (!selOk || !selectedIds?.includes(t.primitiveId)) return { ok: false, reason: "select_failed", actualPcbUuid: doc?.uuid, actualDesignator, selectedIds };
+      await eda.dmt_EditorControl.zoomTo(t.x, t.y, 300, doc?.tabId ?? t.tabId);
+      await eda.dmt_EditorControl.generateIndicatorMarkers(
+        [{ type: "circle", x: t.x, y: t.y, r: 60 }],
+        { r: 255, g: 80, b: 80, alpha: 1 },
+        3,
+        false,
+        doc?.tabId ?? t.tabId
+      );
+      return { ok: true, actualPcbUuid: doc?.uuid, actualDesignator, selectedIds };
+    } catch {
+      return { ok: false, reason: "select_failed" };
+    }
+  }
+  async function clearLocate(tabId) {
+    try {
+      await eda.dmt_EditorControl.removeIndicatorMarkers(tabId);
+      await eda.pcb_SelectControl.clearSelected();
+    } catch {
+    }
+  }
+
+  // src/panel-entry.ts
+  var VERSION2 = extension_default.version;
+  var mode = "pcb";
+  var report = null;
+  var filter = "all";
+  var query = "";
+  var fatalMsg = "";
+  var crossBoardBlocked = /* @__PURE__ */ new Set();
+  function esc(s) {
+    if (s === void 0 || s === null || s === "")
+      return "(\u65E0)";
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+  function sevLabel(s) {
+    return s === "error" ? "\u9519\u8BEF" : s === "warning" ? "\u8B66\u544A" : "\u5F85\u6838\u5B9E";
+  }
+  function el(id) {
+    return document.getElementById(id);
+  }
+  async function runCheck() {
+    try {
+      const outcome = await inspectMode(mode);
+      if (outcome.kind === "blocked") {
+        report = null;
+        fatalMsg = outcome.message;
+        await clearLocate();
+        render();
+        return;
+      }
+      fatalMsg = "";
+      report = outcome.report;
+      render();
+    } catch (e) {
+      report = null;
+      fatalMsg = `\u68C0\u67E5\u51FA\u9519\uFF08INCONCLUSIVE\uFF09\uFF1A${e instanceof Error ? e.message : String(e)}`;
+      await clearLocate();
+      render();
+    }
+  }
+  function render() {
+    el("ver").textContent = `v${VERSION2}`;
+    if (!report) {
+      el("summary").innerHTML = "";
+      el("coverage").innerHTML = "";
+      el("notes").innerHTML = "";
+      el("list").innerHTML = fatalMsg ? `<div class="empty err">${esc(fatalMsg)}</div>` : '<div class="empty">\u6682\u65E0\u62A5\u544A\u3002</div>';
+      el("footer").innerHTML = "";
+      el("locateMsg").innerHTML = "";
+      return;
+    }
+    const s = report.summary;
+    const cov = report.coverage;
+    const rs = report.readState;
+    const incomplete = rs.boardsFailed.length > 0;
+    const badge = s.readFailed ? '<span class="pass no">\u8BFB\u53D6\u5931\u8D25 \xB7 INCONCLUSIVE</span>' : s.conclusion === "passed" ? '<span class="pass yes">\u901A\u8FC7</span>' : s.conclusion === "failed" ? '<span class="pass no">\u5B58\u5728\u9519\u8BEF</span>' : s.conclusion === "not_run" ? '<span class="pass warn">\u672A\u68C0\u67E5</span>' : `<span class="pass warn">INCONCLUSIVE \xB7 ${incomplete || !s.complete ? "\u672A\u5B8C\u6574\u68C0\u67E5" : "\u9700\u5173\u6CE8"}</span>`;
+    el("summary").innerHTML = `<div class="stat"><span class="n error">${s.error}</span><span class="l">\u9519\u8BEF</span></div><div class="stat"><span class="n warn">${s.warning}</span><span class="l">\u8B66\u544A</span></div><div class="stat"><span class="n info">${s.info}</span><span class="l">\u5F85\u6838\u5B9E</span></div><div class="stat"><span class="n">${cov.componentCount}</span><span class="l">\u5668\u4EF6</span></div><div class="meta">\u5DE5\u7A0B <b>${esc(report.project?.friendlyName)}</b> \xB7 Board <b>${esc(report.board?.name)}</b><br>\u8303\u56F4 ${esc(cov.scope)}</div>${badge}`;
+    const run = cov.rulesRun.map((r) => `<li>${esc(r)}</li>`).join("");
+    const notrun = RULES_NOT_RUN.map((r) => `<li>${esc(r.ruleId)}\uFF1A${esc(r.reason)}</li>`).join("");
+    const pythonRun = cov.rulesRun.filter((r) => PYTHON_RULES_COVERED.includes(r.replace("-PCB", ""))).length;
+    const materialRun = cov.rulesRun.includes("MATERIAL");
+    el("coverage").innerHTML = `<summary>\u68C0\u67E5\u8986\u76D6\u8303\u56F4\uFF08\u672C\u6B21\u5B9E\u9645\u8FD0\u884C ${cov.rulesRun.length} \u9879\uFF1BPython ${PYTHON_RULE_IDS.length} \u6761\u89C4\u5219\u7C7B\u522B\u4E2D\u4EC5\u8986\u76D6\u8F7B\u91CF\u5B50\u96C6 ${PYTHON_RULES_COVERED.join("/")}\uFF1A\u672C\u6B21\u8FD0\u884C ${pythonRun} \u9879 / \u672A\u8986\u76D6 ${RULES_NOT_RUN.length} \u9879\uFF1B\u6269\u5C55\u81EA\u6709 ${EXTENSION_RULE_IDS.join("/")} ${materialRun ? "\u672C\u6B21\u8FD0\u884C" : "\u672C\u6B21\u672A\u8FD0\u884C"}\uFF09</summary><div class="cols"><div><b>\u672C\u6B21\u5DF2\u8FD0\u884C\uFF08${cov.rulesRun.length} \u9879\uFF09</b><ul>${run}</ul></div><div><b>\u672A\u8986\u76D6\u7684 Python \u89C4\u5219\u7C7B\u522B\uFF08${RULES_NOT_RUN.length} \u9879\uFF0C\u7528\u79BB\u7EBF\u5F15\u64CE/\u5B98\u65B9 DRC\uFF09</b><ul>${notrun}</ul></div></div><div class="note">\u6269\u5C55\u53EA\u8986\u76D6\u8F7B\u91CF\u5B50\u96C6\uFF1AE002-PCB / E003-PCB \u4E3A PCB \u5C40\u90E8\u53E3\u5F84\uFF0CW002 \u4E3A\u6269\u5C55\u4FA7 BOM \u68C0\u67E5\uFF1BMATERIAL \u4E3A\u6269\u5C55\u81EA\u6709\u91C7\u8D2D\u8EAB\u4EFD\u89C4\u5219\uFF0C\u4E0D\u5C5E\u4E8E Python ${PYTHON_RULE_IDS.length} \u7C7B\u3002\u672A\u8986\u76D6\u6E05\u5355\u4E0D\u542B\u4EE5\u4E0A\u5DF2\u8986\u76D6\u5B50\u96C6\uFF0C\u4E5F\u4E0D\u4EE3\u8868\u5176\u4F59\u89C4\u5219\u5DF2\u68C0\u67E5\u3002</div>`;
+    const banner = rs.message ? `<div class="note warnnote">\u26A0 ${esc(rs.message)}</div>` : "";
+    el("notes").innerHTML = banner + report.notes.map((n) => `<div class="note">\xB7 ${esc(n)}</div>`).join("");
+    renderList();
+    el("footer").innerHTML = `\u751F\u6210\u65F6\u95F4 ${esc(report.generatedAt)} \xB7 \u7269\u6599\u5FEB\u7167\u54C8\u5E0C 2851957c\u2026\uFF08RC3 \u51BB\u7ED3\uFF09<br>\u7B2C\u4E09\u65B9\u5F00\u6E90\u5DE5\u5177\uFF08MIT\uFF09\uFF0C\u4E0D\u662F\u5609\u7ACB\u521B\u5B98\u65B9\u4EA7\u54C1\u3002\u53EA\u8BFB\u68C0\u67E5\uFF0C\u4E0D\u4FEE\u6539\u5DE5\u7A0B\uFF1B\u4E00\u81F4 \u2260 \u5DF2\u6838\u5B9E\u7535\u6C14\u53C2\u6570\u3002`;
+  }
+  function renderList() {
+    var _a;
+    if (!report)
+      return;
+    const fs = report.findings.filter((f) => {
+      if (filter !== "all" && f.severity !== filter)
+        return false;
+      if (query) {
+        const hay = `${f.designator ?? ""} ${f.message} ${f.ruleId}`.toLowerCase();
+        if (!hay.includes(query.toLowerCase()))
+          return false;
+      }
+      return true;
+    });
+    if (!fs.length) {
+      const empty = report.readState.status === "empty";
+      const passed = report.summary.conclusion === "passed";
+      const text = empty ? passed ? "\u771F\u5B9E\u7A7A\u677F\uFF1A0 \u4E2A\u5668\u4EF6\uFF1B\u68C0\u67E5\u5B8C\u6210\uFF0C\u672A\u53D1\u73B0\u95EE\u9898\u3002" : "\u771F\u5B9E\u7A7A\u677F\uFF1A0 \u4E2A\u5668\u4EF6\uFF1B\u4F46\u68C0\u67E5\u672A\u5B8C\u6574\u5B8C\u6210\uFF0C\u7ED3\u8BBA\u89C1\u4E0A\u65B9\u3002" : passed ? "\u5F53\u524D\u8303\u56F4\u5185\u672A\u53D1\u73B0\u95EE\u9898\uFF0C\u68C0\u67E5\u901A\u8FC7\u3002" : report.findings.length ? "\u5F53\u524D\u7B5B\u9009\u4E0B\u6CA1\u6709\u5339\u914D\u7684\u95EE\u9898\u3002" : "\u5F53\u524D\u6CA1\u6709\u53D1\u73B0\u9879\uFF1B\u68C0\u67E5\u672A\u5B8C\u6574\u5B8C\u6210\u6216\u672A\u901A\u8FC7\uFF0C\u7ED3\u8BBA\u89C1\u4E0A\u65B9\u3002";
+      el("list").innerHTML = `<div class="empty">${text}</div>`;
+      return;
+    }
+    const groups = {};
+    for (const f of fs) (groups[_a = f.ruleId] ?? (groups[_a] = { name: f.ruleName, items: [] })).items.push(f);
+    let html = "";
+    for (const rid of Object.keys(groups).sort()) {
+      const g = groups[rid];
+      html += `<details class="group" open><summary>${esc(rid)} \xB7 ${esc(g.name)}<span class="count">${g.items.length} \u6761</span></summary>`;
+      for (const f of g.items) {
+        const blocked2 = f.pcbUuid ? crossBoardBlocked.has(f.pcbUuid) : false;
+        const des = f.designator ? `<span class="des" data-id="${esc(f.primitiveId)}" data-x="${f.x}" data-y="${f.y}" data-pcb="${esc(f.pcbUuid)}" data-des="${esc(f.designator)}">${esc(f.designator)}</span>` : "";
+        const ev = f.evidence && Object.keys(f.evidence).length ? `<pre>${esc(JSON.stringify(f.evidence, null, 2))}</pre>` : "";
+        const boardTag = f.board ? `<span class="boardtag">[${esc(f.board)}]</span>` : "";
+        const locBtn = f.primitiveId ? blocked2 ? '<button class="locate" disabled title="\u65E0\u6CD5\u53EF\u9760\u8DE8\u677F\u8DF3\u8F6C\uFF0C\u8BF7\u624B\u52A8\u5207\u677F\u540E\u91CD\u67E5">\u9700\u5207\u677F</button>' : `<button class="locate" data-id="${esc(f.primitiveId)}" data-x="${f.x}" data-y="${f.y}" data-pcb="${esc(f.pcbUuid)}" data-des="${esc(f.designator)}">\u5B9A\u4F4D</button>` : "";
+        html += `<div class="finding"><div class="row"><span class="chip ${f.severity}">${sevLabel(f.severity)}</span>${des}${boardTag}<span class="msg">${esc(f.message)}</span>${locBtn}</div><div class="detail">${f.suggestion ? `<div class="sug">\u5EFA\u8BAE\uFF1A${esc(f.suggestion)}</div>` : ""}${ev}</div></div>`;
+      }
+      html += "</details>";
+    }
+    el("list").innerHTML = html;
+    bindLocate();
+  }
+  function locateReasonMsg(reason, r) {
+    switch (reason) {
+      case "project_changed":
+        return "\u5DE5\u7A0B\u5DF2\u5207\u6362\uFF0C\u65E7\u7ED3\u679C\u5931\u6548\u3002\u8BF7\u5237\u65B0\u91CD\u67E5\u3002";
+      case "cross_board_unsupported":
+        return "\u65E0\u6CD5\u53EF\u9760\u8DF3\u8F6C\u5230\u76EE\u6807\u677F\u3002\u5DF2\u7981\u7528\u975E\u5F53\u524D\u677F\u5B9A\u4F4D\uFF0C\u8BF7\u624B\u52A8\u5207\u6362\u5230\u76EE\u6807\u677F\u540E\u91CD\u67E5\u3002";
+      case "identity_mismatch":
+        return `\u5BF9\u8C61\u5DF2\u53D8\u66F4\uFF08\u5B9E\u9645\u4F4D\u53F7 ${r.actualDesignator ?? "?"}\uFF09\uFF0C\u8BF7\u5237\u65B0\u91CD\u67E5\u3002`;
+      case "open_board_failed":
+        return "\u6253\u5F00\u76EE\u6807\u677F\u5931\u8D25\uFF0C\u8BF7\u624B\u52A8\u5207\u677F\u540E\u91CD\u67E5\u3002";
+      case "object_not_found":
+        return "\u76EE\u6807\u677F\u5185\u672A\u627E\u5230\u8BE5\u5BF9\u8C61\uFF0C\u8BF7\u5237\u65B0\u91CD\u67E5\u3002";
+      default:
+        return "\u5B9A\u4F4D\u5931\u8D25\uFF0C\u8BF7\u5237\u65B0\u91CD\u67E5\u3002";
+    }
+  }
+  function bindLocate() {
+    document.querySelectorAll("[data-id]").forEach((node) => {
+      node.addEventListener("click", () => {
+        const id = node.getAttribute("data-id") ?? "";
+        const x = Number(node.getAttribute("data-x"));
+        const y = Number(node.getAttribute("data-y"));
+        const pcb = node.getAttribute("data-pcb") ?? void 0;
+        const des = node.getAttribute("data-des") ?? void 0;
+        if (!id || !report)
+          return;
+        void locateComponent({
+          primitiveId: id,
+          x,
+          y,
+          projectUuid: report.project?.uuid,
+          pcbUuid: pcb && pcb !== "(\u65E0)" ? pcb : void 0,
+          designator: des && des !== "(\u65E0)" ? des : void 0,
+          tabId: report.document?.tabId
+        }).then((r) => {
+          if (!r.ok) {
+            if (r.reason === "cross_board_unsupported" && pcb)
+              crossBoardBlocked.add(pcb);
+            el("locateMsg").innerHTML = `<div class="note errnote">\u26A0 ${esc(locateReasonMsg(r.reason, r))}</div>`;
+            renderList();
+          } else {
+            el("locateMsg").innerHTML = `<div class="note oknote">\u5DF2\u5B9A\u4F4D\uFF1A\u677F ${esc(r.actualPcbUuid)} \xB7 \u4F4D\u53F7 ${esc(r.actualDesignator)}\uFF08\u56DE\u8BFB\u6838\u9A8C\u4E00\u81F4\uFF09</div>`;
+          }
+        });
+      });
+    });
+  }
+  function bind() {
+    el("search").addEventListener("input", (e) => {
+      query = e.target.value.trim();
+      renderList();
+    });
+    el("filters").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b)
+        return;
+      filter = b.getAttribute("data-f") ?? "all";
+      document.querySelectorAll("#filters button").forEach((x) => x.classList.toggle("active", x === b));
+      renderList();
+    });
+    el("modes").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b)
+        return;
+      mode = b.getAttribute("data-m") ?? "pcb";
+      document.querySelectorAll("#modes button").forEach((x) => x.classList.toggle("active", x === b));
+      void runCheck();
+    });
+    el("clearBtn").addEventListener("click", () => {
+      void clearLocate(report?.document?.tabId);
+    });
+    el("reloadBtn").addEventListener("click", () => {
+      crossBoardBlocked.clear();
+      void runCheck();
+    });
+    el("themeBtn").addEventListener("click", () => {
+      const root = document.documentElement;
+      const cur = root.getAttribute("data-theme");
+      const dark = cur === "dark" || !cur && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      root.setAttribute("data-theme", dark ? "light" : "dark");
+    });
+  }
+  bind();
+  (async () => {
+    try {
+      const m = await eda.sys_Storage.getExtensionUserConfig("eprj3Doctor.mode");
+      if (m === "pcb" || m === "material" || m === "selected" || m === "project") {
+        mode = m;
+        document.querySelectorAll("#modes button").forEach((x) => x.classList.toggle("active", x.getAttribute("data-m") === mode));
+      }
+    } catch {
+    }
+    const handed = await takeReportHandoff(mode);
+    if (handed) {
+      report = handed;
+      render();
+    } else {
+      await runCheck();
+    }
+  })();
+})();
+
+</script>
+</body>
+</html>

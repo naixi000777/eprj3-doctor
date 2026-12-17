@@ -8,6 +8,12 @@ export interface ProjectContext {
 	boards: { name: string; pcbUuid: string; schUuid: string }[];
 }
 
+export const BOARD_READY_TIMEOUT_MS = 30000;
+
+function errText(e: unknown): string {
+	return e instanceof Error ? e.message : String(e);
+}
+
 export async function collectProjectContext(): Promise<ProjectContext> {
 	const p = await eda.dmt_Project.getCurrentProjectInfo().catch(() => undefined);
 	const b = await eda.dmt_Board.getCurrentBoardInfo().catch(() => undefined);
@@ -64,16 +70,21 @@ export function snapshotComponent(c: {
 	};
 }
 
-/** 读取当前激活 PCB 的全部器件，返回【采集状态】而非裸数组（P0-1）。
+/**
+ * 读取当前激活 PCB 的全部器件，返回【采集状态】而非裸数组（P0-1）。
  *  - not_ready：无激活 PCB 文档（不冒充空板）。
  *  - read_failed：getAll 连续抛错或返回 null（不冒充无错误/已覆盖）。
  *  - empty：getAll 真实返回空数组（真实空板）。
  *  - ok：成功读取（含短暂失败后重试恢复）。
- *  切换工程/打开文档首帧未就绪时短重试；调用方据 status 决定展示与是否撤销旧结论。 */
-export async function collectPcbComponents(): Promise<CollectResult> {
+ *  切换工程/打开文档首帧未就绪时短重试；调用方据 status 决定展示与是否撤销旧结论。
+ */
+export async function collectPcbComponents(expectedPcbUuid?: string): Promise<CollectResult> {
 	const doc = await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(() => undefined);
 	if (!doc || doc.documentType !== 3) {
 		return { status: 'not_ready', components: [], error: '无激活 PCB 文档' };
+	}
+	if (expectedPcbUuid && doc.uuid !== expectedPcbUuid) {
+		return { status: 'read_failed', components: [], error: `文档身份不符（期望 ${expectedPcbUuid}，实际 ${doc.uuid || '(无)'}）` };
 	}
 	let lastErr = '';
 	for (let i = 0; i < 4; i++) {
@@ -88,9 +99,49 @@ export async function collectPcbComponents(): Promise<CollectResult> {
 			return { status: comps.length ? 'ok' : 'empty', components: comps };
 		}
 		catch (e) {
-			lastErr = e instanceof Error ? e.message : String(e);
+			lastErr = errText(e);
 			await new Promise(r => setTimeout(r, 300));
 		}
 	}
 	return { status: 'read_failed', components: [], error: lastErr };
+}
+
+/**
+ * 多板采集（菜单与 iframe 共用）：
+ * openDocument → waitForDocumentReady → 回读当前文档 UUID === 目标 pcbUuid → getAll。
+ * 任一步失败、超时或身份不符都返回明确失败，绝不把上一块板的数据当作目标板。
+ */
+export async function collectBoardComponents(board: { name: string; pcbUuid: string }): Promise<CollectResult> {
+	if (!board.pcbUuid) {
+		return { status: 'not_ready', components: [], error: '无 PCB 文档' };
+	}
+	let tabId: string | undefined;
+	try {
+		tabId = await eda.dmt_EditorControl.openDocument(board.pcbUuid);
+	}
+	catch (e) {
+		return { status: 'read_failed', components: [], error: `打开失败：${errText(e)}` };
+	}
+	if (!tabId) {
+		return { status: 'read_failed', components: [], error: '打开失败（未返回标签页 ID）' };
+	}
+	let ready = false;
+	try {
+		ready = await eda.dmt_EditorControl.waitForDocumentReady(tabId, BOARD_READY_TIMEOUT_MS);
+	}
+	catch (e) {
+		return { status: 'read_failed', components: [], error: `等待就绪失败：${errText(e)}` };
+	}
+	if (!ready) {
+		return { status: 'not_ready', components: [], error: `等待就绪超时（${BOARD_READY_TIMEOUT_MS}ms）` };
+	}
+	const doc = await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(() => undefined);
+	if (!doc || doc.documentType !== 3 || doc.uuid !== board.pcbUuid) {
+		return {
+			status: 'read_failed',
+			components: [],
+			error: `文档回读不符（期望 ${board.pcbUuid}，实际 ${doc?.uuid || '(无)'}）`,
+		};
+	}
+	return collectPcbComponents(board.pcbUuid);
 }

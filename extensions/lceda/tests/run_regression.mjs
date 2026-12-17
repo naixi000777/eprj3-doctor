@@ -164,8 +164,9 @@ check('v0.3.1 跨板R606定位仍正常', loc.ok === true && loc.actualDesignato
 
 const total = results.length, passed = results.filter(x => x.pass).length;
 const out = { schema: 'eprj3-doctor.regression/v1', version: '0.3.1', total, passed, allPass: passed === total, results };
-fs.mkdirSync(path.join(root, 'docs', 'evidence'), { recursive: true });
-fs.writeFileSync(path.join(root, 'docs', 'evidence', 'regression-p0.json'), JSON.stringify(out, null, 2));
+const evidenceDir = path.join(root, 'tests', 'build', 'evidence');
+fs.mkdirSync(evidenceDir, { recursive: true });
+fs.writeFileSync(path.join(evidenceDir, 'regression-p0.json'), JSON.stringify(out, null, 2));
 console.log(`[regression] total=${total} passed=${passed} allPass=${passed === total}`);
 for (const x of results) if (!x.pass) console.log('FAIL:', x.name, JSON.stringify(x.detail));
 process.exit(passed === total ? 0 : 1);

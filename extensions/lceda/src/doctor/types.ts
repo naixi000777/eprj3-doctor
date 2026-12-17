@@ -5,6 +5,9 @@ export type Severity = 'error' | 'warning' | 'info';
 /** 采集状态（P0-1）：成功 / 成功但真实空板 / 读取失败 / 文档未就绪。失败不得冒充无错误。 */
 export type CollectStatus = 'ok' | 'empty' | 'read_failed' | 'not_ready';
 
+/** 报告结论（fail-closed）：只有范围完整检查且零发现时才为 passed。 */
+export type CheckConclusion = 'passed' | 'failed' | 'inconclusive' | 'not_run';
+
 export interface CollectResult {
 	status: CollectStatus;
 	components: ComponentSnapshot[];
@@ -19,12 +22,12 @@ export interface ReadState {
 }
 
 /** 五态判定（与 RC3 component_review 一致）。 */
-export type ConsistencyStatus =
-	| 'consistent'
-	| 'confirmed_inconsistent'
-	| 'missing'
-	| 'unverified'
-	| 'not_applicable';
+export type ConsistencyStatus
+	= | 'consistent'
+		| 'confirmed_inconsistent'
+		| 'missing'
+		| 'unverified'
+		| 'not_applicable';
 
 export interface ComponentSnapshot {
 	primitiveId: string;
@@ -94,7 +97,36 @@ export interface CheckReport {
 	};
 	components: ComponentSnapshot[];
 	findings: Finding[];
-	summary: { error: number; warning: number; info: number; passed: boolean; readFailed: boolean };
+	summary: {
+		error: number;
+		warning: number;
+		info: number;
+		/** 仅当检查范围完整且零发现时为 true；warning/info、空选、缺板、超时均为 false。 */
+		passed: boolean;
+		readFailed: boolean;
+		conclusion: CheckConclusion;
+		/** 计划范围是否全部完成采集与检查。 */
+		complete: boolean;
+		/** 是否确实执行了可判定的检查（空选/阻止检查为 false）。 */
+		checked: boolean;
+	};
 	readState: ReadState;
 	notes: string[];
 }
+
+/** 检查模式：菜单入口与 iframe 面板共用。 */
+export type CheckMode = 'pcb' | 'material' | 'selected' | 'project';
+
+export type BlockedCode
+	= | 'no_project'
+		| 'no_pcb'
+		| 'no_boards'
+		| 'no_selection'
+		| 'no_matching_components'
+		| 'read_failed'
+		| 'not_ready';
+
+/** 统一检查结果：报告或明确阻止（无报告、无通过徽标）。 */
+export type CheckOutcome
+	= | { kind: 'report'; mode: CheckMode; report: CheckReport }
+		| { kind: 'blocked'; mode: CheckMode; code: BlockedCode; message: string };

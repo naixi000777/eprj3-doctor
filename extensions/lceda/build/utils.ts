@@ -1,3 +1,7 @@
+/*
+ * Modified by EPRJ3 Doctor contributors: ensure the output directory exists before packaging the extension.
+ * Derived from easyeda-api-sdk v1.6.32 (template generated from commit 4a474e7299f604e636ec97c11627cd5b69bf64b3); see LICENSES/Apache-2.0.txt and THIRD_PARTY_NOTICES.md.
+ */
 import path from 'node:path';
 import fs from 'fs-extra';
 import ignore from 'ignore';

@@ -1,7 +1,7 @@
 {
 	"name": "eprj3-doctor-lceda",
 	"type": "module",
-	"version": "0.3.1",
+	"version": "0.3.2",
 	"description": "EPRJ3 Doctor · 工程体检与验收 —— 嘉立创EDA专业版原生扩展（基于 easyeda-api-sdk 模板）",
 	"author": "naixi000777",
 	"license": "MIT",
@@ -17,7 +17,7 @@
 		"panel": "node ./scripts/build-panel.mjs",
 		"lint": "eslint",
 		"fix": "eslint --fix",
-		"build": "npm run compile && npm run panel && ts-node ./build/packaged.ts",
+		"build": "node ./scripts/prepare-licenses.mjs && npm run compile && npm run panel && ts-node ./build/packaged.ts",
 		"packaged": "ts-node ./build/packaged.ts",
 		"build:dev": "ts-node ./build/build.ts",
 		"dev:repack": "ts-node ./build/dev-repack.ts",
@@ -27,7 +27,14 @@
 		"update:check": "ts-node ./build/update.ts check",
 		"update": "ts-node ./build/update.ts update && npm install",
 		"manifest:generate": "npm install && ts-node ./build/manifest.ts generate",
-		"manifest:bump": "npm install && ts-node ./build/manifest.ts bump && npm install"
+		"manifest:bump": "npm install && ts-node ./build/manifest.ts bump && npm install",
+		"test:legacy": "node tests/run_regression.mjs",
+		"test:fix": "node tests/run_fix_regression.mjs",
+		"test:browser": "node tests/browser_fix_regression.mjs",
+		"test:mutation": "node tests/mutation_check.mjs",
+		"test": "npm run test:legacy && npm run test:fix && npm run test:browser && npm run test:mutation",
+		"lint:key": "eslint src/index.ts src/panel-entry.ts src/doctor/checks.ts src/doctor/collect.ts src/doctor/types.ts src/doctor/inspect.ts src/doctor/handoff.ts src/doctor/panel.ts build/packaged.ts scripts/build-panel.mjs scripts/prepare-licenses.mjs tests/fix_harness.mjs tests/run_fix_regression.mjs tests/browser_fix_regression.mjs tests/mutation_check.mjs",
+		"verify": "npm run build && npm test && npm run lint:key"
 	},
 	"devDependencies": {
 		"@antfu/eslint-config": "^5.4.1",
@@ -40,6 +47,7 @@
 		"ignore": "^7.0.3",
 		"jszip": "^3.10.1",
 		"lint-staged": "^16.2.3",
+		"playwright-core": "^1.66.0",
 		"rimraf": "^6.0.1",
 		"simple-git-hooks": "^2.13.1",
 		"ts-node": "^10.9.2",

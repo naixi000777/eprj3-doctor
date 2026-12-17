@@ -1,3 +1,4 @@
+import type { ProjectContext } from './collect';
 /**
  * 确定性工程检查（只读）。复用 RC3 判定语义，按扩展 API 可靠能力裁剪。
  *
@@ -10,21 +11,29 @@
  * 不覆盖（显式披露）：原理图悬空引脚几何、铜边间距、丝印压焊盘等 → 离线引擎 / 官方 DRC。
  * 覆盖范围按实际执行模式生成（P1）：物料/选中模式仅 MATERIAL，不宣称四项全运行。
  */
-import type { CheckReport, ComponentSnapshot, Finding, MaterialVerdict, ReadState } from './types';
-import { evaluateMaterialSpec, lookupPart, lookupByManufacturerPart, SNAPSHOT_SHA256 } from './materials';
-import type { ProjectContext } from './collect';
+import type { CheckConclusion, CheckReport, ComponentSnapshot, Finding, MaterialVerdict, ReadState } from './types';
+import { evaluateMaterialSpec, lookupByManufacturerPart, lookupPart, SNAPSHOT_SHA256 } from './materials';
 
 const LCSC_PATTERN = /^C\d+$/;
 const PLACEHOLDER = /\?$/;
 
 export const RULES_RUN = ['E002-PCB', 'W002', 'E003-PCB', 'MATERIAL'];
 export const RULES_MATERIAL_ONLY = ['MATERIAL'];
+/** Python 核心的 11 个规则类别（用于诚实披露：扩展只实现其中轻量子集）。 */
+export const PYTHON_RULE_IDS = ['E001', 'E002', 'E003', 'E004', 'E005', 'E006', 'W001', 'W002', 'W003', 'W004', 'W005'];
+/** 扩展实际实现的 Python 规则类别（仅部分口径，见各规则说明）。 */
+export const PYTHON_RULES_COVERED = ['E002', 'W002', 'E003'];
+/** 扩展自有规则（不属于 Python 11 类）。 */
+export const EXTENSION_RULE_IDS = ['MATERIAL'];
 export const RULES_NOT_RUN = [
 	{ ruleId: 'E001-SCH', reason: '原理图悬空引脚需导线/引脚坐标几何，扩展 MVP 不覆盖（用离线引擎）' },
+	{ ruleId: 'E004', reason: '走线宽度与电流不匹配需走线几何、网络与载流配置，扩展不覆盖（用离线引擎）' },
+	{ ruleId: 'E005', reason: '原理图↔PCB 位号一致需两侧集合，MVP 仅 PCB 侧，扩展不覆盖（用离线引擎）' },
 	{ ruleId: 'E006', reason: '铜边间距需全量走线几何，官方 DRC / 离线引擎更合适' },
 	{ ruleId: 'W001', reason: '丝印压焊盘需丝印/焊盘包围盒，MVP 不覆盖' },
 	{ ruleId: 'W003', reason: '板框缺失需板框层图元查询，MVP 不覆盖' },
-	{ ruleId: 'E005', reason: '原理图↔PCB 位号一致需两侧集合，MVP 仅 PCB 侧' },
+	{ ruleId: 'W004', reason: '孔环不足需焊盘/过孔钻孔与环宽几何，仅同心圆形孔子集，扩展不覆盖（用离线引擎）' },
+	{ ruleId: 'W005', reason: '测试点覆盖统计建议需焊盘/过孔网络与测试点识别，扩展不覆盖（Python 默认关闭 opt-in）' },
 ];
 
 /** 身份绑定（P0-2）：每条问题携带工程 UUID + PCB UUID，定位据此核对目标板。 */
@@ -45,10 +54,15 @@ export function runChecks(components: ComponentSnapshot[], boardName: string, id
 	for (const c of components) {
 		if (isMissingDesignator(c.designator)) {
 			findings.push({
-				ruleId: 'E002', ruleKey: 'duplicate_or_missing_designator', ruleName: '位号重复 / 缺失',
+				ruleId: 'E002',
+				ruleKey: 'duplicate_or_missing_designator',
+				ruleName: '位号重复 / 缺失',
 				severity: 'error',
 				message: `PCB 元件位号缺失或未编号: '${c.designator}'`,
-				primitiveId: c.primitiveId, x: c.x, y: c.y, ...id,
+				primitiveId: c.primitiveId,
+				x: c.x,
+				y: c.y,
+				...id,
 				evidence: { scope: 'pcb', component_id: c.primitiveId },
 				suggestion: '为该元件分配唯一位号（工具 → 位号重标注 或手动修改）。',
 			});
@@ -57,7 +71,8 @@ export function runChecks(components: ComponentSnapshot[], boardName: string, id
 
 	const byDes = new Map<string, ComponentSnapshot[]>();
 	for (const c of components) {
-		if (isMissingDesignator(c.designator)) continue;
+		if (isMissingDesignator(c.designator))
+			continue;
 		const arr = byDes.get(c.designator) ?? [];
 		arr.push(c);
 		byDes.set(c.designator, arr);
@@ -66,10 +81,16 @@ export function runChecks(components: ComponentSnapshot[], boardName: string, id
 		if (items.length > 1) {
 			for (const c of items) {
 				findings.push({
-					ruleId: 'E002', ruleKey: 'duplicate_or_missing_designator', ruleName: '位号重复 / 缺失',
+					ruleId: 'E002',
+					ruleKey: 'duplicate_or_missing_designator',
+					ruleName: '位号重复 / 缺失',
 					severity: 'error',
 					message: `PCB 位号 '${des}' 重复出现 ${items.length} 次`,
-					designator: des, primitiveId: c.primitiveId, x: c.x, y: c.y, ...id,
+					designator: des,
+					primitiveId: c.primitiveId,
+					x: c.x,
+					y: c.y,
+					...id,
 					evidence: { scope: 'pcb', component_id: c.primitiveId, count: items.length },
 					suggestion: '同板内位号必须唯一；重标注消除重复（跨板同名不算重复）。',
 				});
@@ -80,20 +101,32 @@ export function runChecks(components: ComponentSnapshot[], boardName: string, id
 	for (const c of components) {
 		if (c.addIntoBom && !LCSC_PATTERN.test(c.supplierId)) {
 			findings.push({
-				ruleId: 'W002', ruleKey: 'bom_and_lcsc_part', ruleName: 'BOM 汇总与 LCSC C 号缺失',
+				ruleId: 'W002',
+				ruleKey: 'bom_and_lcsc_part',
+				ruleName: 'BOM 汇总与 LCSC C 号缺失',
 				severity: 'warning',
 				message: `器件 ${c.designator || '(未编号)'}（${c.name || '未知型号'}）缺少有效的立创商城 LCSC C 号（当前: '${c.supplierId}'）`,
-				designator: c.designator, primitiveId: c.primitiveId, x: c.x, y: c.y, ...id,
+				designator: c.designator,
+				primitiveId: c.primitiveId,
+				x: c.x,
+				y: c.y,
+				...id,
 				evidence: { device_title: c.name, supplier_part: c.supplierId },
 				suggestion: '补充立创商城编号（C 开头数字），便于 BOM 匹配与采购。',
 			});
 		}
 		if (!c.footprintUuid) {
 			findings.push({
-				ruleId: 'E003', ruleKey: 'missing_footprint', ruleName: '封装缺失',
+				ruleId: 'E003',
+				ruleKey: 'missing_footprint',
+				ruleName: '封装缺失',
 				severity: 'error',
 				message: `PCB 元件 ${c.designator || c.primitiveId} 封装缺失（Footprint=''）`,
-				designator: c.designator, primitiveId: c.primitiveId, x: c.x, y: c.y, ...id,
+				designator: c.designator,
+				primitiveId: c.primitiveId,
+				x: c.x,
+				y: c.y,
+				...id,
 				evidence: { scope: 'pcb', footprint_uuid: '' },
 				suggestion: '为器件绑定封装。〔扩展口径：非空判定；悬空封装引用需离线引擎校验〕',
 			});
@@ -105,7 +138,8 @@ export function runChecks(components: ComponentSnapshot[], boardName: string, id
 
 /** 物料采购身份一致性（旗舰）。只呈现已证实字段，不过度断言三方都不同（P1）。 */
 export function materialFinding(c: ComponentSnapshot, verdict: MaterialVerdict, boardName: string, identity?: Identity): Finding | null {
-	if (verdict.overall === 'pass') return null;
+	if (verdict.overall === 'pass')
+		return null;
 	const id = { board: boardName, projectUuid: identity?.projectUuid, pcbUuid: identity?.pcbUuid };
 	const des = c.designator || '(未编号)';
 
@@ -148,10 +182,18 @@ export function materialFinding(c: ComponentSnapshot, verdict: MaterialVerdict, 
 			suggestion = '检查标称值量纲（阻值/容值/感值）是否与物料类别一致。';
 		}
 		return {
-			ruleId: 'MATERIAL', ruleKey: 'procurement_spec_matches_design', ruleName: '采购物料身份一致性',
-			severity: 'error', message: msg,
-			designator: c.designator, primitiveId: c.primitiveId, x: c.x, y: c.y, ...id,
-			evidence, suggestion,
+			ruleId: 'MATERIAL',
+			ruleKey: 'procurement_spec_matches_design',
+			ruleName: '采购物料身份一致性',
+			severity: 'error',
+			message: msg,
+			designator: c.designator,
+			primitiveId: c.primitiveId,
+			x: c.x,
+			y: c.y,
+			...id,
+			evidence,
+			suggestion,
 		};
 	}
 
@@ -178,17 +220,71 @@ export function materialFinding(c: ComponentSnapshot, verdict: MaterialVerdict, 
 		evidence.source_url = verdict.sourceUrl;
 	}
 	return {
-		ruleId: 'MATERIAL', ruleKey: 'procurement_spec_matches_design', ruleName: '采购物料身份一致性',
+		ruleId: 'MATERIAL',
+		ruleKey: 'procurement_spec_matches_design',
+		ruleName: '采购物料身份一致性',
 		severity: 'info',
 		message: `器件 ${des} 物料待核实：${reasonMsg}`,
-		designator: c.designator, primitiveId: c.primitiveId, x: c.x, y: c.y, ...id,
-		evidence, suggestion,
+		designator: c.designator,
+		primitiveId: c.primitiveId,
+		x: c.x,
+		y: c.y,
+		...id,
+		evidence,
+		suggestion,
 	};
+}
+
+/**
+ * 统一物料检查（菜单与 iframe 共用，禁止 UI 侧另写一套重算）。
+ * 采购身份不完整（supplierId/manufacturerId 任一缺失）显式 warning，不静默跳过；
+ * 身份完整才调用权威快照判定（不一致 error / 无权威记录 info）。
+ */
+export function materialFindings(components: ComponentSnapshot[], boardName: string, identity?: Identity): Finding[] {
+	const out: Finding[] = [];
+	for (const c of components) {
+		const missingFields: string[] = [];
+		if (!c.supplierId)
+			missingFields.push('供应商编号');
+		if (!c.manufacturerId)
+			missingFields.push('制造商型号');
+		if (missingFields.length) {
+			const des = c.designator || '(未编号)';
+			out.push({
+				ruleId: 'MATERIAL',
+				ruleKey: 'procurement_identity_incomplete',
+				ruleName: '采购身份完整性',
+				severity: 'warning',
+				message: `器件 ${des} 采购身份不完整：缺少${missingFields.join('、')}（供应商编号 '${c.supplierId || '(无)'}' / 制造商型号 '${c.manufacturerId || '(无)'}'），无法核验采购物料。`,
+				designator: c.designator,
+				primitiveId: c.primitiveId,
+				x: c.x,
+				y: c.y,
+				board: boardName,
+				...identity,
+				evidence: {
+					supplier_part: c.supplierId,
+					manufacturer_part: c.manufacturerId,
+					missing_fields: missingFields,
+				},
+				suggestion: '补充供应商编号与制造商型号后再复检；身份不完整时保持待核实，不猜测物料规格。',
+			});
+			continue;
+		}
+		const f = materialFinding(c, evaluateMaterialSpec(c.supplierId, c.manufacturerId, c.value), boardName, identity);
+		if (f)
+			out.push(f);
+	}
+	return out;
 }
 
 export interface BuildReportOptions {
 	rulesRun?: string[];
 	readState?: ReadState;
+	/** 计划范围是否全部完成；缺省按读取状态保守推导。 */
+	complete?: boolean;
+	/** 是否真的执行了可判定的检查；空选等阻止检查应显式 false。 */
+	checked?: boolean;
 }
 
 export function buildReport(
@@ -204,7 +300,18 @@ export function buildReport(
 	const warning = findings.filter(f => f.severity === 'warning').length;
 	const info = findings.filter(f => f.severity === 'info').length;
 	const readState: ReadState = opts?.readState ?? { status: 'ok', boardsCovered: ctx.board ? [ctx.board.name] : [], boardsFailed: [] };
-	const readFailed = readState.status === 'read_failed';
+	const readFailed = readState.status === 'read_failed' || readState.status === 'not_ready';
+	const checked = opts?.checked ?? (readState.status !== 'not_ready' || readState.boardsFailed.length > 0);
+	const complete = opts?.complete ?? (checked && !readFailed && readState.boardsFailed.length === 0);
+	let conclusion: CheckConclusion;
+	if (!checked)
+		conclusion = 'not_run';
+	else if (error > 0)
+		conclusion = 'failed';
+	else if (!complete || readFailed || warning > 0 || info > 0)
+		conclusion = 'inconclusive';
+	else conclusion = 'passed';
+	const passed = conclusion === 'passed';
 	return {
 		schema: 'eprj3-doctor.lceda-report/v1',
 		generatedAt: new Date().toISOString(),
@@ -215,7 +322,7 @@ export function buildReport(
 		coverage: { scope, componentCount: components.length, rulesRun: opts?.rulesRun ?? RULES_RUN, rulesNotRun: RULES_NOT_RUN },
 		components,
 		findings,
-		summary: { error, warning, info, passed: error === 0 && !readFailed, readFailed },
+		summary: { error, warning, info, passed, readFailed, conclusion, complete, checked },
 		readState,
 		notes,
 	};

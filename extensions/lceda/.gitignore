@@ -5,5 +5,6 @@
 /dist/
 /node_modules/
 /tmp/
+/tests/build/
 /.eslintcache
 debug.log
