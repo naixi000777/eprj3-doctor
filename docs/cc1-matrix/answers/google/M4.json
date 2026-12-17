@@ -1,0 +1,25 @@
+{
+  "task_id": "M4",
+  "timestamp": "2026-12-17T10:41:54+00:00",
+  "release_commit": "6e9be39155794273e3c28d58944543b904e54903",
+  "vendor_id": "google",
+  "requested_model": "gemini-3.5-flash-lite",
+  "response_model": "gemini-3.5-flash-lite",
+  "prompt_sha256": "e2ccc57707642e3c4dcb651a3d48c34b8ee55bac2a6515129ecc4667ff8e7692",
+  "http_status": 200,
+  "finish_reason": "stop",
+  "input_tokens": 1314,
+  "output_tokens": 1268,
+  "static_check_pass": true,
+  "ai_call_pass": true,
+  "fact_check_pass": true,
+  "overall_status": "PASS",
+  "request_parameters": {
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "stream": false
+  },
+  "content": "本次工程体检（工程名 `eprj3-example`，格式 `folder`）共有 **1** 条问题（`error: 0`、`warning: 1`、`info: 0`，`passed: true`），全部命中规则 `W001`（`silkscreen_clearance`）。以下基于报告原文完成根因分析与按优先级排序的修复清单。\n\n---\n\n## 1. 根因分析\n\n### 按规则归类：`W001` — 丝印压焊盘 / 丝印出板框（`silkscreen_clearance`，严重级别：`warning`）\n\n* **检出明细**：在文件 `pcb/PCB1.epcb2`（第 `361` 行）中，器件位号 `C1`（关联网络 `VCC`，坐标 `x_mm: 7.337781`、`y_mm: 7.221982`，即 `x_mil: 288.889`、`y_mil: 284.33`）触发了 `silk_on_pad` 子项：丝印文本 `silk_text: \"C1\"` 压到了焊盘 `C1:2`（`pad_id: \"af904f310668056e:e15\"`）。\n* **可能的工程成因**：\n  1. **封装丝印位号默认位置或字号偏大**：器件 `C1` 的默认丝印位号 `'C1'` 放置在焊盘 `C1:2` 附近或字号/线宽设置较大，导致丝印边界与焊盘铜皮/阻焊开窗发生重叠。\n  2. **高密度布局下未调整位号丝印**：在 `pcb\\PCB1.epcb2` 中，针对 `VCC` 网络相关器件 `C1` 进行局部布局或旋转调整后，未重新挪移位号丝印 `'C1'`，使其侵入焊盘 `C1:2`（`af904f310668056e:e15`）区域。\n  3. **可制造性风险**：丝印油墨若落在焊盘 `C1:2` 上，可能影响焊膏印刷、回流焊接润湿或造成局部阻焊/丝印工艺干涉，因此被归类为 `warning` 提示。\n\n---\n\n## 2. 修复清单（按优先级排序）\n\n当前报告中 `error` 为 `0`、`info` 为 `0`，仅有 `1` 条 `warning` 项（`W001`）。按 `error` -> `warning` -> `info` 优先级排序如下：\n\n### 第一优先级：Error（错误）\n* 无检出项（`error: 0`）。\n\n### 第二优先级：Warning（警告）\n\n1. **[W001 / warning] 消除丝印 `'C1'` 对焊盘 `C1:2` 的压盖**\n   * **定位信息**：文件 `pcb/PCB1.epcb2` 第 `361` 行，位号 `C1`，网络 `VCC`，坐标 `x_mm: 7.337781, y_mm: 7.221982`（`x_mil: 288.889, y_mil: 284.33`），焊盘标识 `C1:2`（`pad_id: \"af904f310668056e:e15\"`），问题类型 `silk_on_pad`。\n   * **可执行修改步骤**：\n     1. 在嘉立创 EDA 专业版中打开 `pcb\\PCB1.epcb2`，定位到 `C1`（坐标 `x_mm: 7.337781, y_mm: 7.221982` / `x_mil: 288.889, y_mil: 284.33`，亦可参考源码行号 `361` 核对对应图元）。\n     2. 找到焊盘 `C1:2`（`af904f310668056e:e15`）旁的丝印文本 `'C1'`，将其移动至焊盘及焊盘开窗外的空白丝印区域，确保丝印与焊盘 `C1:2` 之间留出安全间距。\n     3. 若周围空间紧凑导致移动后仍紧贴焊盘，可适当调整丝印 `'C1'` 的文字大小/线宽或在合规前提下微调 `C1` 位置，使其不再与焊盘 `C1:2` 重叠。\n     4. 保存 `pcb\\PCB1.epcb2`（如涉及拼板 `panel\\Panel1.epan2` 或原理图页 `sch\\Schematic1\\P1.esch2`、`P2.esch2`、`P3.esch2` 等工程文件，请一并检查同步状态），重新运行静态规则体检确认 `W001`（`silk_on_pad`）清零且 `total_findings` 降为 `0`。\n\n### 第三优先级：Info（提示）\n* 无检出项（`info: 0`）。（注：规则目录简表中 `W005` 处于 `\"enabled\": false` 状态，本次未启用/未检出。）",
+  "content_sha256": "231544f666213cfac2697aacc6a46981e9bb47c5543ad43caa19a3edfb161841",
+  "source_record_sha256": "a1e785a1d18d029d3d741aa3d6cb9f05309735a1fc3818e81f7815943efb5ee6"
+}

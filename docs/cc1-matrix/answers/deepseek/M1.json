@@ -1,0 +1,28 @@
+{
+  "task_id": "M1",
+  "timestamp": "2026-12-17T10:27:46+00:00",
+  "release_commit": "6e9be39155794273e3c28d58944543b904e54903",
+  "vendor_id": "deepseek",
+  "requested_model": "deepseek-v4.1-flash-1214",
+  "response_model": "deepseek-v4.1-flash-1214",
+  "prompt_sha256": "01bcca64853298c88ff73619295855e853e0a79906816926a6005e11250bfba7",
+  "http_status": 200,
+  "finish_reason": "stop",
+  "input_tokens": 947,
+  "output_tokens": 842,
+  "static_check_pass": true,
+  "ai_call_pass": true,
+  "fact_check_pass": true,
+  "overall_status": "PASS",
+  "request_parameters": {
+    "temperature": 0.0,
+    "max_tokens": 4096,
+    "stream": false,
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "content": "# 工程体检报告分析（eprj3-example）\n\n## 一、结论：体检通过\n\n根据体检汇总数据：\n\n- `total_findings`: **0**\n- `error`: **0**，`warning`: **0**，`info`: **0**\n- `by_rule`: 空对象 `{}`\n- `passed`: **true**\n\n问题明细数组为空（共 0 条），说明本次确定性静态规则引擎在已启用的规则范围内**未检出任何问题**。因此：\n\n- **根因分析**：无问题可归因。报告中不存在任何可引用的位号、网络、坐标、封装或文件级异常，故不进行任何推测性归因。\n- **修复清单**：无 error / warning / info 级条目需要修复，**不存在需要按优先级排序的修复项**。\n\n需要说明的是，规则目录中 `W005（测试点覆盖统计建议）` 的 `enabled` 为 `false`，即该规则本次未参与检查；这不影响“已启用规则全部通过”的结论，但意味着测试点覆盖情况未被评估。\n\n---\n\n## 二、通用 DFM 建议（不针对报告中不存在的具体器件）\n\n以下为面向嘉立创 EDA 专业版工程的通用可制造性建议，供后续迭代参考，**不构成对本次报告的缺陷判定**：\n\n1. **投板前复核已启用规则的覆盖范围**\n   - 确认 E001（悬空引脚）、E002（位号重复/缺失）、E003（封装缺失）、E004（走线宽度与电流匹配）、E005（原理图与 PCB 位号一致）、E006（铜边间距）等 error 级规则在本次检查中确实处于启用状态。\n   - 若希望评估测试点覆盖，可在后续检查中启用 W005。\n\n2. **多原理图页与仿真页的边界管理**\n   - 工程包含 `sch\\Schematic1\\P1.esch2`、`P2.esch2`、`P3.esch2` 三个原理图页，以及 `sch\\Simulation1\\Simulide1.esch2`、`sch\\Simulation2\\NGspice1.esch2` 两个仿真页。\n   - 建议确认仿真页中的器件不会被误纳入 BOM 或网表同步范围，避免后续出现位号/封装类问题。\n\n3. **原理图—PCB 同步一致性**\n   - 工程含 `pcb\\PCB1.epcb2` 与 `panel\\Panel1.epan2`。建议在每次修改原理图后执行一次“更新 PCB”，并复核拼板文件是否与单板同步，防止位号漂移。\n\n4. **BOM 与供应链信息**\n   - 建议在导出 BOM 前确认关键器件的 LCSC C 号完整，便于嘉立创 SMT 贴片与备料。\n\n5. **丝印与板框**\n   - 建议在出 Gerber 前目视复核丝印是否压焊盘、是否越出板框，以及板框是否闭合完整。\n\n6. **走线与铜边间距**\n   - 对电源/大电流网络，建议按载流需求适当加宽走线，并保留足够的铜到板边间距，以适配常规制程能力。\n\n7. **孔环与测试点**\n   - 建议对过孔/插件孔保留足够孔环，并在关键网络预留测试点，便于后续调试与量产测试。\n\n---\n\n## 三、修复清单（按优先级）\n\n| 优先级 | 规则 | 条目数 | 修复动作 |\n|---|---|---|---|\n| error | — | 0 | 无 |\n| warning | — | 0 | 无 |\n| info | — | 0 | 无 |\n\n**本次体检无待修复项。** 若后续修改工程，建议重新运行体检并关注 W005 是否启用。",
+  "content_sha256": "91468e7c629cbc2d52b108d0dd173a5e260ee4e78b2516671ff71afcf89ee292",
+  "source_record_sha256": "2cfbfdab256e7370161ac1ed355b4b78082d8046c09bd7e6f32bee00d1b9637e"
+}

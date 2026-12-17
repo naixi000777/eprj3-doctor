@@ -1,0 +1,25 @@
+{
+  "task_id": "M1",
+  "timestamp": "2026-12-17T10:39:12+00:00",
+  "release_commit": "6e9be39155794273e3c28d58944543b904e54903",
+  "vendor_id": "openai",
+  "requested_model": "gpt-6.1-terra",
+  "response_model": "gpt-6.1-terra",
+  "prompt_sha256": "01bcca64853298c88ff73619295855e853e0a79906816926a6005e11250bfba7",
+  "http_status": 200,
+  "finish_reason": "stop",
+  "input_tokens": 5265,
+  "output_tokens": 217,
+  "static_check_pass": true,
+  "ai_call_pass": true,
+  "fact_check_pass": true,
+  "overall_status": "PASS",
+  "request_parameters": {
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "stream": false
+  },
+  "content": "**体检通过。**报告显示 `passed: true`，问题总数为 0，error、warning 和 info 均为 0，问题明细为空。因此，没有需要归因的问题，也没有按优先级安排的修复项。\n\n报告中的规则目录显示，测试点覆盖统计建议 W005 处于禁用状态；其余列出的规则处于启用状态。通过结论仅反映本次静态规则检查的结果，不能据此判断禁用规则的检查结果或替代完整制造验证。\n\n通用 DFM 建议：结合实际板厂工艺能力复核设计规则，并在投产前执行原理图电气检查、PCB 设计规则检查及生产文件检查；如需评估测试点覆盖，可先启用 W005，再重新运行体检。",
+  "content_sha256": "548e867d684cc15fbedffe09c3368efe80e62be015e75b44d796319d23e5fb72",
+  "source_record_sha256": "49802db3832956f1dd2da697441b76a54da2a591bf536d563e7d5c7d3afc8095"
+}

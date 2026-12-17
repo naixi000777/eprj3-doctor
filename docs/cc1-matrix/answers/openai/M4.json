@@ -1,0 +1,25 @@
+{
+  "task_id": "M4",
+  "timestamp": "2026-12-17T10:40:02+00:00",
+  "release_commit": "6e9be39155794273e3c28d58944543b904e54903",
+  "vendor_id": "openai",
+  "requested_model": "gpt-6.1-terra",
+  "response_model": "gpt-6.1-terra",
+  "prompt_sha256": "e2ccc57707642e3c4dcb651a3d48c34b8ee55bac2a6515129ecc4667ff8e7692",
+  "http_status": 200,
+  "finish_reason": "stop",
+  "input_tokens": 5455,
+  "output_tokens": 536,
+  "static_check_pass": true,
+  "ai_call_pass": true,
+  "fact_check_pass": true,
+  "overall_status": "PASS",
+  "request_parameters": {
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "stream": false
+  },
+  "content": "体检汇总为 **passed: true**，无 error，但有 1 条 warning，建议修复后复检。该结果表示本次报告的汇总状态通过，不代表已覆盖所有制造检查；例如目录中的测试点覆盖统计建议处于禁用状态。\n\n**根因分析：W001 丝印压焊盘**\n\n报告指出丝印文字 `C1` 压到焊盘 `C1:2`，该焊盘关联网络为 `VCC`。定位信息为 `pcb/PCB1.epcb2` 第 361 行，坐标为 `(7.337781, 7.221982) mm`；焊盘标识为 `af904f310668056e:e15`。\n\n可能的工程成因是位号文字的位置、方向或尺寸使其与焊盘区域重叠，也可能是封装中丝印与焊盘的相对布局导致冲突。报告只能确认规则引擎检测到重叠，不能确定具体是哪一种成因。丝印压到焊盘可能影响焊接，也可能在制造时被板厂裁剪，造成位号不完整。该规则名称同时包含“丝印出板框”，但本条问题的 `issue` 是 `silk_on_pad`，报告没有指出出板框问题。\n\n**修复清单（按优先级）**\n\n1. **Warning｜修复 `C1` 丝印与 `C1:2` 焊盘重叠。** 在嘉立创 EDA 专业版中打开 PCB，按报告坐标定位并选中丝印文字 `C1`；移动文字，使其避开焊盘及其阻焊开窗，并满足所选板厂的丝印间距要求。空间不足时，可调整文字方向或尺寸，同时保持可读性；若文字来自封装且需要统一修正，也可检查并修改封装中的丝印布局。调整后检查相邻焊盘和板框，避免引入新的丝印冲突。\n2. **复检。** 保存 PCB，重新运行工程体检及 PCB 设计规则检查，确认该条 W001 不再出现，并检查调整后是否产生新问题。若该 PCB 用于已有拼板，还应检查更新后的拼板内容是否与修订后的 PCB 一致。\n\n报告中没有 error 或 info 问题，因此无需为这两个级别列出具体修复项。",
+  "content_sha256": "29bff59d411623d75cb37f2f009f97cb0f9935c16a13beae1fe0cad0f8e7098e",
+  "source_record_sha256": "e8a0c9b82ee0fc447c6c6944ca0fc9d247fc1f0295eba7b36d09277627fb9477"
+}

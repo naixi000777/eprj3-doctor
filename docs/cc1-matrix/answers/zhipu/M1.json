@@ -1,0 +1,25 @@
+{
+  "task_id": "M1",
+  "timestamp": "2026-12-17T10:28:41+00:00",
+  "release_commit": "6e9be39155794273e3c28d58944543b904e54903",
+  "vendor_id": "zhipu",
+  "requested_model": "glm-5.3-flash",
+  "response_model": "glm-5.3-flash",
+  "prompt_sha256": "01bcca64853298c88ff73619295855e853e0a79906816926a6005e11250bfba7",
+  "http_status": 200,
+  "finish_reason": "stop",
+  "input_tokens": 928,
+  "output_tokens": 3314,
+  "static_check_pass": true,
+  "ai_call_pass": true,
+  "fact_check_pass": true,
+  "overall_status": "PASS",
+  "request_parameters": {
+    "temperature": 0.0,
+    "max_tokens": 4096,
+    "stream": false
+  },
+  "content": "# 体检报告分析：eprj3-example\n\n## 一、体检结论\n\n**本次体检通过，无需修复。**\n\n依据报告原文：`total_findings: 0`、`error: 0`、`warning: 0`、`info: 0`、`passed: true`，问题明细为空数组。按优先级排序的修复清单为**空清单**（不存在 error/warning/info 任何级别的待处理项）。\n\n工程构成（源自工程摘要，仅作记录）：主原理图 3 页（P1/P2/P3，位于 `sch\\Schematic1\\`）、仿真页 2 页（`Simulide1.esch2`、`NGspice1.esch2`）、1 个 PCB（`pcb\\PCB1.epcb2`）、1 个拼板文件（`panel\\Panel1.epan2`）、1 个变体文件（`Schematic1.evar`）。\n\n## 二、规则覆盖范围说明（重要前提）\n\n通过\"规则目录简表\"核对了本次通过结论的实际覆盖面：\n\n| 规则 | 名称 | 级别 | 状态 | 本次结果 |\n|---|---|---|---|---|\n| E001 | 未连接网络 / 悬空引脚 | error | enabled | 通过 |\n| E002 | 位号重复 / 缺失 | error | enabled | 通过 |\n| E003 | 封装缺失 | error | enabled | 通过 |\n| E004 | 走线宽度与电流不匹配 | error | enabled | 通过 |\n| E005 | 原理图与 PCB 位号不一致 | error | enabled | 通过 |\n| E006 | 走线铜边间距预检查 | error | enabled | 通过 |\n| W001 | 丝印压焊盘 / 丝印出板框 | warning | enabled | 通过 |\n| W002 | BOM 汇总与 LCSC C 号缺失 | warning | enabled | 通过 |\n| W003 | PCB 板框缺失 | warning | enabled | 通过 |\n| W004 | 孔环不足 | warning | enabled | 通过 |\n| W005 | 测试点覆盖统计建议 | info | **disabled** | **未执行** |\n\n两点提示：\n1. **W005 未参与本次体检**（`enabled: false`）。“通过”结论不包含测试点覆盖统计；如后续需要 ICT/飞针测试评估，可启用该规则后重新体检。\n2. 规则目录为“简表”，可能未列全引擎的全部检查项（例如目录中未见针对拼板文件的专项规则），下文通用建议中已作补充。\n\n## 三、修复清单\n\n**无。** error / warning / info 均为 0 条，不存在按优先级排序的待修改项。\n\n## 四、通用 DFM 建议（非问题项，均不针对任何具体器件/位号/网络/坐标）\n\n以下建议仅供投板前复核，**报告未显示存在任何相关问题**：\n\n1. **仿真页数据隔离确认**：工程中存在两页仿真文件（`Simulide1.esch2`、`NGspice1.esch2`）。建议在导出 BOM、网表或更新 PCB 时，确认仿真专用页面不参与正式采购/装配数据汇总——此为常见的数据流混淆点，建议做一次确认性检查。\n2. **变体与 BOM 一致性复核**：存在 `Schematic1.evar`，若实际投产使用变体配置，建议确认最终投产物料的变体选项与 BOM 汇总口径一致，避免生产配置与设计版本错位。\n3. **拼板文件工艺复核**：`panel\\Panel1.epan2` 已存在，但规则简表中未见拼板专项规则。建议投产前按所选厂家的拼板工艺能力复核 V 割/邮票孔方式、工艺边、基准点、板间距等要素（可直接走厂家的免费工程确认/DFM 审核）。\n4. **规则阈值与工艺能力对齐**：E004（走线宽度与电流）、E006（铜边间距）、W004（孔环）均为基于预设阈值的静态预检，实际通过与否最终应结合所选板材层数、铜厚、表面处理对应的厂家工艺规格确认，不能仅以静态预检通过作为投产依据。\n5. **版本管理与复检节奏**：建议每次设计变更后重新执行体检并归档报告版本，防止后续修改引入新问题而未被发现；静态规则引擎无法替代产线 DFA 审查，投板前建议将本报告连同工程一起交厂家确认。\n6. **可选开启 W005**：如需测试点覆盖统计作为可制造性参考，可在规则设置中启用 W005 后重新体检。",
+  "content_sha256": "3af5a70b245a9e180577b4f83c04c634bf7ef90d5cf234d41892cb4584d6484f",
+  "source_record_sha256": "ac407a90960ba1760297b0aad97fee3b83b58cd8b4e4821e75cffc235455ade2"
+}

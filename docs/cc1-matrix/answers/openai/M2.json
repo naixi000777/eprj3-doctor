@@ -1,0 +1,25 @@
+{
+  "task_id": "M2",
+  "timestamp": "2026-12-17T10:39:21+00:00",
+  "release_commit": "6e9be39155794273e3c28d58944543b904e54903",
+  "vendor_id": "openai",
+  "requested_model": "gpt-6.1-terra",
+  "response_model": "gpt-6.1-terra",
+  "prompt_sha256": "b1fa6da98bb722dbf5038347ad4a35732af7af1b5c46eaed426555a8dd7d829c",
+  "http_status": 200,
+  "finish_reason": "stop",
+  "input_tokens": 5673,
+  "output_tokens": 606,
+  "static_check_pass": true,
+  "ai_call_pass": true,
+  "fact_check_pass": true,
+  "overall_status": "PASS",
+  "request_parameters": {
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "stream": false
+  },
+  "content": "体检未通过：共发现 2 条 error，均属于 E005「原理图与 PCB 位号不一致」；没有报告 warning 或 info。两条问题都关联到同一块 PCB，但报告不足以证明 C99 和 C3 是同一个器件。\n\n**根因分析**\n\n- **PCB 多出 C99**：报告在 `pcb/PCB1.epcb2` 第 371 行发现 C99，在原理图中没有对应位号。可能是 PCB 中保留了已删除的器件、PCB 单独添加了器件，或原理图与 PCB 的位号发生了变化。仅凭报告无法确定具体原因。\n- **PCB 缺少 C3**：报告在 `sch/Schematic1/P2.esch2` 第 374 行发现 C3，而 PCB 中没有对应位号。可能是原理图变更尚未同步到 PCB，或 PCB 对应器件的位号不一致；也需检查原理图器件的封装关联。报告未提供足够信息确认具体原因。\n- **两条问题可能相关**：若 C99 与 C3 实际代表同一器件，位号或同步关联不一致可能同时触发两条错误；也可能是两个独立问题。需要核对器件属性、封装、引脚与网络连接后才能判断，不能直接把 C99 改名为 C3。\n\n**修复清单（按优先级）**\n\n1. **Error：先核对 C99 和 C3 的实际关系。** 在嘉立创 EDA 专业版中分别定位 PCB 上的 C99 和原理图中的 C3，检查器件属性、封装、引脚对应关系及实际网络连接，并结合设计意图判断它们是否为同一器件。报告没有给出网络名称或器件参数，需在工程中核实。\n2. **Error：修复原理图与 PCB 的对应关系。** 若确认两者是同一器件，以核实后的原理图设计为依据，检查并修正位号及器件关联，通过原理图到 PCB 的同步流程预览变更后应用，再核查封装、焊盘与网络连接。若确认是两个独立器件，则对 C3 核实封装关联并同步到 PCB，完成放置和必要连接；对 C99 按设计意图处理：确属多余时删除，确需保留时先在原理图中补齐正确器件及连接，再同步 PCB。\n3. **复查。** 重新运行工程体检及原理图、PCB 的设计规则检查，确认这两条 E005 问题已消除，并检查同步后是否出现新的连接、封装或布局问题。",
+  "content_sha256": "61df9bd3f1db4da93caeec5e5db66c07783206cbe7a288409ca5fffbb152258a",
+  "source_record_sha256": "0adcb20473a422ebcafe70d61ea830c10577639b137cc143ae8cef6b0e38ed90"
+}

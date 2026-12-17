@@ -1,0 +1,25 @@
+{
+  "task_id": "M1",
+  "timestamp": "2026-12-17T10:40:46+00:00",
+  "release_commit": "6e9be39155794273e3c28d58944543b904e54903",
+  "vendor_id": "google",
+  "requested_model": "gemini-3.5-flash-lite",
+  "response_model": "gemini-3.5-flash-lite",
+  "prompt_sha256": "01bcca64853298c88ff73619295855e853e0a79906816926a6005e11250bfba7",
+  "http_status": 200,
+  "finish_reason": "stop",
+  "input_tokens": 1032,
+  "output_tokens": 968,
+  "static_check_pass": true,
+  "ai_call_pass": true,
+  "fact_check_pass": true,
+  "overall_status": "PASS",
+  "request_parameters": {
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "stream": false
+  },
+  "content": "### 体检结论\n\n本次针对工程 **`eprj3-example`**（`format`: `\"folder\"`）的静态规则体检已**通过**（`\"passed\": true`）。\n\n* **问题统计**：共检出 `0` 条问题（`\"total_findings\": 0`，其中 `error`: `0`、`warning`: `0`、`info`: `0`，`\"by_rule\": {}`）。\n* **工程范围**：报告覆盖了原理图页（`sch\\Schematic1\\P1.esch2`、`sch\\Schematic1\\P2.esch2`、`sch\\Schematic1\\P3.esch2`、`sch\\Simulation1\\Simulide1.esch2`、`sch\\Simulation2\\NGspice1.esch2`）、原理图配置（`sch\\Schematic1\\schematic1.ecfg`、`sch\\Simulation1\\Simulation1.ecfg`、`sch\\Simulation2\\Simulation2.ecfg`）、变体文件（`sch\\Schematic1\\Schematic1.evar`）、PCB 文件（`pcb\\PCB1.epcb2`）以及拼版文件（`panel\\Panel1.epan2`）。\n\n---\n\n### 1) 根因分析\n\n当前报告内【问题明细】为空（`[]`），各启用规则均未触发告警或错误，因此**不存在已确认的缺陷根因**。\n\n从【规则目录简表】与【工程摘要】的结构来看，静态检查未触发异常可能源于以下客观情况（均属基于报告结构的推断，非缺陷归因）：\n* **规则覆盖范围内无违规项**：已启用的 `error` 规则（`E001` 至 `E006`）与已启用的 `warning` 规则（`W001` 至 `W004`）在当前工程文件中均未检测到违例。\n* **存在未启用规则**：目录中 `W005`（`测试点覆盖统计建议`，严重级别 `info`）处于 `\"enabled\": false` 状态，该规则在本次检查中未执行。\n* **多页与仿真文件并存**：工程包含多个原理图页（如 `P1.esch2`～`P3.esch2` 及 `Simulide1.esch2`、`NGspice1.esch2`）、多个 `.ecfg` 与一个 `.evar`，静态规则引擎在当前配置下未报告跨页、变体或 `pcb\\PCB1.epcb2` / `panel\\Panel1.epan2` 的规则冲突。\n\n---\n\n### 2) 修复清单（按优先级排序）\n\n当前无 `error`、`warning` 或 `info` 级别问题需要修复，以下按优先级顺序给出**通用 DFM 检查建议**（不涉及具体器件、位号或参数）：\n\n#### 优先级 1：Error 级别（当前 0 项）\n* 无需修复项。通用建议：在后续原理图与 PCB 同步或修改后，重新运行静态检查，确认网络连通性、位号唯一性、封装完整性、电流线宽匹配、原理图与 PCB 位号一致性及走线铜边间距均保持无报错状态。\n\n#### 优先级 2：Warning 级别（当前 0 项）\n* 无需修复项。通用建议：在投板前结合 `pcb\\PCB1.epcb2` 与 `panel\\Panel1.epan2` 人工复核丝印与焊盘/板框关系、BOM 与元器件采购编码完整性、板框轮廓完整性以及过孔/焊盘孔环余量。\n\n#### 优先级 3：Info 级别与常规复核（当前 0 项）\n1. **评估是否启用 `W005`（测试点覆盖统计建议）**：若量产或测试阶段需要测试点覆盖信息，可在规则配置中评估开启 `W005` 并重新执行检查。\n2. **多文件协同复核**：当修改 `sch\\Schematic1\\Schematic1.evar`、各 `.ecfg`、仿真原理图或 `panel\\Panel1.epan2` 后，建议再次执行完整工程体检并结合制造厂工艺能力进行最终确认。",
+  "content_sha256": "03e253d6cd09f6bd87f0849e0f2e5a61d65f8188dfe1a27c04f526d6739a96a8",
+  "source_record_sha256": "fa8cc58b9def6a4dd349206f7d4185d0763b240393ba1029e5f0dde85460f750"
+}

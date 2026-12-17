@@ -1,0 +1,25 @@
+{
+  "task_id": "M1",
+  "timestamp": "2026-12-17T10:42:34+00:00",
+  "release_commit": "6e9be39155794273e3c28d58944543b904e54903",
+  "vendor_id": "moonshot",
+  "requested_model": "kimi-k3.1-pro",
+  "response_model": "kimi-k3.1-pro",
+  "prompt_sha256": "01bcca64853298c88ff73619295855e853e0a79906816926a6005e11250bfba7",
+  "http_status": 200,
+  "finish_reason": "stop",
+  "input_tokens": 984,
+  "output_tokens": 387,
+  "static_check_pass": true,
+  "ai_call_pass": true,
+  "fact_check_pass": true,
+  "overall_status": "PASS",
+  "request_parameters": {
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "stream": false
+  },
+  "content": "## 一、结论：本次体检通过\n\n报告显示 `passed: true`，且 `total_findings: 0`，`error / warning / info` 均为 0，`by_rule` 为空，问题明细也为空数组。\n\n因此，本次静态规则体检**没有发现可归类的问题，也不存在对应的根因或必须执行的修复项**。当前不需要按 E001～E006、W001～W004 进行整改，更不能据此推断具体器件、位号、网络、坐标或板框参数。\n\n## 二、结果边界说明\n\n- 本次是静态规则体检结果，**“通过”不等于已经完成制造验证或实物验证**。\n- 规则目录中的 **W005「测试点覆盖统计建议」为 `enabled: false`**，因此该规则未启用；报告中的零问题不能解释为已完成测试点覆盖检查。\n- 工程摘要显示存在原理图页、PCB 和拼板文件，但摘要本身不提供器件参数、网络连接、线宽、间距或板框尺寸，不能据此补充任何具体设计判断。\n\n## 三、修复清单\n\n**无必须修复项。** 优先级清单为空，无需执行 error、warning 或 info 级别的整改。\n\n## 四、通用 DFM 后续建议\n\n以下仅为通用建议，不代表报告中存在这些问题：\n\n1. 在启用 W005 后重新运行体检，单独确认测试点覆盖统计结果。\n2. 投产前结合所采用板厂的工艺能力，复核线宽线距、孔径与孔环、阻焊和丝印等实际制造约束。\n3. 在嘉立创 EDA 中执行完整设计规则检查，并复核原理图与 PCB 同步状态。\n4. 输出生产文件后，使用 Gerber、钻孔及 BOM/坐标资料做一次投产前一致性检查。",
+  "content_sha256": "10593105b6496c07ffea3184010666b7fd2c58827d779e398123635b3ecb2ba5",
+  "source_record_sha256": "1c820b74001cd3281d39a9c52772d7214c35ef36164fea768abe7d14d94c71e4"
+}

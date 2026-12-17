@@ -19,7 +19,7 @@
 - **CC1 已于 `competition-rc1` 预发行（Pre-release）**，对应提交 `6e9be39155794273e3c28d58944543b904e54903`。
 - Windows 便携版、wheel、EDA 扩展与 Project REAL 资料包可从本页“下载”区的 Release 附件获取；下载后请核对[校验文件](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/SHA256SUMS.txt)。
 - [Release rc3](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3) 及对应提交 `027030790f47238a6ea4ee0c93398bfb267fe8b6` 仅为历史基线；组件版本独立，见[版本关系](docs/final/product/VERSION_RELATIONS.md)。
-- 最终版多厂商实测进行中，历史记录不计入。
+- **[CC1 模型兼容性实测](docs/cc1-matrix/README.md)**：通过第三方渠道测试 7 家厂商的模型，6 家通过全部 4 个工程诊断任务。查看[错误对象 ID 反例](docs/cc1-matrix/answers/minimax/M2.json)。
 - 变更与修复清单见[发行说明](docs/RELEASE_NOTES.md)；许可与隐私审计见[法律与来源](docs/legal/THIRD_PARTY_LICENSES.md)。
 
 ## 下载（Pre-release 已发布）
@@ -231,7 +231,7 @@ Windows 工作台和 Python CLI/MCP 使用确定性核心；EDA 原生扩展在�
 - 器件外形为焊盘推导包围盒，不是精确装配外形；曲线板框 → INCONCLUSIVE；铺铜与完整引脚级网表映射未覆盖。
 - 采购权威判定首版仅覆盖冻结快照内 3 条贴片电阻（C23186 / C23189 / C25804）；其余「待核实」，不猜测电气参数。
 - 扩展为 TypeScript 轻量检查子集，仅覆盖部分规则，不包含完整 18 种断言与 v2 完整信任锚；Windows 便携版与扩展的完整端到端联动未发布。
-- 最终版多厂商实测进行中，历史记录不计入。
+- [CC1 实测](docs/cc1-matrix/README.md)仅覆盖给定体检报告的诊断与建议。厂商依据渠道返回的模型名归类，输出上限因模型而异；结果不代表通用准确率或官方认证。
 - 历史口径（与 `docs/compat-manifest.json` 一致）：RC2 历史基线共 6 家厂商 / 7 个模型 / 26 组运行（24 组共同基准 + 2 组额外模型补充）；这些历史结果仅适用于当时版本，不计入当前版本。
 - 干净 Windows 10/11 虚拟机端到端实测未完成；既有 74 项回归在本机 WebView2 环境运行。
 - 项目没有承诺完整电路仿真，也没有把展示材料宣称为可复刻全部十组 Project REAL 实验的数据包；公开资料只包含可合法分发的报告、来源索引与获取方法。

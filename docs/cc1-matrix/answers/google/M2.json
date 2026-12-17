@@ -1,0 +1,25 @@
+{
+  "task_id": "M2",
+  "timestamp": "2026-12-17T10:41:22+00:00",
+  "release_commit": "6e9be39155794273e3c28d58944543b904e54903",
+  "vendor_id": "google",
+  "requested_model": "gemini-3.5-flash-lite",
+  "response_model": "gemini-3.5-flash-lite",
+  "prompt_sha256": "b1fa6da98bb722dbf5038347ad4a35732af7af1b5c46eaed426555a8dd7d829c",
+  "http_status": 200,
+  "finish_reason": "stop",
+  "input_tokens": 1596,
+  "output_tokens": 2143,
+  "static_check_pass": true,
+  "ai_call_pass": true,
+  "fact_check_pass": true,
+  "overall_status": "PASS",
+  "request_parameters": {
+    "temperature": 0.0,
+    "max_tokens": 16384,
+    "stream": false
+  },
+  "content": "本次针对工程 **`eprj3-example`** 的体检结果为未通过（`\"passed\": false`），共检出 **2** 条问题，严重级别均为 **`error`**（`warning` 为 **0**，`info` 为 **0**），全部归属于规则 **`E005`（`sch_pcb_consistency` - 原理图与 PCB 位号不一致）**。\n\n---\n\n## 1. 根因分析\n\n### 规则归类：`E005`（`sch_pcb_consistency` — 原理图与 PCB 位号不一致）\n\n报告中两条 `E005` 分别对应两种不同的不一致范围（`extra.scope`）：\n\n1. **`extra_in_pcb`（PCB 多余元件或位号不一致）**\n   * **涉及对象**：位号 **`C99`**，元件 ID **`28ce0dbf19655c97`**，目标板卡 ID **`b928e3404d112d89`**，位于文件 **`pcb/PCB1.epcb2`** 第 **`371`** 行，坐标 **`(16.211697 mm, 3.010225 mm)`**（**`(638.2558 mil, 118.5128 mil)`**）。\n   * **报告提示**：`PCB 元件 C99 在原理图中没有对应器件（多余元件或位号不一致）`。\n   * **可能工程成因**：\n     * 原理图侧曾删除或修改过对应器件/位号，但同步至 **`pcb/PCB1.epcb2`** 时未清理该 PCB 元件，或位号未保持一致；\n     * 在 **`pcb/PCB1.epcb2`** 中直接放置或重命名了位号 **`C99`**，而原理图文件（**`sch\\Schematic1\\P1.esch2`**、**`sch\\Schematic1\\P2.esch2`**、**`sch\\Schematic1\\P3.esch2`**，以及仿真相关图纸 **`sch\\Simulation1\\Simulide1.esch2`**、**`sch\\Simulation2\\NGspice1.esch2`**）中不存在该位号。\n\n2. **`missing_in_pcb`（原理图器件未出现在 PCB 中）**\n   * **涉及对象**：位号 **`C3`**，元件 ID **`878b7700aa00b06f`**，目标板卡 ID **`b928e3404d112d89`**，位于文件 **`sch/Schematic1/P2.esch2`** 第 **`374`** 行，坐标 **`(147.32 mm, -102.87 mm)`**（**`(5800.0 mil, -4050.0 mil)`**）。\n   * **报告提示**：`原理图器件 C3 未出现在 PCB 中（漏同步或位号不一致）`。\n   * **可能工程成因**：\n     * **`sch/Schematic1/P2.esch2`** 中的器件 **`C3`**（或位号发生变更后的对应器件）尚未执行“更新/同步到 PCB（**`pcb/PCB1.epcb2`**）”操作，或在同步过程中漏同步；\n     * 工程中存在变体配置 **`sch\\Schematic1\\Schematic1.evar`** 或原理图配置文件 **`sch\\Schematic1\\schematic1.ecfg`**、**`sch\\Simulation1\\Simulation1.ecfg`**、**`sch\\Simulation2\\Simulation2.ecfg`**，若位号发生过重编或跨页/变体调整，可能导致原理图位号 **`C3`** 与 **`pcb/PCB1.epcb2`** 中的实际位号不一致。\n     * 此外，若 **`C99`** 与 **`C3`** 存在位号变更或替换关系（报告中 `net_name` 均为 `null`，未提供封装或值信息），也可能是同一批修改中一侧已更新、另一侧未同步所致。\n\n---\n\n## 2. 修复清单（按优先级排序）\n\n当前报告优先级分布：**`error`（2 项） > `warning`（0 项） > `info`（0 项）**。以下按 `error` 逐条列出可执行修改步骤：\n\n### 优先级 1：`error` — 处理 PCB 中无对应原理图器件的元件 `C99`（`extra_in_pcb`）\n\n1. **定位 PCB 元件 `C99`**：在 **`pcb/PCB1.epcb2`**（或对应源码行号附近，参考报告行号 **`371`**）中按位号 **`C99`**、元件 ID **`28ce0dbf19655c97`** 或坐标 **`(16.211697 mm, 3.010225 mm)`**（**`(638.2558 mil, 118.5128 mil)`**）定位该元件，板卡 ID 为 **`b928e3404d112d89`**。\n   * *验证方式*：在 PCB 编辑器中选中目标元件，确认其位号显示为 **`C99`** 且位置与上述坐标一致。\n2. **核对原理图与变体/配置状态**：检查原理图文件（重点核查 **`sch/Schematic1/P2.esch2`** 及 **`sch\\Schematic1\\P1.esch2`**、**`sch\\Schematic1\\P3.esch2`**，以及 **`sch\\Schematic1\\Schematic1.evar`** 与 **`sch\\Schematic1\\schematic1.ecfg`**）中是否存在应当同步到 PCB 的器件，或是否曾将其他位号重命名为 **`C99`**。\n   * *验证方式*：确认原理图中是否确实不存在位号 **`C99`**，或是否存在与该 PCB 元件对应的原理图器件。\n3. **清理多余元件或修正位号并同步**：若 **`C99`** 为原理图已移除或不需要保留在 **`pcb/PCB1.epcb2`** 中的多余元件，将其删除；若为位号不一致导致，将原理图与 PCB 侧位号统一后重新执行原理图到 **`pcb/PCB1.epcb2`** 的更新同步。\n   * *验证方式*：在 **`pcb/PCB1.epcb2`** 中搜索位号 **`C99`** 已不存在（或已与原理图对应位号完全一致），且同步操作无报错。\n\n### 优先级 2：`error` — 同步或修正原理图器件 `C3` 至 PCB（`missing_in_pcb`）\n\n1. **定位原理图器件 `C3`**：打开 **`sch/Schematic1/P2.esch2`**，按位号 **`C3`**、元件 ID **`878b7700aa00b06f`** 或坐标 **`(147.32 mm, -102.87 mm)`**（**`(5800.0 mil, -4050.0 mil)`**，参考报告行号 **`374`**）定位该器件。\n   * *验证方式*：在 **`sch/Schematic1/P2.esch2`** 中找到位号为 **`C3`** 的器件，并确认其属性与坐标位置符合预期。\n2. **检查位号与工程同步状态**：核对 **`sch/Schematic1/P2.esch2`** 及 **`sch\\Schematic1\\Schematic1.evar`**、**`sch\\Schematic1\\schematic1.ecfg`** 中的位号命名是否规范、无冲突，随后执行原理图向板卡 **`b928e3404d112d89`**（**`pcb/PCB1.epcb2`**）的变更同步。\n   * *验证方式*：同步完成后，在 **`pcb/PCB1.epcb2`** 中能够检索到位号 **`C3`**，且其放置与连接状态正常。\n3. **重新运行工程规则检查并复核拼版**：完成上述对 **`C99`** 和 **`C3`** 的修改后，重新执行静态规则检查，并检查拼版文件 **`panel\\Panel1.epan2`** 是否受 **`pcb/PCB1.epcb2`** 更新影响。\n   * *验证方式*：再次运行规则检查时，`rule_id` 为 **`E005`** 的问题数量降为 `0`，体检汇总显示 `error` 为 `0` 且 `passed` 为 `true`。\n\n需要我帮你梳理剩余启用规则的排查重点吗？",
+  "content_sha256": "220fd891ee922447a4b9f4263b5a6f7ea3606427811d02429fe7fa0a77fdb052",
+  "source_record_sha256": "549009817ae94b7bdbc40e050c5170461a59820b49d1289ab5ef9c5f1958a462"
+}
