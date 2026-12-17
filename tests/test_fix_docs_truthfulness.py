@@ -204,7 +204,7 @@ class VersionTruthTests(unittest.TestCase):
         for phrase in ("AI 帮你改板，Doctor 帮你验板", "30 秒安装", "三个可直接运行的案例",
                        "good-board", "dup-refdes", "typec-breath-led",
                        "docs/assets/studio-v031-realpass.png", "219", "14",
-                       "## 演示视频", "已录制本地成片", "尚未公开上传", "#嘉立创EDA AI生态热身赛",
+                       "## 演示视频", "https://www.bilibili.com/video/BV1zvUbzQELu", "公开演示视频", "#嘉立创EDA AI生态热身赛",
                        "立项目标 ↔ 已实现功能 ↔ 限制", "docs/MODEL_COMPATIBILITY.md",
                        "docs/INTEGRATION_EASYEDA_CLI.md", "## 诚实边界",
                        "docs/KNOWN_LIMITATIONS.md", "docs/history/README.md",

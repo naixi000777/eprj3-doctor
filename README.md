@@ -54,7 +54,7 @@ Linux/macOS 将 `.\.venv\Scripts\python.exe` / `.eprj3-doctor.exe` 换成 `.venv
 
 ## 演示视频
 
-**已录制本地成片（4 分 37.57 秒，1080p，H.264/AAC，中文字幕），尚未公开上传；公开视频链接待上传后在此回填，不用历史视频冒充。**
+**公开演示视频：[EPRJ3 Doctor 实机演示（Bilibili）](https://www.bilibili.com/video/BV1zvUbzQELu)** · 4 分 37.57 秒 · 1080p H.264/AAC · 中文字幕。
 
 > **视频简介：** AI 改完 PCB 说“已修复”，这句话本身不是证据。EPRJ3 Doctor 把验收做成可重复的确定性检查，用 `PASS / FAIL / INCONCLUSIVE` 和规则、位号、坐标、文件定位说话。本片用公开的 Studio v0.3.1 实跑好板、坏板、warning 严格门禁与配置变化得 `INCONCLUSIVE` 的分支，在真实 Chrome 中演示 219 焊盘、原生多边形与独立焊盘定位；同时区分独立扩展 v0.3.3 的限定实机证据与主产品版本，不把扩展素材说成本次新录交互。核心检查离线、无需模型 API Key，不修改被检查工程；它不替代完整官方 DRC/DFM、电气验证或打样签核。真实仓库与可重跑入口见文末。
 >
