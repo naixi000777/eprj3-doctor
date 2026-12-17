@@ -12,11 +12,26 @@
 ## 当前版本状态
 
 - **公开发行候选 `competition-candidate-1`**：已通过独立技术验收（2026-12-17，基于冻结源码快照，实际执行 683 项离线测试 + 3 项官方格式集成测试 = **686 项，685 通过，1 平台跳过，0 失败，0 错误**）。
-- **第二轮发行整改候选（最终文档收尾）**：公开预发行标签建议 `competition-rc1`（独立技术总监推荐；YG 未最终决定，尚未发布）。本轮只收尾 REL-005/REL-006 发行文档，不扩展产品功能。
-- 本页所在源码是**公开发行候选，尚未发布**。Windows 便携版、wheel、EDA 扩展与 Project REAL 资料包已冻结并核验；正式下载将在负责人批准并发布 GitHub Release 后提供。
+- **第二轮发行整改候选（最终文档收尾）**：已作为公开预发行 `competition-rc1` 发布（实际发布标签由 YG 确认；未选择其他标签时按推荐标签渲染）。本次文档收尾只处理 REL-005/REL-006 发行文档问题，不扩展产品功能。
+- 本版本**已作为 Pre-release 发布**。Windows 便携版、wheel、EDA 扩展与 Project REAL 资料包可从上方 Release 附件下载；下载后请核对[校验文件](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/SHA256SUMS.txt)。
 - 公开基线仍为 [Release rc3](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3)；**历史 commit `027030790f47238a6ea4ee0c93398bfb267fe8b6` 只是 RC3 基线，不是本候选的公开提交**。本候选在其上合入了可靠性核心、Windows 便携版与 EDA 扩展成果；正式公开提交只能在 YG 授权后创建并另行记录。组件版本独立，见[版本关系](docs/final/product/VERSION_RELATIONS.md)。
 - 最终版多模型兼容性实测**未执行**（`NOT_RUN_FINAL_VERSION`）；历史 RC2/RC3 的厂商结果不计入当前候选。
 - 变更与修复清单见[发行说明](docs/RELEASE_NOTES.md)；许可与隐私审计见[法律与来源](docs/legal/THIRD_PARTY_LICENSES.md)。
+
+## 下载（Release 已发布）
+
+本版本为 **Pre-release**，以下链接固定使用标签 `competition-rc1` 的 GitHub Release 附件地址；不依赖 `releases/latest/download/`（GitHub 的 latest 不包含 Pre-release）：
+
+| 附件 | 下载 | SHA256 |
+|---|---|---|
+| Windows x64 便携版 | [EPRJ3-Doctor-Studio-Windows-x64.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/EPRJ3-Doctor-Studio-Windows-x64.zip) | `833545e4df7a3033d62936c1bdd9970164f106716a5b2f28688b9d33c3c4f260` |
+| Python wheel | [eprj3_doctor-0.1.0-py3-none-any.whl](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/eprj3_doctor-0.1.0-py3-none-any.whl) | `074c8311768e84a4d793db65c1a3411465fa4de1912ec8ef168e98954c762b3f` |
+| 嘉立创 EDA 扩展 | [eprj3-doctor_v0.3.1.eext](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/eprj3-doctor_v0.3.1.eext) | `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39` |
+| Project REAL 证据包 | [Project-REAL-Evidence-v2.1.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/Project-REAL-Evidence-v2.1.zip) | `ae381b5081193ad9690ccac3e9d1d2d4ccd17119a9fd370a0604f287bcc11137` |
+| 公开候选源码 ZIP（文档收尾版） | [eprj3-doctor-competition-candidate-1-r3-public-source.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/eprj3-doctor-competition-candidate-1-r3-public-source.zip) | `90c7b070e9ae3c3a6131f248c7a0338438b389d125e2a745d90a1ed36c4d04ce` |
+| 第三方许可审计包 | [licenses-3rd-party-r2.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/licenses-3rd-party-r2.zip) | `1716ab844731cd914c50e484d044df7d7ecbe07453e3415e0bb0ee2805659a6b` |
+| 扩展独立许可伴随包 | [extension-license-companion-v0.3.1.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/extension-license-companion-v0.3.1.zip) | `1e0f55a23a48d1a5ca9b78f866e71e1634e240fcb268f5aae693cb545f5027ff` |
+| 校验文件 | [SHA256SUMS.txt](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/SHA256SUMS.txt) | 见文件内容 |
 
 ## 10 秒理解：解决什么问题
 
@@ -43,11 +58,11 @@ EPRJ3 Doctor 把设计要求写成声明式测试，对真实工程做确定性�
 
 | 你是谁 | 入口 | 当前可用方式 |
 |---|---|---|
-| 普通用户 / 硬件工程师 | **Windows x64 便携版**：解压、双击、选择内置案例、理解问题、导出 HTML | 候选包已构建并验收（SHA256 `833545e4df7a3033d62936c1bdd9970164f106716a5b2f28688b9d33c3c4f260`）；**公开发布后将出现在 [Releases](https://github.com/naixi000777/eprj3-doctor/releases)**。当前可从源码构建，见 [Windows 构建说明](docs/final/windows/BUILD.md)。 |
-| 嘉立创 EDA 专业版用户 | **原生扩展 v0.3.1**：客户端内只读检查当前 PCB / 物料一致性，点击问题定位器件 | 候选包 SHA256 `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`；**公开发布后提供 `.eext` 附件**。当前见[安装指南](docs/final/extension/INSTALL_GUIDE.md)（含本地构建）。 |
+| 普通用户 / 硬件工程师 | **Windows x64 便携版**：解压、双击、选择内置案例、理解问题、导出 HTML | 候选包已构建并验收（SHA256 `833545e4df7a3033d62936c1bdd9970164f106716a5b2f28688b9d33c3c4f260`）；**已随本版本 Release 发布**；也可从源码构建，见 [Windows 构建说明](docs/final/windows/BUILD.md)。 |
+| 嘉立创 EDA 专业版用户 | **原生扩展 v0.3.1**：客户端内只读检查当前 PCB / 物料一致性，点击问题定位器件 | 候选包 SHA256 `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`；**已随本版本 Release 提供 `.eext` 附件**；详见[安装指南](docs/final/extension/INSTALL_GUIDE.md)（含本地构建）。 |
 | AI / 开发者 / CI | **Python CLI + MCP + Studio**：`pip install .`，13 个只读 MCP 工具，退出码接 CI | 当前即可从本源码使用，见下方 3 分钟体验。 |
 
-> 本轮没有创建任何新的 GitHub Release，也没有上架扩展广场。上表中的二进制哈希用于核验已冻结的候选产物，不代表已经存在公开下载地址。
+> 本版本已创建 GitHub Release；扩展广场是否上架以发布说明为准。请始终用 SHA256 核对下载文件。
 
 ![Windows 便携版中文首页：打开工程、双版本比较、运行设计测试与三个内置案例](docs/final/assets/candidate-home.png)
 
@@ -163,15 +178,15 @@ eprj3-doctor mcp                             # stdio MCP 服务器，13 个只�
 
 ### Windows 便携版
 
-候选包为免安装 onedir + ZIP，双击 `EPRJ3 Doctor Studio.exe` 即用，内置采购物料、连接器偏移、AI 假修复三个案例。公开发布后从 GitHub Releases 下载；当前可从源码构建：
+候选包为免安装 onedir + ZIP，双击 `EPRJ3 Doctor Studio.exe` 即用，内置采购物料、连接器偏移、AI 假修复三个案例。可从上方 Release 附件下载，或从源码构建：
 
 ```powershell
 pwsh -File packaging\windows\build.ps1 -BuildTag competition-candidate-1
 ```
 
-构建依赖与步骤见 [Windows 构建说明](docs/final/windows/BUILD.md)。本轮未在一台无开发环境的新 Windows 上重新做干净验证；此前的本机 WebView2 DOM 回归 74 项 0 失败已通过独立验收，仍需如实看待这一环境边界。
+构建依赖与步骤见 [Windows 构建说明](docs/final/windows/BUILD.md)。未在一台无开发环境的新 Windows 上重新做干净验证；此前的本机 WebView2 DOM 回归 74 项 0 失败已通过独立验收，仍需如实看待这一环境边界。
 
-> 冻结 ZIP 内的 `CANDIDATE.txt` 是验收前构建时生成的，仍保留“待独立技术复验、尚未公开发布”历史字样；这不影响功能或哈希。当前验收结论与发布状态以[目标验收表](docs/final/product/ACCEPTANCE_TABLE.md)和[发行候选说明](docs/final/release/RELEASE_CANDIDATE.md)为准。为保持冻结附件不变，本轮没有修改该文本。
+> 冻结 ZIP 内的 `CANDIDATE.txt` 是验收前构建时生成的，仍保留“待独立技术复验、尚未公开发布”历史字样；这不影响功能或哈希。当前验收结论与发布状态以[目标验收表](docs/final/product/ACCEPTANCE_TABLE.md)和[发行候选说明](docs/final/release/RELEASE_CANDIDATE.md)为准。为保持冻结附件不变，没有修改该文本。
 
 ### 嘉立创 EDA 原生扩展
 
@@ -235,7 +250,7 @@ pwsh -File packaging\windows\build.ps1 -BuildTag competition-candidate-1
 
 - RC1（`0aef1b5`）→ RC2（`c287c76` / tag `3d07c35`）→ RC3（`027030790f47238a6ea4ee0c93398bfb267fe8b6`，tag `rc3`）→ Windows 便携版迭代 → EDA 扩展 v0.2.x–v0.3.1 → Project REAL 证据 → 统一参赛候选。
 - 历史 RC3 首页原样保留在[固定 commit permalink](https://github.com/naixi000777/eprj3-doctor/blob/027030790f47238a6ea4ee0c93398bfb267fe8b6/README.md)。
-- 本轮只准备公开发行候选材料，没有重写 Git 历史、伪造提交或创建新的公开版本。
+- 本次公开发行没有重写 Git 历史、没有伪造提交。
 
 反馈请通过 [GitHub Issues](https://github.com/naixi000777/eprj3-doctor/issues) 提交；涉及真实工程时请先脱敏，或提供本地生成的脱敏诊断包。
 
