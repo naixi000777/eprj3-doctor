@@ -1,8 +1,8 @@
 {
   "schema": "eprj3-doctor.lceda-consistency/v1",
-  "generatedAt": "2026-12-17T19:39:24Z",
-  "label": "independent-v033-evidence",
-  "repoHead": "v0.3.3 candidate source based on 3064f31; runtime M9/C10 fixes in uncommitted worktree",
+  "generatedAt": "2026-12-17T19:48:17Z",
+  "label": "lceda-v0.3.3-release-preflight",
+  "repoHead": "a3ae04943c97122b268563c25685d03ac39df86b (annotated lceda-v0.3.3 export)",
   "comparisonScope": "TypeScript extension src/doctor against the Python core src/eprj3_doctor at repoHead; nominal expectations in tests/cases.json are historical RC3 probes",
   "environment": {
     "node": "v24.19.0",

@@ -3,10 +3,10 @@
 > 第三方开源工具（MIT），**不是嘉立创官方产品**。
 > #嘉立创EDA AI生态热身赛 · 工具生态赛道
 
-## 版本与发布记录
+## 当前发布与版本记录
 
-- 本包是 **v0.3.3**。`package.json`、`extension.json`、`package-lock.json` 根版本一致；相对 v0.3.2，修复了 M9 制造商型号首尾空白和 C10 词形单位/电气表达式空白两项与当前 Python 核心的差异。
-- 本 README 与 `CHANGELOG.md` 随 `.eext` 在构建时冻结。**具体 Release、附件字节数/SHA256、自动化复跑和真实嘉立创 EDA 客户端复验范围，以仓库的[版本化发布与证据记录](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.3/README.md)为准**；发布后的仓库文档可以回填，包内这份快照不会随之后更新。
+- **最新已发布扩展：v0.3.3（GitHub unsigned Pre-release）**。发行入口 [`lceda-v0.3.3`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3)（Release id `486935481`，annotated tag 对象 `8d21e9e9…` → 发布源 `a3ae0494…`）。实际附件 `eprj3-doctor_v0.3.3.eext`：**70,781 B，SHA256 `f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316`**。`package.json`、`extension.json`、`package-lock.json` 根版本一致；相对 v0.3.2，修复 M9 制造商型号首尾空白和 C10 词形单位/电气表达式空白两项与当前 Python 核心的差异。发布任务只属编辑器扩展，主产品/Studio 仍为 v0.3.1。
+- 本 README 与 `CHANGELOG.md` 随 `.eext` 在构建时冻结；发布后的工作树文档已回填。**Release API 读回、公开下载物哈希、自动化复跑、真实客户端范围与原始证据，以[版本化发布与证据记录](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.3/README.md)为准**。包内 README 是中性版本说明，不会随之后回填更新。
 - 早期 Release 里的 **v0.3.2** `eprj3-doctor_v0.3.2.eext`（69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`）保持原字节，不含下面的 v0.3.3 修复；不要把它与 v0.3.3 的附件或结果混用。
 
 ## 可复核验证
@@ -14,13 +14,13 @@
 | 检查对象 | 已验证内容 | 证据 |
 |---|---|---|
 | v0.3.2 冻结附件 `f0fa…` | 菜单 26/26、Chrome iframe 18/18、继承回归 22/22、变异 4/4；相对当前 Python 核心为 **31/33**（M9、C10 不一致属于该旧二进制） | [v0.3.2 已发布包证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.2/README.md) |
-| v0.3.3 发布构建 | TS / 当前 Python 核心 **33/33 一致**；加入 M9/C10 边界守卫后回归 **27/27**；对实际发布归档解包后复跑菜单、Chrome iframe、变异与关键 lint；真实客户端结果单列 | [v0.3.3 发布证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.3/README.md) |
+| v0.3.3 已发布附件 `f72d…` | 公开重下载与预检/标签构建哈希一致；TS/当前 Python 核心 **33/33 一致**、回归 **27/27**、下载物解包后菜单 **26/26**、本地 Chrome iframe **18/18**、变异 **4/4**、关键 lint exit0；真实 EDA V4.1.123 完成安装/启用/真实原生工程检查/报告展示/一次 C1 定位回读的限定冒烟 | [v0.3.3 发布证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.3/README.md) |
 
 **v0.3.3 两处修复：**
 - **M9**：制造商型号仅按当前 Python 语义做首尾空白 `trim` 后精确比较；全空白仍为缺失，内部空白、大小写和任意型号仍不模糊匹配。
 - **C10**：电气量词 ohms/ohm、farads/farad、henries/henry 先赋物理量纲再剥离；同时忽略电气表达式的空白，大小写规则保持与当前 Python 一致。因此 `"10 henries"` 与 `"10H"` 都为电感 10H 并判 equal。
 
-自动菜单、Chrome iframe 和变异回归使用受控适配器；它们是可重复的自动化证据，不自动等同于真实客户端、独立第三方认证或所有真实工程都通过。真实客户端复验仅覆盖记录中写明的编辑器版本、安装包哈希、工程与操作，不外推到其他版本或全部功能。
+真实 EDA 冒烟覆盖本机 V4.1.123、最终附件哈希、既有 `after-project` 原生工程的一次单板检查和一次定位；未用原生工程注入 M9/C10 专用边界输入，未做全菜单/多板/其他版本矩阵或独立第三方认证。自动菜单、Chrome iframe 和变异回归使用受控适配器，不自动等同于真实客户端认证。
 
 ## v0.3.2 相对 v0.3.1 的历史改动
 
@@ -28,7 +28,7 @@
 
 ## 安装、构建与测试
 
-- **从发布附件安装**：在 [EPRJ3 Doctor Releases](https://github.com/naixi000777/eprj3-doctor/releases) 选择明确标为嘉立创 EDA 扩展的 v0.3.3 发行版，下载 `.eext` 并按该发行版发布的 `SHA256SUMS.txt` 核对 SHA256。客户端路径：`高级(A) → 扩展管理器(E) → 导入`，选择下载的 `.eext`。
+- **从发布附件安装**：下载 [`eprj3-doctor_v0.3.3.eext`](https://github.com/naixi000777/eprj3-doctor/releases/download/lceda-v0.3.3/eprj3-doctor_v0.3.3.eext) 和 [`SHA256SUMS.txt`](https://github.com/naixi000777/eprj3-doctor/releases/download/lceda-v0.3.3/SHA256SUMS.txt)，核对上列字节数与 SHA256。客户端路径：`高级(A) → 扩展管理器(E) → 导入`，选择下载的 `.eext`。本机 V4.1.123 已按此路径导入并显示 `V0.3.3 / 已启用`；首次升级后若菜单未刷新，正常重启客户端即可。仍在使用旧 v0.3.2 的客户端需单独导入 v0.3.3，旧附件不会自动变为新版。
 - **从源码构建**：在 `extensions/lceda` 中执行 `npm ci`、`npm run build`，生成 `build/dist/eprj3-doctor_v0.3.3.eext`。要求 Node.js ≥ 20.17；本机重建的 ZIP 时间戳可以改变归档整体哈希，公开附件身份只认实际 Release 下载物。
 - **自动测试：**
 

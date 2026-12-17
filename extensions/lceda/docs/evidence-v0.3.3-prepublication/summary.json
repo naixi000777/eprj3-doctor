@@ -1,0 +1,80 @@
+{
+  "schema": "eprj3-doctor.extension-v033-candidate-evidence/v1",
+  "status": "LOCAL CANDIDATE ONLY - not committed/pushed/released when generated",
+  "sourceBaseline": "3064f31e26b6a1ae68373544738aef33a987f93b plus candidate runtime/test/docs modifications for extension v0.3.3",
+  "candidateArtifact": {
+    "file": "eprj3-doctor_v0.3.3.eext",
+    "bytes": 70059,
+    "sha256": "e766976fcbfe960841c450fe3fbb3d5d3ad0ee4377c058324a066773ea8d1989",
+    "published": false
+  },
+  "embeddedRuntime": {
+    "dist/index.js": {
+      "bytes": 48910,
+      "sha256": "db9e345292c037082c15d38f6eba1fd0dcd0aff21a66133ff390841454ed5f37"
+    },
+    "iframe/doctor.html": {
+      "bytes": 61000,
+      "sha256": "1fcd42ee9d960435b78960b78da60289ef6992d625689936689103e3c4a510a1"
+    }
+  },
+  "fixes": {
+    "M9": "manufacturer presence/equality strips only leading/trailing whitespace, exact otherwise; current Python-aligned",
+    "C10": "word units map to dimensions; accepts henries and strips expression whitespace as current Python"
+  },
+  "environment": {
+    "os": "Windows",
+    "node": "v24.19.0",
+    "python": "3.11.9",
+    "browser": "local installed Google Chrome via playwright-core"
+  },
+  "checks": [
+    {
+      "name": "legacy plus alignment regression on v0.3.3 source",
+      "total": 27,
+      "passed": 27,
+      "exit": 0,
+      "file": "legacy-plus-alignment-regression.json"
+    },
+    {
+      "name": "menu/core regression on extracted candidate archive",
+      "total": 26,
+      "passed": 26,
+      "exit": 0,
+      "file": "candidate-artifact-menu.json"
+    },
+    {
+      "name": "iframe Chrome regression on extracted candidate archive",
+      "total": 18,
+      "passed": 18,
+      "exit": 0,
+      "file": "candidate-artifact-browser.json"
+    },
+    {
+      "name": "mutation discrimination",
+      "total": 4,
+      "passed": 4,
+      "exit": 0,
+      "file": "mutation-check.json"
+    },
+    {
+      "name": "key lint",
+      "exit": 0,
+      "file": null
+    },
+    {
+      "name": "TS/Python consistency current core",
+      "total": 33,
+      "consistent": 33,
+      "mismatch": 0,
+      "exit": 0,
+      "file": "consistency-33-of-33.json"
+    }
+  ],
+  "limitations": [
+    "Candidate archive is a local build and is not uploaded or released.",
+    "No real JiaLiChuang EDA client or extension marketplace validation was performed for candidate v0.3.3.",
+    "Automated menus/browser suites use controlled adapters; real-device/real-project validation remains outstanding.",
+    "Historical v0.3.2 published binary f0fa remains byte-for-byte unchanged and contains the old TS logic with known31/33 gaps."
+  ]
+}

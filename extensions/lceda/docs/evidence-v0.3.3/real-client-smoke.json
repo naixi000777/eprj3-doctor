@@ -1,0 +1,85 @@
+{
+  "schema": "eprj3-doctor.lceda-extension-real-client-smoke/v1",
+  "evidenceKind": "Human-transcribed structured summary of real desktop automation observations and screenshots; not native client instrumentation logs",
+  "dateLocal": "2026-12-18",
+  "timeZone": "Asia/Shanghai",
+  "artifact": {
+    "file": "eprj3-doctor_v0.3.3.eext",
+    "bytes": 70781,
+    "sha256": "f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316",
+    "identity": "Local preflight build selected through real import dialog; identical SHA256 to published downloaded Release asset"
+  },
+  "client": {
+    "name": "嘉立创EDA(专业版)",
+    "observedVersionInTitleAndHome": "V4.1.123",
+    "platform": "Windows desktop, unlocked interactive session",
+    "previousExtensionShownBeforeImport": "V0.3.1 / 已启用"
+  },
+  "project": {
+    "openedFrom": "Existing entry after-project in EDA recent designs list",
+    "openedTitle": "after-project",
+    "displayedProjectName": "eprj3-example",
+    "openedDocument": "PCB1",
+    "boardsDisplayed": [
+      "Board1"
+    ]
+  },
+  "timelineLocal": [
+    {
+      "at": "2026-12-18T03:46:40+08:00",
+      "tool": "Desktop screenshot captured after package selection and import",
+      "observed": "Extension manager / 已安装 shows EPRJ3 Doctor, V0.3.3, 已启用, and new v0.3.3 embedded README content",
+      "screenshot": "screenshots/01-installed-enabled-v033.png",
+      "sanitized": "Local path sidebar area and bottom other-file row masked with solid color"
+    },
+    {
+      "at": "2026-12-18T03:47:32+08:00",
+      "tool": "Opened local project, then opened PCB1, then hovered 高级 → EPRJ3 Doctor",
+      "observed": "EPRJ3 Doctor submenu with nine registered actions, including check current project and material consistency",
+      "screenshot": "screenshots/02-extension-menu.png",
+      "sanitized": "Sidebar cropped out"
+    },
+    {
+      "at": "2026-12-18T03:47:43+08:00",
+      "tool": "Clicked 检查当前工程 in EPRJ3 Doctor submenu",
+      "observed": {
+        "panelBadge": "v0.3.3",
+        "project": "eprj3-example",
+        "scope": "工程 eprj3-example (1/1 板), 覆盖 Board1",
+        "components": 12,
+        "error": 0,
+        "warning": 0,
+        "pending": 12,
+        "badge": "INCONCLUSIVE · 需关注",
+        "coverageText": "实际运行 4 项；Python 11 类规则中仅覆盖轻量子集 E002/W002/E003；扩展自有 MATERIAL；披露未覆盖",
+        "firstPending": "C1, supplier C2176712, no_trusted_source_for_supplier"
+      },
+      "screenshot": "screenshots/03-check-current-project.png",
+      "sanitized": false
+    },
+    {
+      "at": "2026-12-18T03:47:58+08:00",
+      "tool": "Clicked 定位 button on first pending item C1",
+      "observed": {
+        "panelConfirmation": "已定位：板 31fcc6617aca97ff · 位号 C1（回读校验一致）",
+        "selectedCountTopRight": 1,
+        "componentPane": {
+          "designator": "C1",
+          "value": "180pF",
+          "manufacturerShown": "TAIYO YUDEN",
+          "supplier": "LCSC",
+          "supplierId": "C2176712"
+        },
+        "viewChanged": true
+      },
+      "screenshot": "screenshots/04-locate-c1-readback.png",
+      "sanitized": false
+    }
+  ],
+  "conclusion": "Published runtime identity imported and enabled; contextual menus registered; real project PCB read; menu-to-iframe report rendered with conservative INCONCLUSIVE due to unsupported procurement snapshot entries; one locate action selected C1 and readback agreed.",
+  "notDemonstrated": [
+    "No M9/C10 edge values were injected into a native project; those semantics are verified by automated final-runtime tests.",
+    "No complete menu/API matrix, multi-board real run, or test across all real projects.",
+    "No independent clean VM, second EDA version, signed build, marketplace listing or third-party certification."
+  ]
+}

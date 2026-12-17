@@ -2,6 +2,8 @@
 
 > **当前结论（2026-12-18，Asia/Shanghai）：** v0.3.1 已作为 GitHub **unsigned prerelease** 发布：`prerelease=true`、`draft=false`，Release 数字 ID **`486897742`**，<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.1>；发布源码 **`054d81464463d61e34c6f6137f83ca15762787b5`**，annotated tag `v0.3.1` 对象 **`c923aeae54c7f46369a682ec7fe10880239c2079`**（类型 `tag`）→ 解引用上述源码提交。最终 wheel、Windows ZIP、源码 ZIP、复用 `.eext` 与 `SHA256SUMS.txt` 已上传，五个资产的本地字节数/SHA256、GitHub API 读回 digest/size 及重新下载字节全部一致。Studio 的 POLYGON / standalone 修复、最终安装包隔离实测、真实 Chrome、真实工程门禁与发布源 CI 均已核验；仍是未签名预发行，不是正式稳定版、签名版、独立第三方认证或全部验收完成。旧 v0.3.0（tag 对象 `aaef1cc02212af54f4bc0c891b501127c2f62a64`）及更早 tag/Release/附件保持不变；历史 v0.2.2 原文见 [历史快照](docs/history/ACCEPTANCE_v0.2.2.md)。
 
+> **独立扩展发行补充：** 最新嘉立创EDA扩展 **v0.3.3** 已另发 [`lceda-v0.3.3`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3)（Release id `486935481`，附件 `f72d8b1b…cc3316`，70,781 B），修复M9/C10后TS/当前Python33/33、归档解包菜单26/26与Chrome18/18、回归27/27、变异4/4，并在本机真实EDA V4.1.123完成导入启用、已有原生工程单板检查、面板展示和一次C1定位回读的限定冒烟。该冒烟不外推全功能/多板/其他版本或独立第三方认证；旧v0.3.2附件未改且自身仍未实机复验。详见[v0.3.3发布证据](extensions/lceda/docs/evidence-v0.3.3/README.md)。本页A节其余内容是主产品/Studio v0.3.1的发布台账，不由此改写。
+
 ## A. v0.3.1 最终验收台账
 
 | 编号 | 项目 | 状态 | 实际证据 / 边界 |

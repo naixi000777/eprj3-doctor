@@ -1,14 +1,56 @@
 {
-  "schema": "eprj3-doctor.extension-v033-candidate-evidence/v1",
-  "status": "LOCAL CANDIDATE ONLY - not committed/pushed/released when generated",
-  "sourceBaseline": "3064f31e26b6a1ae68373544738aef33a987f93b plus candidate runtime/test/docs modifications for extension v0.3.3",
-  "candidateArtifact": {
-    "file": "eprj3-doctor_v0.3.3.eext",
-    "bytes": 70059,
-    "sha256": "e766976fcbfe960841c450fe3fbb3d5d3ad0ee4377c058324a066773ea8d1989",
-    "published": false
+  "schema": "eprj3-doctor.lceda-extension-release-evidence/v1",
+  "status": "PUBLISHED as GitHub unsigned pre-release; final downloaded artifact hash verified",
+  "product": "EPRJ3 Doctor LCEDA professional-edition extension",
+  "extensionVersion": "0.3.3",
+  "independentMainProductVersion": "0.3.1",
+  "release": {
+    "id": 486935481,
+    "tag": "lceda-v0.3.3",
+    "annotatedTagObject": "8d21e9e92c7a4e312e843e0d675200fc43e1da83",
+    "sourceCommit": "a3ae04943c97122b268563c25685d03ac39df86b",
+    "sourceCommitSubject": "release(lceda): prepare v0.3.3 package documentation",
+    "runtimeFixCommit": "35b13eff12498eaee164566c26cf0f0e6f4ca555",
+    "title": "EPRJ3 Doctor LCEDA extension 0.3.3 - M9/C10 semantic alignment (unsigned pre-release)",
+    "url": "https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3",
+    "draft": false,
+    "prerelease": true,
+    "createdAt": "2026-12-17T19:44:59Z",
+    "publishedAt": "2026-12-17T19:49:08Z",
+    "sourceCI": {
+      "runId": 50141738398,
+      "status": "completed",
+      "conclusion": "success",
+      "successfulJobs": 8,
+      "totalJobs": 8
+    }
   },
-  "embeddedRuntime": {
+  "publishedAssets": [
+    {
+      "name": "eprj3-doctor_v0.3.3.eext",
+      "bytes": 70781,
+      "sha256": "f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316",
+      "githubAssetId": 897535711,
+      "githubState": "uploaded",
+      "apiDigest": "sha256:f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316",
+      "publicRedownloadMatched": true,
+      "localPreflightMatched": true
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "bytes": 91,
+      "sha256": "945279706e871b54d46e2537f1d4ccba0a799541a073145691d25a60102957a2",
+      "githubAssetId": 897535712,
+      "githubState": "uploaded",
+      "apiDigest": "sha256:945279706e871b54d46e2537f1d4ccba0a799541a073145691d25a60102957a2",
+      "publicRedownloadMatched": true
+    }
+  ],
+  "publishedArchiveMembers": {
+    "extension.json": {
+      "bytes": 2590,
+      "sha256": "4fa549ce6e7f366eeb077d3821dcca56f7f177be8938e2136b022a8a6095d8ca"
+    },
     "dist/index.js": {
       "bytes": 48910,
       "sha256": "db9e345292c037082c15d38f6eba1fd0dcd0aff21a66133ff390841454ed5f37"
@@ -16,65 +58,182 @@
     "iframe/doctor.html": {
       "bytes": 61000,
       "sha256": "1fcd42ee9d960435b78960b78da60289ef6992d625689936689103e3c4a510a1"
+    },
+    "README.md": {
+      "bytes": 5148,
+      "sha256": "e49d7f0f624f22cd836aba12fbb08067e131b529328a495e6f2c6802b4c73e22"
+    },
+    "CHANGELOG.md": {
+      "bytes": 5937,
+      "sha256": "0f9599e20b03677ce74269b540904e4467bf6737611d8aa9e867767888209292"
     }
   },
   "fixes": {
     "M9": "manufacturer presence/equality strips only leading/trailing whitespace, exact otherwise; current Python-aligned",
-    "C10": "word units map to dimensions; accepts henries and strips expression whitespace as current Python"
+    "C10": "word units map to dimensions; accepts henries and strips electrical expression whitespace as current Python"
   },
   "environment": {
     "os": "Windows",
     "node": "v24.19.0",
     "python": "3.11.9",
-    "browser": "local installed Google Chrome via playwright-core"
+    "esbuild": "0.24.2",
+    "automatedBrowser": "local installed Google Chrome via playwright-core",
+    "realClient": "JLCEDA Pro V4.1.123 installed at D:\\lceda-pro\\lceda-pro.exe"
   },
   "checks": [
     {
-      "name": "legacy plus alignment regression on v0.3.3 source",
+      "name": "regression on annotated-tag export (legacy22 plus five v0.3.3 guards)",
+      "version": "0.3.3",
       "total": 27,
       "passed": 27,
+      "allPass": true,
       "exit": 0,
-      "file": "legacy-plus-alignment-regression.json"
+      "file": "source-regression.json"
     },
     {
-      "name": "menu/core regression on extracted candidate archive",
+      "name": "menu/core regression on publicly downloaded then extracted extension",
+      "artifactSha256": "db9e345292c037082c15d38f6eba1fd0dcd0aff21a66133ff390841454ed5f37",
+      "generatedAt": "2026-12-17T19:49:40.534Z",
       "total": 26,
       "passed": 26,
+      "allPass": true,
       "exit": 0,
-      "file": "candidate-artifact-menu.json"
+      "file": "published-asset-menu.json"
     },
     {
-      "name": "iframe Chrome regression on extracted candidate archive",
+      "name": "real Chrome iframe regression on publicly downloaded then extracted extension",
+      "artifactSha256": "1fcd42ee9d960435b78960b78da60289ef6992d625689936689103e3c4a510a1",
+      "generatedAt": "2026-12-17T19:49:42.363Z",
       "total": 18,
       "passed": 18,
+      "allPass": true,
       "exit": 0,
-      "file": "candidate-artifact-browser.json"
+      "file": "published-asset-browser.json"
     },
     {
-      "name": "mutation discrimination",
+      "name": "mutation discrimination: normal green, injected old FIX-21/FIX-20 bugs red",
+      "generatedAt": "2026-12-17T19:48:40.994Z",
       "total": 4,
       "passed": 4,
+      "allPass": true,
       "exit": 0,
+      "detail": "normal menu 26/26 and iframe 18/18; FIX-21 mutant menu 21/26 exit1; FIX-20 mutant iframe 14/18 exit1",
       "file": "mutation-check.json"
     },
     {
-      "name": "key lint",
+      "name": "key source and test lint",
       "exit": 0,
       "file": null
     },
     {
-      "name": "TS/Python consistency current core",
+      "name": "TS extension against current Python core, at annotated-tag export",
+      "generatedAt": "2026-12-17T19:48:17Z",
+      "label": "lceda-v0.3.3-release-preflight",
       "total": 33,
       "consistent": 33,
       "mismatch": 0,
+      "allConsistent": true,
       "exit": 0,
       "file": "consistency-33-of-33.json"
     }
   ],
+  "realClientSmoke": {
+    "kind": "Desktop automation and screenshots of the actual installed client; structured summary manually transcribed, not an instrument log",
+    "observedDateLocal": "2026-12-18",
+    "editor": "嘉立创EDA(专业版)",
+    "editorVersionObserved": "V4.1.123",
+    "artifactBytes": 70781,
+    "artifactSha256": "f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316",
+    "artifactIdentity": "Byte-identical local preflight archive and publicly redownloaded Release asset",
+    "preexistingInstalledExtensionVersion": "0.3.1",
+    "installed": {
+      "versionShown": "V0.3.3",
+      "stateShown": "已启用",
+      "embeddedReadmeRendered": "Version and release record for v0.3.3, not old v0.3.1 text",
+      "screenshot": "screenshots/01-installed-enabled-v033.png"
+    },
+    "project": {
+      "label": "after-project (existing local native project opened from real client recent list)",
+      "displayedProjectName": "eprj3-example",
+      "boardsShown": [
+        "Board1"
+      ],
+      "note": "Native local EDA project used for smoke testing, not claimed to be a third-party production design"
+    },
+    "actions": [
+      {
+        "action": "Open 高级 → EPRJ3 Doctor on PCB1",
+        "observed": "Menu presented check project, check current PCB, review selected, material consistency, open result panel, clear markers, probe, about",
+        "screenshot": "screenshots/02-extension-menu.png"
+      },
+      {
+        "action": "Run 检查当前工程",
+        "observed": {
+          "panelVersionBadge": "v0.3.3",
+          "scope": "工程 eprj3-example (1/1 板), Board1",
+          "components": 12,
+          "errors": 0,
+          "warnings": 0,
+          "pending": 12,
+          "conclusion": "INCONCLUSIVE · 需关注",
+          "notPass": true,
+          "sampleFirstPending": "C1 supplier C2176712 no_trusted_source_for_supplier"
+        },
+        "screenshot": "screenshots/03-check-current-project.png"
+      },
+      {
+        "action": "Click 定位 on C1 pending item",
+        "observed": {
+          "panelMessage": "已定位：板 31fcc6617aca97ff · 位号 C1（回读校验一致）",
+          "selectedCount": 1,
+          "rightPaneDesignator": "C1",
+          "rightPaneValue": "180pF",
+          "rightPaneSupplier": "LCSC",
+          "rightPaneSupplierId": "C2176712",
+          "viewChanged": true
+        },
+        "screenshot": "screenshots/04-locate-c1-readback.png"
+      }
+    ],
+    "screenshotHandling": "01 masks local path sidebar and bottom strip with solid color; 02 crops away sidebar containing local paths; 03 and 04 are original window captures with no local user-directory text",
+    "limitations": [
+      "Single Windows machine, one editor version V4.1.123, one existing local native project observed covering only Board1.",
+      "Smoke covers import, enabled state, contextual menus, project check, iframe report handoff and one locate/readback; not a full menu/API matrix.",
+      "No dedicated native-fixture mutation was injected for M9/C10; their boundary semantics are verified by automated tests on the final runtime, not claimed as real-client edge-input reproduction.",
+      "Not an independent clean VM, other EDA versions, code signing, marketplace listing or third-party certification."
+    ]
+  },
+  "screenshots": [
+    {
+      "file": "screenshots/01-installed-enabled-v033.png",
+      "bytes": 147085,
+      "sha256": "a817a1d0b5cf60234965b833c87bee7043cb77669b335939650eb892fb69d515",
+      "sanitized": true
+    },
+    {
+      "file": "screenshots/02-extension-menu.png",
+      "bytes": 49240,
+      "sha256": "3eaf3d12968e574f7e1ad5751d8c12cb084a7facf734a9c8bd317f25a1f8bea5",
+      "sanitized": true
+    },
+    {
+      "file": "screenshots/03-check-current-project.png",
+      "bytes": 191815,
+      "sha256": "94f96bbbcb18eb258f1270ccfd142cb57084504dc46460e439d9b3921a047856",
+      "sanitized": false
+    },
+    {
+      "file": "screenshots/04-locate-c1-readback.png",
+      "bytes": 179549,
+      "sha256": "285e7485cc6b163bfb2996393495f762bd35f112d10e42d2888350358c38e2f4",
+      "sanitized": false
+    }
+  ],
   "limitations": [
-    "Candidate archive is a local build and is not uploaded or released.",
-    "No real JiaLiChuang EDA client or extension marketplace validation was performed for candidate v0.3.3.",
-    "Automated menus/browser suites use controlled adapters; real-device/real-project validation remains outstanding.",
-    "Historical v0.3.2 published binary f0fa remains byte-for-byte unchanged and contains the old TS logic with known31/33 gaps."
+    "Unsigned prerelease; not a signed or stable-release claim, not an official JiaLiChuang product.",
+    "Automated menu/iframe suites use controlled adapters; real client smoke has the narrow scope recorded above.",
+    "No extension-marketplace submission/approval or independent Windows VM validation was performed.",
+    "Historical published v0.3.2 remains byte-for-byte unchanged and still scores 31/33 against the current Python core; v0.3.3 results do not retroactively endorse it.",
+    "The prepublication candidate snapshot is preserved separately under evidence-v0.3.3-prepublication; its old archive e766... is not the published archive f72d..."
   ]
 }

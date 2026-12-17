@@ -8,6 +8,8 @@
 
 > **当前版本：v0.3.1 Studio 原生焊盘补丁已作为 GitHub unsigned prerelease 发布。** 发布源码 `054d81464463d61e34c6f6137f83ca15762787b5`，annotated tag `v0.3.1` 对象 `c923aeae54c7f46369a682ec7fe10880239c2079`，GitHub Release 数字 ID `486897742`（`prerelease=true`、`draft=false`）。Windows 两 EXE 为未签名 `NotSigned`；这是**未签名预发行，不是正式稳定版、签名版或独立第三方认证**。旧 v0.3.0 及更早 tag、Release、附件与哈希保持冻结。
 
+> **扩展另有独立版本线（2026-12-18）：最新嘉立创EDA扩展 v0.3.3 已作为独立的 unsigned Pre-release [`lceda-v0.3.3`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3) 发布**（Release id `486935481`，附件`eprj3-doctor_v0.3.3.eext` 70,781 B / SHA256 `f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316`）。本次只发行编辑器扩展，**主产品/Studio仍为v0.3.1**；扩展修复M9/C10后TS/当前Python33/33，并完成本机真实EDA V4.1.123的限定安装/检查/定位回读冒烟，范围、截图与原始证据见[v0.3.3发布证据](extensions/lceda/docs/evidence-v0.3.3/README.md)。下方v0.3.1资产表是主产品Release历史事实，其中冻结的旧v0.3.2扩展不含v0.3.3修复。
+
 ![EPRJ3 Doctor Studio v0.3.1 打开 RealPassKeyBand：画布 50 器件 / 219 焊盘 / 734 走线，右侧检查器显示选中 SW2:3 的真实 POLYGON 外接框](docs/assets/studio-v031-realpass.png)
 
 *真实 Chrome 中的 v0.3.1 Studio（RealPassKeyBand，未裁剪）。选中 SW2:3 后可看到 `POLYGON`、8 顶点线性多边形和 1.300 mm × 1.050 mm 外接框；画布计数与后端/工程树的 219 一致。*
@@ -94,7 +96,7 @@ v0.3.1 真实工程门禁在**最终 wheel 隔离安装（Python API）、最终
 
 - **已发布但仍是未签名预发行：** v0.3.1 已作为 unsigned prerelease 发布（源码 `054d814…`、tag 对象 `c923aea…`、Release `486897742`）；两 EXE 的 FileVersion 为 `0.3.1.0`、ProductVersion 为 `0.3.1`，Authenticode 均为 `NotSigned`、`timestamped=false`。发布源 CI run `50134801752` 已 **completed/success，8/8 jobs 成功**；这不是正式稳定版、签名版、独立第三方认证或全部验收完成。
 - `coverage_status=FULL` 只表示输入记录被无损识别，**有限规则体检不等于完整官方 DRC/DFM、电气验证、仿真或打样签核**。曲线 `ARC/CARC/C` 多边形与未知新焊盘形状仍按 `UNSUPPORTED_NATIVE_VARIANT` fail-closed；规则、采购权威与引脚级网络覆盖有限，详见 [已知限制](docs/KNOWN_LIMITATIONS.md)。
-- 真实嘉立创 EDA 客户端扩展未复验（`.eext` 仅复用同字节历史资产，非 v0.3.1 新构建或新客户端验证）；本次未做独立干净 Windows 10/11 VM 端到端验收。模型兼容矩阵是作者加工后的历史诊断案例，不等同任何厂商官方认证，也不是当前重测——历史口径为 **6 家厂商、7 个模型、26 组运行（24 组共同基准 + 2 组额外模型补充）**。Project REAL 是内部研究展示、不可全量复现，正式最终 JSON 待产出。
+- 主产品v0.3.1发布时未新验证扩展（`.eext`仅复用同字节历史v0.3.2资产，非v0.3.1新构建或真实客户端验证）；其后独立的扩展v0.3.3已完成限定实机冒烟，见[发布证据](extensions/lceda/docs/evidence-v0.3.3/README.md)，不外推为全功能矩阵或主产品v0.3.1认证。本次未做独立干净 Windows 10/11 VM 端到端验收。模型兼容矩阵是作者加工后的历史诊断案例，不等同任何厂商官方认证，也不是当前重测——历史口径为 **6 家厂商、7 个模型、26 组运行（24 组共同基准 + 2 组额外模型补充）**。Project REAL 是内部研究展示、不可全量复现，正式最终 JSON 待产出。
 - 旧版本 tag、Release 附件与 Git 历史保持不动；旧样例许可/隐私事项（如 v0.2.1 当时 11 个旧派生目录/265 个文件、历史 rc3 14 张 PNG 等）未撤回、不称已清偿。完整旧发布记录、哈希、provenance 与隐私说明已迁入 [历史归档](docs/history/README.md) 及 [证据入口](evidence/README.md)，不删除。
 
 ## 视频、当前验收表与复现入口

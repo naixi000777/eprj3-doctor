@@ -1,7 +1,7 @@
 # TS / Python 双端一致性对照结果
 
-- 生成时间：2026-12-17T19:39:24Z（轮次：independent-v033-evidence）
-- 仓库 HEAD：v0.3.3 candidate source based on 3064f31; runtime M9/C10 fixes in uncommitted worktree
+- 生成时间：2026-12-17T19:48:17Z（轮次：lceda-v0.3.3-release-preflight）
+- 仓库 HEAD：a3ae04943c97122b268563c25685d03ac39df86b (annotated lceda-v0.3.3 export)
 - 环境：node v24.19.0 / Python 3.11.9 / esbuild 0.24.2
 - 物料快照内容哈希：`2851957c3fca1c1a5f9ea57c3ef86dd1c2d3fa289b5490238d5e09746b51831c`
 - **用例总数：33；一致：33；不一致：0；全部一致：是**
