@@ -550,6 +550,8 @@ class GoodBoardDfmRegressionTest(unittest.TestCase):
             shutil.copytree(GOOD_BOARD, board)
             pcb = board / "pcb" / "PCB1.epcb2"
             text = pcb.read_text(encoding="utf-8")
+            if not text.endswith("\n"):
+                text += "\n"
             pcb.write_text(text + THIN_VCC_LINE, encoding="utf-8")
             cfg = _cfg(track_width_current={"enabled": False})
             rep = run_rules(parse_eprj3_project(board).to_dict(), cfg)

@@ -73,14 +73,17 @@ def register_rc3_subcommands(subparsers) -> None:
     st.add_argument("--compare", help="修改后工程（启用双画布对比）")
     st.add_argument("--spec", help="设计测试规格文件")
     st.add_argument("--baseline", help="基线文件")
+    st.add_argument("--material-snapshot", help="启动时受管的可信物料快照（GET 参数不接受任意本机路径）")
     st.add_argument("--port", type=int, default=8765)
     st.add_argument("--profile")
     st.add_argument("-c", "--config")
     st.add_argument("--no-browser", action="store_true")
 
 
-def _load_spec(path: str) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def _load_spec(path: str):
+    """所有 RC3 规格文件统一走严格 JSON 加载（拒绝 NaN/Infinity 与坏 JSON）。"""
+    from .design_tests import load_spec_file
+    return load_spec_file(path)
 
 
 def _resolve_baseline(spec: dict, override: str | None, spec_file: str) -> dict | None:
@@ -158,7 +161,11 @@ def dispatch_rc3(args) -> int | None:
             sys.stdout.write(f"[spec] 已生成 {args.out}（{len(spec['tests'])} 条测试）\n")
             return 0
         if args.spec_cmd == "validate":
-            spec = _load_spec(args.spec_file)
+            try:
+                spec = _load_spec(args.spec_file)
+            except (OSError, ValueError) as exc:
+                sys.stderr.write(f"[规格错误] {exc}\n")
+                return 2
             ok, errors = validate_spec(spec)
             sys.stdout.write(json.dumps({"ok": ok, "errors": errors}, ensure_ascii=False, indent=2) + "\n")
             return 0 if ok else 2
@@ -166,10 +173,14 @@ def dispatch_rc3(args) -> int | None:
     if cmd in ("test", "regression"):
         from .design_tests import run_design_tests, resolve_spec_resources
         from .project_parser import parse_eprj3_project
-        spec = _load_spec(args.spec)
+        try:
+            spec = _load_spec(args.spec)
+        except (OSError, ValueError) as exc:
+            sys.stderr.write(f"[规格错误] {exc}\n")
+            return 2
         # 相对资源（material_snapshot/baseline.file）以规格文件目录为解析基准（跨机器可迁移）
         spec = resolve_spec_resources(spec, Path(args.spec).resolve().parent)
-        if args.strict:
+        if args.strict and isinstance(spec, dict):
             spec["strict"] = True
         baseline = _resolve_baseline(spec, args.baseline, args.spec)
         if cmd == "test":
@@ -200,6 +211,7 @@ def dispatch_rc3(args) -> int | None:
         from .studio import serve_studio
         return serve_studio(args.target, compare=args.compare, spec_path=args.spec,
                             baseline_path=args.baseline, port=args.port, profile=args.profile,
-                            config_path=args.config, open_browser=not args.no_browser)
+                            config_path=args.config, open_browser=not args.no_browser,
+                            material_snapshot_path=args.material_snapshot)
 
     return None

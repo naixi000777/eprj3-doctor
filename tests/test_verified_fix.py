@@ -111,10 +111,18 @@ def _swap_c1_pad_nets(project: Path) -> None:
     p.write_text(t, encoding="utf-8")
 
 
-def _prepend_comment(project: Path, rel: str) -> None:
-    """在源码文件首部加一行注释（V3 日志无注释语法，解析器稳健跳过），使后续行号整体漂移。"""
+def _prepend_valid_record(project: Path, rel: str) -> None:
+    """用合法 V3 记录制造行号漂移：在首个 DOCHEAD 后插入同 section 的重复 META。
+
+    重复记录的 ticket/client 与原记录相同，最终一致性归并结果与原文件逐项一致；
+    不引入伪注释/解析错误，仅使后续所有记录行号 +1（fid 不应包含行号）。
+    """
     p = project / rel
-    p.write_text("# doctor line-drift probe\n" + p.read_text(encoding="utf-8"), encoding="utf-8")
+    lines = p.read_text(encoding="utf-8").splitlines(keepends=True)
+    assert lines and '"type":"DOCHEAD"' in lines[0], "首行应为 DOCHEAD"
+    assert len(lines) > 1 and lines[1].strip(), "DOCHEAD 后应存在合法记录"
+    lines.insert(1, lines[1])
+    p.write_text("".join(lines), encoding="utf-8")
 
 
 def _two_bad_silk_board(dest: Path) -> dict[str, Any]:
@@ -276,13 +284,13 @@ class VerifiedFixSemanticTest(unittest.TestCase):
         self.assertEqual(v["unexpected_changes"], [])
 
     def test_07_fid_stability_line_drift(self) -> None:
-        # ⑦ fid 稳定性：after 文件整体加一行注释导致行号漂移 → resolved/remaining 判定不变。
+        # ⑦ fid 稳定性：after 文件插入合法幂等记录导致行号整体漂移 → resolved/remaining 判定不变。
         before_ir = _ir(SILK_OVER_PAD)
         before_report = run_rules(before_ir)
         # 未修复 + 行号漂移：remaining 仍为 1，resolved/new 为 0。
         drift = self.tmp / "drift"
         shutil.copytree(SILK_OVER_PAD, drift)
-        _prepend_comment(drift, "pcb/PCB1.epcb2")
+        _prepend_valid_record(drift, "pcb/PCB1.epcb2")
         v = _verify_full(SILK_OVER_PAD, drift)
         self.assertEqual(len(v["remaining"]), 1)
         self.assertEqual(v["resolved"], [])
@@ -292,7 +300,7 @@ class VerifiedFixSemanticTest(unittest.TestCase):
         actions = [a for a in fix_contract.suggest_fixes(before_report, before_ir) if a["risk_level"] == "safe"]
         fixed = self.tmp / "fixed-drift"
         apply_actions(SILK_OVER_PAD, actions, out_dir=fixed, backend="text")
-        _prepend_comment(fixed, "pcb/PCB1.epcb2")
+        _prepend_valid_record(fixed, "pcb/PCB1.epcb2")
         v2 = _verify_full(SILK_OVER_PAD, fixed)
         self.assertEqual(v2["verdict"], "PASS")
         self.assertTrue(any(f["rule_id"] == "W001" for f in v2["resolved"]))

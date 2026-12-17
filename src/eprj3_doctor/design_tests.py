@@ -49,11 +49,32 @@ def resolve_spec_resources(spec: dict[str, Any], base_dir: str | Path | None) ->
     bl = out.get("baseline")
     if isinstance(bl, dict) and bl.get("file") and not Path(bl["file"]).is_absolute():
         bl["file"] = str((base / bl["file"]).resolve())
-    for t in out.get("tests", []):
+    tests = out.get("tests")
+    for t in tests if isinstance(tests, list) else []:
+        if not isinstance(t, dict):
+            continue
         ms = t.get("material_snapshot")
         if isinstance(ms, str) and ms and not Path(ms).is_absolute():
             t["material_snapshot"] = str((base / ms).resolve())
     return out
+
+
+def _reject_json_constant(token: str) -> None:
+    """JSON 标准不包含 NaN/Infinity；规格中一律拒绝，避免非有限值进入判定。"""
+    raise ValueError(f"规格 JSON 不允许非有限常量 {token}（请改用有限数值或字符串）")
+
+
+def loads_spec_json(text: str) -> Any:
+    """严格解析规格 JSON：拒绝裸 NaN/Infinity/-Infinity，坏格式抛出干净的 ValueError。"""
+    try:
+        return json.loads(text, parse_constant=_reject_json_constant)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"规格不是合法 JSON: {exc.msg}（第 {exc.lineno} 行第 {exc.colno} 列）") from exc
+
+
+def load_spec_file(path: str | Path) -> Any:
+    """从 UTF-8 文件加载规格；所有 CLI/MCP/Studio 规格入口应复用本函数。"""
+    return loads_spec_json(Path(path).read_text(encoding="utf-8"))
 
 
 # 受支持断言 → 必需目标/参数说明（用于规格校验与文档）。
@@ -94,13 +115,147 @@ ANGLE_TOL_DEG = 0.001
 # 规格校验
 # ---------------------------------------------------------------------------
 
+_COMMON_FIELDS = {"id", "name", "assert", "skip", "skip_reason"}
+_SEVERITIES = ("error", "warning", "info")
+_VALUE_SCOPES = ("pcb", "schematic", "both")
+_CONTEXT_CATEGORIES = ("resistance", "capacitance", "inductance")
+_DELETION_SCOPES = ("components", "pads", "tracks", "all")
+_IDENTITY_MODES = ("object_id", "semantic")
+_COMPONENT_FIELDS = (
+    "model", "footprint", "value", "position", "angle", "layer",
+    "manufacturer_part", "supplier_part",
+)
+_ASSERTION_OPTIONS: dict[str, set[str]] = {
+    "component_exists": set(),
+    "component_count": {"count", "min", "max"},
+    "component_value_equals": {"expected_value", "scope", "field", "context_category", "rel_tol"},
+    "sch_pcb_value_consistent": set(),
+    "procurement_identity_consistent": set(),
+    "procurement_spec_matches_design": {"material_snapshot", "expected_snapshot_sha256", "rel_tol"},
+    "pin_net_consistency": set(),
+    "component_unchanged": {"fields"},
+    "footprint_unchanged": set(),
+    "position_unchanged": {"tolerance_mm", "check_angle", "angle_tolerance_deg", "check_layer"},
+    "board_outline_unchanged": {"tolerance_mm"},
+    "preserve_pad_net": {"expected_net"},
+    "no_unexpected_deletions": {"allow_deletions", "identity_mode", "scope"},
+    "no_new_findings": {"severity", "rule_ids"},
+    "pad_distance_max": {"from", "to", "max_mm"},
+    "track_width_min": {"net", "min_mm"},
+    "via_count_change": {"max_increase"},
+    "net_track_length_max": {"net", "max_mm"},
+}
+# (允许的 target 键, 必填的 target 键, target 是否必需)；None 表示该断言不接受 target。
+_TARGET_SPECS: dict[str, tuple[set[str], set[str], bool] | None] = {
+    "component_exists": ({"designator", "board"}, {"designator"}, True),
+    "component_count": ({"prefix", "board"}, set(), False),
+    "component_value_equals": ({"designator", "board"}, {"designator"}, True),
+    "sch_pcb_value_consistent": ({"designator", "board"}, {"designator"}, True),
+    "procurement_identity_consistent": ({"designator", "board"}, {"designator"}, True),
+    "procurement_spec_matches_design": ({"designator", "board"}, {"designator"}, True),
+    "pin_net_consistency": ({"designator", "board"}, {"designator"}, True),
+    "component_unchanged": ({"designator", "board"}, {"designator"}, True),
+    "footprint_unchanged": ({"designator", "board"}, {"designator"}, True),
+    "position_unchanged": ({"designator", "board"}, {"designator"}, True),
+    "board_outline_unchanged": ({"board"}, set(), False),
+    "preserve_pad_net": ({"designator", "pad", "board"}, {"designator", "pad"}, True),
+    "no_unexpected_deletions": None,
+    "no_new_findings": None,
+    "pad_distance_max": None,
+    "track_width_min": ({"net"}, set(), False),
+    "via_count_change": None,
+    "net_track_length_max": ({"net"}, set(), False),
+}
+
+
+def _nonempty_str(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _finite_number(value: Any) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError, ValueError):
+        return False
+
+
+def _nonnegative_finite(value: Any) -> bool:
+    return _finite_number(value) and value >= 0
+
+
+def _nonnegative_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _relative_tolerance(value: Any) -> bool:
+    return _finite_number(value) and 0 <= value <= 1
+
+
+def _pad_id(value: Any) -> bool:
+    return _nonempty_str(value) or _nonnegative_int(value)
+
+
+def _normalize_string_filter(value: Any, *, allowed: tuple[str, ...] | None = None,
+                             reject_surrounding_ws: bool = False) -> list[str] | None:
+    """把 string|string[] 归一为 list；空、错型、非法枚举一律返回 None（不得按字符拆 set）。"""
+    if isinstance(value, str):
+        values = [value]
+    elif isinstance(value, list):
+        values = value
+    else:
+        return None
+    if not values:
+        return None
+    out: list[str] = []
+    for item in values:
+        if not _nonempty_str(item):
+            return None
+        if reject_surrounding_ws and item != item.strip():
+            return None
+        if allowed is not None and item not in allowed:
+            return None
+        out.append(item)
+    return out
+
+
+def _validate_target(prefix: str, target: Any, allowed: set[str], required: set[str],
+                     errors: list[str]) -> None:
+    if not isinstance(target, dict):
+        errors.append(f"{prefix}.target 必须是对象")
+        return
+    for key in target:
+        if key not in allowed:
+            errors.append(f"{prefix}.target.{key} 未知字段（允许: {sorted(allowed)}）")
+    for key in sorted(required):
+        value = target.get(key)
+        ok = _pad_id(value) if key == "pad" else _nonempty_str(value)
+        if not ok:
+            errors.append(f"{prefix}.target.{key} 必须指定{'' if key == 'pad' else '非空字符串'}")
+    for key, value in target.items():
+        if key not in allowed or key in required:
+            continue
+        ok = _pad_id(value) if key == "pad" else _nonempty_str(value)
+        if not ok:
+            errors.append(f"{prefix}.target.{key} 类型非法（需要非空字符串{'' if key != 'pad' else '或非负整数'}）")
+
+
 def validate_spec(spec: Any) -> tuple[bool, list[str]]:
     """校验测试规格格式与语义约束，返回 (ok, errors)。不执行任何断言。"""
     errors: list[str] = []
     if not isinstance(spec, dict):
         return False, ["规格必须是 JSON 对象"]
+    for key in spec:
+        if key not in {"schema_version", "project", "strict", "baseline", "tests"}:
+            errors.append(f"未知顶层字段: {key}")
     if spec.get("schema_version") != SPEC_SCHEMA:
         errors.append(f"schema_version 必须为 '{SPEC_SCHEMA}'")
+    project = spec.get("project")
+    if project is not None and not isinstance(project, str):
+        errors.append("project 必须是字符串或 null")
+    if "strict" in spec and not isinstance(spec["strict"], bool):
+        errors.append("strict 必须是布尔值")
     tests = spec.get("tests")
     if not isinstance(tests, list):
         errors.append("tests 必须是数组")
@@ -112,6 +267,9 @@ def validate_spec(spec: Any) -> tuple[bool, list[str]]:
         if not isinstance(baseline, dict):
             errors.append("baseline 必须是对象 {file, sha256}")
         else:
+            for key in baseline:
+                if key not in {"file", "sha256", "full_sha256"}:
+                    errors.append(f"baseline.{key} 未知字段")
             if not isinstance(baseline.get("file"), str) or not baseline.get("file"):
                 errors.append("baseline.file 必须是非空字符串")
             sha = baseline.get("sha256")
@@ -133,59 +291,156 @@ def validate_spec(spec: Any) -> tuple[bool, list[str]]:
             errors.append(f"{prefix}.id 重复: {tid}")
         else:
             seen_ids.add(tid)
+        if "name" in t and not _nonempty_str(t["name"]):
+            errors.append(f"{prefix}.name 必须是非空字符串")
+        if "skip" in t and not isinstance(t["skip"], bool):
+            errors.append(f"{prefix}.skip 必须是布尔值 true/false")
+        if "skip_reason" in t and not _nonempty_str(t["skip_reason"]):
+            errors.append(f"{prefix}.skip_reason 必须是非空字符串")
+        if t.get("skip") is True and not _nonempty_str(t.get("skip_reason")):
+            errors.append(f"{prefix}.skip=true 时必须提供非空 skip_reason")
         assertion = t.get("assert")
         if assertion not in SUPPORTED_ASSERTIONS:
             errors.append(f"{prefix}.assert 不受支持: {assertion!r}（受支持: {sorted(SUPPORTED_ASSERTIONS)}）")
             continue
-        meta = SUPPORTED_ASSERTIONS[assertion]
-        target = t.get("target")
-        if meta["target"]:
-            if not isinstance(target, dict) or not target.get("designator"):
-                if assertion != "preserve_pad_net":
-                    errors.append(f"{prefix}.target.designator 必须指定（{assertion}）")
-                elif not isinstance(target, dict) or not target.get("designator") or not target.get("pad"):
-                    errors.append(f"{prefix}.target 需要 designator 与 pad（preserve_pad_net）")
-        if assertion == "preserve_pad_net" and isinstance(target, dict):
-            if not target.get("pad"):
-                errors.append(f"{prefix}.target.pad 必须指定")
-        if assertion == "position_unchanged":
-            tol = t.get("tolerance_mm", 0.05)
-            if not isinstance(tol, (int, float)) or isinstance(tol, bool) or tol < 0:
-                errors.append(f"{prefix}.tolerance_mm 必须是非负数")
+        target_spec = _TARGET_SPECS.get(assertion)
+        allowed_fields = _COMMON_FIELDS | _ASSERTION_OPTIONS[assertion]
+        if target_spec is not None:
+            allowed_fields = allowed_fields | {"target"}
+        for key in t:
+            if key not in allowed_fields:
+                errors.append(f"{prefix}.{key} 未知字段（{assertion} 不允许）")
+        if target_spec is None:
+            if "target" in t:
+                errors.append(f"{prefix}.target 未知字段（{assertion} 不接受 target）")
+        else:
+            allowed_target, required_target, target_required = target_spec
+            if "target" in t or target_required:
+                if "target" not in t:
+                    errors.append(f"{prefix}.target 必须指定（{assertion}）")
+                else:
+                    _validate_target(prefix, t.get("target"), allowed_target, required_target, errors)
+
         if assertion == "component_count":
-            for key in ("count", "min", "max"):
-                if key in t and (not isinstance(t[key], int) or isinstance(t[key], bool) or t[key] < 0):
-                    errors.append(f"{prefix}.{key} 必须是非负整数")
             if not any(k in t for k in ("count", "min", "max")):
                 errors.append(f"{prefix} 需要 count/min/max 至少一个")
+            for key in ("count", "min", "max"):
+                if key in t and not _nonnegative_int(t[key]):
+                    errors.append(f"{prefix}.{key} 必须是非负整数")
+            if "count" in t and any(k in t for k in ("min", "max")):
+                errors.append(f"{prefix}.count 与 min/max 互斥，不能同时指定")
+            if all(_nonnegative_int(t.get(k)) for k in ("min", "max")) and t["min"] > t["max"]:
+                errors.append(f"{prefix}.min 不得大于 max")
         if assertion == "component_value_equals":
             if "expected_value" not in t:
                 errors.append(f"{prefix}.expected_value 必须指定")
-            if t.get("scope") not in (None, "pcb", "schematic", "both"):
+            else:
+                expected_value = t["expected_value"]
+                if not (_nonempty_str(expected_value) or _finite_number(expected_value)):
+                    errors.append(f"{prefix}.expected_value 必须是非空字符串或有限数值")
+            if "scope" in t and t["scope"] not in _VALUE_SCOPES:
                 errors.append(f"{prefix}.scope 必须是 pcb/schematic/both")
+            if "field" in t and not _nonempty_str(t["field"]):
+                errors.append(f"{prefix}.field 必须是非空字符串")
+            if "context_category" in t and t["context_category"] not in _CONTEXT_CATEGORIES:
+                errors.append(f"{prefix}.context_category 必须是 resistance/capacitance/inductance")
+            if "rel_tol" in t and not _relative_tolerance(t["rel_tol"]):
+                errors.append(f"{prefix}.rel_tol 必须是 [0,1] 内有限数值")
+        if assertion == "procurement_spec_matches_design":
+            if "material_snapshot" in t and not _nonempty_str(t["material_snapshot"]):
+                errors.append(f"{prefix}.material_snapshot 必须是非空字符串")
+            if "expected_snapshot_sha256" in t:
+                sha = t.get("expected_snapshot_sha256")
+                if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha):
+                    errors.append(f"{prefix}.expected_snapshot_sha256 必须是 64 位小写十六进制字符串")
+            if "rel_tol" in t and not _relative_tolerance(t["rel_tol"]):
+                errors.append(f"{prefix}.rel_tol 必须是 [0,1] 内有限数值")
         if assertion == "component_unchanged":
             fields = t.get("fields")
-            if fields is not None and (not isinstance(fields, list) or not all(isinstance(f, str) for f in fields)):
-                errors.append(f"{prefix}.fields 必须是字符串数组")
+            if "fields" in t:
+                if not isinstance(fields, list) or not fields:
+                    errors.append(f"{prefix}.fields 必须是非空字符串数组")
+                else:
+                    for field in fields:
+                        if not isinstance(field, str) or field not in _COMPONENT_FIELDS:
+                            errors.append(f"{prefix}.fields 含非法字段 {field!r}（允许: {list(_COMPONENT_FIELDS)}）")
+                    if all(isinstance(field, str) for field in fields) and len(set(fields)) != len(fields):
+                        errors.append(f"{prefix}.fields 不得重复")
+        if assertion == "position_unchanged":
+            for key in ("tolerance_mm", "angle_tolerance_deg"):
+                if key in t and not _nonnegative_finite(t[key]):
+                    errors.append(f"{prefix}.{key} 必须是非负有限数值")
+            for key in ("check_angle", "check_layer"):
+                if key in t and not isinstance(t[key], bool):
+                    errors.append(f"{prefix}.{key} 必须是布尔值")
+        if assertion == "board_outline_unchanged":
+            if "tolerance_mm" in t and not _nonnegative_finite(t["tolerance_mm"]):
+                errors.append(f"{prefix}.tolerance_mm 必须是非负有限数值")
+        if assertion == "preserve_pad_net":
+            if "expected_net" in t and not _nonempty_str(t["expected_net"]):
+                errors.append(f"{prefix}.expected_net 必须是非空字符串")
+        if assertion == "no_unexpected_deletions":
+            if "scope" in t and t["scope"] not in _DELETION_SCOPES:
+                errors.append(f"{prefix}.scope 必须是 components/pads/tracks/all")
+            if "identity_mode" in t and t["identity_mode"] not in _IDENTITY_MODES:
+                errors.append(f"{prefix}.identity_mode 必须是 object_id/semantic")
+            if "allow_deletions" in t:
+                allow = t["allow_deletions"]
+                if not isinstance(allow, list):
+                    errors.append(f"{prefix}.allow_deletions 必须是对象数组")
+                else:
+                    for idx, item in enumerate(allow):
+                        ap = f"{prefix}.allow_deletions[{idx}]"
+                        if not isinstance(item, dict):
+                            errors.append(f"{ap} 必须是对象")
+                            continue
+                        for key in item:
+                            if key not in {"designator", "object_id"}:
+                                errors.append(f"{ap}.{key} 未知字段（允许: designator/object_id）")
+                        if not any(_nonempty_str(item.get(k)) for k in ("designator", "object_id")):
+                            errors.append(f"{ap} 至少需要非空 designator 或 object_id")
+                        for key in ("designator", "object_id"):
+                            if key in item and not _nonempty_str(item[key]):
+                                errors.append(f"{ap}.{key} 必须是非空字符串")
+        if assertion == "no_new_findings":
+            if "severity" in t and _normalize_string_filter(t["severity"], allowed=_SEVERITIES) is None:
+                errors.append(f"{prefix}.severity 必须是 {list(_SEVERITIES)} 中的字符串或非空字符串数组")
+            if "rule_ids" in t and _normalize_string_filter(t["rule_ids"], reject_surrounding_ws=True) is None:
+                errors.append(f"{prefix}.rule_ids 必须是非空字符串或非空字符串数组")
         if assertion == "pad_distance_max":
             for side in ("from", "to"):
                 ep = t.get(side)
-                if not isinstance(ep, dict) or not ep.get("designator") or not ep.get("pad"):
-                    errors.append(f"{prefix}.{side} 需要 designator 与 pad")
-            if not isinstance(t.get("max_mm"), (int, float)) or isinstance(t.get("max_mm"), bool) or t.get("max_mm", -1) < 0:
-                errors.append(f"{prefix}.max_mm 必须是非负数")
-        if assertion == "track_width_min":
-            if not (t.get("net") or (t.get("target") or {}).get("net")):
+                if not isinstance(ep, dict):
+                    errors.append(f"{prefix}.{side} 必须是对象，含 designator 与 pad")
+                    continue
+                for key in ep:
+                    if key not in {"designator", "pad", "board"}:
+                        errors.append(f"{prefix}.{side}.{key} 未知字段（允许: designator/pad/board）")
+                if not _nonempty_str(ep.get("designator")):
+                    errors.append(f"{prefix}.{side}.designator 必须是非空字符串")
+                if not _pad_id(ep.get("pad")):
+                    errors.append(f"{prefix}.{side}.pad 必须是非空字符串或非负整数")
+                if "board" in ep and not _nonempty_str(ep["board"]):
+                    errors.append(f"{prefix}.{side}.board 必须是非空字符串")
+            if "max_mm" not in t or not _nonnegative_finite(t.get("max_mm")):
+                errors.append(f"{prefix}.max_mm 必须是非负有限数值")
+        if assertion in ("track_width_min", "net_track_length_max"):
+            target = t.get("target")
+            has_top_net = "net" in t
+            has_target_net = isinstance(target, dict) and "net" in target
+            if has_top_net and has_target_net:
+                errors.append(f"{prefix}.net 与 target.net 互斥，只能指定一次")
+            if "net" in t and not _nonempty_str(t["net"]):
+                errors.append(f"{prefix}.net 必须是非空字符串")
+            if not has_top_net and not has_target_net:
                 errors.append(f"{prefix}.net 必须指定网络名")
-            if not isinstance(t.get("min_mm"), (int, float)) or isinstance(t.get("min_mm"), bool) or t.get("min_mm", -1) < 0:
-                errors.append(f"{prefix}.min_mm 必须是非负数")
-        if assertion == "net_track_length_max":
-            if not (t.get("net") or (t.get("target") or {}).get("net")):
-                errors.append(f"{prefix}.net 必须指定网络名")
-            if not isinstance(t.get("max_mm"), (int, float)) or isinstance(t.get("max_mm"), bool) or t.get("max_mm", -1) < 0:
-                errors.append(f"{prefix}.max_mm 必须是非负数")
+            bound_key = "min_mm" if assertion == "track_width_min" else "max_mm"
+            if bound_key not in t or not _nonnegative_finite(t.get(bound_key)):
+                errors.append(f"{prefix}.{bound_key} 必须是非负有限数值")
         if assertion == "via_count_change":
-            if "max_increase" in t and (not isinstance(t["max_increase"], int) or isinstance(t["max_increase"], bool) or t["max_increase"] < 0):
+            if "max_increase" not in t:
+                errors.append(f"{prefix}.max_increase 必须指定非负整数上限")
+            elif not _nonnegative_int(t["max_increase"]):
                 errors.append(f"{prefix}.max_increase 必须是非负整数")
     return (not errors), errors
 
@@ -382,6 +637,19 @@ def _assert_component_value_equals(test, ctx) -> dict:
     target = test.get("target", {})
     scope = test.get("scope", "pcb")
     field = test.get("field", "value")
+    if scope not in _VALUE_SCOPES:
+        return _result(test, "INCONCLUSIVE", reason="invalid_scope",
+                       actual={"scope": repr(scope)}, suggestion="scope 必须是 pcb/schematic/both")
+    if not _nonempty_str(field):
+        return _result(test, "INCONCLUSIVE", reason="invalid_field",
+                       actual={"field": repr(field)}, suggestion="field 必须是非空字符串")
+    if "context_category" in test and test["context_category"] not in _CONTEXT_CATEGORIES:
+        return _result(test, "INCONCLUSIVE", reason="invalid_context_category",
+                       actual={"context_category": repr(test.get("context_category"))})
+    if "rel_tol" in test and not _relative_tolerance(test["rel_tol"]):
+        return _result(test, "INCONCLUSIVE", reason="invalid_threshold",
+                       actual={"field": "rel_tol", "value": repr(test.get("rel_tol"))},
+                       suggestion="rel_tol 必须是 [0,1] 内有限数值")
     exp_parsed = parse_electrical(test.get("expected_value"), test.get("context_category"))
     expected = {"value": test.get("expected_value"),
                 "normalized": str(exp_parsed["value"]) if exp_parsed["value"] is not None else None,
@@ -514,19 +782,28 @@ def _assert_procurement_spec_matches_design(test, ctx) -> dict:
     区分：供应商编号↔制造商型号真实对应；权威物料参数与设计标称值一致。
     无充分可信来源 → INCONCLUSIVE；权威证据表明不一致 → FAIL。不猜测料号电气规格，不自动替换物料。
     首版可靠支持贴片电阻（快照 category=resistor）。
+    判定统一委托 material_snapshot.evaluate_material_spec（与 Studio/MCP/HTML 同语义）。
     """
-    from .material_snapshot import load_snapshot, lookup_part
+    from .material_snapshot import load_snapshot, lookup_part, evaluate_material_spec
     from .component_review import _effective_value, _find_comp
     from .material_identity import effective_attr
     target = test.get("target", {})
     desig = target.get("designator")
     snap_path = test.get("material_snapshot")
     expected = {"supplier_manufacturer_correspond": True, "material_value_matches_design": True}
+    if "rel_tol" in test and not _relative_tolerance(test["rel_tol"]):
+        return _result(test, "INCONCLUSIVE", reason="invalid_threshold", expected=expected,
+                       actual={"field": "rel_tol", "value": repr(test.get("rel_tol"))},
+                       suggestion="rel_tol 必须是 [0,1] 内有限数值")
     if not snap_path:
         return _result(test, "INCONCLUSIVE", reason="no_material_snapshot", expected=expected,
                        suggestion="提供本地可信物料快照（material_snapshot 路径）")
     try:
-        snap = load_snapshot(snap_path, expected_sha256=test.get("expected_snapshot_sha256"))
+        snap = load_snapshot(
+            snap_path,
+            expected_sha256=test.get("expected_snapshot_sha256"),
+            allowed_roots=ctx.get("allowed_material_roots"),
+        )
     except (ValueError, OSError) as exc:
         return _result(test, "ERROR", reason="material_snapshot_integrity", expected=expected,
                        actual={"error": str(exc)}, suggestion="物料快照哈希不符或不可读，验收阻断")
@@ -555,42 +832,37 @@ def _assert_procurement_spec_matches_design(test, ctx) -> dict:
     else:
         return _result(test, "FAIL", reason="component_missing", expected=expected)
     part = lookup_part(snap, supplier)
-    actual = {"supplier_part": supplier, "manufacturer_part": manufacturer, "design_value": design_raw,
-              "identity_side": identity_side, "trusted_part": part, "snapshot_sha256": snap.get("_verified_sha256")}
-    if part is None:
-        return _result(test, "INCONCLUSIVE", reason="no_trusted_source_for_supplier", expected=expected,
-                       actual=actual, suggestion=f"快照无 {supplier} 的权威记录，保持待核实")
-    evidence = [{"kind": "material_spec", "supplier_part": supplier,
-                 "trusted_manufacturer_part": part.get("manufacturer_part"),
-                 "trusted_value": part.get("value"), "source_url": part.get("source_url"),
-                 "queried_at": part.get("queried_at")}]
-    # 供应商编号↔制造商型号真实对应
-    if manufacturer and part.get("manufacturer_part") and part["manufacturer_part"] != manufacturer:
-        return _result(test, "FAIL", reason="supplier_manufacturer_mismatch", expected=expected, actual=actual,
-                       evidence=evidence,
-                       suggestion=f"供应商 {supplier} 官方对应 {part['manufacturer_part']}，与工程 {manufacturer} 不符")
-    if not manufacturer:
-        return _result(test, "INCONCLUSIVE", reason="manufacturer_part_missing", expected=expected, actual=actual,
-                       evidence=evidence, suggestion="缺少制造商型号，无法核实对应关系")
-    # 权威物料值 vs 设计标称值
-    from .electrical_value import compare_electrical
-    cat_dim = {"resistor": "resistance", "capacitor": "capacitance", "inductor": "inductance"}.get(part.get("category"))
-    cmp = compare_electrical(part.get("value"), design_raw, context_category=cat_dim, rel_tol=test.get("rel_tol"))
-    actual = {**actual, "design_dimension": cmp["actual"]["dimension"],
-              "material_dimension": cmp["expected"]["dimension"], "compare_status": cmp["status"]}
-    if cmp["status"] == "dimension_mismatch":
-        return _result(test, "FAIL", reason="material_dimension_mismatch", expected=expected, actual=actual,
-                       evidence=evidence,
-                       suggestion=f"权威物料 {supplier} 为 {part.get('value')}（{cmp['expected']['dimension']}），设计 {design_raw} 量纲不符")
-    if cmp["status"] in ("invalid", "inconclusive"):
-        return _result(test, "INCONCLUSIVE", reason="value_uninterpretable", expected=expected, actual=actual,
-                       evidence=evidence, suggestion="物料值或设计值无法可靠归一/量纲未证实")
-    if cmp["status"] == "not_equal":
-        return _result(test, "FAIL", reason="material_value_mismatch", expected=expected, actual=actual,
-                       evidence=evidence,
-                       suggestion=f"权威物料 {supplier} 为 {part.get('value')}，与设计 {design_raw} 不符")
-    return _result(test, "PASS", reason="procurement_spec_matches_design", expected=expected, actual=actual,
-                   evidence=evidence)
+    spec_result = evaluate_material_spec(supplier, manufacturer, design_raw, part,
+                                         rel_tol=test.get("rel_tol"))
+    evidence = spec_result.get("evidence") or []
+    actual = {k: v for k, v in spec_result.items() if k != "evidence"}
+    actual.update({"identity_side": identity_side, "trusted_part": part,
+                   "snapshot_sha256": snap.get("_verified_sha256")})
+    overall = spec_result.get("overall")
+    reason = spec_result.get("reason") or "value_uninterpretable"
+    if overall == "fail":
+        suggestion = "核对可信物料快照与设计采购身份/标称值（不得凭供应商编号直接通过）"
+        if reason == "supplier_manufacturer_mismatch":
+            suggestion = (f"供应商 {supplier} 可信对应 {spec_result.get('trusted_manufacturer_part')}，"
+                          f"与工程 {manufacturer} 不符")
+        elif reason == "material_value_mismatch":
+            suggestion = f"权威物料 {supplier} 为 {spec_result.get('trusted_value')}，与设计 {design_raw} 不符"
+        elif reason == "material_dimension_mismatch":
+            suggestion = (f"权威物料 {supplier} 为 {spec_result.get('trusted_value')}"
+                          f"（{spec_result.get('material_dimension')}），设计 {design_raw} 量纲不符")
+        return _result(test, "FAIL", reason=reason, expected=expected, actual=actual,
+                       evidence=evidence, suggestion=suggestion)
+    if overall == "pass":
+        return _result(test, "PASS", reason=reason, expected=expected, actual=actual, evidence=evidence)
+    suggestions = {
+        "no_trusted_source_for_supplier": f"快照无 {supplier} 的权威记录，保持待核实",
+        "manufacturer_part_missing": "缺少设计侧制造商型号，无法核实对应关系",
+        "trusted_manufacturer_part_missing": "可信物料快照缺少制造商型号（MPN），无法核实采购身份",
+        "value_uninterpretable": "物料值或设计值无法可靠归一/量纲未证实",
+    }
+    return _result(test, "INCONCLUSIVE", reason=reason, expected=expected, actual=actual,
+                   evidence=evidence,
+                   suggestion=suggestions.get(reason, "证据不足，保持待核实"))
 
 
 def _assert_pin_net_consistent(test, ctx) -> dict:
@@ -601,14 +873,18 @@ def _assert_pin_net_consistent(test, ctx) -> dict:
     """
     from .pin_topology import sch_pcb_pin_net_consistency
     target = test.get("target", {})
-    res = sch_pcb_pin_net_consistency(ctx["after_ir"], target.get("designator"))
+    res = sch_pcb_pin_net_consistency(ctx["after_ir"], target.get("designator"), target.get("board"))
     expected = {"sch_pcb_pin_net_consistent": True}
     actual = {"overall": res["overall"], "mismatch_count": res["mismatch_count"],
               "inconclusive_count": res["inconclusive_count"],
-              "mismatches": [p for p in res["pins"] if p["status"] == "mismatch"][:20]}
+              "coverage_status": res.get("coverage_status"),
+              "detail_reason": res.get("reason"),
+              "mismatches": (res.get("confirmed_mismatches")
+                             or [p for p in res["pins"] if p["status"] == "mismatch"])[:20]}
+    confirmed = res.get("confirmed_mismatches") or [p for p in res["pins"] if p["status"] == "mismatch"]
     if res["overall"] == "mismatch":
         return _result(test, "FAIL", reason="pin_net_mismatch", expected=expected, actual=actual,
-                       evidence=[{"kind": "pin_net_swap", **p} for p in res["pins"] if p["status"] == "mismatch"][:20],
+                       evidence=[{"kind": "pin_net_swap", **p} for p in confirmed][:20],
                        suggestion="纠正引脚网络互换/接反（原理图与 PCB 连接不一致）")
     if res["overall"] == "inconclusive":
         return _result(test, "INCONCLUSIVE", reason="pin_net_unverified", expected=expected, actual=actual,
@@ -738,7 +1014,18 @@ def _assert_position_unchanged(test, ctx) -> dict:
         return _result(test, "INCONCLUSIVE", reason="baseline_required",
                        suggestion="绑定基线后再执行 position_unchanged")
     target = test.get("target", {})
-    tol = float(test.get("tolerance_mm", 0.05))
+    raw_tol = test.get("tolerance_mm", 0.05)
+    raw_angle_tol = test.get("angle_tolerance_deg", ANGLE_TOL_DEG)
+    if not _nonnegative_finite(raw_tol):
+        return _result(test, "INCONCLUSIVE", reason="invalid_threshold",
+                       actual={"field": "tolerance_mm", "value": repr(raw_tol)},
+                       suggestion="tolerance_mm 必须是非负有限数值")
+    if not _nonnegative_finite(raw_angle_tol):
+        return _result(test, "INCONCLUSIVE", reason="invalid_threshold",
+                       actual={"field": "angle_tolerance_deg", "value": repr(raw_angle_tol)},
+                       suggestion="angle_tolerance_deg 必须是非负有限数值")
+    tol = float(raw_tol)
+    angle_tol = float(raw_angle_tol)
     after, err, cands = _resolve_component(ctx["after_components"], target, ctx["boards"])
     if err == "ambiguous":
         return _result(test, "INCONCLUSIVE", reason="ambiguous_designator",
@@ -753,8 +1040,14 @@ def _assert_position_unchanged(test, ctx) -> dict:
                        suggestion="恢复被删除的连接器/器件")
     bx, by = float(before.get("x_mm") or 0), float(before.get("y_mm") or 0)
     ax, ay = float(after.get("x_mm") or 0), float(after.get("y_mm") or 0)
+    if not all(math.isfinite(v) for v in (bx, by, ax, ay)):
+        return _result(test, "INCONCLUSIVE", reason="non_finite_geometry",
+                       actual={"before": [bx, by], "after": [ax, ay]},
+                       suggestion="器件坐标含非有限值，无法判定位移")
     dx, dy = ax - bx, ay - by
     disp = math.hypot(dx, dy)
+    if not math.isfinite(disp):
+        return _result(test, "INCONCLUSIVE", reason="non_finite_geometry")
     expected = {"max_displacement_mm": tol, "x_mm": bx, "y_mm": by}
     actual = {"displacement_mm": round(disp, 6), "dx_mm": round(dx, 6), "dy_mm": round(dy, 6),
               "x_mm": ax, "y_mm": ay}
@@ -762,8 +1055,15 @@ def _assert_position_unchanged(test, ctx) -> dict:
     violations = []
     if disp > tol:
         violations.append("position_out_of_tolerance")
-    if test.get("check_angle") and _angle_diff(before.get("angle"), after.get("angle")) > float(test.get("angle_tolerance_deg", ANGLE_TOL_DEG)):
-        violations.append("angle_changed")
+    if test.get("check_angle"):
+        before_angle = _norm_angle(before.get("angle"))
+        after_angle = _norm_angle(after.get("angle"))
+        if not (math.isfinite(before_angle) and math.isfinite(after_angle)):
+            return _result(test, "INCONCLUSIVE", reason="non_finite_geometry",
+                           actual={"before_angle": before_angle, "after_angle": after_angle},
+                           suggestion="器件角度含非有限值，无法判定角度变化")
+        if _angle_diff(before_angle, after_angle) > angle_tol:
+            violations.append("angle_changed")
     if test.get("check_layer") and before.get("layer_id") != after.get("layer_id"):
         violations.append("layer_changed")
     if violations:
@@ -779,7 +1079,12 @@ def _assert_position_unchanged(test, ctx) -> dict:
 def _assert_board_outline_unchanged(test, ctx) -> dict:
     if ctx["before_snapshot"] is None:
         return _result(test, "INCONCLUSIVE", reason="baseline_required")
-    tol = float(test.get("tolerance_mm", GEOM_TOL_MM))
+    raw_tol = test.get("tolerance_mm", GEOM_TOL_MM)
+    if not _nonnegative_finite(raw_tol):
+        return _result(test, "INCONCLUSIVE", reason="invalid_threshold",
+                       actual={"field": "tolerance_mm", "value": repr(raw_tol)},
+                       suggestion="tolerance_mm 必须是非负有限数值")
+    tol = float(raw_tol)
     b_outs = ctx["before_snapshot"].get("outlines", [])
     a_outs = ctx["after_ir"].get("pcb", {}).get("board_outlines", [])
     # 曲线/未知轮廓显式披露
@@ -800,6 +1105,9 @@ def _assert_board_outline_unchanged(test, ctx) -> dict:
                 result.append((g.get("kind"), g.get("closed"), pts))
         return sorted(result)
     b_set, a_set = _geom_set(b_outs), _geom_set(a_outs)
+    if any(not math.isfinite(coord) for _, _, pts in b_set + a_set for pt in pts for coord in pt):
+        return _result(test, "INCONCLUSIVE", reason="non_finite_geometry",
+                       suggestion="板框坐标含非有限值，无法判定几何")
     if b_set == a_set:
         return _result(test, "PASS", reason="outline_geometry_equal",
                        actual={"outline_count": len(a_outs)})
@@ -1012,46 +1320,91 @@ def _assert_no_unexpected_deletions(test, ctx) -> dict:
 def _assert_no_new_findings(test, ctx) -> dict:
     if ctx["before_snapshot"] is None:
         return _result(test, "INCONCLUSIVE", reason="baseline_required")
-    severities = set(test.get("severity") or ["error", "warning"])
-    rule_ids = set(test.get("rule_ids") or [])
+    if "severity" in test:
+        severity_values = _normalize_string_filter(test.get("severity"), allowed=_SEVERITIES)
+        if severity_values is None:
+            return _result(test, "INCONCLUSIVE", reason="invalid_filter",
+                           actual={"field": "severity", "value": repr(test.get("severity"))},
+                           suggestion="severity 必须是 error/warning/info 字符串或非空数组")
+    else:
+        severity_values = ["error", "warning"]
+    explicit_rule_filter = "rule_ids" in test
+    if explicit_rule_filter:
+        rule_values = _normalize_string_filter(test.get("rule_ids"), reject_surrounding_ws=True)
+        if rule_values is None:
+            return _result(test, "INCONCLUSIVE", reason="invalid_filter",
+                           actual={"field": "rule_ids", "value": repr(test.get("rule_ids"))},
+                           suggestion="rule_ids 必须是非空字符串或非空字符串数组")
+    else:
+        rule_values = []
+    severities = set(severity_values)
+    rule_ids = set(rule_values)
     b_cfg = (ctx["before_snapshot"].get("config") or {}).get("config_sha256")
     a_cfg = (ctx["coverage"].get("effective_config") or {}).get("sha256")
     config_changed = b_cfg is not None and a_cfg is not None and b_cfg != a_cfg
-    b_fids = {f.get("fid") for f in ctx["before_snapshot"].get("findings", [])}
+    baseline_findings = ctx["before_snapshot"].get("findings", [])
+    b_fids = {f.get("fid") for f in baseline_findings if isinstance(f, dict)}
     # TD-001：客户端保存归一文件名大小写（MCU.esch2→mcu.esch2）会把同一既有问题误判新增。
     # 匹配仅归一 fid 的文件路径段大小写；fid 本身与基线哈希不变。若基线存在仅大小写不同的
     # 两个 fid（Linux 大小写敏感盘上可能为独立文档）→ 回退精确匹配，绝不合并独立文档。
     b_match_keys, case_ambiguous = baseline_fid_match_keys([x for x in b_fids if isinstance(x, str)])
     after_findings = ctx["after_report"].get("findings", [])
     new = []
+    considered_after = []
     for f in after_findings:
+        if not isinstance(f, dict):
+            continue
         if f.get("severity") not in severities:
             continue
         if rule_ids and f.get("rule_id") not in rule_ids:
             continue
+        considered_after.append(f)
         key = finding_fid(f) if case_ambiguous else finding_match_key(f)
         baseline_keys = b_fids if case_ambiguous else b_match_keys
         if key not in baseline_keys:
             new.append({"fid": finding_fid(f), "rule_id": f.get("rule_id"),
                         "severity": f.get("severity"), "designator": f.get("designator"),
                         "message": f.get("message")})
-    # 依赖规则被关闭 → 不得通过
-    a_rules = ctx["coverage"].get("rules", {})
-    disabled_relied = []
-    for rid in (rule_ids or {f.get("rule_id") for f in ctx["before_snapshot"].get("findings", [])}):
-        st = (a_rules.get(rid) or {}).get("status")
-        if st in ("disabled", "na"):
-            disabled_relied.append(rid)
-    if disabled_relied:
-        return _result(test, "INCONCLUSIVE", reason="relied_rule_disabled",
-                       actual={"disabled_rules": sorted(disabled_relied), "config_changed": config_changed},
-                       suggestion="重新启用依赖规则后再验收")
     if new:
         return _result(test, "FAIL", reason="new_findings", expected={"no_new_in_severity": sorted(severities)},
                        actual={"new": new, "config_changed": config_changed,
                                "file_case_ambiguous": case_ambiguous,
                                "matching": "exact" if case_ambiguous else "file_case_normalized"},
                        suggestion="消除新增问题")
+    # 显式 rule_ids 声明全部依赖；未显式声明时，依赖本次检查范围内实际提供/产生 finding 的规则。
+    if explicit_rule_filter:
+        relied = set(rule_ids)
+    else:
+        relied = {
+            f.get("rule_id") for f in baseline_findings + considered_after
+            if isinstance(f, dict) and f.get("severity") in severities and _nonempty_str(f.get("rule_id"))
+        }
+    # coverage.rules 以配置键为 dict key、rule_id 在 entry 内；两者均可作为规格引用标识。
+    a_rules = ctx["coverage"].get("rules", {})
+    status_by_rule: dict[str, str] = {}
+    if isinstance(a_rules, dict):
+        for config_key, entry in a_rules.items():
+            if not isinstance(entry, dict):
+                continue
+            raw_status = entry.get("status")
+            status = raw_status if isinstance(raw_status, str) else "unknown"
+            rid = entry.get("rule_id")
+            if _nonempty_str(rid):
+                status_by_rule[rid] = status
+            if _nonempty_str(config_key) and config_key not in status_by_rule:
+                status_by_rule[config_key] = status
+    unresolved: dict[str, str] = {}
+    for rid in sorted(relied):
+        status = status_by_rule.get(rid, "unknown")
+        if status != "executed":
+            unresolved[rid] = status if status in ("disabled", "na", "unknown") else "unknown"
+    if unresolved:
+        return _result(test, "INCONCLUSIVE", reason="relied_rule_disabled",
+                       actual={"relied_rules": sorted(relied),
+                               "unresolved_rules": unresolved,
+                               "disabled_rules": sorted(unresolved),
+                               "config_changed": config_changed},
+                       suggestion="重新启用或补齐依赖规则（disabled/na/unknown 均不得作为无新增证据）后重新验收")
     if config_changed:
         return _result(test, "INCONCLUSIVE", reason="config_changed",
                        actual={"before_sha256": b_cfg, "after_sha256": a_cfg},
@@ -1059,6 +1412,7 @@ def _assert_no_new_findings(test, ctx) -> dict:
     return _result(test, "PASS", reason="no_new_findings",
                    actual={"new_count": 0, "config_changed": False,
                            "file_case_ambiguous": case_ambiguous,
+                           "relied_rules": sorted(relied),
                            "matching": "exact" if case_ambiguous else "file_case_normalized"})
 
 
@@ -1079,18 +1433,34 @@ def _resolve_pad(pads, components, endpoint, boards):
 
 def _assert_pad_distance_max(test, ctx) -> dict:
     """M4：指定焊盘中心直线距离上限（去耦电容到供电引脚等）。区分中心距与铜边间距。"""
+    raw_max = test.get("max_mm")
+    if not _nonnegative_finite(raw_max):
+        return _result(test, "INCONCLUSIVE", reason="invalid_threshold",
+                       actual={"field": "max_mm", "value": repr(raw_max)},
+                       suggestion="max_mm 必须是非负有限数值")
+    max_mm = float(raw_max)
     a, ea = _resolve_pad(ctx["after_pads"], ctx["after_components"], test.get("from", {}), ctx["boards"])
     b, eb = _resolve_pad(ctx["after_pads"], ctx["after_components"], test.get("to", {}), ctx["boards"])
-    max_mm = float(test.get("max_mm"))
     if ea == "ambiguous_designator" or eb == "ambiguous_designator":
         return _result(test, "INCONCLUSIVE", reason="ambiguous_designator", suggestion="指定 board 消除歧义")
     if a is None or b is None:
         return _result(test, "INCONCLUSIVE", reason="pad_not_found",
                        actual={"from_error": ea, "to_error": eb}, suggestion="确认焊盘编号与器件存在")
-    ax, ay = float(a["center_x_mm"]), float(a["center_y_mm"])
-    bx, by = float(b["center_x_mm"]), float(b["center_y_mm"])
+    try:
+        ax, ay = float(a["center_x_mm"]), float(a["center_y_mm"])
+        bx, by = float(b["center_x_mm"]), float(b["center_y_mm"])
+        aw, bw = float(a.get("width_mm") or 0), float(b.get("width_mm") or 0)
+    except (KeyError, TypeError, ValueError):
+        return _result(test, "INCONCLUSIVE", reason="non_finite_geometry",
+                       suggestion="焊盘坐标/宽度缺失或非数值")
+    if not all(math.isfinite(v) for v in (ax, ay, bx, by, aw, bw)):
+        return _result(test, "INCONCLUSIVE", reason="non_finite_geometry",
+                       actual={"from": [ax, ay], "to": [bx, by], "width_mm": [aw, bw]},
+                       suggestion="焊盘坐标/宽度含非有限值，无法判定距离")
     dist = math.hypot(ax - bx, ay - by)
-    edge = dist - (float(a.get("width_mm") or 0) + float(b.get("width_mm") or 0)) / 2
+    edge = dist - (aw + bw) / 2
+    if not math.isfinite(dist) or not math.isfinite(edge):
+        return _result(test, "INCONCLUSIVE", reason="non_finite_geometry")
     expected = {"max_center_distance_mm": max_mm}
     actual = {"center_distance_mm": round(dist, 6), "approx_copper_edge_mm": round(edge, 6),
               "from": [ax, ay], "to": [bx, by]}
@@ -1112,15 +1482,27 @@ def _net_name(test):
 def _assert_track_width_min(test, ctx) -> dict:
     """M4：指定关键网络最小线宽（已识别 LINE/ARC）。无走线 → INCONCLUSIVE。"""
     net = _net_name(test)
-    min_mm = float(test.get("min_mm"))
+    raw_min = test.get("min_mm")
+    if not _nonnegative_finite(raw_min):
+        return _result(test, "INCONCLUSIVE", reason="invalid_threshold",
+                       actual={"field": "min_mm", "value": repr(raw_min)},
+                       suggestion="min_mm 必须是非负有限数值")
+    min_mm = float(raw_min)
     tracks = [t for t in ctx["after_ir"].get("pcb", {}).get("tracks", [])
               if t.get("net_name") == net and t.get("type") in ("LINE", "ARC")]
     if not tracks:
         return _result(test, "INCONCLUSIVE", reason="net_tracks_not_found",
                        actual={"net": net}, suggestion="该网络无已识别走线，无法判定线宽")
-    widths = [float(t.get("width_mm") or 0) for t in tracks]
+    try:
+        widths = [float(t.get("width_mm") or 0) for t in tracks]
+    except (TypeError, ValueError):
+        return _result(test, "INCONCLUSIVE", reason="non_finite_geometry",
+                       suggestion="走线宽度不是数值，无法判定线宽")
+    if not all(math.isfinite(width) for width in widths):
+        return _result(test, "INCONCLUSIVE", reason="non_finite_geometry",
+                       suggestion="走线宽度含非有限值，无法判定线宽")
     violations = [{"id": t.get("id"), "width_mm": t.get("width_mm"), "layer_id": t.get("layer_id")}
-                  for t in tracks if float(t.get("width_mm") or 0) < min_mm]
+                  for t, width in zip(tracks, widths) if width < min_mm]
     expected = {"min_width_mm": min_mm, "net": net}
     actual = {"min_width_mm": round(min(widths), 6), "track_count": len(tracks), "violations": violations[:20]}
     if violations:
@@ -1132,13 +1514,28 @@ def _assert_track_width_min(test, ctx) -> dict:
 def _assert_net_track_length_max(test, ctx) -> dict:
     """M4：已支持网络的实际走线长度统计（LINE 段长度和）上限。"""
     net = _net_name(test)
-    max_mm = float(test.get("max_mm"))
+    raw_max = test.get("max_mm")
+    if not _nonnegative_finite(raw_max):
+        return _result(test, "INCONCLUSIVE", reason="invalid_threshold",
+                       actual={"field": "max_mm", "value": repr(raw_max)},
+                       suggestion="max_mm 必须是非负有限数值")
+    max_mm = float(raw_max)
     tracks = [t for t in ctx["after_ir"].get("pcb", {}).get("tracks", [])
               if t.get("net_name") == net and t.get("type") == "LINE"]
     if not tracks:
         return _result(test, "INCONCLUSIVE", reason="net_tracks_not_found", actual={"net": net})
-    total = sum(math.hypot(float(t["end_x_mm"]) - float(t["start_x_mm"]),
-                           float(t["end_y_mm"]) - float(t["start_y_mm"])) for t in tracks)
+    try:
+        lengths = [math.hypot(float(t["end_x_mm"]) - float(t["start_x_mm"]),
+                              float(t["end_y_mm"]) - float(t["start_y_mm"])) for t in tracks]
+    except (KeyError, TypeError, ValueError):
+        return _result(test, "INCONCLUSIVE", reason="non_finite_geometry",
+                       suggestion="走线端点坐标缺失或非数值")
+    if not all(math.isfinite(length) for length in lengths):
+        return _result(test, "INCONCLUSIVE", reason="non_finite_geometry",
+                       suggestion="走线端点坐标含非有限值，无法判定长度")
+    total = sum(lengths)
+    if not math.isfinite(total):
+        return _result(test, "INCONCLUSIVE", reason="non_finite_geometry")
     expected = {"max_length_mm": max_mm, "net": net}
     actual = {"total_length_mm": round(total, 6), "segment_count": len(tracks), "semantics": "line_segments_sum"}
     if total > max_mm:
@@ -1149,15 +1546,19 @@ def _assert_net_track_length_max(test, ctx) -> dict:
 
 def _assert_via_count_change(test, ctx) -> dict:
     """M4：改版前后过孔数量变化约束（需基线/before）。"""
+    max_inc = test.get("max_increase")
+    if not _nonnegative_int(max_inc):
+        return _result(test, "INCONCLUSIVE", reason="invalid_max_increase",
+                       actual={"field": "max_increase", "value": repr(max_inc)},
+                       suggestion="必须显式提供非负整数 max_increase 作为有效上限")
     if ctx["before_snapshot"] is None:
         return _result(test, "INCONCLUSIVE", reason="baseline_required")
     b_vias = sum(1 for t in ctx["before_snapshot"].get("tracks", []) if t.get("type") == "VIA")
     a_vias = sum(1 for t in ctx["after_ir"].get("pcb", {}).get("tracks", []) if t.get("type") == "VIA")
     delta = a_vias - b_vias
-    max_inc = test.get("max_increase")
     expected = {"before_via_count": b_vias, "max_increase": max_inc}
     actual = {"after_via_count": a_vias, "delta": delta}
-    if max_inc is not None and delta > max_inc:
+    if delta > max_inc:
         return _result(test, "FAIL", reason="via_increase_exceeded", expected=expected, actual=actual,
                        suggestion="过孔增量 %d 超过允许 %d" % (delta, max_inc))
     return _result(test, "PASS", reason="via_count_within_limit", expected=expected, actual=actual)
@@ -1206,6 +1607,7 @@ def _load_config_for_ir(
 def _build_context(
     after_ir: dict[str, Any], *, baseline: dict | None, before_ir: dict | None,
     cfg: dict | None, profile: str | None, config_path: str | None,
+    allowed_material_roots: list[str | Path] | None = None,
 ) -> dict[str, Any]:
     # cfg 是显式覆盖：调用方给出时 before/after 共用，避免任何一侧偷偷回退默认值。
     # 未给出时各自按工程根目录解析：CLI test/regression 能读到项目级配置，且两个工程的
@@ -1245,6 +1647,7 @@ def _build_context(
         "before_pads": (before_snapshot or {}).get("pads", []),
         "boards": boards,
         "cfg": after_cfg,
+        "allowed_material_roots": allowed_material_roots,
     }
 
 
@@ -1260,6 +1663,7 @@ def run_design_tests(
     baseline_path: str | Path | None = None,
     expected_baseline_sha256: str | None = None,
     expected_baseline_full_sha256: str | None = None,
+    allowed_material_roots: list[str | Path] | None = None,
 ) -> dict[str, Any]:
     """执行声明式设计测试，返回结构化结果（含聚合状态与退出码）。"""
     ok, errors = validate_spec(spec)
@@ -1273,7 +1677,8 @@ def run_design_tests(
             "counts": {"total": 0, "pass": 0, "fail": 0, "inconclusive": 0, "error": 0, "skip": 0},
         }
     ctx = _build_context(after_ir, baseline=baseline, before_ir=before_ir, cfg=cfg,
-                         profile=profile, config_path=config_path)
+                         profile=profile, config_path=config_path,
+                         allowed_material_roots=allowed_material_roots)
     # 基线完整性 + 绑定信任校验（评审 P0-1）：完整性/绑定错误必须阻断验收，
     # 返回 ERROR + 非零退出码，strict=false 也不得判 PASS。绝不修改/重生成基线。
     binding = spec.get("baseline") or {}
@@ -1382,7 +1787,8 @@ def _aggregate(results, *, strict, baseline_warnings, coverage, after_report) ->
     elif counts["INCONCLUSIVE"]:
         overall, exit_code = "INCONCLUSIVE", (1 if strict else 3)
     elif executed == 0:
-        overall, exit_code = "INCONCLUSIVE", 3
+        # 全 SKIP：没有有效执行，仍是 INCONCLUSIVE；strict 下与其它 INCONCLUSIVE 一致退出 1。
+        overall, exit_code = "INCONCLUSIVE", (1 if strict else 3)
     else:
         overall, exit_code = "PASS", 0
     return {

@@ -1,4 +1,6 @@
-# 声明式硬件设计测试规范 v1.0
+# 声明式硬件设计测试规范 v1.0（RC3 历史存档，不是当前权威契约）
+
+> **已被取代（整改口径）：** 当前权威规范是 [docs/DESIGN_TEST_SPEC.md](../DESIGN_TEST_SPEC.md)。本页保留 RC3 时期的设计说明仅用于版本追溯；下文任何与旧实现一致的宽松表述（如旧引脚拓扑/选板回退、`no_new_findings` 按禁用规则假 PASS、数值接受 bool/NaN/Inf、断言未知/拼错字段被忽略、缺上限 via 计数、SKIP/INCONCLUSIVE 严格退出语义等）**不再作为当前行为承诺**。当前契约按 FIX-14/15/16/17/34 收口：同板候选择一/未决保守，`no_new_findings` 依赖规则未 executed 时 INCONCLUSIVE/`relied_rule_disabled`，数值严格有限且拒绝 bool/非有限，18 种断言严格 schema 拒绝未知字段/非法类型/缺参数，`skip:true` 必须有非空 `skip_reason`，退出码与聚合按新版规范及实际测试。若本页与新版冲突，以新版为准；本页不随新规范逐条重写。
 
 > 把硬件设计要求写成可版本管理、可被 AI 生成与消费的声明式测试。
 > 确定性算法对真实工程 IR 执行验收；无 eval/exec，断言只能映射内置受支持操作；模型输出不决定 PASS/FAIL。

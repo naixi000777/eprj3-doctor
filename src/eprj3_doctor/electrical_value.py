@@ -42,11 +42,23 @@ def parse_electrical(raw: Any, context_category: str | None = None) -> dict[str,
     if not s:
         out["error"] = "empty_value"; return out
     s = s.replace("µ", "u").replace("μ", "u").replace("Ω", "R")
-    s = re.sub(r"\s*(ohms?|farads?|henry)\s*$", "", s, flags=re.I).strip()
-    # 量纲检测（显式单位）
+    # "10 kΩ" / "10 kohm" / "100 nF" 等等价书写归一（仅去除空白，不接受未知单位）。
+    s = re.sub(r"\s+", "", s)
+    # 量纲检测（显式单位）。词形单位必须先映射回 dimension/unit 再剥离，
+    # 不能删掉 "ohm/farad/henry" 后把剩下的数字当无量纲值。
     dimension = "dimensionless"
     unit = ""
-    if re.search(r"F$", s):
+    word_unit = re.search(r"\s*(ohms?|farads?|henries|henry)\s*$", s, flags=re.I)
+    if word_unit:
+        word = word_unit.group(1).lower()
+        if word.startswith("ohm"):
+            dimension, unit = "resistance", "R"
+        elif word.startswith("farad"):
+            dimension, unit = "capacitance", "F"
+        else:
+            dimension, unit = "inductance", "H"
+        s = s[:word_unit.start()].strip()
+    elif re.search(r"F$", s):
         dimension, unit = "capacitance", "F"; s = s[:-1].strip()
     elif re.search(r"H$", s):
         dimension, unit = "inductance", "H"; s = s[:-1].strip()
@@ -82,6 +94,10 @@ def parse_electrical(raw: Any, context_category: str | None = None) -> dict[str,
         except (InvalidOperation, KeyError):
             out["error"] = "invalid_number"
         return _apply_context(out, context_category)
+    # 未识别出显式单位的非法后缀（如 10V/10X）是未知量纲，不得留在
+    # dimensionless 被 context_category 误当作无单位阻容感值。
+    if not out["explicit_unit"]:
+        out["dimension"], out["unit"] = "unknown", ""
     out["error"] = "uninterpretable_value"
     return out
 

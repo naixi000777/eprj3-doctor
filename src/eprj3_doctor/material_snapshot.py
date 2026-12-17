@@ -10,10 +10,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 SNAPSHOT_SCHEMA = "eprj3-doctor.material-snapshot/v1"
+SNAPSHOT_MAX_BYTES = 16 * 1024 * 1024
 
 
 def _canonical(obj: Any) -> str:
@@ -34,12 +37,82 @@ def build_snapshot(parts: dict[str, dict], sources: list[dict]) -> dict[str, Any
     }
 
 
-def load_snapshot(path: str | Path, *, expected_sha256: str | None = None) -> dict[str, Any]:
-    """加载并校验快照哈希。expected_sha256 由调用方/CI 独立保管时强制比对（防篡改）。"""
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+def _reject_constant(token: str) -> None:
+    raise ValueError(f"物料快照不允许非有限 JSON 常量: {token}")
+
+
+def _check_local_path(raw: str | Path) -> str:
+    """在 resolve 之前拒绝 UNC、设备路径、空字节与非法类型。"""
+    try:
+        text = os.fspath(raw)
+    except TypeError as exc:
+        raise ValueError("物料快照路径必须是字符串或 Path") from exc
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("物料快照路径不能为空")
+    if "\x00" in text:
+        raise ValueError("物料快照路径含非法空字节")
+    normalized = text.replace("\\", "/")
+    # Windows UNC / 设备命名空间（\\server、//server、\\?\、\\.\、\??\）。
+    if normalized.startswith("//") or normalized.startswith("/??/") or normalized.startswith("////"):
+        raise ValueError("物料快照路径不允许 UNC 或设备路径")
+    return text
+
+
+def resolve_snapshot_path(path: str | Path, *, allowed_roots: Iterable[str | Path] | None = None) -> Path:
+    """解析快照真实路径并按调用方允许根约束；符号链接按解析后的目标判定。"""
+    raw = _check_local_path(path)
+    target = Path(raw).resolve()
+    if allowed_roots is not None:
+        roots: list[Path] = []
+        for root in allowed_roots:
+            roots.append(Path(_check_local_path(root)).resolve())
+        if not roots or not any(target.is_relative_to(root) for root in roots):
+            raise ValueError("物料快照路径越界：不在允许的资源根目录内")
+    return target
+
+
+def load_snapshot(
+    path: str | Path,
+    *,
+    expected_sha256: str | None = None,
+    allowed_roots: Iterable[str | Path] | None = None,
+    max_bytes: int = SNAPSHOT_MAX_BYTES,
+) -> dict[str, Any]:
+    """安全加载并校验快照哈希。
+
+    路径先拒绝 UNC/设备路径，resolve 后按 allowed_roots（若提供）用
+    Path.is_relative_to 判定；只读普通文件且有硬大小上限。顶层必须为对象，
+    parts 为 ``{字符串: 对象}``、sources 为对象数组，拒绝 NaN/Infinity。
+    expected_sha256 由调用方/CI 独立保管时强制比对（防篡改）。
+    """
+    if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes <= 0:
+        raise ValueError("物料快照大小上限必须是正整数")
+    target = resolve_snapshot_path(path, allowed_roots=allowed_roots)
+    if not target.exists() or not target.is_file():
+        raise ValueError("物料快照不存在或不是普通文件")
+    with target.open("rb") as fh:
+        raw = fh.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise ValueError(f"物料快照超过大小上限 {max_bytes} 字节")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("物料快照必须是 UTF-8 JSON") from exc
+    try:
+        data = json.loads(text, parse_constant=_reject_constant)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"物料快照不是合法 JSON: {exc.msg}") from exc
+    if not isinstance(data, dict):
+        raise ValueError("物料快照顶层必须是 JSON 对象")
     if data.get("schema_version") != SNAPSHOT_SCHEMA:
         raise ValueError(f"物料快照 schema 不支持: {data.get('schema_version')}")
-    parts, sources = data.get("parts", {}), data.get("sources", [])
+    parts, sources = data.get("parts"), data.get("sources")
+    if not isinstance(parts, dict) or not all(
+        isinstance(key, str) and isinstance(value, dict) for key, value in parts.items()
+    ):
+        raise ValueError("物料快照 parts 必须是 {供应商编号: 对象} 映射")
+    if not isinstance(sources, list) or not all(isinstance(item, dict) for item in sources):
+        raise ValueError("物料快照 sources 必须是对象数组")
     recomputed = snapshot_sha256(parts, sources)
     if recomputed != data.get("snapshot_sha256"):
         raise ValueError("物料快照内容哈希不符（内容被改动）")
@@ -56,22 +129,56 @@ def lookup_part(snapshot: dict[str, Any], supplier_part: str | None) -> dict | N
 
 
 def evaluate_material_spec(supplier: str | None, manufacturer: str | None,
-                           design_value: Any, part: dict | None) -> dict[str, Any]:
+                           design_value: Any, part: dict | None, *,
+                           rel_tol: Decimal | float | str | None = None) -> dict[str, Any]:
     """权威物料规格判定（供 Studio/MCP/HTML 复用，与断言同语义）。
 
-    返回 correspondence / value_match / overall（pass/fail/inconclusive）+ reason。
+    返回 correspondence / value_match / overall（pass/fail/inconclusive）+ reason，
+    以及规范化比较明细与 evidence。设计断言直接使用本函数，不得另写一套判定。
+
+    可信性规则：
+    - 可信快照缺少 manufacturer_part 键、值为 null 或空白串时，无法确认采购型号；
+      设计侧有 MPN → INCONCLUSIVE / trusted_manufacturer_part_missing；
+      设计侧无 MPN → INCONCLUSIVE / manufacturer_part_missing。
+    - 只有双方 MPN 均存在且对应、物料值可解释且等于设计值，才可 PASS。
+    - 任何缺失可信来源或设计侧证据不足均保持 INCONCLUSIVE，不把缺省当真值。
     """
     from .electrical_value import compare_electrical
-    if part is None:
+    if not isinstance(part, dict):
         return {"overall": "inconclusive", "reason": "no_trusted_source_for_supplier",
-                "correspondence": "unknown", "value_match": "unknown"}
+                "correspondence": "unknown", "value_match": "unknown",
+                "compare_status": None, "supplier_part": supplier,
+                "design_manufacturer_part": manufacturer, "design_value": design_value,
+                "trusted_manufacturer_part": None, "trusted_value": None,
+                "source_url": None, "queried_at": None,
+                "design_dimension": None, "material_dimension": None, "evidence": []}
+
+    def _present(value: Any) -> bool:
+        if value is None:
+            return False
+        if isinstance(value, str):
+            return value.strip() != ""
+        return True
+
+    raw_trusted_mpn = part.get("manufacturer_part")
+    trusted_mpn_present = _present(raw_trusted_mpn)
+    trusted_mpn = raw_trusted_mpn.strip() if isinstance(raw_trusted_mpn, str) and trusted_mpn_present else (
+        raw_trusted_mpn if trusted_mpn_present else None
+    )
+    design_mpn_present = _present(manufacturer)
+    trusted_value = part.get("value")
+    source_url = part.get("source_url")
+    queried_at = part.get("queried_at")
+
     correspondence = "unknown"
-    if manufacturer and part.get("manufacturer_part"):
-        correspondence = "match" if part["manufacturer_part"] == manufacturer else "mismatch"
-    elif not manufacturer:
+    if design_mpn_present and trusted_mpn_present:
+        correspondence = (
+            "match" if str(manufacturer).strip() == str(trusted_mpn).strip() else "mismatch"
+        )
+    elif not design_mpn_present:
         correspondence = "missing"
     cat_dim = {"resistor": "resistance", "capacitor": "capacitance", "inductor": "inductance"}.get(part.get("category"))
-    cmp = compare_electrical(part.get("value"), design_value, context_category=cat_dim)
+    cmp = compare_electrical(trusted_value, design_value, context_category=cat_dim, rel_tol=rel_tol)
     if cmp["status"] == "equal":
         value_match = "match"
     elif cmp["status"] in ("not_equal", "dimension_mismatch"):
@@ -80,16 +187,25 @@ def evaluate_material_spec(supplier: str | None, manufacturer: str | None,
         value_match = "uninterpretable"
     if correspondence == "mismatch":
         overall, reason = "fail", "supplier_manufacturer_mismatch"
-    elif correspondence == "missing":
+    elif not design_mpn_present:
         overall, reason = "inconclusive", "manufacturer_part_missing"
+    elif not trusted_mpn_present:
+        overall, reason = "inconclusive", "trusted_manufacturer_part_missing"
     elif value_match == "mismatch":
         overall, reason = "fail", "material_dimension_mismatch" if cmp["status"] == "dimension_mismatch" else "material_value_mismatch"
     elif value_match == "uninterpretable":
         overall, reason = "inconclusive", "value_uninterpretable"
     else:
         overall, reason = "pass", "procurement_spec_matches_design"
+    evidence = [{
+        "kind": "material_spec", "supplier_part": supplier,
+        "trusted_manufacturer_part": trusted_mpn, "trusted_value": trusted_value,
+        "source_url": source_url, "queried_at": queried_at,
+    }]
     return {"overall": overall, "reason": reason, "correspondence": correspondence,
             "value_match": value_match, "compare_status": cmp["status"],
-            "trusted_manufacturer_part": part.get("manufacturer_part"),
-            "trusted_value": part.get("value"), "source_url": part.get("source_url"),
-            "queried_at": part.get("queried_at")}
+            "supplier_part": supplier, "design_manufacturer_part": manufacturer,
+            "design_value": design_value, "trusted_manufacturer_part": trusted_mpn,
+            "trusted_value": trusted_value, "source_url": source_url,
+            "queried_at": queried_at, "design_dimension": cmp["actual"]["dimension"],
+            "material_dimension": cmp["expected"]["dimension"], "evidence": evidence}

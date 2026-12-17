@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from .baseline import inspect_baseline, load_baseline
-from .design_tests import _load_config_for_ir, run_design_tests, validate_spec
+from .design_tests import _load_config_for_ir, load_spec_file, loads_spec_json, run_design_tests, validate_spec
 from .fix_contract import semantic_diff, verify_fix
 from .project_parser import parse_eprj3_project
 from .coverage import build_coverage
@@ -40,10 +40,11 @@ def _ok(structured: dict[str, Any]) -> dict[str, Any]:
 def _load_spec(arguments: dict[str, Any]) -> dict[str, Any]:
     spec = arguments.get("spec")
     if isinstance(spec, dict):
-        return spec
+        # 宿主可能已用宽松 JSON 解析过请求；这里再做一次严格常量检查，拒绝 NaN/Infinity。
+        return loads_spec_json(json.dumps(spec, ensure_ascii=False))
     sp = arguments.get("spec_path")
     if isinstance(sp, str) and sp.strip():
-        return json.loads(_guard(sp).read_text(encoding="utf-8"))
+        return load_spec_file(_guard(sp))
     raise ValueError("必须提供 spec（对象）或 spec_path（文件路径）")
 
 
@@ -56,6 +57,37 @@ def _resource_root(arguments: dict[str, Any]) -> str | None:
     if isinstance(sp, str) and sp.strip():
         return str(_guard(sp).parent)
     return None
+
+
+def _validate_relative_snapshot_ref(raw: Any) -> str:
+    """MCP 物料快照只接受资源根内的相对路径；拒绝绝对/盘符/UNC/设备/..。"""
+    if not isinstance(raw, str) or not raw.strip() or "\x00" in raw:
+        raise ValueError("material_snapshot 必须是非空相对路径")
+    normalized = raw.replace("\\", "/")
+    if (normalized.startswith("/") or normalized.startswith("//")
+            or (len(normalized) >= 2 and normalized[1] == ":" and normalized[0].isalpha())
+            or normalized.startswith("??/")):
+        raise ValueError("MCP 物料快照拒绝绝对路径、UNC 或设备路径")
+    if any(part == ".." for part in normalized.split("/")):
+        raise ValueError("MCP 物料快照拒绝包含 '..' 的路径穿越")
+    return raw
+
+
+def _prepare_spec(arguments: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
+    """加载/规范化 MCP 规格并校验物料快照引用；解析后仍由 load_snapshot(allowed_roots) 再守。"""
+    from .design_tests import resolve_spec_resources
+    spec = _load_spec(arguments)
+    root = _resource_root(arguments)
+    tests = spec.get("tests") if isinstance(spec, dict) else None
+    refs = [t.get("material_snapshot") for t in (tests or [])
+            if isinstance(t, dict) and t.get("material_snapshot") is not None]
+    if refs:
+        if not isinstance(root, str) or not root:
+            raise ValueError("内联规格使用 material_snapshot 时必须显式提供 resource_root")
+        for ref in refs:
+            _validate_relative_snapshot_ref(ref)
+        spec = resolve_spec_resources(spec, root)
+    return spec, root
 
 
 def _load_baseline_for(arguments: dict[str, Any], spec: dict | None) -> dict | None:
@@ -88,22 +120,20 @@ def _tool_validate_test_spec(arguments: dict[str, Any]) -> dict[str, Any]:
 
 
 def _tool_run_design_tests(arguments: dict[str, Any]) -> dict[str, Any]:
-    from .design_tests import resolve_spec_resources
     project = _guard(arguments["project_path"])
-    spec = _load_spec(arguments)
-    spec = resolve_spec_resources(spec, _resource_root(arguments))
+    spec, root = _prepare_spec(arguments)
     if arguments.get("strict"):
         spec = {**spec, "strict": True}
     baseline = _load_baseline_for(arguments, spec)
     ir = parse_eprj3_project(project).to_dict()
     result = run_design_tests(spec, ir, baseline=baseline, profile=arguments.get("profile"),
                               expected_baseline_sha256=arguments.get("expected_baseline_sha256"),
-                              expected_baseline_full_sha256=arguments.get("expected_baseline_full_sha256"))
+                              expected_baseline_full_sha256=arguments.get("expected_baseline_full_sha256"),
+                              allowed_material_roots=[root] if root else None)
     return _ok(result)
 
 
 def _tool_compare_designs(arguments: dict[str, Any]) -> dict[str, Any]:
-    from .design_tests import resolve_spec_resources
     before = _guard(arguments["before_path"])
     after = _guard(arguments["after_path"])
     b_ir = parse_eprj3_project(before).to_dict()
@@ -125,12 +155,12 @@ def _tool_compare_designs(arguments: dict[str, Any]) -> dict[str, Any]:
     vf = verify_fix(b_rep, a_rep, before_ir=b_ir, after_ir=a_ir, context_before=ctx_b, context_after=ctx_a)
     out: dict[str, Any] = {"semantic_diff": sd, "verified_fix": vf}
     if arguments.get("spec") or arguments.get("spec_path"):
-        spec = _load_spec(arguments)
-        spec = resolve_spec_resources(spec, _resource_root(arguments))
+        spec, root = _prepare_spec(arguments)
         baseline = _load_baseline_for(arguments, spec)
         out["design_tests"] = run_design_tests(spec, a_ir, baseline=baseline, before_ir=b_ir, profile=arguments.get("profile"),
                                                expected_baseline_sha256=arguments.get("expected_baseline_sha256"),
-                                               expected_baseline_full_sha256=arguments.get("expected_baseline_full_sha256"))
+                                               expected_baseline_full_sha256=arguments.get("expected_baseline_full_sha256"),
+                                               allowed_material_roots=[root] if root else None)
     return _ok(out)
 
 
@@ -162,10 +192,11 @@ def _tool_explain_test_failure(arguments: dict[str, Any]) -> dict[str, Any]:
     result = arguments.get("result")
     if not isinstance(result, dict):
         project = _guard(arguments["project_path"])
-        spec = _load_spec(arguments)
+        spec, root = _prepare_spec(arguments)
         baseline = _load_baseline_for(arguments, spec)
         ir = parse_eprj3_project(project).to_dict()
-        result = run_design_tests(spec, ir, baseline=baseline)
+        result = run_design_tests(spec, ir, baseline=baseline,
+                                  allowed_material_roots=[root] if root else None)
     results = result.get("results", [])
     tid = arguments.get("test_id")
     target = None
@@ -214,10 +245,19 @@ def _tool_review_component(arguments: dict[str, Any]) -> dict[str, Any]:
         baseline_ir = parse_eprj3_project(_guard(arguments["baseline_project_path"])).to_dict()
     rev = review_component(attach_bom(ir, rep.get("bom", [])), arguments["designator"],
                            arguments.get("board"), baseline_ir=baseline_ir)
-    if arguments.get("material_snapshot") and rev.get("found"):
+    snapshot_ref = arguments.get("material_snapshot")
+    if snapshot_ref is not None:
+        _validate_relative_snapshot_ref(snapshot_ref)
+    if snapshot_ref and rev.get("found"):
         try:
             from .material_snapshot import load_snapshot, lookup_part, evaluate_material_spec
-            snap = load_snapshot(_guard(arguments["material_snapshot"]))
+            rr = arguments.get("resource_root")
+            if isinstance(rr, str) and rr.strip():
+                root = _guard(rr)
+            else:
+                proj = _guard(arguments["project_path"])
+                root = proj if proj.is_dir() else proj.parent
+            snap = load_snapshot(_guard(str(root / snapshot_ref)), allowed_roots=[root])
             supplier = rev["pcb"].get("supplier_part") or rev["schematic"].get("supplier_part")
             manufacturer = rev["pcb"].get("manufacturer_part") or rev["schematic"].get("manufacturer_part")
             design_value = rev["pcb"].get("value") or rev["schematic"].get("value")
@@ -321,7 +361,8 @@ DESIGN_TOOLS: list[dict[str, Any]] = [
                                        "board": {"type": "string"},
                                        "profile": {"type": "string"},
                                        "baseline_project_path": {"type": "string", "description": "基线工程（计算物料变更风险）"},
-                                       "material_snapshot": {"type": "string", "description": "本地可信物料快照路径"}},
+                                       "material_snapshot": {"type": "string", "description": "资源根内的可信物料快照相对路径（拒绝绝对路径与..）"},
+                                       "resource_root": {"type": "string", "description": "物料快照相对路径的允许资源根（默认取 project_path 目录）"}},
                         "required": ["project_path", "designator"]},
         "outputSchema": {"type": "object", "properties": {
             "found": {"type": "boolean"}, "schematic": {"type": "object"}, "pcb": {"type": "object"},

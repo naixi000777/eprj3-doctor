@@ -23,58 +23,46 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from .rules_config import PROJECT_CONFIG_FILENAME
+from .rules_config import PROJECT_CONFIG_FILENAME, rule_enabled
 
 COVERAGE_SCHEMA_VERSION = "eprj3-doctor.coverage/v1"
 
 
-def _rule_support(ir: dict[str, Any], rule_key: str) -> tuple[int, str, bool]:
+def _rule_support(
+    ir: dict[str, Any], rule_key: str, rcfg: dict[str, Any] | None = None
+) -> tuple[int, str, bool]:
     """返回 (objects_checked, na_reason, force_na)。
 
     force_na=True 表示无论对象数多少都判 na（如 E005/W003 在无 PCB 文档时）。
     objects_checked 为该规则实际检查的对象数；na_reason 在 na 时写明缺哪类支持对象。
     """
-    sch = ir.get("schematics", {})
-    pages = sch.get("pages", [])
-    sch_comps = sch.get("components", [])
-    sch_devices = [c for c in sch_comps if c.get("kind") == "device"]
     pcb = ir.get("pcb", {})
-    pcb_comps = pcb.get("components", [])
-    pads = pcb.get("pads", [])
-    tracks = pcb.get("tracks", [])
-    silks = pcb.get("silkscreens", [])
     pcb_docs = pcb.get("documents", [])
-    nets = ir.get("nets", [])
-    pins_count = sum(len(p.get("pins", [])) for p in pages)
-    line_arc = [t for t in tracks if t.get("type") in ("LINE", "ARC")]
-    comps_count = len(sch_devices) + len(pcb_comps)
+    if rule_key == "sch_pcb_consistency" and not pcb_docs:  # E005：无 PCB 文档不检查
+        return 0, "无 PCB 文档（纯原理图工程不检查一致性）", True
+    if rule_key == "board_outline_missing" and not pcb_docs:  # W003
+        return 0, "无 PCB 文档", True
 
-    if rule_key == "unconnected_net_or_pin":  # E001: pins + pads
-        return pins_count + len(pads), "无原理图引脚或 PCB 焊盘", False
-    if rule_key == "duplicate_or_missing_designator":  # E002: components
-        return comps_count, "无原理图器件或 PCB 元件", False
-    if rule_key == "missing_footprint":  # E003: components
-        return comps_count, "无原理图器件或 PCB 元件", False
-    if rule_key == "silkscreen_clearance":  # W001: silks
-        return len(silks), "无丝印对象", False
-    if rule_key == "track_width_current":  # E004: tracks（实际判 LINE/ARC）
-        return len(line_arc), "无 LINE/ARC 走线", False
-    if rule_key == "bom_and_lcsc_part":  # W002: devices（BOM 对象=原理图器件）
-        return len(sch_devices), "无原理图器件（BOM 对象）", False
-    if rule_key == "sch_pcb_consistency":  # E005: components，无 PCB 文档不检查
-        if not pcb_docs:
-            return 0, "无 PCB 文档（纯原理图工程不检查一致性）", True
-        return comps_count, "无原理图器件或 PCB 元件", False
-    if rule_key == "board_outline_missing":  # W003: pcb docs
-        if not pcb_docs:
-            return 0, "无 PCB 文档", True
-        return len(pcb_docs), "无 PCB 文档", False
-    if rule_key == "clearance":  # E006: pads + tracks
-        return len(pads) + len(tracks), "无焊盘或走线导体", False
-    if rule_key == "annular_ring":  # W004: pads + tracks（含 VIA）
-        return len(pads) + len(tracks), "无焊盘或过孔", False
-    if rule_key == "testpoint_coverage":  # W005: nets
-        return len(nets), "无网络", False
+    from .rules import rule_objects_checked
+
+    count = rule_objects_checked(ir, rule_key, rcfg or {})
+    if count > 0:
+        return count, "已执行", False
+    reasons = {
+        "unconnected_net_or_pin": "无实际参与检查的未标记 NC 原理图引脚或需检查的 PCB 焊盘",
+        "duplicate_or_missing_designator": "无原理图器件或 PCB 元件",
+        "missing_footprint": "无原理图器件或 PCB 元件（或均应 Convert to PCB=no 而不检查）",
+        "silkscreen_clearance": "无丝印对象",
+        "track_width_current": "无 LINE/ARC 走线",
+        "bom_and_lcsc_part": "无纳入 BOM 的原理图器件",
+        "sch_pcb_consistency": "无可比较的已确认板归属器件（关联未知对象不参与比较）",
+        "board_outline_missing": "无 PCB 文档",
+        "clearance": "无同导电层（1/2/12）且已知网络的 LINE 走线候选（E006 不覆盖焊盘/ARC/VIA/无网络走线）",
+        "annular_ring": "无同心圆形孔候选（需电镀圆焊盘带圆孔或直径完整的 VIA；纯 SMD 表贴不执行）",
+        "testpoint_coverage": "无带焊盘且匹配 net_patterns 的网络候选",
+    }
+    if rule_key in reasons:
+        return 0, reasons[rule_key], False
     # 配置中出现但规则引擎未实现的规则键：如实判 na，不冒充已执行。
     return 0, "规则引擎未实现该规则键", True
 
@@ -86,7 +74,7 @@ def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, di
         if not isinstance(rcfg, dict):
             rcfg = {}
         rule_id = str(rcfg.get("id", ""))
-        if rcfg.get("enabled", True) is False:
+        if not rule_enabled(rcfg, default=(key != "testpoint_coverage")):
             rules[key] = {
                 "rule_id": rule_id,
                 "status": "disabled",
@@ -94,7 +82,7 @@ def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, di
                 "objects_checked": 0,
             }
             continue
-        count, na_reason, force_na = _rule_support(ir, key)
+        count, na_reason, force_na = _rule_support(ir, key, rcfg)
         if force_na or count == 0:
             rules[key] = {
                 "rule_id": rule_id,
@@ -102,6 +90,10 @@ def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, di
                 "reason": na_reason,
                 "objects_checked": 0,
             }
+            # NA 也要披露有限 DFM 子集边界：无候选 ≠ 完整 DFM/DRC 通过。
+            if key in _DFM_SCOPE_NOTES:
+                rules[key]["scope_note"] = _DFM_SCOPE_NOTES[key]
+                rules[key]["full_drc_equivalent"] = False
         else:
             assoc = (ir.get("board_association") or {}).get("unknown") or []
             reason = "已执行"
@@ -170,7 +162,8 @@ def _effective_config(
     disabled_rules = sorted(
         key
         for key, rcfg in cfg.get("rules", {}).items()
-        if isinstance(rcfg, dict) and rcfg.get("enabled", True) is False
+        if isinstance(rcfg, dict)
+        and not rule_enabled(rcfg, default=(key != "testpoint_coverage"))
     )
     return {
         "profile": effective_profile if isinstance(effective_profile, str) else None,
@@ -198,10 +191,25 @@ def build_coverage(
     discovered = int(stats.get("documents_discovered", 0))
     parsed = int(stats.get("documents_parsed", 0))
     recognized = int(stats.get("records_recognized", 0))
+    head_errors = int(stats.get("head_parse_error_records", 0) or 0)
+    payload_errors = int(stats.get("payload_parse_error_records", 0) or 0)
+    malformed_lines = int(stats.get("malformed_record_lines", 0) or 0)
+    parse_errors = int(
+        stats.get("parse_error_records", head_errors + payload_errors + malformed_lines) or 0
+    )
 
     if parsed == 0 or recognized == 0:
         status = "MINIMAL"
-    elif parsed == discovered and not unknown and not skipped and not warnings and not assoc_unknown:
+    elif (
+        parsed == discovered
+        and not unknown
+        and not skipped
+        and not warnings
+        and not assoc_unknown
+        and head_errors == 0
+        and payload_errors == 0
+        and parse_errors == 0
+    ):
         status = "FULL"
     else:
         status = "PARTIAL"
@@ -213,7 +221,10 @@ def build_coverage(
         "records_encountered": int(stats.get("records_encountered", 0)),
         "records_recognized": recognized,
         "unknown_record_types": dict(unknown),
-        "head_parse_error_records": int(stats.get("head_parse_error_records", 0)),
+        "head_parse_error_records": head_errors,
+        "payload_parse_error_records": payload_errors,
+        "malformed_record_lines": malformed_lines,
+        "parse_error_records": parse_errors,
         "deleted_records": int(stats.get("deleted_records", 0)),
         "overridden_records": int(stats.get("overridden_records", 0)),
         "parse_warnings_count": len(warnings),

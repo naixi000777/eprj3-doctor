@@ -71,10 +71,17 @@ def _is_explicit_empty(v: Any) -> bool:
 
 
 def _device_attrs(comp: dict | None, devices: dict) -> dict:
-    if not comp:
+    if not comp or not isinstance(devices, dict):
         return {}
-    dev = devices.get(comp.get("device_uuid") or {}) or {}
-    return dev.get("attributes") or {}
+    device_uuid = comp.get("device_uuid")
+    # 缺失/空/非字符串绑定没有可查询的器件库条目；绝不能用 {} 作为 dict key。
+    if not isinstance(device_uuid, str) or not device_uuid:
+        return {}
+    dev = devices.get(device_uuid)
+    if not isinstance(dev, dict):
+        return {}
+    attrs = dev.get("attributes")
+    return attrs if isinstance(attrs, dict) else {}
 
 
 def _raw_sources(comp: dict | None, devices: dict) -> dict[str, dict[str, Any]]:
@@ -145,6 +152,16 @@ def resolve_component_identity(comp: dict | None, devices: dict, *, side: str | 
                 "kind": "embedded_vs_instance_attr", "field": field,
                 "embedded_attr": e_v, "instance_attr": i_v,
                 "resolved": effective[field], "resolved_source": sources[field + "_source"],
+            })
+        elif _present(e_v) and _is_explicit_empty(i_v):
+            # 实例显式空串优先于内嵌快照：effective 为 null（不继承），
+            # 但被清空的旧内嵌值必须作为结构化来源冲突保留，不能静默丢弃。
+            conflicts.append({
+                "kind": "embedded_vs_instance_attr", "field": field,
+                "embedded_attr": e_v, "instance_attr": i_v,
+                "resolved": effective[field], "resolved_source": sources[field + "_source"],
+                "explicit_empty": True,
+                "reason": "instance_attr_explicit_empty_overrides_embedded",
             })
     # 2) 器件绑定残留：固定采购身份器件的库采购身份与有效实例采购身份不一致。
     #    仅比较采购身份字段（供应商编号/制造商型号）；纯标称值变化属采购一致性风险（另行标记），

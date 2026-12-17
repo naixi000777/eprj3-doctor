@@ -1,8 +1,12 @@
 """V3 日志文档逐行解析与最终一致性状态还原引擎。
 
-每条记录由 `||` 分隔外层一致性元数据与内层图元载荷，行尾通常带 `|`：
+每条记录由 `||` 分隔外层一致性元数据与内层图元载荷，行尾通常带一个记录终止 `|`：
     {"type":"TYPE","id":"ID","ticket":1}||{"key":"value"}|
-当内层为空字符串（如 `{"type":"ATTR","id":"e1","ticket":2}|||`）时，表示删除该图元。
+当内层为空字符串时表示删除该图元。官方落盘同时存在两种等价墓碑形态：
+`{"type":"ATTR","id":"e1","ticket":2}|||`（空载荷 + 记录终止符）以及
+`{"type":"ATTR","id":"e1","ticket":2}||`（空载荷，无记录终止符）。
+因此必须先识别外层 `||`，再仅消费一个记录终止 `|`，不能把 `head||` 末尾的
+分隔符误当成记录终止符剥离，否则会把合法墓碑误报为坏 JSON 头。
 """
 
 from __future__ import annotations
@@ -40,6 +44,10 @@ class LogRecord:
     data: Any
     has_separator: bool
     parse_error: str | None = None
+    # 分项错误（均同时汇总到 parse_error）；coverage 需要分别披露头/载荷/畸形行。
+    head_error: str | None = None
+    payload_error: str | None = None
+    malformed_error: str | None = None
 
     @property
     def is_deleted(self) -> bool:
@@ -58,6 +66,10 @@ class ResolvedAtom:
     deleted: bool
     winner: LogRecord
     history_count: int = 1
+    # 仅出现带 parse_error 的候选、没有任何合法版本时：对象隔离，不参与规则检查。
+    quarantined: bool = False
+    # 被拒绝的带错候选（不覆盖上一合法 winner），供追溯。
+    rejected_records: list[LogRecord] = field(default_factory=list)
 
 
 @dataclass(slots=True)
@@ -78,7 +90,7 @@ class DocumentSection:
         """返回未被删除的最终有效图元列表，可按 type 过滤。"""
         result: list[ResolvedAtom] = []
         for atom in self.atoms:
-            if atom.deleted:
+            if atom.deleted or atom.quarantined:
                 continue
             if atom_type is not None and atom.type != atom_type:
                 continue
@@ -92,40 +104,54 @@ def parse_log_line(raw_line: str, index: int, file_line: int) -> LogRecord | Non
     if not line.strip():
         return None
 
-    # 去除协议规定的行尾分隔符 '|'
-    if line.endswith("|"):
-        line = line[:-1]
-
+    # 先定位外层分隔符 `||`，再仅从内层尾部消费一个记录终止 `|`。
+    # 这样 `head||` 与 `head|||` 都得到 data_raw == ""，且不会破坏 `head||` 的外层头。
     sep_idx = line.find("||")
     has_separator = sep_idx >= 0
-    head_str = line[:sep_idx] if has_separator else line
-    data_raw = line[sep_idx + 2 :] if has_separator else ""
+    if has_separator:
+        head_str = line[:sep_idx]
+        payload_with_terminator = line[sep_idx + 2 :]
+        data_raw = payload_with_terminator[:-1] if payload_with_terminator.endswith("|") else payload_with_terminator
+    else:
+        head_str = line
+        data_raw = ""
 
-    parse_error: str | None = None
+    head_error: str | None = None
+    payload_error: str | None = None
+    malformed_error: str | None = None
     head: dict[str, Any] | None = None
     try:
         parsed_head = json.loads(head_str)
         if isinstance(parsed_head, dict):
             head = parsed_head
         else:
-            parse_error = "外层记录头不是 JSON 对象"
+            head_error = "外层记录头不是 JSON 对象"
     except json.JSONDecodeError as exc:
-        parse_error = f"外层记录头 JSON 解析失败: {exc.msg}"
+        head_error = f"外层记录头 JSON 解析失败: {exc.msg}"
 
-    raw_type = head.get("type") if head else None
+    if not has_separator:
+        malformed_error = "记录缺少外层分隔符 ||"
+
+    raw_type = head.get("type") if head is not None else None
+    if head is not None and (not isinstance(raw_type, str) or not raw_type.strip()):
+        malformed_error = (
+            f"{malformed_error}; 外层记录头缺少有效 type" if malformed_error else "外层记录头缺少有效 type"
+        )
     rec_type = normalize_record_type(raw_type) if isinstance(raw_type, str) else ""
-    rec_id = head.get("id") if head and isinstance(head.get("id"), str) else ""
-    raw_ticket = head.get("ticket") if head else None
+    rec_id = head.get("id") if head is not None and isinstance(head.get("id"), str) else ""
+    raw_ticket = head.get("ticket") if head is not None else None
     ticket = raw_ticket if isinstance(raw_ticket, int) and not isinstance(raw_ticket, bool) else None
-    client = head.get("client") if head and isinstance(head.get("client"), str) else None
+    client = head.get("client") if head is not None and isinstance(head.get("client"), str) else None
 
     data: Any = None
     if data_raw != "":
         try:
             data = json.loads(data_raw)
         except json.JSONDecodeError as exc:
-            err = f"内层载荷 JSON 解析失败: {exc.msg}"
-            parse_error = f"{parse_error}; {err}" if parse_error else err
+            payload_error = f"内层载荷 JSON 解析失败: {exc.msg}"
+
+    errors = [e for e in (head_error, payload_error, malformed_error) if e]
+    parse_error = "; ".join(errors) if errors else None
 
     return LogRecord(
         index=index,
@@ -139,6 +165,9 @@ def parse_log_line(raw_line: str, index: int, file_line: int) -> LogRecord | Non
         data=data,
         has_separator=has_separator,
         parse_error=parse_error,
+        head_error=head_error,
+        payload_error=payload_error,
+        malformed_error=malformed_error,
     )
 
 
@@ -159,12 +188,41 @@ def _is_preferred(candidate: LogRecord, current: LogRecord, doc_client: str) -> 
 
 
 def _resolve_section_atoms(records: list[LogRecord], doc_client: str) -> tuple[list[ResolvedAtom], bool]:
-    """对单个文档段执行最终一致性归并，并检查 DELETE_DOC 状态。"""
+    """对单个文档段执行最终一致性归并，并检查 DELETE_DOC 状态。
+
+    fail-closed 候选规则：
+    - 带 parse_error 的候选绝不成为可用 winner，也不覆盖上一合法版本；
+    - 只有非法候选时原子标记 quarantined，active_atoms() 不返回它；
+    - 后续出现合法候选时可替换隔离态（低 ticket 的合法旧版本也比坏候选可靠）；
+    - 被拒绝的非法候选保留在 rejected_records，记录本身仍由 coverage 计入错误。
+    """
     doc_deleted = False
     ordered_keys: list[tuple[str, str]] = []
     atoms_by_key: dict[tuple[str, str], ResolvedAtom] = {}
 
     for rec in records:
+        if rec.parse_error is not None:
+            atom_id = rec.id if rec.id else f"__invalid_{rec.index}"
+            key = (rec.type or "__invalid__", atom_id)
+            existing = atoms_by_key.get(key)
+            if existing is None:
+                atoms_by_key[key] = ResolvedAtom(
+                    key=key,
+                    type=rec.type or "__invalid__",
+                    id=atom_id,
+                    data=None,
+                    deleted=False,
+                    winner=rec,
+                    history_count=1,
+                    quarantined=True,
+                    rejected_records=[rec],
+                )
+                ordered_keys.append(key)
+            else:
+                existing.history_count += 1
+                existing.rejected_records.append(rec)
+                # 坏候选永远不替换 winner（即使 ticket 更高）；原状态保持。
+            continue
         if rec.type == "DOCHEAD" or rec.type == "EDIT_HEAD":
             continue
         if rec.type == "DELETE_DOC":
@@ -189,6 +247,12 @@ def _resolve_section_atoms(records: list[LogRecord], doc_client: str) -> tuple[l
             ordered_keys.append(key)
         else:
             existing.history_count += 1
+            if existing.quarantined:
+                existing.winner = rec
+                existing.data = rec.data
+                existing.deleted = rec.is_deleted
+                existing.quarantined = False
+                continue
             if _is_preferred(rec, existing.winner, doc_client):
                 existing.winner = rec
                 existing.data = rec.data
@@ -213,7 +277,7 @@ def parse_log_text(text: str) -> list[DocumentSection]:
     pending_edit_heads: list[LogRecord] = []
 
     for rec in records:
-        if rec.type == "DOCHEAD":
+        if rec.type == "DOCHEAD" and rec.parse_error is None:
             payload = rec.data if isinstance(rec.data, dict) else {}
             doc_type = payload.get("docType") if isinstance(payload.get("docType"), str) else ""
             uuid = payload.get("uuid") if isinstance(payload.get("uuid"), str) else ""
@@ -231,7 +295,7 @@ def parse_log_text(text: str) -> list[DocumentSection]:
             continue
 
         if current is None:
-            if rec.type == "EDIT_HEAD":
+            if rec.type == "EDIT_HEAD" and rec.parse_error is None:
                 pending_edit_heads.append(rec)
                 continue
             current = DocumentSection(

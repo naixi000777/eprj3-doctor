@@ -27,6 +27,8 @@ from .baseline import create_baseline, inspect_baseline, load_baseline
 from .coverage import build_coverage
 from .design_tests import (
     generate_candidate_tests,
+    load_spec_file,
+    loads_spec_json,
     run_design_tests,
     validate_spec,
 )
@@ -37,6 +39,31 @@ from .rules_config import load_rules_config
 
 _STATIC_DIR = Path(__file__).resolve().parent / "studio_static"
 _MAX_BODY = 8 * 1024 * 1024  # 8MB
+# Studio 页面的脚本全部来自同源外部模块（无内联脚本、无 eval）。
+# 样式保留 'unsafe-inline'：现有画布/检查器会动态设置 style 属性，直接收紧会破坏可视化；
+# 脚本与对象边界仍由本策略、同源静态服务和动态文本转义三层约束。
+STUDIO_CSP = (
+    "default-src 'none'; script-src 'self'; "
+    "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+    "font-src 'self'; connect-src 'self'; object-src 'none'; "
+    "base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+)
+
+
+def _resolve_static_file(base: Path, rel: str) -> Path | None:
+    """在静态根目录内解析文件；拒绝目录穿越与同前缀兄弟目录。
+
+    resolve() 同时消除 ``..``、Windows 反斜杠与符号链接；随后用
+    Path.is_relative_to 做真实目录包含判断（不能比较字符串前缀）。
+    """
+    root = base.resolve()
+    try:
+        target = (root / rel).resolve()
+        if not target.is_relative_to(root) or not target.is_file():
+            return None
+    except (OSError, ValueError):
+        return None
+    return target
 
 
 def _spec_sha256(spec: dict | None) -> str | None:
@@ -52,7 +79,8 @@ class StudioState:
 
     def __init__(self, project: str | Path, *, compare: str | Path | None = None,
                  spec_path: str | Path | None = None, baseline_path: str | Path | None = None,
-                 profile: str | None = None, config_path: str | Path | None = None):
+                 profile: str | None = None, config_path: str | Path | None = None,
+                 material_snapshot_path: str | Path | None = None):
         self.lock = threading.Lock()
         self.profile = profile
         self.config_path = config_path
@@ -66,8 +94,7 @@ class StudioState:
         self.spec: dict | None = None
         if self.spec_path and self.spec_path.is_file():
             from .design_tests import resolve_spec_resources
-            self.spec = resolve_spec_resources(
-                json.loads(self.spec_path.read_text(encoding="utf-8")), self.spec_path.parent)
+            self.spec = resolve_spec_resources(load_spec_file(self.spec_path), self.spec_path.parent)
         self.results: dict | None = None
         # 结果对应的规格指纹；保存/切换规格后失效，导出据此重算（rc3-win2 P0-2）
         self.results_spec_sha256: str | None = None
@@ -77,11 +104,49 @@ class StudioState:
             load_rules_config(config_path, profile=profile, project_dir=after_parsed.project_dir)
             if after_parsed else self.cfg
         )
+        # 物料快照只能在启动时作为受管配置指定；HTTP GET 参数绝不参与本机路径解析。
+        self.material_snapshot_path: Path | None = None
+        self.material_snapshot_root: Path | None = None
+        if material_snapshot_path is not None:
+            from .material_snapshot import resolve_snapshot_path
+            managed = resolve_snapshot_path(material_snapshot_path)
+            self.material_snapshot_path = managed
+            self.material_snapshot_root = managed.parent
+        else:
+            bundled = (Path(__file__).resolve().parents[2] / "docs" / "rc3"
+                       / "evidence" / "material-snapshot" / "lcsc-resistors.json")
+            if bundled.is_file():
+                resolved = bundled.resolve()
+                self.material_snapshot_path = resolved
+                self.material_snapshot_root = resolved.parent
 
     def _coverage(self, ir: dict) -> dict:
         cfg = self.after_cfg if self.after_ir is not None and ir is self.after_ir else self.cfg
         report = run_rules(ir, cfg)
         return build_coverage(ir, cfg, report, profile=self.profile, config_path=self.config_path)
+
+    def review_component(self, designator: str, board: str | None = None) -> dict:
+        """只读器件审查；可信快照只来自启动时受管路径，坏快照显式报错。"""
+        from .component_review import review_component, attach_bom
+        with self.lock:
+            ir = self.after_ir if self.after_ir is not None else self.before_ir
+            rep = run_rules(ir, self.cfg)
+            baseline_ir = self.before_ir if self.after_ir is not None else None
+            rev = review_component(attach_bom(ir, rep.get("bom", [])), designator, board,
+                                   baseline_ir=baseline_ir)
+            if self.material_snapshot_path is not None and rev.get("found"):
+                from .material_snapshot import load_snapshot, lookup_part, evaluate_material_spec
+                snap = load_snapshot(
+                    self.material_snapshot_path,
+                    allowed_roots=[self.material_snapshot_root] if self.material_snapshot_root else None,
+                )
+                supplier = rev["pcb"].get("supplier_part") or rev["schematic"].get("supplier_part")
+                manufacturer = rev["pcb"].get("manufacturer_part") or rev["schematic"].get("manufacturer_part")
+                design_value = rev["pcb"].get("value") or rev["schematic"].get("value")
+                part = lookup_part(snap, supplier)
+                rev["material_spec"] = evaluate_material_spec(supplier, manufacturer, design_value, part)
+                rev["material_spec"]["snapshot_sha256"] = snap.get("_verified_sha256")
+            return rev
 
     def _diff(self) -> dict | None:
         if self.after_ir is None:
@@ -256,6 +321,11 @@ def _make_handler(state: StudioState):
             self.send_response(200)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            if path.suffix.lower() in (".html", ".htm"):
+                self.send_header("Content-Security-Policy", STUDIO_CSP)
             self.end_headers()
             self.wfile.write(data)
 
@@ -264,7 +334,7 @@ def _make_handler(state: StudioState):
             if length < 0 or length > _MAX_BODY:
                 raise ValueError("body_too_large")
             raw = self.rfile.read(length) if length else b"{}"
-            return json.loads(raw.decode("utf-8") or "{}")
+            return loads_spec_json(raw.decode("utf-8") or "{}")
 
         def do_GET(self):
             if not self._host_ok():
@@ -286,34 +356,16 @@ def _make_handler(state: StudioState):
                 return self._send_json(out)
             if path == "/api/review":
                 from urllib.parse import parse_qs
-                from .component_review import review_component, attach_bom
                 q = parse_qs(urlparse(self.path).query)
                 desig = (q.get("designator") or [None])[0]
                 if not desig:
                     return self._send_json({"error": "designator_required"}, 400)
-                ir = state.after_ir if state.after_ir is not None else state.before_ir
-                rep = run_rules(ir, state.cfg)
-                baseline_ir = state.before_ir if state.after_ir is not None else None
-                rev = review_component(attach_bom(ir, rep.get("bom", [])), desig,
-                                       (q.get("board") or [None])[0], baseline_ir=baseline_ir)
-                # 权威物料规格（本地可信快照，默认演示快照或 query 指定）
-                snap_path = (q.get("material_snapshot") or [None])[0]
-                if not snap_path:
-                    default_snap = Path(__file__).resolve().parents[2] / "docs" / "rc3" / "evidence" / "material-snapshot" / "lcsc-resistors.json"
-                    if default_snap.is_file():
-                        snap_path = str(default_snap)
-                if snap_path and rev.get("found"):
-                    try:
-                        from .material_snapshot import load_snapshot, lookup_part, evaluate_material_spec
-                        snap = load_snapshot(snap_path)
-                        supplier = rev["pcb"].get("supplier_part") or rev["schematic"].get("supplier_part")
-                        manufacturer = rev["pcb"].get("manufacturer_part") or rev["schematic"].get("manufacturer_part")
-                        design_value = rev["pcb"].get("value") or rev["schematic"].get("value")
-                        part = lookup_part(snap, supplier)
-                        rev["material_spec"] = evaluate_material_spec(supplier, manufacturer, design_value, part)
-                        rev["material_spec"]["snapshot_sha256"] = snap.get("_verified_sha256")
-                    except (ValueError, OSError) as exc:
-                        rev["material_spec"] = {"overall": "error", "reason": str(exc)}
+                try:
+                    rev = state.review_component(desig, (q.get("board") or [None])[0])
+                except (ValueError, OSError) as exc:
+                    return self._send_json(
+                        {"error": "invalid_material_snapshot", "message": str(exc)}, 400
+                    )
                 return self._send_json(rev)
             if path == "/" or path == "/index.html":
                 index = _STATIC_DIR / "index.html"
@@ -322,8 +374,8 @@ def _make_handler(state: StudioState):
                 return self._send_json({"error": "frontend_not_built"}, 500)
             if path.startswith("/static/"):
                 rel = path[len("/static/"):]
-                target = (_STATIC_DIR / rel).resolve()
-                if not str(target).startswith(str(_STATIC_DIR.resolve())) or not target.is_file():
+                target = _resolve_static_file(_STATIC_DIR, rel)
+                if target is None:
                     return self._send_json({"error": "not_found"}, 404)
                 ctype = {".js": "application/javascript", ".css": "text/css", ".svg": "image/svg+xml",
                          ".json": "application/json", ".html": "text/html"}.get(target.suffix, "application/octet-stream")
@@ -371,11 +423,12 @@ def serve_studio(
     project: str | Path, *, compare: str | Path | None = None,
     spec_path: str | Path | None = None, baseline_path: str | Path | None = None,
     port: int = 8765, profile: str | None = None, config_path: str | Path | None = None,
-    open_browser: bool = True,
+    open_browser: bool = True, material_snapshot_path: str | Path | None = None,
 ) -> int:
     """启动 Studio 本地服务（阻塞）。仅绑定 127.0.0.1。"""
     state = StudioState(project, compare=compare, spec_path=spec_path, baseline_path=baseline_path,
-                        profile=profile, config_path=config_path)
+                        profile=profile, config_path=config_path,
+                        material_snapshot_path=material_snapshot_path)
     handler = _make_handler(state)
     httpd = ThreadingHTTPServer(("127.0.0.1", port), handler)
     url = f"http://127.0.0.1:{port}"

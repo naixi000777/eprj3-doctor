@@ -19,10 +19,14 @@
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from collections import Counter
 from typing import Any
+
+from .electrical_value import parse_electrical
+from .material_identity import resolve_component_identity
 
 # 丝印平移余量（mm）：大于 rules.py 默认 pad_margin_mm=0.05，保证移动后 W001 必然消除。
 CLEARANCE_MM = 0.1
@@ -49,12 +53,20 @@ _MM_FIELDS = frozenset(
 # 角度字段（度），按 ANGLE_TOL_DEG 容差并归一化比较。
 _ANGLE_FIELDS = frozenset({"angle", "rotation"})
 
+# 语义投影版本：v2 起器件电气/采购/属性字段、来源归一后的有效身份与完整板框几何
+# 均进入 Diff。版本变化时 verification_scope.semantic_projection_version 一并变化。
+SEMANTIC_PROJECTION_VERSION = 2
+
 # 各类别参与字段级 Diff 的字段（缺失字段两侧同为 None 时不产生变化）。
 _COMPONENT_PCB_FIELDS = (
-    "designator", "device_uuid", "footprint_uuid", "layer_id", "angle", "x_mm", "y_mm",
+    "designator", "name", "device_uuid", "footprint_uuid", "footprint_title",
+    "value", "manufacturer_part", "supplier_part", "attrs", "embedded_attrs",
+    "effective_identity", "layer_id", "angle", "x_mm", "y_mm",
 )
 _COMPONENT_SCH_FIELDS = (
-    "kind", "designator", "device_uuid", "footprint_uuid", "rotation", "is_mirror", "x_mm", "y_mm",
+    "kind", "designator", "name", "device_uuid", "symbol_uuid", "footprint_uuid",
+    "value", "manufacturer_part", "supplier_part", "add_into_bom", "global_net_name",
+    "attrs", "embedded_attrs", "effective_identity", "rotation", "is_mirror", "x_mm", "y_mm",
 )
 _PAD_FIELDS = (
     "num", "component_id", "net_name", "layer_id", "pad_type", "shape", "plated",
@@ -69,6 +81,16 @@ _SILK_FIELDS = (
     "min_x_mm", "min_y_mm", "max_x_mm", "max_y_mm",
 )
 _SILK_BBOX_FIELDS = ("min_x_mm", "min_y_mm", "max_x_mm", "max_y_mm")
+
+# 需要语义归一后才比较的器件字段。
+_ELECTRICAL_VALUE_FIELDS = frozenset({"value"})
+_SEMANTIC_TEXT_FIELDS = frozenset({
+    "name", "manufacturer_part", "supplier_part", "footprint_title",
+    "add_into_bom", "global_net_name",
+})
+_ATTR_MAP_FIELDS = frozenset({"attrs", "embedded_attrs", "attributes"})
+_EFFECTIVE_IDENTITY_FIELDS = frozenset({"effective_identity"})
+_PROJECTED_COMPONENT_FIELDS = _ELECTRICAL_VALUE_FIELDS | _SEMANTIC_TEXT_FIELDS | _ATTR_MAP_FIELDS | _EFFECTIVE_IDENTITY_FIELDS
 
 
 def _boxes_overlap(
@@ -829,6 +851,126 @@ def _norm_angle(val: Any) -> float:
     return v % 360.0
 
 
+def _normalize_plain_text(value: Any) -> Any:
+    """空值/空白统一为 None；普通文本仅去首尾空白，保留大小写与内部内容。"""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        value = value.strip()
+        return value or None
+    return value
+
+
+def _canonical_electrical(value: Any) -> Any:
+    """把可解释的电气标称值规范成 dimension + Decimal 值，供语义等价比较。
+
+    仅用于比较/守护指纹；changes 中仍保留原始 before/after 文本。无法解释的值
+    退化为文本（未知单位不会被当作无量纲通过）。
+    """
+    if value is None:
+        return None
+    if isinstance(value, str) and not value.strip():
+        return None
+    parsed = parse_electrical(value)
+    decimal_value = parsed.get("value")
+    if not parsed.get("error") and decimal_value is not None and decimal_value.is_finite():
+        canonical = "0" if decimal_value == 0 else str(decimal_value.normalize())
+        return ("electrical", parsed["dimension"], canonical)
+    return ("text", _normalize_plain_text(value))
+
+
+def _canonical_attr_mapping(mapping: Any) -> dict[str, Any]:
+    """规范化属性映射：键序无关、空占位（None/""/空白/空容器）不参与语义比较。"""
+    if not isinstance(mapping, dict):
+        return {}
+    result: dict[str, Any] = {}
+    for key in sorted(mapping, key=lambda k: str(k)):
+        canonical = _canonical_attr_value(str(key), mapping[key])
+        if canonical is not None:
+            result[str(key)] = canonical
+    return result
+
+
+def _canonical_generic(value: Any) -> Any:
+    if isinstance(value, dict):
+        normalized = _canonical_attr_mapping(value)
+        return normalized or None
+    if isinstance(value, (list, tuple)):
+        normalized_list = [_canonical_generic(item) for item in value]
+        return normalized_list or None
+    if isinstance(value, str):
+        return _normalize_plain_text(value)
+    return value
+
+
+def _canonical_attr_value(key: str, value: Any) -> Any:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
+        key_l = key.strip().lower()
+        if key_l == "value":
+            return _canonical_electrical(text)
+        # DeviceName/FootprintName 等是内嵌 JSON 文本：仅改变 JSON 键序/空白不算语义变化。
+        if key_l in ("devicename", "footprintname", "symbolname") and text[:1] in "[{":
+            try:
+                parsed = json.loads(text)
+            except (TypeError, ValueError):
+                return text
+            if isinstance(parsed, (dict, list)):
+                return _canonical_generic(parsed)
+        return text
+    if isinstance(value, dict):
+        normalized = _canonical_attr_mapping(value)
+        return normalized or None
+    if isinstance(value, (list, tuple)):
+        normalized_list = [_canonical_generic(item) for item in value]
+        return normalized_list or None
+    return value
+
+
+def _normalize_semantic_field(field: str, value: Any) -> Any:
+    if field in _ATTR_MAP_FIELDS:
+        return _canonical_attr_mapping(value)
+    if field in _ELECTRICAL_VALUE_FIELDS:
+        return _canonical_electrical(value)
+    if field in _SEMANTIC_TEXT_FIELDS:
+        return _normalize_plain_text(value)
+    if field in _EFFECTIVE_IDENTITY_FIELDS:
+        identity = value if isinstance(value, dict) else {}
+        return {
+            "value": _canonical_electrical(identity.get("value")),
+            "manufacturer_part": _normalize_plain_text(identity.get("manufacturer_part")),
+            "supplier_part": _normalize_plain_text(identity.get("supplier_part")),
+        }
+    return value
+
+
+def _attr_changed_keys(before: Any, after: Any) -> set[str]:
+    b = _canonical_attr_mapping(before)
+    a = _canonical_attr_mapping(after)
+    return {key for key in set(b) | set(a) if b.get(key) != a.get(key)}
+
+
+def _project_components(items: Any, devices: Any) -> list[dict[str, Any]]:
+    """附加由实例/内嵌/器件库统一解析出的有效采购身份（不改动调用方 IR）。"""
+    projected: list[dict[str, Any]] = []
+    device_map = devices if isinstance(devices, dict) else {}
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        copy_item = dict(item)
+        try:
+            identity = resolve_component_identity(item, device_map)
+            copy_item["effective_identity"] = identity.get("effective_identity") or {}
+        except (AttributeError, TypeError, ValueError):
+            copy_item["effective_identity"] = {}
+        projected.append(copy_item)
+    return projected
+
+
 def _field_differ(field: str, before: Any, after: Any) -> bool:
     """按字段类型选择容差比较：线性 mm / 角度 / 其余精确比较。"""
     if field in _MM_FIELDS:
@@ -842,7 +984,170 @@ def _field_differ(field: str, before: Any, after: Any) -> bool:
         diff = abs(_norm_angle(before) - _norm_angle(after))
         diff = min(diff, 360.0 - diff)
         return diff > ANGLE_TOL_DEG
+    if field in _PROJECTED_COMPONENT_FIELDS:
+        return _normalize_semantic_field(field, before) != _normalize_semantic_field(field, after)
     return before != after
+
+
+def _outline_number(value: Any) -> Any:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        number = float(value)
+        return 0.0 if number == 0 else number
+    return value
+
+
+def _outline_path_signature(path: Any) -> Any:
+    """曲线/未知轮廓无离散顶点时，用规范化原始 path 保留命令与全部控制点。"""
+    if not isinstance(path, (list, tuple)):
+        return _canonical_generic(path)
+    result = []
+    for token in path:
+        if isinstance(token, str):
+            result.append(token.upper())
+        elif isinstance(token, (int, float)) and not isinstance(token, bool):
+            result.append(_outline_number(token))
+        else:
+            result.append(_canonical_generic(token))
+    return result
+
+
+def _outline_geometry_signature(outline: dict[str, Any]) -> dict[str, Any]:
+    """单个板框/片段完整几何：类型、命令、闭合状态、全部顶点（含重复点/段序）。"""
+    geometry = outline.get("geometry")
+    if not isinstance(geometry, dict):
+        path = outline.get("path")
+        if path is not None:
+            from .project_parser import _outline_path_geometry
+
+            geometry = _outline_path_geometry(path)
+        else:
+            # 兼容只提供 bbox 的最小合成 IR；完整解析 IR 始终走上方的 geometry。
+            try:
+                x1 = float(outline.get("min_x_mm") or 0)
+                y1 = float(outline.get("min_y_mm") or 0)
+                x2 = float(outline.get("max_x_mm") or 0)
+                y2 = float(outline.get("max_y_mm") or 0)
+            except (TypeError, ValueError):
+                geometry = {"kind": "unknown", "points_mm": [], "closed": False, "commands": []}
+            else:
+                geometry = {
+                    "kind": "bbox_rectangle",
+                    "points_mm": [[x1, y1], [x2, y1], [x2, y2], [x1, y2]],
+                    "closed": True,
+                    "commands": [],
+                }
+    kind = str(geometry.get("kind") or "unknown")
+    commands = [str(token).upper() for token in (geometry.get("commands") or []) if isinstance(token, str)]
+    points: list[Any] = []
+    raw_points = geometry.get("points_mm")
+    if isinstance(raw_points, (list, tuple)):
+        for point in raw_points:
+            if isinstance(point, (list, tuple)):
+                points.append([_outline_number(coord) for coord in point])
+            else:
+                points.append(_outline_number(point))
+    signature: dict[str, Any] = {
+        "kind": kind,
+        "closed": bool(geometry.get("closed")),
+        "commands": commands,
+        "points_mm": points,
+    }
+    # 原始 path 一并保留（含曲线控制点及未被 geometry 暴露的编码差异）；对线性轮廓
+    # 作数值容差比较，因此仅数字写法（0 vs 0.0）不同的等价路径不会误报。
+    path = outline.get("path")
+    if path is None and isinstance(geometry.get("path"), (list, tuple)):
+        path = geometry.get("path")
+    if path is not None:
+        signature["path"] = _outline_path_signature(path)
+    return signature
+
+
+def _outline_signature(ir: dict[str, Any]) -> list[dict[str, Any]]:
+    """板框集合签名：逐板框保留全部片段，不按 bbox 坍缩、不丢顶点顺序/段/闭合。"""
+    result: list[dict[str, Any]] = []
+    outlines = ir.get("pcb", {}).get("board_outlines", []) or []
+    for outline in outlines:
+        if not isinstance(outline, dict):
+            continue
+        raw_fragments = outline.get("fragments")
+        fragments: list[dict[str, Any]] = []
+        if isinstance(raw_fragments, list) and raw_fragments:
+            for idx, fragment in enumerate(raw_fragments):
+                if not isinstance(fragment, dict):
+                    continue
+                fid = str(fragment.get("id")) if fragment.get("id") is not None else f"@index:{idx}"
+                fragments.append({"id": fid, "geometry": _outline_geometry_signature(fragment)})
+            fragments.sort(key=lambda item: item["id"])
+        else:
+            fragments.append({"id": None, "geometry": _outline_geometry_signature(outline)})
+        oid = str(outline.get("id")) if outline.get("id") is not None else ""
+        result.append({"id": oid, "fragments": fragments})
+    # 多板框顺序不是语义；按稳定身份排序，同 id/无 id 时保持原始顺序。
+    result.sort(key=lambda item: item["id"])
+    return result
+
+
+def _outline_geometry_equal(before: dict[str, Any], after: dict[str, Any]) -> bool:
+    """按 GEOM_TOL_MM 比较完整板块几何（顶点坐标、命令、闭合、片段数/身份）。"""
+    if before.get("kind") != after.get("kind"):
+        return False
+    if bool(before.get("closed")) != bool(after.get("closed")):
+        return False
+    if list(before.get("commands") or []) != list(after.get("commands") or []):
+        return False
+    b_points, a_points = before.get("points_mm") or [], after.get("points_mm") or []
+    if len(b_points) != len(a_points):
+        return False
+    eps = 1e-12
+    for bp, ap in zip(b_points, a_points):
+        if isinstance(bp, (list, tuple)) and isinstance(ap, (list, tuple)):
+            if len(bp) != len(ap):
+                return False
+            if len(bp) == 2 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in bp + ap):
+                if math.hypot(float(bp[0]) - float(ap[0]), float(bp[1]) - float(ap[1])) > GEOM_TOL_MM + eps:
+                    return False
+            else:
+                for bv, av in zip(bp, ap):
+                    if isinstance(bv, (int, float)) and not isinstance(bv, bool) and isinstance(av, (int, float)) and not isinstance(av, bool):
+                        if abs(float(bv) - float(av)) > GEOM_TOL_MM + eps:
+                            return False
+                    elif bv != av:
+                        return False
+        elif isinstance(bp, (int, float)) and not isinstance(bp, bool) and isinstance(ap, (int, float)) and not isinstance(ap, bool):
+            if abs(float(bp) - float(ap)) > GEOM_TOL_MM + eps:
+                return False
+        elif bp != ap:
+            return False
+    if "path" in before or "path" in after:
+        b_path, a_path = before.get("path") or [], after.get("path") or []
+        if len(b_path) != len(a_path):
+            return False
+        for bv, av in zip(b_path, a_path):
+            if isinstance(bv, (int, float)) and not isinstance(bv, bool) and isinstance(av, (int, float)) and not isinstance(av, bool):
+                if abs(float(bv) - float(av)) > GEOM_TOL_MM + eps:
+                    return False
+            elif bv != av:
+                return False
+    return True
+
+
+def _outlines_equal(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> bool:
+    if len(before) != len(after):
+        return False
+    for bo, ao in zip(before, after):
+        if bo.get("id") != ao.get("id"):
+            return False
+        bf, af = bo.get("fragments") or [], ao.get("fragments") or []
+        if len(bf) != len(af):
+            return False
+        for bfr, afr in zip(bf, af):
+            if bfr.get("id") != afr.get("id"):
+                return False
+            if not _outline_geometry_equal(bfr.get("geometry") or {}, afr.get("geometry") or {}):
+                return False
+    return True
 
 
 def _index_by_id(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -923,6 +1228,20 @@ def _validate_allowed_changes(allowed_changes: Any) -> dict[str, set[str]]:
     return result
 
 
+def _field_change_allowed(change: dict[str, Any], allowed: set[str]) -> bool:
+    """字段白名单；属性容器支持 `attrs.Value` / `embedded_attrs.X` 这类嵌套键白名单。"""
+    field = str(change.get("field") or "")
+    if field in allowed or "*" in allowed:
+        return True
+    if change.get("category") in ("components", "component") and field in ("attrs", "embedded_attrs"):
+        prefix = field + "."
+        nested = {item[len(prefix):] for item in allowed if isinstance(item, str) and item.startswith(prefix)}
+        if nested:
+            changed = _attr_changed_keys(change.get("before"), change.get("after"))
+            return bool(changed) and changed <= nested
+    return False
+
+
 def semantic_diff(
     before_ir: dict[str, Any],
     after_ir: dict[str, Any],
@@ -931,7 +1250,10 @@ def semantic_diff(
     """工程语义 Diff：逐类别列出对象增删与字段变化，并给出网络拓扑一致性与白名单外变化。
 
     类别：components / pads / net_topology / tracks / silkscreens / outlines / documents。
-    容差：坐标 / 宽度 / 孔径 0.001mm，角度 0.001°（归一化），拓扑 / ID 0 容差。
+    容差：坐标 / 宽度 / 孔径 / 板框顶点 0.001mm，角度 0.001°（归一化），拓扑 / ID 0 容差。
+    v2 语义投影：器件比较 name/value(电气单位归一)/manufacturer_part/supplier_part/
+    attrs/embedded_attrs（键序、空占位、内嵌 JSON 归一）及由实例/内嵌/器件库统一解析的
+    effective_identity；板框比较完整 geometry（顶点/命令/闭合/片段），不再只比 bbox。
     白名单 allowed_changes=[{object_id, fields:[...]}]：fields 内字段变化不算 unexpected；
     fields 含 "add"/"delete" 才允许该对象增删；"*" 通配字段但不含增删。
     任何对象增删、网络拓扑（连通分区）变化一律 unexpected，除非白名单显式允许。
@@ -947,9 +1269,13 @@ def semantic_diff(
     b_sch = before_ir.get("schematics", {})
     a_sch = after_ir.get("schematics", {})
 
-    _diff_collection("components", b_pcb.get("components", []), a_pcb.get("components", []),
+    b_devices = before_ir.get("devices", {})
+    a_devices = after_ir.get("devices", {})
+    _diff_collection("components", _project_components(b_pcb.get("components", []), b_devices),
+                     _project_components(a_pcb.get("components", []), a_devices),
                      _COMPONENT_PCB_FIELDS, changes, deleted, added)
-    _diff_collection("components", b_sch.get("components", []), a_sch.get("components", []),
+    _diff_collection("components", _project_components(b_sch.get("components", []), b_devices),
+                     _project_components(a_sch.get("components", []), a_devices),
                      _COMPONENT_SCH_FIELDS, changes, deleted, added)
     _diff_collection("pads", b_pcb.get("pads", []), a_pcb.get("pads", []),
                      _PAD_FIELDS, changes, deleted, added)
@@ -962,21 +1288,13 @@ def semantic_diff(
     _diff_collection("documents", b_sch.get("pages", []), a_sch.get("pages", []),
                      (), changes, deleted, added)
 
-    # 板框：bbox 集合比较（量化到 0.001mm）。
-    def _bbox_set(ir: dict[str, Any]) -> list[tuple[float, float, float, float]]:
-        return sorted(
-            (
-                round(float(o.get("min_x_mm") or 0), 3), round(float(o.get("min_y_mm") or 0), 3),
-                round(float(o.get("max_x_mm") or 0), 3), round(float(o.get("max_y_mm") or 0), 3),
-            )
-            for o in ir.get("pcb", {}).get("board_outlines", [])
-        )
-
-    b_bbox, a_bbox = _bbox_set(before_ir), _bbox_set(after_ir)
-    if b_bbox != a_bbox:
+    # 板框：完整几何比较（类型/全部顶点/段序/闭合/命令/片段），沿用 GEOM_TOL_MM；
+    # 不再以外接矩形相同冒充轮廓等价（bbox 不变但凹多边形/移动单个顶点必须可见）。
+    b_outlines, a_outlines = _outline_signature(before_ir), _outline_signature(after_ir)
+    if not _outlines_equal(b_outlines, a_outlines):
         changes.append(
-            {"category": "outlines", "object_id": "board_outlines", "field": "bbox_set",
-             "before": [list(t) for t in b_bbox], "after": [list(t) for t in a_bbox]}
+            {"category": "outlines", "object_id": "board_outlines", "field": "geometry",
+             "before": b_outlines, "after": a_outlines}
         )
 
     # 网络拓扑：映射指纹 + 连通分区指纹。
@@ -997,9 +1315,9 @@ def semantic_diff(
     # unexpected：白名单外的字段变化 + 未显式允许的增删 + 非纯改名的拓扑变化。
     unexpected: list[dict[str, Any]] = []
     for ch in changes:
-        oid, field = ch["object_id"], ch["field"]
+        oid = ch["object_id"]
         allowed = whitelist.get(oid, set())
-        if field in allowed or "*" in allowed:
+        if _field_change_allowed(ch, allowed):
             continue
         if ch["category"] == "net_topology" and ch.get("rename_only"):
             continue  # 纯网络改名：连通分区不变，兼容自动改名
@@ -1020,6 +1338,7 @@ def semantic_diff(
             )
 
     return {
+        "projection_version": SEMANTIC_PROJECTION_VERSION,
         "changes": changes,
         "deleted_objects": deleted,
         "added_objects": added,
@@ -1082,6 +1401,10 @@ def _is_exempt(change: dict[str, Any], exemptions: dict[tuple[str, str], dict[st
     field = change.get("field")
     if field in entry.get("fields", set()):
         return True
+    # E002 的真实位号赋值会同时更新实例 ATTR Designator（attrs["Designator"]）。
+    # 仅当 attrs 的语义差异确实只有 Designator 时豁免；同一次改值/改型号/改其他属性仍拦截。
+    if field == "attrs" and "designator" in entry.get("fields", set()):
+        return _attr_changed_keys(change.get("before"), change.get("after")) <= {"Designator"}
     if field in _SILK_BBOX_FIELDS and "translation" in entry:
         dx, dy = entry["translation"]
         expected = dx if field in ("min_x_mm", "max_x_mm") else dy
@@ -1231,6 +1554,9 @@ def verify_fix(
         "verification_scope": {
             "pcb_semantics": "covered" if has_ir else "not_provided",
             "sch_connectivity": "guarded_not_reconstructed" if has_ir else "not_provided",
+            "component_semantics": "covered" if has_ir else "not_provided",
+            "outline_geometry": "covered" if has_ir else "not_provided",
+            "semantic_projection_version": SEMANTIC_PROJECTION_VERSION,
         },
     }
     if has_ir:
@@ -1439,13 +1765,25 @@ def _sch_electrical_fingerprint(ir: dict[str, Any]) -> tuple[dict[tuple, dict[st
             }
     for comp in ir.get("schematics", {}).get("components", []):
         key = ("component", comp.get("page_uuid", ""), comp.get("id"))
+        try:
+            effective_identity = resolve_component_identity(comp, ir.get("devices") or {}).get("effective_identity") or {}
+        except (AttributeError, TypeError, ValueError):
+            effective_identity = {}
         rec = {
             "kind": comp.get("kind"),
             "designator": comp.get("designator"),
+            "name": _normalize_plain_text(comp.get("name")),
             "device_uuid": comp.get("device_uuid"),
             "symbol_uuid": comp.get("symbol_uuid"),
             "footprint_uuid": comp.get("footprint_uuid"),
-            "global_net_name": comp.get("global_net_name"),
+            "value": _canonical_electrical(comp.get("value")),
+            "manufacturer_part": _normalize_plain_text(comp.get("manufacturer_part")),
+            "supplier_part": _normalize_plain_text(comp.get("supplier_part")),
+            "add_into_bom": _normalize_plain_text(comp.get("add_into_bom")),
+            "global_net_name": _normalize_plain_text(comp.get("global_net_name")),
+            "attrs": _canonical_attr_mapping(comp.get("attrs")),
+            "embedded_attrs": _canonical_attr_mapping(comp.get("embedded_attrs")),
+            "effective_identity": _normalize_semantic_field("effective_identity", effective_identity),
             "x_mil": comp.get("x_mil"),
             "y_mil": comp.get("y_mil"),
             "rotation": comp.get("rotation"),
@@ -1463,6 +1801,42 @@ def _sch_electrical_fingerprint(ir: dict[str, Any]) -> tuple[dict[tuple, dict[st
                 "y_raw": pin.get("y_raw"),
             }
     return fp, info
+
+
+def _guard_change_allowed(
+    change: dict[str, Any],
+    before_rec: dict[str, Any],
+    after_rec: dict[str, Any],
+    allowed_fields: set[str],
+) -> bool:
+    if not allowed_fields or "*" in allowed_fields:
+        return True
+    if change.get("change") != "modified":
+        return False
+    changed = set(change.get("fields") or [])
+    if not changed or changed <= allowed_fields:
+        return True
+    # 组件 attrs/embedded_attrs 支持嵌套键白名单（attrs.Value 等）。
+    for field in changed - allowed_fields:
+        nested_change = {
+            "category": change.get("category"), "field": field,
+            "before": before_rec.get(field), "after": after_rec.get(field),
+        }
+        if not _field_change_allowed(nested_change, allowed_fields):
+            return False
+    return True
+
+
+def _component_designator_assignment_only(before: dict[str, Any], after: dict[str, Any]) -> bool:
+    """指纹差异是否仅为 E002 位号赋值（designator + 同一实例 attrs.Designator）。"""
+    changed = {key for key in set(before) | set(after) if before.get(key) != after.get(key)}
+    if not changed or changed - {"designator", "attrs"} or "designator" not in changed:
+        return False
+    if not _normalize_plain_text(after.get("designator")):
+        return False
+    if "attrs" in changed and not (_attr_changed_keys(before.get("attrs"), after.get("attrs")) <= {"Designator"}):
+        return False
+    return True
 
 
 def sch_electrical_guard(
@@ -1502,12 +1876,9 @@ def sch_electrical_guard(
         changes.append(ch)
         oid = key[2]
         if oid in whitelist:
-            allowed_fields = whitelist[oid]
-            if not allowed_fields or "*" in allowed_fields:
+            if _guard_change_allowed(ch, b or {}, a or {}, whitelist[oid]):
                 continue
-            if ch["change"] == "modified" and set(ch.get("fields") or []) <= allowed_fields:
-                continue
-        if ch["change"] == "modified" and ch["category"] == "component" and ch.get("fields") == ["designator"]:
+        if ch["change"] == "modified" and ch["category"] == "component" and _component_designator_assignment_only(b or {}, a or {}):
             f = assigned.get(oid)
             if f is not None and (a or {}).get("designator"):
                 continue  # 已覆盖的 E002 位号赋值修复意图
@@ -1521,5 +1892,11 @@ def sch_electrical_guard(
         "sch_electrical_changes": changes,
         "unverified_electrical_changes": unverified,
         "informational_text_changes": informational,
-        "verification_scope": {"pcb_semantics": "covered", "sch_connectivity": "guarded_not_reconstructed"},
+        "verification_scope": {
+            "pcb_semantics": "covered",
+            "sch_connectivity": "guarded_not_reconstructed",
+            "component_semantics": "covered",
+            "outline_geometry": "covered",
+            "semantic_projection_version": SEMANTIC_PROJECTION_VERSION,
+        },
     }

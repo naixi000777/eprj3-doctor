@@ -10,12 +10,29 @@
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from typing import Any
 
 
 def _round_pt(x: Any, y: Any) -> tuple:
     return (round(float(x or 0), 3), round(float(y or 0), 3))
+
+
+def _point_on_segment(point: tuple, a: tuple, b: tuple, *, eps: float = 0.001) -> bool:
+    """点是否落在闭合线段 a-b 上（含端点）；坐标已 round(3)。"""
+    px, py = point
+    ax, ay = a
+    bx, by = b
+    dx, dy = bx - ax, by - ay
+    length = math.hypot(dx, dy)
+    if length == 0:
+        return point == a
+    # 到直线距离（叉积/长度）与投影参数双重检查，支持水平/垂直/斜线与 T 接。
+    if abs(dx * (py - ay) - dy * (px - ax)) / length > eps:
+        return False
+    dot = (px - ax) * dx + (py - ay) * dy
+    return -eps * length <= dot <= length * length + eps * length
 
 
 class _UF:
@@ -36,22 +53,36 @@ class _UF:
 
 
 def extract_pin_nets(ir: dict[str, Any]) -> dict[str, Any]:
-    """提取每个器件引脚的网络归属（可靠子集）。返回 {designator: {pin_number: {net, status}}}。"""
+    """提取每个器件引脚的网络归属（单页显式导线可靠子集）。
+
+    几何模型：导线线段端点 union，并将落在任一线段上（含中部）的引脚/网络源/其它导线端点
+    与线段端点 union。因此 T 接（端点落在另一线段中部）与中段挂接引脚均纳入连通图；
+    纯交叉（两线均在内部相交且无端点/结点）不凭视觉交叉猜测连接。
+    返回 {designator: {pin_number: {net, status}}}（legacy；板级判定用 by_component）。
+    """
     pages = ir.get("schematics", {}).get("pages", [])
     components = ir.get("schematics", {}).get("components", [])
     comp_by_id = {c.get("id"): c for c in components}
     by_comp: dict[str, dict] = {}      # component_id → {pin_number: entry}（板级隔离，不跨板合并）
     comp_meta: dict[str, dict] = {}    # component_id → {designator, board_uuid, page_uuid}
-    diagnostics = {"pages": len(pages), "multi_page": len(pages) > 1}
+    diagnostics = {
+        "pages": len(pages), "multi_page": len(pages) > 1,
+        "geometry_model": "wire_segment_endpoint_and_interior_incidence_union",
+        "t_junctions_supported": True, "mid_segment_pins_supported": True,
+        "t_junction_count": 0, "mid_segment_pin_count": 0, "mid_segment_net_source_count": 0,
+    }
 
     for page in pages:
         uf = _UF()
-        # 导线连通
+        # 导线端点连通，并保留线段用于 T 接/中段挂接几何判定。
+        wire_segments: list[tuple[tuple, tuple]] = []
         for wl in page.get("wire_lines", []):
             if wl.get("kind") != "schematic_wire_line":
                 continue
-            uf.union(_round_pt(wl.get("start_x_raw"), wl.get("start_y_raw")),
-                     _round_pt(wl.get("end_x_raw"), wl.get("end_y_raw")))
+            a = _round_pt(wl.get("start_x_raw"), wl.get("start_y_raw"))
+            b = _round_pt(wl.get("end_x_raw"), wl.get("end_y_raw"))
+            uf.union(a, b)
+            wire_segments.append((a, b))
         # 网络源：net_label / port / net_flag
         net_sources: dict[tuple, set] = {}
         for nl in page.get("net_labels", []):
@@ -64,13 +95,37 @@ def extract_pin_nets(ir: dict[str, Any]) -> dict[str, Any]:
             if c.get("kind") == "net_flag" and c.get("global_net_name") and c.get("page_uuid") == page.get("uuid"):
                 pt = _round_pt((c.get("x_mil") or 0) / 10.0, (c.get("y_mil") or 0) / 10.0)
                 net_sources.setdefault(pt, set()).add(c["global_net_name"])
-                uf.find(pt)
         # 引脚节点
         pin_nodes = []
         for pin in page.get("pins", []):
             pt = _round_pt(pin.get("x_raw"), pin.get("y_raw"))
-            uf.find(pt)
             pin_nodes.append((pin, pt))
+        # T 接/中段挂接：把落入线段内部（非端点）的导线端点、引脚、网络源连到该线段。
+        endpoints = {pt for seg in wire_segments for pt in seg}
+        pin_points = {pt for _, pt in pin_nodes}
+        source_points = set(net_sources)
+        all_points = endpoints | pin_points | source_points
+        t_junctions: set[tuple] = set()
+        mid_segment_pins: set[tuple] = set()
+        mid_segment_sources: set[tuple] = set()
+        for pt in all_points:
+            for a, b in wire_segments:
+                if pt == a or pt == b:
+                    continue
+                if not _point_on_segment(pt, a, b):
+                    continue
+                uf.union(pt, a)
+                if pt in endpoints:
+                    t_junctions.add(pt)
+                if pt in pin_points:
+                    mid_segment_pins.add(pt)
+                if pt in source_points:
+                    mid_segment_sources.add(pt)
+        diagnostics["t_junction_count"] += len(t_junctions)
+        diagnostics["mid_segment_pin_count"] += len(mid_segment_pins)
+        diagnostics["mid_segment_net_source_count"] += len(mid_segment_sources)
+        for pt in all_points:
+            uf.find(pt)
         # 汇总每个连通根的网络名
         root_nets: dict[Any, set] = {}
         for pt, names in net_sources.items():
@@ -132,29 +187,50 @@ def sch_pcb_pin_net_consistency(ir: dict[str, Any], designator: str, board: str 
                  if c.get("designator") == designator and c.get("kind") == "device"]
     pcb_comps = ir.get("pcb", {}).get("components", [])
     all_pads = ir.get("pcb", {}).get("pads", [])
+    board_docs = ir.get("pcb", {}).get("documents", []) or []
 
     def _inconclusive(reason, **extra):
         return {"designator": designator, "overall": "inconclusive", "reason": reason,
                 "connectivity_consistent": None, "pins": [], "mismatch_count": 0, "inconclusive_count": 0,
-                "diagnostics": pn["diagnostics"], **extra,
+                "confirmed_mismatches": [], "inconclusive_pins": [], "set_contradiction": False,
+                "coverage_status": "unknown", "diagnostics": pn["diagnostics"], **extra,
                 "semantics": "pin_level_connectivity（板级隔离+component_id 身份；网络名相同≠完整拓扑等价）"}
 
+    # 板指定符可为板名/板 UUID/PCB 文档名/文档 UUID；统一解析为 board_uuid。
+    selected_buuid = None
     if board:
-        sch_cands = [c for c in sch_comps if c.get("board_uuid") == board]
+        if board_docs:
+            for doc in board_docs:
+                if board in (doc.get("uuid"), doc.get("title"), doc.get("board_uuid")):
+                    selected_buuid = doc.get("board_uuid") or doc.get("uuid")
+                    break
+            if selected_buuid is None:
+                return _inconclusive("board_not_found", board=board)
+        else:
+            selected_buuid = board
+        sch_cands = [c for c in sch_comps if c.get("board_uuid") == selected_buuid]
+        if not sch_cands and len(board_docs) <= 1:
+            # 单板原理图板关联丢失的唯一板安全推断（多板禁止）。
+            sch_cands = [c for c in sch_comps if not c.get("board_uuid")]
     else:
-        sch_cands = sch_comps
-    if not sch_cands:
-        return _inconclusive("sch_component_not_found")
-    sch_boards = {c.get("board_uuid") for c in sch_cands}
-    if len(sch_boards) > 1 and not board:
-        return _inconclusive("ambiguous_identity_multi_board", boards=sorted(b for b in sch_boards if b))
+        sch_cands = list(sch_comps)
+
+    # 关键边界：过滤后必须恰一个原理图器件，重复/跨板同名绝不取第一个。
+    if len(sch_cands) != 1:
+        if not sch_cands:
+            return _inconclusive("sch_component_not_found", board=board)
+        return _inconclusive("ambiguous_identity", ambiguity_kind="duplicate_schematic_component",
+                             board=board, sch_candidate_count=len(sch_cands),
+                             sch_candidate_ids=sorted(str(c.get("id")) for c in sch_cands),
+                             boards=sorted({b for b in (c.get("board_uuid") for c in sch_cands) if b}))
     sch_comp = sch_cands[0]
-    sch_board = sch_comp.get("board_uuid")
+    sch_board = sch_comp.get("board_uuid") or (selected_buuid if board else None)
     sch_pins = by_comp.get(sch_comp.get("id"), {})
     # PCB 器件身份：同位号 + 同板，component_id 唯一
     pcb_cands = [c for c in pcb_comps if c.get("designator") == designator and c.get("board_uuid") == sch_board]
     if len(pcb_cands) != 1:
-        return _inconclusive("ambiguous_or_missing_pcb_identity", pcb_candidate_count=len(pcb_cands))
+        return _inconclusive("ambiguous_or_missing_pcb_identity", pcb_candidate_count=len(pcb_cands),
+                             board=board, board_uuid=sch_board)
     pcb_comp = pcb_cands[0]
     # 焊盘按 component_id 过滤，按 num 聚合网络集合（顺序无关，禁止静默覆盖）
     pad_nets: dict[str, set] = {}
@@ -177,7 +253,17 @@ def sch_pcb_pin_net_consistency(ir: dict[str, Any], designator: str, board: str 
             item = {"pin": num, "sch_net": sch_net, "pcb_net": pcb_net, "status": "inconclusive", "sch_status": st}
             inconclusive.append(item)
         elif st == "nc":
-            item = {"pin": num, "sch_net": None, "pcb_net": pcb_net, "status": "nc"}
+            if pcb_net is not None:
+                # 原理图显式 NC 但 PCB 焊盘实际有网络：确证冲突（不是 unknown/跳过）。
+                conflict = {"pin": num, "sch_net": None, "pcb_net": pcb_net, "status": "mismatch",
+                            "sch_status": "nc", "conflict": "nc_with_pcb_net"}
+                mismatches.append(conflict)
+                # 保留 pins[].status="nc" 作为原理图声明事实；冲突由 mismatch/effective_status 显式登记。
+                item = {"pin": num, "sch_net": None, "pcb_net": pcb_net, "status": "nc",
+                        "effective_status": "mismatch", "mismatch": True,
+                        "sch_status": "nc", "conflict": "nc_with_pcb_net"}
+            else:
+                item = {"pin": num, "sch_net": None, "pcb_net": None, "status": "nc"}
         elif sch_net is not None and pcb_net is not None and sch_net != pcb_net:
             item = {"pin": num, "sch_net": sch_net, "pcb_net": pcb_net, "status": "mismatch"}
             mismatches.append(item)
@@ -196,13 +282,14 @@ def sch_pcb_pin_net_consistency(ir: dict[str, Any], designator: str, board: str 
     sch_known_counter = Counter(sch_nets)
     pcb_counter = Counter(pcb_nets)
     set_contradiction = any(n > pcb_counter.get(net, 0) for net, n in sch_known_counter.items())
+    nc_conflicts = [m for m in mismatches if m.get("conflict") == "nc_with_pcb_net"]
 
     if not sch_pins:
         overall, reason = "inconclusive", "no_sch_pins"
     elif ambiguous_pads:
         overall, reason = "inconclusive", "ambiguous_pad_net"
-    elif mismatches and not connectivity_consistent:
-        # 逐引脚已知网络确证不同，且连通多重集不一致 → 真实接错（FAIL）。
+    elif mismatches and (not connectivity_consistent or nc_conflicts):
+        # 逐引脚已知网络确证不同且连通多重集不一致，或 NC↔PCB 实网 → 真实冲突。
         overall, reason = "mismatch", "confirmed_pin_net_mismatch"
     elif set_contradiction:
         # 部分引脚未知，但已知 sch 网络在 PCB 侧数学确定缺失 → 仍判确证冲突。
@@ -218,10 +305,17 @@ def sch_pcb_pin_net_consistency(ir: dict[str, Any], designator: str, board: str 
     else:
         overall, reason = "inconclusive", "pin_net_unverified"
 
-    coverage_status = "full" if sch_pins and not inconclusive and not ambiguous_pads else (
-        "partial" if sch_pins else "unknown")
+    # 覆盖状态从真实未决/冲突集合推导：仅全部引脚有确证且一致才是 full。
+    unresolved_pin_nums = sorted({str(p.get("pin")) for p in inconclusive})
+    mismatch_pin_nums = sorted({str(p.get("pin")) for p in mismatches})
+    coverage_status = (
+        "unknown" if not sch_pins else
+        "full" if overall == "consistent" and not inconclusive and not mismatches and not ambiguous_pads else
+        "partial"
+    )
     return {
         "designator": designator,
+        "board": board,
         "board_uuid": sch_board,
         "sch_component_id": sch_comp.get("id"),
         "pcb_component_id": pcb_comp.get("id"),
@@ -231,14 +325,18 @@ def sch_pcb_pin_net_consistency(ir: dict[str, Any], designator: str, board: str 
         "pins": pins,
         "mismatch_count": len(mismatches),
         "inconclusive_count": len(inconclusive),
-        # TD-004 结构化证据：确证冲突 / 未决引脚 / 覆盖状态 / 集合矛盾标记。
+        # TD-004/FIX-14 结构化证据：确证冲突 / NC 冲突 / 未决引脚 / 覆盖状态 / 集合矛盾标记。
         "confirmed_mismatches": mismatches,
+        "nc_conflicts": nc_conflicts,
         "inconclusive_pins": inconclusive,
+        "unresolved_pins": unresolved_pin_nums,
+        "mismatch_pins": mismatch_pin_nums,
         "set_contradiction": set_contradiction,
         "coverage_status": coverage_status,
         "evidence_sources": {"sch_resolved_pins": len(sch_nets), "sch_unknown_pins": len(inconclusive),
                              "pcb_pads_with_net": len(pcb_nets)},
         "diagnostics": pn["diagnostics"],
         "semantics": "pin_level_connectivity（板级隔离+component_id 身份+集合聚合，顺序无关；网络名相同≠完整拓扑等价）；"
-                     "证据不足→INCONCLUSIVE，确证冲突/数学集合矛盾→mismatch，未知项不掩盖已确证错误",
+                     "显式导线支持端点/T 接/中段挂接；证据不足→INCONCLUSIVE，确证冲突/NC-PCB 实网/数学集合矛盾→mismatch，"
+                     "未知项不掩盖已确证错误；coverage full 仅在全部引脚确证一致时为真",
     }

@@ -191,10 +191,17 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
 
     index_data = json.loads(index_file.read_text(encoding="utf-8"))
     profile = index_data.get("profile") or {}
-    sch_to_board = {u: (s or {}).get("board") for u, s in (profile.get("schematics") or {}).items()}
-    sheet_to_sch = {u: (s or {}).get("schematic_uuid") for u, s in (profile.get("sheets") or {}).items()}
-    pcb_to_board = {u: (s or {}).get("board") for u, s in (profile.get("pcbs") or {}).items()}
-    known_boards = set((profile.get("boards") or {}).keys())
+    def _profile_mapping(name: str) -> dict[str, Any]:
+        value = profile.get(name) if isinstance(profile, dict) else None
+        return value if isinstance(value, dict) else {}
+
+    def _mapping_field(entry: Any, field: str) -> Any:
+        return entry.get(field) if isinstance(entry, dict) else None
+
+    sch_to_board = {u: _mapping_field(s, "board") for u, s in _profile_mapping("schematics").items()}
+    sheet_to_sch = {u: _mapping_field(s, "schematic_uuid") for u, s in _profile_mapping("sheets").items()}
+    pcb_to_board = {u: _mapping_field(s, "board") for u, s in _profile_mapping("pcbs").items()}
+    known_boards = set(_profile_mapping("boards").keys())
 
     sch_files = sorted((project_dir / "sch").rglob("*.esch2")) if (project_dir / "sch").exists() else []
     ecfg_files = sorted((project_dir / "sch").rglob("*.ecfg")) if (project_dir / "sch").exists() else []
@@ -348,20 +355,33 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
         sch_uuid = sheet_to_sch.get(page.get("uuid"))
         board = sch_to_board.get(sch_uuid) if sch_uuid else None
         page["schematic_uuid"] = sch_uuid
-        page["board_uuid"] = board
-        if not board or board not in known_boards:
+        # board_uuid 仅表示「已在 profile.boards 确认的板归属」；原始引用单独保留，
+        # 防止删除 boards 声明后幽灵板仍被 E005 当作已确认板比较。
+        page["raw_board_uuid"] = board
+        page["board_uuid"] = board if board in known_boards else None
+        if not page["board_uuid"]:
             unknown_assoc.append(f"sheet:{page.get('uuid')}")
     for comp in sch_components:
         page = next((p for p in sch_pages if p.get("uuid") == comp.get("page_uuid")), None)
         comp["board_uuid"] = (page or {}).get("board_uuid")
+        comp["raw_board_uuid"] = (page or {}).get("raw_board_uuid")
     for doc in pcb_docs:
         board = pcb_to_board.get(doc.get("uuid"))
-        doc["board_uuid"] = board
-        if not board or board not in known_boards:
+        doc["raw_board_uuid"] = board
+        doc["board_uuid"] = board if board in known_boards else None
+        if not doc["board_uuid"]:
             unknown_assoc.append(f"pcb:{doc.get('uuid')}")
     for comp in pcb_components:
         doc = next((d for d in pcb_docs if d.get("uuid") == comp.get("pcb_uuid")), None)
         comp["board_uuid"] = (doc or {}).get("board_uuid")
+        comp["raw_board_uuid"] = (doc or {}).get("raw_board_uuid")
+
+    # 几何/统计对象统一携带文档与（已确认的）板作用域，供规则按板/文档隔离。
+    pcb_doc_by_uuid = {d.get("uuid"): d for d in pcb_docs}
+    for item in [*pcb_pads, *pcb_tracks, *pcb_outlines, *pcb_silkscreens]:
+        doc = pcb_doc_by_uuid.get(item.get("pcb_uuid")) or {}
+        item["board_uuid"] = doc.get("board_uuid")
+        item["raw_board_uuid"] = doc.get("raw_board_uuid")
 
     # 覆盖率统计（仅新增披露字段，不改变上方任何既有语义/计数）。
     # documents_parsed：被日志引擎成功分段并归并、且非 deleted/orphan 的文档段
@@ -371,15 +391,46 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
     records_encountered = 0
     records_recognized = 0
     head_parse_error_records = 0
+    payload_parse_error_records = 0
+    malformed_record_lines = 0
+    parse_error_records = 0
     deleted_records = 0
     overridden_records = 0
     documents_parsed = 0
     for fpath, sec in all_sections:
         records_encountered += len(sec.records)
+        rel = _rel_path(fpath, project_dir)
         for rec in sec.records:
+            if rec.parse_error is not None:
+                # 有 parse_error 的记录不能算「已识别」；分项计数并写入 warnings/skipped，
+                # 供覆盖率和规则引擎 fail-closed 使用。
+                parse_error_records += 1
+                if rec.head_error:
+                    head_parse_error_records += 1
+                if rec.payload_error:
+                    payload_parse_error_records += 1
+                if rec.malformed_error:
+                    malformed_record_lines += 1
+                if rec.head_error:
+                    reason = "head_parse_error"
+                elif rec.payload_error:
+                    reason = "payload_parse_error"
+                else:
+                    reason = "malformed_record"
+                entry = {
+                    "reason": reason,
+                    "category": "record_parse_error",
+                    "file": rel,
+                    "line": rec.file_line,
+                    "object_id": rec.id or None,
+                    "record_type": rec.type or None,
+                    "parse_error": rec.parse_error,
+                    "detail": rec.parse_error,
+                }
+                _PARSE_WARNINGS.append(dict(entry))
+                _PARSE_SKIPPED.append(dict(entry))
+                continue
             if not rec.type:
-                # 外层记录头不可恢复（如无行尾终止符 '|' 的删除标记 '...}||'）。
-                # 这是协议层 head 解析错误，单独披露，不归入「未知记录类型」。
                 head_parse_error_records += 1
             elif rec.type in KNOWN_RECORD_TYPES:
                 records_recognized += 1
@@ -389,7 +440,6 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
             if atom.deleted:
                 deleted_records += 1
             overridden_records += atom.history_count - 1
-        rel = _rel_path(fpath, project_dir)
         head_line = sec.header.file_line if sec.header else None
         if sec.deleted:
             _PARSE_SKIPPED.append(
@@ -409,6 +459,9 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
         "records_recognized": records_recognized,
         "unknown_record_types": dict(unknown_record_types),
         "head_parse_error_records": head_parse_error_records,
+        "payload_parse_error_records": payload_parse_error_records,
+        "malformed_record_lines": malformed_record_lines,
+        "parse_error_records": parse_error_records,
         "deleted_records": deleted_records,
         "overridden_records": overridden_records,
         "parse_warnings_count": len(_PARSE_WARNINGS),
@@ -481,6 +534,7 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
         "board_association": {
             "schematic_to_board": sch_to_board,
             "pcb_to_board": pcb_to_board,
+            "known_boards": sorted(known_boards),
             "unknown": unknown_assoc,
         },
     }
@@ -601,8 +655,9 @@ def _extract_sch_page(
                 "symbol_uuid": sym_uuid or None,
                 "footprint_uuid": comp_attrs.get("Footprint") or None,
                 # 元件实例级 ATTR（parentId=元件 id）：Supplier Part/Add into BOM 可 overrides 器件库 META。
-                "supplier_part": comp_attrs.get("Supplier Part") or None,
-                "add_into_bom": comp_attrs.get("Add into BOM") or None,
+                # 显式空串表示实例级清空，必须原样保留（None 才表示未设置/可继承）。
+                "supplier_part": comp_attrs.get("Supplier Part") if "Supplier Part" in comp_attrs else None,
+                "add_into_bom": comp_attrs.get("Add into BOM") if "Add into BOM" in comp_attrs else None,
                 # RC3 M4：实例级 Value/Manufacturer Part 与完整 ATTR（跨文档器件一致性审查）。
                 "value": comp_attrs.get("Value") or None,
                 "manufacturer_part": comp_attrs.get("Manufacturer Part") or None,
@@ -656,29 +711,36 @@ def _extract_sch_page(
             val = nl.data.get("net") or nl.data.get("name") or nl.data.get("text")
             if isinstance(val, str) and val.strip():
                 nets.add(val.strip())
+                nl_x = _f(nl.data.get("x"), 0.0)
+                nl_y = _f(nl.data.get("y"), 0.0)
                 net_labels.append(
                     {
                         "id": nl.id,
                         "net_name": val.strip(),
-                        "x_raw": _f(nl.data.get("x") or 0),
-                        "y_raw": _f(nl.data.get("y") or 0),
-                        "x_mm": sch_to_mm(nl.data.get("x") or 0),
-                        "y_mm": sch_to_mm(nl.data.get("y") or 0),
+                        "x_raw": nl_x,
+                        "y_raw": nl_y,
+                        "x_mm": sch_to_mm(nl_x),
+                        "y_mm": sch_to_mm(nl_y),
                         "file": rel_file,
                         "line": nl.winner.file_line,
                     }
                 )
     for pt in sec.active_atoms("PORT"):
         if isinstance(pt.data, dict):
+            _PARSE_CONTEXT.update(line=pt.winner.file_line, object_id=pt.id)
             val = pt.data.get("net") or pt.data.get("name")
             if isinstance(val, str) and val.strip():
                 nets.add(val.strip())
+                # PORT 坐标与其它图元共用 _f：畸形值降级为 0 并登记 parse warning/skipped，
+                # 不再直接 float() 导致解析崩溃。
+                pt_x = _f(pt.data.get("x"), 0.0)
+                pt_y = _f(pt.data.get("y"), 0.0)
                 ports.append(
                     {
                         "id": pt.id,
                         "net": val.strip(),
-                        "x_raw": float(pt.data.get("x") or 0),
-                        "y_raw": float(pt.data.get("y") or 0),
+                        "x_raw": pt_x,
+                        "y_raw": pt_y,
                         "file": rel_file,
                         "line": pt.winner.file_line,
                     }
@@ -840,6 +902,7 @@ def _extract_pcb_section(
                         source="footprint_instance",
                         file=rel_file,
                         line=atom.winner.file_line,
+                        pcb_uuid=sec.uuid,
                     )
                 )
 
@@ -865,6 +928,7 @@ def _extract_pcb_section(
                 source="standalone",
                 file=rel_file,
                 line=atom.winner.file_line,
+                pcb_uuid=sec.uuid,
             )
         )
 
@@ -887,6 +951,7 @@ def _extract_pcb_section(
                 "id": line.id,
                 "type": "LINE",
                 "pcb": pcb_title,
+                "pcb_uuid": sec.uuid,
                 "file": rel_file,
                 "line": line.winner.file_line,
                 "net_name": net_name,
@@ -911,20 +976,25 @@ def _extract_pcb_section(
         net_name = arc.data.get("netName") or None
         if isinstance(net_name, str) and net_name.strip():
             net_names.add(net_name.strip())
-        width = _f(arc.data.get("width") or 0)
+        width = _f(arc.data.get("width"), 0.0)
+        arc_sx = _f(arc.data.get("startX"), 0.0)
+        arc_sy = _f(arc.data.get("startY"), 0.0)
+        arc_ex = _f(arc.data.get("endX"), 0.0)
+        arc_ey = _f(arc.data.get("endY"), 0.0)
         tracks.append(
             {
                 "id": arc.id,
                 "type": "ARC",
                 "pcb": pcb_title,
+                "pcb_uuid": sec.uuid,
                 "file": rel_file,
                 "line": arc.winner.file_line,
                 "net_name": net_name,
                 "layer_id": arc.data.get("layerId"),
-                "start_x_mm": pcb_to_mm(arc.data.get("startX") or 0),
-                "start_y_mm": pcb_to_mm(arc.data.get("startY") or 0),
-                "end_x_mm": pcb_to_mm(arc.data.get("endX") or 0),
-                "end_y_mm": pcb_to_mm(arc.data.get("endY") or 0),
+                "start_x_mm": pcb_to_mm(arc_sx),
+                "start_y_mm": pcb_to_mm(arc_sy),
+                "end_x_mm": pcb_to_mm(arc_ex),
+                "end_y_mm": pcb_to_mm(arc_ey),
                 "angle": arc.data.get("angle") or 0,
                 "width_mil": pcb_to_mil(width),
                 "width_mm": pcb_to_mm(width),
@@ -938,18 +1008,23 @@ def _extract_pcb_section(
         net_name = via.data.get("netName") or None
         if isinstance(net_name, str) and net_name.strip():
             net_names.add(net_name.strip())
+        via_cx = _f(via.data.get("centerX"), 0.0)
+        via_cy = _f(via.data.get("centerY"), 0.0)
+        via_hd = _f(via.data.get("holeDiameter"), 0.0)
+        via_vd = _f(via.data.get("viaDiameter"), 0.0)
         tracks.append(
             {
                 "id": via.id,
                 "type": "VIA",
                 "pcb": pcb_title,
+                "pcb_uuid": sec.uuid,
                 "file": rel_file,
                 "line": via.winner.file_line,
                 "net_name": net_name,
-                "center_x_mm": pcb_to_mm(via.data.get("centerX") or 0),
-                "center_y_mm": pcb_to_mm(via.data.get("centerY") or 0),
-                "hole_diameter_mm": pcb_to_mm(via.data.get("holeDiameter") or 0),
-                "via_diameter_mm": pcb_to_mm(via.data.get("viaDiameter") or 0),
+                "center_x_mm": pcb_to_mm(via_cx),
+                "center_y_mm": pcb_to_mm(via_cy),
+                "hole_diameter_mm": pcb_to_mm(via_hd),
+                "via_diameter_mm": pcb_to_mm(via_vd),
             }
         )
 
@@ -998,6 +1073,7 @@ def _extract_pcb_section(
         merged_entry: dict[str, Any] = {
             "id": first["id"],
             "pcb": pcb_title,
+            "pcb_uuid": sec.uuid,
             "file": rel_file,
             "line": first["line"],
             "min_x_mil": pcb_to_mil(min_x),
@@ -1075,6 +1151,7 @@ def _extract_pcb_section(
                 origin=str(st.data.get("origin") or "LEFT_BOTTOM"),
                 component_designator=None,
                 pcb_title=pcb_title,
+                pcb_uuid=sec.uuid,
                 file=rel_file,
                 line=st.winner.file_line,
             )
@@ -1106,6 +1183,7 @@ def _extract_pcb_section(
                 origin=str(attr.data.get("origin") or "LEFT_BOTTOM"),
                 component_designator=comp_designator_by_id.get(parent_id),
                 pcb_title=pcb_title,
+                pcb_uuid=sec.uuid,
                 file=rel_file,
                 line=attr.winner.file_line,
             )
@@ -1204,6 +1282,7 @@ def _build_silkscreen_entry(
     origin: str,
     component_designator: str | None,
     pcb_title: str,
+    pcb_uuid: str,
     file: str,
     line: int,
 ) -> dict[str, Any]:
@@ -1237,6 +1316,7 @@ def _build_silkscreen_entry(
     return {
         "id": item_id,
         "pcb": pcb_title,
+        "pcb_uuid": pcb_uuid,
         "file": file,
         "line": line,
         "layer_id": layer_id,
@@ -1264,14 +1344,20 @@ def _build_pad_entry(
     source: str,
     file: str,
     line: int,
+    pcb_uuid: str | None = None,
 ) -> dict[str, Any]:
     """构建结构化焊盘字典。"""
     hole = pad_data.get("hole") if isinstance(pad_data.get("hole"), dict) else None
     default_pad = pad_data.get("defaultPad") if isinstance(pad_data.get("defaultPad"), dict) else {}
+    pad_w = _f(default_pad.get("width"), 0.0)
+    pad_h = _f(default_pad.get("height"), 0.0)
+    hole_w = _f(hole.get("width"), 0.0) if hole else 0.0
+    hole_h = _f(hole.get("height"), 0.0) if hole else 0.0
     return {
         "id": pad_id,
         "num": pad_data.get("num"),
         "source": source,
+        "pcb_uuid": pcb_uuid,
         "file": file,
         "line": line,
         "component_id": component_id,
@@ -1280,10 +1366,10 @@ def _build_pad_entry(
         "layer_id": pad_data.get("layerId"),
         "pad_type": pad_data.get("padType"),
         "shape": default_pad.get("padType"),
-        "width_mm": pcb_to_mm(default_pad.get("width") or 0),
-        "height_mm": pcb_to_mm(default_pad.get("height") or 0),
-        "hole_width_mm": pcb_to_mm(hole.get("width") or 0) if hole else 0.0,
-        "hole_height_mm": pcb_to_mm(hole.get("height") or 0) if hole else 0.0,
+        "width_mm": pcb_to_mm(pad_w),
+        "height_mm": pcb_to_mm(pad_h),
+        "hole_width_mm": pcb_to_mm(hole_w),
+        "hole_height_mm": pcb_to_mm(hole_h),
         "center_x_mil": pcb_to_mil(cx),
         "center_y_mil": pcb_to_mil(cy),
         "center_x_mm": pcb_to_mm(cx),
