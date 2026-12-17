@@ -214,6 +214,10 @@ class VersionTruthTests(unittest.TestCase):
                       "7b7150bc71a03ef7f16eb05b75328ca7609ce0caa48e0786159d419e8c6ef49a",
                       "50134801752", "50152996486", "Release 数字 ID", "SHA-256"):
             self.assertNotIn(heavy, root)
+        # 视频简介只描述 B 站成片实际包含的实跑环节；INCONCLUSIVE 的规则解释留在验收表。
+        self.assertIn("本片用公开的 Studio v0.3.1 实跑好板、坏板与 warning 严格门禁，在真实 Chrome", root)
+        self.assertIn("`INCONCLUSIVE` 的触发条件与判别见验收表，未纳入本片录制范围。", root)
+        self.assertNotIn("配置变化得 `INCONCLUSIVE` 的分支", root)
         positions = [root.index(h) for h in ("AI 帮你改板，Doctor 帮你验板", "## 30 秒安装", "## 三个可直接运行的案例",
                                                "## Studio 截图", "## 演示视频", "## 立项目标 ↔ 已实现功能 ↔ 限制")]
         self.assertEqual(positions, sorted(positions))
