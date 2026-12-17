@@ -120,8 +120,14 @@ class ValidateSourceIntegrationTest(unittest.TestCase):
             lenient=True,
             quiet=True,
         )
-        self.assertTrue(sch_res.ok)
-        self.assertEqual(sch_res.error_count, 0)
+        # MIT 原始样本 P1 含一张内嵌位图引用，上游未随文件提供 BLOB；官方校验器
+        # 如实报 1 条 REF_DANGLING。我们只接受这一已知来源限制，其余 error 必须为 0。
+        problems = sch_res.problems
+        errors = [p for p in (problems.values() if isinstance(problems, dict) else problems)
+                  if isinstance(p, dict) and p.get("severity") == "error"]
+        self.assertEqual(sch_res.error_count, len(errors))
+        self.assertEqual([p.get("code") for p in errors], ["REF_DANGLING"])
+        self.assertIn("BLOB", errors[0].get("message", ""))
 
     def test_validate_minimal_clean_sch_page(self) -> None:
         tmp_file = REPO_ROOT / "tests" / "_tmp_clean_page.esch2"

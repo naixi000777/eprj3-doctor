@@ -599,25 +599,32 @@ class ProjectFailClosedTest(unittest.TestCase):
             before_designators = sorted(
                 c["designator"] for c in before_ir["schematics"]["components"] if c.get("kind") == "device"
             )
-            sch_path = next((proj / "sch").rglob("*.esch2"))
             target: Any = None
-            for sec in parse_log_text(sch_path.read_text(encoding="utf-8")):
-                target = next(
-                    (
-                        r
-                        for r in sec.records
-                        if r.type == "ATTR"
-                        and isinstance(r.data, dict)
-                        and r.data.get("key") == "Designator"
-                        and isinstance(r.data.get("value"), str)
-                        and r.data["value"] in before_designators
-                    ),
-                    None,
-                )
+            sch_path: Path | None = None
+            # 多页文件枚举顺序由文件系统决定；按路径排序并扫描所有页，避免平台差异。
+            for candidate_path in sorted((proj / "sch").rglob("*.esch2")):
+                for sec in parse_log_text(candidate_path.read_text(encoding="utf-8")):
+                    target = next(
+                        (
+                            r
+                            for r in sec.records
+                            if r.type == "ATTR"
+                            and isinstance(r.data, dict)
+                            and r.data.get("key") == "Designator"
+                            and isinstance(r.data.get("value"), str)
+                            and r.data["value"] in before_designators
+                        ),
+                        None,
+                    )
+                    if target is not None:
+                        break
                 if target is not None:
+                    sch_path = candidate_path
                     break
             self.assertIsNotNone(target)
+            self.assertIsNotNone(sch_path)
             assert target is not None
+            assert sch_path is not None
             bad = _record(
                 "ATTR",
                 target.id,
