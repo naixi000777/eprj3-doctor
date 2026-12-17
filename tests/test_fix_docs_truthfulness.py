@@ -162,13 +162,13 @@ class VersionTruthTests(unittest.TestCase):
         self.assertIn("11 目录/265", t)
 
     def test_source_metadata_v022_published_and_limitations_are_synchronized(self) -> None:
-        self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.2\.2"$')
+        self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.3\.0"$')
         self.assertRegex(read("pyproject.toml"), r'(?m)^readme = "packaging/PYPI_README\.md"$')
-        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.2\.2"$')
+        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.3\.0"$')
         root = read("README.md"); status = read("docs/RELEASE_STATUS.md"); notes = read("docs/RELEASE_NOTES.md")
         acc = read("ACCEPTANCE.md"); ver = read("docs/final/product/VERSION_RELATIONS.md")
         candidate = read("packaging/windows/docs/CANDIDATE.txt")
-        self.assertIn("EPRJ3 Doctor Studio 0.2.2", candidate); self.assertIn("unsigned prerelease", candidate)
+        self.assertIn("EPRJ3 Doctor Studio 0.3.0", candidate); self.assertIn("unsigned prerelease", candidate)
         self.assertNotIn("0.2.1", candidate)
         for text in (root, status, notes, acc, ver):
             self.assertIn("0.2.2", text); self.assertIn("v0.2.1", text)

@@ -237,7 +237,7 @@ class FieldSchemaTest(unittest.TestCase):
             ("META", {"title": "P1", "attributes": []}, "META.attributes", "dict", "list"),
             ("STRING", {"text": [], "x": 0, "y": 0}, "STRING.text", "str", "list"),
             ("STRING", {"text": "R1", "x": 0, "y": 0, "fontSize": "big"}, "STRING.fontSize", "number", "str"),
-            ("WIRE", {"zIndex": "top"}, "WIRE.zIndex", "int", "str"),
+            ("WIRE", {"zIndex": "top"}, "WIRE.zIndex", "有限数（非 bool/NaN/Infinity）|null", "str"),
             ("DOCHEAD", {"docType": 20}, "DOCHEAD.docType", "str", "number"),
             ("DELETE_DOC", {"isDelete": "false"}, "DELETE_DOC.isDelete", "bool", "str"),
         )

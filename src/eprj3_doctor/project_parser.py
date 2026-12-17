@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from .log_parser import DocumentSection, parse_log_file
+from .pad_geometry import analyze_pad_path
 from .units import pcb_to_mil, pcb_to_mm, safe_float, sch_to_mil, sch_to_mm
 
 
@@ -393,6 +394,8 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
     head_parse_error_records = 0
     payload_parse_error_records = 0
     malformed_record_lines = 0
+    unsupported_native_variant_records = 0
+    malformed_payload_records = 0
     parse_error_records = 0
     deleted_records = 0
     overridden_records = 0
@@ -411,15 +414,27 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
                     payload_parse_error_records += 1
                 if rec.malformed_error:
                     malformed_record_lines += 1
+                if rec.unsupported_native_variant:
+                    unsupported_native_variant_records += 1
+                elif rec.payload_schema_error:
+                    malformed_payload_records += 1
                 if rec.head_error:
                     reason = "head_parse_error"
+                elif rec.unsupported_native_variant:
+                    reason = "unsupported_native_variant"
                 elif rec.payload_error:
                     reason = "payload_parse_error"
                 else:
                     reason = "malformed_record"
+                issue_kind = rec.issue_kind or ("MALFORMED" if not rec.unsupported_native_variant else "UNSUPPORTED_NATIVE_VARIANT")
                 entry = {
                     "reason": reason,
-                    "category": "record_parse_error",
+                    "category": (
+                        "unsupported_native_variant"
+                        if issue_kind == "UNSUPPORTED_NATIVE_VARIANT"
+                        else "record_parse_error"
+                    ),
+                    "issue_kind": issue_kind,
                     "file": rel,
                     "line": rec.file_line,
                     "object_id": rec.id or None,
@@ -461,6 +476,8 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
         "head_parse_error_records": head_parse_error_records,
         "payload_parse_error_records": payload_parse_error_records,
         "malformed_record_lines": malformed_record_lines,
+        "unsupported_native_variant_records": unsupported_native_variant_records,
+        "malformed_payload_records": malformed_payload_records,
         "parse_error_records": parse_error_records,
         "deleted_records": deleted_records,
         "overridden_records": overridden_records,
@@ -903,6 +920,7 @@ def _extract_pcb_section(
                         file=rel_file,
                         line=atom.winner.file_line,
                         pcb_uuid=sec.uuid,
+                        local_transform=(cx, cy, angle),
                     )
                 )
 
@@ -1345,15 +1363,24 @@ def _build_pad_entry(
     file: str,
     line: int,
     pcb_uuid: str | None = None,
+    local_transform: tuple[float, float, float] | None = None,
 ) -> dict[str, Any]:
-    """构建结构化焊盘字典。"""
+    """构建结构化焊盘字典。
+
+    尺寸型焊盘保持原有 width/height 语义。原生 POLYGON 焊盘没有 width/height：
+    这里保留 shape、geometry_type、原始 path 与计算后的几何/外接框，尺寸字段为
+    ``None``（不会静默置 0）。封装内焊盘用 ``local_transform=(x, y, angle)``
+    把路径顶点从封装局部坐标变换到 PCB 全局坐标；顶层独立焊盘直接用原始坐标。
+    """
     hole = pad_data.get("hole") if isinstance(pad_data.get("hole"), dict) else None
     default_pad = pad_data.get("defaultPad") if isinstance(pad_data.get("defaultPad"), dict) else {}
-    pad_w = _f(default_pad.get("width"), 0.0)
-    pad_h = _f(default_pad.get("height"), 0.0)
+    shape = default_pad.get("padType")
+    is_polygon = shape == "POLYGON"
+    pad_w: float | None = None if is_polygon else _f(default_pad.get("width"), 0.0)
+    pad_h: float | None = None if is_polygon else _f(default_pad.get("height"), 0.0)
     hole_w = _f(hole.get("width"), 0.0) if hole else 0.0
     hole_h = _f(hole.get("height"), 0.0) if hole else 0.0
-    return {
+    entry: dict[str, Any] = {
         "id": pad_id,
         "num": pad_data.get("num"),
         "source": source,
@@ -1365,9 +1392,9 @@ def _build_pad_entry(
         "net_name": net_name,
         "layer_id": pad_data.get("layerId"),
         "pad_type": pad_data.get("padType"),
-        "shape": default_pad.get("padType"),
-        "width_mm": pcb_to_mm(pad_w),
-        "height_mm": pcb_to_mm(pad_h),
+        "shape": shape,
+        "width_mm": pcb_to_mm(pad_w) if pad_w is not None else None,
+        "height_mm": pcb_to_mm(pad_h) if pad_h is not None else None,
         "hole_width_mm": pcb_to_mm(hole_w),
         "hole_height_mm": pcb_to_mm(hole_h),
         "center_x_mil": pcb_to_mil(cx),
@@ -1376,3 +1403,44 @@ def _build_pad_entry(
         "center_y_mm": pcb_to_mm(cy),
         "plated": bool(pad_data.get("plated", True)),
     }
+    if is_polygon:
+        raw_path = default_pad.get("path")
+        analysis = analyze_pad_path(raw_path)
+        # 能进入 IR 的活跃 PAD 已由 log_parser 校验；这里仍显式 fail-closed，
+        # 防止直接调用/手工 IR 把未验证的路径当作已支持几何。
+        if not analysis.ok:
+            raise ValueError(f"PAD {pad_id} 的 POLYGON path 未通过几何分析: {analysis.message or analysis.issue_kind}")
+        ox, oy, rot = local_transform if local_transform is not None else (0.0, 0.0, 0.0)
+        entry["geometry_type"] = analysis.geometry_type
+        entry["raw_path"] = list(analysis.raw_path or [])
+        if analysis.geometry_type == "polygon":
+            local_points = list(analysis.points_mil or ())
+            if local_transform is not None:
+                global_points = [
+                    _transform_local_point(px, py, ox, oy, rot) for px, py in local_points
+                ]
+            else:
+                global_points = local_points
+            min_x = min(p[0] for p in global_points)
+            min_y = min(p[1] for p in global_points)
+            max_x = max(p[0] for p in global_points)
+            max_y = max(p[1] for p in global_points)
+            entry["polygon_points_mil"] = [[px, py] for px, py in global_points]
+            entry["polygon_points_mm"] = [
+                [pcb_to_mm(px), pcb_to_mm(py)] for px, py in global_points
+            ]
+            entry["closed"] = analysis.closed
+        else:
+            # POLYGON path 的 ["CIRCLE", cx, cy, r] 原生整圆形；旋转不改圆的 bbox。
+            pcx, pcy, radius = analysis.circle_mil or (0.0, 0.0, 0.0)
+            if local_transform is not None:
+                pcx, pcy = _transform_local_point(pcx, pcy, ox, oy, rot)
+            min_x, min_y = pcx - radius, pcy - radius
+            max_x, max_y = pcx + radius, pcy + radius
+            entry["circle_mil"] = [pcx, pcy, radius]
+            entry["circle_mm"] = [pcb_to_mm(pcx), pcb_to_mm(pcy), pcb_to_mm(radius)]
+        entry["bbox_mil"] = [min_x, min_y, max_x, max_y]
+        entry["bbox_mm"] = [
+            pcb_to_mm(min_x), pcb_to_mm(min_y), pcb_to_mm(max_x), pcb_to_mm(max_y)
+        ]
+    return entry

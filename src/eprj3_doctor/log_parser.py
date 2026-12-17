@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .pad_geometry import MALFORMED, UNSUPPORTED_NATIVE_VARIANT, analyze_pad_path
+
 # 记录类型别名归一（与官方 V3 格式演进保持一致）
 _TYPE_ALIASES: dict[str, str] = {
     "X_SIGNALS": "X_NET",
@@ -51,6 +53,11 @@ class LogRecord:
     malformed_error: str | None = None
     # JSON 可解码但不符合该记录类型的最小结构约束；同时写入 payload_error/parse_error。
     payload_schema_error: str | None = None
+    # 合法原生写法但超出当前解析/几何能力（例如曲线 POLYGON path）：同样隔离，
+    # 但不归入 MALFORMED，建议是升级/提交兼容样本而非“源文件损坏”。
+    unsupported_native_variant: str | None = None
+    # 统一问题分类：MALFORMED / UNSUPPORTED_NATIVE_VARIANT；无 parse_error 时为 None。
+    issue_kind: str | None = None
 
     @property
     def is_deleted(self) -> bool:
@@ -151,6 +158,7 @@ class _PayloadValidator:
         self.prefix = prefix or type_name
         self.data = data
         self.errors: list[str] = []
+        self.unsupported_error: str | None = None
 
     def add_error(self, field: str, expected: str, value: Any, *, missing: bool = False) -> None:
         if missing:
@@ -173,6 +181,12 @@ class _PayloadValidator:
             if item == "str" and isinstance(value, str):
                 return True
             if item == "number" and _is_finite_number(value):
+                return True
+            if item == "zindex" and (
+                isinstance(value, (int, float))
+                and not isinstance(value, bool)
+                and math.isfinite(value)
+            ):
                 return True
             if item == "int" and isinstance(value, int) and not isinstance(value, bool):
                 return True
@@ -209,6 +223,8 @@ class _PayloadValidator:
 
     def absorb(self, nested: "_PayloadValidator") -> None:
         self.errors.extend(nested.errors)
+        if nested.unsupported_error is not None and self.unsupported_error is None:
+            self.unsupported_error = nested.unsupported_error
 
     def finish(self) -> str | None:
         if not self.errors:
@@ -216,7 +232,7 @@ class _PayloadValidator:
         return "payload_schema_error: " + "; ".join(self.errors)
 
 
-def _validate_payload_schema(record_type: str, data: Any) -> str | None:
+def _validate_payload_schema(record_type: str, data: Any) -> tuple[str | None, str | None]:
     """对非空且 JSON 可解码的载荷做按记录类型的最小结构校验。
 
     约束故意保持最小但覆盖实际会被 project_parser 消费的几何/文档关键字段：
@@ -229,11 +245,23 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
     t = record_type or "<unknown>"
     if not isinstance(data, dict):
         return (
-            f"payload_schema_error: {t}.载荷: 期望 dict（JSON 对象），"
-            f"实际 {_schema_actual_type(data)}（值={repr(data)[:80]}）"
+            (
+                f"payload_schema_error: {t}.载荷: 期望 dict（JSON 对象），"
+                f"实际 {_schema_actual_type(data)}（值={repr(data)[:80]}）"
+            ),
+            None,
         )
 
     v = _PayloadValidator(t, data)
+    # zIndex 是显示层叠元数据，不是几何量：所有图元统一接受有限 JSON 数值或 null。
+    # 保留 bool / 字符串 / NaN / Infinity 的拒收保护，避免把坏元数据当合法记录放行。
+    if "zIndex" in data:
+        v.check(
+            "zIndex",
+            "zindex",
+            allow_none=True,
+            expected="有限数（非 bool/NaN/Infinity）|null",
+        )
 
     if record_type == "ATTR":
         # project_parser._index_attrs_by_parent / 丝印 ATTR：缺 parentId/key 会让键值/位号
@@ -257,7 +285,6 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
         v.check("attrs", "dict")
         v.check("isMirror", "bool")
         v.check("layerId", "int", allow_none=True)
-        v.check("zIndex", "int", allow_none=True)
         for key in ("locked", "pinSwap", "footprintPrimitives"):
             v.check(key, "bool")
         v.check("partId", "str")
@@ -265,18 +292,66 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
 
     elif record_type == "PAD":
         # 坐标与 defaultPad/hole 尺寸直接决定焊盘几何承载与清空间距规则。
+        # defaultPad 按原生 padType 分支：尺寸型必须有 width/height；POLYGON
+        # 合法地没有宽高，必须校验并保留 path 几何，不能以 0 尺寸代入规则。
         v.check("centerX", "number", required=True)
         v.check("centerY", "number", required=True)
         if "defaultPad" not in data:
-            v.add_error("PAD.defaultPad", "dict（含 number 类型 width/height）", None, missing=True)
+            v.add_error(
+                "PAD.defaultPad",
+                "dict（含 padType 与对应 width/height 或 POLYGON.path）",
+                None,
+                missing=True,
+            )
         elif not isinstance(data["defaultPad"], dict):
             v.add_error("PAD.defaultPad", "dict", data["defaultPad"])
         else:
             nested = _PayloadValidator(t, data["defaultPad"], prefix="PAD.defaultPad")
-            nested.check("width", "number", required=True)
-            nested.check("height", "number", required=True)
-            nested.check("padType", "str", allow_none=True)
-            nested.check("radius", "number", allow_none=True)
+            pad_type = data["defaultPad"].get("padType")
+            if not isinstance(pad_type, str) or not pad_type.strip():
+                nested.add_error(
+                    "padType",
+                    "非空 str（ELLIPSE|RECT|OVAL|POLYGON）",
+                    pad_type,
+                    missing="padType" not in data["defaultPad"],
+                )
+                # 兼容历史坏样本的诊断信息：缺少 padType 时仍指出已存在 width/height
+                # 的类型错误，但不擅自猜测形状继续放行。
+                if "width" in data["defaultPad"]:
+                    nested.check("width", "number")
+                if "height" in data["defaultPad"]:
+                    nested.check("height", "number")
+                nested.check("radius", "number", allow_none=True)
+            elif pad_type in ("ELLIPSE", "RECT", "OVAL"):
+                nested.check("width", "number", required=True)
+                nested.check("height", "number", required=True)
+                nested.check("radius", "number", allow_none=True)
+            elif pad_type == "POLYGON":
+                if "path" not in data["defaultPad"]:
+                    nested.add_error(
+                        "PAD.defaultPad.path",
+                        "非空合法数组（CIRCLE 或起点+L 指令序列）",
+                        None,
+                        missing=True,
+                    )
+                else:
+                    rule_path = analyze_pad_path(data["defaultPad"]["path"])
+                    if rule_path.issue_kind == MALFORMED:
+                        nested.errors.append(
+                            f"PAD.defaultPad.path: 不是合法 POLYGON path：{rule_path.message}"
+                        )
+                    elif rule_path.issue_kind == UNSUPPORTED_NATIVE_VARIANT:
+                        nested.unsupported_error = (
+                            "unsupported_native_variant: PAD.defaultPad.path "
+                            f"{rule_path.message}。该合法原生变体已隔离；请升级解析器或提交兼容性样本，"
+                            "不会以近似的零尺寸/外接框冒充几何支持。"
+                        )
+            else:
+                nested.unsupported_error = (
+                    f"unsupported_native_variant: PAD.defaultPad.padType={pad_type!r} "
+                    "是当前版本未支持的原生焊盘形状，无法确定其尺寸字段与几何语义；"
+                    "已 fail-closed 隔离。建议升级解析器或提交兼容性样本，申报时请保留该限制。"
+                )
             v.absorb(nested)
         hole = data.get("hole")
         if hole is not None:
@@ -298,7 +373,6 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
             v.check(key, "number", allow_none=True)
         for key in ("plated", "locked"):
             v.check(key, "bool")
-        v.check("zIndex", "int", allow_none=True)
 
     elif record_type == "LINE":
         # 原理图 LINE 用 lineGroup；PCB LINE 另读 width/netName/layerId。四端点必填。
@@ -308,7 +382,6 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
         v.check("layerId", "int", allow_none=True)
         v.check("netName", "str", allow_none=True)
         v.check("lineGroup", "str", allow_none=True)
-        v.check("zIndex", "int", allow_none=True)
         v.check("yAxisDirection", "str")
 
     elif record_type == "ARC":
@@ -319,14 +392,12 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
         v.check("layerId", "int", allow_none=True)
         v.check("netName", "str", allow_none=True)
         v.check("arcType", "str", allow_none=True)
-        v.check("zIndex", "int", allow_none=True)
 
     elif record_type == "VIA":
         for key in ("centerX", "centerY", "holeDiameter", "viaDiameter"):
             v.check(key, "number", required=True)
         v.check("netName", "str", allow_none=True)
         v.check("layerId", "int", allow_none=True)
-        v.check("zIndex", "int", allow_none=True)
 
     elif record_type == "POLY":
         # 真实格式有四种合法分支：PCB/原理图 path 型、图元 points 型、面板 ploys 型。
@@ -337,7 +408,6 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
             v.check("width", "number", required=True)
             v.check("netName", "str", allow_none=True)
             v.check("groupId", ("int", "str"), allow_none=True, expected="int|str|null")
-            v.check("zIndex", "int", allow_none=True)
         elif "ploys" in data:
             v.check("ploys", "list", required=True)
             v.check("layer", "int", allow_none=True)
@@ -347,8 +417,7 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
         elif "points" in data:
             v.check("points", "list", required=True)
             v.check("closed", "bool", allow_none=True)
-            for key in ("strokeWidth", "zIndex"):
-                v.check(key, "number", allow_none=True)
+            v.check("strokeWidth", "number", allow_none=True)
             points = data.get("points")
             if isinstance(points, list):
                 for i, point in enumerate(points):
@@ -410,7 +479,6 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
         v.check("locked", "bool")
         v.check("pinShape", "str", allow_none=True)
         v.check("color", "str", allow_none=True)
-        v.check("zIndex", "int", allow_none=True)
         v.check("yAxisDirection", "str")
 
     elif record_type == "META":
@@ -419,7 +487,6 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
         v.check("attributes", "dict", allow_none=True)
         v.check("tags", "list", allow_none=True)
         v.check("images", ("list", "str"), allow_none=True, expected="list|str|null")
-        v.check("zIndex", "int", allow_none=True)
         v.check("docType", ("int", "str"), allow_none=True, expected="int|str|null")
         for key in ("parent", "source", "board", "folder", "description", "schematic", "simSchematic"):
             v.check(key, "str", allow_none=True)
@@ -434,11 +501,9 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
         v.check("layerId", "int", allow_none=True)
         v.check("fontFamily", "str", allow_none=True)
         v.check("origin", "str", allow_none=True)
-        v.check("zIndex", "int", allow_none=True)
 
     elif record_type == "WIRE":
         # WIRE 本身真实样例可为空对象（仅作 LINE.lineGroup 的标识）；{} 是合法载荷。
-        v.check("zIndex", "int", allow_none=True)
         v.check("netName", "str", allow_none=True)
         v.check("yAxisDirection", "str")
 
@@ -466,7 +531,6 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
             v.check(key, "number", allow_none=True)
         v.check("value", "str", allow_none=True)
         v.check("partId", "str", allow_none=True)
-        v.check("zIndex", "int", allow_none=True)
 
     elif record_type == "RECT":
         for key in ("dotX1", "dotY1", "dotX2", "dotY2", "radiusX", "radiusY", "rotation"):
@@ -475,7 +539,6 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
         v.check("fillStyle", "str", allow_none=True)
         v.check("strokeStyle", "str", allow_none=True)
         v.check("text", "dict", allow_none=True)
-        v.check("zIndex", "int", allow_none=True)
 
     elif record_type == "PART":
         v.check("title", "str", allow_none=True)
@@ -488,7 +551,6 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
         v.check("isMirror", "bool")
         v.check("fileName", "str", allow_none=True)
         v.check("content", "str", allow_none=True)
-        v.check("zIndex", "int", allow_none=True)
         v.check("locked", "bool")
         v.check("partId", "str", allow_none=True)
 
@@ -497,7 +559,6 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
             v.check(key, "number", allow_none=True)
         for key in ("rowSizes", "colSizes", "rowLocked", "colLocked", "tableCell"):
             v.check(key, "list")
-        v.check("zIndex", "int", allow_none=True)
         v.check("partId", "str", allow_none=True)
 
     elif record_type == "PAD_NET":
@@ -511,7 +572,6 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
         v.check("layerId", "int", allow_none=True)
         v.check("width", "number", allow_none=True)
         v.check("path", "list")
-        v.check("zIndex", "int", allow_none=True)
 
     elif record_type == "POURED":
         v.check("pourFill", "list", required=True)
@@ -535,7 +595,9 @@ def _validate_payload_schema(record_type: str, data: Any) -> str | None:
     elif record_type == "ACTIVE_LAYER":
         v.check("layerId", "int", allow_none=True)
 
-    return v.finish()
+    schema_error = v.finish()
+    unsupported_error = None if v.errors else v.unsupported_error
+    return schema_error, unsupported_error
 
 
 def parse_log_line(raw_line: str, index: int, file_line: int) -> LogRecord | None:
@@ -559,6 +621,7 @@ def parse_log_line(raw_line: str, index: int, file_line: int) -> LogRecord | Non
     head_error: str | None = None
     payload_error: str | None = None
     payload_schema_error: str | None = None
+    unsupported_native_variant: str | None = None
     malformed_error: str | None = None
     head: dict[str, Any] | None = None
     try:
@@ -591,14 +654,29 @@ def parse_log_line(raw_line: str, index: int, file_line: int) -> LogRecord | Non
         except json.JSONDecodeError as exc:
             payload_error = f"内层载荷 JSON 解析失败: {exc.msg}"
         else:
-            payload_schema_error = _validate_payload_schema(rec_type, data)
+            payload_schema_error, unsupported_native_variant = _validate_payload_schema(rec_type, data)
             if payload_schema_error is not None:
                 # 结构错误归入载荷错误，现有 coverage/project_parser 无需新增字段即可计数；
                 # parse_error 触发 _resolve_section_atoms 的 fail-closed 隔离路径。
                 payload_error = payload_schema_error
+            elif unsupported_native_variant is not None:
+                # 合法原生但尚未支持：与结构损坏共用 fail-closed 隔离路径，但保留
+                # 独立的错误类别和建议，不把变体误报为源文件 MALFORMED。
+                payload_error = unsupported_native_variant
 
     errors = [e for e in (head_error, payload_error, malformed_error) if e]
     parse_error = "; ".join(errors) if errors else None
+    if parse_error is None:
+        issue_kind = None
+    elif (
+        unsupported_native_variant is not None
+        and payload_error == unsupported_native_variant
+        and head_error is None
+        and malformed_error is None
+    ):
+        issue_kind = UNSUPPORTED_NATIVE_VARIANT
+    else:
+        issue_kind = MALFORMED
 
     return LogRecord(
         index=index,
@@ -616,6 +694,8 @@ def parse_log_line(raw_line: str, index: int, file_line: int) -> LogRecord | Non
         payload_error=payload_error,
         malformed_error=malformed_error,
         payload_schema_error=payload_schema_error,
+        unsupported_native_variant=unsupported_native_variant,
+        issue_kind=issue_kind,
     )
 
 

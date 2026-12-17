@@ -1,18 +1,18 @@
-EPRJ3 Doctor Studio 0.2.2 — 未签名修复预发行（unsigned prerelease）
+EPRJ3 Doctor Studio 0.3.0 — 未签名修复预发行（unsigned prerelease）
 ================================================================
 
 版本与状态
 ----------
-- 产品版本：0.2.2（Python 包版本与两个主 EXE 的 FileVersion 0.2.2.0 /
-  ProductVersion 0.2.2 一致）。
-- 默认发行构建标识：release-0.2.2（BuildTag 由包 __version__ 推导）。
+- 产品版本：0.3.0（Python 包版本与两个主 EXE 的 FileVersion 0.3.0.0 /
+  ProductVersion 0.3.0 一致）。
+- 默认发行构建标识：release-0.3.0（BuildTag 由包 __version__ 推导）。
 - 状态：GitHub unsigned Pre-release 修复版本的发布包所附说明；本说明文件随包分发。
   不代表已经通过独立技术验收或正式稳定版验收。
 
 来源与追溯
 ----------
-- 来源：eprj3-doctor v0.2.2 源码树（src、Windows 启动层、打包脚本与署名样例）。
-- 对应版本标识：`v0.2.2`（构建标识 `release-0.2.2`）；包内
+- 来源：eprj3-doctor v0.3.0 源码树（src、Windows 启动层、打包脚本与署名样例）。
+- 对应版本标识：`v0.3.0`（构建标识 `release-0.3.0`）；包内
   _internal/_build_info.json 记录构建时 head_commit、base_commit、
   build_tag、working_tree_dirty、dirty_files、input_fingerprint 与逐文件 SHA256 清单。
 - 若 working_tree_dirty=true、存在 dirty_files，或源码输入与 input_manifest
@@ -22,26 +22,30 @@ EPRJ3 Doctor Studio 0.2.2 — 未签名修复预发行（unsigned prerelease）
 
 随包复核范围（不替代独立验收）
 ------------------------------
-- Python unittest/回归覆盖：静态规则与修复契约、动作写入可信动作校验与
-  路径/原子写入边界、AI 请求重定向与密钥脱敏、演示脚本输出目录边界，
-  以及打包工具链、版本资源、输入清单、wheel 元数据与包哈希校验。
+- 本版重点：原生 POLYGON 焊盘 path 的严格校验与几何保留、全图元有限小数
+  zIndex 兼容、UNSUPPORTED_NATIVE_VARIANT 与 MALFORMED 分流、规则不可判定披露。
+- Python unittest/回归覆盖：语法正反例、真实原生边界、coverage/CLI 阻断、
+  焊盘几何与基线/修复契约回归，以及打包工具链、版本资源、输入清单、
+  wheel 元数据与包哈希校验。
 - Windows x64 onedir 构建使用锁定 CPython 3.11.9 与固定构建依赖；随包核对
-  两个 EXE 的 0.2.2 版本资源、包内 SHA256SUMS.txt、_build_info.json
+  两个 EXE 的 0.3.0 版本资源、包内 SHA256SUMS.txt、_build_info.json
   与 ZIP 内容。实际结果以对应提交的重新构建与验证记录为准。
 
 尚未完成 / 本包不作的声明
--------------------------
+------------------------
 - 未代码签名：本版不是签名发行，两个主 EXE 均为 NotSigned，
   未加可信 RFC3161 时间戳；不把自签名或开发证书声称为受信发行签名。
 - 真实嘉立创 EDA 专业版客户端未复验扩展修复候选 v0.3.2；本地构建或
   mock/回归通过不等同于真实客户端验证。
 - 未在全新、无开发环境的 Windows 10/11 虚拟机完成解压、启动、浏览器交互
   与全路径端到端复验。
-- 未对 0.2.2 重新实测各模型厂商的 AI 兼容性矩阵；可选 AI 解读默认关闭，
+- 未对 0.3.0 重新实测各模型厂商的 AI 兼容性矩阵；可选 AI 解读默认关闭，
   其可用性不构成本次预发行的已验收声明。
 - 未由独立第三方完成技术验收；签名保留为未完成项，撤回流程未演练。
+- 曲线 POLYGON path（ARC/CARC/C）及未知新焊盘形状当前按
+  UNSUPPORTED_NATIVE_VARIANT fail-closed 隔离，不声称已支持。
 
 核心说明
 --------
 - 核心引擎离线确定性检查，不依赖大模型；可选 AI 解读默认关闭。
-- 本说明与本地测试记录仅供复核该 0.2.2 unsigned Pre-release，不表示通过独立验收或正式稳定版认证。
+- 本说明与本地测试记录仅供复核该 0.3.0 unsigned Pre-release，不表示通过独立验收或正式稳定版认证。

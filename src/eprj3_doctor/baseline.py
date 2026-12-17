@@ -104,6 +104,16 @@ def _project_pad(p: dict[str, Any]) -> dict[str, Any]:
         "height_mm": p.get("height_mm"),
         "hole_width_mm": p.get("hole_width_mm"),
         "hole_height_mm": p.get("hole_height_mm"),
+        # 原生 POLYGON 几何：与 width/height 同等参与语义锁定与回归比较。
+        "geometry_type": p.get("geometry_type"),
+        "raw_path": p.get("raw_path"),
+        "polygon_points_mil": p.get("polygon_points_mil"),
+        "polygon_points_mm": p.get("polygon_points_mm"),
+        "circle_mil": p.get("circle_mil"),
+        "circle_mm": p.get("circle_mm"),
+        "bbox_mil": p.get("bbox_mil"),
+        "bbox_mm": p.get("bbox_mm"),
+        "closed": p.get("closed"),
     }
 
 

@@ -60,8 +60,10 @@ _ANGLE_FIELDS = frozenset({"angle", "rotation"})
 # 输出稳定 semantic_key 与 scope；v4 起 board_uuid/raw_board_uuid 作为逻辑板归属
 # 进入组件、焊盘、走线、丝印、板框与文档/页的字段投影（pcb_uuid/page_uuid 不变时
 # 仍能检出归属变化），同时非有限数值的 Diff/验收结果显式标记为不可判定。
+# v5：POLYGON 焊盘把 geometry_type / raw_path / 全局顶点 / bbox 纳入投影，防止
+#     改掉异形焊盘轮廓但 width/height 同为 None 时被当成“无变化”。
 # 版本变化时 verification_scope.semantic_projection_version 一并变化。
-SEMANTIC_PROJECTION_VERSION = 4
+SEMANTIC_PROJECTION_VERSION = 5
 
 # 逻辑板归属字段：与物理文档作用域（pcb_uuid/page_uuid）互补。pcb_uuid 相同时仍需
 # 比较 board_uuid（已确认板归属）与 raw_board_uuid（原始板引用），避免以物理文档
@@ -85,6 +87,8 @@ _COMPONENT_SCH_FIELDS = (
 _PAD_FIELDS = (
     "num", "component_id", "net_name", "layer_id", "pad_type", "shape", "plated",
     "center_x_mm", "center_y_mm", "width_mm", "height_mm", "hole_width_mm", "hole_height_mm",
+    "geometry_type", "raw_path", "polygon_points_mil", "polygon_points_mm",
+    "circle_mil", "circle_mm", "bbox_mil", "bbox_mm", "closed",
     *_OWNERSHIP_FIELDS,
 )
 _TRACK_FIELDS = (
@@ -122,7 +126,21 @@ def _boxes_overlap(
 
 
 def _pad_box(pad: dict[str, Any], margin: float) -> tuple[float, float, float, float]:
-    """焊盘外扩 margin 后的包围盒（与 rules 的丝印压焊盘判定同构）。"""
+    """焊盘外扩 margin 后的安全包围盒。
+
+    POLYGON/CIRCLE 使用真实 bbox 外扩；对异形焊盘以 bbox 作为移动避让区域是保守
+    上界（可能拒绝但仍安全的候选，不会把丝印移进凹形焊盘实体）。旧尺寸型焊盘
+    保持与历史版本一致的 center±尺寸/2 语义。
+    """
+    if pad.get("geometry_type") in ("polygon", "circle"):
+        bbox = pad.get("bbox_mm")
+        if isinstance(bbox, list) and len(bbox) == 4:
+            bx1, by1, bx2, by2 = (float(v) for v in bbox)
+            if all(math.isfinite(v) for v in (bx1, by1, bx2, by2)):
+                return bx1 - margin, by1 - margin, bx2 + margin, by2 + margin
+    if pad.get("shape") == "POLYGON":
+        # 理论不可达：活跃 POLYGON 必须带 bbox；缺几何时不给自动移动任通行证。
+        return -math.inf, -math.inf, math.inf, math.inf
     pw = max(float(pad.get("width_mm") or 0), 0.1) / 2.0 + margin
     ph = max(float(pad.get("height_mm") or 0), 0.1) / 2.0 + margin
     px = float(pad["center_x_mm"])

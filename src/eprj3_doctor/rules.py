@@ -13,6 +13,7 @@ from typing import Any
 
 from .electrical_value import parse_electrical
 from .material_identity import resolve_component_identity
+from .pad_geometry import polygon_intersects_rect
 from .rules_config import load_rules_config, rule_enabled
 
 SEVERITY_RANK = {"error": 0, "warning": 1, "info": 2}
@@ -501,6 +502,77 @@ def _boxes_overlap(
     return not (ax2 <= bx1 or ax1 >= bx2 or ay2 <= by1 or ay1 >= by2)
 
 
+def _finite_float(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        converted = float(value)
+    except (OverflowError, ValueError):
+        return None
+    return converted if math.isfinite(converted) else None
+
+
+def _pad_silk_overlap(
+    pad: dict[str, Any],
+    sx1: float,
+    sy1: float,
+    sx2: float,
+    sy2: float,
+    pad_margin: float,
+) -> bool | None:
+    """判断焊盘与丝印 bbox 是否严格相交；None 表示该焊盘几何当前不可判定。
+
+    - 旧尺寸型焊盘：完全沿用 center±width/height/2 + margin 的轴对齐判定；
+    - POLYGON 线性路径：用全局顶点做精确的“多边形 vs 丝印矩形”，凹口不误报；
+    - POLYGON CIRCLE：用已计算的外接框（与既有圆焊盘 bbox 语义一致）；
+    - 其它/缺几何：返回 None，由规则覆盖披露不可判定，绝不以 0 尺寸放行。
+    """
+    geometry_type = pad.get("geometry_type")
+    if geometry_type == "polygon":
+        points = pad.get("polygon_points_mm")
+        if not isinstance(points, list) or len(points) < 3:
+            return None
+        try:
+            polygon = [[float(point[0]), float(point[1])] for point in points]
+        except (TypeError, ValueError, IndexError):
+            return None
+        if not all(math.isfinite(v) for point in polygon for v in point):
+            return None
+        rect = (sx1 - pad_margin, sy1 - pad_margin, sx2 + pad_margin, sy2 + pad_margin)
+        return polygon_intersects_rect(polygon, rect)
+    if geometry_type == "circle":
+        bbox = pad.get("bbox_mm")
+        if not isinstance(bbox, list) or len(bbox) != 4:
+            return None
+        try:
+            bx1, by1, bx2, by2 = (float(v) for v in bbox)
+        except (TypeError, ValueError):
+            return None
+        if not all(math.isfinite(v) for v in (bx1, by1, bx2, by2)):
+            return None
+        return _boxes_overlap(
+            sx1 - pad_margin,
+            sy1 - pad_margin,
+            sx2 + pad_margin,
+            sy2 + pad_margin,
+            bx1,
+            by1,
+            bx2,
+            by2,
+        )
+    if geometry_type not in (None, "rect", "ellipse", "oval"):
+        return None
+    width_mm = _finite_float(pad.get("width_mm"))
+    height_mm = _finite_float(pad.get("height_mm"))
+    center_x = _finite_float(pad.get("center_x_mm"))
+    center_y = _finite_float(pad.get("center_y_mm"))
+    if width_mm is None or height_mm is None or center_x is None or center_y is None:
+        return None
+    pw = max(width_mm, 0.1) / 2.0 + pad_margin
+    ph = max(height_mm, 0.1) / 2.0 + pad_margin
+    return _boxes_overlap(sx1, sy1, sx2, sy2, center_x - pw, center_y - ph, center_x + pw, center_y + ph)
+
+
 def _check_silkscreen_clearance(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding]:
     """④ 丝印压焊盘 / 丝印出板框。"""
     if not rule_enabled(cfg):
@@ -535,11 +607,10 @@ def _check_silkscreen_clearance(ir: dict[str, Any], cfg: dict[str, Any]) -> list
                     continue
                 if s_layer == 4 and p_layer != 2:
                     continue
-            pw = max(float(pad.get("width_mm") or 0), 0.1) / 2.0 + pad_margin
-            ph = max(float(pad.get("height_mm") or 0), 0.1) / 2.0 + pad_margin
-            px = float(pad["center_x_mm"])
-            py = float(pad["center_y_mm"])
-            if _boxes_overlap(sx1, sy1, sx2, sy2, px - pw, py - ph, px + pw, py + ph):
+            overlaps = _pad_silk_overlap(pad, sx1, sy1, sx2, sy2, pad_margin)
+            if overlaps is None:
+                continue  # 不支持的几何不产生猜测性 finding；coverage 显式披露不可判定对象
+            if overlaps:
                 findings.append(
                     Finding(
                         rule_id=rule_id,
@@ -1450,17 +1521,25 @@ def _check_testpoint_coverage(ir: dict[str, Any], cfg: dict[str, Any]) -> list[F
     return findings
 
 
-_PARSE_ERROR_REASONS = {"head_parse_error", "payload_parse_error", "malformed_record"}
+_PARSE_ERROR_REASONS = {
+    "head_parse_error",
+    "payload_parse_error",
+    "malformed_record",
+    "unsupported_native_variant",
+}
 
 
 def _check_parse_integrity(ir: dict[str, Any]) -> list[Finding]:
-    """不可恢复的记录解析错误作为阻断性 finding：普通 check 不得假 PASS。"""
+    """隔离的记录错误/未支持原生变体作为阻断性 finding：普通 check 不得假 PASS。"""
     stats = ir.get("parse_stats") or {}
     skipped = stats.get("skipped_objects") or []
     entries = [
         entry for entry in skipped
         if isinstance(entry, dict)
-        and (entry.get("category") == "record_parse_error" or entry.get("reason") in _PARSE_ERROR_REASONS)
+        and (
+            entry.get("category") in ("record_parse_error", "unsupported_native_variant")
+            or entry.get("reason") in _PARSE_ERROR_REASONS
+        )
     ]
     declared = stats.get("parse_error_records")
     if declared is None:
@@ -1476,27 +1555,130 @@ def _check_parse_integrity(ir: dict[str, Any]) -> list[Finding]:
         reason = str(entry.get("reason") or "record_parse_error")
         detail = entry.get("parse_error") or entry.get("detail") or "记录解析失败"
         object_id = entry.get("object_id")
+        issue_kind = str(entry.get("issue_kind") or (
+            "UNSUPPORTED_NATIVE_VARIANT" if reason == "unsupported_native_variant" else "MALFORMED"
+        ))
+        if issue_kind == "UNSUPPORTED_NATIVE_VARIANT":
+            message = (
+                f"原生合法变体当前未支持（UNSUPPORTED_NATIVE_VARIANT / {reason}）：{detail}。"
+                "该记录已隔离，工程未能完整判定，不构成通过；建议升级解析器或提交兼容性样本。"
+            )
+        else:
+            message = (
+                f"记录解析失败（{reason}）：{detail}。"
+                "该记录已隔离，工程未能完整判定，不构成通过。"
+            )
         findings.append(
             Finding(
                 rule_id="PARSE",
                 rule_key="parse_integrity",
-                rule_name="解析完整性（不可恢复的记录错误）",
+                rule_name="解析完整性（隔离记录与未支持变体）",
                 severity="error",
-                message=(
-                    f"记录解析失败（{reason}）：{detail}。"
-                    "该记录已隔离，工程未能完整判定，不构成通过。"
-                ),
+                message=message,
                 file=entry.get("file"),
                 line=entry.get("line"),
                 extra={
                     "reason": reason,
-                    "category": "record_parse_error",
+                    "category": entry.get("category") or "record_parse_error",
+                    "issue_kind": issue_kind,
                     "record_type": entry.get("record_type"),
                     "object_id": object_id,
                     "parse_error": entry.get("parse_error"),
                 },
             )
         )
+    return findings
+
+
+def _indeterminate_entry(pad: dict[str, Any], reason: str, detail: str) -> dict[str, Any]:
+    return {
+        "object_type": "pad",
+        "object_id": pad.get("id"),
+        "component_id": pad.get("component_id"),
+        "component_designator": pad.get("component_designator"),
+        "pad_num": pad.get("num"),
+        "shape": pad.get("shape"),
+        "geometry_type": pad.get("geometry_type"),
+        "net_name": pad.get("net_name"),
+        "layer_id": pad.get("layer_id"),
+        "file": pad.get("file"),
+        "line": pad.get("line"),
+        "reason": reason,
+        "detail": detail,
+    }
+
+
+def rule_indeterminate_objects(
+    ir: dict[str, Any], rule_key: str, rcfg: dict[str, Any] | None = None
+) -> list[dict[str, Any]]:
+    """返回规则范围内因原生几何不支持而无法判定的对象。
+
+    与 ``rule_objects_checked`` 分离：这些对象既不能算已检查，也不能被当成 0 尺寸
+    静默跳过。coverage 会逐规则披露，且只在确有候选对象受影响时出现。
+    """
+    rcfg = rcfg if isinstance(rcfg, dict) else {}
+    if rule_key == "testpoint_coverage":
+        if not rule_enabled(rcfg, default=False):
+            return []
+    elif not rule_enabled(rcfg):
+        return []
+    pcb = ir.get("pcb", {})
+    pads = pcb.get("pads", [])
+    findings: list[dict[str, Any]] = []
+    if rule_key == "silkscreen_clearance":
+        silks = pcb.get("silkscreens", [])
+        margin = float(rcfg.get("pad_margin_mm", 0.05))
+        seen: set[str] = set()
+        for silk in silks:
+            s_layer = silk.get("layer_id")
+            silk_scope = _scope_key_of(silk)
+            try:
+                sx1 = float(silk["min_x_mm"])
+                sy1 = float(silk["min_y_mm"])
+                sx2 = float(silk["max_x_mm"])
+                sy2 = float(silk["max_y_mm"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            for pad in pads:
+                if _scope_key_of(pad) != silk_scope:
+                    continue
+                p_layer = pad.get("layer_id")
+                if p_layer != 12:
+                    if s_layer == 3 and p_layer != 1:
+                        continue
+                    if s_layer == 4 and p_layer != 2:
+                        continue
+                if _pad_silk_overlap(pad, sx1, sy1, sx2, sy2, margin) is None:
+                    key = str(pad.get("id"))
+                    if key not in seen:
+                        seen.add(key)
+                        findings.append(
+                            _indeterminate_entry(
+                                pad,
+                                "unsupported_pad_geometry",
+                                "缺少可判定的线性多边形顶点/CIRCLE bbox 或尺寸型字段，"
+                                "W001 未对该焊盘作猜测性判断。",
+                            )
+                        )
+        return findings
+    if rule_key == "annular_ring":
+        for pad in pads:
+            if not pad.get("plated", True) or pad.get("pad_type") == "HOLE":
+                continue
+            hw = _finite_float(pad.get("hole_width_mm")) or 0.0
+            hh = _finite_float(pad.get("hole_height_mm")) or 0.0
+            if hw <= 0 or hh <= 0:
+                continue  # 无孔表贴 Pad 不是孔环候选
+            if pad.get("shape") == "POLYGON" or pad.get("geometry_type") in ("polygon", "circle"):
+                findings.append(
+                    _indeterminate_entry(
+                        pad,
+                        "unsupported_pad_geometry_for_annular_ring",
+                        "POLYGON 外形带孔；W004 当前仅计算电镀圆形焊盘/圆形过孔的同心孔环，"
+                        "不从 bbox 推断多边形孔环。",
+                    )
+                )
+        return findings
     return findings
 
 

@@ -6,11 +6,15 @@
 - 每条规则是 executed（实际检查了多少对象）/ na（无支持对象）/ disabled（配置关闭）；
 - 生效配置来自哪条优先级链、内容哈希是什么、哪些规则被关闭。
 
-coverage_status 三态：
-- FULL：文档全解析且 unknown=0 且 skipped=0 且 warnings=0；
-- PARTIAL：主体解析但存在 unknown/skipped/warnings/未解析文档；
+coverage_status 三态（仅描述解析覆盖，不等价于规则/DRC 全覆盖）：
+- FULL：文档与已知记录全解析，unknown=0、解析错误=0，且只剩无损规范化提示
+  （例如把首尾闭合的分片板框合并并保留原始 fragments）；
+- PARTIAL：主体解析但存在 unknown/真实降级/解析错误/未解析文档；
 - MINIMAL：documents_parsed==0 或 records_recognized==0（空工程/异常工程，
   即使 0 findings 也不得与好板 FULL 同绿）。
+
+规则无法正确分析的原生变体不改写解析覆盖率，而是在对应 rule 条目下通过
+``indeterminate_objects`` 披露；它们既不算已检查，也不被当作不存在。
 """
 
 from __future__ import annotations
@@ -84,6 +88,8 @@ def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, di
     entries.extend(
         (key, rcfg) for key, rcfg in configured.items() if key not in CANONICAL_RULE_IDS
     )
+    from .rules import rule_indeterminate_objects
+
     for key, raw_rcfg in entries:
         rcfg = raw_rcfg if isinstance(raw_rcfg, dict) else {}
         rule_id = canonical_rule_id(key)
@@ -96,11 +102,15 @@ def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, di
             }
             continue
         count, na_reason, force_na = _rule_support(ir, key, rcfg)
+        indeterminate = rule_indeterminate_objects(ir, key, rcfg)
         if force_na or count == 0:
+            reason = na_reason
+            if indeterminate:
+                reason = f"{reason}；另有 {len(indeterminate)} 个原生几何对象不可判定"
             rules[key] = {
                 "rule_id": rule_id,
                 "status": "na",
-                "reason": na_reason,
+                "reason": reason,
                 "objects_checked": 0,
             }
             # NA 也要披露有限 DFM 子集边界：无候选 ≠ 完整 DFM/DRC 通过。
@@ -112,6 +122,8 @@ def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, di
             reason = "已执行"
             if key == "sch_pcb_consistency" and assoc:
                 reason = f"已执行（板级作用域；关联不明对象未参与比较: {len(assoc)}）"
+            if indeterminate:
+                reason = f"{reason}；另有 {len(indeterminate)} 个原生几何对象不可判定"
             entry = {
                 "rule_id": rule_id,
                 "status": "executed",
@@ -123,6 +135,10 @@ def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, di
                 entry["scope_note"] = _DFM_SCOPE_NOTES[key]
                 entry["full_drc_equivalent"] = False
             rules[key] = entry
+        if indeterminate:
+            rules[key]["indeterminate_objects"] = indeterminate
+            rules[key]["indeterminate_count"] = len(indeterminate)
+            rules[key]["scope_complete"] = False
     return rules
 
 
@@ -207,17 +223,30 @@ def build_coverage(
     head_errors = int(stats.get("head_parse_error_records", 0) or 0)
     payload_errors = int(stats.get("payload_parse_error_records", 0) or 0)
     malformed_lines = int(stats.get("malformed_record_lines", 0) or 0)
+    unsupported_variants = int(stats.get("unsupported_native_variant_records", 0) or 0)
+    malformed_payload = int(stats.get("malformed_payload_records", 0) or 0)
     parse_errors = int(
         stats.get("parse_error_records", head_errors + payload_errors + malformed_lines) or 0
     )
+    # 无损规范化提示：分片板框合并仍保留全部 fragments/原始路径，记录没有丢失；
+    # 它保留在 parse_warnings/skipped_objects 中供审计，但不应把“完整解析”降为 PARTIAL。
+    non_degrading_reasons = {"fragmented_board_outline_merged"}
+    degrading_warnings = [
+        w for w in warnings
+        if not (isinstance(w, dict) and w.get("reason") in non_degrading_reasons)
+    ]
+    degrading_skipped = [
+        s for s in skipped
+        if not (isinstance(s, dict) and s.get("reason") in non_degrading_reasons)
+    ]
 
     if parsed == 0 or recognized == 0:
         status = "MINIMAL"
     elif (
         parsed == discovered
         and not unknown
-        and not skipped
-        and not warnings
+        and not degrading_skipped
+        and not degrading_warnings
         and not assoc_unknown
         and head_errors == 0
         and payload_errors == 0
@@ -226,6 +255,11 @@ def build_coverage(
         status = "FULL"
     else:
         status = "PARTIAL"
+
+    rules_status = _build_rules_status(ir, cfg)
+    indeterminate_total = sum(
+        int(entry.get("indeterminate_count", 0) or 0) for entry in rules_status.values()
+    )
 
     return {
         "schema_version": COVERAGE_SCHEMA_VERSION,
@@ -237,13 +271,16 @@ def build_coverage(
         "head_parse_error_records": head_errors,
         "payload_parse_error_records": payload_errors,
         "malformed_record_lines": malformed_lines,
+        "unsupported_native_variant_records": unsupported_variants,
+        "malformed_payload_records": malformed_payload,
         "parse_error_records": parse_errors,
         "deleted_records": int(stats.get("deleted_records", 0)),
         "overridden_records": int(stats.get("overridden_records", 0)),
         "parse_warnings_count": len(warnings),
         "skipped_objects_count": len(skipped),
         "skipped_objects": list(skipped),
-        "rules": _build_rules_status(ir, cfg),
+        "rules": rules_status,
+        "rule_indeterminate_objects_count": indeterminate_total,
         "coverage_status": status,
         "board_association_unknown": list(assoc_unknown),
         "effective_config": _effective_config(ir, cfg, profile=profile, config_path=config_path),
@@ -332,6 +369,9 @@ def build_diagnostic_bundle(
         "records_encountered": coverage.get("records_encountered"),
         "records_recognized": coverage.get("records_recognized"),
         "head_parse_error_records": coverage.get("head_parse_error_records"),
+        "unsupported_native_variant_records": coverage.get("unsupported_native_variant_records"),
+        "malformed_payload_records": coverage.get("malformed_payload_records"),
+        "rule_indeterminate_objects_count": coverage.get("rule_indeterminate_objects_count"),
         "deleted_records": coverage.get("deleted_records"),
         "overridden_records": coverage.get("overridden_records"),
         "parse_warnings_count": coverage.get("parse_warnings_count"),
