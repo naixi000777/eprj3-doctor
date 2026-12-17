@@ -237,6 +237,10 @@ class VersionTruthTests(unittest.TestCase):
         def git(*args: str) -> str:
             return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True,
                                   encoding="utf-8", check=True).stdout.strip()
+        try:
+            git("rev-parse", "--verify", "competition-rc1^{commit}")
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            self.skipTest("当前源码副本未包含历史 tag（浅克隆/导出归档）")
         self.assertEqual(git("rev-parse", "competition-rc1^{commit}"), "6e9be39155794273e3c28d58944543b904e54903")
         self.assertEqual(git("rev-parse", "rc3^{commit}"), "027030790f47238a6ea4ee0c93398bfb267fe8b6")
         self.assertEqual(git("cat-file", "-t", "v0.2.0"), "tag")

@@ -14,16 +14,6 @@ import argparse
 import re
 from pathlib import Path
 
-from PyInstaller.utils.win32.versioninfo import (
-    FixedFileInfo,
-    StringFileInfo,
-    StringStruct,
-    StringTable,
-    VarFileInfo,
-    VarStruct,
-    VSVersionInfo,
-)
-
 WIN = Path(__file__).resolve().parent
 REPO = WIN.parents[1]
 INIT = REPO / "src" / "eprj3_doctor" / "__init__.py"
@@ -52,6 +42,17 @@ def product_version_string(version: str, tag: str) -> str:
 
 
 def build_info(tag: str, *, version: str, nums: tuple[int, int, int, int], cli: bool) -> VSVersionInfo:
+    # PyInstaller 只属于固定打包工具链；纯版本字符串/路径逻辑可在核心 CI 中无依赖测试。
+    from PyInstaller.utils.win32.versioninfo import (
+        FixedFileInfo,
+        StringFileInfo,
+        StringStruct,
+        StringTable,
+        VarFileInfo,
+        VarStruct,
+        VSVersionInfo,
+    )
+
     tag = tag.strip()
     if not TAG_RE.fullmatch(tag):
         raise SystemExit("BuildTag contains unsupported characters for a version resource")

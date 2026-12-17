@@ -52,7 +52,6 @@ if str(PACKAGING / "assets") not in sys.path:
 
 import check_toolchain  # noqa: E402
 import make_build_info as mbi  # noqa: E402
-import make_icon  # noqa: E402
 import make_version_info  # noqa: E402
 import rc3_demo_prepare  # noqa: E402
 import verify_build  # noqa: E402
@@ -581,6 +580,12 @@ class PackagingHardeningTest(unittest.TestCase):
                 mbi.fingerprint([link], root)
 
     def test_version_resources_and_icon_staging(self) -> None:
+        # 纯版本计算不依赖打包器，可先在所有核心 CI 环境验证。
+        self.assertEqual(make_version_info.product_version_string("9.8.7", "v9.8.7"), "9.8.7")
+        self.assertEqual(make_version_info.product_version_string("9.8.7", "release-9.8.7"), "9.8.7")
+        self.assertEqual(make_version_info.product_version_string("9.8.7", "ci-build-42"), "9.8.7+ci-build-42")
+        if importlib.util.find_spec("PyInstaller") is None:
+            self.skipTest("PyInstaller 仅属固定 Windows 打包工具链；资源文件生成在打包构建中验证")
         version_parts = [int(x) for x in re.findall(r"\d+", CORE_VERSION)[:4]]
         version_parts += [0] * (4 - len(version_parts))
         expected_numeric = tuple(version_parts)
@@ -609,9 +614,13 @@ class PackagingHardeningTest(unittest.TestCase):
         self.assertEqual(rc, 0)
         custom = (custom_dir / "version_gui.txt").read_text(encoding="utf-8")
         self.assertIn(f"StringStruct('ProductVersion', '{CORE_VERSION}+ci-build-42')", custom)
-        self.assertEqual(make_version_info.product_version_string("9.8.7", "v9.8.7"), "9.8.7")
-        self.assertEqual(make_version_info.product_version_string("9.8.7", "release-9.8.7"), "9.8.7")
-        self.assertEqual(make_version_info.product_version_string("9.8.7", "ci-build-42"), "9.8.7+ci-build-42")
+        # 图标渲染只在安装 Pillow 的打包环境执行；核心 CI 不引入该运行时依赖。
+        try:
+            import make_icon  # noqa: PLC0415
+        except ModuleNotFoundError as exc:
+            if exc.name == "PIL":
+                self.skipTest("Pillow 仅属 Windows 打包构建依赖，当前核心测试环境未安装")
+            raise
         tracked_icons = [
             PACKAGING / "assets" / "app.ico",
             PACKAGING / "assets" / "app.png",
