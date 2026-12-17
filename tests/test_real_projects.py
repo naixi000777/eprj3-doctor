@@ -24,7 +24,7 @@ from eprj3_doctor.units import safe_float
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 FRAGMENTED = FIXTURES / "real-boundary-fragmented-outline" / "project"
 MALFORMED = FIXTURES / "real-boundary-malformed-fields" / "project"
-EXAMPLE = FIXTURES / "eprj3-example"
+MIT_EXAMPLE = FIXTURES / "mit-example"
 
 
 class SafeFloatTest(unittest.TestCase):
@@ -118,9 +118,9 @@ class FragmentedOutlineFixtureTest(unittest.TestCase):
         reasons = [w["reason"] for w in ir["parse_warnings"]]
         self.assertIn("fragmented_board_outline_merged", reasons)
 
-    def test_single_outline_official_example_unchanged(self) -> None:
-        # 官方样例单段闭合板框不得被合并逻辑改变（无 merged 标记）。
-        ir = parse_eprj3_project(EXAMPLE).to_dict()
+    def test_single_outline_mit_example_unchanged(self) -> None:
+        # MIT 派生样例单段闭合板框不得被合并逻辑改变（无 merged 标记）。
+        ir = parse_eprj3_project(MIT_EXAMPLE).to_dict()
         outlines = ir["pcb"]["board_outlines"]
         self.assertEqual(len(outlines), 1)
         self.assertNotIn("merged", outlines[0])
@@ -130,7 +130,7 @@ class FragmentedOutlineFixtureTest(unittest.TestCase):
 
 
 class MalformedFieldsFixtureTest(unittest.TestCase):
-    """畸形字段容错降级回归（不崩溃 + warning 级记录）。
+    """畸形字段安全拒收回归（不崩溃；坏载荷隔离并降级覆盖）。
 
     来源：RealPassKeyBand（https://github.com/dfsmhfj/RealPassKeyBand，许可证未声明）
     等真实工程的字段形态归纳；畸形值为自造合成，非原工程数据。
@@ -141,13 +141,21 @@ class MalformedFieldsFixtureTest(unittest.TestCase):
         self.assertEqual(ir["summary"]["pcb_documents"], 1)
         self.assertEqual(ir["summary"]["schematic_pages"], 1)
 
-    def test_malformed_component_coords_degrade_finite(self) -> None:
+    def test_malformed_component_coords_are_quarantined(self) -> None:
         ir = parse_eprj3_project(MALFORMED).to_dict()
-        comp = ir["pcb"]["components"][0]
-        for key in ("x_mil", "y_mil", "x_mm", "y_mm", "angle"):
-            self.assertTrue(math.isfinite(comp[key]), msg=f"{key} 非有限值")
-        self.assertEqual(comp["x_mil"], 0.0)  # "abc" -> 0
-        self.assertEqual(comp["y_mil"], 0.0)  # [1,2] -> 0
+        # 非法字段类型的 COMPONENT 不得以 0 坐标或非有限值进入 active IR。
+        self.assertEqual(ir["pcb"]["components"], [])
+        self.assertGreaterEqual(ir["parse_stats"]["payload_parse_error_records"], 1)
+        warnings = [w for w in ir["parse_warnings"] if w.get("object_id") == "c1"]
+        self.assertTrue(warnings)
+        self.assertTrue(all(w.get("reason") == "payload_parse_error" for w in warnings))
+        skipped = [s for s in ir["parse_stats"]["skipped_objects"] if s.get("object_id") == "c1"]
+        self.assertTrue(skipped)
+        self.assertTrue(any(
+            "payload_schema_error" in str(s.get("parse_error") or s.get("detail") or "")
+            and "COMPONENT.x" in str(s.get("parse_error") or s.get("detail") or "")
+            for s in skipped
+        ))
 
     def test_malformed_rect_outline_skipped_valid_kept(self) -> None:
         ir = parse_eprj3_project(MALFORMED).to_dict()
@@ -172,28 +180,34 @@ class MalformedFieldsFixtureTest(unittest.TestCase):
     def test_parse_warnings_recorded(self) -> None:
         ir = parse_eprj3_project(MALFORMED).to_dict()
         self.assertTrue(ir["parse_warnings"])
-        self.assertTrue(
-            any(w["reason"] == "non_numeric_or_non_finite" for w in ir["parse_warnings"])
-        )
+        self.assertTrue(any(w["reason"] == "payload_parse_error" for w in ir["parse_warnings"]))
+        self.assertTrue(all(w["reason"] in ("payload_parse_error",) for w in ir["parse_warnings"]))
+        skipped = ir["parse_stats"]["skipped_objects"]
+        self.assertTrue(any(s.get("reason") == "payload_parse_error" for s in skipped))
+        self.assertTrue(any(s.get("reason") == "invalid_outline_path" for s in skipped))
 
-    def test_sch_malformed_fields_degrade(self) -> None:
+    def test_sch_malformed_fields_are_quarantined(self) -> None:
         ir = parse_eprj3_project(MALFORMED).to_dict()
-        sc = ir["schematics"]["components"][0]
-        self.assertTrue(math.isfinite(sc["x_mil"]))
-        self.assertEqual(sc["x_mil"], 0.0)  # "?" -> 0
+        # 原理图坏 COMPONENT/NETLABEL/LINE 同样隔离；不得以 0 坐标进入 active IR。
+        self.assertEqual(ir["schematics"]["components"], [])
+        page = ir["schematics"]["pages"][0]
+        self.assertFalse(any(n.get("id") == "n1" for n in page.get("net_labels", [])))
+        skipped_ids = {s.get("object_id") for s in ir["parse_stats"]["skipped_objects"]
+                       if s.get("reason") == "payload_parse_error"}
+        self.assertTrue({"sc1", "n1", "sl1"} <= skipped_ids)
 
 
-class OfficialCountsGuardTest(unittest.TestCase):
-    """加固后官方样例计数不回归（12/21/25/2）。"""
+class MITCountsGuardTest(unittest.TestCase):
+    """MIT 派生样例的真实解析计数不回归（10/37/26/8/0）。"""
 
-    def test_official_summary_counts(self) -> None:
-        s = parse_eprj3_project(EXAMPLE).to_dict()["summary"]
-        self.assertEqual(s["schematic_device_components"], 12)
-        self.assertEqual(s["schematic_raw_components"], 21)
-        self.assertEqual(s["pcb_pads"], 25)
-        self.assertEqual(s["schematic_nets"], 2)
-        self.assertEqual(s["pcb_nets"], 2)
-        self.assertEqual(s["pcb_tracks"], 2)
+    def test_mit_summary_counts(self) -> None:
+        s = parse_eprj3_project(MIT_EXAMPLE).to_dict()["summary"]
+        self.assertEqual(s["schematic_device_components"], 10)
+        self.assertEqual(s["schematic_raw_components"], 37)
+        self.assertEqual(s["pcb_pads"], 26)
+        self.assertEqual(s["schematic_nets"], 8)
+        self.assertEqual(s["pcb_nets"], 8)
+        self.assertEqual(s["pcb_tracks"], 0)
 
 
 if __name__ == "__main__":

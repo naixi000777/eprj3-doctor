@@ -11,15 +11,62 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from typing import Any
 
+from .electrical_value import parse_electrical
 from .material_identity import resolve_component_identity
 from .rules_config import load_rules_config, rule_enabled
 
 SEVERITY_RANK = {"error": 0, "warning": 1, "info": 2}
 
+# 内置规则的 ID 是报告、coverage、验收依赖映射的稳定公开契约。
+# 配置文件中的 `id` 字段不再具有重命名内置规则的权力；阈值/等级/开关/名称等仍可覆盖。
+CANONICAL_RULE_IDS: dict[str, str] = {
+    "unconnected_net_or_pin": "E001",
+    "duplicate_or_missing_designator": "E002",
+    "missing_footprint": "E003",
+    "silkscreen_clearance": "W001",
+    "track_width_current": "E004",
+    "bom_and_lcsc_part": "W002",
+    "sch_pcb_consistency": "E005",
+    "board_outline_missing": "W003",
+    "clearance": "E006",
+    "annular_ring": "W004",
+    "testpoint_coverage": "W005",
+}
+
+
+def canonical_rule_id(rule_key: str) -> str:
+    """返回稳定且互不冲突的规则 ID。
+
+    内置键由固定注册表给出 canonical ID，完全不读取用户配置的 `id`。
+    未实现的自定义键使用保留命名空间，既如实进入 coverage，也不能冒用内置 ID。
+    """
+    builtin = CANONICAL_RULE_IDS.get(rule_key)
+    if builtin is not None:
+        return builtin
+    return f"UNIMPLEMENTED:{rule_key}"
+
 
 def _scope_of(obj: dict[str, Any]) -> str:
-    """几何对象作用域：已确认板优先，否则退回 PCB 文档；无作用域的旧 IR 共用默认域。"""
-    return str(obj.get("board_uuid") or obj.get("pcb_uuid") or "__unscoped__")
+    """对象作用域的兼容文本表示：物理 PCB 文档优先，再退回已确认板。
+
+    无任何作用域的旧合成 IR 使用共用默认域；输出到 Finding.extra 时保留原 UUID 文本。
+    """
+    return str(obj.get("pcb_uuid") or obj.get("board_uuid") or "__unscoped__")
+
+
+def _scope_key_of(obj: dict[str, Any]) -> tuple[str, str]:
+    """几何/网表聚合用的带类型作用域键。
+
+    PCB 文档 UUID 与 board UUID 属于不同命名空间，即使字符串偶然相同也不得互串。
+    只有完全没有 pcb_uuid 的旧 IR 对象才回退到 board UUID；两者皆无时共用旧默认域。
+    """
+    pcb_uuid = obj.get("pcb_uuid")
+    if pcb_uuid:
+        return ("pcb", str(pcb_uuid))
+    board_uuid = obj.get("board_uuid")
+    if board_uuid:
+        return ("board", str(board_uuid))
+    return ("__unscoped__", "")
 
 
 # P1 性能：run_rules 内容哈希缓存。键由 IR 电气/几何内容 + 配置决定，
@@ -113,7 +160,7 @@ def _check_unconnected_net_or_pin(ir: dict[str, Any], cfg: dict[str, Any]) -> li
         return []
     findings: list[Finding] = []
     sev = str(cfg.get("severity", "error"))
-    rule_id = str(cfg.get("id", "E001"))
+    rule_id = canonical_rule_id("unconnected_net_or_pin")
     rule_name = str(cfg.get("name", "未连接网络 / 悬空引脚"))
     tol = float(cfg.get("pin_snap_tolerance_10mil", 0.5))
 
@@ -226,13 +273,13 @@ def _check_unconnected_net_or_pin(ir: dict[str, Any], cfg: dict[str, Any]) -> li
 
     if cfg.get("check_single_pin_nets", True) and pads:
         # 单端网络是板级统计：不同板上的同名网络不得合并后互相“凑成”多端网络。
-        pads_by_net: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+        pads_by_net: dict[tuple[tuple[str, str], str], list[dict[str, Any]]] = defaultdict(list)
         for pad in pads:
             net_name = pad.get("net_name")
             if isinstance(net_name, str) and net_name.strip():
-                pads_by_net[(_scope_of(pad), net_name.strip())].append(pad)
+                pads_by_net[(_scope_key_of(pad), net_name.strip())].append(pad)
 
-        for (scope, net_name), net_pads in sorted(pads_by_net.items()):
+        for (scope_key, net_name), net_pads in sorted(pads_by_net.items()):
             if len(net_pads) == 1:
                 p = net_pads[0]
                 findings.append(
@@ -255,7 +302,7 @@ def _check_unconnected_net_or_pin(ir: dict[str, Any], cfg: dict[str, Any]) -> li
                             "pad_id": p.get("id"),
                             # 注意：history/fixture 分类器优先读 extra.scope 作 issue kind；
                             # E001 的板作用域使用独立键，避免覆盖其 object-level kind 契约。
-                            "board_scope": scope,
+                            "board_scope": _scope_of(p),
                             "board_uuid": p.get("board_uuid"),
                             "pcb_uuid": p.get("pcb_uuid"),
                         },
@@ -271,7 +318,7 @@ def _check_duplicate_or_missing_designator(ir: dict[str, Any], cfg: dict[str, An
         return []
     findings: list[Finding] = []
     sev = str(cfg.get("severity", "error"))
-    rule_id = str(cfg.get("id", "E002"))
+    rule_id = canonical_rule_id("duplicate_or_missing_designator")
     rule_name = str(cfg.get("name", "位号重复 / 缺失"))
     patterns = [re.compile(p) for p in cfg.get("placeholder_patterns", [r"\?$", r"^$"])]
 
@@ -386,7 +433,7 @@ def _check_missing_footprint(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Fi
         return []
     findings: list[Finding] = []
     sev = str(cfg.get("severity", "error"))
-    rule_id = str(cfg.get("id", "E003"))
+    rule_id = canonical_rule_id("missing_footprint")
     rule_name = str(cfg.get("name", "封装缺失"))
     respect_convert = bool(cfg.get("respect_convert_to_pcb", True))
 
@@ -460,7 +507,7 @@ def _check_silkscreen_clearance(ir: dict[str, Any], cfg: dict[str, Any]) -> list
         return []
     findings: list[Finding] = []
     sev = str(cfg.get("severity", "warning"))
-    rule_id = str(cfg.get("id", "W001"))
+    rule_id = canonical_rule_id("silkscreen_clearance")
     rule_name = str(cfg.get("name", "丝印压焊盘 / 丝印出板框"))
     pad_margin = float(cfg.get("pad_margin_mm", 0.05))
     outline_margin = float(cfg.get("outline_margin_mm", 0.0))
@@ -477,10 +524,10 @@ def _check_silkscreen_clearance(ir: dict[str, Any], cfg: dict[str, Any]) -> list
         sx2 = float(silk["max_x_mm"])
         sy2 = float(silk["max_y_mm"])
         s_layer = silk.get("layer_id")
-        silk_scope = _scope_of(silk)
+        silk_scope = _scope_key_of(silk)
 
         for pad in pads:
-            if _scope_of(pad) != silk_scope:
+            if _scope_key_of(pad) != silk_scope:
                 continue  # 不同板/文档的几何不互相比较
             p_layer = pad.get("layer_id")
             if p_layer != 12:
@@ -517,7 +564,7 @@ def _check_silkscreen_clearance(ir: dict[str, Any], cfg: dict[str, Any]) -> list
                 break
 
         for ob in outlines:
-            if _scope_of(ob) != silk_scope:
+            if _scope_key_of(ob) != silk_scope:
                 continue  # 板 A 的板框不参与板 B 的丝印出框判断
             ox1 = float(ob["min_x_mm"]) + outline_margin
             oy1 = float(ob["min_y_mm"]) + outline_margin
@@ -553,7 +600,7 @@ def _check_track_width_current(ir: dict[str, Any], cfg: dict[str, Any]) -> list[
         return []
     findings: list[Finding] = []
     sev = str(cfg.get("severity", "error"))
-    rule_id = str(cfg.get("id", "E004"))
+    rule_id = canonical_rule_id("track_width_current")
     rule_name = str(cfg.get("name", "走线宽度与电流不匹配"))
     default_min = float(cfg.get("default_min_width_mm", 0.15))
     copper_oz = float(cfg.get("copper_oz", 1.0))
@@ -621,6 +668,53 @@ def _check_track_width_current(ir: dict[str, Any], cfg: dict[str, Any]) -> list[
     return findings
 
 
+def _canonical_bom_value(
+    raw: Any, *, cleared: bool = False, source: str | None = None
+) -> tuple[str, ...]:
+    """把有效 Value 变成 BOM 分组键：电气值按量纲/精确数值归一，其余按文本。
+
+    缺失、显式清空与所有真实值使用不同的带标签键；无法解释的文本绝不参与电气合并。
+    """
+    if raw is None:
+        if cleared or (isinstance(source, str) and source.endswith("_explicit_empty")):
+            return ("value", "explicit_empty")
+        return ("value", "missing")
+    text = str(raw).strip()
+    if not text:
+        if cleared or (isinstance(source, str) and source.endswith("_explicit_empty")):
+            return ("value", "explicit_empty")
+        return ("value", "missing")
+    parsed = parse_electrical(text)
+    value = parsed.get("value")
+    if parsed.get("error") is None and value is not None:
+        try:
+            if value.is_finite():
+                dimension = str(
+                    parsed.get("resolved_dimension") or parsed.get("dimension") or "unknown"
+                )
+                canonical = "0" if value == 0 else str(value.normalize())
+                return ("value", "electrical", dimension, canonical)
+        except (ArithmeticError, ValueError):
+            pass
+    return ("value", "text", text)
+
+
+def _canonical_bom_mpn(
+    raw: Any, *, cleared: bool = False, source: str | None = None
+) -> tuple[str, ...]:
+    """把有效 MPN 变成带标签的分组键；缺失/显式清空不冒充任何真实型号且彼此可区分。"""
+    if raw is None:
+        if cleared or (isinstance(source, str) and source.endswith("_explicit_empty")):
+            return ("mpn", "explicit_empty")
+        return ("mpn", "missing")
+    text = str(raw).strip()
+    if not text:
+        if cleared or (isinstance(source, str) and source.endswith("_explicit_empty")):
+            return ("mpn", "explicit_empty")
+        return ("mpn", "missing")
+    return ("mpn", "text", text)
+
+
 def _check_bom_and_lcsc_part(
     ir: dict[str, Any], cfg: dict[str, Any]
 ) -> tuple[list[Finding], list[dict[str, Any]]]:
@@ -635,10 +729,10 @@ def _check_bom_and_lcsc_part(
     lcsc_pat = re.compile(str(cfg.get("lcsc_pattern", r"^C\d+$")))
     enabled = rule_enabled(cfg)
     sev = str(cfg.get("severity", "warning"))
-    rule_id = str(cfg.get("id", "W002"))
+    rule_id = canonical_rule_id("bom_and_lcsc_part")
     rule_name = str(cfg.get("name", "BOM 汇总与 LCSC C 号缺失"))
 
-    bom_groups: dict[tuple[str, str, str], dict[str, Any]] = {}
+    bom_groups: dict[tuple[Any, ...], dict[str, Any]] = {}
     findings: list[Finding] = []
     if not isinstance(devices, dict):
         devices = {}
@@ -680,7 +774,24 @@ def _check_bom_and_lcsc_part(
         }
         identity_conflicts = copy.deepcopy(identity.get("conflicts", []))
 
-        gkey = (dev_title, supplier_part, footprint_ref)
+        # 同标题/供应商/封装但不同有效 Value 或有效 MPN 是不同 BOM 规格，必须
+        # 各自成行并保留各自数量/位号。Value 做电气归一（4.7kΩ=4K7=4700Ω），
+        # MPN 用有效身份去首尾空白；缺失/显式清空用不同带标签稳定键，不与真实值或文本混。
+        gkey = (
+            dev_title,
+            supplier_part,
+            footprint_ref,
+            _canonical_bom_value(
+                value_raw,
+                cleared=bool(identity_cleared.get("value")),
+                source=identity["effective_sources"].get("value_source"),
+            ),
+            _canonical_bom_mpn(
+                manufacturer_raw,
+                cleared=bool(identity_cleared.get("manufacturer_part")),
+                source=identity["effective_sources"].get("manufacturer_part_source"),
+            ),
+        )
         grp = bom_groups.setdefault(
             gkey,
             {
@@ -757,7 +868,7 @@ def _evaluate_sch_pcb_consistency(ir: dict[str, Any], cfg: dict[str, Any]) -> tu
     findings: list[Finding] = []
     compared_objects = 0
     sev = str(cfg.get("severity", "error"))
-    rule_id = str(cfg.get("id", "E005"))
+    rule_id = canonical_rule_id("sch_pcb_consistency")
     rule_name = str(cfg.get("name", "原理图与 PCB 位号不一致"))
     respect_convert = bool(cfg.get("respect_convert_to_pcb", True))
     devices = ir.get("devices", {})
@@ -889,24 +1000,45 @@ def _check_board_outline_missing(ir: dict[str, Any], cfg: dict[str, Any]) -> lis
     if not docs:
         return []
     sev = str(cfg.get("severity", "warning"))
-    rule_id = str(cfg.get("id", "W003"))
+    rule_id = canonical_rule_id("board_outline_missing")
     rule_name = str(cfg.get("name", "PCB 板框缺失"))
     findings: list[Finding] = []
+
+    def _doc_pcb_uuid(doc: dict[str, Any]) -> str | None:
+        value = doc.get("uuid") or doc.get("pcb_uuid")
+        return str(value) if value else None
 
     def _outline_belongs_to_doc(outline: dict[str, Any], doc: dict[str, Any]) -> bool:
         outline_pcb_uuid = outline.get("pcb_uuid")
         if outline_pcb_uuid:
-            return outline_pcb_uuid == doc.get("uuid")
+            doc_pcb_uuid = _doc_pcb_uuid(doc)
+            return doc_pcb_uuid is not None and str(outline_pcb_uuid) == doc_pcb_uuid
         outline_board = outline.get("board_uuid")
         doc_board = doc.get("board_uuid")
         if outline_board or doc_board:
-            return bool(outline_board and doc_board and outline_board == doc_board)
+            if not (outline_board and doc_board and str(outline_board) == str(doc_board)):
+                return False
+            # 老对象没有 pcb_uuid 时才可按 board 回退；同一 board 下有多份结构化
+            # PCB 文档时，板级归属不足以指明 outline 属于哪一份，绝不一份框掩盖多份。
+            same_board_docs = [
+                d for d in docs
+                if d.get("board_uuid") and str(d.get("board_uuid")) == str(outline_board)
+            ]
+            if len(same_board_docs) == 1:
+                return True
+            if same_board_docs and all(_doc_pcb_uuid(d) is None for d in same_board_docs):
+                return True  # 纯旧合成 IR：保留 board 级回退
+            outline_title = outline.get("pcb")
+            if outline_title:
+                return (
+                    outline_title == doc.get("title")
+                    and sum(1 for d in same_board_docs if d.get("title") == outline_title) == 1
+                )
+            return False
         outline_title = outline.get("pcb")
         if outline_title:
             return outline_title == doc.get("title")
-        doc_uuid = doc.get("uuid")
-        doc_title = doc.get("title")
-        if doc_uuid or doc_title:
+        if _doc_pcb_uuid(doc) or doc.get("title"):
             # 结构化 IR 的 doc 有身份但 outline 无任何作用域：仅单文档工程可安全视为其轮廓。
             return len(docs) == 1
         return True
@@ -1015,6 +1147,7 @@ def _line_copper_segments(ir: dict[str, Any]) -> list[dict[str, Any]]:
             {
                 "obj": trk,
                 "scope": _scope_of(trk),
+                "scope_key": _scope_key_of(trk),
                 "net": net,
                 "layers": layers,
                 "bbox": bbox,
@@ -1040,7 +1173,7 @@ def _check_clearance(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding]:
         return []
     findings: list[Finding] = []
     sev = str(cfg.get("severity", "error"))
-    rule_id = str(cfg.get("id", "E006"))
+    rule_id = canonical_rule_id("clearance")
     rule_name = str(cfg.get("name", "走线铜边间距预检查"))
     thr = float(cfg.get("min_clearance_mm", 0.15))
 
@@ -1062,7 +1195,7 @@ def _check_clearance(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding]:
                 break  # 后续 min_x 更大，x 间距必超阈值
             if b["net"] is None:
                 continue
-            if a["scope"] != b["scope"]:
+            if a["scope_key"] != b["scope_key"]:
                 continue  # 不同板/文档的走线即使坐标重合也不互相比较间距
             if a["net"] == b["net"]:
                 continue
@@ -1132,7 +1265,7 @@ def _check_annular_ring(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding
         return []
     findings: list[Finding] = []
     sev = str(cfg.get("severity", "warning"))
-    rule_id = str(cfg.get("id", "W004"))
+    rule_id = canonical_rule_id("annular_ring")
     rule_name = str(cfg.get("name", "孔环不足"))
     thr = float(cfg.get("min_annular_ring_mm", 0.15))
 
@@ -1226,28 +1359,34 @@ def _check_annular_ring(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding
 
 def _testpoint_target_groups(
     ir: dict[str, Any], cfg: dict[str, Any]
-) -> dict[tuple[str, str], tuple[list[dict[str, Any]], list[dict[str, Any]]]]:
+) -> dict[
+    tuple[tuple[str, str], str],
+    tuple[list[dict[str, Any]], list[dict[str, Any]]],
+]:
     """W005 实际检查的 (板/文档作用域, 匹配 net_patterns 的网络) 分组。"""
     patterns = [
         re.compile(str(p), re.IGNORECASE)
         for p in cfg.get("net_patterns", [r"^(VCC|VDD|VBUS|VIN|5V|12V|3V3|GND)$"])
     ]
-    pads_by_group: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    pads_by_group: dict[tuple[tuple[str, str], str], list[dict[str, Any]]] = defaultdict(list)
     for pad in ir.get("pcb", {}).get("pads", []):
         net = pad.get("net_name")
         if isinstance(net, str) and net.strip():
-            pads_by_group[(_scope_of(pad), net.strip())].append(pad)
-    vias_by_group: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+            pads_by_group[(_scope_key_of(pad), net.strip())].append(pad)
+    vias_by_group: dict[tuple[tuple[str, str], str], list[dict[str, Any]]] = defaultdict(list)
     for trk in ir.get("pcb", {}).get("tracks", []):
         if trk.get("type") != "VIA":
             continue
         net = trk.get("net_name")
         if isinstance(net, str) and net.strip():
-            vias_by_group[(_scope_of(trk), net.strip())].append(trk)
-    targets: dict[tuple[str, str], tuple[list[dict[str, Any]], list[dict[str, Any]]]] = {}
-    for (scope, net), net_pads in sorted(pads_by_group.items()):
+            vias_by_group[(_scope_key_of(trk), net.strip())].append(trk)
+    targets: dict[
+        tuple[tuple[str, str], str],
+        tuple[list[dict[str, Any]], list[dict[str, Any]]],
+    ] = {}
+    for (scope_key, net), net_pads in sorted(pads_by_group.items()):
         if any(pat.search(net) for pat in patterns):
-            targets[(scope, net)] = (net_pads, vias_by_group.get((scope, net), []))
+            targets[(scope_key, net)] = (net_pads, vias_by_group.get((scope_key, net), []))
     return targets
 
 
@@ -1263,10 +1402,10 @@ def _check_testpoint_coverage(ir: dict[str, Any], cfg: dict[str, Any]) -> list[F
         return []
     findings: list[Finding] = []
     sev = str(cfg.get("severity", "info"))
-    rule_id = str(cfg.get("id", "W005"))
+    rule_id = canonical_rule_id("testpoint_coverage")
     rule_name = str(cfg.get("name", "测试点覆盖统计建议"))
     # 按板/文档作用域聚合：板 A 的独立测试点或过孔不能替板 B 的同名网络“作证”。
-    for (scope, net), (net_pads, vias) in _testpoint_target_groups(ir, cfg).items():
+    for (scope_key, net), (net_pads, vias) in _testpoint_target_groups(ir, cfg).items():
         standalone = [
             p
             for p in net_pads
@@ -1302,7 +1441,7 @@ def _check_testpoint_coverage(ir: dict[str, Any], cfg: dict[str, Any]) -> list[F
                     "standalone_pad_count": len(standalone),
                     "via_count": len(vias),
                     "suggestion_type": "statistical",
-                    "scope": scope,
+                    "scope": _scope_of(first),
                     "board_uuid": first.get("board_uuid"),
                     "pcb_uuid": first.get("pcb_uuid"),
                 },

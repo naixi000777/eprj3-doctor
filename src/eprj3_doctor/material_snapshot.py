@@ -17,6 +17,11 @@ from typing import Any, Iterable
 
 SNAPSHOT_SCHEMA = "eprj3-doctor.material-snapshot/v1"
 SNAPSHOT_MAX_BYTES = 16 * 1024 * 1024
+_CATEGORY_DIMENSION = {
+    "resistor": "resistance", "resistance": "resistance",
+    "capacitor": "capacitance", "capacitance": "capacitance",
+    "inductor": "inductance", "inductance": "inductance",
+}
 
 
 def _canonical(obj: Any) -> str:
@@ -142,6 +147,10 @@ def evaluate_material_spec(supplier: str | None, manufacturer: str | None,
       设计侧无 MPN → INCONCLUSIVE / manufacturer_part_missing。
     - 只有双方 MPN 均存在且对应、物料值可解释且等于设计值，才可 PASS。
     - 任何缺失可信来源或设计侧证据不足均保持 INCONCLUSIVE，不把缺省当真值。
+    - 双方值均无量纲且快照 category 缺失/未知时无法确认物理量纲：
+      INCONCLUSIVE / material_dimension_unverified（数值 parse 相等也不得 PASS）。
+      已知 category（resistor/capacitor/inductor）可把无量纲值解析到对应物理量纲；
+      双方均有显式单位时，只有归一后属于同一已知物理量纲才可比较/通过。
     """
     from .electrical_value import compare_electrical
     if not isinstance(part, dict):
@@ -177,9 +186,21 @@ def evaluate_material_spec(supplier: str | None, manufacturer: str | None,
         )
     elif not design_mpn_present:
         correspondence = "missing"
-    cat_dim = {"resistor": "resistance", "capacitor": "capacitance", "inductor": "inductance"}.get(part.get("category"))
+    category = part.get("category")
+    cat_dim = _CATEGORY_DIMENSION.get(category.strip().lower()) if isinstance(category, str) else None
     cmp = compare_electrical(trusted_value, design_value, context_category=cat_dim, rel_tol=rel_tol)
-    if cmp["status"] == "equal":
+    material_dimension = cmp["expected"].get("resolved_dimension", cmp["expected"]["dimension"])
+    design_dimension = cmp["actual"].get("resolved_dimension", cmp["actual"]["dimension"])
+    # 无量纲只表示“只有倍率/纯数”，并未证明物料与设计值具有同一物理量纲。
+    # category 未知时即使 10000 == 10k 也不能把纯数比较当作阻容感规格一致。
+    dimension_unverified = (
+        cmp["status"] in ("equal", "not_equal")
+        and material_dimension == "dimensionless"
+        and design_dimension == "dimensionless"
+    )
+    if dimension_unverified:
+        value_match = "uninterpretable"
+    elif cmp["status"] == "equal":
         value_match = "match"
     elif cmp["status"] in ("not_equal", "dimension_mismatch"):
         value_match = "mismatch"
@@ -191,6 +212,8 @@ def evaluate_material_spec(supplier: str | None, manufacturer: str | None,
         overall, reason = "inconclusive", "manufacturer_part_missing"
     elif not trusted_mpn_present:
         overall, reason = "inconclusive", "trusted_manufacturer_part_missing"
+    elif dimension_unverified:
+        overall, reason = "inconclusive", "material_dimension_unverified"
     elif value_match == "mismatch":
         overall, reason = "fail", "material_dimension_mismatch" if cmp["status"] == "dimension_mismatch" else "material_value_mismatch"
     elif value_match == "uninterpretable":
@@ -207,5 +230,5 @@ def evaluate_material_spec(supplier: str | None, manufacturer: str | None,
             "supplier_part": supplier, "design_manufacturer_part": manufacturer,
             "design_value": design_value, "trusted_manufacturer_part": trusted_mpn,
             "trusted_value": trusted_value, "source_url": source_url,
-            "queried_at": queried_at, "design_dimension": cmp["actual"]["dimension"],
-            "material_dimension": cmp["expected"]["dimension"], "evidence": evidence}
+            "queried_at": queried_at, "design_dimension": design_dimension,
+            "material_dimension": material_dimension, "evidence": evidence}

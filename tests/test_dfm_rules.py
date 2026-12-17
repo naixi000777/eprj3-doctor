@@ -25,7 +25,7 @@ from eprj3_doctor.rules_config import DEFAULT_RULES_CONFIG, load_rules_config
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GOOD_BOARD = REPO_ROOT / "tests" / "fixtures" / "good-board" / "project"
-EPRJ3_EXAMPLE = REPO_ROOT / "tests" / "fixtures" / "eprj3-example"
+MIT_EXAMPLE = REPO_ROOT / "tests" / "fixtures" / "mit-example"
 FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures"
 
 # 与 tests/test_rules.py bad_05 同模板的 5mil VCC 细线（验证新规则不对其误报）
@@ -514,15 +514,15 @@ class TestpointCoverageInfoTest(unittest.TestCase):
 
 
 class GoodBoardDfmRegressionTest(unittest.TestCase):
-    """神圣不变量：好板 / 官方样例 standard 档 0 findings；新规则不引入误报。"""
+    """神圣不变量：好板 / MIT 派生样例 standard 档 0 findings；新规则不引入误报。"""
 
     def test_good_board_standard_zero_findings(self) -> None:
         rep = run_rules(parse_eprj3_project(GOOD_BOARD).to_dict())
         self.assertEqual(rep["summary"]["total_findings"], 0)
         self.assertTrue(rep["summary"]["passed"])
 
-    def test_eprj3_example_standard_zero_findings(self) -> None:
-        rep = run_rules(parse_eprj3_project(EPRJ3_EXAMPLE).to_dict())
+    def test_mit_example_standard_zero_findings(self) -> None:
+        rep = run_rules(parse_eprj3_project(MIT_EXAMPLE).to_dict())
         self.assertEqual(rep["summary"]["total_findings"], 0)
         self.assertTrue(rep["summary"]["passed"])
 

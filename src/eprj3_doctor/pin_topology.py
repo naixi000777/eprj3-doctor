@@ -59,6 +59,16 @@ def extract_pin_nets(ir: dict[str, Any]) -> dict[str, Any]:
     与线段端点 union。因此 T 接（端点落在另一线段中部）与中段挂接引脚均纳入连通图；
     纯交叉（两线均在内部相交且无端点/结点）不凭视觉交叉猜测连接。
     返回 {designator: {pin_number: {net, status}}}（legacy；板级判定用 by_component）。
+
+    同一逻辑引脚（component_id + pin_number）可对应多条物理引脚记录（堆叠/重复编号）。
+    聚合必须基于完整状态集合，而不是仅凭非空 nets 覆盖：
+    - 纯 resolved（同一网络）→ resolved；纯 nc → nc；纯无网络源 → no_net_source；
+    - 多网络/歧义候选 → ambiguous_net，保留排序后的全部 candidates；
+    - resolved + ambiguous → ambiguous_net（歧义优先，候选并集）；
+    - nc 与其它物理记录的非空网络/候选并存 → ambiguous_net
+      且带 state_conflict/conflict 标记，供一致性判定确证冲突；
+    - resolved + no_net_source → ambiguous_net（不洗成 resolved/consistent/full）。
+    所有集合输出均排序，结果与物理记录输入顺序无关。
     """
     pages = ir.get("schematics", {}).get("pages", [])
     components = ir.get("schematics", {}).get("components", [])
@@ -147,24 +157,20 @@ def extract_pin_nets(ir: dict[str, Any]) -> dict[str, Any]:
                 entry = {"net": None, "status": "ambiguous_net", "candidates": sorted(names)}
             else:
                 entry = {"net": None, "status": "no_net_source"}
-            # 同一逻辑引脚对应多个物理引脚记录时取网络集合，禁止静默覆盖（顺序无关）
-            slot = by_comp.setdefault(cid, {}).setdefault(str(pin.get("pin_number")), {"nets": set(), "status": set()})
+            # 同一逻辑引脚对应多个物理引脚记录时保留完整状态/网络/候选集合，禁止静默覆盖（顺序无关）。
+            slot = by_comp.setdefault(cid, {}).setdefault(
+                str(pin.get("pin_number")), {"nets": set(), "statuses": set(), "candidates": set()}
+            )
             if entry["net"] is not None:
                 slot["nets"].add(entry["net"])
-            slot["status"].add(entry["status"])
+            if entry["status"] == "ambiguous_net":
+                slot["candidates"].update(entry.get("candidates") or ())
+            slot["statuses"].add(entry["status"])
             comp_meta[cid] = {"designator": desig, "board_uuid": comp.get("board_uuid"), "page_uuid": comp.get("page_uuid")}
-    # 归一每个 component_id 的引脚条目（多物理引脚 → 多网络则 ambiguous）
+    # 归一每个 component_id 的引脚条目：完整状态集合决定结果，输出保持确定性顺序。
     for cid, pins in by_comp.items():
         for num, slot in pins.items():
-            nets, statuses = slot["nets"], slot["status"]
-            if "nc" in statuses and not nets:
-                pins[num] = {"net": None, "status": "nc"}
-            elif len(nets) == 1:
-                pins[num] = {"net": next(iter(nets)), "status": "resolved"}
-            elif len(nets) > 1:
-                pins[num] = {"net": None, "status": "ambiguous_net", "candidates": sorted(nets)}
-            else:
-                pins[num] = {"net": None, "status": "no_net_source"}
+            pins[num] = _normalize_pin_slot(slot["statuses"], slot["nets"], slot["candidates"])
     # legacy：按 designator 汇总（单板正确；多板同位号合并仅供旧接口，一致性判定走板级隔离）
     result: dict[str, dict] = {}
     for cid, pins in by_comp.items():
@@ -172,6 +178,42 @@ def extract_pin_nets(ir: dict[str, Any]) -> dict[str, Any]:
         result.setdefault(desig, {}).update(pins)
     return {"pin_nets": result, "pin_nets_by_component": by_comp, "component_meta": comp_meta,
             "diagnostics": diagnostics}
+
+
+def _normalize_pin_slot(statuses: set[str], nets: set[str], candidates: set[str]) -> dict[str, Any]:
+    """把同一逻辑引脚的全部物理观察归一为顺序无关的确定性条目。
+
+    nets 只保存 resolved 观察到的网络；candidates 保存 ambiguous_net 的候选。
+    混合状态保守输出 ambiguous_net，只有纯 resolved
+    （且仅一个网络）才可保持 resolved；NC 与非空网络并存另标确证内部冲突。
+    """
+    statuses = set(statuses)
+    all_names = set(nets) | set(candidates)
+    if statuses == {"resolved"}:
+        if len(nets) == 1:
+            return {"net": next(iter(nets)), "status": "resolved"}
+        if len(nets) > 1:
+            return {"net": None, "status": "ambiguous_net", "candidates": sorted(all_names)}
+        return {"net": None, "status": "no_net_source"}
+    if statuses == {"nc"}:
+        if not all_names:
+            return {"net": None, "status": "nc"}
+        # 防御未来调用方传入带候选的纯 NC 状态：内部声明矛盾，不能当普通 NC 放行。
+        return {"net": None, "status": "ambiguous_net", "candidates": sorted(all_names),
+                "state_conflict": True, "conflict": "nc_with_net", "statuses": sorted(statuses)}
+    if statuses == {"no_net_source"}:
+        return {"net": None, "status": "no_net_source"}
+    if statuses == {"ambiguous_net"}:
+        return {"net": None, "status": "ambiguous_net", "candidates": sorted(all_names)}
+    # 混合状态：至少两类物理观察。保留完整状态集合与候选并集。
+    result: dict[str, Any] = {
+        "net": None, "status": "ambiguous_net", "candidates": sorted(all_names),
+        "statuses": sorted(statuses),
+    }
+    if "nc" in statuses and all_names:
+        result["state_conflict"] = True
+        result["conflict"] = "nc_with_net"
+    return result
 
 
 def sch_pcb_pin_net_consistency(ir: dict[str, Any], designator: str, board: str | None = None) -> dict[str, Any]:
@@ -239,36 +281,66 @@ def sch_pcb_pin_net_consistency(ir: dict[str, Any], designator: str, board: str 
             pad_nets.setdefault(str(p.get("num")), set()).add(p.get("net_name"))
     ambiguous_pads = {num for num, nets in pad_nets.items() if len({n for n in nets if n}) > 1}
 
-    pins, mismatches, inconclusive = [], [], []
+    pins, mismatches, inconclusive, internal_conflicts = [], [], [], []
     for num, entry in sorted(sch_pins.items()):
         sch_net = entry.get("net")
         nets = pad_nets.get(num, set())
         real_nets = {n for n in nets if n}
         pcb_net = next(iter(real_nets)) if len(real_nets) == 1 else None
         st = entry.get("status")
-        if num in ambiguous_pads:
-            item = {"pin": num, "sch_net": sch_net, "pcb_nets": sorted(real_nets), "status": "inconclusive", "sch_status": "ambiguous_pad"}
-            inconclusive.append(item)
-        elif st in ("ambiguous_net", "no_net_source"):
-            item = {"pin": num, "sch_net": sch_net, "pcb_net": pcb_net, "status": "inconclusive", "sch_status": st}
-            inconclusive.append(item)
+        sch_candidates = sorted(set(entry.get("candidates") or ()))
+        if entry.get("state_conflict") or st in ("mismatch", "state_conflict"):
+            # 原理图侧同一逻辑引脚内部已确认矛盾（如 NC 与命名网络并存）：
+            # 这是已确认冲突，不能被 PCB 侧歧义焊盘/其他未决引脚降级。
+            detail = entry.get("conflict") or st
+            conflict = {
+                "pin": num, "sch_net": sch_net, "pcb_net": pcb_net,
+                "pcb_nets": sorted(real_nets), "status": "mismatch",
+                "sch_status": st, "sch_candidates": sch_candidates,
+                "conflict": "internal_pin_state_conflict", "sch_conflict": detail,
+            }
+            internal_conflicts.append(conflict)
+            mismatches.append(conflict)
+            item = {
+                "pin": num, "sch_net": sch_net, "pcb_net": pcb_net,
+                "pcb_nets": sorted(real_nets), "status": "mismatch",
+                "effective_status": "mismatch", "mismatch": True,
+                "sch_status": st, "sch_candidates": sch_candidates,
+                "conflict": "internal_pin_state_conflict", "sch_conflict": detail,
+            }
         elif st == "nc":
-            if pcb_net is not None:
-                # 原理图显式 NC 但 PCB 焊盘实际有网络：确证冲突（不是 unknown/跳过）。
+            if real_nets:
+                # 原理图显式 NC 但 PCB 焊盘实际有网络（即使同号焊盘有多个真实网络）：
+                # 确证冲突（不是 unknown/跳过）。
                 conflict = {"pin": num, "sch_net": None, "pcb_net": pcb_net, "status": "mismatch",
                             "sch_status": "nc", "conflict": "nc_with_pcb_net"}
+                if len(real_nets) > 1:
+                    conflict["pcb_nets"] = sorted(real_nets)
                 mismatches.append(conflict)
                 # 保留 pins[].status="nc" 作为原理图声明事实；冲突由 mismatch/effective_status 显式登记。
                 item = {"pin": num, "sch_net": None, "pcb_net": pcb_net, "status": "nc",
                         "effective_status": "mismatch", "mismatch": True,
                         "sch_status": "nc", "conflict": "nc_with_pcb_net"}
+                if len(real_nets) > 1:
+                    item["pcb_nets"] = sorted(real_nets)
             else:
                 item = {"pin": num, "sch_net": None, "pcb_net": None, "status": "nc"}
+        elif num in ambiguous_pads:
+            item = {"pin": num, "sch_net": sch_net, "pcb_nets": sorted(real_nets), "status": "inconclusive", "sch_status": "ambiguous_pad"}
+            inconclusive.append(item)
+        elif st in ("ambiguous_net", "no_net_source"):
+            item = {"pin": num, "sch_net": sch_net, "pcb_net": pcb_net, "status": "inconclusive", "sch_status": st}
+            if sch_candidates:
+                item["sch_candidates"] = sch_candidates
+            inconclusive.append(item)
         elif sch_net is not None and pcb_net is not None and sch_net != pcb_net:
             item = {"pin": num, "sch_net": sch_net, "pcb_net": pcb_net, "status": "mismatch"}
             mismatches.append(item)
-        elif sch_net is None or pcb_net is None:
+        elif st == "resolved" and (sch_net is None or pcb_net is None):
             item = {"pin": num, "sch_net": sch_net, "pcb_net": pcb_net, "status": "inconclusive", "sch_status": "missing_side"}
+            inconclusive.append(item)
+        elif st != "resolved":
+            item = {"pin": num, "sch_net": sch_net, "pcb_net": pcb_net, "status": "inconclusive", "sch_status": st or "unknown"}
             inconclusive.append(item)
         else:
             item = {"pin": num, "sch_net": sch_net, "pcb_net": pcb_net, "status": "consistent"}
@@ -284,16 +356,24 @@ def sch_pcb_pin_net_consistency(ir: dict[str, Any], designator: str, board: str 
     set_contradiction = any(n > pcb_counter.get(net, 0) for net, n in sch_known_counter.items())
     nc_conflicts = [m for m in mismatches if m.get("conflict") == "nc_with_pcb_net"]
 
+    # 已确认的逐引脚冲突/NC-PCB 实网/内部状态冲突优先于歧义焊盘与其它未决项。
+    # 保留旧有边界：全部引脚已确证、仅连通多重集相同的号映射互换（无其它歧义/未决）仍不武断 FAIL。
+    confirmed_pin_conflict = bool(
+        internal_conflicts
+        or nc_conflicts
+        or (mismatches and (not connectivity_consistent or ambiguous_pads or inconclusive))
+    )
     if not sch_pins:
         overall, reason = "inconclusive", "no_sch_pins"
-    elif ambiguous_pads:
-        overall, reason = "inconclusive", "ambiguous_pad_net"
-    elif mismatches and (not connectivity_consistent or nc_conflicts):
+    elif confirmed_pin_conflict:
         # 逐引脚已知网络确证不同且连通多重集不一致，或 NC↔PCB 实网 → 真实冲突。
         overall, reason = "mismatch", "confirmed_pin_net_mismatch"
     elif set_contradiction:
-        # 部分引脚未知，但已知 sch 网络在 PCB 侧数学确定缺失 → 仍判确证冲突。
+        # 部分引脚未知/另有歧义焊盘，但已知 sch 网络在 PCB 侧数学确定缺失 → 仍判确证冲突
+        # （已确认的集合矛盾同样不得被无关歧义降级）。
         overall, reason = "mismatch", "known_sch_net_absent_in_pcb"
+    elif ambiguous_pads:
+        overall, reason = "inconclusive", "ambiguous_pad_net"
     elif inconclusive:
         # 存在未知引脚且无确证冲突 → 证据不足，不得判确认接错（INCONCLUSIVE）。
         overall, reason = "inconclusive", "insufficient_pin_net_evidence"
@@ -328,6 +408,7 @@ def sch_pcb_pin_net_consistency(ir: dict[str, Any], designator: str, board: str 
         # TD-004/FIX-14 结构化证据：确证冲突 / NC 冲突 / 未决引脚 / 覆盖状态 / 集合矛盾标记。
         "confirmed_mismatches": mismatches,
         "nc_conflicts": nc_conflicts,
+        "internal_conflicts": internal_conflicts,
         "inconclusive_pins": inconclusive,
         "unresolved_pins": unresolved_pin_nums,
         "mismatch_pins": mismatch_pin_nums,

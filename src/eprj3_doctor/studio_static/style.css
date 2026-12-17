@@ -310,6 +310,23 @@ button.row:focus-visible, button.issue-row:focus-visible, .issue-row:focus-visib
 .insp-details .kv, .insp-details .evi-item { margin: 0 9px 8px; }
 /* 父子归组 / 规则级聚合（评审 M3.1/M3.2） */
 .diff-group, .issue-group { border-bottom: 1px solid var(--line); }
+.diff-group-head { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.diff-group-head .diff-row { flex: 1 1 auto; width: auto; min-width: 0; }
+.diff-expand {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 20px; height: 24px; padding: 0; border: 0; border-radius: 3px;
+  background: transparent; color: var(--tx1); font: 11px var(--sans); cursor: pointer;
+}
+.diff-expand:hover { color: var(--tx0); background: var(--bg3); }
+.diff-expand:focus-visible { outline-offset: -2px; }
+.diff-expand-glyph { display: inline-block; line-height: 1; }
+.diff-sec .diff-row { min-width: 0; }
+.diff-sec .diff-row .desig { flex: 0 1 auto; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diff-scope {
+  flex: 0 0 auto; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--tx1); font-size: 10px; line-height: 15px; padding: 0 5px;
+  border: 1px solid var(--line2); border-radius: 8px; background: var(--bg2);
+}
 .diff-group > summary, .issue-group > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; padding: 2px 0; }
 .diff-group > summary::-webkit-details-marker, .issue-group > summary::-webkit-details-marker { display: none; }
 .diff-group > summary::before, .issue-group > summary::before { content: "▸"; color: var(--tx2); font-size: 10px; flex: 0 0 auto; }

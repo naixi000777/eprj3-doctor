@@ -23,6 +23,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from .rules import CANONICAL_RULE_IDS, canonical_rule_id
 from .rules_config import PROJECT_CONFIG_FILENAME, rule_enabled
 
 COVERAGE_SCHEMA_VERSION = "eprj3-doctor.coverage/v1"
@@ -68,12 +69,24 @@ def _rule_support(
 
 
 def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """逐规则给出 executed / na / disabled 状态、原因与实际检查对象数。"""
+    """逐规则给出 executed / na / disabled 状态、原因与实际检查对象数。
+
+    11 项内置规则始终按固定注册表与 canonical ID 输出，不读取配置中的 `id`；
+    即使调用方直接传入缺键/重排的配置，也不会漏掉内置 coverage 或让别名互相覆盖。
+    未实现的多余配置键仍如实列出，但使用保留的 UNIMPLEMENTED 命名空间，不能
+    冒用内置 ID（例如自定义 id=W001 不会覆盖丝印规则的执行状态）。
+    """
     rules: dict[str, dict[str, Any]] = {}
-    for key, rcfg in cfg.get("rules", {}).items():
-        if not isinstance(rcfg, dict):
-            rcfg = {}
-        rule_id = str(rcfg.get("id", ""))
+    configured = cfg.get("rules", {}) if isinstance(cfg, dict) else {}
+    if not isinstance(configured, dict):
+        configured = {}
+    entries = [(key, configured.get(key, {})) for key in CANONICAL_RULE_IDS]
+    entries.extend(
+        (key, rcfg) for key, rcfg in configured.items() if key not in CANONICAL_RULE_IDS
+    )
+    for key, raw_rcfg in entries:
+        rcfg = raw_rcfg if isinstance(raw_rcfg, dict) else {}
+        rule_id = canonical_rule_id(key)
         if not rule_enabled(rcfg, default=(key != "testpoint_coverage")):
             rules[key] = {
                 "rule_id": rule_id,

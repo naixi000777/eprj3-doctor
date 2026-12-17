@@ -17,8 +17,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from .design_tests import parse_component_value
-
 
 def _effective_value(comp: dict | None, devices: dict) -> tuple[Any, str]:
     """返回 (有效原始值, 来源)。统一多来源解析：独立实例 ATTR > 内嵌 attrs > 器件库（TD-007/P0-1）。"""

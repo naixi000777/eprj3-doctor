@@ -12,7 +12,7 @@ from eprj3_doctor.units import pcb_to_mil, pcb_to_mm, sch_to_mil, sch_to_mm
 from eprj3_doctor.validator import validate_project_sources, validate_source_file
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE_PROJECT = REPO_ROOT / "tests" / "fixtures" / "eprj3-example"
+MIT_EXAMPLE = REPO_ROOT / "tests" / "fixtures" / "mit-example"
 CLIENT_NATIVE_PROJECT = REPO_ROOT / "tests" / "fixtures" / "client-native-minimal" / "project"
 
 
@@ -33,13 +33,13 @@ class LogParserConsistencyTest(unittest.TestCase):
                 '{"type":"DOCHEAD"}||{"docType":"SCH_PAGE","uuid":"aaaaaaaaaaaaaaaa","client":"c2"}|',
                 '{"type":"META","id":"META","ticket":1}||{"title":"Page1"}|',
                 # ticket 更大胜出
-                '{"type":"ATTR","id":"a1","ticket":2}||{"key":"Name","value":"old"}|',
-                '{"type":"ATTR","id":"a1","ticket":5}||{"key":"Name","value":"new"}|',
+                '{"type":"ATTR","id":"a1","ticket":2}||{"parentId":"p1","key":"Name","value":"old"}|',
+                '{"type":"ATTR","id":"a1","ticket":5}||{"parentId":"p1","key":"Name","value":"new"}|',
                 # ticket 相同时，client 更小者胜出
-                '{"type":"ATTR","id":"a2","ticket":3,"client":"c9"}||{"key":"Val","value":"lose"}|',
-                '{"type":"ATTR","id":"a2","ticket":3,"client":"c1"}||{"key":"Val","value":"win"}|',
+                '{"type":"ATTR","id":"a2","ticket":3,"client":"c9"}||{"parentId":"p1","key":"Val","value":"lose"}|',
+                '{"type":"ATTR","id":"a2","ticket":3,"client":"c1"}||{"parentId":"p1","key":"Val","value":"win"}|',
                 # 内层为空字符串视为删除
-                '{"type":"ATTR","id":"a3","ticket":1}||{"key":"Tmp","value":"1"}|',
+                '{"type":"ATTR","id":"a3","ticket":1}||{"parentId":"p1","key":"Tmp","value":"1"}|',
                 '{"type":"ATTR","id":"a3","ticket":2}|||',
                 # 第二段文档被 DELETE_DOC 删除
                 '{"type":"DOCHEAD"}||{"docType":"SCH_PAGE","uuid":"bbbbbbbbbbbbbbbb","client":"c1"}|',
@@ -59,31 +59,33 @@ class LogParserConsistencyTest(unittest.TestCase):
         self.assertTrue(sec1.deleted)
 
 
-class ExampleProjectParserTest(unittest.TestCase):
-    def test_parse_official_example_matches_client_counts(self) -> None:
-        parsed = parse_eprj3_project(EXAMPLE_PROJECT)
+class MITExampleParserTest(unittest.TestCase):
+    def test_parse_mit_example_matches_fixture_counts(self) -> None:
+        parsed = parse_eprj3_project(MIT_EXAMPLE)
         summary = parsed.data["summary"]
 
-        # 与官方客户端 API 实测对照一致
-        self.assertEqual(summary["schematic_pages"], 3)
-        self.assertEqual(summary["schematic_device_components"], 12)
-        self.assertEqual(summary["schematic_raw_components"], 21)
-        self.assertEqual(summary["schematic_nets"], 2)
+        # 与 MIT 派生样本（typec-breath-led 的最小丝印位置修改）的真实解析结果一致
+        self.assertEqual(summary["schematic_pages"], 1)
+        self.assertEqual(summary["schematic_device_components"], 10)
+        self.assertEqual(summary["schematic_raw_components"], 37)
+        self.assertEqual(summary["schematic_nets"], 8)
 
         self.assertEqual(summary["pcb_documents"], 1)
-        self.assertEqual(summary["pcb_components"], 12)
-        self.assertEqual(summary["pcb_pads"], 25)
-        self.assertEqual(summary["pcb_tracks"], 2)
-        self.assertEqual(summary["pcb_nets"], 2)
+        self.assertEqual(summary["pcb_components"], 10)
+        self.assertEqual(summary["pcb_pads"], 26)
+        self.assertEqual(summary["pcb_tracks"], 0)
+        self.assertEqual(summary["pcb_nets"], 8)
 
         net_names = [n["name"] for n in parsed.data["nets"]]
-        self.assertEqual(net_names, ["GND", "VCC"])
+        self.assertEqual(
+            net_names,
+            ["BREATH_LED_A", "CTRL_CAP", "DISCH_N", "GND", "PWM_OUT", "PWR_LED_A", "TIM_RC", "VBUS5V"],
+        )
 
         # 确认中间 JSON 可完整序列化
         dumped = json.loads(parsed.dumps())
         self.assertEqual(dumped["schema_version"], "eprj3-doctor.ir/v1")
-        self.assertEqual(len(dumped["pcb"]["tracks"]), 2)
-        self.assertTrue(all(t["type"] == "LINE" for t in dumped["pcb"]["tracks"]))
+        self.assertEqual(dumped["pcb"]["tracks"], [])
 
 
 class ClientNativeProjectTest(unittest.TestCase):
@@ -104,22 +106,22 @@ class ClientNativeProjectTest(unittest.TestCase):
 
 
 class ValidateSourceIntegrationTest(unittest.TestCase):
-    def test_validate_official_pcb_and_panel(self) -> None:
+    def test_validate_mit_pcb_and_sch(self) -> None:
         pcb_res = validate_source_file(
-            EXAMPLE_PROJECT / "pcb" / "PCB1.epcb2",
+            MIT_EXAMPLE / "pcb" / "PCB1.epcb2",
             lenient=True,
             quiet=True,
         )
         self.assertTrue(pcb_res.ok)
         self.assertEqual(pcb_res.error_count, 0)
 
-        panel_res = validate_source_file(
-            EXAMPLE_PROJECT / "panel" / "Panel1.epan2",
+        sch_res = validate_source_file(
+            MIT_EXAMPLE / "sch" / "Schematic1" / "P1.esch2",
             lenient=True,
             quiet=True,
         )
-        self.assertTrue(panel_res.ok)
-        self.assertEqual(panel_res.error_count, 0)
+        self.assertTrue(sch_res.ok)
+        self.assertEqual(sch_res.error_count, 0)
 
     def test_validate_minimal_clean_sch_page(self) -> None:
         tmp_file = REPO_ROOT / "tests" / "_tmp_clean_page.esch2"
@@ -145,8 +147,8 @@ class ValidateSourceIntegrationTest(unittest.TestCase):
                 tmp_file.unlink()
 
     def test_validate_project_sources_collects_all_files(self) -> None:
-        report = validate_project_sources(EXAMPLE_PROJECT, lenient=True, quiet=True)
-        self.assertEqual(report["files_checked"], 7)
+        report = validate_project_sources(MIT_EXAMPLE, lenient=True, quiet=True)
+        self.assertEqual(report["files_checked"], 2)
 
 
 if __name__ == "__main__":

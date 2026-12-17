@@ -58,7 +58,7 @@ class Fix01TombstoneTest(unittest.TestCase):
     def test_both_official_tombstones_delete_and_update_winner(self) -> None:
         prefix = [
             '{"type":"DOCHEAD"}||{"docType":"SCH_PAGE","uuid":"p1","client":"c1"}|',
-            '{"type":"ATTR","id":"a1","ticket":1}||{"key":"Designator","value":"R1"}|',
+            '{"type":"ATTR","id":"a1","ticket":1}||{"parentId":"c1","key":"Designator","value":"R1"}|',
         ]
         for tombstone in (
             '{"type":"ATTR","id":"a1","ticket":7}|||',
@@ -97,7 +97,7 @@ class Fix02BadCandidateTest(unittest.TestCase):
         raw = "\n".join(
             [
                 '{"type":"DOCHEAD"}||{"docType":"SCH_PAGE","uuid":"p1","client":"c1"}|',
-                '{"type":"ATTR","id":"a1","ticket":1}||{"key":"Designator","value":"R1"}|',
+                '{"type":"ATTR","id":"a1","ticket":1}||{"parentId":"c1","key":"Designator","value":"R1"}|',
                 '{"type":"ATTR","id":"a1","ticket":99}||{"key":"Designator","value":"R1"',
             ]
         )
@@ -118,7 +118,7 @@ class Fix02BadCandidateTest(unittest.TestCase):
         self.assertTrue(atom.quarantined)
         self.assertIsNone(atom.data)
 
-        good_lower = '{"type":"ATTR","id":"a1","ticket":1}||{"key":"Designator","value":"R1"}|'
+        good_lower = '{"type":"ATTR","id":"a1","ticket":1}||{"parentId":"c1","key":"Designator","value":"R1"}|'
         sec2 = parse_log_text("\n".join([docs, bad, good_lower]))[0]
         atom2 = next(a for a in sec2.atoms if a.id == "a1")
         self.assertFalse(atom2.quarantined)

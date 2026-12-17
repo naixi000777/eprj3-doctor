@@ -3,7 +3,7 @@
 来源：P1-5 真实工程验证发现 agent-eda-flow 把 LCSC C 号写在元件实例级 ATTR
 （parentId=元件 id），而 W002 仅读器件库 META.attributes → 带 C 号器件被误报缺号（W002×38 已确认误报）。
 修复：解析器捕获实例级 supplier_part/add_into_bom；W002 实例级优先于器件库 META。
-不变量：good-board / eprj3-example 在 standard 档 0 findings 不回归。
+不变量：good-board / MIT 派生样例在 standard 档 0 findings 不回归。
 """
 
 from __future__ import annotations
@@ -89,8 +89,8 @@ class W002InstanceAttrTest(unittest.TestCase):
         rep = run_rules(parse_eprj3_project(FIXTURES / "good-board" / "project").to_dict())
         self.assertEqual(rep["summary"]["total_findings"], 0)
 
-    def test_eprj3_example_invariant(self) -> None:
-        rep = run_rules(parse_eprj3_project(FIXTURES / "eprj3-example").to_dict())
+    def test_mit_example_invariant(self) -> None:
+        rep = run_rules(parse_eprj3_project(FIXTURES / "mit-example").to_dict())
         self.assertEqual(rep["summary"]["error"], 0)
         self.assertEqual(rep["summary"]["warning"], 0)
 

@@ -617,7 +617,7 @@ class PackagingHardeningTest(unittest.TestCase):
             self.assertIn(f"filevers={expected_numeric}", text)
             self.assertIn(f"prodvers={expected_numeric}", text)
             self.assertRegex(text, rf"StringStruct\('FileVersion', '{re.escape(expected_file_version)}'\)")
-            # The default release-equivalent tag must expose a clean 0.2.0-style ProductVersion.
+            # The default release-equivalent tag must expose a clean x.y.z ProductVersion.
             self.assertRegex(text, rf"StringStruct\('ProductVersion', '{re.escape(CORE_VERSION)}'\)")
         self.assertIn("EPRJ3 Doctor CLI", cli)
         self.assertIn("EPRJ3 Doctor Studio.exe", gui)
@@ -674,12 +674,13 @@ class PackagingHardeningTest(unittest.TestCase):
     def test_release_candidate_notice_truthful_and_legacy_preintegration_excluded(self) -> None:
         candidate = (PACKAGING / "docs" / "CANDIDATE.txt").read_text(encoding="utf-8")
         legacy = (PACKAGING / "docs" / "PRE-INTEGRATION.txt").read_text(encoding="utf-8")
-        # Current ordinary release notice describes the actual v0.2.0 candidate, not CC1/pre-integration.
+        # Current ordinary release notice describes the published unsigned pre-release, not CC1/pre-integration.
         for required in (
             f"EPRJ3 Doctor Studio {CORE_VERSION}",
-            "修复发行候选",
+            "未签名修复预发行（unsigned prerelease）",
+            "GitHub unsigned Pre-release 修复版本的发布包",
+            "本说明文件随包分发",
             f"release-{CORE_VERSION}",
-            "尚未公开发布",
             "不代表已经通过独立技术验收",
             "head_commit",
             "input_fingerprint",
@@ -687,7 +688,6 @@ class PackagingHardeningTest(unittest.TestCase):
             "本地已复核范围",
             "未代码签名",
             "NotSigned",
-            "没有正式受信的代码签名证书",
             "未加可信 RFC3161 时间戳",
             "v0.3.2",
             "未复验",
@@ -700,6 +700,9 @@ class PackagingHardeningTest(unittest.TestCase):
         for stale_or_false in (
             "competition-candidate-1",
             "WAITING_INDEPENDENT_ACCEPTANCE",
+            "尚未公开发布",
+            "尚未发布",
+            "修复发行候选",
             "已独立验收",
             "已通过独立技术验收",
             "已通过独立验收",

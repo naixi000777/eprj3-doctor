@@ -449,50 +449,18 @@ def validate_spec(spec: Any) -> tuple[bool, list[str]]:
 # 器件值归一化（4.7k / 4700 / 4K7 / 10uF / 100nF）
 # ---------------------------------------------------------------------------
 
-_MULT = {
-    "R": 1.0, "k": 1e3, "K": 1e3, "M": 1e6, "G": 1e9,
-    "m": 1e-3, "u": 1e-6, "n": 1e-9, "p": 1e-12, "f": 1e-15,
-}
-
-
 def parse_component_value(raw: Any) -> tuple[float | None, str, str | None]:
-    """把器件值字符串归一化为 (数值, 类别, 失败原因)。无法可靠解释时返回 None，不猜测。
+    """兼容旧调用：把器件值归一化为 (数值, 量纲, 失败原因)。
 
-    类别：resistance / capacitance / inductance / dimensionless。
-    支持 4.7k、4700、4K7、4R7、10uF、100nF、0.1u 等工程记法。
+    权威解析统一委托给 :func:`electrical_value.parse_electrical`，避免 CLI、Studio
+    与兼容调用各自维护一套倍率/单位规则。无法可靠解释时返回 None，不猜测。
+    仅旧接口需要 float 与字符串形式；新比较逻辑直接使用 Decimal 量纲比较。
     """
-    if raw is None:
-        return None, "unknown", "missing_value"
-    s = str(raw).strip()
-    if not s:
-        return None, "unknown", "empty_value"
-    s = s.replace("µ", "u").replace("μ", "u").replace("Ω", "R")
-    s = re.sub(r"\s*(ohms?|farads?|henry)\s*$", "", s, flags=re.I).strip()
-    category = "dimensionless"
-    if re.search(r"F$", s):
-        category = "capacitance"
-        s = s[:-1].strip()
-    elif re.search(r"H$", s):
-        category = "inductance"
-        s = s[:-1].strip()
-    elif re.search(r"R$", s) and not re.search(r"\dR\d", s):
-        category = "resistance"
-        s = s[:-1].strip()
-    elif "R" in s:
-        category = "resistance"
-    # 嵌入式乘数记法：4K7 / 4R7 / 10u（整数+乘数+小数）
-    m = re.fullmatch(r"(\d+)([RkKMmpnu])(\d+)", s)
-    if m:
-        whole, mult, frac = m.groups()
-        val = float(f"{whole}.{frac}") * _MULT[mult]
-        return val, category, None
-    # 后缀乘数记法：4.7k / 4700 / 100n / 0.1u
-    m = re.fullmatch(r"(\d*\.?\d+)([RkKMmpnu]?)", s)
-    if m:
-        num, mult = m.groups()
-        val = float(num) * (_MULT[mult] if mult else 1.0)
-        return val, category, None
-    return None, category, "uninterpretable_value"
+    from .electrical_value import parse_electrical
+
+    parsed = parse_electrical(raw)
+    value = parsed["value"]
+    return (float(value) if value is not None else None), parsed["dimension"], parsed["error"]
 
 
 # ---------------------------------------------------------------------------
@@ -1339,10 +1307,15 @@ def _assert_no_new_findings(test, ctx) -> dict:
         rule_values = []
     severities = set(severity_values)
     rule_ids = set(rule_values)
-    b_cfg = (ctx["before_snapshot"].get("config") or {}).get("config_sha256")
+    # no_new_findings 比较的「修改前」是冻结的存储基线；显式覆盖配置只影响当前运行时
+    # 的 before/after 比较快照。直接单元调用未提供 baseline_snapshot 时沿用 before_snapshot。
+    baseline_snapshot = ctx.get("baseline_snapshot")
+    if baseline_snapshot is None:
+        baseline_snapshot = ctx["before_snapshot"]
+    b_cfg = (baseline_snapshot.get("config") or {}).get("config_sha256")
     a_cfg = (ctx["coverage"].get("effective_config") or {}).get("sha256")
     config_changed = b_cfg is not None and a_cfg is not None and b_cfg != a_cfg
-    baseline_findings = ctx["before_snapshot"].get("findings", [])
+    baseline_findings = baseline_snapshot.get("findings", [])
     b_fids = {f.get("fid") for f in baseline_findings if isinstance(f, dict)}
     # TD-001：客户端保存归一文件名大小写（MCU.esch2→mcu.esch2）会把同一既有问题误判新增。
     # 匹配仅归一 fid 的文件路径段大小写；fid 本身与基线哈希不变。若基线存在仅大小写不同的
@@ -1398,17 +1371,23 @@ def _assert_no_new_findings(test, ctx) -> dict:
         status = status_by_rule.get(rid, "unknown")
         if status != "executed":
             unresolved[rid] = status if status in ("disabled", "na", "unknown") else "unknown"
+    # 配置变化优先于「依赖规则被关闭」：关闭规则本身就是配置变化，先披露真实原因
+    # config_changed。若基线与当前有效配置相同（例如同一显式 cfg 下回归），仍须报
+    # relied_rule_disabled/na/unknown，禁止把缺证据当作无新增。
+    if config_changed:
+        return _result(test, "INCONCLUSIVE", reason="config_changed",
+                       actual={"before_sha256": b_cfg, "after_sha256": a_cfg,
+                               "config_changed": True,
+                               "relied_rules": sorted(relied),
+                               "unresolved_rules": unresolved},
+                       suggestion="配置不一致，需说明影响后重新验收")
     if unresolved:
         return _result(test, "INCONCLUSIVE", reason="relied_rule_disabled",
                        actual={"relied_rules": sorted(relied),
                                "unresolved_rules": unresolved,
                                "disabled_rules": sorted(unresolved),
-                               "config_changed": config_changed},
+                               "config_changed": False},
                        suggestion="重新启用或补齐依赖规则（disabled/na/unknown 均不得作为无新增证据）后重新验收")
-    if config_changed:
-        return _result(test, "INCONCLUSIVE", reason="config_changed",
-                       actual={"before_sha256": b_cfg, "after_sha256": a_cfg},
-                       suggestion="配置不一致，需说明影响后重新验收")
     return _result(test, "PASS", reason="no_new_findings",
                    actual={"new_count": 0, "config_changed": False,
                            "file_case_ambiguous": case_ambiguous,
@@ -1643,6 +1622,12 @@ def _build_context(
         "after_report": after_report,
         "coverage": coverage,
         "before_snapshot": before_snapshot,
+        # 基线存储的冻结快照（未经当前显式配置重算）；仅供规则结果比较使用。
+        "baseline_snapshot": (
+            baseline.get("snapshot")
+            if isinstance(baseline, dict) and isinstance(baseline.get("snapshot"), dict)
+            else None
+        ),
         "before_components": (before_snapshot or {}).get("components", []),
         "before_pads": (before_snapshot or {}).get("pads", []),
         "boards": boards,
@@ -1681,6 +1666,9 @@ def run_design_tests(
                          allowed_material_roots=allowed_material_roots)
     # 基线完整性 + 绑定信任校验（评审 P0-1）：完整性/绑定错误必须阻断验收，
     # 返回 ERROR + 非零退出码，strict=false 也不得判 PASS。绝不修改/重生成基线。
+    # 存储基线始终按自身快照与外部摘要校验；before_ir 的比较快照仅在有效配置与
+    # 存储基线一致时另行校验绑定。显式覆盖配置不同导致 before 快照不同不是篡改，
+    # 由 no_new_findings 以 config_changed 披露。
     binding = spec.get("baseline") or {}
     bound_sha = expected_baseline_sha256 or binding.get("sha256")
     bound_full_sha = expected_baseline_full_sha256 or binding.get("full_sha256")
@@ -1745,7 +1733,9 @@ def _check_baseline_trust(
     """集中式基线信任校验：完整性（内容哈希 vs 登记值）+ 绑定（vs 规格/CI 预期摘要）。
 
     - 基线存在时校验其完整性与绑定（覆盖 test 模式与篡改反例）；新增身份须独立 full 锚绑定（R3 P0）。
-    - regression 直接传 before_ir 时，对有明确绑定的规格校验 before 快照 legacy/full 哈希。
+    - regression 直接传 before_ir 时，对有明确绑定的规格校验 before 快照 legacy/full 哈希；
+      若同时有存储基线且运行时 before 的有效配置哈希与存储基线不同，则跳过对该重算
+      快照的绑定比较。存储基线自身的完整性与外部绑定始终校验，不因配置覆盖而豁免。
     - 有绑定摘要却无基线且无 before_ir → 无法校验 → 阻断。
     """
     errors: list[str] = []
@@ -1757,7 +1747,17 @@ def _check_baseline_trust(
         info["has_new_identity_fields"] = integ.get("has_new_identity_fields", False)
         info["new_identity_externally_bound"] = integ.get("new_identity_externally_bound", False)
         errors.extend(integ["errors"])
-    if before_ir_provided and before_snapshot is not None:
+    check_before_binding = before_ir_provided and before_snapshot is not None
+    if check_before_binding and isinstance(baseline, dict):
+        stored = baseline.get("snapshot")
+        stored_cfg = ((stored.get("config") if isinstance(stored, dict) else None) or {}).get("config_sha256")
+        runtime_cfg = (before_snapshot.get("config") or {}).get("config_sha256")
+        if stored_cfg is not None and runtime_cfg is not None and stored_cfg != runtime_cfg:
+            check_before_binding = False
+            info["before_snapshot_config_changed"] = True
+            info["stored_config_sha256"] = stored_cfg
+            info["runtime_before_config_sha256"] = runtime_cfg
+    if check_before_binding:
         if bound_sha:
             actual = semantic_sha256(before_snapshot)
             info["before_snapshot_sha256"] = actual

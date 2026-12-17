@@ -23,6 +23,7 @@ import json
 import math
 import re
 from collections import Counter
+from dataclasses import dataclass
 from typing import Any
 
 from .electrical_value import parse_electrical
@@ -54,8 +55,10 @@ _MM_FIELDS = frozenset(
 _ANGLE_FIELDS = frozenset({"angle", "rotation"})
 
 # 语义投影版本：v2 起器件电气/采购/属性字段、来源归一后的有效身份与完整板框几何
-# 均进入 Diff。版本变化时 verification_scope.semantic_projection_version 一并变化。
-SEMANTIC_PROJECTION_VERSION = 2
+# 均进入 Diff；v3 起所有对象身份带物理文档作用域（PCB pcb_uuid / 原理图 page_uuid），
+# 输出稳定 semantic_key 与 scope。版本变化时 verification_scope.semantic_projection_version
+# 一并变化。
+SEMANTIC_PROJECTION_VERSION = 3
 
 # 各类别参与字段级 Diff 的字段（缺失字段两侧同为 None 时不产生变化）。
 _COMPONENT_PCB_FIELDS = (
@@ -989,6 +992,287 @@ def _field_differ(field: str, before: Any, after: Any) -> bool:
     return before != after
 
 
+# ---------------------------------------------------------------------------
+# v0.2.1 语义身份：物理文档作用域复合键 + 稳定 semantic_key
+# ---------------------------------------------------------------------------
+
+
+class DuplicateSemanticKeyError(ValueError):
+    """同一物理作用域内出现重复对象身份；必须 fail-closed，禁止后者静默覆盖。"""
+
+
+@dataclass(frozen=True)
+class _SemanticIdentity:
+    semantic_key: str
+    object_id: str
+    category: str
+    scope: dict[str, Any]
+    scope_token: tuple[str, str | None]
+
+
+def _scope_value(value: Any) -> str | None:
+    """作用域标识只接受非空字符串；空串 / 空白 / 非字符串都视为缺失。"""
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    return text or None
+
+
+def _resolve_object_scope(item: dict[str, Any], scope_kind: str) -> dict[str, Any] | None:
+    """解析对象的物理文档作用域；无可用标识返回 None（绝不猜测到别的文档）。"""
+    if scope_kind == "schematic":
+        page_uuid = _scope_value(item.get("page_uuid"))
+        if page_uuid is None:
+            return None
+        return {
+            "kind": "schematic",
+            "scope_id": page_uuid,
+            "scope_field": "page_uuid",
+            "pcb_uuid": None,
+            "page_uuid": page_uuid,
+            "board_uuid": _scope_value(item.get("board_uuid")),
+        }
+    pcb_uuid = _scope_value(item.get("pcb_uuid"))
+    board_uuid = _scope_value(item.get("board_uuid"))
+    board = _scope_value(item.get("board"))
+    if pcb_uuid is not None:
+        return {
+            "kind": "pcb",
+            "scope_id": pcb_uuid,
+            "scope_field": "pcb_uuid",
+            "pcb_uuid": pcb_uuid,
+            "page_uuid": None,
+            "board_uuid": board_uuid,
+        }
+    if board_uuid is not None:
+        return {
+            "kind": "pcb",
+            "scope_id": board_uuid,
+            "scope_field": "board_uuid",
+            "pcb_uuid": None,
+            "page_uuid": None,
+            "board_uuid": board_uuid,
+        }
+    if board is not None:
+        # 合成的旧式 IR 可能只提供 board（板级别名）；真实解析 IR 始终带 pcb_uuid。
+        return {
+            "kind": "pcb",
+            "scope_id": board,
+            "scope_field": "board",
+            "pcb_uuid": None,
+            "page_uuid": None,
+            "board_uuid": None,
+        }
+    return None
+
+
+def _semantic_identity(
+    category: str,
+    item: dict[str, Any],
+    *,
+    scope_kind: str | None = None,
+    legacy_unscoped: bool = True,
+    side: str = "",
+    identity_category: str | None = None,
+    allow_missing_id: bool = False,
+) -> _SemanticIdentity | None:
+    """构造对象的作用域身份。
+
+    正常标识形如 ``pcb:<pcb_uuid>:components:<id>`` /
+    ``schematic:<page_uuid>:components:<id>``。只有整个比较双方都没有任何作用域信息时，
+    才启用旧式无作用域 IR 兼容（semantic_key=原始 object_id）。一旦工程已有作用域信息，
+    缺失作用域的对象使用带 before/after 侧别的 unscoped 身份：既不与其它对象误合并，
+    也不能跨快照被认作同一对象（表现为删除 + 新增，而不是字段变化）。
+    """
+    raw = item.get("id")
+    if raw is None:
+        if not allow_missing_id:
+            return None
+        object_id = ""
+    else:
+        object_id = str(raw)
+    id_category = identity_category or category
+    if scope_kind is None:
+        scope_kind = "schematic" if item.get("page_uuid") is not None else "pcb"
+    scope = _resolve_object_scope(item, scope_kind)
+    if scope is not None:
+        kind = scope["kind"]
+        scope_id = scope["scope_id"]
+        semantic_key = f"{kind}:{scope_id}:{id_category}:{object_id}"
+        return _SemanticIdentity(
+            semantic_key=semantic_key,
+            object_id=object_id,
+            category=category,
+            scope=scope,
+            scope_token=(kind, scope_id),
+        )
+    if legacy_unscoped:
+        legacy_scope = {
+            "kind": "legacy",
+            "scope_id": None,
+            "scope_field": None,
+            "pcb_uuid": None,
+            "page_uuid": None,
+            "board_uuid": None,
+        }
+        return _SemanticIdentity(
+            semantic_key=object_id,
+            object_id=object_id,
+            category=category,
+            scope=legacy_scope,
+            scope_token=("legacy", None),
+        )
+    unscoped = {
+        "kind": "unscoped",
+        "scope_id": None,
+        "scope_field": None,
+        "pcb_uuid": None,
+        "page_uuid": None,
+        "board_uuid": None,
+    }
+    return _SemanticIdentity(
+        semantic_key=f"unscoped:{side}:{id_category}:{object_id}",
+        object_id=object_id,
+        category=category,
+        scope=unscoped,
+        scope_token=("unscoped", side),
+    )
+
+
+def _has_any_scope(ir: dict[str, Any] | None) -> bool:
+    """IR 是否携带任何可用的物理文档作用域信息（决定是否启用纯旧式 IR 兼容）。"""
+    if not isinstance(ir, dict):
+        return False
+    pcb = ir.get("pcb") or {}
+    for doc in pcb.get("documents") or []:
+        if not isinstance(doc, dict):
+            continue
+        if _scope_value(doc.get("uuid")) is not None or _scope_value(doc.get("board_uuid")) is not None:
+            return True
+    for key in ("components", "pads", "tracks", "silkscreens", "board_outlines"):
+        for item in pcb.get(key) or []:
+            if isinstance(item, dict) and _resolve_object_scope(item, "pcb") is not None:
+                return True
+    sch = ir.get("schematics") or {}
+    for page in sch.get("pages") or []:
+        if isinstance(page, dict) and _scope_value(page.get("uuid")) is not None:
+            return True
+    for comp in sch.get("components") or []:
+        if isinstance(comp, dict) and _resolve_object_scope(comp, "schematic") is not None:
+            return True
+    return False
+
+
+def _is_multiboard_ir(*irs: dict[str, Any] | None) -> bool:
+    """是否多板 / 多 PCB 物理文档工程。多板时裸 object_id 白名单不再生效。"""
+    pcb_scopes: set[str] = set()
+    board_scopes: set[str] = set()
+    for ir in irs:
+        if not isinstance(ir, dict):
+            continue
+        pcb = ir.get("pcb") or {}
+        for doc in pcb.get("documents") or []:
+            if not isinstance(doc, dict):
+                continue
+            for key in ("uuid", "pcb_uuid"):
+                value = _scope_value(doc.get(key))
+                if value is not None:
+                    pcb_scopes.add(value)
+            for key in ("board_uuid", "raw_board_uuid", "board"):
+                value = _scope_value(doc.get(key))
+                if value is not None:
+                    board_scopes.add(value)
+        for key in ("components", "pads", "tracks", "silkscreens", "board_outlines"):
+            for item in pcb.get(key) or []:
+                if not isinstance(item, dict):
+                    continue
+                value = _scope_value(item.get("pcb_uuid"))
+                if value is not None:
+                    pcb_scopes.add(value)
+                for field in ("board_uuid", "raw_board_uuid", "board"):
+                    value = _scope_value(item.get(field))
+                    if value is not None:
+                        board_scopes.add(value)
+        sch = ir.get("schematics") or {}
+        for item in list(sch.get("pages") or []) + list(sch.get("components") or []):
+            if not isinstance(item, dict):
+                continue
+            for field in ("board_uuid", "raw_board_uuid", "board"):
+                value = _scope_value(item.get(field))
+                if value is not None:
+                    board_scopes.add(value)
+    return len(pcb_scopes) > 1 or len(board_scopes) > 1
+
+
+def _index_scoped(
+    items: Any,
+    category: str,
+    *,
+    scope_kind: str | None = None,
+    legacy_unscoped: bool = True,
+    side: str = "",
+    identity_category: str | None = None,
+    allow_missing_id: bool = False,
+) -> dict[str, tuple[_SemanticIdentity, dict[str, Any]]]:
+    """按作用域 semantic_key 建索引；重复复合键立即抛 ValueError，绝不后者覆盖。"""
+    indexed: dict[str, tuple[_SemanticIdentity, dict[str, Any]]] = {}
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        identity = _semantic_identity(
+            category,
+            item,
+            scope_kind=scope_kind,
+            legacy_unscoped=legacy_unscoped,
+            side=side,
+            identity_category=identity_category,
+            allow_missing_id=allow_missing_id,
+        )
+        if identity is None:
+            continue
+        if identity.semantic_key in indexed:
+            previous = indexed[identity.semantic_key][0]
+            raise DuplicateSemanticKeyError(
+                "semantic_diff: 重复的语义身份键 "
+                f"{identity.semantic_key!r}（category={category!r}, "
+                f"object_id={identity.object_id!r}, scope={identity.scope!r}, "
+                f"previous_object_id={previous.object_id!r}）；"
+                "同一作用域内对象 id 必须唯一，拒绝静默覆盖"
+            )
+        indexed[identity.semantic_key] = (identity, item)
+    return indexed
+
+
+def _index_by_id(
+    items: Any,
+    category: str = "objects",
+    *,
+    scope_kind: str | None = None,
+    legacy_unscoped: bool = True,
+    side: str = "",
+    identity_category: str | None = None,
+    allow_missing_id: bool = False,
+) -> dict[str, dict[str, Any]]:
+    """作用域索引（兼容旧调用名）：返回 semantic_key -> 对象。"""
+    return {
+        key: item
+        for key, (_identity, item) in _index_scoped(
+            items,
+            category,
+            scope_kind=scope_kind,
+            legacy_unscoped=legacy_unscoped,
+            side=side,
+            identity_category=identity_category,
+            allow_missing_id=allow_missing_id,
+        ).items()
+    }
+
+
+def _identity_metadata(identity: _SemanticIdentity) -> dict[str, Any]:
+    """changes / deleted / added 每项统一附加的稳定身份字段。"""
+    return {"semantic_key": identity.semantic_key, "scope": dict(identity.scope)}
+
+
 def _outline_number(value: Any) -> Any:
     if isinstance(value, bool):
         return value
@@ -1064,13 +1348,30 @@ def _outline_geometry_signature(outline: dict[str, Any]) -> dict[str, Any]:
     return signature
 
 
-def _outline_signature(ir: dict[str, Any]) -> list[dict[str, Any]]:
-    """板框集合签名：逐板框保留全部片段，不按 bbox 坍缩、不丢顶点顺序/段/闭合。"""
-    result: list[dict[str, Any]] = []
+def _outline_signature(
+    ir: dict[str, Any],
+    *,
+    legacy_unscoped: bool | None = None,
+    side: str = "snapshot",
+) -> list[dict[str, Any]]:
+    """板框集合签名：带物理文档作用域，逐板框保留全部片段与完整几何。
+
+    两板共用同一 outline id 时 semantic_key 仍不同，绝不互相覆盖；同一文档内重复 id
+    由作用域索引 fail-closed。只有完全无作用域的旧式 IR 才退回 raw id 兼容。
+    """
+    if legacy_unscoped is None:
+        legacy_unscoped = not _has_any_scope(ir)
     outlines = ir.get("pcb", {}).get("board_outlines", []) or []
-    for outline in outlines:
-        if not isinstance(outline, dict):
-            continue
+    indexed = _index_scoped(
+        outlines,
+        "outlines",
+        scope_kind="pcb",
+        legacy_unscoped=legacy_unscoped,
+        side=side,
+        allow_missing_id=True,
+    )
+    result: list[dict[str, Any]] = []
+    for identity, outline in indexed.values():
         raw_fragments = outline.get("fragments")
         fragments: list[dict[str, Any]] = []
         if isinstance(raw_fragments, list) and raw_fragments:
@@ -1082,10 +1383,14 @@ def _outline_signature(ir: dict[str, Any]) -> list[dict[str, Any]]:
             fragments.sort(key=lambda item: item["id"])
         else:
             fragments.append({"id": None, "geometry": _outline_geometry_signature(outline)})
-        oid = str(outline.get("id")) if outline.get("id") is not None else ""
-        result.append({"id": oid, "fragments": fragments})
-    # 多板框顺序不是语义；按稳定身份排序，同 id/无 id 时保持原始顺序。
-    result.sort(key=lambda item: item["id"])
+        result.append({
+            "id": identity.object_id,
+            "semantic_key": identity.semantic_key,
+            "scope": dict(identity.scope),
+            "fragments": fragments,
+        })
+    # 多板框 / 多板文档顺序不是语义；按稳定作用域身份排序。
+    result.sort(key=lambda item: item["semantic_key"])
     return result
 
 
@@ -1137,7 +1442,7 @@ def _outlines_equal(before: list[dict[str, Any]], after: list[dict[str, Any]]) -
     if len(before) != len(after):
         return False
     for bo, ao in zip(before, after):
-        if bo.get("id") != ao.get("id"):
+        if bo.get("semantic_key", bo.get("id")) != ao.get("semantic_key", ao.get("id")):
             return False
         bf, af = bo.get("fragments") or [], ao.get("fragments") or []
         if len(bf) != len(af):
@@ -1148,10 +1453,6 @@ def _outlines_equal(before: list[dict[str, Any]], after: list[dict[str, Any]]) -
             if not _outline_geometry_equal(bfr.get("geometry") or {}, afr.get("geometry") or {}):
                 return False
     return True
-
-
-def _index_by_id(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    return {str(it.get("id")): it for it in items if it.get("id") is not None}
 
 
 def _object_label(category: str, obj: dict[str, Any]) -> Any:
@@ -1175,57 +1476,277 @@ def _diff_collection(
     changes: list[dict[str, Any]],
     deleted: list[dict[str, Any]],
     added: list[dict[str, Any]],
+    *,
+    scope_kind: str | None = None,
+    legacy_unscoped: bool = True,
 ) -> None:
-    """对一组带 id 对象做增删 + 字段级 Diff，结果追加到 changes/deleted/added。"""
-    before_by_id = _index_by_id(before_items)
-    after_by_id = _index_by_id(after_items)
-    for oid, b in before_by_id.items():
-        a = after_by_id.get(oid)
+    """对一组带 id 对象做作用域增删 + 字段级 Diff，每项携带 semantic_key/scope。"""
+    before_by_id = _index_scoped(
+        before_items,
+        category,
+        scope_kind=scope_kind,
+        legacy_unscoped=legacy_unscoped,
+        side="before",
+    )
+    after_by_id = _index_scoped(
+        after_items,
+        category,
+        scope_kind=scope_kind,
+        legacy_unscoped=legacy_unscoped,
+        side="after",
+    )
+    for key, (identity, b) in before_by_id.items():
+        a_pair = after_by_id.get(key)
+        metadata = _identity_metadata(identity)
+        a = a_pair[1] if a_pair is not None else None
         if a is None:
-            deleted.append({"category": category, "object_id": oid, "designator": _object_label(category, b)})
+            deleted.append({
+                "category": category,
+                "object_id": identity.object_id,
+                **metadata,
+                "designator": _object_label(category, b),
+            })
             continue
         for field in fields:
             bv, av = b.get(field), a.get(field)
             if _field_differ(field, bv, av):
                 changes.append(
-                    {"category": category, "object_id": oid, "field": field, "before": bv, "after": av}
+                    {
+                        "category": category,
+                        "object_id": identity.object_id,
+                        **metadata,
+                        "field": field,
+                        "before": bv,
+                        "after": av,
+                    }
                 )
-    for oid, a in after_by_id.items():
-        if oid not in before_by_id:
-            added.append({"category": category, "object_id": oid, "designator": _object_label(category, a)})
+    for key, (identity, a) in after_by_id.items():
+        if key not in before_by_id:
+            added.append({
+                "category": category,
+                "object_id": identity.object_id,
+                **_identity_metadata(identity),
+                "designator": _object_label(category, a),
+            })
 
 
-def _net_fingerprints(ir: dict[str, Any]) -> tuple[list[tuple[str, str]], list[tuple[str, ...]]]:
-    """PCB 焊盘→网络映射指纹 + 按网络连通分区指纹（pad id 集合，兼容自动改名）。"""
-    pads = ir.get("pcb", {}).get("pads", [])
-    mapping = sorted((str(p.get("id")), str(p.get("net_name") or "")) for p in pads)
-    groups: dict[str, list[str]] = {}
-    for p in pads:
-        net = p.get("net_name")
+def _net_fingerprint_records(
+    ir: dict[str, Any],
+    *,
+    legacy_unscoped: bool,
+    side: str,
+) -> tuple[
+    list[tuple[str, str]],
+    list[tuple[str, ...]],
+    dict[str, _SemanticIdentity],
+]:
+    """焊盘→网络指纹（作用域 pad 身份），连通分区按物理文档 + 网络名分组。"""
+    pads = ir.get("pcb", {}).get("pads", []) or []
+    indexed = _index_scoped(
+        pads,
+        "pads",
+        scope_kind="pcb",
+        legacy_unscoped=legacy_unscoped,
+        side=side,
+        identity_category="pads",
+    )
+    mapping: list[tuple[str, str]] = []
+    identities: dict[str, _SemanticIdentity] = {}
+    groups: dict[tuple[tuple[str, str | None], str], list[str]] = {}
+    for token, (identity, pad) in indexed.items():
+        identities[token] = identity
+        mapping.append((token, str(pad.get("net_name") or "")))
+        net = pad.get("net_name")
         if isinstance(net, str) and net.strip():
-            groups.setdefault(net.strip(), []).append(str(p.get("id")))
-    partition = sorted(tuple(sorted(ids)) for ids in groups.values())
+            # 不同物理板上的同名 GND 不是同一连通分区；按文档隔离后，任一块板
+            # 单独纯改名仍保持分区不变，不会被另一板的同名网络干扰。
+            groups.setdefault((identity.scope_token, net.strip()), []).append(token)
+    mapping.sort()
+    partition = sorted(tuple(sorted(tokens)) for tokens in groups.values())
+    return mapping, partition, identities
+
+
+def _net_fingerprints(
+    ir: dict[str, Any],
+    *,
+    legacy_unscoped: bool | None = None,
+    side: str = "snapshot",
+) -> tuple[list[tuple[str, str]], list[tuple[str, ...]]]:
+    """PCB 焊盘→网络映射指纹 + 连通分区指纹；焊盘键带 pcb_uuid 作用域，兼容纯改名。"""
+    if legacy_unscoped is None:
+        legacy_unscoped = not _has_any_scope(ir)
+    mapping, partition, _identities = _net_fingerprint_records(
+        ir, legacy_unscoped=legacy_unscoped, side=side
+    )
     return mapping, partition
 
 
-def _validate_allowed_changes(allowed_changes: Any) -> dict[str, set[str]]:
-    """校验并归一白名单为 {object_id: set(fields)}；fields 可含字段名 / add / delete / *。"""
+@dataclass(frozen=True)
+class _AllowedRule:
+    object_id: str | None
+    semantic_key: str | None
+    scope_filter: dict[str, str] | None
+    fields: frozenset[str]
+
+
+@dataclass(frozen=True)
+class _AllowedChanges:
+    rules: tuple[_AllowedRule, ...]
+
+
+_SCOPE_FILTER_KEY_ALIASES = {
+    "pcb_uuid": "pcb_uuid",
+    "pcb": "pcb_uuid",
+    "page_uuid": "page_uuid",
+    "page": "page_uuid",
+    "board_uuid": "board_uuid",
+    "board": "board_uuid",
+    "scope_id": "scope_id",
+    "kind": "kind",
+    "scope_kind": "kind",
+}
+_TOP_LEVEL_SCOPE_FILTER_KEYS = ("pcb_uuid", "pcb", "page_uuid", "page", "board_uuid", "board", "scope_id", "scope_kind")
+
+
+def _normalize_scope_filter(raw_scope: Any) -> dict[str, str]:
+    if isinstance(raw_scope, str):
+        value = raw_scope.strip()
+        if not value:
+            raise ValueError("allowed_changes.scope 字符串必须是非空作用域标识")
+        if value.lower() in ("pcb", "schematic", "sch"):
+            return {"kind": "schematic" if value.lower() in ("sch", "schematic") else "pcb"}
+        return {"scope_id": value}
+    if not isinstance(raw_scope, dict):
+        raise ValueError("allowed_changes.scope 必须是对象（pcb_uuid/page_uuid/board_uuid/scope_id/kind）或作用域 id 字符串")
+    result: dict[str, str] = {}
+    for key, target_key in _SCOPE_FILTER_KEY_ALIASES.items():
+        if key not in raw_scope or raw_scope.get(key) is None:
+            continue
+        value = _scope_value(raw_scope.get(key))
+        if value is None:
+            raise ValueError(f"allowed_changes.scope.{key} 必须是非空字符串")
+        if target_key == "kind":
+            value = "schematic" if value.lower() in ("sch", "schematic") else value.lower()
+            if value not in ("pcb", "schematic"):
+                raise ValueError("allowed_changes.scope.kind 必须是 'pcb' 或 'schematic'")
+        if target_key in result and result[target_key] != value:
+            raise ValueError(f"allowed_changes.scope 中 {target_key} 与 scope_kind 冲突")
+        result[target_key] = value
+    if not result:
+        raise ValueError("allowed_changes.scope 必须至少包含一个非空作用域标识（pcb_uuid/page_uuid/board_uuid/scope_id）")
+    return result
+
+
+def _validate_allowed_changes(allowed_changes: Any) -> _AllowedChanges:
+    """校验白名单条目。
+
+    兼容旧 ``{object_id, fields}``；新增：
+    - ``{semantic_key, fields}``：按稳定作用域身份精确匹配；
+    - ``{object_id, scope, fields}``：原始 id + 作用域过滤；
+    - ``semantic_key`` 也可附带 ``scope`` 再校验一次。
+    MCP 旧 schema 只放行 object_id 时，可直接把 semantic_key 填入 object_id（同样精确匹配）。
+    """
     if allowed_changes is None:
-        return {}
+        return _AllowedChanges(())
     if not isinstance(allowed_changes, list):
         raise ValueError("allowed_changes 必须是对象数组")
-    result: dict[str, set[str]] = {}
+    rules: list[_AllowedRule] = []
     for entry in allowed_changes:
         if not isinstance(entry, dict):
-            raise ValueError("allowed_changes 每项必须是对象 {object_id, fields}")
-        oid = entry.get("object_id")
+            raise ValueError("allowed_changes 每项必须是对象 {object_id, fields}（或 {semantic_key, fields}）")
+        raw_oid = entry.get("object_id")
+        raw_key = entry.get("semantic_key")
+        oid: str | None = None
+        semantic_key: str | None = None
+        if raw_oid is not None:
+            if not isinstance(raw_oid, str) or not raw_oid.strip():
+                raise ValueError("allowed_changes.object_id 必须是非空字符串")
+            oid = raw_oid
+        if raw_key is not None:
+            if not isinstance(raw_key, str) or not raw_key.strip():
+                raise ValueError("allowed_changes.semantic_key 必须是非空字符串")
+            semantic_key = raw_key
+        if oid is None and semantic_key is None:
+            raise ValueError("allowed_changes 每项必须提供 object_id 或 semantic_key")
         fields = entry.get("fields")
-        if not isinstance(oid, str) or not oid:
-            raise ValueError("allowed_changes.object_id 必须是非空字符串")
         if not isinstance(fields, list) or not all(isinstance(f, str) for f in fields):
             raise ValueError("allowed_changes.fields 必须是字符串数组")
-        result.setdefault(oid, set()).update(fields)
-    return result
+        scope_filter: dict[str, str] | None = None
+        if entry.get("scope") is not None:
+            scope_filter = _normalize_scope_filter(entry.get("scope"))
+        top_level: dict[str, Any] = {
+            key: entry[key]
+            for key in _TOP_LEVEL_SCOPE_FILTER_KEYS
+            if entry.get(key) is not None
+        }
+        if top_level:
+            extra_filter = _normalize_scope_filter(top_level)
+            if scope_filter is not None:
+                merged = dict(scope_filter)
+                for key, value in extra_filter.items():
+                    if key in merged and merged[key] != value:
+                        raise ValueError(f"allowed_changes.scope 与顶层 {key} 冲突")
+                    merged[key] = value
+                scope_filter = merged
+            else:
+                scope_filter = extra_filter
+        if scope_filter is not None and set(scope_filter) == {"kind"}:
+            raise ValueError("allowed_changes.scope 仅指定 kind 不足以定位对象，还需 pcb_uuid/page_uuid/board_uuid/scope_id")
+        rules.append(_AllowedRule(
+            object_id=oid,
+            semantic_key=semantic_key,
+            scope_filter=scope_filter,
+            fields=frozenset(fields),
+        ))
+    return _AllowedChanges(tuple(rules))
+
+
+def _scope_filter_matches(change_scope: Any, scope_filter: dict[str, str]) -> bool:
+    if not isinstance(change_scope, dict):
+        return False
+    kind = change_scope.get("kind")
+    if kind not in ("pcb", "schematic"):
+        return False
+    for key, value in scope_filter.items():
+        if change_scope.get(key) != value:
+            return False
+    return True
+
+
+def _allowed_fields_for_change(
+    change: dict[str, Any],
+    allowed: _AllowedChanges,
+    *,
+    multi_board: bool,
+) -> set[str]:
+    """按作用域解析某条变化命中的白名单字段并集。"""
+    matched: set[str] = set()
+    change_key = change.get("semantic_key")
+    raw_id = change.get("object_id")
+    scope = change.get("scope")
+    for rule in allowed.rules:
+        if rule.semantic_key is not None:
+            if change_key != rule.semantic_key:
+                continue
+            if rule.object_id is not None and raw_id != rule.object_id:
+                continue
+            if rule.scope_filter is not None and not _scope_filter_matches(scope, rule.scope_filter):
+                continue
+            matched.update(rule.fields)
+            continue
+        # 仅提供 object_id：
+        # - 带 scope：按原始 id + 作用域匹配（多板可用）；
+        # - 不带 scope：旧单板裸 id 兼容；多板只接受与稳定 semantic_key 完全相等的字符串。
+        if rule.scope_filter is not None:
+            if raw_id == rule.object_id and _scope_filter_matches(scope, rule.scope_filter):
+                matched.update(rule.fields)
+            continue
+        if multi_board:
+            if change_key == rule.object_id:
+                matched.update(rule.fields)
+        elif raw_id == rule.object_id or change_key == rule.object_id:
+            matched.update(rule.fields)
+    return matched
 
 
 def _field_change_allowed(change: dict[str, Any], allowed: set[str]) -> bool:
@@ -1251,14 +1772,21 @@ def semantic_diff(
 
     类别：components / pads / net_topology / tracks / silkscreens / outlines / documents。
     容差：坐标 / 宽度 / 孔径 / 板框顶点 0.001mm，角度 0.001°（归一化），拓扑 / ID 0 容差。
-    v2 语义投影：器件比较 name/value(电气单位归一)/manufacturer_part/supplier_part/
+    v3 语义投影：在 v2（器件 name/value(电气单位归一)/manufacturer_part/supplier_part/
     attrs/embedded_attrs（键序、空占位、内嵌 JSON 归一）及由实例/内嵌/器件库统一解析的
-    effective_identity；板框比较完整 geometry（顶点/命令/闭合/片段），不再只比 bbox。
-    白名单 allowed_changes=[{object_id, fields:[...]}]：fields 内字段变化不算 unexpected；
+    effective_identity；板框比较完整 geometry）基础上，所有对象按物理文档作用域建身份：
+    PCB 对象 (pcb_uuid 或 board_uuid, id)，原理图对象 (page_uuid, id)。每条变化/删除/新增
+    携带稳定 semantic_key（pcb:<uuid>:<类别>:<id> / schematic:<uuid>:<类别>:<id>）与 scope。
+    旧单板白名单 allowed_changes=[{object_id, fields:[...]}] 继续生效；多板时裸 object_id
+    不再生效，须用 semantic_key 或 object_id + scope（也可把 semantic_key 填进 object_id）。
     fields 含 "add"/"delete" 才允许该对象增删；"*" 通配字段但不含增删。
     任何对象增删、网络拓扑（连通分区）变化一律 unexpected，除非白名单显式允许。
     纯网络改名（连通分区不变）会列出 net_name 变化但不计入 unexpected（兼容自动改名）。
+    重复作用域复合键抛 DuplicateSemanticKeyError（ValueError 子类）；缺失作用域不猜测归属。
     """
+    legacy_unscoped = not _has_any_scope(before_ir) and not _has_any_scope(after_ir)
+    multi_board = _is_multiboard_ir(before_ir, after_ir)
+    # 先校验白名单（即使无变化，非法 scope/字段也应显式报错）。
     whitelist = _validate_allowed_changes(allowed_changes)
     changes: list[dict[str, Any]] = []
     deleted: list[dict[str, Any]] = []
@@ -1273,72 +1801,133 @@ def semantic_diff(
     a_devices = after_ir.get("devices", {})
     _diff_collection("components", _project_components(b_pcb.get("components", []), b_devices),
                      _project_components(a_pcb.get("components", []), a_devices),
-                     _COMPONENT_PCB_FIELDS, changes, deleted, added)
+                     _COMPONENT_PCB_FIELDS, changes, deleted, added,
+                     scope_kind="pcb", legacy_unscoped=legacy_unscoped)
     _diff_collection("components", _project_components(b_sch.get("components", []), b_devices),
                      _project_components(a_sch.get("components", []), a_devices),
-                     _COMPONENT_SCH_FIELDS, changes, deleted, added)
+                     _COMPONENT_SCH_FIELDS, changes, deleted, added,
+                     scope_kind="schematic", legacy_unscoped=legacy_unscoped)
     _diff_collection("pads", b_pcb.get("pads", []), a_pcb.get("pads", []),
-                     _PAD_FIELDS, changes, deleted, added)
+                     _PAD_FIELDS, changes, deleted, added,
+                     scope_kind="pcb", legacy_unscoped=legacy_unscoped)
     _diff_collection("tracks", b_pcb.get("tracks", []), a_pcb.get("tracks", []),
-                     _TRACK_FIELDS, changes, deleted, added)
+                     _TRACK_FIELDS, changes, deleted, added,
+                     scope_kind="pcb", legacy_unscoped=legacy_unscoped)
     _diff_collection("silkscreens", b_pcb.get("silkscreens", []), a_pcb.get("silkscreens", []),
-                     _SILK_FIELDS, changes, deleted, added)
+                     _SILK_FIELDS, changes, deleted, added,
+                     scope_kind="pcb", legacy_unscoped=legacy_unscoped)
     _diff_collection("documents", b_pcb.get("documents", []), a_pcb.get("documents", []),
-                     (), changes, deleted, added)
+                     (), changes, deleted, added, legacy_unscoped=legacy_unscoped)
     _diff_collection("documents", b_sch.get("pages", []), a_sch.get("pages", []),
-                     (), changes, deleted, added)
+                     (), changes, deleted, added, legacy_unscoped=legacy_unscoped)
 
-    # 板框：完整几何比较（类型/全部顶点/段序/闭合/命令/片段），沿用 GEOM_TOL_MM；
-    # 不再以外接矩形相同冒充轮廓等价（bbox 不变但凹多边形/移动单个顶点必须可见）。
-    b_outlines, a_outlines = _outline_signature(before_ir), _outline_signature(after_ir)
-    if not _outlines_equal(b_outlines, a_outlines):
-        changes.append(
-            {"category": "outlines", "object_id": "board_outlines", "field": "geometry",
-             "before": b_outlines, "after": a_outlines}
-        )
+    # 板框：按物理文档作用域逐板框比较完整几何（类型/全部顶点/段序/闭合/命令/片段），
+    # 沿用 GEOM_TOL_MM；两板同 outline id 时仍分别跟踪，互不覆盖。
+    b_outlines = _outline_signature(before_ir, legacy_unscoped=legacy_unscoped, side="before")
+    a_outlines = _outline_signature(after_ir, legacy_unscoped=legacy_unscoped, side="after")
+    b_outline_by_key = {record["semantic_key"]: record for record in b_outlines}
+    a_outline_by_key = {record["semantic_key"]: record for record in a_outlines}
+    for key, b_record in b_outline_by_key.items():
+        a_record = a_outline_by_key.get(key)
+        scope = dict(b_record["scope"])
+        if a_record is None:
+            deleted.append({
+                "category": "outlines",
+                "object_id": b_record["id"],
+                "semantic_key": key,
+                "scope": scope,
+                "designator": None,
+            })
+            continue
+        if not _outlines_equal([b_record], [a_record]):
+            # 单板输出保留历史汇总 object_id="board_outlines"；多板以板框自身 id 区分。
+            object_id = b_record["id"] if multi_board else "board_outlines"
+            changes.append({
+                "category": "outlines",
+                "object_id": object_id,
+                "semantic_key": key,
+                "scope": scope,
+                "field": "geometry",
+                # 单板旧消费者按 [{id, fragments}] 读取；多板每行仍只包含本板框记录。
+                "before": [b_record],
+                "after": [a_record],
+            })
+    for key, a_record in a_outline_by_key.items():
+        if key not in b_outline_by_key:
+            added.append({
+                "category": "outlines",
+                "object_id": a_record["id"],
+                "semantic_key": key,
+                "scope": dict(a_record["scope"]),
+                "designator": None,
+            })
 
-    # 网络拓扑：映射指纹 + 连通分区指纹。
-    b_map, b_part = _net_fingerprints(before_ir)
-    a_map, a_part = _net_fingerprints(after_ir)
+    # 网络拓扑：映射指纹 + 连通分区指纹（焊盘键为作用域身份，分区按物理文档隔离）。
+    b_map, b_part, b_net_ids = _net_fingerprint_records(
+        before_ir, legacy_unscoped=legacy_unscoped, side="before"
+    )
+    a_map, a_part, a_net_ids = _net_fingerprint_records(
+        after_ir, legacy_unscoped=legacy_unscoped, side="after"
+    )
     net_topology_equal = b_part == a_part
     rename_only = (b_map != a_map) and net_topology_equal
     b_net_by_pad = dict(b_map)
     a_net_by_pad = dict(a_map)
-    for pad_id in sorted(set(b_net_by_pad) & set(a_net_by_pad)):
-        bn, an = b_net_by_pad[pad_id], a_net_by_pad[pad_id]
+    for pad_token in sorted(set(b_net_by_pad) & set(a_net_by_pad)):
+        bn, an = b_net_by_pad[pad_token], a_net_by_pad[pad_token]
         if bn != an:
-            changes.append(
-                {"category": "net_topology", "object_id": pad_id, "field": "net_name",
-                 "before": bn or None, "after": an or None, "rename_only": rename_only}
-            )
+            identity = b_net_ids.get(pad_token) or a_net_ids[pad_token]
+            changes.append({
+                "category": "net_topology",
+                "object_id": identity.object_id,
+                **_identity_metadata(identity),
+                "field": "net_name",
+                "before": bn or None,
+                "after": an or None,
+                "rename_only": rename_only,
+            })
 
     # unexpected：白名单外的字段变化 + 未显式允许的增删 + 非纯改名的拓扑变化。
     unexpected: list[dict[str, Any]] = []
     for ch in changes:
-        oid = ch["object_id"]
-        allowed = whitelist.get(oid, set())
+        allowed = _allowed_fields_for_change(ch, whitelist, multi_board=multi_board)
         if _field_change_allowed(ch, allowed):
             continue
         if ch["category"] == "net_topology" and ch.get("rename_only"):
             continue  # 纯网络改名：连通分区不变，兼容自动改名
         unexpected.append(ch)
     for obj in deleted:
-        allowed = whitelist.get(obj["object_id"], set())
+        allowed = _allowed_fields_for_change(obj, whitelist, multi_board=multi_board)
         if "delete" not in allowed:
-            unexpected.append(
-                {"category": obj["category"], "object_id": obj["object_id"], "field": "delete",
-                 "before": obj.get("designator"), "after": None}
-            )
+            unexpected.append({
+                "category": obj["category"],
+                "object_id": obj["object_id"],
+                "semantic_key": obj["semantic_key"],
+                "scope": dict(obj["scope"]),
+                "field": "delete",
+                "before": obj.get("designator"),
+                "after": None,
+            })
     for obj in added:
-        allowed = whitelist.get(obj["object_id"], set())
+        allowed = _allowed_fields_for_change(obj, whitelist, multi_board=multi_board)
         if "add" not in allowed:
-            unexpected.append(
-                {"category": obj["category"], "object_id": obj["object_id"], "field": "add",
-                 "before": None, "after": obj.get("designator")}
-            )
+            unexpected.append({
+                "category": obj["category"],
+                "object_id": obj["object_id"],
+                "semantic_key": obj["semantic_key"],
+                "scope": dict(obj["scope"]),
+                "field": "add",
+                "before": None,
+                "after": obj.get("designator"),
+            })
 
     return {
         "projection_version": SEMANTIC_PROJECTION_VERSION,
+        "scope_model": {
+            "multi_board": multi_board,
+            "legacy_unscoped": legacy_unscoped,
+            "raw_object_id_compatible": not multi_board,
+        },
         "changes": changes,
         "deleted_objects": deleted,
         "added_objects": added,
@@ -1352,6 +1941,105 @@ def semantic_diff(
 # ---------------------------------------------------------------------------
 
 
+def _normalized_file_ref(value: Any) -> str | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    return value.strip().replace("\\", "/").casefold()
+
+
+def _resolve_finding_target(
+    category: str,
+    items: Any,
+    raw_id: Any,
+    finding: dict[str, Any],
+    *,
+    scope_kind: str,
+    legacy_unscoped: bool,
+) -> tuple[_SemanticIdentity, dict[str, Any]] | None:
+    """把 finding 的裸 object id 解析到唯一作用域对象；多候选且无法消歧返回 None。"""
+    if raw_id is None:
+        return None
+    raw = str(raw_id)
+    candidates = [
+        item for item in (items or [])
+        if isinstance(item, dict) and item.get("id") is not None and str(item.get("id")) == raw
+    ]
+    if not candidates:
+        return None
+    loc = finding.get("location") or {}
+    extra = finding.get("extra") or {}
+    if len(candidates) > 1:
+        target_file = _normalized_file_ref(loc.get("file"))
+        if target_file is not None:
+            by_file = [item for item in candidates if _normalized_file_ref(item.get("file")) == target_file]
+            if by_file:
+                candidates = by_file
+    if len(candidates) > 1:
+        for key in ("pcb_uuid", "page_uuid", "board_uuid"):
+            value = _scope_value(extra.get(key))
+            if value is None:
+                continue
+            by_scope = [item for item in candidates if _scope_value(item.get(key)) == value]
+            if by_scope:
+                candidates = by_scope
+        board = _scope_value(extra.get("board"))
+        if len(candidates) > 1 and board is not None:
+            by_board = [
+                item for item in candidates
+                if board in (_scope_value(item.get("board_uuid")), _scope_value(item.get("raw_board_uuid")))
+            ]
+            if by_board:
+                candidates = by_board
+    if len(candidates) > 1 and loc.get("line") is not None:
+        by_line = [item for item in candidates if item.get("line") == loc.get("line")]
+        if by_line:
+            candidates = by_line
+    if len(candidates) != 1:
+        return None
+    item = candidates[0]
+    identity = _semantic_identity(
+        category,
+        item,
+        scope_kind=scope_kind,
+        legacy_unscoped=legacy_unscoped,
+        side="before",
+    )
+    if identity is None:
+        return None
+    return identity, item
+
+
+def _resolved_e002_component_keys(
+    resolved: list[dict[str, Any]],
+    before_ir: dict[str, Any],
+    after_ir: dict[str, Any],
+) -> set[str]:
+    """已消除 E002 finding → 精确作用域的器件 semantic_key（仅用于原理图守护归因）。"""
+    legacy_unscoped = not _has_any_scope(before_ir) and not _has_any_scope(after_ir)
+    keys: set[str] = set()
+    for finding in resolved:
+        if finding.get("rule_id") != "E002":
+            continue
+        extra = finding.get("extra") or {}
+        cid = extra.get("component_id")
+        if cid is None:
+            continue
+        scope_kind = "schematic" if extra.get("scope") == "schematic" else "pcb"
+        items = (
+            before_ir.get("schematics", {}).get("components", [])
+            if scope_kind == "schematic"
+            else before_ir.get("pcb", {}).get("components", [])
+        )
+        target = _resolve_finding_target(
+            "components", items, cid, finding,
+            scope_kind=scope_kind, legacy_unscoped=legacy_unscoped,
+        )
+        if target is not None:
+            identity, _item = target
+            keys.add(identity.semantic_key)
+    return keys
+
+
 def _fix_intent_exemptions(
     resolved: list[dict[str, Any]],
     before_ir: dict[str, Any],
@@ -1359,14 +2047,25 @@ def _fix_intent_exemptions(
 ) -> dict[tuple[str, str], dict[str, Any]]:
     """由已消除 finding 推导修复目标对象的豁免字段（仅几何/位号等修复动作会改的字段）。
 
+    所有键均为 (category, semantic_key)：finding 的裸 id 必须结合 file/line/显式作用域
+    唯一解析到物理文档中的目标，绝不允许同 raw id 的另一块板搭便车豁免。
     - W001：目标为丝印对象，豁免 x/y；bbox 仅在与锚点平移一致时豁免（防借平移改字号/角度）。
     - E004：目标为走线，豁免 width_mm。
     - E002：目标为器件，豁免 designator。
     其余规则（电气意图/增删）不自动豁免，须显式白名单。
     """
     exemptions: dict[tuple[str, str], dict[str, Any]] = {}
-    before_silks = before_ir.get("pcb", {}).get("silkscreens", [])
-    after_silks = _index_by_id(after_ir.get("pcb", {}).get("silkscreens", []))
+    legacy_unscoped = not _has_any_scope(before_ir) and not _has_any_scope(after_ir)
+    b_pcb = before_ir.get("pcb", {})
+    a_pcb = after_ir.get("pcb", {})
+    before_silks = b_pcb.get("silkscreens", [])
+    after_silks = _index_scoped(
+        a_pcb.get("silkscreens", []),
+        "silkscreens",
+        scope_kind="pcb",
+        legacy_unscoped=legacy_unscoped,
+        side="after",
+    )
     for finding in resolved:
         rule_id = finding.get("rule_id")
         extra = finding.get("extra") or {}
@@ -1374,27 +2073,58 @@ def _fix_intent_exemptions(
             silk = _silk_for_finding(finding, before_silks)
             if silk is None:
                 continue
-            oid = str(silk.get("id"))
-            entry = exemptions.setdefault(("silkscreens", oid), {"fields": {"x_mm", "y_mm"}})
-            a_silk = after_silks.get(oid)
-            if a_silk is not None:
+            identity = _semantic_identity(
+                "silkscreens", silk,
+                scope_kind="pcb", legacy_unscoped=legacy_unscoped, side="before",
+            )
+            if identity is None:
+                continue
+            entry = exemptions.setdefault(
+                ("silkscreens", identity.semantic_key), {"fields": {"x_mm", "y_mm"}}
+            )
+            a_pair = after_silks.get(identity.semantic_key)
+            if a_pair is not None:
+                a_silk = a_pair[1]
                 dx = float(a_silk.get("x_mm") or 0) - float(silk.get("x_mm") or 0)
                 dy = float(a_silk.get("y_mm") or 0) - float(silk.get("y_mm") or 0)
                 entry["translation"] = (dx, dy)
         elif rule_id == "E004":
             tid = extra.get("track_id")
-            if tid is not None:
-                exemptions.setdefault(("tracks", str(tid)), {"fields": {"width_mm"}})
+            target = _resolve_finding_target(
+                "tracks", b_pcb.get("tracks", []), tid, finding,
+                scope_kind="pcb", legacy_unscoped=legacy_unscoped,
+            )
+            if target is not None:
+                identity, _track = target
+                exemptions.setdefault(
+                    ("tracks", identity.semantic_key), {"fields": {"width_mm"}}
+                )
         elif rule_id == "E002":
             cid = extra.get("component_id")
-            if cid is not None:
-                exemptions.setdefault(("components", str(cid)), {"fields": {"designator"}})
+            scope_kind = "schematic" if extra.get("scope") == "schematic" else "pcb"
+            items = (
+                before_ir.get("schematics", {}).get("components", [])
+                if scope_kind == "schematic"
+                else b_pcb.get("components", [])
+            )
+            target = _resolve_finding_target(
+                "components", items, cid, finding,
+                scope_kind=scope_kind, legacy_unscoped=legacy_unscoped,
+            )
+            if target is not None:
+                identity, _component = target
+                exemptions.setdefault(
+                    ("components", identity.semantic_key), {"fields": {"designator"}}
+                )
     return exemptions
 
 
 def _is_exempt(change: dict[str, Any], exemptions: dict[tuple[str, str], dict[str, Any]]) -> bool:
-    """判断某 unexpected 变化是否属于已消除 finding 的预期修复动作。"""
-    key = (change.get("category"), str(change.get("object_id")))
+    """判断某 unexpected 变化是否属于已消除 finding 的预期修复动作（按作用域身份）。"""
+    identity_key = change.get("semantic_key")
+    if identity_key is None:
+        identity_key = str(change.get("object_id"))
+    key = (change.get("category"), str(identity_key))
     entry = exemptions.get(key)
     if entry is None:
         return False
@@ -1535,15 +2265,7 @@ def verify_fix(
     deleted_objects: list[dict[str, Any]] = []
     added_objects: list[dict[str, Any]] = []
     net_topology_equal: bool | None = None
-    if has_ir:
-        diff = semantic_diff(before_ir, after_ir, allowed_changes)
-        semantic_changes = diff["changes"]
-        deleted_objects = diff["deleted_objects"]
-        added_objects = diff["added_objects"]
-        net_topology_equal = diff["net_topology_equal"]
-        exemptions = _fix_intent_exemptions(resolved, before_ir, after_ir)
-        unexpected = [ch for ch in diff["unexpected_changes"] if not _is_exempt(ch, exemptions)]
-
+    semantic_error: str | None = None
     context_equal = _context_equal(context_before, context_after)
     coverage_regression = _coverage_regression(context_before, context_after)
 
@@ -1560,11 +2282,27 @@ def verify_fix(
         },
     }
     if has_ir:
-        guard = sch_electrical_guard(before_ir, after_ir, resolved, allowed_changes)
+        try:
+            diff = semantic_diff(before_ir, after_ir, allowed_changes)
+            semantic_changes = diff["changes"]
+            deleted_objects = diff["deleted_objects"]
+            added_objects = diff["added_objects"]
+            net_topology_equal = diff["net_topology_equal"]
+            exemptions = _fix_intent_exemptions(resolved, before_ir, after_ir)
+            unexpected = [ch for ch in diff["unexpected_changes"] if not _is_exempt(ch, exemptions)]
+            guard = sch_electrical_guard(before_ir, after_ir, resolved, allowed_changes)
+        except DuplicateSemanticKeyError as exc:
+            # 重复作用域复合键是验收前提失效：不猜测/覆盖，返回明确非 PASS，
+            # 同时保留 verification_error 供调用方定位歧义对象。
+            semantic_error = str(exc)
+            semantic_changes, unexpected = [], []
+            deleted_objects, added_objects = [], []
+            net_topology_equal = None
 
     topology_unexpected = any(ch.get("category") == "net_topology" for ch in unexpected)
     hard_fail = (
-        bool(unexpected)
+        bool(semantic_error)
+        or bool(unexpected)
         or bool(new)
         or context_equal is False
         or coverage_regression
@@ -1614,6 +2352,7 @@ def verify_fix(
     no_op = (
         not resolved and not new
         and not semantic_changes and not deleted_objects and not added_objects
+        and semantic_error is None
     )
     progress = {
         "before_total": len(before_findings),
@@ -1638,6 +2377,9 @@ def verify_fix(
     if not has_ir and allowed_changes is not None:
         verdict, reason = "INCONCLUSIVE", "semantic_verification_required"
         completeness = "findings_only"
+    elif semantic_error:
+        verdict, reason = "FAIL", "duplicate_semantic_key"
+        completeness = "full"
     elif scope_invalid:
         # 指定目标不存在 → 验收前提无效，绝不解释为目标修复成功。
         verdict, reason = "FAIL", "scope_target_not_found"
@@ -1645,7 +2387,9 @@ def verify_fix(
     elif hard_fail:
         verdict = "FAIL"
         completeness = "full" if has_ir else "findings_only"
-        if unexpected:
+        if semantic_error:
+            reason = "duplicate_semantic_key"
+        elif unexpected:
             reason = "unexpected_changes"
         elif new:
             reason = "new_findings"
@@ -1720,6 +2464,7 @@ def verify_fix(
         "deleted_objects": deleted_objects,
         "added_objects": added_objects,
         "net_topology_equal": net_topology_equal,
+        "verification_error": semantic_error,
         "sch_electrical_changes": guard["sch_electrical_changes"],
         "unverified_electrical_changes": guard["unverified_electrical_changes"],
         "informational_text_changes": guard["informational_text_changes"],
@@ -1728,17 +2473,77 @@ def verify_fix(
     }
 
 
-def _sch_electrical_fingerprint(ir: dict[str, Any]) -> tuple[dict[tuple, dict[str, Any]], dict[tuple, dict[str, Any]]]:
-    """原理图电气相关记录指纹（IR 级）：键=(类别, page_uuid, object_id)，值=canonical 字段。
+_GUARD_IDENTITY_CATEGORY = {
+    "wire": "wire_lines",
+    "netlabel": "net_labels",
+    "port": "ports",
+    "component": "components",
+    "pin": "pins",
+}
 
+
+def _guard_key(
+    kind: str,
+    page_uuid: Any,
+    raw_id: Any,
+    *,
+    side: str,
+    board_uuid: Any = None,
+) -> tuple[tuple[str, str, str, str], dict[str, Any]]:
+    """守护指纹键：旧位置字段 (类别, page_uuid, object_id) + 稳定作用域 semantic_key。"""
+    pu = _scope_value(page_uuid)
+    raw_text = str(raw_id)
+    identity = _semantic_identity(
+        _GUARD_IDENTITY_CATEGORY[kind],
+        {"id": raw_text, "page_uuid": pu, "board_uuid": _scope_value(board_uuid)},
+        scope_kind="schematic",
+        legacy_unscoped=False,
+        side=side,
+    )
+    assert identity is not None
+    return (kind, pu or "", raw_text, identity.semantic_key), dict(identity.scope)
+
+
+def _guard_change_scope(key: tuple[str, str, str, str]) -> dict[str, Any]:
+    pu = _scope_value(key[1])
+    return {
+        "kind": "schematic",
+        "scope_id": pu,
+        "scope_field": "page_uuid" if pu is not None else None,
+        "pcb_uuid": None,
+        "page_uuid": pu,
+        "board_uuid": None,
+    }
+
+
+def _sch_electrical_fingerprint(
+    ir: dict[str, Any],
+    *,
+    side: str = "snapshot",
+) -> tuple[dict[tuple, dict[str, Any]], dict[tuple, dict[str, Any]]]:
+    """原理图电气相关记录指纹（IR 级）：键=(类别, page_uuid, object_id, semantic_key)。
+
+    页内对象以 (page_uuid, id) 作用域隔离；同一页内重复复合键 fail-closed。
     排除一致性噪声（ticket/client/记录顺序——IR 已归并）。非电气（图形线/图框）单列。
     """
     fp: dict[tuple, dict[str, Any]] = {}
     info: dict[tuple, dict[str, Any]] = {}
+    seen: set[str] = set()
+
+    def put(target: dict[tuple, dict[str, Any]], key: tuple, rec: dict[str, Any]) -> None:
+        semantic_key = key[3]
+        if semantic_key in seen:
+            raise DuplicateSemanticKeyError(
+                f"sch_electrical_guard: 重复的语义身份键 {semantic_key!r}"
+                "（同一原理图页内对象 id 必须唯一，拒绝静默覆盖）"
+            )
+        seen.add(semantic_key)
+        target[key] = rec
+
     for page in ir.get("schematics", {}).get("pages", []):
-        pu = page.get("uuid", "")
+        pu = page.get("uuid")
         for wl in page.get("wire_lines", []):
-            key = ("wire", pu, wl.get("id"))
+            key, _scope = _guard_key("wire", pu, wl.get("id"), side=side)
             rec = {
                 "kind": wl.get("kind"),
                 "line_group": wl.get("line_group"),
@@ -1748,23 +2553,28 @@ def _sch_electrical_fingerprint(ir: dict[str, Any]) -> tuple[dict[tuple, dict[st
                 "end_y_raw": wl.get("end_y_raw"),
             }
             if wl.get("kind") == "schematic_wire_line":
-                fp[key] = rec
+                put(fp, key, rec)
             else:
-                info[key] = rec
+                put(info, key, rec)
         for nl in page.get("net_labels", []):
-            fp[("netlabel", pu, nl.get("id"))] = {
+            key, _scope = _guard_key("netlabel", pu, nl.get("id"), side=side)
+            put(fp, key, {
                 "net_name": nl.get("net_name"),
                 "x_raw": nl.get("x_raw"),
                 "y_raw": nl.get("y_raw"),
-            }
+            })
         for pt in page.get("ports", []):
-            fp[("port", pu, pt.get("id"))] = {
+            key, _scope = _guard_key("port", pu, pt.get("id"), side=side)
+            put(fp, key, {
                 "net": pt.get("net"),
                 "x_raw": pt.get("x_raw"),
                 "y_raw": pt.get("y_raw"),
-            }
+            })
     for comp in ir.get("schematics", {}).get("components", []):
-        key = ("component", comp.get("page_uuid", ""), comp.get("id"))
+        key, _scope = _guard_key(
+            "component", comp.get("page_uuid"), comp.get("id"),
+            side=side, board_uuid=comp.get("board_uuid"),
+        )
         try:
             effective_identity = resolve_component_identity(comp, ir.get("devices") or {}).get("effective_identity") or {}
         except (AttributeError, TypeError, ValueError):
@@ -1790,16 +2600,19 @@ def _sch_electrical_fingerprint(ir: dict[str, Any]) -> tuple[dict[tuple, dict[st
             "is_mirror": comp.get("is_mirror"),
         }
         if comp.get("kind") in ("device", "net_flag"):
-            fp[key] = rec
+            put(fp, key, rec)
         else:
-            info[key] = rec
+            put(info, key, rec)
     for page in ir.get("schematics", {}).get("pages", []):
+        pu = page.get("uuid")
         for pin in page.get("pins", []):
-            fp[("pin", page.get("uuid", ""), f"{pin.get('component_id')}:{pin.get('pin_number')}")] = {
+            pin_id = f"{pin.get('component_id')}:{pin.get('pin_number')}"
+            key, _scope = _guard_key("pin", pu, pin_id, side=side)
+            put(fp, key, {
                 "pin_name": pin.get("pin_name"),
                 "x_raw": pin.get("x_raw"),
                 "y_raw": pin.get("y_raw"),
-            }
+            })
     return fp, info
 
 
@@ -1847,18 +2660,17 @@ def sch_electrical_guard(
 ) -> dict[str, Any]:
     """原理图连通性保守保护：未建模电气记录变化无法归因时 → unverified（调用方判 INCONCLUSIVE）。
 
-    归因豁免：E002 位号赋值（resolved finding 的 component_id 与 after 位号一致）；
-    白名单 allowed_changes=[{object_id, fields:[...]}] 显式覆盖。
+    归因豁免：E002 位号赋值（resolved finding 的裸 id 经 file/line 唯一解析到页内器件，
+    仅豁免该 page_uuid 作用域，同 raw id 的另一页/板不搭便车）；
+    白名单 allowed_changes 与 semantic_diff 同一作用域语义（旧单板裸 id 兼容，多板须
+    semantic_key 或 object_id + scope）。
     非电气变化（图形线/图框）记 informational，不触发 INCONCLUSIVE。
     """
-    before_fp, before_info = _sch_electrical_fingerprint(before_ir)
-    after_fp, after_info = _sch_electrical_fingerprint(after_ir)
-    whitelist = {w.get("object_id"): set(w.get("fields") or []) for w in (allowed_changes or [])}
-    assigned = {
-        (f.get("extra") or {}).get("component_id"): f
-        for f in resolved_findings
-        if f.get("rule_id") == "E002" and (f.get("extra") or {}).get("component_id")
-    }
+    before_fp, before_info = _sch_electrical_fingerprint(before_ir, side="before")
+    after_fp, after_info = _sch_electrical_fingerprint(after_ir, side="after")
+    whitelist = _validate_allowed_changes(allowed_changes)
+    multi_board = _is_multiboard_ir(before_ir, after_ir)
+    assigned = _resolved_e002_component_keys(resolved_findings, before_ir, after_ir)
 
     changes: list[dict[str, Any]] = []
     unverified: list[dict[str, Any]] = []
@@ -1866,28 +2678,36 @@ def sch_electrical_guard(
         b, a = before_fp.get(key), after_fp.get(key)
         if b == a:
             continue
+        metadata = {"semantic_key": key[3], "scope": _guard_change_scope(key)}
         if b is None:
-            ch = {"category": key[0], "object_id": key[2], "change": "added", "after": a}
+            ch = {"category": key[0], "object_id": key[2], **metadata, "change": "added", "after": a}
         elif a is None:
-            ch = {"category": key[0], "object_id": key[2], "change": "deleted", "before": b}
+            ch = {"category": key[0], "object_id": key[2], **metadata, "change": "deleted", "before": b}
         else:
             fields = sorted(k for k in set(b) | set(a) if b.get(k) != a.get(k))
-            ch = {"category": key[0], "object_id": key[2], "change": "modified", "fields": fields, "before": b, "after": a}
+            ch = {
+                "category": key[0], "object_id": key[2], **metadata,
+                "change": "modified", "fields": fields, "before": b, "after": a,
+            }
         changes.append(ch)
-        oid = key[2]
-        if oid in whitelist:
-            if _guard_change_allowed(ch, b or {}, a or {}, whitelist[oid]):
-                continue
+        allowed_fields = _allowed_fields_for_change(ch, whitelist, multi_board=multi_board)
+        if allowed_fields and _guard_change_allowed(ch, b or {}, a or {}, allowed_fields):
+            continue
         if ch["change"] == "modified" and ch["category"] == "component" and _component_designator_assignment_only(b or {}, a or {}):
-            f = assigned.get(oid)
-            if f is not None and (a or {}).get("designator"):
+            if key[3] in assigned and (a or {}).get("designator"):
                 continue  # 已覆盖的 E002 位号赋值修复意图
         unverified.append(ch)
 
     informational: list[dict[str, Any]] = []
     for key in sorted(set(before_info) | set(after_info), key=lambda k: tuple(str(x) for x in k)):
         if before_info.get(key) != after_info.get(key):
-            informational.append({"category": key[0], "object_id": key[2], "change": "modified_or_added_deleted"})
+            informational.append({
+                "category": key[0],
+                "object_id": key[2],
+                "semantic_key": key[3],
+                "scope": _guard_change_scope(key),
+                "change": "modified_or_added_deleted",
+            })
     return {
         "sch_electrical_changes": changes,
         "unverified_electrical_changes": unverified,

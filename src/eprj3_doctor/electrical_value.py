@@ -26,6 +26,11 @@ _MULT = {
     "u": Decimal("1e-6"), "n": Decimal("1e-9"), "p": Decimal("1e-12"), "f": Decimal("1e-15"),
 }
 _UNIT_DIM = {"F": "capacitance", "H": "inductance", "R": "resistance"}
+_CONTEXT_DIM = {
+    "resistance": "resistance", "resistor": "resistance",
+    "capacitance": "capacitance", "capacitor": "capacitance",
+    "inductance": "inductance", "inductor": "inductance",
+}
 
 
 def parse_electrical(raw: Any, context_category: str | None = None) -> dict[str, Any]:
@@ -104,8 +109,9 @@ def parse_electrical(raw: Any, context_category: str | None = None) -> dict[str,
 
 def _apply_context(out: dict, context_category: str | None) -> dict:
     """无单位值结合上下文档位解析量纲（不猜测；仅当上下文明确）。"""
-    if out["dimension"] == "dimensionless" and context_category in ("resistance", "capacitance", "inductance"):
-        out["resolved_dimension"] = context_category
+    resolved = _CONTEXT_DIM.get(context_category) if isinstance(context_category, str) else None
+    if out["dimension"] == "dimensionless" and resolved is not None:
+        out["resolved_dimension"] = resolved
     else:
         out["resolved_dimension"] = out["dimension"]
     return out

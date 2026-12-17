@@ -118,7 +118,11 @@ class MalformedPartialTest(unittest.TestCase):
         self.assertGreater(cov["parse_warnings_count"], 0)
         reasons = {s["reason"] for s in cov["skipped_objects"]}
         self.assertIn("invalid_outline_path", reasons)
-        self.assertIn("malformed_numeric_field_degraded", reasons)
+        self.assertIn("payload_parse_error", reasons)
+        self.assertNotIn("malformed_numeric_field_degraded", reasons)
+        self.assertGreater(cov["payload_parse_error_records"], 0)
+        errors = [s for s in cov["skipped_objects"] if s.get("reason") == "payload_parse_error"]
+        self.assertTrue(any("payload_schema_error" in str(s.get("parse_error") or s.get("detail") or "") for s in errors))
 
 
 class DisabledRuleTest(unittest.TestCase):

@@ -29,7 +29,7 @@ def _append_records(path: Path, records: list[str]) -> None:
 
 
 class PortRobustnessTest(unittest.TestCase):
-    def test_malformed_port_coordinates_degrade_with_warning_and_location(self) -> None:
+    def test_malformed_port_coordinates_are_quarantined_with_location(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             proj = Path(td) / "project"
             shutil.copytree(GOOD, proj)
@@ -45,29 +45,32 @@ class PortRobustnessTest(unittest.TestCase):
             parsed = parse_eprj3_project(proj)
             ir = parsed.to_dict()
             ports = [p for page in ir["schematics"]["pages"] for p in page.get("ports", [])]
-            bad = next(p for p in ports if p["id"] == "port_bad_coords")
+            # 非法结构候选不是 active PORT（更不能以 0 坐标进入规则），合法数值字符串仍接收。
+            self.assertFalse(any(p["id"] == "port_bad_coords" for p in ports))
             good = next(p for p in ports if p["id"] == "port_valid_string_coords")
-            self.assertEqual((bad["x_raw"], bad["y_raw"]), (0.0, 0.0))
             self.assertEqual((good["x_raw"], good["y_raw"]), (12.5, -3.5))
 
-            self.assertEqual(len(ir["parse_warnings"]), 2)
-            self.assertTrue(all(w["reason"] == "non_numeric_or_non_finite" for w in ir["parse_warnings"]))
-            skipped = [
-                s for s in ir["parse_stats"]["skipped_objects"]
-                if s.get("reason") == "malformed_numeric_field_degraded"
-            ]
-            self.assertEqual(len(skipped), 2)
-            self.assertTrue(all(s["object_id"] == "port_bad_coords" for s in skipped))
-            self.assertTrue(all(s["file"] == "sch/Schematic1/P1.esch2" for s in skipped))
-            self.assertTrue(all(isinstance(s["line"], int) and s["line"] > 0 for s in skipped))
+            self.assertEqual(len(ir["parse_warnings"]), 1)
+            self.assertTrue(all(w["reason"] == "payload_parse_error" for w in ir["parse_warnings"]))
+            skipped = [s for s in ir["parse_stats"]["skipped_objects"]
+                       if s.get("object_id") == "port_bad_coords"]
+            self.assertEqual(len(skipped), 1)
+            self.assertEqual(skipped[0]["reason"], "payload_parse_error")
+            self.assertEqual(skipped[0]["file"], "sch/Schematic1/P1.esch2")
+            self.assertIsInstance(skipped[0]["line"], int)
+            self.assertGreater(skipped[0]["line"], 0)
+            self.assertIn("payload_schema_error", skipped[0]["parse_error"])
+            self.assertIn("PORT.x", skipped[0]["parse_error"])
             cfg = load_rules_config()
             rep = run_rules(ir, cfg)
             cov = build_coverage(ir, cfg, rep)
             self.assertEqual(cov["coverage_status"], "PARTIAL")
-            self.assertEqual(cov["parse_warnings_count"], 2)
-            self.assertFalse(any(f["rule_key"] == "parse_integrity" for f in rep["findings"]))
+            self.assertEqual(cov["parse_warnings_count"], 1)
+            self.assertTrue(any(f["rule_key"] == "parse_integrity" and f["severity"] == "error"
+                                for f in rep["findings"]))
+            self.assertFalse(rep["summary"]["passed"])
 
-    def test_direct_malformed_arc_via_and_pad_entries_warn_instead_of_crashing(self) -> None:
+    def test_direct_malformed_arc_via_and_pad_entries_are_quarantined(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             proj = Path(td) / "project"
             shutil.copytree(GOOD, proj)
@@ -89,26 +92,28 @@ class PortRobustnessTest(unittest.TestCase):
             parsed = parse_eprj3_project(proj)
             ir = parsed.to_dict()
             tracks = {t["id"]: t for t in ir["pcb"]["tracks"]}
-            arc = tracks["fix33_bad_arc"]
-            self.assertEqual((arc["start_x_mm"], arc["start_y_mm"], arc["end_x_mm"], arc["end_y_mm"]),
-                             (0.0, 0.0, 0.0, 0.0))
-            self.assertEqual((arc["width_mil"], arc["width_mm"]), (0.0, 0.0))
-            via = tracks["fix33_bad_via"]
-            self.assertEqual((via["center_x_mm"], via["center_y_mm"],
-                              via["hole_diameter_mm"], via["via_diameter_mm"]),
-                             (0.0, 0.0, 0.0, 0.0))
-            pad = next(p for p in ir["pcb"]["pads"] if p["id"] == "fix33_bad_pad")
-            self.assertEqual((pad["width_mm"], pad["height_mm"],
-                              pad["hole_width_mm"], pad["hole_height_mm"]), (0.0, 0.0, 0.0, 0.0))
-            self.assertEqual((pad["center_x_mm"], pad["center_y_mm"]), (0.0, 0.0))
+            bad_ids = {"fix33_bad_arc", "fix33_bad_via", "fix33_bad_pad"}
+            # 几何对象类型错误/缺字段是错误候选：隔离，不以 0 几何进入 active IR。
+            self.assertFalse(bad_ids & set(tracks))
+            self.assertFalse(any(p["id"] == "fix33_bad_pad" for p in ir["pcb"]["pads"]))
 
             warnings = ir["parse_warnings"]
-            self.assertGreaterEqual(len(warnings), 14)
-            self.assertTrue(all(w["reason"] == "non_numeric_or_non_finite" for w in warnings))
-            skipped = ir["parse_stats"]["skipped_objects"]
-            ids = {s.get("object_id") for s in skipped if s.get("reason") == "malformed_numeric_field_degraded"}
-            self.assertTrue({"fix33_bad_arc", "fix33_bad_via", "fix33_bad_pad"} <= ids)
-            self.assertEqual(len(skipped), len(warnings))
+            self.assertGreaterEqual(len(warnings), 3)
+            self.assertTrue(all(w["reason"] == "payload_parse_error" for w in warnings))
+            skipped = [s for s in ir["parse_stats"]["skipped_objects"]
+                       if s.get("reason") == "payload_parse_error"]
+            ids = {s.get("object_id") for s in skipped}
+            self.assertTrue(bad_ids <= ids)
+            self.assertGreaterEqual(len(skipped), 3)
+            for item in skipped:
+                if item.get("object_id") in bad_ids:
+                    self.assertIn("payload_schema_error", item.get("parse_error") or "")
+            cfg = load_rules_config()
+            rep = run_rules(ir, cfg)
+            cov = build_coverage(ir, cfg, rep)
+            self.assertEqual(cov["coverage_status"], "PARTIAL")
+            self.assertFalse(rep["summary"]["passed"])
+            self.assertGreaterEqual(rep["summary"]["by_rule"].get("parse_integrity", 0), 3)
 
 
 class IdentityRobustnessTest(unittest.TestCase):

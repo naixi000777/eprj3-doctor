@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eprj3-doctor"
-version = "0.2.0"
+version = "0.2.1"
 description = "离线解析嘉立创 EDA 专业版 .eprj3 工程并输出体检报告的 CLI 工具"
 readme = "README.md"
 license = { text = "MIT" }

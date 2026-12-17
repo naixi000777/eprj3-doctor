@@ -3,8 +3,8 @@
 
 Both shipped EXEs share ProductName/CompanyName/ProductVersion, while their
 FileDescription/InternalName/OriginalFilename identify the GUI host or CLI.
-When BuildTag is the release-equivalent form (``0.2.0``, ``v0.2.0`` or
-``release-0.2.0``) ProductVersion is the clean core version; other explicit
+When BuildTag is the release-equivalent form (``x.y.z``, ``vx.y.z`` or
+``release-x.y.z``) ProductVersion is the clean core version; other explicit
 tags are recorded as SemVer build metadata (``<core>+<tag>``).
 Requires PyInstaller's versioninfo classes (available in the pinned build venv).
 """

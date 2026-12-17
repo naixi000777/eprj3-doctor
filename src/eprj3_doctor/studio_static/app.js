@@ -24,7 +24,7 @@ const S = {
   selTest: null, selSpecIdx: null, selDiff: null,
   results: null, spec: null, specDirty: false,
   specGen: 0,                  // 规格变更代际：运行中再编辑时丢弃迟到结果（rc3-win3）
-  diffEntries: [], focusOverlay: null,
+  diffEntries: [], diffOpen: new Set(), diffMultiScope: false, focusOverlay: null,
   logs: [],
   settings: {
     grid: true, rulers: true, labels: true, silk: true, dim: true,
@@ -271,52 +271,230 @@ function renderLegend() {
   $('legend').innerHTML = parts.join('');
 }
 
-/* ── 差异条目（semantic_diff.changes 按对象聚合 + 增删）── */
+/* ── 差异条目（semantic_diff.changes 按语义对象聚合 + 增删）──
+ * v0.2.1：后端为 changes / added_objects / deleted_objects / unexpected_changes
+ * 提供 semantic_key（含板/物理文档/原理图页作用域）与 scope。前端只按其分组，
+ * object_id 保留原始值；旧单板载荷缺少 semantic_key 时回退 category|object_id。 */
+function diffSemanticKey(item) {
+  const k = item?.semantic_key;
+  if (typeof k !== 'string' && typeof k !== 'number') return null;
+  const s = String(k);
+  return s.trim() ? s : null;
+}
+function diffRawId(item) {
+  return item?.object_id == null ? '' : String(item.object_id);
+}
+function diffKey(item) {
+  // category 仍参与键，避免同一原始 id 在不同对象类别间碰撞；作用域消歧交给 semantic_key。
+  return String(item?.category ?? '') + '|' + (diffSemanticKey(item) ?? diffRawId(item));
+}
+function diffCanonical(v) {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+  if (Array.isArray(v)) return '[' + v.map(diffCanonical).join(',') + ']';
+  return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined)
+    .map(k => JSON.stringify(k) + ':' + diffCanonical(v[k])).join(',') + '}';
+}
+function diffScopeToken(item) {
+  const sc = item?.scope;
+  if (sc == null) return '';
+  if (typeof sc === 'string') return sc.trim();
+  if (typeof sc !== 'object') return String(sc);
+  try { const s = diffCanonical(sc); return s === '{}' ? '' : s; } catch { return String(sc); }
+}
+function diffScopeFlat(obj, out = [], depth = 0) {
+  if (!obj || typeof obj !== 'object' || depth > 3) return out;
+  for (const [k, v] of Object.entries(obj)) {
+    if (typeof v === 'string' || typeof v === 'number') {
+      const s = String(v).trim();
+      if (s) out.push([k, s]);
+    } else if (v && typeof v === 'object' && !Array.isArray(v)) {
+      diffScopeFlat(v, out, depth + 1);
+    }
+  }
+  return out;
+}
+function diffShortId(v) {
+  const s = String(v);
+  return s.length > 14 ? s.slice(0, 8) + '…' : s;
+}
+function diffScopeDocumentTitle(scope, id) {
+  if (!id || !scope || typeof scope !== 'object') return '';
+  const flat = diffScopeFlat(scope);
+  const kind = (flat.find(([k]) => k === 'kind' || k === 'scope_kind') || [])[1] || '';
+  if (kind === 'schematic') {
+    for (const side of ['before', 'after']) {
+      const hit = (S[side]?.schematics?.pages || []).find(p => String(p?.uuid ?? p?.page_uuid ?? '') === id);
+      if (hit?.title) return String(hit.title);
+    }
+  } else if (kind === 'pcb') {
+    for (const side of ['before', 'after']) {
+      const hit = (S[side]?.pcb?.documents || []).find(d => String(d?.uuid ?? d?.pcb_uuid ?? '') === id);
+      if (hit?.title) return String(hit.title);
+    }
+  }
+  return '';
+}
+function diffScopeLabel(scope) {
+  if (scope == null) return '';
+  if (typeof scope !== 'object') return String(scope).trim();
+  const flat = diffScopeFlat(scope);
+  const scopeKind = (flat.find(([k]) => k === 'kind' || k === 'scope_kind') || [])[1] || '';
+  if (scopeKind === 'legacy') return ''; // 旧式无作用域兼容：不展示无意义的作用域标签
+  if (scopeKind === 'unscoped') return '未定域';
+  const looksLikeId = v => /^[0-9a-f]{16,}$/i.test(v) || /^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(v);
+  const titleKeys = ['label', 'display', 'display_name', 'title', 'name', 'pcb_title', 'pcbTitle',
+    'board_title', 'boardTitle', 'sheet_title', 'page_title', 'doc_title', 'pcb_name', 'board_name',
+    'document', 'doc', 'pcb', 'board', 'sheet', 'page', 'file', 'path'];
+  const idKeys = scopeKind === 'schematic'
+    ? ['page_uuid', 'pageUuid', 'sheet_uuid', 'sheetUuid', 'scope_id', 'schematic_uuid', 'schematicUuid', 'uuid', 'id', 'key']
+    : ['pcb_uuid', 'pcbUuid', 'scope_id', 'board_uuid', 'boardUuid', 'doc_uuid', 'document_uuid', 'uuid', 'id', 'key'];
+  let title = '';
+  for (const key of titleKeys) {
+    const hit = flat.find(([k, v]) => k === key && !looksLikeId(v));
+    if (hit) { title = hit[1]; break; }
+  }
+  let id = '';
+  for (const key of idKeys) {
+    const hit = flat.find(([k]) => k === key);
+    if (hit) { id = hit[1]; break; }
+  }
+  if (title) return id && !title.includes(id) ? `${title} · ${diffShortId(id)}` : title;
+  if (id) {
+    // 后端 scope 只带稳定文档 id；用当前已加载的真实 PCB/原理图页标题补充人读标签。
+    const docTitle = diffScopeDocumentTitle(scope, id);
+    return docTitle && !docTitle.includes(id) ? `${docTitle} · ${diffShortId(id)}` : (docTitle || diffShortId(id));
+  }
+  const skip = new Set(['kind', 'type', 'domain', 'category', 'entity', 'scope_kind', 'doc_type']);
+  const fallback = flat.find(([k]) => !skip.has(k));
+  if (fallback) return fallback[0] === 'file' || fallback[0] === 'path' ? fallback[1] : diffShortId(fallback[1]);
+  const compact = diffCanonical(scope);
+  return compact === '{}' ? '' : compact;
+}
+function diffKind(category) {
+  return category === 'components' ? 'component' : category === 'pads' ? 'pad' : 'other';
+}
+function diffMakeEntry(item, type) {
+  return {
+    key: diffKey(item), category: item.category, object_id: item.object_id,
+    semantic_key: diffSemanticKey(item), scope: item.scope ?? null,
+    scopeToken: diffScopeToken(item), scopeLabel: diffScopeLabel(item.scope),
+    sourceDesignator: item.designator, fields: {}, kind: diffKind(item.category), type,
+    unexpected: false, mappingSuppressed: false,
+  };
+}
+function diffPhysicalPcbIds() {
+  const ids = new Set();
+  for (const side of ['before', 'after']) {
+    const pcb = S[side]?.pcb || {};
+    for (const d of pcb.documents || []) {
+      const k = d?.uuid ?? d?.pcb_uuid;
+      if (k != null && String(k) !== '') ids.add(String(k));
+    }
+    for (const c of pcb.components || []) {
+      const k = c?.pcb_uuid ?? c?.pcb ?? c?.file ?? c?.board_uuid;
+      if (k != null && String(k) !== '') ids.add(String(k));
+    }
+  }
+  return ids;
+}
+function diffEntryLooksSchematic(e) {
+  const sc = e?.scope;
+  if (typeof sc === 'string') return /(^|[:_\s/-])(schematic|sch|page|sheet)([:_\s/-]|$)/i.test(sc);
+  if (!sc || typeof sc !== 'object') return false;
+  const flat = diffScopeFlat(sc);
+  const kindKeys = new Set(['kind', 'type', 'domain', 'category', 'entity', 'scope_kind', 'doc_type']);
+  if (flat.some(([k, v]) => kindKeys.has(k) && /sch|schematic|page|sheet/i.test(v))) return true;
+  const keys = flat.map(([k]) => k.toLowerCase());
+  const hasPage = keys.some(k => ['page_uuid', 'pageuuid', 'sheet_uuid', 'sheetuuid'].includes(k));
+  const hasPcb = keys.some(k => ['pcb_uuid', 'pcbuuid'].includes(k));
+  return hasPage && !hasPcb;
+}
+function diffEntryLooksUnscoped(e) {
+  const sc = e?.scope;
+  if (!sc || typeof sc !== 'object') return false;
+  const flat = diffScopeFlat(sc);
+  const kind = (flat.find(([k]) => k === 'kind' || k === 'scope_kind') || [])[1] || '';
+  return kind.toLowerCase() === 'unscoped';
+}
+function diffEntryMappingBlocked(e) {
+  return diffEntryLooksSchematic(e) || diffEntryLooksUnscoped(e);
+}
 function buildDiffEntries() {
   S.diffEntries = [];
+  S.diffOpen = new Set();
+  S.diffMultiScope = false;
+  S.selDiff = null;
   const sd = S.state?.diff?.semantic_diff;
   if (!sd) return;
   const groups = new Map();
   for (const ch of sd.changes || []) {
-    const key = ch.category + '|' + ch.object_id;
-    if (!groups.has(key)) groups.set(key, { category: ch.category, object_id: ch.object_id, fields: {} });
-    groups.get(key).fields[ch.field] = { before: ch.before, after: ch.after };
+    const key = diffKey(ch);
+    if (!groups.has(key)) groups.set(key, diffMakeEntry(ch, 'changed'));
+    const g = groups.get(key);
+    if (g.sourceDesignator == null && ch.designator != null) g.sourceDesignator = ch.designator;
+    g.fields[ch.field] = { before: ch.before, after: ch.after };
   }
-  const unexpected = new Set((sd.unexpected_changes || []).map(c => c.category + '|' + c.object_id + '|' + c.field));
+  const unexpected = new Set((sd.unexpected_changes || []).map(c => diffKey(c) + '|' + String(c.field)));
   for (const g of groups.values()) {
-    const e = { ...g, kind: g.category === 'components' ? 'component' : g.category === 'pads' ? 'pad' : 'other', type: 'changed' };
-    e.unexpected = Object.keys(g.fields).some(f => unexpected.has(g.category + '|' + g.object_id + '|' + f));
-    decorateEntry(e);
+    g.unexpected = Object.keys(g.fields).some(f => unexpected.has(g.key + '|' + f));
+    S.diffEntries.push(g);
+  }
+  // 后端也会为未获白名单允许的新增/删除生成 field=add/delete 的 unexpected 行；
+  // 保留该事实（UI 的“新增/删除”主标签不变），匹配仍严格按 semantic_key+field。
+  for (const a of sd.added_objects || []) {
+    const e = diffMakeEntry(a, 'added');
+    e.unexpected = unexpected.has(e.key + '|add');
     S.diffEntries.push(e);
   }
-  for (const a of sd.added_objects || []) {
-    const e = { category: a.category, object_id: a.object_id, fields: {}, kind: a.category === 'components' ? 'component' : a.category === 'pads' ? 'pad' : 'other', type: 'added' };
-    decorateEntry(e); S.diffEntries.push(e);
-  }
   for (const d of sd.deleted_objects || []) {
-    const e = { category: d.category, object_id: d.object_id, fields: {}, kind: d.category === 'components' ? 'component' : d.category === 'pads' ? 'pad' : 'other', type: 'deleted' };
-    decorateEntry(e); S.diffEntries.push(e);
+    const e = diffMakeEntry(d, 'deleted');
+    e.unexpected = unexpected.has(e.key + '|delete');
+    S.diffEntries.push(e);
   }
+
+  // 多板/多 PCB 物理文档/多个 PCB 作用域时，旧 scene 的 raw-id 映射（compItemById / padMaps）
+  // 可能指向另一块板。此时只展示带 scope 的语义行，不生成 bbox/from/to，也不画跨板箭头。
+  // 原理图页/未定域条目另行逐项停用映射：单板同时改原理图与 PCB 时，PCB 行仍可正常定位。
+  const pcbEntries = S.diffEntries.filter(e => !diffEntryMappingBlocked(e));
+  const tokens = new Set(pcbEntries.map(e => e.scopeToken).filter(Boolean));
+  const rawCounts = new Map();
+  for (const e of pcbEntries) {
+    const k = e.kind + '|' + diffRawId(e);
+    rawCounts.set(k, (rawCounts.get(k) || 0) + 1);
+  }
+  // 新后端 scope_model.multi_board 是权威多板信号；缺失时（旧载荷）仍按物理文档/作用域推断。
+  const declaredMulti = sd.scope_model?.multi_board === true;
+  S.diffMultiScope = declaredMulti || tokens.size > 1 || diffPhysicalPcbIds().size > 1 || [...rawCounts.values()].some(n => n > 1);
+  for (const e of S.diffEntries) decorateEntry(e);
 }
 function decorateEntry(e) {
-  const sb = S.scenes.before, sa = S.scenes.after;
-  if (e.kind === 'component') {
-    const cb = sb?.compItemById.get(e.object_id), ca = sa?.compItemById.get(e.object_id);
-    e.designator = (ca?.comp || cb?.comp)?.designator || e.object_id;
-    e.bboxBefore = cb?.bbox; e.bboxAfter = ca?.bbox;
-    if (cb && ca) { e.from = [cb.comp.x_mm, cb.comp.y_mm]; e.to = [ca.comp.x_mm, ca.comp.y_mm]; }
-  } else if (e.kind === 'pad') {
-    const pb = S.padMaps.before.get(e.object_id), pa = S.padMaps.after.get(e.object_id);
-    e.designator = (pa || pb)?.component_designator || e.object_id;
-    e.bboxBefore = pb?._bbox; e.bboxAfter = pa?._bbox;
-    if (pb && pa) { e.from = [pb.center_x_mm, pb.center_y_mm]; e.to = [pa.center_x_mm, pa.center_y_mm]; }
+  const suppress = S.diffMultiScope || diffEntryMappingBlocked(e);
+  e.mappingSuppressed = suppress;
+  delete e.from; delete e.to; delete e.bboxBefore; delete e.bboxAfter; delete e.disp;
+  if (suppress) {
+    e.designator = e.sourceDesignator ?? (e.object_id == null ? '—' : e.object_id);
   } else {
-    e.designator = e.object_id;
+    const sb = S.scenes.before, sa = S.scenes.after;
+    if (e.kind === 'component') {
+      const cb = sb?.compItemById.get(e.object_id), ca = sa?.compItemById.get(e.object_id);
+      e.designator = (ca?.comp || cb?.comp)?.designator || e.sourceDesignator || e.object_id;
+      e.bboxBefore = cb?.bbox; e.bboxAfter = ca?.bbox;
+      if (cb && ca) { e.from = [cb.comp.x_mm, cb.comp.y_mm]; e.to = [ca.comp.x_mm, ca.comp.y_mm]; }
+    } else if (e.kind === 'pad') {
+      const pb = S.padMaps.before.get(e.object_id), pa = S.padMaps.after.get(e.object_id);
+      e.designator = (pa || pb)?.component_designator || e.sourceDesignator || e.object_id;
+      e.bboxBefore = pb?._bbox; e.bboxAfter = pa?._bbox;
+      if (pb && pa) { e.from = [pb.center_x_mm, pb.center_y_mm]; e.to = [pa.center_x_mm, pa.center_y_mm]; }
+    } else {
+      e.designator = e.sourceDesignator ?? e.object_id;
+    }
+    if (e.from && e.to) e.disp = Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]);
   }
-  if (e.from && e.to) e.disp = Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]);
+  // 位移量可由 Diff 字段本身给出，与画布坐标映射无关，多板语义行仍可展示 Δ。
   const dx = e.fields.x_mm || e.fields.center_x_mm, dy = e.fields.y_mm || e.fields.center_y_mm;
   if (!e.disp && (dx || dy)) {
-    e.disp = Math.hypot(dx ? dx.after - dx.before : 0, dy ? dy.after - dy.before : 0);
+    const d = Math.hypot(dx ? dx.after - dx.before : 0, dy ? dy.after - dy.before : 0);
+    if (Number.isFinite(d)) e.disp = d;
   }
 }
 
@@ -329,6 +507,8 @@ function computeOverlays() {
   const isCompare = (S.mode === 'compare' || S.mode === 'verify') && S.scenes.after;
 
   const pushMove = (e, strong) => {
+    // 多板/多作用域语义条目未建立可信画布映射：保守地不画任何跨板幽灵/箭头/旋转标记。
+    if (S.diffMultiScope || e?.mappingSuppressed) return;
     if (e.type === 'changed' && e.from && e.to && e.disp > 1e-9) {
       if (e.bboxBefore) ov.ghosts.push({ bbox: e.bboxBefore, color: '#f5a623', label: strong ? `${e.designator} 原位` : null });
       ov.arrows.push({ from: e.from, to: e.to, color: '#f5a623', label: `Δ ${e.disp.toFixed(3)}mm` });
@@ -857,47 +1037,90 @@ function inspTest() {
   return html;
 }
 
+function diffExpandLabel(e, open, count) {
+  return `${open ? '折叠' : '展开'} ${e.designator}${e.scopeLabel ? '（' + e.scopeLabel + '）' : ''} 的 ${count} 条关联焊盘变化`;
+}
 function inspDiff() {
   if (!(S.mode === 'compare' || S.mode === 'verify') || !S.state?.diff) return '';
   const sd = S.state.diff.semantic_diff || {};
   const entries = S.diffEntries;
+  // 原生 button：Tab 聚焦、Enter/Space 激活；aria-pressed 与选中状态同步。
   const rowHtml = (e, i) => {
     const col = e.type === 'added' ? 'st-PASS' : e.type === 'deleted' ? 'st-FAIL' : e.unexpected ? 'st-warning' : 'st-info';
     const tag = e.type === 'added' ? '新增' : e.type === 'deleted' ? '删除' : e.unexpected ? '非预期' : '变更';
     const fields = Object.keys(e.fields).map(f => `${f}: ${fx(e.fields[f].before)}→${fx(e.fields[f].after)}`).join(' · ');
-    return `<div class="row${S.selDiff === e ? ' active' : ''}" data-diff="${i}">
-      <span class="st ${col}"><svg class="ic"><use href="#${e.type === 'added' ? 'i-plus' : e.type === 'deleted' ? 'i-trash' : 'i-edit'}"/></svg>${tag}</span>
-      <span class="desig">${esc(e.designator)}</span>
-      <span class="main-txt sub" title="${esc(fields)}">${esc(fields || e.category)}${e.disp ? ` · Δ${e.disp.toFixed(3)}mm` : ''}</span></div>`;
+    const delta = e.disp ? ` · Δ${e.disp.toFixed(3)}mm` : '';
+    const active = S.selDiff === e;
+    const scopeTag = e.scopeLabel
+      ? `<span class="diff-scope mono" title="作用域 ${esc(e.scopeToken || e.scopeLabel)}">${esc(e.scopeLabel)}</span>` : '';
+    const aria = `${tag}差异：${e.designator}${e.scopeLabel ? '，作用域 ' + e.scopeLabel : ''}，${fields || e.category}${delta}；${e.mappingSuppressed ? '仅选择语义行，不跨板定位' : '选择并定位到画布'}`;
+    return `<button type="button" class="row diff-row${active ? ' active' : ''}" data-diff="${i}" data-diff-key="${esc(e.key)}" aria-pressed="${active}" aria-label="${esc(aria)}">
+      <span class="st ${col}"><svg class="ic" aria-hidden="true"><use href="#${e.type === 'added' ? 'i-plus' : e.type === 'deleted' ? 'i-trash' : 'i-edit'}"/></svg>${tag}</span>
+      <span class="desig" title="${esc(diffRawId(e))}">${esc(e.designator)}</span>
+      ${scopeTag}
+      <span class="main-txt sub" title="${esc(fields)}">${esc(fields || e.category)}${delta}</span></button>`;
   };
-  // 父子归组：连接器移动 → 关联焊盘变化归到父对象下，可展开（评审 M3.1）
+  // 父子归组：连接器/器件变化 → 同作用域的关联焊盘变化归到父对象下。
+  // 优先用焊盘原始 id 前缀（<component_id>:<pad>）关联父器件，再用作用域消歧；
+  // 多板同 id 时只归到同一 scope 的父行，绝不跨板/跨页合并。
+  const compIdxByRaw = new Map();
   const compIdxByDesig = new Map();
-  entries.forEach((e, i) => { if (e.kind === 'component') compIdxByDesig.set(e.designator, i); });
+  entries.forEach((e, i) => {
+    if (e.kind !== 'component') return;
+    const raw = diffRawId(e);
+    if (!compIdxByRaw.has(raw)) compIdxByRaw.set(raw, []);
+    compIdxByRaw.get(raw).push(i);
+    if (!compIdxByDesig.has(e.designator)) compIdxByDesig.set(e.designator, []);
+    compIdxByDesig.get(e.designator).push(i);
+  });
+  const scopedParent = (c, p) => {
+    if (c.scopeToken && p.scopeToken) return c.scopeToken === p.scopeToken;
+    return !S.diffMultiScope;
+  };
   const childPads = new Map(); const usedPad = new Set();
   entries.forEach((e, i) => {
-    if (e.kind === 'pad' && compIdxByDesig.has(e.designator)) {
-      const ci = compIdxByDesig.get(e.designator);
-      if (!childPads.has(ci)) childPads.set(ci, []);
-      childPads.get(ci).push(i); usedPad.add(i);
-    }
+    if (e.kind !== 'pad') return;
+    const raw = diffRawId(e);
+    const sep = raw.lastIndexOf(':');
+    const parentRaw = sep > 0 ? raw.slice(0, sep) : '';
+    let candidates = compIdxByRaw.get(parentRaw) || [];
+    if (!candidates.length) candidates = compIdxByDesig.get(e.designator) || [];
+    const matches = candidates.filter(ci => scopedParent(entries[ci], e));
+    if (matches.length !== 1) return;
+    const ci = matches[0];
+    if (!childPads.has(ci)) childPads.set(ci, []);
+    childPads.get(ci).push(i); usedPad.add(i);
   });
   let rows = '';
   entries.forEach((e, i) => {
     if (usedPad.has(i)) return;
     if (e.kind === 'component' && childPads.has(i)) {
       const kids = childPads.get(i);
-      rows += `<details class="diff-group"><summary>${rowHtml(e, i)}<span class="grp-count">+${kids.length} 关联焊盘</span></summary><div class="grp-children">${kids.map(k => rowHtml(entries[k], k)).join('')}</div></details>`;
+      const open = S.diffOpen.has(e.key);
+      const boxId = `diff-children-${i}`;
+      rows += `<div class="diff-group" data-diff-group="${i}">
+        <div class="diff-group-head">
+          <button type="button" class="diff-expand" data-diff-toggle="${i}" aria-expanded="${open}" aria-controls="${boxId}" aria-label="${esc(diffExpandLabel(e, open, kids.length))}"><span class="diff-expand-glyph" aria-hidden="true">${open ? '▾' : '▸'}</span></button>
+          ${rowHtml(e, i)}
+        </div>
+        <div class="grp-children" id="${boxId}"${open ? '' : ' hidden'}>${kids.map(k => rowHtml(entries[k], k)).join('')}</div>
+      </div>`;
     } else {
       rows += rowHtml(e, i);
     }
   });
   const groupNote = childPads.size ? `（${childPads.size} 个父对象归组 ${[...childPads.values()].reduce((a, b) => a + b.length, 0)} 条关联变化）` : '';
-  return `<div class="insp-sec"><div class="insp-title"><svg class="ic"><use href="#i-overlay"/></svg>语义差异<span class="tag mono">${entries.length} 项</span></div>
+  const footerNote = S.diffMultiScope
+    ? '多板/多作用域差异已按 semantic_key 分行并标注作用域；画布坐标映射已停用，不绘制跨板幽灵或箭头。'
+    : (entries.some(e => e.mappingSuppressed)
+      ? '部分非 PCB 作用域行仅展示语义值，不映射画布坐标；其余行可用 Enter/Space 选择并定位。'
+      : 'Tab 聚焦差异项，Enter/Space 选择并联动前后画布：幽灵轮廓 = 原始位置，箭头 = 位移方向。');
+  return `<div class="insp-sec diff-sec"><div class="insp-title"><svg class="ic" aria-hidden="true"><use href="#i-overlay"/></svg>语义差异<span class="tag mono">${entries.length} 项</span></div>
     <div class="insp-note" style="margin-top:0">${esc(groupNote)}</div>
     ${rows || '<div class="empty-note">前后语义一致，无差异</div>'}
     <div class="kv" style="margin-top:7px">${kv('网络拓扑一致', sd.net_topology_equal ? '是' : '否', 'mono')}
     ${kv('非预期变更', (sd.unexpected_changes || []).length, 'mono')}</div>
-    <div class="insp-note">点击差异项联动前后画布：幽灵轮廓 = 原始位置，箭头 = 位移方向。</div></div>`;
+    <div class="insp-note">${esc(footerNote)}</div></div>`;
 }
 
 const VERDICT_TXT = {
@@ -1073,16 +1296,43 @@ function renderInspector() {
     renderSpecList(); invalidateResultsForSpecChange(); toast(`已删除断言 ${t?.id}（未保存，结果已失效）`, 'warn');
   });
   document.querySelectorAll('[data-reltest]').forEach(el => el.addEventListener('click', () => selectTest(el.dataset.reltest, true)));
+  document.querySelectorAll('#inspector [data-diff-toggle]').forEach(el => el.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const i = Number(el.dataset.diffToggle);
+    const e = S.diffEntries[i];
+    const box = document.getElementById(el.getAttribute('aria-controls') || '');
+    if (!e || !box) return;
+    const open = !S.diffOpen.has(e.key);
+    if (open) S.diffOpen.add(e.key); else S.diffOpen.delete(e.key);
+    box.hidden = !open;
+    el.setAttribute('aria-expanded', String(open));
+    el.setAttribute('aria-label', diffExpandLabel(e, open, box.querySelectorAll('[data-diff]').length));
+    const glyph = el.querySelector('.diff-expand-glyph');
+    if (glyph) glyph.textContent = open ? '▾' : '▸';
+    // 就地更新，不重建 DOM：键盘焦点留在展开/折叠按钮上，可继续 Tab 进入子行。
+  }));
   document.querySelectorAll('#inspector [data-diff]').forEach(el => el.addEventListener('click', () => {
-    const e = S.diffEntries[Number(el.dataset.diff)];
+    const i = Number(el.dataset.diff);
+    const e = S.diffEntries[i];
+    if (!e) return;
     S.selDiff = e;
-    if (e.kind === 'component' || e.kind === 'pad') S.selection = [{ kind: e.kind, id: e.object_id }];
+    const scoped = S.diffMultiScope || e.mappingSuppressed;
+    if (scoped) {
+      // raw object_id 在多板载荷中不唯一：不选中可能属于另一块板的对象。
+      S.selection = [];
+    } else if (e.kind === 'component' || e.kind === 'pad') {
+      S.selection = [{ kind: e.kind, id: e.object_id }];
+    }
     opts.selectionIds = selectionIds();
     computeOverlays();
-    const p = e.to || e.from;
+    const p = scoped ? null : (e.to || e.from);
     if (p) focusWorld(p[0], p[1], 6);
-    renderInspector(); drawAll();
-    log(`差异定位: ${e.designator} ${e.type}${e.disp ? ` Δ${e.disp.toFixed(3)}mm` : ''}`);
+    renderInspector();
+    // renderInspector 重建了行 DOM：把焦点归还到同一个语义条目，保证可连续键盘操作。
+    const next = document.querySelector(`#inspector [data-diff="${i}"]`);
+    if (next) next.focus({ preventScroll: true });
+    drawAll();
+    log(`${scoped ? '差异选择（仅语义）' : '差异定位'}: ${e.designator}${e.scopeLabel ? ' · ' + e.scopeLabel : ''} ${e.type}${e.disp ? ` Δ${e.disp.toFixed(3)}mm` : ''}`);
   }));
   document.querySelectorAll('#inspector [data-issue-loc]').forEach(el => el.addEventListener('click', () => {
     try {
