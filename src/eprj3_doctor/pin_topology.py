@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Any
 
 
@@ -190,28 +191,54 @@ def sch_pcb_pin_net_consistency(ir: dict[str, Any], designator: str, board: str 
     sch_nets = sorted(e["net"] for e in sch_pins.values() if e.get("net"))
     pcb_nets = sorted(n for nets in pad_nets.values() for n in nets if n)
     connectivity_consistent = sch_nets == pcb_nets
+    # TD-004：数学确定的集合矛盾——已知 sch 网络在 PCB 焊盘中缺失/数量不足，
+    # 即使存在未知引脚也构成确证冲突（未知项不能掩盖已确证的局部错误）。
+    sch_known_counter = Counter(sch_nets)
+    pcb_counter = Counter(pcb_nets)
+    set_contradiction = any(n > pcb_counter.get(net, 0) for net, n in sch_known_counter.items())
+
     if not sch_pins:
-        overall = "inconclusive"
+        overall, reason = "inconclusive", "no_sch_pins"
     elif ambiguous_pads:
-        overall = "inconclusive"
-    elif not connectivity_consistent:
-        overall = "mismatch"
+        overall, reason = "inconclusive", "ambiguous_pad_net"
+    elif mismatches and not connectivity_consistent:
+        # 逐引脚已知网络确证不同，且连通多重集不一致 → 真实接错（FAIL）。
+        overall, reason = "mismatch", "confirmed_pin_net_mismatch"
+    elif set_contradiction:
+        # 部分引脚未知，但已知 sch 网络在 PCB 侧数学确定缺失 → 仍判确证冲突。
+        overall, reason = "mismatch", "known_sch_net_absent_in_pcb"
     elif inconclusive:
-        overall = "inconclusive"
+        # 存在未知引脚且无确证冲突 → 证据不足，不得判确认接错（INCONCLUSIVE）。
+        overall, reason = "inconclusive", "insufficient_pin_net_evidence"
     elif mismatches:
-        overall = "inconclusive"  # 集合相同但号映射不符：映射未证实，不武断判 FAIL
+        # 连通多重集相同但号映射不符：pin-pad 映射未证实，不武断判 FAIL。
+        overall, reason = "inconclusive", "equal_multiset_mapping_unverified"
+    elif connectivity_consistent:
+        overall, reason = "consistent", "pin_net_consistent"
     else:
-        overall = "consistent"
+        overall, reason = "inconclusive", "pin_net_unverified"
+
+    coverage_status = "full" if sch_pins and not inconclusive and not ambiguous_pads else (
+        "partial" if sch_pins else "unknown")
     return {
         "designator": designator,
         "board_uuid": sch_board,
         "sch_component_id": sch_comp.get("id"),
         "pcb_component_id": pcb_comp.get("id"),
         "overall": overall,
+        "reason": reason,
         "connectivity_consistent": connectivity_consistent,
         "pins": pins,
         "mismatch_count": len(mismatches),
         "inconclusive_count": len(inconclusive),
+        # TD-004 结构化证据：确证冲突 / 未决引脚 / 覆盖状态 / 集合矛盾标记。
+        "confirmed_mismatches": mismatches,
+        "inconclusive_pins": inconclusive,
+        "set_contradiction": set_contradiction,
+        "coverage_status": coverage_status,
+        "evidence_sources": {"sch_resolved_pins": len(sch_nets), "sch_unknown_pins": len(inconclusive),
+                             "pcb_pads_with_net": len(pcb_nets)},
         "diagnostics": pn["diagnostics"],
-        "semantics": "pin_level_connectivity（板级隔离+component_id 身份+集合聚合，顺序无关；网络名相同≠完整拓扑等价）",
+        "semantics": "pin_level_connectivity（板级隔离+component_id 身份+集合聚合，顺序无关；网络名相同≠完整拓扑等价）；"
+                     "证据不足→INCONCLUSIVE，确证冲突/数学集合矛盾→mismatch，未知项不掩盖已确证错误",
     }

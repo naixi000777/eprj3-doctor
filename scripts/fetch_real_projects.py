@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """真实工程来源固定与哈希清单：按 pinned commit 克隆到临时区，生成可复现 manifest。
 
-    python scripts/fetch_real_projects.py [--dest D:/dshwork/tmp-realscan]
+python scripts/fetch_real_projects.py [--dest <workspace>/tmp-realscan]
 
 输出 docs/real-projects-manifest.json：source_url / source_revision / license /
 retrieved_at / project_tree_sha256 / reproduction_command / expected_summary。

@@ -3,7 +3,7 @@
 
 来源（不 vendor 进仓库）：easyeda/using-easyeda-cli-to-design-pcb-with-ai @ 84560a0
   board/rev3-4layer（官方示例，295 器件 / 719 焊盘 / 2855 走线 / 四层）。
-派生副本写到仓库外 D:\\dshwork\\rc3-demo-flagship。
+派生副本写到仓库外 ../rc3-demo-flagship（可用 --out 或 EPRJ3_FLAGSHIP_OUT 覆盖）。
 J1=TYPE-C 16PIN @(48.26,-45.39)mm 位于板边，机械约束要求保持位置（外壳 USB 开口）。
 after-moved：J1 沿 +Y 向内平移 2mm（违反机械位置容差）。
 """
@@ -11,11 +11,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 from pathlib import Path
 
-DEFAULT_SOURCE = Path(r"D:\dshwork\tmp-realscan\prompt-badge-4layer\board\rev3-4layer")
-DEFAULT_OUT = Path(r"D:\dshwork\rc3-demo-flagship")
+DEFAULT_SOURCE = Path(os.environ.get("EPRJ3_FLAGSHIP_SOURCE", "prompt-badge-4layer/board/rev3-4layer"))
+DEFAULT_OUT = Path(os.environ.get("EPRJ3_FLAGSHIP_OUT", "../rc3-demo-flagship"))
 J1_ID = "c6f8775d195ebce7"
 MIL_TO_MM = 0.0254
 

@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import os
 import statistics
 from collections import Counter
 from pathlib import Path
@@ -15,7 +16,7 @@ from eprj3_doctor.project_parser import parse_eprj3_project
 from eprj3_doctor.rules import run_rules
 from eprj3_doctor.rules_config import load_rules_config
 
-BOARD = Path(r"D:\dshwork\rc3-demo-flagship\before")
+BOARD = Path(os.environ.get("EPRJ3_FLAGSHIP_BOARD", "../rc3-demo-flagship/before"))
 OUT = Path(__file__).resolve().parents[1] / "docs" / "rc3" / "evidence" / "annular-investigation"
 OUT.mkdir(parents=True, exist_ok=True)
 

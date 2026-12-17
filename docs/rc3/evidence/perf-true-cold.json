@@ -1,7 +1,7 @@
 {
   "caliber": "真实冷启动：CLI studio 进程启动 → 服务就绪 → 浏览器导航 → 画布绘制 → 点击真实元件可交互（含服务启动+首次解析）",
   "note": "区别于 browser-perf.json 的 534ms（浏览器+服务已启动条件下新标签导航至初步绘制，不含服务启动/首次解析）",
-  "project": "D:\\dshwork\\rc3-demo-flagship\\before",
+  "project": "<workspace>\\rc3-demo-flagship\\before",
   "successful_samples": 3,
   "timeouts_excluded": 0,
   "total_ms_median": 1826,

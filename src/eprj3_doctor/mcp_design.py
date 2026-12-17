@@ -98,7 +98,8 @@ def _tool_run_design_tests(arguments: dict[str, Any]) -> dict[str, Any]:
     baseline = _load_baseline_for(arguments, spec)
     ir = parse_eprj3_project(project).to_dict()
     result = run_design_tests(spec, ir, baseline=baseline, profile=arguments.get("profile"),
-                              expected_baseline_sha256=arguments.get("expected_baseline_sha256"))
+                              expected_baseline_sha256=arguments.get("expected_baseline_sha256"),
+                              expected_baseline_full_sha256=arguments.get("expected_baseline_full_sha256"))
     return _ok(result)
 
 
@@ -127,7 +128,8 @@ def _tool_compare_designs(arguments: dict[str, Any]) -> dict[str, Any]:
         spec = resolve_spec_resources(spec, _resource_root(arguments))
         baseline = _load_baseline_for(arguments, spec)
         out["design_tests"] = run_design_tests(spec, a_ir, baseline=baseline, before_ir=b_ir, profile=arguments.get("profile"),
-                                               expected_baseline_sha256=arguments.get("expected_baseline_sha256"))
+                                               expected_baseline_sha256=arguments.get("expected_baseline_sha256"),
+                                               expected_baseline_full_sha256=arguments.get("expected_baseline_full_sha256"))
     return _ok(out)
 
 
@@ -235,6 +237,7 @@ _SPEC_INPUT = {
     "baseline_path": {"type": "string", "description": "基线文件路径（覆盖 spec.baseline.file）"},
     "profile": {"type": "string", "description": "工艺配置档预设"},
     "expected_baseline_sha256": {"type": "string", "description": "调用方/CI 独立指定的预期基线语义摘要（覆盖 spec 绑定）"},
+    "expected_baseline_full_sha256": {"type": "string", "description": "调用方/CI 独立指定的预期基线完整语义摘要（覆盖 effective_identity/pcb_uuid，抗合法基线替换）"},
     "resource_root": {"type": "string", "description": "内联规格相对资源（material_snapshot/baseline.file）解析根目录"},
 }
 

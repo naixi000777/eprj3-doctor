@@ -1,0 +1,67 @@
+{
+	"name": "eprj3-doctor",
+	"uuid": "e62f251f370f48f4a53bb9bd72e0f0b8",
+	"displayName": "EPRJ3 Doctor · 工程体检与验收",
+	"description": "第三方开源工程体检工具：在嘉立创EDA专业版内读取当前工程与器件，执行确定性检查，点击问题定位器件，审查采购物料身份一致性。不修改工程。",
+	"version": "0.3.1",
+	"publisher": "naixi000777",
+	"engines": {
+		"eda": ">=3.2.0"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "github",
+		"url": "https://github.com/naixi000777/eprj3-doctor"
+	},
+	"categories": ["PCB", "Project"],
+	"keywords": ["Tool", "DRC", "BOM", "工程体检", "物料审查"],
+	"images": {
+		"logo": "./images/logo.png",
+		"banner": "./images/banner.jpg"
+	},
+	"homepage": "https://github.com/naixi000777/eprj3-doctor",
+	"bugs": "https://github.com/naixi000777/eprj3-doctor/issues",
+	"activationEvents": { "onStartupFinished": true },
+	"entry": "./dist/index",
+	"dependentExtensions": {},
+	"headerMenus": {
+		"home": [
+			{
+				"id": "eprj3DoctorHome",
+				"title": "EPRJ3 Doctor",
+				"menuItems": [
+					{ "id": "openWorkbench", "title": "打开结果面板", "registerFn": "openWorkbench" },
+					{ "id": "probeEnvironment", "title": "运行环境探针", "registerFn": "probeEnvironment" },
+					{ "id": "about", "title": "关于与帮助", "registerFn": "about" }
+				]
+			}
+		],
+		"sch": [
+			{
+				"id": "eprj3DoctorSch",
+				"title": "EPRJ3 Doctor",
+				"menuItems": [
+					{ "id": "openWorkbench", "title": "打开结果面板", "registerFn": "openWorkbench" },
+					{ "id": "probeEnvironment", "title": "运行环境探针", "registerFn": "probeEnvironment" },
+					{ "id": "about", "title": "关于与帮助", "registerFn": "about" }
+				]
+			}
+		],
+		"pcb": [
+			{
+				"id": "eprj3DoctorPcb",
+				"title": "EPRJ3 Doctor",
+				"menuItems": [
+					{ "id": "checkProject", "title": "检查当前工程", "registerFn": "checkProject" },
+					{ "id": "checkCurrentPcb", "title": "检查当前PCB", "registerFn": "checkCurrentPcb" },
+					{ "id": "reviewSelected", "title": "审查当前器件", "registerFn": "reviewSelected" },
+					{ "id": "checkMaterials", "title": "物料一致性检查", "registerFn": "checkMaterials" },
+					{ "id": "openWorkbench", "title": "打开结果面板", "registerFn": "openWorkbench" },
+					{ "id": "clearMarkers", "title": "清除定位标记", "registerFn": "clearMarkers" },
+					{ "id": "probeEnvironment", "title": "运行环境探针", "registerFn": "probeEnvironment" },
+					{ "id": "about", "title": "关于与帮助", "registerFn": "about" }
+				]
+			}
+		]
+	}
+}

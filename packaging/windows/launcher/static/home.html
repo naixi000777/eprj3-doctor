@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPRJ3 Doctor Studio — 硬件工程体检与改版验收工作台</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/home/static/home.css">
+</head>
+<body>
+<div id="home">
+  <header id="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="/home/static/logo.svg" alt="EPRJ3 Doctor Studio 图标">
+      <div class="brand-text">
+        <div class="brand-name">EPRJ3 Doctor Studio</div>
+        <div class="brand-sub">硬件工程体检与改版验收工作台</div>
+      </div>
+      <span class="ver-badge mono" id="ver-badge">v—</span>
+    </div>
+    <div class="top-actions">
+      <span class="mode-badge" id="mode-badge" title="当前窗口宿主模式">—</span>
+      <button class="btn" id="btn-help">帮助</button>
+      <button class="btn" id="btn-about">关于</button>
+    </div>
+  </header>
+
+  <div id="error-banner" hidden></div>
+
+  <main id="content">
+    <!-- 核心操作 -->
+    <section class="sec">
+      <h2 class="sec-title">开始工作</h2>
+      <div class="core-grid">
+        <div class="card core-card">
+          <div class="card-head"><span class="card-ic">📂</span><h3>打开工程</h3></div>
+          <p class="card-desc">选择嘉立创 EDA 专业版 <span class="mono">.eprj3</span> 文件夹工程，原始工程只读。</p>
+          <div class="path-row">
+            <input type="text" id="open-path" class="path-input mono" placeholder="工程文件夹路径（支持中文与空格）" spellcheck="false">
+            <button class="btn btn-sm" id="btn-pick-project">浏览…</button>
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-open">打开工程</button>
+        </div>
+
+        <div class="card core-card">
+          <div class="card-head"><span class="card-ic">⬇</span><h3>拖入工程文件夹</h3></div>
+          <p class="card-desc" id="drop-desc">把工程文件夹拖到下方区域，或拖到桌面 EXE 图标上。</p>
+          <div id="dropzone" tabindex="0">
+            <div class="dz-inner">
+              <div class="dz-ic">⬇</div>
+              <div class="dz-text">拖放 .eprj3 工程文件夹到这里</div>
+              <div class="dz-sub" id="dz-sub">点击此区域也可以选择文件夹</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card core-card">
+          <div class="card-head"><span class="card-ic">⇄</span><h3>比较两个版本</h3></div>
+          <p class="card-desc">修改前 / 修改后双画布同步对照，语义 Diff 与修复验收。</p>
+          <div class="path-row">
+            <input type="text" id="cmp-before" class="path-input mono" placeholder="修改前工程" spellcheck="false">
+            <button class="btn btn-sm" id="btn-pick-before">浏览…</button>
+          </div>
+          <div class="path-row">
+            <input type="text" id="cmp-after" class="path-input mono" placeholder="修改后工程" spellcheck="false">
+            <button class="btn btn-sm" id="btn-pick-after">浏览…</button>
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-compare">加载双版本对照</button>
+        </div>
+
+        <div class="card core-card">
+          <div class="card-head"><span class="card-ic">▶</span><h3>运行设计测试</h3></div>
+          <p class="card-desc">对当前工程执行声明式硬件设计测试，确定性判定 PASS/FAIL。</p>
+          <div class="cur-proj" id="cur-proj">尚未打开工程</div>
+          <button class="btn btn-primary btn-block" id="btn-run" disabled>运行并进入工作台</button>
+          <button class="btn btn-block" id="btn-enter" disabled>进入工作台</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 首次体验案例 -->
+    <section class="sec">
+      <h2 class="sec-title">首次体验 · 三个真实案例 <span class="sec-note">无需自己的工程；受控构造副本，真实执行判定</span></h2>
+      <div class="demo-grid" id="demo-grid"></div>
+    </section>
+
+    <!-- 辅助区域 -->
+    <section class="sec">
+      <div class="aux-grid">
+        <div class="card">
+          <div class="card-head"><h3>最近使用的工程</h3><button class="btn btn-sm" id="btn-clear-recents">清除</button></div>
+          <div id="recents-list" class="recents-list"><div class="empty">暂无记录</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>工程存储与隐私</h3></div>
+          <ul class="info-list">
+            <li>工程仅在本地解析，<b>不上传</b>任何文件。</li>
+            <li>原始工程<b>只读</b>；演示副本写入独立工作目录。</li>
+            <li>本地服务仅监听 <span class="mono">127.0.0.1</span>，自动选择可用端口。</li>
+            <li>报告导出到本机用户目录，可在下方打开。</li>
+            <li>可选 AI 功能默认关闭，不配置密钥即可使用全部基础功能。</li>
+          </ul>
+          <button class="btn btn-sm" id="btn-reports-dir">打开报告目录</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>环境状态</h3><button class="btn btn-sm" id="btn-copy-diag">复制诊断信息</button></div>
+          <div id="env-list" class="env-list"><div class="empty">检测中…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>离线能力与可选增强</h3></div>
+          <ul class="info-list">
+            <li><b>核心离线</b>：工程体检 11 规则 · 设计测试 18 断言 · 基线 / 语义 Diff / 修复验收 · PCB 画布 · HTML 报告。</li>
+            <li><b>无需</b>：Python / Git / Node.js / 大模型密钥 / 嘉立创 EDA 客户端。</li>
+            <li><b>可选增强</b>：AI 报告解读（需自行配置 OpenAI 兼容密钥）；MCP 13 工具供 AI Agent 宿主调用（命令行 <span class="mono">eprj3-doctor.exe mcp</span>）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer">
+    <div class="foot-slogan">AI 帮你改板，Doctor 帮你验板。</div>
+    <div class="foot-links">
+      <a href="https://github.com/naixi000777/eprj3-doctor" target="_blank" rel="noopener">GitHub 仓库</a>
+      <a href="https://oshwhub.com/activities/ai-hardware-tool-ecosystem" target="_blank" rel="noopener">嘉立创 AI 生态热身赛</a>
+      <button class="btn btn-sm btn-exit" id="btn-exit">退出应用</button>
+    </div>
+  </footer>
+</div>
+
+<!-- 帮助 -->
+<div class="modal-mask" id="modal-help" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3>帮助 · 三步完成检查</h3><button class="btn btn-sm modal-close" data-close="modal-help">关闭</button></div>
+    <ol class="help-steps">
+      <li><b>打开工程</b>：点击「浏览…」选择 <span class="mono">.eprj3</span> 文件夹，或直接把文件夹拖到窗口 / EXE 图标。没有工程？先玩下方三个内置案例。</li>
+      <li><b>查看问题</b>：进入工作台后，左侧「工程体检」看规则问题，「设计测试」运行声明式断言；点击失败项可在 PCB 画布上定位对象。</li>
+      <li><b>导出报告</b>：工作台右上角「导出报告」生成单文件 HTML 验收报告，保存在本机报告目录。</li>
+    </ol>
+    <p class="help-note">比较两个版本：分别选择修改前 / 修改后工程，双画布同步对照 + 语义 Diff + 假修复拦截。演示案例可随时「恢复演示」回到初始状态。</p>
+  </div>
+</div>
+
+<!-- 关于 -->
+<div class="modal-mask" id="modal-about" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3>关于 EPRJ3 Doctor Studio</h3><button class="btn btn-sm modal-close" data-close="modal-about">关闭</button></div>
+    <div class="about-body">
+      <img class="about-logo" src="/home/static/logo.svg" alt="">
+      <div>
+        <div class="about-name">EPRJ3 Doctor Studio</div>
+        <div class="about-sub">硬件工程体检与改版验收工作台 · Windows x64 便携版</div>
+        <div class="mono about-ver" id="about-ver">—</div>
+      </div>
+    </div>
+    <div class="about-meta mono" id="about-meta"></div>
+    <p class="help-note">核心引擎：eprj3-doctor（MIT 许可证，零第三方 Python 运行时依赖）。演示 fixture：MIT © Jeason Liu / linxi27667（agent-eda-flow）。完整许可见发行包 LICENSE 与 THIRD_PARTY_NOTICES.txt。</p>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<div id="exit-overlay" hidden><div class="exit-box">应用已退出，本地服务已停止。<br>可以关闭此页面。</div></div>
+<script src="/home/static/home.js"></script>
+</body>
+</html>

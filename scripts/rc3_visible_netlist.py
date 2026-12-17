@@ -1,12 +1,14 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """在已渲染的可见 lceda-pro 会话导出官方网表并交叉验证引脚网络。"""
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-L = r"D:\lceda-pro\lceda-pro.exe"
+L = os.environ.get("EPRJ3_LCEDA_EXE", "lceda-pro")
+DEMO = Path(os.environ.get("EPRJ3_RC3_DEMO", "../rc3-demo"))
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "docs" / "rc3" / "evidence" / "official-crosscheck"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -26,7 +28,7 @@ def main():
         sessions = lc("session", "list").get("value", [])
         alive = [s for s in sessions if s.get("status") == "alive" and not s.get("headless")]
         if not alive:
-            o = lc("open", "--path", r"D:\dshwork\rc3-demo\before\typec_555_breath_led.eprj3")
+            o = lc("open", "--path", str(DEMO / "before" / "typec_555_breath_led.eprj3"))
             sid = o.get("value", {}).get("sessionId")
         else:
             sid = alive[0]["sessionId"]
@@ -54,7 +56,7 @@ def main():
                     j1[p.split("-")[1]] = net
         from eprj3_doctor.project_parser import parse_eprj3_project
         from eprj3_doctor.pin_topology import extract_pin_nets
-        ir = parse_eprj3_project(r"D:\dshwork\rc3-demo\before").to_dict()
+        ir = parse_eprj3_project(DEMO / "before").to_dict()
         tool = {k: e.get("net") for k, e in extract_pin_nets(ir)["pin_nets"].get("J1", {}).items()}
         cross = {"j1_official": j1, "j1_tool": tool, "match": j1 == tool, "official_net_count": len(official)}
         (OUT / "crosscheck-visible.json").write_text(json.dumps(cross, ensure_ascii=False, indent=2), encoding="utf-8")

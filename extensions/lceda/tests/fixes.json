@@ -1,0 +1,58 @@
+[
+  {
+    "id": "FIX-1",
+    "title": "物料判定在 mismatch/missing 分支也返回真实 valueMatch/compareStatus",
+    "file": "extensions/lceda/src/doctor/materials.ts, extensions/lceda/src/doctor/types.ts",
+    "divergence": "TS 在 supplier_manufacturer_mismatch / manufacturer_part_missing 提前返回时把 valueMatch 置 'unknown' 且不返回 compareStatus；RC3 evaluate_material_spec 无论 correspondence 如何都先计算 compare_electrical，返回真实 value_match 与 compare_status。",
+    "fix": "part 存在时一律先计算 cmp/valueMatch/compareStatus，再走 correspondence→valueMatch 判定阶梯；所有 part-exists 分支携带 compareStatus；MaterialVerdict 增加 compareStatus 字段。",
+    "cases": ["M1", "M2", "M3", "M4", "M5", "M7", "M9"]
+  },
+  {
+    "id": "FIX-2",
+    "title": "量纲后缀 F/H/R 大小写敏感，与 RC3 re.search 一致",
+    "file": "extensions/lceda/src/doctor/electrical.ts",
+    "divergence": "TS 用 /[Ff]$/、/[Hh]$/、/[Rr]$/ 与 includes('r')，接受小写单位；RC3 仅匹配大写 F$/H$/R$ 与 'R' in s，且 \\d+[kKM]\\d+ 用 fullmatch。导致 10uf/10uh/10r 在 TS 可解析而 RC3 判 invalid。",
+    "fix": "改为 /F$/、/H$/、/R$/(排除 \\dR\\d)、includes('R')、/^\\d+[kKM]\\d+$/（fullmatch）。",
+    "cases": ["C7", "C8", "C9"]
+  },
+  {
+    "id": "FIX-3",
+    "title": "lookupPart 精确键不 strip；manufacturer 原始值参与判定",
+    "file": "extensions/lceda/src/doctor/materials.ts",
+    "divergence": "TS lookupPart 对 supplier 做 trim、evaluateMaterialSpec 对 manufacturer 做 trim；RC3 lookup_part 用原始键 .get(supplier_part)、evaluate_material_spec 用原始 manufacturer 真值与相等比较。导致含空白的 supplier/manufacturer 在 TS 被规整后误判。",
+    "fix": "lookupPart 用原始键查表（不 trim）；evaluateMaterialSpec 用 manufacturer 原始值（不 trim）做真值判定与相等比较。",
+    "cases": ["M8", "M9"]
+  },
+  {
+    "id": "FIX-4",
+    "title": "尾部单位词仅 ohms/farads/henry（去掉 henries）",
+    "file": "extensions/lceda/src/doctor/electrical.ts",
+    "divergence": "TS 尾部单位词正则含 henries；RC3 仅 (ohms?|farads?|henry)。导致 '10 henries' 在 TS 被去词解析而 RC3 判 invalid。",
+    "fix": "改为 /\\s*(ohms?|farads?|henry)\\s*$/i（与 RC3 一致，允许词前空白）。",
+    "cases": ["C10"]
+  },
+  {
+    "id": "FIX-5",
+    "title": "normStatus 仅 null 判 missing；compare 元数据仅文本退化一致分支为 string_exact",
+    "file": "extensions/lceda/src/doctor/electrical.ts",
+    "divergence": "TS normStatus 把空串判 missing，并在电气一致分支返回 compare='electrical'、文本不等分支返回 compare='string_exact'；RC3 _norm_status 仅 None 判 missing，detail.compare 仅在文本退化一致分支为 'string_exact'，其余分支无 compare 键。",
+    "fix": "missing 仅在 a/b 为 null/undefined；电气一致→{status:'consistent'}（无 compare）；文本退化一致→{status:'consistent',compare:'string_exact'}；文本不等→{status:'unverified'}（无 compare）。",
+    "cases": ["N2", "N3", "N5"]
+  },
+  {
+    "id": "FIX-6",
+    "title": "上下文 contextCategory 取量纲名（resistance/capacitance/inductance），与 RC3 _apply_context 一致",
+    "file": "extensions/lceda/src/doctor/electrical.ts",
+    "divergence": "TS finish() 用 CATEGORY_DIM[contextCategory]（类别名 resistor→resistance）解析上下文；但 RC3 _apply_context 接受量纲名 resistance，且 materials.ts 传入的正是量纲名 'resistance'。CATEGORY_DIM['resistance'] 为 undefined → 无单位值量纲未被解析 → 旗舰正常用例 M2/M3 与 C1/C2/C13 误判 inconclusive。",
+    "fix": "finish() 改为：无单位且 contextCategory ∈ {resistance,capacitance,inductance} 时直接取该量纲（与 RC3 一致）。",
+    "cases": ["M2", "M3", "M5", "C1", "C2", "C13"]
+  },
+  {
+    "id": "FIX-7",
+    "title": "simpleStatus 仅 null 判 missing（空串视为有效值）",
+    "file": "extensions/lceda/src/doctor/electrical.ts",
+    "divergence": "TS simpleStatus 用 !av||!bv 把空串判 missing；RC3 _simple_status 仅 None 判 missing，空串 strip 后相等 → consistent。导致 ''/'' 在 TS 判 missing 而 RC3 判 consistent。",
+    "fix": "missing 仅在 a/b 为 null/undefined；其余 strip 后精确比较。",
+    "cases": ["S4"]
+  }
+]

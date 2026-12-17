@@ -607,6 +607,9 @@ def _extract_sch_page(
                 "value": comp_attrs.get("Value") or None,
                 "manufacturer_part": comp_attrs.get("Manufacturer Part") or None,
                 "attrs": dict(comp_attrs),
+                # Project REAL TD-007：COMPONENT 记录内嵌 attrs（官方 BOM 实例快照来源），
+                # 与独立实例 ATTR 分离保留，供多来源采购身份统一解析（附加字段，不改既有语义）。
+                "embedded_attrs": dict(raw_attrs),
                 "global_net_name": global_net if isinstance(global_net, str) else None,
                 "x_mil": sch_to_mil(x_raw),
                 "y_mil": sch_to_mil(y_raw),
@@ -801,6 +804,9 @@ def _extract_pcb_section(
                 # 供 component_value_equals / component_unchanged 断言取数。附加字段，
                 # 不改变既有 designator/坐标/封装语义。
                 "attrs": dict(comp_attrs),
+                # Project REAL TD-007：COMPONENT 记录内嵌 attrs（官方 PCB BOM 实际导出的实例
+                # 采购身份来源）。独立实例 ATTR 与内嵌 attrs 分离保留，冲突显式披露。
+                "embedded_attrs": dict(raw_attrs),
                 "value": comp_attrs.get("Value"),
                 "manufacturer_part": comp_attrs.get("Manufacturer Part"),
                 "supplier_part": comp_attrs.get("Supplier Part"),

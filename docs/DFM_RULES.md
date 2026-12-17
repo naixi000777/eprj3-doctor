@@ -190,4 +190,4 @@
   - `dfm-clearance`：追加异网平行 LINE 对（铜边间距 0.05mm）→ E006×1；同网近距 LINE 对不误报。
   - `dfm-annular`：追加同心圆形电镀焊盘孔环 0.02mm → W004×1；同尺寸 NPTH 不报。
   - `dfm-testpoint`：项目配置开启 W005 → VCC 输出 info×1（GND 有独立焊盘不报）。
-- 运行：`python -m unittest discover -s tests`（`EPRJ3_VALIDATE_SOURCE_JS=D:\dshwork\easyeda-format-skill`）。
+- 运行：`python -m unittest discover -s tests`（`EPRJ3_VALIDATE_SOURCE_JS=<workspace>\easyeda-format-skill`）。

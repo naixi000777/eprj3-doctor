@@ -58,9 +58,9 @@
 | wheel 打包净室安装浏览器验证（P0-1） | ✅ | package-smoke.json / package-wheel-browser.png / test_package_data 4 项 |
 | A/B/C 保留合法变更实验（P0-2） | ✅ | closed_loop=True；agent-abc-experiment/ |
 | 380 孔环告警调查（P1） | ✅ | 配置不匹配结论；annular-investigation/；test_annular_regression 5 项 |
-| 语义差异父子归组 + 规则级聚合 | ✅ | m3-flagship-diff-grouped / m3-flagship-issues-aggregated |
+| 语义差异父子归组 + 规则级聚合 | ✅ | 历史数据见对应 JSON；相关旗舰布局截图已从第二轮公开候选移除（许可待确认） |
 | 约束锁定右键菜单 + 管理面板 + 锁图标 | ✅ | m3-ctx-menu / m3-lock-icons / m3-constraint-panel |
-| 旗舰运行 FAIL 2.000mm + 性能数据 | ✅ | m3-flagship-j1-2mm / m3-perf.json |
+| 旗舰运行 FAIL 2.000mm + 性能数据 | ✅ | m3-perf.json；相关旗舰布局截图已从第二轮公开候选移除（许可待确认） |
 
 详见 docs/rc3/RC3_REVIEW2_RECTIFICATION.md。
 

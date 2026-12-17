@@ -3,8 +3,8 @@ OS: windows (x64)
 Found 1 installation(s)
 
   edition    : lceda-pro (mainland)
-  installDir : D:/lceda-pro
-  executable : D:/lceda-pro/lceda-pro.exe
+  installDir : <lceda-install>
+  executable : <lceda-install>/lceda-pro.exe
   version    : 4.1.123.e61f456f
   buildId    : v41.2.1-jlc-sa-win-x64.6
   on PATH    : true
@@ -12,6 +12,6 @@ Found 1 installation(s)
   source     : path
 
 Selected: on PATH
-  lceda-pro  ->  D:/lceda-pro/lceda-pro.exe
+  lceda-pro  ->  <lceda-install>/lceda-pro.exe
 
 

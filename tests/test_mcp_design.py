@@ -60,7 +60,7 @@ class McpDesignToolsTest(unittest.TestCase):
     def test_inspect_baseline(self):
         by = self._session([("inspect_baseline", {"baseline_path": str(self.bl)})])
         s = _structured(by[2])
-        self.assertEqual(s["schema_version"], "eprj3-doctor.baseline/v1")
+        self.assertEqual(s["schema_version"], "eprj3-doctor.baseline/v2")
         self.assertGreater(s["counts"]["components"], 0)
         self.assertTrue(s["semantic_sha256"])
 

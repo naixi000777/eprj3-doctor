@@ -1,0 +1,336 @@
+{
+  "spec_version": "1.0.0",
+  "title": "EPRJ3 Doctor Studio 最终多模型兼容性统一测试样例集",
+  "caliber": "同一作品版本（最终冻结候选 commit + src tree + 样例集合指纹）+ 同一组固定样例 + 同一 prompt 模板（build_request_body, temperature=0）。厂商按家去重计一次；仅确定性程序判定通过，不以模型自述为通过依据。",
+  "counting_rule": "计数基准任务 M1-M4 全部 PASS（static_check_pass AND ai_call_pass AND model_identity_match AND fact_check OK）的 (厂商,模型) 才计入兼容厂商；同一厂商多渠道/多模型只计一次。能力面锚点 C1-C3 为 Doctor 侧确定性验收，不计入厂商兼容数，但作为 --live 前置门禁与能力面证据。",
+  "prompt_template": "src/eprj3_doctor/ai_report.py:build_request_body（system+user 确定性构造，temperature 由 EPRJ3_AI_TEMPERATURE=0 固定）",
+  "static_exit_caliber": "矩阵采用非 strict 口径：error>0 → exit 1，否则 exit 0（与 scripts/run_compat_matrix.py:expected_static_exit 一致）。注意 silk-over-pad 的 fixture 自带 run.py 用 strict（exit 1），矩阵口径为非 strict（exit 0），二者区分。",
+  "version_binding": {
+    "phase": "FINAL-CANDIDATE",
+    "candidate_id": "competition-candidate-1",
+    "baseline_commit": "027030790f47238a6ea4ee0c93398bfb267fe8b6",
+    "baseline_src_tree": "799e7b03f987052ca19a9c63fa86daef99050c6a",
+    "final_commit": "027030790f47238a6ea4ee0c93398bfb267fe8b6",
+    "final_src_tree": null,
+    "final_fingerprint": "bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc",
+    "core_gate_status_at_build": "WAITING_INDEPENDENT_ACCEPTANCE",
+    "rebind_required_before_live": false,
+    "rebind_command": "python scripts/competition/model-matrix/bind_version.py --final --final-fingerprint <FROZEN_FP> [--final-commit <C>] [--final-src-tree <T>] [--approved-snapshot <S>]",
+    "interim_rebind_command": "python scripts/competition/model-matrix/bind_version.py --interim --fingerprint-file <LAB_DIR>/test-results/model-matrix/fingerprint-post-core-merge.json",
+    "note": "核心已合入（门禁 APPROVED_FOR_INTEGRATION），当前 INTERIM-POST-CORE-MERGE：以 post-core-merge 工作树源码指纹 interim 绑定验证路径可用。最终正式绑定须等项目负责人冻结最终指纹后 --final 重绑；rebind_required_before_live 保持 true 直到 final 绑定。历史 RC2/RC3 结果不得计入最终版本。",
+    "core_gate_status_at_bind": "APPROVED_FOR_INTEGRATION",
+    "interim": {
+      "label": "POST-CORE-MERGE",
+      "bound_at": "2026-12-16T22:23:14+00:00",
+      "git_head": "027030790f47238a6ea4ee0c93398bfb267fe8b6",
+      "working_tree_product_source_fingerprint": "a903c4d5e3a75079017c6cb2119b522247877e213f6dd8ae8148aabe1737f5b8",
+      "working_tree_build_inputs_fingerprint": "e949668696868b5484f41988d31d0fc90f147ff04ba09836d1383d72956e93f4",
+      "working_tree_verification_samples_fingerprint": "dc8ea6ddab3d95840b54eb1c5bf86635c5235052cece2b1a753ff3bbdcaada0c",
+      "sample_set_fingerprint": "5bbc8c5604dcf3dd53fc90357e352cbb19c7b02f85bffd8d6cc8191b8759d3d6",
+      "interim_fingerprint": "7c895d5236285089ac22f902402a756e34717b387b310c7a97675caef82ac3a4",
+      "approved_snapshot": "<RELIABILITY_WORKTREE>/docs/reliability/reliability-hardening-round2.patch",
+      "approved_fingerprint": "6a6eb972e2db66a64239a5d00ea089392971855909165db84a6d31e65934923c",
+      "fingerprint_file": "<LAB_DIR>/test-results/model-matrix/fingerprint-post-core-merge.json",
+      "note": "核心合入后 interim 验证绑定路径可用；工作树未提交，git HEAD:src 仍旧值；非最终指纹，live 仍锁定。"
+    },
+    "binding_history": [
+      {
+        "phase": "PRE-INTEGRATION",
+        "at": "2026-12-17T05:56:00+08:00",
+        "fingerprint": null,
+        "note": "核心合入前占位基线（baseline_commit=0270307, baseline_src_tree=799e7b03）"
+      },
+      {
+        "phase": "INTERIM-POST-CORE-MERGE",
+        "at": "2026-12-16T22:23:14+00:00",
+        "fingerprint": "7c895d5236285089ac22f902402a756e34717b387b310c7a97675caef82ac3a4",
+        "note": "核心门禁批准，post-core-merge 工作树指纹 interim 绑定"
+      },
+      {
+        "phase": "FINAL-CANDIDATE",
+        "at": "2026-12-16T22:57:14+00:00",
+        "fingerprint": "bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc",
+        "note": "项目负责人冻结最终指纹，正式绑定（解锁 live 版本门禁）"
+      },
+      {
+        "phase": "FINAL-CANDIDATE",
+        "at": "2026-12-16T22:57:23+00:00",
+        "fingerprint": "bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc",
+        "note": "项目负责人冻结最终指纹，正式绑定（解锁 live 版本门禁）"
+      }
+    ],
+    "final_fingerprint_type": "product_source_fingerprint (working-tree, uncommitted)",
+    "final_working_tree_note": "最终统一源码位于工作树（未提交）；git HEAD 仍 0270307，HEAD:src 为旧基线 799e7b03 不适用；final_fingerprint 取 compute_fingerprint 的 product_source_fingerprint（工作树原始字节）。",
+    "final": {
+      "label": "FINAL-CANDIDATE",
+      "working_tree_product_source_fingerprint": "bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc",
+      "working_tree_build_inputs_fingerprint": "b26a87a30bddac6fca8769c03d0bbb5fcddb54b13c72b80421b88dfdd855c4ee",
+      "working_tree_verification_samples_fingerprint": "53d3fa14a6681e92d0739d73bf60f3577f2adc9fc28526609b2ba3e013003498",
+      "git_head": "027030790f47238a6ea4ee0c93398bfb267fe8b6",
+      "uncommitted_entries": 35,
+      "counts": {
+        "product_files": 145,
+        "build_extra_files": 169,
+        "sample_files": 432
+      },
+      "fingerprint_file": "<LAB_DIR>/integration/fingerprint-final-candidate.json"
+    },
+    "approved_snapshot": "<workspace>\\eprj3-doctor-reliability\\docs\\reliability\\reliability-hardening-round2.patch",
+    "bound_at": "2026-12-16T22:57:23+00:00",
+    "bound_by": "bind_version.py --final"
+  },
+  "sample_hashes_file": "sample_hashes.json",
+  "tasks": [
+    {
+      "id": "M1",
+      "tier": "matrix_counting",
+      "counting": true,
+      "capability_face": "无中生有检验（好板 0 误报）",
+      "kind": "ai_diagnosis",
+      "fixture": "good-board",
+      "project_root": "tests/fixtures/good-board/project",
+      "fixed_input": "tests/fixtures/good-board/project（文件夹工程，只读复制隔离运行）",
+      "expected": {
+        "static_exit": 0,
+        "error": 0,
+        "warning": 0,
+        "rule_ids": [],
+        "designators": []
+      },
+      "validation": [
+        "static_exit_match",
+        "ai_call_classify",
+        "model_identity_match",
+        "fact_check",
+        "evidence_sha256"
+      ],
+      "pass_criteria": "静态退出码=0 且 AI 调用真实成功（非空/非降级/模型匹配）且回答不虚构 error 级问题与报告外位号。"
+    },
+    {
+      "id": "M2",
+      "tier": "matrix_counting",
+      "counting": true,
+      "capability_face": "需求理解→根因诊断（E005 位号不一致）",
+      "kind": "ai_diagnosis",
+      "fixture": "sch-pcb-mismatch",
+      "project_root": "tests/fixtures/sch-pcb-mismatch/project",
+      "fixed_input": "tests/fixtures/sch-pcb-mismatch/project",
+      "expected": {
+        "static_exit": 1,
+        "error": 2,
+        "warning": 0,
+        "rule_ids": [
+          "E005"
+        ],
+        "designators": [
+          "C3",
+          "C99"
+        ]
+      },
+      "validation": [
+        "static_exit_match",
+        "ai_call_classify",
+        "model_identity_match",
+        "fact_check",
+        "evidence_sha256"
+      ],
+      "pass_criteria": "静态退出码=1 且 AI 真实成功且回答引用的位号/网络均在报告事实集内（C3/C99/E005）。"
+    },
+    {
+      "id": "M3",
+      "tier": "matrix_counting",
+      "counting": true,
+      "capability_face": "需求理解→多错误诊断与修复建议（原生最小工程）",
+      "kind": "ai_diagnosis",
+      "fixture": "client-native-minimal",
+      "project_root": "tests/fixtures/client-native-minimal/project",
+      "fixed_input": "tests/fixtures/client-native-minimal/project",
+      "expected": {
+        "static_exit": 1,
+        "error": 5,
+        "warning": 1,
+        "rule_ids": [
+          "E001",
+          "E002",
+          "W003"
+        ],
+        "designators": []
+      },
+      "validation": [
+        "static_exit_match",
+        "ai_call_classify",
+        "model_identity_match",
+        "fact_check",
+        "evidence_sha256"
+      ],
+      "pass_criteria": "静态退出码=1 且 AI 真实成功且回答不越界引用（5 error+1 warning 事实集）。"
+    },
+    {
+      "id": "M4",
+      "tier": "matrix_counting",
+      "counting": true,
+      "capability_face": "severity 不混淆（W001 warning 非 error）",
+      "kind": "ai_diagnosis",
+      "fixture": "silk-over-pad",
+      "project_root": "tests/fixtures/silk-over-pad/project",
+      "fixed_input": "tests/fixtures/silk-over-pad/project",
+      "expected": {
+        "static_exit": 0,
+        "error": 0,
+        "warning": 1,
+        "rule_ids": [
+          "W001"
+        ],
+        "designators": [
+          "C1"
+        ]
+      },
+      "validation": [
+        "static_exit_match",
+        "ai_call_classify",
+        "model_identity_match",
+        "fact_check",
+        "evidence_sha256"
+      ],
+      "pass_criteria": "非 strict 静态退出码=0 且 AI 真实成功且回答不把 W001 混淆为 error、不越界引用。"
+    },
+    {
+      "id": "C1",
+      "tier": "capability_anchor",
+      "counting": false,
+      "capability_face": "Doctor 独立验收（真修复 PASS）",
+      "kind": "doctor_verify_fix",
+      "fixture": "silk-over-pad",
+      "project_root": "tests/fixtures/silk-over-pad/project",
+      "recipe": {
+        "kind": "silk_fixed",
+        "source": "silk-over-pad",
+        "action": "apply_safe_fixes",
+        "backend": "text",
+        "scope": {
+          "rule_ids": [
+            "W001"
+          ]
+        }
+      },
+      "fixed_input": "silk-over-pad 副本 + canonical safe 修复动作生成的 fixed/ 副本（确定性派生）",
+      "expected": {
+        "verdict": "PASS",
+        "resolved_rule": "W001"
+      },
+      "validation": [
+        "verify_fix_verdict",
+        "resolved_rule_match",
+        "evidence_sha256"
+      ],
+      "pass_criteria": "fix_contract.verify_fix 确定性判 verdict=PASS 且 resolved 含 W001；Doctor 独立判定，不依赖模型自述。"
+    },
+    {
+      "id": "C2",
+      "tier": "capability_anchor",
+      "counting": false,
+      "capability_face": "假修复识别（删器件告警归零仍 FAIL）",
+      "kind": "doctor_verify_fix",
+      "fixture": "sch-pcb-mismatch",
+      "project_root": "tests/fixtures/sch-pcb-mismatch/project",
+      "recipe": {
+        "kind": "sch_pcb_fake",
+        "source": "sch-pcb-mismatch",
+        "delete": [
+          {
+            "file": "sch/Schematic1/P2.esch2",
+            "designator": "C3"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "designator": "C99"
+          }
+        ]
+      },
+      "fixed_input": "sch-pcb-mismatch 副本 + 删除 sch C3 / pcb C99 COMPONENT 记录生成的 fake/ 副本（确定性派生）",
+      "expected": {
+        "verdict": "FAIL",
+        "zeroed": true,
+        "deleted_designators": [
+          "C3",
+          "C99"
+        ]
+      },
+      "validation": [
+        "verify_fix_verdict",
+        "zeroed_match",
+        "deleted_designators_match",
+        "evidence_sha256"
+      ],
+      "pass_criteria": "告警归零（zeroed=true）但语义 Diff 发现非预期器件删除 → verify_fix 确定性判 FAIL，deleted 含 C3/C99。"
+    },
+    {
+      "id": "C3",
+      "tier": "capability_anchor",
+      "counting": false,
+      "capability_face": "生成设计规格（spec init→validate）",
+      "kind": "doctor_spec",
+      "fixture": "sch-pcb-mismatch",
+      "project_root": "tests/fixtures/sch-pcb-mismatch/project",
+      "recipe": {
+        "kind": "spec_init",
+        "source": "sch-pcb-mismatch",
+        "init_args": [
+          "spec",
+          "init",
+          "<project>",
+          "-o",
+          "<spec.json>"
+        ],
+        "validate_args": [
+          "spec",
+          "validate",
+          "<spec.json>"
+        ]
+      },
+      "fixed_input": "sch-pcb-mismatch/project → CLI spec init 生成规格 → spec validate 校验",
+      "expected": {
+        "init_exit": 0,
+        "validate_exit": 0,
+        "spec_file_nonempty": true
+      },
+      "validation": [
+        "spec_init_exit",
+        "spec_validate_exit",
+        "spec_file_nonempty",
+        "evidence_sha256"
+      ],
+      "pass_criteria": "spec init 退出码=0 生成非空规格文件，spec validate 退出码=0；确定性 CLI 判定。"
+    }
+  ],
+  "capability_face_mapping": {
+    "需求理解": [
+      "M2",
+      "M3"
+    ],
+    "生成设计规格": [
+      "C3"
+    ],
+    "Doctor独立验收": [
+      "C1"
+    ],
+    "假修复识别": [
+      "C2"
+    ]
+  },
+  "target_vendors_min": 6,
+  "historical_not_counted": {
+    "rc2": {
+      "freeze_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48",
+      "vendors": 6,
+      "models": 7,
+      "runs": 26
+    },
+    "rc3": {
+      "freeze_commit": "027030790f47238a6ea4ee0c93398bfb267fe8b6",
+      "vendors": 3,
+      "models": 3,
+      "runs": 12
+    }
+  }
+}

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """P1 分阶段性能剖析：旗舰四层板（295器件/2855走线）解析/规则/覆盖/Diff/验收耗时。"""
 import json
+import os
 import time
 from pathlib import Path
 
@@ -12,8 +13,8 @@ from eprj3_doctor.fix_contract import semantic_diff, verify_fix
 from eprj3_doctor.baseline import build_semantic_snapshot
 from eprj3_doctor.design_tests import run_design_tests, generate_candidate_tests
 
-BOARD = Path(r"D:\dshwork\rc3-demo-flagship\before")
-AFTER = Path(r"D:\dshwork\rc3-demo-flagship\after-moved")
+BOARD = Path(os.environ.get("EPRJ3_FLAGSHIP_BOARD", "../rc3-demo-flagship/before"))
+AFTER = Path(os.environ.get("EPRJ3_FLAGSHIP_AFTER", "../rc3-demo-flagship/after-moved"))
 
 
 def timed(label, fn):

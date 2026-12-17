@@ -60,7 +60,7 @@ claude mcp add eprj3-doctor -- eprj3-doctor mcp
       "command": "eprj3-doctor",
       "args": ["mcp"],
       "env": {
-        "EPRJ3_VALIDATE_SOURCE_JS": "D:/dshwork/easyeda-format-skill"
+        "EPRJ3_VALIDATE_SOURCE_JS": "<workspace>/easyeda-format-skill"
       }
     }
   }

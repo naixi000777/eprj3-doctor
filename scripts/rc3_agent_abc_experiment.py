@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -28,7 +29,7 @@ import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-DEMO = Path(r"D:\dshwork\rc3-demo")
+DEMO = Path(os.environ.get("EPRJ3_RC3_DEMO", "../rc3-demo"))
 OUT = REPO / "docs" / "rc3" / "evidence" / "agent-abc-experiment"
 PROXY = "http://127.0.0.1:8787/v1/chat/completions"
 MODEL = "qwen4-max"

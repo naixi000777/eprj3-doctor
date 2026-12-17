@@ -51,6 +51,7 @@ def register_rc3_subcommands(subparsers) -> None:
     te.add_argument("-f", "--format", choices=("text", "json"), default="text")
     te.add_argument("--html-out", help="额外导出单文件 HTML 验收报告（评委免安装查看）")
     te.add_argument("--expect-sha256", help="CI 独立指定的预期基线语义摘要（覆盖 spec 绑定，防配套文件同时被换）")
+    te.add_argument("--expect-full-sha256", help="CI 独立指定的预期基线完整语义摘要（覆盖 effective_identity/pcb_uuid，抗合法基线替换）")
 
     # regression
     rg = subparsers.add_parser("regression", help="修改前后工程回归测试")
@@ -64,6 +65,7 @@ def register_rc3_subcommands(subparsers) -> None:
     rg.add_argument("-f", "--format", choices=("text", "json"), default="text")
     rg.add_argument("--html-out", help="额外导出单文件 HTML 验收报告")
     rg.add_argument("--expect-sha256", help="CI 独立指定的预期基线语义摘要")
+    rg.add_argument("--expect-full-sha256", help="CI 独立指定的预期基线完整语义摘要（覆盖新增身份字段）")
 
     # studio
     st = subparsers.add_parser("studio", help="启动本地可视化工作台（仅 127.0.0.1）")
@@ -143,11 +145,14 @@ def dispatch_rc3(args) -> int | None:
         if args.spec_cmd == "init":
             ir = parse_eprj3_project(args.target).to_dict()
             baseline_sha = None
+            baseline_full_sha = None
             if args.baseline:
                 from .baseline import load_baseline
-                baseline_sha = load_baseline(args.baseline).get("semantic_sha256")
+                _b = load_baseline(args.baseline)
+                baseline_sha = _b.get("semantic_sha256")
+                baseline_full_sha = _b.get("full_semantic_sha256")
             spec = generate_candidate_tests(ir, designators=args.designator, locks=args.lock,
-                                            baseline_sha=baseline_sha,
+                                            baseline_sha=baseline_sha, baseline_full_sha=baseline_full_sha,
                                             baseline_file=Path(args.baseline).name if args.baseline else "baseline.json")
             Path(args.out).write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
             sys.stdout.write(f"[spec] 已生成 {args.out}（{len(spec['tests'])} 条测试）\n")
@@ -171,13 +176,15 @@ def dispatch_rc3(args) -> int | None:
             after_ir = parse_eprj3_project(args.target).to_dict()
             before_ir = None
             result = run_design_tests(spec, after_ir, baseline=baseline, profile=args.profile, config_path=args.config,
-                                      expected_baseline_sha256=args.expect_sha256)
+                                      expected_baseline_sha256=args.expect_sha256,
+                                      expected_baseline_full_sha256=args.expect_full_sha256)
         else:
             before_ir = parse_eprj3_project(args.before).to_dict()
             after_ir = parse_eprj3_project(args.after).to_dict()
             result = run_design_tests(spec, after_ir, baseline=baseline, before_ir=before_ir,
                                       profile=args.profile, config_path=args.config,
-                                      expected_baseline_sha256=args.expect_sha256)
+                                      expected_baseline_sha256=args.expect_sha256,
+                                      expected_baseline_full_sha256=args.expect_full_sha256)
         if args.html_out:
             from .html_design_report import render_design_test_html
             html_text = render_design_test_html(result, before_ir=before_ir, after_ir=after_ir, spec=spec)

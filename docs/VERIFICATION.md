@@ -13,9 +13,9 @@
 在与开发环境完全隔离的目录执行，全程未使用开发机的可编辑安装：
 
 ```powershell
-git clone https://github.com/naixi000777/eprj3-doctor.git D:\dshwork\verify-fresh\eprj3-doctor
-python -m venv D:\dshwork\verify-fresh\venv
-D:\dshwork\verify-fresh\venv\Scripts\python.exe -m pip install D:\dshwork\verify-fresh\eprj3-doctor
+git clone https://github.com/naixi000777/eprj3-doctor.git <workspace>\verify-fresh\eprj3-doctor
+python -m venv <workspace>\verify-fresh\venv
+<workspace>\verify-fresh\venv\Scripts\python.exe -m pip install <workspace>\verify-fresh\eprj3-doctor
 ```
 
 实测结果：

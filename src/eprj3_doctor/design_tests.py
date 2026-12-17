@@ -25,9 +25,10 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from .baseline import build_semantic_snapshot, semantic_sha256, verify_baseline_integrity
+from .baseline import (build_semantic_snapshot, semantic_sha256, full_semantic_sha256,
+                         verify_baseline_integrity)
 from .coverage import build_coverage
-from .fix_contract import finding_fid
+from .fix_contract import finding_fid, finding_match_key, baseline_fid_match_keys
 from .rules import run_rules
 from .rules_config import load_rules_config
 
@@ -116,6 +117,9 @@ def validate_spec(spec: Any) -> tuple[bool, list[str]]:
             sha = baseline.get("sha256")
             if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha):
                 errors.append("baseline.sha256 必须是 64 位十六进制语义哈希")
+            full_sha = baseline.get("full_sha256")
+            if full_sha is not None and (not isinstance(full_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", full_sha)):
+                errors.append("baseline.full_sha256 必须是 64 位十六进制完整语义哈希")
     seen_ids: set[str] = set()
     for i, t in enumerate(tests):
         prefix = f"tests[{i}]"
@@ -241,12 +245,9 @@ def parse_component_value(raw: Any) -> tuple[float | None, str, str | None]:
 # ---------------------------------------------------------------------------
 
 def _board_uuid_for(boards: list[dict[str, Any]], board: str | None) -> str | None:
-    if not board:
-        return None
-    for b in boards:
-        if b.get("uuid") == board or b.get("title") == board:
-            return b.get("uuid")
-    return board  # 允许直接给 uuid
+    """P0-4：板指定符 → 板 UUID；未知板返回 None（不再回退把指定符当 uuid）。"""
+    from .component_review import _resolve_board_uuid
+    return _resolve_board_uuid(boards, board)
 
 
 def _resolve_component(
@@ -257,9 +258,16 @@ def _resolve_component(
     cands = [c for c in components if c.get("designator") == designator]
     if board:
         buuid = _board_uuid_for(boards, board)
+        if buuid is None:
+            return None, "board_not_found", []   # 明确指定的板不存在 → 不回退全局
+        # 板 uuid 可能跨保存漂移，PCB 文档名稳定：按板 uuid 或 PCB 文档名匹配（均板级限定，非全局）。
         filtered = [c for c in cands if c.get("board_uuid") == buuid or c.get("pcb") == board]
-        if filtered:
-            cands = filtered
+        if not filtered and len(boards) == 1:
+            # 单板工程原理图板关联丢失：唯一板按位号安全推断（多板禁止跨板盲配）。
+            filtered = [c for c in cands if not c.get("board_uuid")]
+        if not filtered:
+            return None, "not_found", []          # 板存在但该板无此位号 → 不回退全局
+        cands = filtered
     if len(cands) == 1:
         return cands[0], None, cands
     if not cands:
@@ -330,6 +338,10 @@ def _assert_component_exists(test, ctx) -> dict:
         return _result(test, "INCONCLUSIVE", reason="ambiguous_designator",
                        actual={"candidates": [c.get("id") for c in cands]},
                        suggestion="在 target.board 指定板级作用域以消除歧义")
+    if err == "board_not_found":
+        return _result(test, "INCONCLUSIVE", reason="board_not_found",
+                       actual={"board": test.get("target", {}).get("board")},
+                       suggestion="指定的板不存在或无法关联，核实板名/PCB名/UUID")
     return _result(test, "FAIL", reason="component_missing",
                    expected={"designator": test.get("target", {}).get("designator")},
                    suggestion="确认器件未被删除或位号正确")
@@ -341,7 +353,10 @@ def _assert_component_count(test, ctx) -> dict:
     board = target.get("board")
     if board:
         buuid = _board_uuid_for(ctx["boards"], board)
-        comps = [c for c in comps if c.get("board_uuid") == buuid or c.get("pcb") == board]
+        if buuid is None:
+            return _result(test, "INCONCLUSIVE", reason="board_not_found",
+                           actual={"board": board}, suggestion="指定的板不存在或无法关联")
+        comps = [c for c in comps if c.get("board_uuid") == buuid]
     prefix = target.get("prefix")
     if prefix:
         comps = [c for c in comps if str(c.get("designator") or "").startswith(prefix)]
@@ -382,10 +397,13 @@ def _assert_component_value_equals(test, ctx) -> dict:
     results = {}
     loc = {}
     for side, comps in sides:
-        comp, err = _find_comp(comps, target.get("designator"), target.get("board"))
+        comp, err = _find_comp(comps, target.get("designator"), target.get("board"), ctx["boards"])
         if err == "ambiguous":
             return _result(test, "INCONCLUSIVE", reason="ambiguous_designator", expected=expected,
                            suggestion="指定 board 消除同名位号歧义")
+        if err == "board_not_found":
+            return _result(test, "INCONCLUSIVE", reason="board_not_found", expected=expected,
+                           actual={"board": target.get("board")}, suggestion="指定的板不存在或无法关联")
         if comp is None:
             results[side] = {"status": "missing", "raw": None}
             continue
@@ -466,11 +484,22 @@ def _assert_procurement_identity_consistent(test, ctx) -> dict:
         return _result(test, "FAIL", reason="component_missing")
     sp = rev["consistency"]["supplier_part"]
     mp = rev["consistency"]["manufacturer_part"]
-    expected = {"supplier_part_consistent": True, "manufacturer_part_consistent": True}
-    actual = {"supplier_part": sp, "manufacturer_part": mp, "procurement_risk": rev["procurement_risk"]}
+    residue = rev.get("binding_residue") or []
+    expected = {"supplier_part_consistent": True, "manufacturer_part_consistent": True,
+                "device_binding_consistent": True}
+    actual = {"supplier_part": sp, "manufacturer_part": mp, "procurement_risk": rev["procurement_risk"],
+              "binding_residue": residue, "effective_identity": rev.get("effective_identity"),
+              "binding_identity": rev.get("binding_identity")}
     if sp["status"] == "confirmed_inconsistent" or mp["status"] == "confirmed_inconsistent":
         return _result(test, "FAIL", reason="procurement_identity_inconsistent", expected=expected, actual=actual,
-                       suggestion="同步原理图与 PCB 的供应商编号/制造商型号")
+                       evidence=[{"kind": "procurement_identity", **c} for c in rev.get("identity_conflicts", [])],
+                       suggestion="同步原理图与 PCB 的供应商编号/制造商型号（实例采购身份跨文档不一致）")
+    # Project REAL TD-007：实例采购身份跨文档一致，但固定采购身份器件的库绑定仍残留旧件
+    # （T03/T06 首轮：官方 BOM 已新件、PARTTYPE/器件库仍旧）→ 真实绑定残留，不得 PASS。
+    if residue:
+        return _result(test, "FAIL", reason="device_binding_residue", expected=expected, actual=actual,
+                       evidence=[{"kind": "device_binding_residue", **c} for c in residue],
+                       suggestion="器件库绑定仍为旧采购身份（官方网表 PARTTYPE 残留），需重链接器件库或同步绑定")
     if sp["status"] == "missing" or mp["status"] == "missing":
         return _result(test, "INCONCLUSIVE", reason="procurement_identity_missing", expected=expected, actual=actual,
                        suggestion="采购身份缺失，需补充核实")
@@ -488,6 +517,7 @@ def _assert_procurement_spec_matches_design(test, ctx) -> dict:
     """
     from .material_snapshot import load_snapshot, lookup_part
     from .component_review import _effective_value, _find_comp
+    from .material_identity import effective_attr
     target = test.get("target", {})
     desig = target.get("designator")
     snap_path = test.get("material_snapshot")
@@ -500,19 +530,33 @@ def _assert_procurement_spec_matches_design(test, ctx) -> dict:
     except (ValueError, OSError) as exc:
         return _result(test, "ERROR", reason="material_snapshot_integrity", expected=expected,
                        actual={"error": str(exc)}, suggestion="物料快照哈希不符或不可读，验收阻断")
-    pcb_comp, _ = _find_comp(ctx["after_components"], desig, target.get("board"))
-    sch_comp, _ = _find_comp(ctx["after_sch_components"], desig, target.get("board"))
-    comp = pcb_comp or sch_comp
-    if comp is None:
-        return _result(test, "FAIL", reason="component_missing", expected=expected)
-    supplier = comp.get("supplier_part") or (sch_comp or {}).get("supplier_part")
-    manufacturer = comp.get("manufacturer_part") or (sch_comp or {}).get("manufacturer_part")
-    design_raw, _src = _effective_value(pcb_comp, ctx["devices"])
-    if design_raw is None:
+    board = target.get("board")
+    pcb_comp, pcb_err = _find_comp(ctx["after_components"], desig, board, ctx["boards"])
+    sch_comp, sch_err = _find_comp(ctx["after_sch_components"], desig, board, ctx["boards"])
+    # P0-4：明确指定的板不存在/无法可靠关联 → 不得回退全局对象，明确未决。
+    if board and "board_not_found" in (pcb_err, sch_err):
+        return _result(test, "INCONCLUSIVE", reason="board_not_found", expected=expected,
+                       actual={"board": board}, suggestion="指定的板不存在或无法关联，核实板名/UUID")
+    if pcb_err == "ambiguous" or sch_err == "ambiguous":
+        return _result(test, "INCONCLUSIVE", reason="ambiguous_designator", expected=expected,
+                       suggestion="指定 board 消除同名位号歧义")
+    # P0-2：PCB 对象存在时只用 PCB 侧有效身份——显式清空（官方 BOM 为空）不得用原理图字段补值；
+    # 仅当无 PCB 对象时才用原理图侧。TD-003：与身份断言共用统一多来源解析（独立 ATTR > 内嵌 > 器件库）。
+    if pcb_comp is not None:
+        supplier = effective_attr(pcb_comp, ctx["devices"], "supplier_part")
+        manufacturer = effective_attr(pcb_comp, ctx["devices"], "manufacturer_part")
+        design_raw, _src = _effective_value(pcb_comp, ctx["devices"])
+        identity_side = "pcb"
+    elif sch_comp is not None:
+        supplier = effective_attr(sch_comp, ctx["devices"], "supplier_part")
+        manufacturer = effective_attr(sch_comp, ctx["devices"], "manufacturer_part")
         design_raw, _src = _effective_value(sch_comp, ctx["devices"])
+        identity_side = "schematic"
+    else:
+        return _result(test, "FAIL", reason="component_missing", expected=expected)
     part = lookup_part(snap, supplier)
     actual = {"supplier_part": supplier, "manufacturer_part": manufacturer, "design_value": design_raw,
-              "trusted_part": part, "snapshot_sha256": snap.get("_verified_sha256")}
+              "identity_side": identity_side, "trusted_part": part, "snapshot_sha256": snap.get("_verified_sha256")}
     if part is None:
         return _result(test, "INCONCLUSIVE", reason="no_trusted_source_for_supplier", expected=expected,
                        actual=actual, suggestion=f"快照无 {supplier} 的权威记录，保持待核实")
@@ -587,6 +631,9 @@ def _assert_component_unchanged(test, ctx) -> dict:
     if err == "ambiguous":
         return _result(test, "INCONCLUSIVE", reason="ambiguous_designator",
                        actual={"candidates": [c.get("id") for c in cands]})
+    if err == "board_not_found":
+        return _result(test, "INCONCLUSIVE", reason="board_not_found",
+                       actual={"board": target.get("board")}, suggestion="指定的板不存在或无法关联")
     before, berr, _ = _before_component(ctx, target.get("designator"), target.get("board"))
     if before is None:
         return _result(test, "INCONCLUSIVE", reason="baseline_target_missing",
@@ -605,10 +652,43 @@ def _assert_component_unchanged(test, ctx) -> dict:
         "manufacturer_part": ("manufacturer_part",),
         "supplier_part": ("supplier_part",),
     }
+    # P0-3/R3：采购身份字段按「有效身份」比较。新增身份投影字段（effective_identity）不受 legacy 哈希覆盖，
+    # 必须由独立外部 full 锚绑定（或 before_ir 直接回归的可信输入）才能用于锁定；否则明确未决（防合法基线替换）。
+    from .material_identity import resolve_component_identity, _present
+    procurement_keys = {"value", "manufacturer_part", "supplier_part"}
+    after_eff = resolve_component_identity(after, ctx["devices"])["effective_identity"]
+    requested_proc = [k for f in fields for k in field_map.get(f, (f,)) if k in procurement_keys]
+    before_eff = None
+    if requested_proc:
+        if before.get("effective_identity") is not None:
+            # 新基线投影含有效身份：须受外部信任锚保护，否则不得据此判 PASS（防替换/删摘要/重算绕过）。
+            if not ctx.get("baseline_new_identity_trusted", False):
+                return _result(test, "INCONCLUSIVE", reason="baseline_full_anchor_required",
+                               expected={"fields": fields},
+                               actual={"procurement_fields": sorted(set(requested_proc)),
+                                       "note": "基线含新增有效采购身份，但规格未独立绑定 full_semantic_sha256，无法抗替换"},
+                               suggestion="规格须绑定基线 full_sha256（或 CLI --expect-full-sha256 / CI 独立持有），或用 before_ir 回归")
+            before_eff = before["effective_identity"]
+        else:
+            # 旧基线无有效身份投影：含独立采购值或内嵌 attrs 时可可靠重建（独立值受 legacy 哈希外部绑定）；
+            # 纯器件级/内嵌且旧投影未保留 → 证据不足，明确迁移未决（不得用旧哈希背书新增身份）。
+            has_indep = any(_present(before.get(k)) for k in procurement_keys)
+            has_embedded = isinstance(before.get("embedded_attrs"), dict)
+            if has_indep or has_embedded:
+                before_eff = resolve_component_identity(before, ctx["devices"])["effective_identity"]
+            else:
+                return _result(test, "INCONCLUSIVE", reason="baseline_migration_required",
+                               expected={"fields": fields},
+                               actual={"procurement_fields": sorted(set(requested_proc)),
+                                       "note": "旧基线语义投影未含有效采购身份且无独立/内嵌证据，无法核实采购锁定"},
+                               suggestion="旧基线证据不足：用新版 create_baseline 重建基线后再锁定采购身份")
     diffs = []
     for f in fields:
         for key in field_map.get(f, (f,)):
-            bv, av = before.get(key), after.get(key)
+            if key in procurement_keys:
+                bv, av = (before_eff or {}).get(key), after_eff.get(key)
+            else:
+                bv, av = before.get(key), after.get(key)
             if key in ("x_mm", "y_mm"):
                 changed = abs(float(av or 0) - float(bv or 0)) > GEOM_TOL_MM
             elif key == "angle":
@@ -778,6 +858,92 @@ def _assert_preserve_pad_net(test, ctx) -> dict:
                    suggestion="恢复焊盘原网络（若为 intentional 改名请更新 expected_net）")
 
 
+def _pad_nums_by_comp(pads: list[dict]) -> dict[str, set]:
+    out: dict[str, set] = {}
+    for p in pads:
+        cid = p.get("component_id")
+        if cid is None:
+            continue
+        out.setdefault(cid, set()).add(str(p.get("num")))
+    return out
+
+
+def _component_identity_key(c: dict) -> tuple:
+    """P0-4：物理对象身份 = (PCB 文档作用域, 图元 id)。绝不使用全局裸图元 id 作为跨板唯一身份
+    （不同 PCB 文档可共用同一图元 id，如 multiboard-scope 的 R6=0135d3aac1cad663）。
+    作用域优先 PCB 文档名（跨保存稳定且旧基线投影亦含），回退 PCB uuid / 板 uuid。"""
+    scope = c.get("pcb") or c.get("pcb_uuid") or c.get("board_uuid")
+    return (scope, c.get("id"))
+
+
+def _single_board(before: list[dict], after: list[dict]) -> bool:
+    bb = {c.get("board_uuid") for c in before if c.get("board_uuid")}
+    ab = {c.get("board_uuid") for c in after if c.get("board_uuid")}
+    return len(bb) <= 1 and len(ab) <= 1
+
+
+def _semantic_component_deletions(before, after, bpads, apads, allow_desig, allow_ids):
+    """TD-002 工程语义匹配：区分合法重建/换件、客户端重编号、真实删除、同名不同件与歧义。
+
+    存在性身份证据 = 同板 UUID + 同位号 + 同封装 + 同焊盘编号集合（物理封装与引脚布局）。
+    器件绑定/标称值/焊盘网络/采购身份的变化属「合法修改」，由 component_unchanged /
+    component_value_equals / preserve_pad_net / procurement 等独立断言判定，不在删除判定中吞掉。
+    唯一匹配→保留（含 id 重编号/换件）；无匹配→真实删除；同位号但封装/引脚不同→同名不同件删除；
+    多候选→歧义（不得通过）；按 id 排序 + 消费集保证顺序无关与数量守恒（删二建一可检出）。
+    """
+    before_pn = _pad_nums_by_comp(bpads)
+    after_pn = _pad_nums_by_comp(apads)
+    # P0-4：身份按 (文档/板, id) 限定，禁止全局裸 id 跨板借件。
+    after_keys = {_component_identity_key(ca) for ca in after}
+    single_board = _single_board(before, after)
+    consumed: set = set()
+    deleted: list[dict] = []
+    ambiguous: list[dict] = []
+    rebuilt: list[dict] = []
+    for cb in sorted(before, key=lambda c: str(c.get("id"))):
+        desig, bid, board = cb.get("designator"), cb.get("id"), cb.get("board_uuid")
+        if desig in allow_desig or bid in allow_ids:
+            continue
+        bkey = _component_identity_key(cb)
+        #  tier 1：原始对象身份（文档/板 + id）仍存在 → 直接保留。单板允许板 UUID 漂移（按 id）。
+        if (bid in {ca.get("id") for ca in after} if single_board else bkey in after_keys):
+            consumed.add(bkey)
+            continue
+        cands = [ca for ca in after if ca.get("designator") == desig
+                 and _component_identity_key(ca) not in consumed
+                 and (single_board or (cb.get("pcb") and ca.get("pcb") == cb.get("pcb"))
+                      or ca.get("board_uuid") == board)]
+
+        def _ident_match(ca):
+            # 封装身份：两侧均有 footprint_uuid 时以 uuid 为准（权威）；仅当 uuid 缺失才回退 title。
+            if cb.get("footprint_uuid") and ca.get("footprint_uuid"):
+                fp_ok = cb.get("footprint_uuid") == ca.get("footprint_uuid")
+            elif cb.get("footprint_title") and ca.get("footprint_title"):
+                fp_ok = cb.get("footprint_title") == ca.get("footprint_title")
+            else:
+                fp_ok = False
+            bpn, apn = before_pn.get(bid), after_pn.get(ca.get("id"))
+            pn_ok = (bpn == apn) if bpn else True   # 无焊盘信息时仅凭封装（有焊盘则须引脚布局一致）
+            return fp_ok and pn_ok
+
+        matched = [ca for ca in cands if _ident_match(ca)]
+        if len(matched) == 1:
+            consumed.add(_component_identity_key(matched[0]))
+            if matched[0].get("id") != bid:
+                rebuilt.append({"designator": desig, "before_id": bid, "after_id": matched[0].get("id"),
+                                "board_uuid": board})
+            continue
+        if len(matched) > 1:
+            ambiguous.append({"designator": desig, "object_id": bid, "board_uuid": board,
+                              "candidates": [m.get("id") for m in matched]})
+            continue
+        reason = "identity_changed" if cands else "missing"
+        deleted.append({"category": "components", "object_id": bid, "designator": desig,
+                        "reason": reason, "location": _location(cb),
+                        "candidates": [ca.get("id") for ca in cands]})
+    return deleted, ambiguous, rebuilt
+
+
 def _assert_no_unexpected_deletions(test, ctx) -> dict:
     if ctx["before_snapshot"] is None:
         return _result(test, "INCONCLUSIVE", reason="baseline_required")
@@ -785,34 +951,62 @@ def _assert_no_unexpected_deletions(test, ctx) -> dict:
     allow_desig = {a.get("designator") for a in allow if isinstance(a, dict) and a.get("designator")}
     allow_ids = {a.get("object_id") for a in allow if isinstance(a, dict) and a.get("object_id")}
     scope = test.get("scope", "components")
+    # TD-002：identity_mode=object_id（默认，保持既有物理图元 id 恒定语义）| semantic（工程语义匹配）。
+    identity_mode = test.get("identity_mode", "object_id")
     deleted = []
+    ambiguous = []
+    rebuilt = []
     if scope in ("components", "all"):
-        a_ids = {c.get("id") for c in ctx["after_components"]}
-        for c in ctx["before_components"]:
-            if c.get("id") not in a_ids:
-                if c.get("designator") in allow_desig or c.get("id") in allow_ids:
-                    continue
-                deleted.append({"category": "components", "object_id": c.get("id"),
-                                "designator": c.get("designator"), "location": _location(c)})
+        if identity_mode == "semantic":
+            deleted, ambiguous, rebuilt = _semantic_component_deletions(
+                ctx["before_components"], ctx["after_components"],
+                ctx["before_pads"], ctx["after_pads"], allow_desig, allow_ids)
+        else:
+            # P0-4：默认 object_id 模式保持物理 id 恒定语义，但身份按 (文档/板, id) 限定，
+            # 杜绝跨板共用图元 id 互相借件；单板允许板 UUID 漂移（按 id）。
+            after_comps = ctx["after_components"]
+            single_board = _single_board(ctx["before_components"], after_comps)
+            a_keys = {_component_identity_key(c) for c in after_comps}
+            a_ids = {c.get("id") for c in after_comps}
+            for c in ctx["before_components"]:
+                present = (c.get("id") in a_ids) if single_board else (_component_identity_key(c) in a_keys)
+                if not present:
+                    if c.get("designator") in allow_desig or c.get("id") in allow_ids:
+                        continue
+                    deleted.append({"category": "components", "object_id": c.get("id"),
+                                    "designator": c.get("designator"), "board_uuid": c.get("board_uuid"),
+                                    "location": _location(c)})
     if scope in ("pads", "all"):
-        a_pad_ids = {p.get("id") for p in ctx["after_pads"]}
+        # P0-4：焊盘身份按 (所属器件板, 焊盘 id) 限定，避免跨板共用图元 id 借件。
+        a_comp_board = {c.get("id"): c.get("board_uuid") for c in ctx["after_components"]}
+        b_comp_board = {c.get("id"): c.get("board_uuid") for c in ctx["before_components"]}
+        a_pad_keys = {(a_comp_board.get(p.get("component_id")), p.get("id")) for p in ctx["after_pads"]}
         for p in ctx["before_pads"]:
-            if p.get("id") not in a_pad_ids and p.get("id") not in allow_ids:
+            k = (b_comp_board.get(p.get("component_id")), p.get("id"))
+            if k not in a_pad_keys and p.get("id") not in allow_ids:
                 deleted.append({"category": "pads", "object_id": p.get("id"),
-                                "designator": p.get("component_designator")})
+                                "designator": p.get("component_designator"), "board_uuid": k[0]})
     if scope in ("tracks", "all"):
-        a_trk_ids = {t.get("id") for t in ctx["after_ir"].get("pcb", {}).get("tracks", [])}
+        # 走线身份按 (PCB 文档名, 走线 id) 限定，避免跨板共用图元 id 借件。
+        a_trk_keys = {(t.get("pcb"), t.get("id")) for t in ctx["after_ir"].get("pcb", {}).get("tracks", [])}
         for t in ctx["before_snapshot"].get("tracks", []):
-            if t.get("id") not in a_trk_ids and t.get("id") not in allow_ids:
+            k = (t.get("pcb"), t.get("id"))
+            if k not in a_trk_keys and t.get("id") not in allow_ids:
                 deleted.append({"category": "tracks", "object_id": t.get("id"), "net_name": t.get("net_name")})
     if deleted:
         loc = next((d["location"] for d in deleted if d.get("location")), {})
         return _result(test, "FAIL", reason="unexpected_deletions",
-                       expected={"allowed": sorted(allow_desig | allow_ids)},
-                       actual={"deleted": deleted}, location=loc,
+                       expected={"allowed": sorted(allow_desig | allow_ids), "identity_mode": identity_mode},
+                       actual={"deleted": deleted, "ambiguous": ambiguous, "rebuilt": rebuilt,
+                               "identity_mode": identity_mode}, location=loc,
                        suggestion="恢复被删除对象，或在 allow_deletions 显式授权")
+    if ambiguous:
+        return _result(test, "INCONCLUSIVE", reason="ambiguous_component_identity",
+                       expected={"identity_mode": identity_mode},
+                       actual={"ambiguous": ambiguous, "rebuilt": rebuilt, "identity_mode": identity_mode},
+                       suggestion="存在多个同位号同封装候选，无法唯一确定对象身份；指定板级作用域或消除重复位号")
     return _result(test, "PASS", reason="no_unexpected_deletions",
-                   actual={"checked_scope": scope})
+                   actual={"checked_scope": scope, "identity_mode": identity_mode, "rebuilt": rebuilt})
 
 
 def _assert_no_new_findings(test, ctx) -> dict:
@@ -824,6 +1018,10 @@ def _assert_no_new_findings(test, ctx) -> dict:
     a_cfg = (ctx["coverage"].get("effective_config") or {}).get("sha256")
     config_changed = b_cfg is not None and a_cfg is not None and b_cfg != a_cfg
     b_fids = {f.get("fid") for f in ctx["before_snapshot"].get("findings", [])}
+    # TD-001：客户端保存归一文件名大小写（MCU.esch2→mcu.esch2）会把同一既有问题误判新增。
+    # 匹配仅归一 fid 的文件路径段大小写；fid 本身与基线哈希不变。若基线存在仅大小写不同的
+    # 两个 fid（Linux 大小写敏感盘上可能为独立文档）→ 回退精确匹配，绝不合并独立文档。
+    b_match_keys, case_ambiguous = baseline_fid_match_keys([x for x in b_fids if isinstance(x, str)])
     after_findings = ctx["after_report"].get("findings", [])
     new = []
     for f in after_findings:
@@ -831,7 +1029,9 @@ def _assert_no_new_findings(test, ctx) -> dict:
             continue
         if rule_ids and f.get("rule_id") not in rule_ids:
             continue
-        if finding_fid(f) not in b_fids:
+        key = finding_fid(f) if case_ambiguous else finding_match_key(f)
+        baseline_keys = b_fids if case_ambiguous else b_match_keys
+        if key not in baseline_keys:
             new.append({"fid": finding_fid(f), "rule_id": f.get("rule_id"),
                         "severity": f.get("severity"), "designator": f.get("designator"),
                         "message": f.get("message")})
@@ -848,14 +1048,18 @@ def _assert_no_new_findings(test, ctx) -> dict:
                        suggestion="重新启用依赖规则后再验收")
     if new:
         return _result(test, "FAIL", reason="new_findings", expected={"no_new_in_severity": sorted(severities)},
-                       actual={"new": new, "config_changed": config_changed},
+                       actual={"new": new, "config_changed": config_changed,
+                               "file_case_ambiguous": case_ambiguous,
+                               "matching": "exact" if case_ambiguous else "file_case_normalized"},
                        suggestion="消除新增问题")
     if config_changed:
         return _result(test, "INCONCLUSIVE", reason="config_changed",
                        actual={"before_sha256": b_cfg, "after_sha256": a_cfg},
                        suggestion="配置不一致，需说明影响后重新验收")
     return _result(test, "PASS", reason="no_new_findings",
-                   actual={"new_count": 0, "config_changed": False})
+                   actual={"new_count": 0, "config_changed": False,
+                           "file_case_ambiguous": case_ambiguous,
+                           "matching": "exact" if case_ambiguous else "file_case_normalized"})
 
 
 def _resolve_pad(pads, components, endpoint, boards):
@@ -1001,9 +1205,11 @@ def _build_context(
         before_snapshot = baseline.get("snapshot")
     else:
         before_snapshot = None
-    boards = (before_snapshot or {}).get("boards") or [
-        {"uuid": d.get("board_uuid"), "title": d.get("title")} for d in after_ir.get("pcb", {}).get("documents", [])
-    ]
+    # P0-4：板登记统一含 PCB 文档 uuid / PCB 文档名 / 板 uuid，供准确解析板指定符。
+    boards = [
+        {"uuid": d.get("uuid"), "title": d.get("title"), "board_uuid": d.get("board_uuid")}
+        for d in after_ir.get("pcb", {}).get("documents", [])
+    ] or (before_snapshot or {}).get("boards") or []
     return {
         "after_ir": after_ir,
         "after_components": after_ir.get("pcb", {}).get("components", []),
@@ -1032,6 +1238,7 @@ def run_design_tests(
     config_path: str | None = None,
     baseline_path: str | Path | None = None,
     expected_baseline_sha256: str | None = None,
+    expected_baseline_full_sha256: str | None = None,
 ) -> dict[str, Any]:
     """执行声明式设计测试，返回结构化结果（含聚合状态与退出码）。"""
     ok, errors = validate_spec(spec)
@@ -1050,9 +1257,16 @@ def run_design_tests(
     # 返回 ERROR + 非零退出码，strict=false 也不得判 PASS。绝不修改/重生成基线。
     binding = spec.get("baseline") or {}
     bound_sha = expected_baseline_sha256 or binding.get("sha256")
+    bound_full_sha = expected_baseline_full_sha256 or binding.get("full_sha256")
     trust_errors, trust_info = _check_baseline_trust(
-        baseline, ctx["before_snapshot"], bound_sha, before_ir_provided=before_ir is not None
+        baseline, ctx["before_snapshot"], bound_sha, before_ir_provided=before_ir is not None,
+        expected_full_sha256=bound_full_sha,
     )
+    # R3 P0：新增身份是否受外部信任锚保护（before_ir 直接回归视为可信输入；存储基线文件须独立 full 锚）。
+    ctx["baseline_new_identity_trusted"] = (
+        before_ir is not None or trust_info.get("new_identity_externally_bound", False)
+    )
+    ctx["baseline_has_new_identity"] = trust_info.get("has_new_identity_fields", False)
     if trust_errors:
         blocked = [
             _result(t, "ERROR", reason="baseline_integrity_blocked",
@@ -1100,25 +1314,37 @@ def run_design_tests(
 
 def _check_baseline_trust(
     baseline: dict | None, before_snapshot: dict | None, bound_sha: str | None,
-    *, before_ir_provided: bool,
+    *, before_ir_provided: bool, expected_full_sha256: str | None = None,
 ) -> tuple[list[str], dict[str, Any]]:
     """集中式基线信任校验：完整性（内容哈希 vs 登记值）+ 绑定（vs 规格/CI 预期摘要）。
 
-    - 基线存在时校验其完整性与绑定（覆盖 test 模式与篡改反例）。
-    - regression 直接传 before_ir 时，对有明确绑定的规格校验 before 快照哈希。
+    - 基线存在时校验其完整性与绑定（覆盖 test 模式与篡改反例）；新增身份须独立 full 锚绑定（R3 P0）。
+    - regression 直接传 before_ir 时，对有明确绑定的规格校验 before 快照 legacy/full 哈希。
     - 有绑定摘要却无基线且无 before_ir → 无法校验 → 阻断。
     """
     errors: list[str] = []
     info: dict[str, Any] = {}
     if baseline is not None:
-        integ = verify_baseline_integrity(baseline, expected_sha256=bound_sha)
+        integ = verify_baseline_integrity(baseline, expected_sha256=bound_sha,
+                                          expected_full_sha256=expected_full_sha256)
         info["baseline_integrity"] = integ
+        info["has_new_identity_fields"] = integ.get("has_new_identity_fields", False)
+        info["new_identity_externally_bound"] = integ.get("new_identity_externally_bound", False)
         errors.extend(integ["errors"])
-    if bound_sha and before_ir_provided and before_snapshot is not None:
-        actual = semantic_sha256(before_snapshot)
-        info["before_snapshot_sha256"] = actual
-        if actual != bound_sha:
-            errors.append("before_snapshot_binding_mismatch")
+    if before_ir_provided and before_snapshot is not None:
+        if bound_sha:
+            actual = semantic_sha256(before_snapshot)
+            info["before_snapshot_sha256"] = actual
+            if actual != bound_sha:
+                errors.append("before_snapshot_binding_mismatch")
+        if expected_full_sha256:
+            actual_full = full_semantic_sha256(before_snapshot)
+            info["before_snapshot_full_sha256"] = actual_full
+            if actual_full != expected_full_sha256:
+                errors.append("before_snapshot_full_binding_mismatch")
+            info["new_identity_externally_bound"] = (actual_full == expected_full_sha256)
+        info["has_new_identity_fields"] = info.get("has_new_identity_fields", False) or \
+            any("effective_identity" in c or "pcb_uuid" in c for c in before_snapshot.get("components", []) if isinstance(c, dict))
     if bound_sha and baseline is None and not before_ir_provided:
         errors.append("binding_without_baseline")
     return errors, info
@@ -1161,6 +1387,7 @@ def _aggregate(results, *, strict, baseline_warnings, coverage, after_report) ->
 def generate_candidate_tests(
     ir: dict[str, Any], *, designators: list[str] | None = None,
     locks: list[str] | None = None, baseline_sha: str | None = None, baseline_file: str = "baseline.json",
+    baseline_full_sha: str | None = None,
 ) -> dict[str, Any]:
     """从真实工程生成基础回归测试模板。locks 可选 position/footprint/value/no_delete。"""
     locks = locks or ["position", "no_delete"]
@@ -1193,4 +1420,7 @@ def generate_candidate_tests(
     spec: dict[str, Any] = {"schema_version": SPEC_SCHEMA, "project": ir.get("project", {}).get("name"), "tests": tests}
     if baseline_sha:
         spec["baseline"] = {"file": baseline_file, "sha256": baseline_sha}
+        # R3 P0：自动生成的规格须携带新增身份的独立外部绑定（full_semantic_sha256），抗合法基线替换。
+        if baseline_full_sha:
+            spec["baseline"]["full_sha256"] = baseline_full_sha
     return spec

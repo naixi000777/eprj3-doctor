@@ -30,6 +30,59 @@ def _badge(status: str) -> str:
     return f'<span class="badge" style="color:{color};border-color:{color}">{_e(status)} · {_e(label)}</span>'
 
 
+# 设计测试 reason 的准确中文展示（含 v2 基线信任/迁移语义）；原始 reason 仍保留供机器核对。
+_REASON_ZH = {
+    "baseline_full_anchor_required": "迁移未决：规格未独立绑定基线完整摘要（full_sha256），新增采购身份无法抗替换",
+    "baseline_migration_required": "迁移未决：旧基线证据不足，需按新版重建基线后再锁定采购身份",
+    "full_binding_sha256_mismatch": "阻断：外部完整锚（full_sha256）与基线完整摘要不匹配",
+    "baseline_integrity_blocked": "阻断：基线完整性/绑定校验失败",
+    "device_binding_residue": "器件库绑定仍残留旧采购身份（需重链接器件库或同步绑定）",
+    "board_association_unknown": "板级关联不明对象未参与比较",
+    "procurement_identity_inconsistent": "采购身份跨文档不一致",
+    "procurement_identity_missing": "采购身份缺失，需补充核实",
+    "sch_pcb_value_inconsistent": "原理图与 PCB 标称值不一致",
+    "sch_pcb_value_unverified": "标称值无法核实（缺失/身份歧义）",
+}
+_MIGRATION_REASONS = {"baseline_full_anchor_required", "baseline_migration_required"}
+
+
+def _reason_zh(reason: str) -> str:
+    return _REASON_ZH.get(reason, "")
+
+
+def _baseline_binding_html(spec: dict | None, result: dict) -> str:
+    """基线绑定与信任状态（v2 schema / full_semantic_sha256 可见；准确反映绑定状态）。"""
+    binding = (spec or {}).get("baseline") or {}
+    legacy = binding.get("sha256")
+    full = binding.get("full_sha256")
+    rows = [
+        f'<tr><td class="k">基线文件</td><td class="mono">{_e(binding.get("file") or "未绑定")}</td></tr>',
+        f'<tr><td class="k">legacy 语义锚 sha256</td><td class="mono">{_e(legacy or "未绑定")}</td></tr>',
+        f'<tr><td class="k">完整锚 full_sha256（v2）</td><td class="mono">{_e(full or "未绑定")}</td></tr>',
+    ]
+    state = "完整锚已绑定（覆盖有效采购身份/pcb_uuid，抗合法基线替换）" if full else \
+        "仅 legacy 锚：新增采购身份须独立完整锚或 before 工程回归，否则相关锁定迁移未决"
+    rows.append(f'<tr><td class="k">绑定状态</td><td>{_e(state)}</td></tr>')
+    integ = result.get("baseline_integrity") or {}
+    if integ:
+        rows.append(f'<tr><td class="k">登记完整摘要</td><td class="mono">{_e(integ.get("registered_full_sha256") or "—")}</td></tr>')
+        rows.append(f'<tr><td class="k">重算完整摘要</td><td class="mono">{_e(integ.get("recomputed_full_sha256") or "—")}</td></tr>')
+        rows.append(f'<tr><td class="k">新增身份外部绑定</td><td>{_e(str(integ.get("new_identity_externally_bound", False)))}</td></tr>')
+    errs = result.get("baseline_trust_errors") or result.get("baseline_warnings") or []
+    err_html = ""
+    if errs:
+        err_html = '<div class="sugg" style="color:#f85149">信任/完整性错误：' + \
+            "；".join(_e(e) + (f"（{_reason_zh(e)}）" if _reason_zh(e) else "") for e in errs) + "</div>"
+    mig = [t for t in result.get("results", []) if t.get("reason") in _MIGRATION_REASONS]
+    mig_html = ""
+    if mig:
+        mig_html = ('<div class="sugg" style="color:#d29922">⚠ 迁移未决：'
+                    f'{len(mig)} 项断言因旧规格/旧基线缺少完整锚或证据不足而暂无法判定采购锁定；'
+                    '请绑定基线 full_sha256（或 CLI --expect-full-sha256 / CI 独立持有），或用新版重建基线 / before 工程回归。</div>')
+    return ('<h2>基线绑定与信任状态</h2>'
+            f'<table class="kv">{"".join(rows)}</table>{err_html}{mig_html}')
+
+
 def _fmt(v: Any) -> str:
     if v is None:
         return "—"
@@ -142,7 +195,7 @@ def _result_card(r: dict) -> str:
     return (
         f'<div class="card" style="border-left:3px solid {color}">'
         f'<div class="card-head">{_badge(r.get("status",""))} <b>{_e(r.get("id",""))}</b> · {_e(r.get("assertion",""))} · 目标 {_e(r.get("target",""))}</div>'
-        f'<div class="reason">{_e(r.get("reason",""))}</div>'
+        f'<div class="reason">{_e(r.get("reason",""))}{(" · " + _reason_zh(r.get("reason",""))) if _reason_zh(r.get("reason","")) else ""}</div>'
         f'{table}'
         f'{loc_html}{ev_html}{sugg_html}'
         f'</div>'
@@ -204,7 +257,7 @@ def render_design_test_html(
     rows = "".join(
         f'<tr><td class="mono">{_e(t.get("id",""))}</td><td>{_e(t.get("name") or t.get("assertion",""))}</td>'
         f'<td class="mono">{_e(t.get("assertion",""))}</td><td class="mono">{_e(t.get("target",""))}</td>'
-        f'<td>{_badge(t.get("status",""))}</td><td class="mono">{_e(t.get("reason",""))}</td></tr>'
+        f'<td>{_badge(t.get("status",""))}</td><td class="mono">{_e(t.get("reason",""))}{(" · " + _reason_zh(t.get("reason",""))) if _reason_zh(t.get("reason","")) else ""}</td></tr>'
         for t in results
     )
     results_table = f'<table><tr><th>ID</th><th>名称</th><th>断言</th><th>目标</th><th>状态</th><th>原因</th></tr>{rows}</table>'
@@ -238,7 +291,7 @@ def render_design_test_html(
             '未覆盖铺铜/ARC 复杂几何/装配外形。橙色虚线=基线原始位置，红色箭头=位移向量。所有判定来自后端确定性逻辑。</p>'
         )
 
-    payload = {"result": r, "spec": spec}
+    payload = {"kind": "design_test", "result": r, "spec": spec}
     json_embed = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
     return f"""<!DOCTYPE html>
@@ -250,6 +303,7 @@ def render_design_test_html(
 <div class="sub">工程：{_e(project)} · 生成：{_e(generated)} · 工具 v{_e(__version__)} · 覆盖 {_e(r.get('coverage_status','—'))}</div>
 <div style="margin:14px 0">总体判定：{_badge(overall)} <span class="sub">退出码 {_e(r.get('exit_code','—'))}</span></div>
 <div class="cards">{stats}</div>
+{_baseline_binding_html(spec, r)}
 <h2>设计测试结果</h2>
 {results_table}
 {f'<h2>失败 / 未知详情</h2>{detail_cards}' if detail_cards else ''}
@@ -257,6 +311,95 @@ def render_design_test_html(
 <footer>
 本报告由 EPRJ3 Doctor Studio RC3 确定性引擎生成，模型输出不参与 PASS/FAIL 判定。<br>
 机器可读结果见嵌入 JSON（&lt;script type="application/json"&gt;）。#嘉立创EDA AI生态热身赛
+</footer>
+<script type="application/json" id="eprj3-result">{json_embed}</script>
+</div></body></html>"""
+
+
+def render_inspection_html(
+    report: dict[str, Any],
+    coverage: dict[str, Any],
+    *,
+    before_ir: dict | None = None,
+    title: str = "EPRJ3 Doctor 工程体检报告",
+) -> str:
+    """无测试规格时的真实体检报告（rc3-win2 P0-3）。
+
+    含工程信息、问题明细（严重度/规则/位号/网络/文件行号/坐标）、规则覆盖与执行状态、
+    PCB 简图定位；设计测试单列「未运行（未提供规格）」，不伪造设计 PASS/ERROR。
+    机器可读 payload 以 <script type="application/json" id="eprj3-result"> 嵌入。
+    """
+    from .html_report import _findings_table
+
+    summary = report.get("summary", {})
+    findings = report.get("findings", [])
+    project = (before_ir or {}).get("project", {}).get("name") or report.get("project", {}).get("name", "未知工程")
+    generated = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    passed = summary.get("passed", False)
+    concl_badge = _badge("PASS" if passed else "FAIL")
+    cov_status = coverage.get("coverage_status", "—")
+
+    stats = "".join(
+        f'<div class="stat"><div class="n" style="color:{color}">{summary.get(key, 0)}</div><div class="l">{label}</div></div>'
+        for label, key, color in (("错误", "error", "#f85149"), ("警告", "warning", "#d2a8ff"),
+                                  ("提示", "info", "#8b949e"), ("问题总数", "total_findings", "#e6edf3"))
+    )
+
+    rules = coverage.get("rules", {})
+    _RSTAT = {"executed": ("已执行", "#8b949e"), "disabled": ("禁用", "#f0883e"),
+              "na": ("不适用", "#8b949e"), "skipped": ("跳过", "#8b949e")}
+    rule_rows = "".join(
+        f'<tr><td class="mono">{_e(v.get("rule_id") or k)}</td><td>{_e(k)}</td>'
+        f'<td><span class="badge" style="color:{_RSTAT.get(v.get("status"), (v.get("status"), "#8b949e"))[1]};'
+        f'border-color:{_RSTAT.get(v.get("status"), (v.get("status"), "#8b949e"))[1]}">'
+        f'{_e(_RSTAT.get(v.get("status"), (v.get("status") or "—", "#8b949e"))[0])}</span></td></tr>'
+        for k, v in rules.items()
+    )
+    executed = sum(1 for v in rules.values() if v.get("status") == "executed")
+
+    bounds = _bounds([before_ir])
+    svg_html = ""
+    if bounds and before_ir:
+        hl = {str((f.get("location") or {}).get("object_id")) for f in findings
+              if (f.get("location") or {}).get("object_id")}
+        svg_html = (f'<h2>PCB 简图与问题定位</h2><div class="svg-row"><div class="svg-panel">'
+                    f'<h3>当前工程（红点=问题对象）</h3>{_pcb_svg(before_ir, bounds, highlight=hl)}</div></div>'
+                    f'<p class="note">简图声明：绘制真实板框/焊盘/LINE 走线/过孔/位号锚点；器件外形为焊盘推导包围盒，'
+                    f'未覆盖铺铜/ARC 复杂几何。所有判定来自后端确定性规则引擎。</p>')
+
+    payload = {"kind": "inspection", "inspection": report, "coverage": coverage,
+               "design_tests": {"status": "not_run", "reason": "no_spec_provided"}}
+    json_embed = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{_e(title)}</title><style>{_CSS}
+.muted{{color:#8b949e}}
+</style></head>
+<body><div class="wrap">
+<h1>{_e(title)}</h1>
+<div class="sub">工程：{_e(project)} · 生成：{_e(generated)} · 工具 v{_e(__version__)} · 覆盖 {_e(cov_status)}</div>
+<div style="margin:14px 0">体检结论：{concl_badge} <span class="sub">error=0 判 PASS；结论来自真实 findings，非规则执行数</span></div>
+<div class="cards">{stats}</div>
+<h2>问题明细（与同配置 CLI 一致）</h2>
+{_findings_table(findings, "当前工程无体检问题（error/warning/info 均为 0）")}
+<h2>解析覆盖与规则执行状态</h2>
+<div class="cards">
+<div class="stat"><div class="n">{_e(cov_status)}</div><div class="l">覆盖状态</div></div>
+<div class="stat"><div class="n">{coverage.get('documents_parsed', 0)}/{coverage.get('documents_discovered', 0)}</div><div class="l">文档解析</div></div>
+<div class="stat"><div class="n">{executed}/{len(rules)}</div><div class="l">规则执行</div></div>
+</div>
+<p class="note">「已执行」仅表示规则跑过，不等于体检通过；禁用/不适用项不计为通过。体检结论以上方问题明细为准。</p>
+<table><tr><th>规则</th><th>名称</th><th>执行状态</th></tr>{rule_rows}</table>
+{svg_html}
+<h2>设计测试</h2>
+<div class="card"><div class="card-head"><span class="badge" style="color:#8b949e;border-color:#8b949e">未运行 · NOT RUN</span></div>
+<div class="reason">no_spec_provided</div>
+<div class="loc">未提供测试规格（--spec）。本报告仅覆盖工程体检；设计测试需另行提供规格后运行，不在此伪造 PASS/ERROR。</div></div>
+<footer>
+本报告由 EPRJ3 Doctor Studio RC3 确定性引擎生成，模型输出不参与判定。<br>
+机器可读结果见嵌入 JSON（&lt;script type="application/json" id="eprj3-result"&gt;）。#嘉立创EDA AI生态热身赛
 </footer>
 <script type="application/json" id="eprj3-result">{json_embed}</script>
 </div></body></html>"""

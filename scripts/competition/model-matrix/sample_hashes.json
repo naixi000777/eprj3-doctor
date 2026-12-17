@@ -1,0 +1,558 @@
+{
+  "algo": "sha256",
+  "generated_at": "2026-12-16T21:54:25+00:00",
+  "spec_version": "1.0.0",
+  "tasks": {
+    "M1": {
+      "fixture": "good-board",
+      "project_root": "tests/fixtures/good-board/project",
+      "tier": "matrix_counting",
+      "counting": true,
+      "files": [
+        {
+          "path": "eprj3-example.eprj3",
+          "sha256": "ffa09628574487bf78e8df9b7921747dac331d4d0c183cd1f919b68767d5d3cf",
+          "bytes": 3246
+        },
+        {
+          "path": "eprj3-intro.md",
+          "sha256": "749e8ddf77d7a44c0ff3ad2f57faea974ed421b05102fd99777524651ef8ecc7",
+          "bytes": 5975
+        },
+        {
+          "path": "panel/Panel1.epan2",
+          "sha256": "11e2927b0db1549ff1932fd4190945c54d0037ef8eaf79d4f3f4b636bf10d120",
+          "bytes": 2927
+        },
+        {
+          "path": "pcb/PCB1.epcb2",
+          "sha256": "1677ee414708664f24042834c198720596552db914db84eb6ede23cc14b973b2",
+          "bytes": 132020
+        },
+        {
+          "path": "sch/Schematic1/P1.esch2",
+          "sha256": "dd90ff6c46cad93f7edcccb9d7818d568a7eefed48a5c01832510964e513ef7b",
+          "bytes": 147710
+        },
+        {
+          "path": "sch/Schematic1/P2.esch2",
+          "sha256": "c2e40ca68392bc482f2563d717a16cf9949cce413b0b3ce72b1f32747fd6aa1d",
+          "bytes": 148089
+        },
+        {
+          "path": "sch/Schematic1/P3.esch2",
+          "sha256": "a3cb1dd4b2bcbc68853468bef316cbbc1b353fce10c9d5b9fa1d15f71df6db22",
+          "bytes": 148092
+        },
+        {
+          "path": "sch/Schematic1/schematic1.ecfg",
+          "sha256": "4ac90e90f4da3d3515f2de7f9addba98ab4249528a0cb6c1c57255cd2666e72b",
+          "bytes": 767
+        },
+        {
+          "path": "sch/Schematic1/Schematic1.evar",
+          "sha256": "3ff0c1d813f7ba5d2d09b8360ff8c6f9320b2d3ef549f0ddd4f08141d35da799",
+          "bytes": 1703
+        },
+        {
+          "path": "sch/Simulation1/Simulation1.ecfg",
+          "sha256": "cee0e89f555f6310bc7329b3eac5f1749ca0eb1ebebef6fea8864e661806b1d5",
+          "bytes": 281
+        },
+        {
+          "path": "sch/Simulation1/Simulide1.esch2",
+          "sha256": "b3c269867199a9ddc860437709db61b5656491c68a82ad670adcbccf99d90970",
+          "bytes": 108115
+        },
+        {
+          "path": "sch/Simulation2/NGspice1.esch2",
+          "sha256": "628f7a9cc00188b622eb8e6e90ed38e2d18839e9d5fdd32b424ca8e457536456",
+          "bytes": 109880
+        },
+        {
+          "path": "sch/Simulation2/Simulation2.ecfg",
+          "sha256": "c6b7e1fb573ca658249b39d98848d9415afcb21c8726d5cb7639611fcc041230",
+          "bytes": 281
+        }
+      ],
+      "file_count": 13,
+      "files_sha256": "aa0e03044d3be24f167bcc79355d38f7449454a713dad252ef2bf8b44ea56a3c",
+      "recipe": null,
+      "recipe_sha256": null,
+      "sample_sha256": "64f6c96dc4381b12746f489273614d82bcc27c24e607b40613c7743378afd998"
+    },
+    "M2": {
+      "fixture": "sch-pcb-mismatch",
+      "project_root": "tests/fixtures/sch-pcb-mismatch/project",
+      "tier": "matrix_counting",
+      "counting": true,
+      "files": [
+        {
+          "path": "eprj3-example.eprj3",
+          "sha256": "ffa09628574487bf78e8df9b7921747dac331d4d0c183cd1f919b68767d5d3cf",
+          "bytes": 3246
+        },
+        {
+          "path": "eprj3-intro.md",
+          "sha256": "749e8ddf77d7a44c0ff3ad2f57faea974ed421b05102fd99777524651ef8ecc7",
+          "bytes": 5975
+        },
+        {
+          "path": "panel/Panel1.epan2",
+          "sha256": "11e2927b0db1549ff1932fd4190945c54d0037ef8eaf79d4f3f4b636bf10d120",
+          "bytes": 2927
+        },
+        {
+          "path": "pcb/PCB1.epcb2",
+          "sha256": "596746ba18e12fc83f16ef85f8b7e9493c91cbf518aeb194ea99f63389d856ab",
+          "bytes": 132021
+        },
+        {
+          "path": "sch/Schematic1/P1.esch2",
+          "sha256": "dd90ff6c46cad93f7edcccb9d7818d568a7eefed48a5c01832510964e513ef7b",
+          "bytes": 147710
+        },
+        {
+          "path": "sch/Schematic1/P2.esch2",
+          "sha256": "c2e40ca68392bc482f2563d717a16cf9949cce413b0b3ce72b1f32747fd6aa1d",
+          "bytes": 148089
+        },
+        {
+          "path": "sch/Schematic1/P3.esch2",
+          "sha256": "a3cb1dd4b2bcbc68853468bef316cbbc1b353fce10c9d5b9fa1d15f71df6db22",
+          "bytes": 148092
+        },
+        {
+          "path": "sch/Schematic1/schematic1.ecfg",
+          "sha256": "4ac90e90f4da3d3515f2de7f9addba98ab4249528a0cb6c1c57255cd2666e72b",
+          "bytes": 767
+        },
+        {
+          "path": "sch/Schematic1/Schematic1.evar",
+          "sha256": "3ff0c1d813f7ba5d2d09b8360ff8c6f9320b2d3ef549f0ddd4f08141d35da799",
+          "bytes": 1703
+        },
+        {
+          "path": "sch/Simulation1/Simulation1.ecfg",
+          "sha256": "cee0e89f555f6310bc7329b3eac5f1749ca0eb1ebebef6fea8864e661806b1d5",
+          "bytes": 281
+        },
+        {
+          "path": "sch/Simulation1/Simulide1.esch2",
+          "sha256": "b3c269867199a9ddc860437709db61b5656491c68a82ad670adcbccf99d90970",
+          "bytes": 108115
+        },
+        {
+          "path": "sch/Simulation2/NGspice1.esch2",
+          "sha256": "628f7a9cc00188b622eb8e6e90ed38e2d18839e9d5fdd32b424ca8e457536456",
+          "bytes": 109880
+        },
+        {
+          "path": "sch/Simulation2/Simulation2.ecfg",
+          "sha256": "c6b7e1fb573ca658249b39d98848d9415afcb21c8726d5cb7639611fcc041230",
+          "bytes": 281
+        }
+      ],
+      "file_count": 13,
+      "files_sha256": "9be063a9f0cfb639e35c16f044fb02f5da8c9069333d6c63a8983ded119ae072",
+      "recipe": null,
+      "recipe_sha256": null,
+      "sample_sha256": "33de4621e8d0b52c80dbde74fc6a2a87cc46f8a59263fc259f8d5909111f1786"
+    },
+    "M3": {
+      "fixture": "client-native-minimal",
+      "project_root": "tests/fixtures/client-native-minimal/project",
+      "tier": "matrix_counting",
+      "counting": true,
+      "files": [
+        {
+          "path": "eprj3-intro.md",
+          "sha256": "562c143f175d6d8f86f9566f28444a5154caa9d4c01ee4d57eea092910486c5f",
+          "bytes": 5831
+        },
+        {
+          "path": "panel/panel1.epan2",
+          "sha256": "9017a9c897b39de76b594d9836434d07964274f0f040542ee2cfb526889e7c99",
+          "bytes": 269
+        },
+        {
+          "path": "pcb/pcb1.epcb2",
+          "sha256": "a243b3bbec81c1ef950ac404b9f72d7d214acc4d5428a86470ec5c5690dcc8fd",
+          "bytes": 32954
+        },
+        {
+          "path": "sch/Schematic1/p1.esch2",
+          "sha256": "ad527f0e4b2dde093b26d4701e154af0c8705cb4de211c055a560aec758475f6",
+          "bytes": 98901
+        },
+        {
+          "path": "sch/Schematic1/schematic1.ecfg",
+          "sha256": "fac42086822303771cdcb6636602bfa6ebde7f409f66c8bcc68e9ee1c3e4f38b",
+          "bytes": 306
+        },
+        {
+          "path": "xcheck eprj3-xcheck-1797397237884.eprj3",
+          "sha256": "e7645029a2ab87e61f26833eff7976c01a1bda7113a67e0b1e55ac01d0de29e4",
+          "bytes": 2490
+        }
+      ],
+      "file_count": 6,
+      "files_sha256": "0a17d05144050c63291384484890ba1026887da02adc6439c75c3f055082fc2f",
+      "recipe": null,
+      "recipe_sha256": null,
+      "sample_sha256": "4d72fa7321a7cfae81825bb640ecda88837e99d70b4613f610417f83dd221ccc"
+    },
+    "M4": {
+      "fixture": "silk-over-pad",
+      "project_root": "tests/fixtures/silk-over-pad/project",
+      "tier": "matrix_counting",
+      "counting": true,
+      "files": [
+        {
+          "path": "eprj3-example.eprj3",
+          "sha256": "ffa09628574487bf78e8df9b7921747dac331d4d0c183cd1f919b68767d5d3cf",
+          "bytes": 3246
+        },
+        {
+          "path": "eprj3-intro.md",
+          "sha256": "749e8ddf77d7a44c0ff3ad2f57faea974ed421b05102fd99777524651ef8ecc7",
+          "bytes": 5975
+        },
+        {
+          "path": "panel/Panel1.epan2",
+          "sha256": "11e2927b0db1549ff1932fd4190945c54d0037ef8eaf79d4f3f4b636bf10d120",
+          "bytes": 2927
+        },
+        {
+          "path": "pcb/PCB1.epcb2",
+          "sha256": "fb74487c9be8b4a3f0b04164e525856c3484994e44b0174860b6d7c50e7b996c",
+          "bytes": 132018
+        },
+        {
+          "path": "sch/Schematic1/P1.esch2",
+          "sha256": "dd90ff6c46cad93f7edcccb9d7818d568a7eefed48a5c01832510964e513ef7b",
+          "bytes": 147710
+        },
+        {
+          "path": "sch/Schematic1/P2.esch2",
+          "sha256": "c2e40ca68392bc482f2563d717a16cf9949cce413b0b3ce72b1f32747fd6aa1d",
+          "bytes": 148089
+        },
+        {
+          "path": "sch/Schematic1/P3.esch2",
+          "sha256": "a3cb1dd4b2bcbc68853468bef316cbbc1b353fce10c9d5b9fa1d15f71df6db22",
+          "bytes": 148092
+        },
+        {
+          "path": "sch/Schematic1/schematic1.ecfg",
+          "sha256": "4ac90e90f4da3d3515f2de7f9addba98ab4249528a0cb6c1c57255cd2666e72b",
+          "bytes": 767
+        },
+        {
+          "path": "sch/Schematic1/Schematic1.evar",
+          "sha256": "3ff0c1d813f7ba5d2d09b8360ff8c6f9320b2d3ef549f0ddd4f08141d35da799",
+          "bytes": 1703
+        },
+        {
+          "path": "sch/Simulation1/Simulation1.ecfg",
+          "sha256": "cee0e89f555f6310bc7329b3eac5f1749ca0eb1ebebef6fea8864e661806b1d5",
+          "bytes": 281
+        },
+        {
+          "path": "sch/Simulation1/Simulide1.esch2",
+          "sha256": "b3c269867199a9ddc860437709db61b5656491c68a82ad670adcbccf99d90970",
+          "bytes": 108115
+        },
+        {
+          "path": "sch/Simulation2/NGspice1.esch2",
+          "sha256": "628f7a9cc00188b622eb8e6e90ed38e2d18839e9d5fdd32b424ca8e457536456",
+          "bytes": 109880
+        },
+        {
+          "path": "sch/Simulation2/Simulation2.ecfg",
+          "sha256": "c6b7e1fb573ca658249b39d98848d9415afcb21c8726d5cb7639611fcc041230",
+          "bytes": 281
+        }
+      ],
+      "file_count": 13,
+      "files_sha256": "4c6685aedc60bb2eb84ccaaf27a9aba41c02671b24554190b052b43f48e483bf",
+      "recipe": null,
+      "recipe_sha256": null,
+      "sample_sha256": "0799ad0f12e89f939f13e32d22e606a52460f1eba45d77edbcaec48cecc716d7"
+    },
+    "C1": {
+      "fixture": "silk-over-pad",
+      "project_root": "tests/fixtures/silk-over-pad/project",
+      "tier": "capability_anchor",
+      "counting": false,
+      "files": [
+        {
+          "path": "eprj3-example.eprj3",
+          "sha256": "ffa09628574487bf78e8df9b7921747dac331d4d0c183cd1f919b68767d5d3cf",
+          "bytes": 3246
+        },
+        {
+          "path": "eprj3-intro.md",
+          "sha256": "749e8ddf77d7a44c0ff3ad2f57faea974ed421b05102fd99777524651ef8ecc7",
+          "bytes": 5975
+        },
+        {
+          "path": "panel/Panel1.epan2",
+          "sha256": "11e2927b0db1549ff1932fd4190945c54d0037ef8eaf79d4f3f4b636bf10d120",
+          "bytes": 2927
+        },
+        {
+          "path": "pcb/PCB1.epcb2",
+          "sha256": "fb74487c9be8b4a3f0b04164e525856c3484994e44b0174860b6d7c50e7b996c",
+          "bytes": 132018
+        },
+        {
+          "path": "sch/Schematic1/P1.esch2",
+          "sha256": "dd90ff6c46cad93f7edcccb9d7818d568a7eefed48a5c01832510964e513ef7b",
+          "bytes": 147710
+        },
+        {
+          "path": "sch/Schematic1/P2.esch2",
+          "sha256": "c2e40ca68392bc482f2563d717a16cf9949cce413b0b3ce72b1f32747fd6aa1d",
+          "bytes": 148089
+        },
+        {
+          "path": "sch/Schematic1/P3.esch2",
+          "sha256": "a3cb1dd4b2bcbc68853468bef316cbbc1b353fce10c9d5b9fa1d15f71df6db22",
+          "bytes": 148092
+        },
+        {
+          "path": "sch/Schematic1/schematic1.ecfg",
+          "sha256": "4ac90e90f4da3d3515f2de7f9addba98ab4249528a0cb6c1c57255cd2666e72b",
+          "bytes": 767
+        },
+        {
+          "path": "sch/Schematic1/Schematic1.evar",
+          "sha256": "3ff0c1d813f7ba5d2d09b8360ff8c6f9320b2d3ef549f0ddd4f08141d35da799",
+          "bytes": 1703
+        },
+        {
+          "path": "sch/Simulation1/Simulation1.ecfg",
+          "sha256": "cee0e89f555f6310bc7329b3eac5f1749ca0eb1ebebef6fea8864e661806b1d5",
+          "bytes": 281
+        },
+        {
+          "path": "sch/Simulation1/Simulide1.esch2",
+          "sha256": "b3c269867199a9ddc860437709db61b5656491c68a82ad670adcbccf99d90970",
+          "bytes": 108115
+        },
+        {
+          "path": "sch/Simulation2/NGspice1.esch2",
+          "sha256": "628f7a9cc00188b622eb8e6e90ed38e2d18839e9d5fdd32b424ca8e457536456",
+          "bytes": 109880
+        },
+        {
+          "path": "sch/Simulation2/Simulation2.ecfg",
+          "sha256": "c6b7e1fb573ca658249b39d98848d9415afcb21c8726d5cb7639611fcc041230",
+          "bytes": 281
+        }
+      ],
+      "file_count": 13,
+      "files_sha256": "4c6685aedc60bb2eb84ccaaf27a9aba41c02671b24554190b052b43f48e483bf",
+      "recipe": {
+        "kind": "silk_fixed",
+        "source": "silk-over-pad",
+        "action": "apply_safe_fixes",
+        "backend": "text",
+        "scope": {
+          "rule_ids": [
+            "W001"
+          ]
+        }
+      },
+      "recipe_sha256": "4ac7445c1dc282f484d4106dd01fab6ffa478f06a369288c96bbb8853489a1be",
+      "sample_sha256": "f74e2832fd905e1e0a2906e2709c3dcca277806cdf1e5be903768be100bcf8bb"
+    },
+    "C2": {
+      "fixture": "sch-pcb-mismatch",
+      "project_root": "tests/fixtures/sch-pcb-mismatch/project",
+      "tier": "capability_anchor",
+      "counting": false,
+      "files": [
+        {
+          "path": "eprj3-example.eprj3",
+          "sha256": "ffa09628574487bf78e8df9b7921747dac331d4d0c183cd1f919b68767d5d3cf",
+          "bytes": 3246
+        },
+        {
+          "path": "eprj3-intro.md",
+          "sha256": "749e8ddf77d7a44c0ff3ad2f57faea974ed421b05102fd99777524651ef8ecc7",
+          "bytes": 5975
+        },
+        {
+          "path": "panel/Panel1.epan2",
+          "sha256": "11e2927b0db1549ff1932fd4190945c54d0037ef8eaf79d4f3f4b636bf10d120",
+          "bytes": 2927
+        },
+        {
+          "path": "pcb/PCB1.epcb2",
+          "sha256": "596746ba18e12fc83f16ef85f8b7e9493c91cbf518aeb194ea99f63389d856ab",
+          "bytes": 132021
+        },
+        {
+          "path": "sch/Schematic1/P1.esch2",
+          "sha256": "dd90ff6c46cad93f7edcccb9d7818d568a7eefed48a5c01832510964e513ef7b",
+          "bytes": 147710
+        },
+        {
+          "path": "sch/Schematic1/P2.esch2",
+          "sha256": "c2e40ca68392bc482f2563d717a16cf9949cce413b0b3ce72b1f32747fd6aa1d",
+          "bytes": 148089
+        },
+        {
+          "path": "sch/Schematic1/P3.esch2",
+          "sha256": "a3cb1dd4b2bcbc68853468bef316cbbc1b353fce10c9d5b9fa1d15f71df6db22",
+          "bytes": 148092
+        },
+        {
+          "path": "sch/Schematic1/schematic1.ecfg",
+          "sha256": "4ac90e90f4da3d3515f2de7f9addba98ab4249528a0cb6c1c57255cd2666e72b",
+          "bytes": 767
+        },
+        {
+          "path": "sch/Schematic1/Schematic1.evar",
+          "sha256": "3ff0c1d813f7ba5d2d09b8360ff8c6f9320b2d3ef549f0ddd4f08141d35da799",
+          "bytes": 1703
+        },
+        {
+          "path": "sch/Simulation1/Simulation1.ecfg",
+          "sha256": "cee0e89f555f6310bc7329b3eac5f1749ca0eb1ebebef6fea8864e661806b1d5",
+          "bytes": 281
+        },
+        {
+          "path": "sch/Simulation1/Simulide1.esch2",
+          "sha256": "b3c269867199a9ddc860437709db61b5656491c68a82ad670adcbccf99d90970",
+          "bytes": 108115
+        },
+        {
+          "path": "sch/Simulation2/NGspice1.esch2",
+          "sha256": "628f7a9cc00188b622eb8e6e90ed38e2d18839e9d5fdd32b424ca8e457536456",
+          "bytes": 109880
+        },
+        {
+          "path": "sch/Simulation2/Simulation2.ecfg",
+          "sha256": "c6b7e1fb573ca658249b39d98848d9415afcb21c8726d5cb7639611fcc041230",
+          "bytes": 281
+        }
+      ],
+      "file_count": 13,
+      "files_sha256": "9be063a9f0cfb639e35c16f044fb02f5da8c9069333d6c63a8983ded119ae072",
+      "recipe": {
+        "kind": "sch_pcb_fake",
+        "source": "sch-pcb-mismatch",
+        "delete": [
+          {
+            "file": "sch/Schematic1/P2.esch2",
+            "designator": "C3"
+          },
+          {
+            "file": "pcb/PCB1.epcb2",
+            "designator": "C99"
+          }
+        ]
+      },
+      "recipe_sha256": "1b712204e8ad92929c30d679629eeb5a717e8df5e3dfa18c474dcc96abc0b2e5",
+      "sample_sha256": "d8080b9a30e5374eb16072cc924bfa086d9a36188f557ef68f36449712ebd97c"
+    },
+    "C3": {
+      "fixture": "sch-pcb-mismatch",
+      "project_root": "tests/fixtures/sch-pcb-mismatch/project",
+      "tier": "capability_anchor",
+      "counting": false,
+      "files": [
+        {
+          "path": "eprj3-example.eprj3",
+          "sha256": "ffa09628574487bf78e8df9b7921747dac331d4d0c183cd1f919b68767d5d3cf",
+          "bytes": 3246
+        },
+        {
+          "path": "eprj3-intro.md",
+          "sha256": "749e8ddf77d7a44c0ff3ad2f57faea974ed421b05102fd99777524651ef8ecc7",
+          "bytes": 5975
+        },
+        {
+          "path": "panel/Panel1.epan2",
+          "sha256": "11e2927b0db1549ff1932fd4190945c54d0037ef8eaf79d4f3f4b636bf10d120",
+          "bytes": 2927
+        },
+        {
+          "path": "pcb/PCB1.epcb2",
+          "sha256": "596746ba18e12fc83f16ef85f8b7e9493c91cbf518aeb194ea99f63389d856ab",
+          "bytes": 132021
+        },
+        {
+          "path": "sch/Schematic1/P1.esch2",
+          "sha256": "dd90ff6c46cad93f7edcccb9d7818d568a7eefed48a5c01832510964e513ef7b",
+          "bytes": 147710
+        },
+        {
+          "path": "sch/Schematic1/P2.esch2",
+          "sha256": "c2e40ca68392bc482f2563d717a16cf9949cce413b0b3ce72b1f32747fd6aa1d",
+          "bytes": 148089
+        },
+        {
+          "path": "sch/Schematic1/P3.esch2",
+          "sha256": "a3cb1dd4b2bcbc68853468bef316cbbc1b353fce10c9d5b9fa1d15f71df6db22",
+          "bytes": 148092
+        },
+        {
+          "path": "sch/Schematic1/schematic1.ecfg",
+          "sha256": "4ac90e90f4da3d3515f2de7f9addba98ab4249528a0cb6c1c57255cd2666e72b",
+          "bytes": 767
+        },
+        {
+          "path": "sch/Schematic1/Schematic1.evar",
+          "sha256": "3ff0c1d813f7ba5d2d09b8360ff8c6f9320b2d3ef549f0ddd4f08141d35da799",
+          "bytes": 1703
+        },
+        {
+          "path": "sch/Simulation1/Simulation1.ecfg",
+          "sha256": "cee0e89f555f6310bc7329b3eac5f1749ca0eb1ebebef6fea8864e661806b1d5",
+          "bytes": 281
+        },
+        {
+          "path": "sch/Simulation1/Simulide1.esch2",
+          "sha256": "b3c269867199a9ddc860437709db61b5656491c68a82ad670adcbccf99d90970",
+          "bytes": 108115
+        },
+        {
+          "path": "sch/Simulation2/NGspice1.esch2",
+          "sha256": "628f7a9cc00188b622eb8e6e90ed38e2d18839e9d5fdd32b424ca8e457536456",
+          "bytes": 109880
+        },
+        {
+          "path": "sch/Simulation2/Simulation2.ecfg",
+          "sha256": "c6b7e1fb573ca658249b39d98848d9415afcb21c8726d5cb7639611fcc041230",
+          "bytes": 281
+        }
+      ],
+      "file_count": 13,
+      "files_sha256": "9be063a9f0cfb639e35c16f044fb02f5da8c9069333d6c63a8983ded119ae072",
+      "recipe": {
+        "kind": "spec_init",
+        "source": "sch-pcb-mismatch",
+        "init_args": [
+          "spec",
+          "init",
+          "<project>",
+          "-o",
+          "<spec.json>"
+        ],
+        "validate_args": [
+          "spec",
+          "validate",
+          "<spec.json>"
+        ]
+      },
+      "recipe_sha256": "136430d33698978bd4f020716bb6ba3bc1e7b17fc5f34913ef940e5333e3b9fb",
+      "sample_sha256": "9685bda24c36596a89cac355447d5bf047264b455a545589f3ae1cc53cea9dfe"
+    }
+  },
+  "sample_set_fingerprint": "5bbc8c5604dcf3dd53fc90357e352cbb19c7b02f85bffd8d6cc8191b8759d3d6",
+  "note": "样例集合指纹绑定全部固定输入与派生配方；最终版本重绑定时须与最终 commit/src tree 联合形成 final_fingerprint。"
+}

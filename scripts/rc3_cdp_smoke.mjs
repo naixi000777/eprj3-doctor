@@ -7,6 +7,6 @@ await m.setViewport(c, 800, 600);
 await m.evaluate(c, 'document.body.innerHTML="<h1 style=color:teal>CDP OK</h1>"; document.body.style.background="#111"');
 const v = await m.evaluate(c, 'document.querySelector("h1").textContent');
 console.log('eval:', v);
-await m.screenshot(c, 'D:/dshwork/rc3-demo/cdp-smoke.png');
+await m.screenshot(c, process.env.EPRJ3_CDP_SMOKE_PNG || '../rc3-demo/cdp-smoke.png');
 console.log('screenshot saved');
 c.close(); b.proc.kill(); process.exit(0);

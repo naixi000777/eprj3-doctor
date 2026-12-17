@@ -1,6 +1,6 @@
 {
   "schema_version": "eprj3-doctor.drc-crosscheck/v1",
-  "project": "D:\\dshwork\\eprj3-doctor\\tests\\fixtures\\drc-cases\\05-below-threshold\\project",
+  "project": "<workspace>\\eprj3-doctor\\tests\\fixtures\\drc-cases\\05-below-threshold\\project",
   "client_state": "failed",
   "failed_items": 0,
   "drc_violations_total": 1,

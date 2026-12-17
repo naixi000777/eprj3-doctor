@@ -3,7 +3,7 @@
 > 全部截图由 CDP 驱动真实 Chrome 158（headless）对本地 Studio 服务交互采集，非源码推测。
 > 采集脚本：scripts/rc3_browser_verify.mjs（主链路+三尺寸）、scripts/rc3_capture_states.mjs（多状态）。
 > 驱动：scripts/cdp.mjs（Node 24 内置 WebSocket/fetch，零第三方）。
-> 工程：case1-555-typec-breath-led（MIT）；大型工程 prompt-badge-4layer（295器件/2855走线）。
+> 工程：case1-555-typec-breath-led（MIT）；历史大型工程 prompt-badge-4layer 的布局截图因上游许可不明确已从第二轮公开候选移除，本文提及的对应 `flagship-*`/`m3-flagship-*` 截图均不在新候选中分发。
 > 所有截图 errors.json 均为空（0 控制台错误/异常）。
 
 ## 主链路（improved-* 为视觉改进后版本）
@@ -50,8 +50,7 @@ node scripts/rc3_browser_verify.mjs --url http://127.0.0.1:8765 --tag improved
 | fixed-04-fail-focus.png | 核心指标横幅 1.200mm/允许0.050/超出1.150/24倍 + 标签避让 + 机器字段/证据可折叠 |
 | fixed-05-dual-compare.png / fixed-06-overlay-diff.png | 双画布 / 差异叠加（标签避让后） |
 | fixed-09-main-1440.png / fixed-10-main-1366.png | 1440/1366 尺寸 |
-| flagship-01-main-1920.png | 已布线旗舰 prompt-badge-4layer（295器件/2855走线）双画布 |
-| flagship-04-fail-focus.png | J1 Type-C 机械约束失败定位（y_mm Δ2.000mm，语义差异17项） |
+| 历史旗舰截图（已从第二轮公开候选移除） | prompt-badge-4layer 布局截图因上游许可不明确不再分发；历史数据与来源保留 |
 | report-html.png / design-test-report.html | CLI 单文件 HTML 验收报告 |
 | studio-export-report.html | Studio 导出按钮生成的 HTML 报告 |
 
@@ -99,9 +98,7 @@ node scripts/rc3_browser_verify.mjs --url http://127.0.0.1:8770 --tag flagship
 | package-smoke.json / package-wheel-browser.png | wheel 净室安装 + 浏览器真实加载 PCB（P0-1） |
 | agent-abc-experiment/ | A/B/C 保留合法变更闭环（P0-2） |
 | annular-investigation/ | 380 孔环告警调查结论（P1） |
-| m3-flagship-run-fail.png / m3-flagship-j1-2mm.png | 旗舰运行 FAIL 2.000mm + 40倍横幅 |
-| m3-flagship-diff-grouped.png | 语义差异父子归组（1连接器+16焊盘） |
-| m3-flagship-issues-aggregated.png | 规则级聚合 W004×380/E001×48/E004×19 |
+| 历史旗舰截图（已从第二轮公开候选移除） | 2.000mm/40 倍、语义差异父子归组和规则聚合的历史数据见对应 JSON；布局截图不再分发 |
 | m3-ctx-menu.png / m3-lock-icons.png / m3-constraint-panel.png | 右键锁定菜单/锁图标/约束面板+规格指纹 |
 | m3-perf.json / m3-verify2.json | 大型工程性能与交互验证数据 |
 

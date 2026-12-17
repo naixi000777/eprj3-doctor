@@ -1,0 +1,177 @@
+{
+  "schema_version": "eprj3-doctor.final-assets-provenance/v1",
+  "generated_at": "2026-12-17T06:40:00+08:00",
+  "generated_by": "公开发行候选文档整理",
+  "policy": "全部界面图来自真实运行来源，逐张核对内容与隐私；无伪造/效果图。自绘 SVG 明确标注为示意图。历史来源中的开发机绝对路径已脱敏；归档路径不含个人目录。",
+  "assets": [
+    {
+      "file": "studio-dual-compare.png",
+      "sha256": "53b8eff36d6670966f6da82914d50834735ebe16e56ee2a1e2fa6bde153e699a",
+      "bytes": 249195,
+      "dimensions": "1920x1080",
+      "source": "docs/rc3/evidence/fixed-05-dual-compare.png（仓库内，RC3 基线证据）",
+      "source_version": "RC3 候选（commit 027030790f47238a6ea4ee0c93398bfb267fe8b6，src tree 799e7b03）",
+      "capture_method": "CDP 驱动真实 Chrome 158 headless 对本地 Studio 交互采集（scripts/rc3_browser_verify.mjs，fixed-* 系列）",
+      "content": "Studio 双画布 before/after 对照：typec_555_breath_led，J1 位移 1.200mm（容差 0.050mm，24 倍）T001 FAIL；问题列表口径分类（体检告警 9 + 设计测试 1）",
+      "verification": "已核看：画面与 docs/rc3/evidence/README.md 描述一致；文件路径为工程内相对路径，无开发机绝对路径/用户名/密钥",
+      "case_label": "便携版同源最小演示工程 case1（1.2mm），与四层旗舰 2.0mm 案例严格区分"
+    },
+    {
+      "file": "studio-crossdoc-panel.png",
+      "sha256": "a0fa753b1b33d057c981c4ebc0943f6aaac4ebe3dab8a0de928d06b3d8cf4359",
+      "bytes": 173975,
+      "dimensions": "1920x1080",
+      "source": "docs/rc3/evidence/m4-crossdoc-panel.png（仓库内，RC3 基线证据）",
+      "source_version": "RC3 候选（同上）",
+      "capture_method": "CDP 真实 Chrome（scripts/rc3_crossdoc_verify.mjs）",
+      "content": "R1 跨文档对照面板：原理图 5.1kΩ / PCB 10kΩ / BOM 5.1kΩ 已确认不一致；权威物料规格判定 supplier_manufacturer_mismatch（C23189 官方 0603WAF5601T5E/5.6k vs 工程 0603WAF5101T5E），含来源 URL 与快照哈希",
+      "verification": "已核看：与 crossdoc-abcd-experiment B 变体事实一致；无个人信息",
+      "case_label": "R1 采购身份三方冲突（A/B/C/D 实验之 B 变体画面）"
+    },
+    {
+      "file": "win-home.png",
+      "sha256": "def8a5c4722e20f7f7c45e204fd2257b7b7be87233af9f9046ff4e7ce3fce19c",
+      "bytes": 115686,
+      "dimensions": "1440x900",
+      "source": "Windows 源工作树 dist/acceptance-evidence/screenshots/01-home-first-launch.png（rc3-win2 验收证据，原始证据归档）",
+      "source_version": "rc3-win2（acceptance-results.json metrics.build_version=0.1.0·rc3-win2，ZIP SHA256 c681a544…；画面徽标可见 rc3-win2）",
+      "capture_method": "打包产物真实运行，PrintWindow 精确截取本应用窗口（Windows 验收证据）",
+      "content": "便携版中文首页：打开工程/拖放/双版本比较/运行设计测试；首次体验三案例（采购物料错误 C→D、连接器偏移 1.2mm=24 倍、AI 假修复三反例）；工程存储与隐私声明",
+      "verification": "已核看：首页文案与案例 A 数值一致（设计值 10kΩ/制造商 5.1kΩ/C23189=5.6kΩ）；无用户名/绝对路径",
+      "case_label": "Windows 便携版入口（rc3-win2 历史验收截图；首页入口配图已改用统一候选 candidate-home.png）"
+    },
+    {
+      "file": "win-material-case.png",
+      "sha256": "f3a1fc44ca121fc6b82b6211eb89df6fff39e78c302d3f5af6717d900c2cef86",
+      "bytes": 154412,
+      "dimensions": "1440x900",
+      "source": "Windows 源工作树 dist/acceptance-evidence/screenshots/05-material-case-studio.png（rc3-win2 验收证据，原始证据归档）",
+      "source_version": "rc3-win2（同上）",
+      "capture_method": "打包产物真实运行 PrintWindow 截取",
+      "content": "便携版物料案例工作台：T007 R1 权威物料规格与设计一致 FAIL（supplier_manufacturer_mismatch）；解析覆盖面板 9/11 规则执行、W005 禁用、口径分类",
+      "verification": "已核看：判定与 acceptance-results.json 项 5/6a 一致；无个人信息",
+      "case_label": "R1 采购身份三方冲突（便携版内置演示）"
+    },
+    {
+      "file": "win-connector-dual.png",
+      "sha256": "b6c99c9159244d2f3f32daee8d71d92188a3609053a318576d25a6c66a0c5383",
+      "bytes": 141643,
+      "dimensions": "1440x900",
+      "source": "Windows 源工作树 dist/acceptance-evidence/screenshots/06-connector-case-dual-canvas.png（rc3-win2 验收证据，原始证据归档）",
+      "source_version": "rc3-win2（同上）",
+      "capture_method": "打包产物真实运行 PrintWindow 截取",
+      "content": "便携版连接器案例双画布：J1 偏移 1.2mm T001 FAIL（position_out_of_tolerance），语义差异面板（非预期 J1 +2 关联焊盘），问题列表 W001×9 历史告警与设计测试分列",
+      "verification": "已核看：与 acceptance-results.json 项 6b/8/9 一致；无个人信息",
+      "case_label": "便携版内置演示 1.2mm/24 倍（case1 同源 fixture）"
+    },
+    {
+      "file": "win-fakefix-case.png",
+      "sha256": "127172f537cfaa05d6ee90cf2d22eeee23303456434f7574f2e60e7af8ebf113",
+      "bytes": 154694,
+      "dimensions": "1440x900",
+      "source": "Windows 源工作树 dist/acceptance-evidence/screenshots/07-fakefix-case-studio.png（rc3-win2 验收证据，原始证据归档）",
+      "source_version": "rc3-win2（同上）",
+      "capture_method": "打包产物真实运行 PrintWindow 截取",
+      "content": "便携版假修复案例：eprj3-example 工程删除 C99，T001 禁止删除器件 FAIL（unexpected_deletions），语义差异显示删除对象与网络拓扑不一致",
+      "verification": "已核看：与 acceptance-results.json 项 6c 一致；无个人信息",
+      "case_label": "假修复拦截（便携版内置演示，删 C99；与 CLI demo_fake_fix.py 的 sch-pcb-mismatch 删 C3/C99、rc3_demo_prepare 的删 R4 为不同样本，文档分别标注）"
+    },
+    {
+      "file": "ext-locate-r1.png",
+      "sha256": "0694fee23989228a811d933664e96e2a70b5422c684cba13785b5597c621e587",
+      "bytes": 160162,
+      "dimensions": "1400x900",
+      "source": "扩展源工作树 extensions/lceda/docs/evidence/screenshots/60-locate-031-readback.png（v0.3.1 真实客户端证据，原始证据归档）",
+      "source_version": "扩展 v0.3.1（.eext SHA256 762A535FDF5627D1EE16184504091306C66EFF1F6874424873AF91B299165F39），嘉立创EDA专业版 V4.1.123 真实客户端",
+      "capture_method": "真实客户端运行截屏（扩展整改报告 v0.3.1 节引用）",
+      "content": "EDA 客户端内 EPRJ3 Doctor 面板 v0.3.1：R1 采购身份不一致 MATERIAL 错误（设计值 10kΩ/制造商 0603WAF5101T5E=5.1k/C23189=5.6k），证据 JSON 含官方来源 URL 与快照哈希；已定位 R1 回读核验一致；覆盖范围 4 项已运行/5 项未覆盖显式披露",
+      "verification": "已核看：与案例 A 数值逐字一致；面板标注第三方开源·非官方；工程为官方示例 eprj3-example，无个人信息",
+      "case_label": "嘉立创 EDA 原生扩展入口（v0.3.1）"
+    },
+    {
+      "file": "architecture.svg",
+      "sha256": null,
+      "source": "自绘（产品文档工作流）",
+      "source_version": "competition-candidate-1 文档阶段",
+      "capture_method": "自绘 SVG 架构示意图，非软件截图；内置 prefers-color-scheme 深浅色适配；不依赖外部图床",
+      "content": "三入口 → AI 改板 → .eprj3 副本 → Doctor 静态内核 → 声明式设计测试 → 确定性判定 → Studio/HTML/MCP 输出 → 风险反馈再验收闭环 + 核心纪律",
+      "verification": "内容与 docs/rc3/ARCHITECTURE.md 分层一致；图中已标注『架构示意图（自绘，非软件截图）』",
+      "case_label": "示意图"
+    },
+    {
+      "file": "candidate-home.png",
+      "sha256": "0e41723c7a75b644ad83f1709b4b25a28528213894e206a9fadb0fd7d89612ca",
+      "bytes": 133324,
+      "dimensions": "1600x1000",
+      "source": "项目证据目录 evidence/screenshots-final/candidate-home.png（不在公开仓库分发）",
+      "source_version": "统一候选 competition-candidate-1（最终 Windows 包 EPRJ3-Doctor-Studio-Windows-x64.zip SHA256 833545e4df7a3033d62936c1bdd9970164f106716a5b2f28688b9d33c3c4f260；构建输入指纹 9aaaac028e95974661bb50f094be28269889011b4739d404ddee7f621a25209e；包内 CANDIDATE.txt 为验收前生成（保留“已通过独立技术验收、尚未公开发布”历史字样））",
+      "capture_method": "Windows 整合对统一候选包实际运行 Edge headless 实拍（manifest.json：http://127.0.0.1:4329/，2026-12-17T06:36:12+0800）",
+      "content": "便携版中文首页：v0.1.0·competition-candidate-1 徽标、打开工程/拖放/双版本比较/运行设计测试、首次体验三案例（采购物料 C→D / 连接器 1.2mm=24 倍 / AI 假修复三反例）、工程存储与隐私、环境状态",
+      "verification": "已核看：徽标为 competition-candidate-1；三案例文案与案例 A 数值逐字一致；无用户名/开发机绝对路径",
+      "case_label": "Windows 便携版入口（统一候选构建，已通过独立技术验收；替换 superseded 预集成 preintegration-home.png）"
+    },
+    {
+      "file": "candidate-dual-canvas.png",
+      "sha256": "bd55f47235e42fbec1dd30898b308813fbe5cdea54e599e79ff6852224e556d3",
+      "bytes": 155724,
+      "dimensions": "1600x1000",
+      "source": "项目证据目录 evidence/screenshots-final/candidate-dual-canvas.png（不在公开仓库分发）",
+      "source_version": "统一候选 competition-candidate-1（同上）",
+      "capture_method": "Edge headless 实拍（manifest.json：/studio）",
+      "content": "连接器偏移演示工作台：before/after 双画布，J1 T001 FAIL（position_out_of_tolerance），语义差异面板（非预期 J1 +2 关联焊盘），问题列表口径分类（体检告警 9 + 设计测试 1，W001×9 历史告警）",
+      "verification": "已核看：1.2mm 内置演示口径；无个人信息",
+      "case_label": "便携版内置演示 1.2mm/0.05mm/24 倍（严禁与四层工程 2.0mm/40 倍混用；替换 superseded preintegration-demo-canvas.png）"
+    },
+    {
+      "file": "candidate-trust-pending.png",
+      "sha256": "ff2fb360a5c14f495ff39dcb78614de86c458da59d6789bc6e18ee2bc4cd9f85",
+      "bytes": 155842,
+      "dimensions": "1600x1000",
+      "source": "项目证据目录 evidence/screenshots-final/candidate-trust-pending.png（不在公开仓库分发）",
+      "source_version": "统一候选 competition-candidate-1（同上）",
+      "capture_method": "Edge headless 实拍（manifest.json：/studio）",
+      "content": "v2 基线迁移未决画面：右上 INCONCL. 徽标，问题列表『[T001] R1 采购值锁定: baseline_full_anchor_required』；覆盖 FULL、体检结论 PASS（error 0/warning 9）——展示旧规格缺完整锚时明确未决（预期行为，非 bug）",
+      "verification": "已核看：与 design_tests.py baseline_full_anchor_required reason 一致；无个人信息",
+      "case_label": "v2 基线迁移未决=预期行为（QUICKSTART/FAQ/ENGINEER_GUIDE 迁移说明引用）"
+    },
+    {
+      "file": "candidate-design-report.png",
+      "sha256": "407dc4fcdbe5e620c937b35b3a36eb0e370d67c2a6ff1607ce5944084df73d0e",
+      "bytes": 59358,
+      "dimensions": "1600x1000",
+      "source": "项目证据目录 evidence/screenshots-final/candidate-design-report.png（不在公开仓库分发）",
+      "source_version": "统一候选 competition-candidate-1（同上）",
+      "capture_method": "Edge headless 实拍导出的单文件 HTML 设计测试验收报告（design_test，PASS 退出码 0）",
+      "content": "设计测试验收报告：typec_555_breath_led，1 通过/0 失败/0 未知/0 错误/0 跳过；『基线绑定与信任状态』段含 legacy 语义锚 sha256 与完整锚 full_sha256(v2)，绑定状态『完整锚已绑定（覆盖有效采购身份/pcb_uuid，抗合法基线替换）』；T001 R1 采购值锁定 component_unchanged PASS",
+      "verification": "已核看：full_sha256 与 baseline create 实测值一致；页面内容截图，无浏览器地址栏/开发机路径/用户名",
+      "case_label": "HTML 设计测试报告 + v2 完整锚绑定可见（替换 superseded preintegration-inspection-report.png）"
+    },
+    {
+      "file": "real-t03-report.png",
+      "sha256": "8d7c35a8d2fd3e65c3b3dfef482f728bdf0b45ac99fa3830d2dd276c28f54932",
+      "bytes": 143566,
+      "dimensions": "1600x1000",
+      "source": "项目证据目录 test-results/real/real-html-02-t03.png（不在公开仓库分发）",
+      "source_version": "Project REAL 冻结证据 v2.1（冻结 Doctor RC3 0270307）；HTML 经 Edge headless 真实交互校验 ALL_PASS",
+      "capture_method": "证据整合对冻结离线 HTML 报告 Edge headless 实拍（5 张之一）",
+      "content": "R03-T03 五层证据卡：L1 需求 / L2 AI 第 47 行披露 / L3 Doctor 机器 FAIL（14:8P/4F/2I）/ L4 官方 BOM 4.7kΩ/C25900/0402WGF4701TCE vs 官方 PARTTYPE 0402WGF1001TCE（旧）/ L5 裁决『部分同步-AI已披露』+ A/B 观察诚实口径",
+      "verification": "已核看：与 RESULTS.json R03-T03 逐字一致；含勘误撤销标注（原过度表述已撤销）；无个人信息",
+      "case_label": "真实第三方工程原有问题 + 真实 AI 修改 + 官方回读（可公开引用）"
+    }
+  ],
+  "superseded": [
+    "preintegration-home.png / preintegration-demo-canvas.png / preintegration-inspection-report.png（预集成 pre-integration-1 画面）已被统一候选 candidate-*.png 替换并移除；预集成包 ZIP 14be579c…/b7885a99… 标 superseded 历史。",
+    "win-* 四张 rc3-win2 历史验收截图保留为历史证据（来源版本已标注）。"
+  ],
+  "pending": [
+    "正式 Release 下载链接尚未发布；公开 README 不使用未上线附件直链。YG 授权并发布后由发布脚本核验。",
+    "候选内 CANDIDATE.txt 为验收前生成，保留“待独立技术复验/尚未公开发布”历史字样；功能不受影响，公开说明以验收表和 RELEASE_CANDIDATE 为准。"
+  ],
+  "public_export_note": "本文件描述的是一个公开发行候选；二进制与截图保持冻结。candidate-home.png 等截图来自验收前构建，画面版本标识仍为 competition-candidate-1；包内 CANDIDATE.txt 的“待独立技术复验”字样为构建时生成的历史文本，当前验收状态以 docs/final/product/ACCEPTANCE_TABLE.md 为准。 第二轮发行整改：未声明许可的旗舰工程布局截图已移除；其余截图为真实运行来源。",
+  "removed_for_license": [
+    {
+      "file": "studio-flagship-2mm.png",
+      "reason": "底层工程 prompt-badge-4layer 上游未附明确 LICENSE；该布局截图及 docs/rc3/evidence/flagship-*.png、m3-flagship-*.png 共 15 张已从第二轮公开候选移除；冻结历史资料保持原样。"
+    }
+  ]
+}

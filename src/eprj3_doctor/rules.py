@@ -700,8 +700,11 @@ def _check_sch_pcb_consistency(ir: dict[str, Any], cfg: dict[str, Any]) -> list[
             return None
         return s
 
-    # Board 级作用域（评审 P1.4）：按板关联比较；关联不明的器件不参与跨板误比
+    # Board 级作用域（评审 P1.4 / Project REAL TD-006）：按板关联比较；关联不明/丢失单列诊断，
+    # 绝不把「原理图板关联丢失」伪装成「整板 PCB 元件确定缺件」。
     sch_by_board: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+    sch_unassoc: dict[str, dict[str, Any]] = {}      # 关联未知/丢失的原理图器件（按位号，保留代表对象）
+    sch_unassoc_count = 0
     for comp in ir.get("schematics", {}).get("components", []):
         if comp.get("kind") != "device":
             continue
@@ -715,59 +718,86 @@ def _check_sch_pcb_consistency(ir: dict[str, Any], cfg: dict[str, Any]) -> list[
         board = comp.get("board_uuid")
         if board:
             sch_by_board[board].setdefault(des, comp)
+        else:
+            sch_unassoc.setdefault(des, comp)
+            sch_unassoc_count += 1
 
     pcb_by_board: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+    pcb_unassoc_count = 0
     for comp in pcb.get("components", []):
         des = valid_des(comp.get("designator"))
         if des is not None:
             board = comp.get("board_uuid")
             if board:
                 pcb_by_board[board].setdefault(des, comp)
+            else:
+                pcb_unassoc_count += 1
 
-    for board in sorted(set(sch_by_board) | set(pcb_by_board)):
-        sch_by_des = sch_by_board.get(board, {})
-        pcb_by_des = pcb_by_board.get(board, {})
+    def _emit(scope: str, comp: dict[str, Any], des: str, board: str | None, *,
+              message: str, inferred: bool = False, object_id: Any = None) -> None:
+        extra: dict[str, Any] = {"scope": scope, "board": board}
+        if object_id is not None:
+            extra["object_id"] = object_id
+        else:
+            extra["component_id"] = comp.get("id")
+        if inferred:
+            extra["association_inferred"] = True
+        findings.append(
+            Finding(
+                rule_id=rule_id, rule_key="sch_pcb_consistency", rule_name=rule_name,
+                severity=sev, message=message, designator=des,
+                x_mm=comp.get("x_mm"), y_mm=comp.get("y_mm"),
+                x_mil=comp.get("x_mil"), y_mil=comp.get("y_mil"),
+                file=comp.get("file"), line=comp.get("line"), extra=extra,
+            )
+        )
+
+    def _compare(sch_by_des: dict, pcb_by_des: dict, board: str | None, *, inferred: bool = False) -> None:
         if cfg.get("check_missing_in_pcb", True):
             for des in sorted(set(sch_by_des) - set(pcb_by_des)):
-                comp = sch_by_des[des]
-                findings.append(
-                    Finding(
-                        rule_id=rule_id,
-                        rule_key="sch_pcb_consistency",
-                        rule_name=rule_name,
-                        severity=sev,
-                        message=f"原理图器件 {des} 未出现在 PCB 中（漏同步或位号不一致）",
-                        designator=des,
-                        x_mm=comp.get("x_mm"),
-                        y_mm=comp.get("y_mm"),
-                        x_mil=comp.get("x_mil"),
-                        y_mil=comp.get("y_mil"),
-                        file=comp.get("file"),
-                        line=comp.get("line"),
-                        extra={"scope": "missing_in_pcb", "component_id": comp.get("id"), "board": board},
-                    )
-                )
-
+                _emit("missing_in_pcb", sch_by_des[des], des, board, inferred=inferred,
+                      message=f"原理图器件 {des} 未出现在 PCB 中（漏同步或位号不一致）")
         if cfg.get("check_extra_in_pcb", True):
             for des in sorted(set(pcb_by_des) - set(sch_by_des)):
-                comp = pcb_by_des[des]
-                findings.append(
-                    Finding(
-                        rule_id=rule_id,
-                        rule_key="sch_pcb_consistency",
-                        rule_name=rule_name,
-                        severity=sev,
-                        message=f"PCB 元件 {des} 在原理图中没有对应器件（多余元件或位号不一致）",
-                        designator=des,
-                        x_mm=comp.get("x_mm"),
-                        y_mm=comp.get("y_mm"),
-                        x_mil=comp.get("x_mil"),
-                        y_mil=comp.get("y_mil"),
-                        file=comp.get("file"),
-                        line=comp.get("line"),
-                        extra={"scope": "extra_in_pcb", "component_id": comp.get("id"), "board": board},
-                    )
-                )
+                _emit("extra_in_pcb", pcb_by_des[des], des, board, inferred=inferred,
+                      message=f"PCB 元件 {des} 在原理图中没有对应器件（多余元件或位号不一致）")
+
+    def _assoc_diagnostic(board: str | None, reason: str, message: str) -> None:
+        # 独立可追溯的板关联风险诊断（ fid 以板 uuid 为对象身份，跨快照稳定）。
+        _emit(reason, {}, "-", board, message=message, object_id=board or "unknown")
+
+    known_sch_boards = set(sch_by_board)
+    pcb_boards = set(pcb_by_board)
+
+    # 1) 原理图板关联确定：正常逐板核验（保留历史真实缺件/多余）。
+    for board in sorted(known_sch_boards):
+        _compare(sch_by_board[board], pcb_by_board.get(board, {}), board)
+
+    # 2) PCB 板关联确定但无对应原理图板关联：区分「关联丢失/未知」与「真实无原理图」。
+    for board in sorted(pcb_boards - known_sch_boards):
+        pcb_by_des = pcb_by_board[board]
+        if sch_unassoc:
+            # 原理图器件存在但板关联丢失/未知 → 不得把整板 PCB 元件判为确定缺件。
+            _assoc_diagnostic(board, "board_association_unknown",
+                              f"原理图板关联丢失/未知（{sch_unassoc_count} 个原理图器件无板归属），"
+                              f"无法确定 PCB 板 {board} 的原理图对应关系，跨文档位号核验降级")
+            # 真实单板安全推断：全工程仅一块 PCB 板且 PCB 侧关联确定时，可按工程级位号集合核验
+            # （等价于把唯一 PCB 板作为原理图归属），保留真实缺件/多余，并显式标注推断来源。
+            if len(pcb_boards) == 1 and pcb_unassoc_count == 0:
+                _compare(sch_unassoc, pcb_by_des, board, inferred=True)
+            # 多板或 PCB 侧亦不明：不得按同名位号盲配，保留关联诊断，不产生无依据确定缺件。
+        elif not known_sch_boards and not sch_unassoc:
+            # 整个工程无原理图器件：完整原理图缺失（区别于单个对象缺失），单列诊断而非整板缺件。
+            _assoc_diagnostic(board, "schematic_missing",
+                              f"PCB 板 {board} 有 {len(pcb_by_des)} 个元件但工程无原理图器件（完整原理图缺失）")
+        else:
+            # 原理图存在于其它板，但该 PCB 板确无对应原理图器件 → 真实多余元件。
+            _compare({}, pcb_by_des, board)
+
+    # 3) PCB 侧板关联丢失/未知：单列诊断（不静默丢弃）。
+    if pcb_unassoc_count:
+        _assoc_diagnostic(None, "pcb_board_association_unknown",
+                          f"{pcb_unassoc_count} 个 PCB 元件无板归属，板级跨文档核验无法可靠执行")
 
     return findings
 

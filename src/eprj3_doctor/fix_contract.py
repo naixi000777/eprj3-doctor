@@ -578,8 +578,49 @@ def _finding_object_identity(finding: dict[str, Any]) -> str:
 
 
 def finding_fid(finding: dict[str, Any]) -> str:
-    """稳定 finding 身份键 fid = rule_id:subtype:object_identity。"""
+    """稳定 finding 身份键 fid = rule_id:subtype:object_identity。
+
+    注意：fid 本身保留原始文件路径大小写（基线快照哈希/信任锚依赖它，不可改动）。
+    跨快照匹配请用 finding_match_key / fold_fid_file_case（仅归一文件路径大小写，TD-001）。
+    """
     return f"{finding.get('rule_id')}:{_finding_subtype(finding)}:{_finding_object_identity(finding)}"
+
+
+def fold_fid_file_case(fid: str) -> str:
+    """TD-001：仅把 fid 中「文件路径」段大小写归一（小写），用于跨快照匹配。
+
+    客户端保存会把 MCU.esch2→mcu.esch2 / PCB1.epcb2→pcb1.epcb2，文档 UUID 与内容不变，
+    但 fid 的文件路径段大小写变化会把同一既有问题误判为新增。此处只归一文件路径段：
+      fid = rule_id:subtype:object_identity
+      object_identity 为 "file|designator|pin" 时仅小写第一段 file；
+      为对象 id（不含 "|"）时原样保留。
+    绝不整体 lower()：位号/网名/属性/器件身份可能有真实大小写差异。
+    """
+    parts = fid.split(":", 2)
+    if len(parts) < 3:
+        return fid
+    rule, subtype, identity = parts
+    if "|" in identity:
+        segs = identity.split("|")
+        segs[0] = segs[0].lower()
+        identity = "|".join(segs)
+    return f"{rule}:{subtype}:{identity}"
+
+
+def finding_match_key(finding: dict[str, Any]) -> str:
+    """TD-001：跨快照 finding 匹配键（文件路径大小写归一后的 fid）。"""
+    return fold_fid_file_case(finding_fid(finding))
+
+
+def baseline_fid_match_keys(fids: list[str]) -> tuple[set[str], bool]:
+    """把基线存储的 fid 列表归一为匹配键集合，并检测大小写归一是否会合并不同文档。
+
+    返回 (match_keys, ambiguous)。ambiguous=True 表示存在仅文件路径大小写不同的两个基线
+    fid（Linux 大小写敏感文件系统上可能是两个独立文档）→ 调用方应回退精确匹配，不得合并。
+    """
+    orig = {f for f in fids if isinstance(f, str)}
+    folded = {fold_fid_file_case(f) for f in orig}
+    return folded, len(folded) < len(orig)
 
 
 def _finding_key(finding: dict[str, Any]) -> tuple[str, str, str]:
@@ -748,11 +789,11 @@ def _analyze_scope(
             missing.append({"kind": "rule_id", "value": r})
 
     if has_targets:
-        b_scope = Counter(finding_fid(f) for f in before_findings if _in_scope(f, scope or {}))
-        a_scope = Counter(finding_fid(f) for f in after_findings if _in_scope(f, scope or {}))
+        b_scope = Counter(finding_match_key(f) for f in before_findings if _in_scope(f, scope or {}))
+        a_scope = Counter(finding_match_key(f) for f in after_findings if _in_scope(f, scope or {}))
     else:
-        b_scope = Counter(finding_fid(f) for f in before_findings)
-        a_scope = Counter(finding_fid(f) for f in after_findings)
+        b_scope = Counter(finding_match_key(f) for f in before_findings)
+        a_scope = Counter(finding_match_key(f) for f in after_findings)
     before_matched = sum(b_scope.values())
     after_matched = sum(a_scope.values())
     resolved_in_scope = sum(max(0, n - a_scope.get(k, 0)) for k, n in b_scope.items())
@@ -1130,8 +1171,9 @@ def verify_fix(
 
     before_findings = before_ir_report.get("findings", [])
     after_findings = after_ir_report.get("findings", [])
-    before_counts = Counter(finding_fid(f) for f in before_findings)
-    after_counts = Counter(finding_fid(f) for f in after_findings)
+    # TD-001：跨快照匹配用文件路径大小写归一后的匹配键（fid 本身保留原始路径，不改基线哈希）。
+    before_counts = Counter(finding_match_key(f) for f in before_findings)
+    after_counts = Counter(finding_match_key(f) for f in after_findings)
 
     resolved_quota = {k: max(0, n - after_counts.get(k, 0)) for k, n in before_counts.items()}
     remaining_quota = {k: min(n, after_counts.get(k, 0)) for k, n in before_counts.items()}
@@ -1139,7 +1181,7 @@ def verify_fix(
 
     resolved: list[dict[str, Any]] = []
     for finding in before_findings:
-        key = finding_fid(finding)
+        key = finding_match_key(finding)
         if resolved_quota.get(key, 0) > 0:
             resolved.append(finding)
             resolved_quota[key] -= 1
@@ -1147,7 +1189,7 @@ def verify_fix(
     remaining: list[dict[str, Any]] = []
     new: list[dict[str, Any]] = []
     for finding in after_findings:
-        key = finding_fid(finding)
+        key = finding_match_key(finding)
         if remaining_quota.get(key, 0) > 0:
             remaining.append(finding)
             remaining_quota[key] -= 1

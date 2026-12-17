@@ -249,7 +249,7 @@ verify_fix(before_report, after_report, scope=None, *,
 
 ```bash
 # 指定套件（EPRJ3_VALIDATE_SOURCE_JS 指向官方校验脚本）
-EPRJ3_VALIDATE_SOURCE_JS=D:\dshwork\easyeda-format-skill \
+EPRJ3_VALIDATE_SOURCE_JS=<workspace>\easyeda-format-skill \
   python -m unittest tests.test_fix_contract tests.test_verified_fix tests.test_mcp tests.test_apply_fix
 
 # 全量回归

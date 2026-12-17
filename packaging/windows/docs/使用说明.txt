@@ -1,0 +1,83 @@
+EPRJ3 Doctor Studio — 硬件工程体检与改版验收工作台
+Windows x64 便携版 · 使用说明
+====================================================
+
+AI 帮你改板，Doctor 帮你验板。
+
+【这是什么】
+面向嘉立创 EDA 专业版 .eprj3 工程的离线体检与设计测试工作台：
+11 项工程体检规则、18 种硬件设计测试断言、工程基线 / 语义 Diff /
+假修复拦截、原理图-PCB-BOM 一致性、可信物料规格校验、交互式 PCB
+画布与双版本对照、单文件 HTML 验收报告。核心完全离线，判定由确定
+性算法给出，不依赖大模型。
+
+【系统要求】
+- Windows 10/11 x64，普通用户权限即可。
+- 无需安装 Python / Git / Node.js，无需配置大模型密钥，
+  基础功能无需启动嘉立创 EDA 客户端。
+- 独立窗口使用系统 WebView2 运行时（Win11 自带）；缺失时自动
+  回退 Edge 应用窗口或默认浏览器 + 原生控制台，功能不受影响。
+
+【快速开始：下载、解压、双击、选择工程、完成检查】
+1. 解压 ZIP 到任意目录（支持中文与空格路径）。
+2. 双击「EPRJ3 Doctor Studio.exe」，出现中文首页。
+3. 选择工程：
+   - 「打开工程」→ 浏览选择 .eprj3 工程文件夹；或
+   - 直接把工程文件夹拖到首页拖放区 / 控制台窗口 / EXE 图标；或
+   - 没有自己的工程？点击「首次体验」三个案例之一，一键打开并运行。
+4. 进入工作台：左侧切换「工程体检 / 设计测试 / 版本对比 / 修复验收」，
+   点击问题或失败项可在 PCB 画布上定位具体对象。
+5. 右上角「导出报告」生成单文件 HTML 验收报告（保存在本机报告目录，
+   首页或控制台可一键打开报告目录）。
+6. 退出：首页右下角「退出应用」，或控制台「退出」，或直接关闭窗口。
+   本地服务随应用退出自动停止，无需手动结束后台进程。
+
+【三个首次体验案例（受控构造副本，真实执行判定）】
+案例一 采购物料错误：原理图/PCB 标称 10kΩ，制造商型号对应 5.1kΩ，
+  立创编号 C23189 对应 5.6kΩ。权威物料规格 FAIL；同步采购身份到
+  C25804 / 0603WAF1002T5E 后 7/7 通过。物料来源与快照时间见 provenance。
+案例二 连接器偏移：常规体检无新增错误，但 J1 实际偏移 1.2mm，
+  允许 0.05mm（24 倍）。双画布同步对照，失败对象一键定位。
+案例三 AI 假修复：删器件使告警归零 → 禁删断言 FAIL；关规则刷零 →
+  验收 INCONCLUSIVE；未授权移动器件 → 位置约束 FAIL。
+每个案例可「恢复演示」回到初始状态；演示副本与用户工程严格隔离。
+
+【比较两个版本】
+首页「比较两个版本」分别选择修改前 / 修改后工程 → 双画布同步对照 +
+语义 Diff + 修复验收（拦截删器件 / 关规则 / 换配置等假修复）。
+
+【命令行（可选，高级用户 / CI / AI Agent）】
+同目录 eprj3-doctor.exe 提供完整 CLI：
+  eprj3-doctor.exe check <工程目录>
+  eprj3-doctor.exe baseline create <工程> -o baseline.json
+  eprj3-doctor.exe spec init <工程> -o design-tests.json --designator J1 --lock position --baseline baseline.json
+  eprj3-doctor.exe test <工程> --spec design-tests.json --baseline baseline.json
+  eprj3-doctor.exe studio <工程> --compare <修改后> --spec ... --baseline ...
+  eprj3-doctor.exe mcp        （MCP stdio 服务器，13 工具）
+GUI 启动器也接受工程路径参数：把工程文件夹拖到 EXE 图标即可直接打开。
+
+【隐私与存储】
+- 工程仅在本地解析，不上传任何文件；原始工程只读。
+- 本地服务仅监听 127.0.0.1，自动选择可用端口；多实例可并行。
+- 用户数据目录：%LOCALAPPDATA%\EPRJ3DoctorStudio
+  （reports 报告 / workspaces 演示副本 / recents.json 最近工程 / run 实例登记）
+- 可选 AI 解读默认关闭；不配置密钥不影响任何基础功能。
+- 首页「复制诊断信息」输出脱敏环境信息（不含工程路径与内容）。
+
+【常见问题】
+- 端口被占用：自动改用其他可用端口，无需手动处理。
+- 杀毒软件提示：本程序为 PyInstaller 打包的开源 Python 应用，
+  仅监听本机回环地址；如被误报可对照 SHA256SUMS.txt 校验文件完整性，
+  或从源码按 packaging/windows/README.md 自行重复构建。
+- 中文 / 空格路径：完全支持。
+- 打开错误目录：首页会给出明确中文提示（缺少 .eprj3 索引文件等）。
+- 窗口模式：首页右上角显示当前宿主（WebView2 独立窗口 / Edge / 浏览器）。
+  浏览器模式下左侧控制台提供打开工程、导出报告与明确退出按钮。
+
+【许可证】
+核心与启动层：MIT（见 LICENSE）。演示 fixture：MIT 署名（见
+samples/NOTICE.md 与 THIRD_PARTY_NOTICES.txt）。构建/宿主依赖许可
+全文见 THIRD_PARTY_NOTICES.txt。
+
+仓库：https://github.com/naixi000777/eprj3-doctor
+赛事：嘉立创 AI 驱动硬件开发工具生态热身赛（工具生态赛道）

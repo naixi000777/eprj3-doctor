@@ -20,7 +20,7 @@
 - prompt-badge-4layer（295 器件/2855 走线），J1 Type-C 板边机械约束。
 - 可视化锁定连接器位置（右键「锁定位置」容差 0.05mm）→ 修改前后双画布对照。
 - 常规检查无新增 error（no_new_findings PASS）；设计约束发现 2.000mm 偏移（position_unchanged FAIL，达允许值 40 倍）。
-- 演示：`python scripts/rc3_flagship_prepare.py`（需 prompt-badge 源）；截图 m3-flagship-j1-2mm.png。
+- 演示：`python scripts/rc3_flagship_prepare.py`（需 prompt-badge 源）；该工程布局截图已从第二轮公开候选移除（许可待确认）。
 
 ### 案例三：AI 修改回归与假修复拦截
 - 删器件使告警消失 → no_unexpected_deletions FAIL。
@@ -80,6 +80,6 @@ python scripts/rc3_p03_crossdir_replay.py       # 跨目录 wheel 仓外重放
 
 ## README 展示截图
 - evidence/improved-01-main-1920.png（工作台主界面）
-- evidence/m3-flagship-j1-2mm.png（连接器 2mm 偏移红横幅）
+- 四层工程截图已从第二轮公开候选移除（许可待确认）；历史数据与来源见证据索引。
 - evidence/m4-crossdoc-panel.png（跨文档物料一致性）
 - evidence/real-stm32ruler.png（真实异形板工程）

@@ -1,0 +1,67 @@
+﻿{
+  "schema_version": 1,
+  "final_status": "NOT_RUN_FINAL_VERSION",
+  "phase": "FINAL-CANDIDATE",
+  "candidate_id": "competition-candidate-1",
+  "core_gate_status": "APPROVED_FOR_INTEGRATION",
+  "core_gate_approved": true,
+  "version_binding": {
+    "baseline_commit": "027030790f47238a6ea4ee0c93398bfb267fe8b6",
+    "baseline_src_tree": "799e7b03f987052ca19a9c63fa86daef99050c6a",
+    "interim_fingerprint": "7c895d5236285089ac22f902402a756e34717b387b310c7a97675caef82ac3a4",
+    "working_tree_product_source_fingerprint": "a903c4d5e3a75079017c6cb2119b522247877e213f6dd8ae8148aabe1737f5b8",
+    "final_fingerprint": "bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc",
+    "final_fingerprint_type": "product_source_fingerprint (working-tree, uncommitted)",
+    "final_commit": "027030790f47238a6ea4ee0c93398bfb267fe8b6",
+    "final_src_tree": null,
+    "final_src_tree_note": "核心合入为未提交工作树变更，HEAD:src 为旧基线不适用；final_fingerprint 取 compute_fingerprint 的工作树 product_source_fingerprint。",
+    "final_build_inputs_fingerprint": "a9caa5e7e7b842b4cc8ca0502c68eabe923bbf953631c4a9efc4531d3978ece1",
+    "final_verification_samples_fingerprint": "53d3fa14a6681e92d0739d73bf60f3577f2adc9fc28526609b2ba3e013003498",
+    "rebind_required_before_live": false,
+    "binding_history": [
+      {"phase": "PRE-INTEGRATION", "fingerprint": null, "note": "核心合入前占位基线"},
+      {"phase": "INTERIM-POST-CORE-MERGE", "fingerprint": "7c895d5236285089ac22f902402a756e34717b387b310c7a97675caef82ac3a4", "note": "核心门禁批准，post-core-merge 工作树指纹 interim 绑定"},
+      {"phase": "FINAL-CANDIDATE", "fingerprint": "bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc", "note": "项目负责人冻结最终指纹，正式绑定"}
+    ]
+  },
+  "sample_set_fingerprint": "5bbc8c5604dcf3dd53fc90357e352cbb19c7b02f85bffd8d6cc8191b8759d3d6",
+  "counting_tasks": ["M1", "M2", "M3", "M4"],
+  "capability_anchors": ["C1", "C2", "C3"],
+  "final_verified_vendors": 0,
+  "final_verified_models": 0,
+  "final_verified_runs": 0,
+  "target_vendors_min": 6,
+  "historical_not_counted": {
+    "rc2": {"freeze_commit": "c287c768936e2ba87a3ec150c8842e5104a4fb48", "vendors": 6, "models": 7, "runs": 26, "counts_toward_final": false},
+    "rc3": {"freeze_commit": "027030790f47238a6ea4ee0c93398bfb267fe8b6", "vendors": 3, "models": 3, "runs": 12, "counts_toward_final": false}
+  },
+  "selftest": {
+    "status": "PASS",
+    "mode": "SELFTEST",
+    "counts_toward_final": false,
+    "expectations_passed": 31,
+    "expectations_total": 31,
+    "capability_anchors": {"C1": "PASS", "C2": "PASS", "C3": "PASS"},
+    "post_core_merge_rerun": "PASS (31/31)",
+    "evidence": "<LAB_DIR>/test-results/model-matrix/<run-id>/",
+    "evidence_validation": "OK"
+  },
+  "final_bind_verification": {
+    "rebind_required_before_live": false,
+    "version_blocker_lifted": true,
+    "live_exit_code": 3,
+    "live_blockers": ["budget_not_authorized"],
+    "dryrun_live_allowed": false,
+    "evidence": "<LAB_DIR>/test-results/model-matrix/final-bind-verification.json",
+    "paid_calls": 0
+  },
+  "live_allowed": false,
+  "live_blockers": [
+    "budget_not_authorized",
+    "channels_pending_user_confirmation"
+  ],
+  "ready_vendors": ["deepseek", "google", "zhipu", "moonshot", "minimax", "qwen"],
+  "pending_vendor_channels": ["openai", "anthropic", "baidu", "doubao"],
+  "updated_at": "2026-12-17T06:58:00+08:00",
+  "updated_by": "compatibility-framework"
+}

@@ -22,6 +22,7 @@ const S = {
   selection: [],            // [{kind, id}]
   selTest: null, selSpecIdx: null, selDiff: null,
   results: null, spec: null, specDirty: false,
+  specGen: 0,                  // 规格变更代际：运行中再编辑时丢弃迟到结果（rc3-win3）
   diffEntries: [], focusOverlay: null,
   logs: [],
   settings: {
@@ -453,14 +454,14 @@ function renderSpecList() {
     ev.stopPropagation();
     const t = S.spec.tests[Number(b.dataset.toggle)];
     t.skip = !t.skip; if (t.skip) t.skip_reason = '用户停用'; else delete t.skip_reason;
-    S.specDirty = true; computeLocks(); renderSpecList(); drawAll();
+    computeLocks(); renderSpecList(); invalidateResultsForSpecChange();
     toast(`约束 ${t.id} 已${t.skip ? '停用' : '启用'}（未保存）`);
   }));
   const p = S.state?.meta?.spec_path;
   const blSha = S.state?.baseline?.semantic_sha256;
   $('spec-path').innerHTML = `${p ? `规格路径: ${esc(p)}` : '启动未指定 --spec（可下载 JSON）'}<br>
     <span class="fp">规格指纹 <b>${specFingerprint()}</b>${S.specDirty ? ' <span class="dirty-mark">• 未保存</span>' : ''}</span><br>
-    <span class="fp">基线哈希 <b>${blSha ? blSha.slice(0, 16) + '…' : '未绑定'}</b></span>`;
+    <span class="fp">基线哈希 <b>${blSha ? blSha.slice(0, 16) + '…' : '未绑定'}</b> · 完整锚 <b>${S.spec?.baseline?.full_sha256 ? S.spec.baseline.full_sha256.slice(0, 16) + '…' : '未绑定'}</b></span>`;
 }
 function computeLocks() {
   opts.lockedIds.clear();
@@ -482,6 +483,26 @@ function specFingerprint() {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
 }
+/* 统一规格变更失效（rc3-win3 P0-2）：任何实际改变规格的入口都调用此函数。
+   撤销旧徽标与依赖旧结果的列表/统计/叠图；不以是否写盘判定结果有效性。 */
+function invalidateResultsForSpecChange() {
+  S.specGen++;
+  S.specDirty = true;
+  S.results = null;
+  if (S.state) S.state.results = null;
+  S.selTest = null;
+  updateBadges(); renderResultList(); renderIssues(); renderStats();
+  computeOverlays(); renderInspector(); drawAll();
+}
+/* 供 Windows studio-bridge 与测试读取当前已应用规格（无需先写盘） */
+window.EPRJ3Studio = {
+  getSpec: () => S.spec,
+  isDirty: () => !!S.specDirty,
+  getResults: () => S.results,
+  specGen: () => S.specGen,
+  addLocks: (designators, locks) => addLocks(designators, locks),
+  generateAll: () => generateAll(),
+};
 function addConstraint(type, desig) {
   const spec = ensureSpec();
   const nums = (spec.tests || []).map(t => parseInt(String(t.id).replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
@@ -496,8 +517,8 @@ function addConstraint(type, desig) {
   else if (type === 'distance') { $('hw-type').value = 'pad_distance_max'; $('hw-from-desig').value = desig; $('hw-from-pad').value = '1'; $('hw-to-desig').value = desig === 'J1' ? 'R1' : 'J1'; $('hw-to-pad').value = '1'; $('hw-pad-fields').hidden = false; $('hw-net-fields').hidden = true; $('modal-hw').hidden = false; return; }
   if (!test) return;
   spec.tests.push(test);
-  S.specDirty = true; S.selSpecIdx = spec.tests.length - 1;
-  computeLocks(); renderSpecList(); renderInspector(); drawAll();
+  S.selSpecIdx = spec.tests.length - 1;
+  computeLocks(); renderSpecList(); invalidateResultsForSpecChange();
   toast(`约束 ${id}（${desig}）已加入规格（未保存）`);
   log(`右键锁定 ${id} ${test.assert} ${desig}`, 'ok');
 }
@@ -505,7 +526,9 @@ function addConstraint(type, desig) {
 function renderResultList() {
   const rs = S.results?.results || [];
   $('result-count').textContent = rs.length ? `${S.results.counts?.pass ?? 0}/${rs.length}` : '0';
-  $('result-list').innerHTML = rs.length ? rs.map(r =>
+  const mig = rs.filter(r => MIGRATION_REASONS.has(r.reason));
+  const banner = mig.length ? `<div class="insp-note" style="border-left:3px solid #d29922;background:#1c1810;margin-bottom:6px">⚠ ${mig.length} 项迁移未决：旧规格/旧基线需绑定完整摘要（full_sha256）或重建基线后方可锁定采购身份，详见各测试详情。</div>` : '';
+  $('result-list').innerHTML = rs.length ? banner + rs.map(r =>
     `<div class="row${S.selTest?.id === r.id ? ' active' : ''}" data-test="${esc(r.id)}">
       ${statusIcon(r.status)}<span class="desig">${esc(r.id)}</span>
       <span class="main-txt sub">${esc(r.name || r.assertion)}</span></div>`).join('')
@@ -712,7 +735,7 @@ function inspTest() {
         : esc(JSON.stringify(e))}</div></div>`).join('');
     html += `<div class="insp-sec"><div class="insp-title"><svg class="ic"><use href="#i-list"/></svg>测试详情<span class="tag">${statusIcon(r.status)}</span></div>
       ${metric}
-      ${cmp}${r.suggestion ? `<div class="insp-note">建议：${esc(r.suggestion)}</div>` : ''}
+      ${cmp}${testReasonHtml(r)}${r.suggestion ? `<div class="insp-note">建议：${esc(r.suggestion)}</div>` : ''}
       <details class="insp-details"><summary>机器字段</summary>
       <div class="kv">${kv('编号', esc(r.id), 'mono')}${kv('名称', esc(r.name))}${kv('断言', esc(r.assertion), 'mono')}
       ${kv('目标', esc(typeof r.target === 'string' ? r.target : JSON.stringify(r.target)), 'mono')}
@@ -792,6 +815,27 @@ const REASON_TXT = {
   target_not_satisfied: '修复目标未满足', no_progress: '问题数量无改善', scope_missing_targets: '范围内目标缺失',
   coverage_regression: '覆盖率回退', context_mismatch: '验证上下文不一致',
 };
+/* 设计测试 reason 的准确中文展示（含 v2 基线信任/迁移语义）。原始 reason 仍保留于机器字段。 */
+const TEST_REASON_ZH = {
+  baseline_full_anchor_required: '规格未独立绑定基线完整摘要（full_sha256），新增采购身份无法抗替换',
+  baseline_migration_required: '旧基线证据不足，需按新版重建基线后再锁定采购身份',
+  full_binding_sha256_mismatch: '外部完整锚（full_sha256）与基线完整摘要不匹配',
+  baseline_integrity_blocked: '基线完整性/绑定校验失败，验收已阻断',
+  device_binding_residue: '器件库绑定仍残留旧采购身份（需重链接器件库或同步绑定）',
+  board_association_unknown: '板级关联不明对象未参与比较',
+  procurement_identity_inconsistent: '采购身份跨文档不一致',
+  procurement_identity_missing: '采购身份缺失，需补充核实',
+  sch_pcb_value_inconsistent: '原理图与 PCB 标称值不一致',
+  sch_pcb_value_unverified: '标称值无法核实（缺失/身份歧义）',
+};
+const MIGRATION_REASONS = new Set(['baseline_full_anchor_required', 'baseline_migration_required']);
+function testReasonHtml(r) {
+  const zh = TEST_REASON_ZH[r.reason];
+  if (!zh) return '';
+  const mig = MIGRATION_REASONS.has(r.reason);
+  const style = mig ? ' style="border-left:3px solid #d29922;background:#1c1810"' : '';
+  return `<div class="insp-note"${style}>${mig ? '⚠ 迁移未决：' : ''}${esc(zh)}<span class="mono" style="opacity:.7"> · ${esc(r.reason)}</span></div>`;
+}
 function inspVerdict() {
   if (S.mode !== 'verify' || !S.state?.diff?.verified_fix) return '';
   const vf = S.state.diff.verified_fix;
@@ -830,18 +874,25 @@ function inspCoverage() {
   const rules = Object.entries(cov.rules || {});
   const executed = rules.filter(([, r]) => r.status === 'executed').length;
   const ps = S.before?.parse_stats || {};
+  // 体检结论来自真实 findings（rc3-win2 P0-1），与「规则执行数」严格区分
+  const insp = S.state?.meta?.mode === 'compare' ? S.state?.inspection_after : S.state?.inspection;
+  const sm = insp?.summary || {};
+  const concl = sm.passed ? 'PASS' : 'FAIL';
+  const RSTAT = { executed: ['已执行', '#8b949e'], disabled: ['禁用', '#f0883e'], na: ['不适用', '#8b949e'], skipped: ['跳过', '#8b949e'] };
+  const rbadge = (st) => { const m = RSTAT[st] || [st || '—', '#8b949e']; return `<span class="rv-badge" style="color:${m[1]};border-color:${m[1]}">${esc(m[0])}</span>`; };
   return `<div class="insp-sec"><div class="insp-title"><svg class="ic"><use href="#i-shield"/></svg>解析覆盖与规则</div>
     <div class="kv">
       ${kv('覆盖状态', statusIcon(cov.coverage_status === 'FULL' ? 'PASS' : cov.coverage_status === 'PARTIAL' ? 'warning' : 'FAIL') + ' ' + esc(cov.coverage_status))}
       ${kv('文档解析', `${cov.documents_parsed}/${cov.documents_discovered}`, 'mono')}
       ${kv('记录识别', `${cov.records_recognized}/${cov.records_encountered}`, 'mono')}
       ${kv('规则执行', `${executed}/${rules.length}`, 'mono')}
+      ${kv('体检结论', statusIcon(concl) + `（error ${sm.error ?? 0} / warning ${sm.warning ?? 0} / info ${sm.info ?? 0}）`)}
       ${kv('解析警告', ps.parse_warnings_count ?? 0, 'mono')}
       ${kv('降级对象', ps.skipped_objects?.length ?? 0, 'mono')}
       ${kv('板关联未知', (S.before?.board_association?.unknown || []).length, 'mono')}
     </div>
-    <div class="insp-note">规则明细（真实执行状态）：</div>
-    ${rules.slice(0, 14).map(([k, r]) => `<div class="row" style="cursor:default"><span class="desig">${esc(r.rule_id || '')}</span><span class="main-txt sub">${esc(k)}</span>${statusIcon(r.status === 'executed' ? 'PASS' : 'SKIP')}</div>`).join('')}
+    <div class="insp-note">规则明细（真实执行状态；「已执行」≠体检通过，禁用项不计为通过，结论见问题列表）：</div>
+    ${rules.slice(0, 14).map(([k, r]) => `<div class="row" style="cursor:default"><span class="desig">${esc(r.rule_id || '')}</span><span class="main-txt sub">${esc(k)}</span>${rbadge(r.status)}</div>`).join('')}
   </div>`;
 }
 
@@ -920,13 +971,13 @@ function renderInspector() {
     t.name = $('tf-name').value;
     if ($('tf-tol')) t.tolerance_mm = Math.max(0, Number($('tf-tol').value) || 0);
     if ($('tf-val')) t.expected_value = $('tf-val').value;
-    S.specDirty = true; renderSpecList(); toast(`断言 ${t.id} 已修改（未保存）`);
+    renderSpecList(); invalidateResultsForSpecChange(); toast(`断言 ${t.id} 已修改（未保存，结果已失效）`);
   });
   bind('ia-del-test', () => {
     if (S.selSpecIdx == null) return;
     const t = S.spec.tests.splice(S.selSpecIdx, 1)[0];
-    S.selSpecIdx = null; S.specDirty = true;
-    renderSpecList(); renderInspector(); toast(`已删除断言 ${t?.id}（未保存）`, 'warn');
+    S.selSpecIdx = null;
+    renderSpecList(); invalidateResultsForSpecChange(); toast(`已删除断言 ${t?.id}（未保存，结果已失效）`, 'warn');
   });
   document.querySelectorAll('[data-reltest]').forEach(el => el.addEventListener('click', () => selectTest(el.dataset.reltest, true)));
   document.querySelectorAll('#inspector [data-diff]').forEach(el => el.addEventListener('click', () => {
@@ -955,6 +1006,14 @@ function collectIssues() {
   if (vf) {
     for (const f of vf.new || []) items.push({ cat: '修改影响', sev: f.severity || 'error', rule_id: f.rule_id, rule_name: f.rule_name, msg: `[新增] ${f.message || f.rule_name}`, loc: f.location });
     for (const f of vf.remaining || []) items.push({ cat: '体检告警', sev: f.severity || 'warning', rule_id: f.rule_id, rule_name: f.rule_name, msg: `[剩余] ${f.message || f.rule_name}`, loc: f.location });
+  }
+  // 单工程体检真实 findings（rc3-win2 P0-1）：与同配置 CLI run_rules 一致；
+  // 双版本模式用上方 diff（新增/剩余，已标注来源），避免重复计数。
+  if (S.state?.meta?.mode !== 'compare') {
+    for (const f of S.state?.inspection?.findings || []) {
+      items.push({ cat: f.severity === 'error' ? '体检错误' : '体检告警', sev: f.severity || 'warning',
+                   rule_id: f.rule_id, rule_name: f.rule_name, msg: f.message, loc: f.location });
+    }
   }
   for (const r of S.results?.results || []) {
     if (r.status === 'FAIL' || r.status === 'ERROR' || r.status === 'INCONCLUSIVE') {
@@ -1069,7 +1128,11 @@ async function addLocks(designators, locks) {
   try {
     const gen = await api('/api/spec/generate', { designators, locks });
     if (!gen?.tests) { toast('生成失败：后端未返回候选断言', 'error'); return; }
+    const hadSpec = !!S.spec;   // 新建 vs 已有：已有受信任规格的外部锚不得被当前基线重写
     const spec = ensureSpec();
+    // 新建规格：采纳后端对当前基线的权威绑定（v2 基线含完整锚 full_sha256，抗合法基线替换）。
+    // 已有规格（载入或已创建）：绝不改动其 baseline 绑定——保外部锚、旧规格不静默升级为信任错误基线。
+    if (!hadSpec && gen.baseline) spec.baseline = clone(gen.baseline);
     const has = t => spec.tests.some(x => x.assert === t.assert &&
       (x.target?.designator || '') === (t.target?.designator || ''));
     let next = 1;
@@ -1085,6 +1148,7 @@ async function addLocks(designators, locks) {
     S.specDirty = true;
     renderSpecList(); renderInspector();
     const lockName = { position: '锁定位置', footprint: '保持封装', no_delete: '不得删除' }[locks[0]] || locks.join('+');
+    if (added) invalidateResultsForSpecChange();
     toast(added ? `${designators.join(', ')}：已加入 ${added} 条「${lockName}」断言（未保存）` : '断言已存在，未重复添加', added ? 'ok' : 'warn');
     log(`规格生成: ${designators.join(',')} locks=${locks.join(',')} → 新增 ${added} 条`, 'ok');
   } catch (e) { toast('生成断言失败: ' + e.message, 'error'); }
@@ -1112,7 +1176,10 @@ async function saveSpec() {
   const r = await api('/api/spec/save', { spec });
   if (r.ok) {
     S.specDirty = false; renderSpecList();
-    toast(`规格已保存: ${r.path}`); log(`规格保存 → ${r.path}`, 'ok');
+    // 规格已变更：前端旧结果不得再标作当前结论（rc3-win2 P0-2，与服务端失效一致）
+    S.results = null; if (S.state) S.state.results = null;
+    updateBadges(); renderResultList(); renderIssues(); renderStats(); renderInspector();
+    toast(`规格已保存: ${r.path}（结果已失效，请重新运行）`); log(`规格保存 → ${r.path}，旧结果已失效`, 'ok');
   } else if (r.error === 'no_spec_path') {
     toast('启动时未指定 --spec，无法保存到服务端；请用 JSON 弹窗下载', 'warn', 5200);
   } else {
@@ -1123,9 +1190,15 @@ async function saveSpec() {
 async function runTests(spec) {
   const btn = $('btn-run');
   btn.disabled = true;
+  const gen0 = S.specGen;   // 运行期间若规格再变更，迟到结果不得恢复旧结论（rc3-win3）
   log('运行设计测试 POST /api/run …');
   try {
     const r = await api('/api/run', { spec: spec ?? S.spec ?? undefined });
+    if (S.specGen !== gen0) {
+      log('运行期间规格已变更，丢弃过期结果（请重新运行）', 'warn');
+      toast('规格已变更，本次运行结果已丢弃，请重新运行', 'warn');
+      return;
+    }
     if (r.error === 'no_spec') {
       toast('暂无测试规格 — 先选中元件加断言，或点「生成」', 'warn', 5000);
       log('运行中止: 未提供测试规格', 'warn');
@@ -1154,8 +1227,17 @@ async function runTests(spec) {
 }
 
 /* ── JSON 弹窗 ── */
+function specDraft() {
+  // 无副作用临时草稿（rc3-win4 P1）：仅查看/校验编辑器不得修改 S.spec，
+  // 取消时保持原 null/规格/结果/徽标；用户明确「应用」才提交。
+  if (S.spec) return JSON.parse(JSON.stringify(S.spec));
+  const d = { schema_version: '1.0', project: S.state?.meta?.project_name || '', tests: [] };
+  const bl = S.state?.baseline;
+  if (bl?.semantic_sha256) d.baseline = { file: 'baseline.json', sha256: bl.semantic_sha256 };
+  return d;
+}
 function openSpecModal() {
-  $('spec-json').value = JSON.stringify(ensureSpec(), null, 2);
+  $('spec-json').value = JSON.stringify(specDraft(), null, 2);
   $('spec-json-errors').hidden = true;
   $('modal-spec').hidden = false;
 }
@@ -1167,30 +1249,34 @@ function parseModalSpec() {
 /* ── 导出报告 ── */
 async function exportReport() {
   const m = S.state?.meta || {};
+  // 绑定用户当前已应用规格（无需先写盘）；服务端按该规格重算，JSON 与 HTML 同源（rc3-win3 P0-2）
+  let r;
+  try {
+    r = await api('/api/export/html', { spec: S.spec ?? undefined });
+  } catch (e) { log('报告导出失败: ' + e.message, 'error'); toast('报告导出失败: ' + e.message, 'error'); return; }
+  if (!r || r.error || !r.html) { toast('报告导出失败: ' + (r?.message || r?.error || '无内容'), 'error'); return; }
+  const payload = r.payload || {};
   const report = {
     schema: 'eprj3-doctor.studio-report/v1',
     generated_at: new Date().toISOString(),
     tool_version: m.tool_version, project: m.project_name, mode: m.mode,
     coverage_status: S.state?.coverage?.coverage_status,
-    spec: S.spec, results: S.results,
+    kind: r.kind,
+    spec: payload.spec ?? S.spec,
+    results: payload.result ?? null,
+    inspection: payload.inspection ?? null,
+    design_tests: payload.design_tests ?? null,
     semantic_diff: S.state?.diff?.semantic_diff || null,
     verified_fix: S.state?.diff?.verified_fix || null,
     parse_stats: S.before?.parse_stats || null,
   };
-  const name = `eprj3-report-${m.project_name || 'project'}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '-' + Math.random().toString(16).slice(2, 8);
+  const name = `eprj3-report-${m.project_name || 'project'}-${stamp}.json`;
   download(name, JSON.stringify(report, null, 2));
-  log(`报告导出: ${name}`, 'ok');
-  toast('报告已导出（JSON，含真实运行结果与判定）');
-  // 同时导出单文件 HTML 验收报告（评委免安装离线查看）
-  try {
-    const r = await api('/api/export/html', {});
-    if (r && r.html) {
-      const hname = name.replace(/\.json$/, '.html');
-      download(hname, r.html, 'text/html');
-      log(`HTML 验收报告导出: ${hname}`, 'ok');
-      toast('已同时导出单文件 HTML 验收报告（离线可打开）');
-    }
-  } catch (e) { log('HTML 报告导出失败: ' + e.message, 'error'); }
+  const hname = name.replace(/\.json$/, '.html');
+  download(hname, r.html, 'text/html');
+  log(`报告导出: ${name} / ${hname}（kind=${r.kind}，绑定当前已应用规格）`, 'ok');
+  toast(S.specDirty ? '已按当前已应用规格导出（未保存；JSON 与 HTML 同源）' : '报告已导出（JSON 与 HTML 同源，含真实判定）');
 }
 
 /* ── 悬浮提示 ── */
@@ -1345,7 +1431,7 @@ function bindUI() {
   // 规格工具栏
   $('btn-spec-gen').addEventListener('click', generateAll);
   $('btn-spec-json').addEventListener('click', openSpecModal);
-  $('btn-spec-validate').addEventListener('click', () => validateSpec(ensureSpec()));
+  $('btn-spec-validate').addEventListener('click', () => validateSpec(specDraft()));
   $('btn-spec-save').addEventListener('click', saveSpec);
   // M4 硬件约束创建弹窗
   const hwSyncFields = () => {
@@ -1376,8 +1462,8 @@ function bindUI() {
         : { id, name: `网络 ${net} 走线长度上限`, assert: type, net, max_mm: mm };
     }
     spec.tests.push(test);
-    S.specDirty = true; S.selSpecIdx = spec.tests.length - 1;
-    renderSpecList(); renderInspector();
+    S.selSpecIdx = spec.tests.length - 1;
+    renderSpecList(); invalidateResultsForSpecChange();
     $('modal-hw').hidden = true;
     toast(`硬件约束 ${id} 已加入规格（未保存）`);
     log(`创建硬件约束 ${id} ${type}`, 'ok');
@@ -1421,9 +1507,9 @@ function bindUI() {
     const p = parseModalSpec(); if (!p) return;
     if (!(await validateSpec(p.spec, true))) return;
     S.spec = p.spec; S.specDirty = true; S.selSpecIdx = null;
-    renderSpecList(); renderInspector();
+    renderSpecList(); invalidateResultsForSpecChange();
     $('modal-spec').hidden = true;
-    toast('规格已应用（未保存到服务端）');
+    toast('规格已应用（未保存到服务端，旧结果已失效，请重新运行）');
   });
   $('btn-json-run').addEventListener('click', async () => {
     const p = parseModalSpec(); if (!p) return;

@@ -107,13 +107,26 @@ def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, di
             reason = "已执行"
             if key == "sch_pcb_consistency" and assoc:
                 reason = f"已执行（板级作用域；关联不明对象未参与比较: {len(assoc)}）"
-            rules[key] = {
+            entry = {
                 "rule_id": rule_id,
                 "status": "executed",
                 "reason": reason,
                 "objects_checked": count,
             }
+            # TD-005：有限 DFM 子集的能力边界机器可读披露——executed/无 finding ≠ 完整 DFM 通过。
+            if key in _DFM_SCOPE_NOTES:
+                entry["scope_note"] = _DFM_SCOPE_NOTES[key]
+                entry["full_drc_equivalent"] = False
+            rules[key] = entry
     return rules
+
+
+# 有限几何子集规则的显式不覆盖声明（随覆盖诊断进入 CLI/报告/MCP，防止把子集通过描述成完整 DFM 通过）。
+_DFM_SCOPE_NOTES = {
+    "clearance": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。"
+                 "无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+    "annular_ring": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
+}
 
 
 def _effective_config(

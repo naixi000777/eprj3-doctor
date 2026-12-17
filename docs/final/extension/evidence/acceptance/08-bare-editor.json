@@ -1,0 +1,90 @@
+{
+	"meta": {
+		"test": "08",
+		"title": "当前没有打开工程 → 优雅提示",
+		"method": "CLI bare editor(open 无 --path) 真实 getCurrentProjectInfo=undefined → 守卫",
+		"session": "a06259a2-49b1-4353-9364-f9a1e7a698cb",
+		"projectPath": "(bare editor)",
+		"harness": "scripts/acceptance/logic-entry.ts (esbuild bundle of src/doctor/checks+materials+electrical)",
+		"ranAt": "2026-12-16T18:24:22.387Z"
+	},
+	"apiEvidence": {
+		"probe": "bare-editor",
+		"ranAt": "2026-12-16T18:16:46.356Z",
+		"editorVersion": "4.1.123",
+		"getCurrentProjectInfo": {
+			"ok": true,
+			"value": "(undefined)"
+		},
+		"getCurrentBoardInfo": {
+			"ok": true,
+			"value": "(undefined)"
+		},
+		"getCurrentDocumentInfo": {
+			"ok": true,
+			"value": "(undefined)"
+		},
+		"getAllBoardsInfo": {
+			"ok": true,
+			"value": "(undefined)"
+		},
+		"pcb_PrimitiveComponent_getAll": {
+			"ok": false,
+			"threw": true,
+			"error": "TypeError: Cannot read properties of null (reading 'map')"
+		},
+		"guardProject": {
+			"condition": "!ctx.project",
+			"triggered": true,
+			"dialogMessage": "当前没有打开工程。请先打开一个工程。",
+			"sourceRef": "src/index.ts:88-91"
+		},
+		"guardPcb": {
+			"condition": "!ctx.project || ctx.doc?.type !== 3",
+			"triggered": true,
+			"panelMessage": "请先在编辑器中打开并激活一个 PCB 文档。",
+			"sourceRef": "src/panel-entry.ts:51-55"
+		}
+	},
+	"sourceRefs": [
+		"src/index.ts:88-91",
+		"src/doctor/collect.ts:12"
+	],
+	"guard": {
+		"condition": "!ctx.project",
+		"ctxProject": null,
+		"triggered": true,
+		"dialogMessage": "当前没有打开工程。请先打开一个工程。",
+		"sourceRefs": [
+			"src/index.ts:88-91"
+		]
+	},
+	"report": null,
+	"assertions": [
+		{
+			"name": "guard_triggered",
+			"path": "guard.triggered",
+			"op": "eq",
+			"expected": true,
+			"actual": true,
+			"pass": true
+		},
+		{
+			"name": "dialogMessage",
+			"path": "guard.dialogMessage",
+			"op": "eq",
+			"expected": "当前没有打开工程。请先打开一个工程。",
+			"actual": "当前没有打开工程。请先打开一个工程。",
+			"pass": true
+		},
+		{
+			"name": "report_null",
+			"path": "report",
+			"op": "eq",
+			"expected": null,
+			"actual": null,
+			"pass": true
+		}
+	],
+	"verdict": "PASS"
+}

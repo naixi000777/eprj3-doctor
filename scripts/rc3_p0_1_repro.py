@@ -2,13 +2,14 @@
 """评审 P0-1 两个基线反例修复后的真实结果（CLI 共用 run_design_tests 逻辑）。"""
 import copy
 import json
+import os
 from pathlib import Path
 
 from eprj3_doctor.baseline import create_baseline, semantic_sha256
 from eprj3_doctor.design_tests import generate_candidate_tests, run_design_tests
 from eprj3_doctor.project_parser import parse_eprj3_project
 
-DEMO = Path(r"D:\dshwork\rc3-demo")
+DEMO = Path(os.environ.get("EPRJ3_RC3_DEMO", "../rc3-demo"))
 OUT = Path(__file__).resolve().parents[1] / "docs" / "rc3" / "evidence" / "p0-1-baseline-fix"
 OUT.mkdir(parents=True, exist_ok=True)
 

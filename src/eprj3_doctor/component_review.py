@@ -21,16 +21,9 @@ from .design_tests import parse_component_value
 
 
 def _effective_value(comp: dict | None, devices: dict) -> tuple[Any, str]:
-    """返回 (有效原始值, 来源)。实例级 Value 优先于器件库 META Value。"""
-    if not comp:
-        return None, "missing"
-    if comp.get("value"):
-        return comp.get("value"), "instance_attr"
-    dev = devices.get(comp.get("device_uuid") or {}) or {}
-    da = dev.get("attributes") or {}
-    if da.get("Value"):
-        return da.get("Value"), "device_library"
-    return None, "missing"
+    """返回 (有效原始值, 来源)。统一多来源解析：独立实例 ATTR > 内嵌 attrs > 器件库（TD-007/P0-1）。"""
+    from .material_identity import effective_value
+    return effective_value(comp, devices)
 
 
 def _norm_status(sch_val: Any, pcb_val: Any) -> tuple[str, dict]:
@@ -55,12 +48,40 @@ def _norm_status(sch_val: Any, pcb_val: Any) -> tuple[str, dict]:
     return "unverified", {"sch": sch_val, "pcb": pcb_val, "reason": cmp["reason"] or "value_uninterpretable"}
 
 
-def _find_comp(comps: list[dict], designator: str, board: str | None) -> tuple[dict | None, str]:
+def _resolve_board_uuid(boards: list[dict] | None, spec: str | None) -> str | None:
+    """P0-4：把板指定符（板名/板UUID/PCB文档名/PCB UUID）准确解析为板 UUID。
+
+    boards 条目可含 uuid（PCB 文档 uuid）、title（PCB 文档名）、board_uuid（板 uuid）。
+    命中任一身份即返回对应板 uuid；指定符无法匹配任何已知板 → None（板不存在/无法关联）。
+    绝不把未知板指定符当作板 uuid 直接回退全局。
+    """
+    if not spec:
+        return None
+    for b in boards or []:
+        if spec in (b.get("uuid"), b.get("title"), b.get("board_uuid")):
+            return b.get("board_uuid") or b.get("uuid")
+    return None
+
+
+def _find_comp(comps: list[dict], designator: str, board: str | None,
+               boards: list[dict] | None = None) -> tuple[dict | None, str]:
     cands = [c for c in comps if c.get("designator") == designator]
     if board:
-        f = [c for c in cands if c.get("board_uuid") == board or c.get("pcb") == board]
-        if f:
-            cands = f
+        if boards is not None:
+            buuid = _resolve_board_uuid(boards, board)
+            if buuid is None:
+                return None, "board_not_found"   # 明确指定的板不存在 → 不回退全局
+            # 板 uuid 可跨保存漂移，PCB 文档名稳定：板 uuid 或 PCB 文档名匹配（板级限定，非全局）。
+            f = [c for c in cands if c.get("board_uuid") == buuid or c.get("pcb") == board]
+            if not f and len(boards) == 1:
+                # 单板工程原理图板关联丢失（board_uuid 空）：唯一板可按位号安全推断，
+                # 不回退全局多板；多板工程不做此推断（禁止跨板盲配）。
+                f = [c for c in cands if not c.get("board_uuid")]
+        else:
+            f = [c for c in cands if c.get("board_uuid") == board or c.get("pcb") == board]
+        if not f:
+            return None, "not_found"   # 板存在但该板无此位号 → 不回退全局
+        cands = f
     if len(cands) == 1:
         return cands[0], "ok"
     if not cands:
@@ -72,11 +93,15 @@ def review_component(ir: dict[str, Any], designator: str, board: str | None = No
                      baseline_ir: dict[str, Any] | None = None) -> dict[str, Any]:
     """统一器件跨文档审查：原理图/PCB/BOM 三方属性 + 逐项一致性 + 采购风险（含基线→当前变更风险）。"""
     devices = ir.get("devices", {})
-    sch_comp, sch_err = _find_comp(ir.get("schematics", {}).get("components", []), designator, board)
-    pcb_comp, pcb_err = _find_comp(ir.get("pcb", {}).get("components", []), designator, board)
+    boards = ir.get("pcb", {}).get("documents", [])
+    sch_comp, sch_err = _find_comp(ir.get("schematics", {}).get("components", []), designator, board, boards)
+    pcb_comp, pcb_err = _find_comp(ir.get("pcb", {}).get("components", []), designator, board, boards)
     if sch_err == "ambiguous" or pcb_err == "ambiguous":
         return {"found": False, "designator": designator, "reason": "ambiguous_designator",
                 "suggestion": "指定 board 消除同名位号歧义"}
+    if "board_not_found" in (sch_err, pcb_err):
+        return {"found": False, "designator": designator, "reason": "board_not_found",
+                "suggestion": "指定的板不存在或无法关联，核实板名/PCB名/UUID"}
     if sch_comp is None and pcb_comp is None:
         return {"found": False, "designator": designator, "reason": "component_not_found"}
 
@@ -91,18 +116,20 @@ def review_component(ir: dict[str, Any], designator: str, board: str | None = No
             bom_row = g
             break
 
+    from .material_identity import resolve_component_identity, binding_residue, effective_attr
+
     def _attr(comp, key, dev_key):
-        if not comp:
-            return None
-        if comp.get(key):
-            return comp.get(key)
-        dev = devices.get(comp.get("device_uuid") or {}) or {}
-        return (dev.get("attributes") or {}).get(dev_key)
+        # 统一多来源有效采购身份（独立实例 ATTR > 内嵌 attrs > 器件库），与物料规格断言同路径（TD-003/P0-1）。
+        return effective_attr(comp, devices, key)
 
     sch_mp = _attr(sch_comp, "manufacturer_part", "Manufacturer Part")
     pcb_mp = _attr(pcb_comp, "manufacturer_part", "Manufacturer Part")
     sch_sp = _attr(sch_comp, "supplier_part", "Supplier Part")
     pcb_sp = _attr(pcb_comp, "supplier_part", "Supplier Part")
+    sch_ident = resolve_component_identity(sch_comp, devices, side="schematic")
+    pcb_ident = resolve_component_identity(pcb_comp, devices, side="pcb")
+    residue = ([{"side": "pcb", **c} for c in binding_residue(pcb_ident)]
+               + [{"side": "schematic", **c} for c in binding_residue(sch_ident)])
     sch_fp = (sch_comp or {}).get("footprint_uuid")
     pcb_fp = (pcb_comp or {}).get("footprint_uuid")
 
@@ -165,7 +192,18 @@ def review_component(ir: dict[str, Any], designator: str, board: str | None = No
         "baseline_compare": baseline_compare,
         "procurement_note": ("属性值已变但供应商编号/制造商型号未变 → 采购一致性待核实（需要可靠物料规格来源才能确定性判定）"
                              if (procurement_risk or procurement_change_risk) else None),
-        "semantics": "instance_attr > device_library；无可靠物料规格来源时采购判定保持 unverified，不猜测料号电气参数",
+        # Project REAL TD-007：多来源身份模型（有效实例身份 / 器件绑定身份 / 冲突证据），
+        # 供设计断言、MCP、报告共用，避免身份断言与物料规格断言取值路径分歧。
+        "effective_identity": {"schematic": sch_ident["effective_identity"], "pcb": pcb_ident["effective_identity"]},
+        "effective_sources": {"schematic": sch_ident["effective_sources"], "pcb": pcb_ident["effective_sources"]},
+        "binding_identity": {"schematic": sch_ident["binding_identity"], "pcb": pcb_ident["binding_identity"]},
+        "binding_residue": residue,
+        "identity_conflicts": ([{"side": "schematic", **c} for c in sch_ident["conflicts"]]
+                               + [{"side": "pcb", **c} for c in pcb_ident["conflicts"]]),
+        "identity_evidence": {"schematic": sch_ident["evidence"], "pcb": pcb_ident["evidence"]},
+        "semantics": "effective=embedded_attr>instance_attr>device_library；器件绑定身份单独保留，"
+                     "固定采购身份器件库与实例不一致→device_binding_residue；通用器件参数化不判冲突；"
+                     "无可靠物料规格来源时采购电气判定保持 unverified，不猜测料号电气参数",
     }
 
 

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640" font-family="'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">
+  <style>
+    .box { fill: #ffffff; stroke: #d0d7de; stroke-width: 1.2; }
+    .panel { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.2; }
+    .t { fill: #1f2328; }
+    .muted { fill: #57606a; }
+    .blue { fill: #0969da; }
+    .green { fill: #1a7f37; }
+    .red { fill: #cf222e; }
+    .amber { fill: #9a6700; }
+    .flow { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    .feedback { stroke: #9a6700; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; }
+    .arrow { fill: #57606a; }
+    .arrow-amber { fill: #9a6700; }
+    .accent-blue { stroke: #0969da; }
+    .accent-green { stroke: #1a7f37; }
+    .accent-red { stroke: #cf222e; }
+    @media (prefers-color-scheme: dark) {
+      .box { fill: #161b22; stroke: #30363d; }
+      .panel { fill: #0d1117; stroke: #30363d; }
+      .t { fill: #e6edf3; }
+      .muted { fill: #8b949e; }
+      .blue { fill: #4493f8; }
+      .green { fill: #3fb950; }
+      .red { fill: #f85149; }
+      .amber { fill: #d29922; }
+      .flow { stroke: #8b949e; }
+      .feedback { stroke: #d29922; }
+      .arrow { fill: #8b949e; }
+      .arrow-amber { fill: #d29922; }
+      .accent-blue { stroke: #4493f8; }
+      .accent-green { stroke: #3fb950; }
+      .accent-red { stroke: #f85149; }
+    }
+  </style>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" class="arrow"/>
+    </marker>
+    <marker id="aha" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L8,4.5 L0,9 z" class="arrow-amber"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="42" font-size="21" font-weight="600" class="t">EPRJ3 Doctor Studio — AI 改板独立验收闭环</text>
+  <text x="40" y="66" font-size="13" class="muted">架构示意图（自绘，非软件截图）· AI 帮你改板，Doctor 帮你验板</text>
+
+  <!-- 入口层 -->
+  <rect x="40" y="92" width="1100" height="78" rx="10" class="panel"/>
+  <text x="60" y="118" font-size="13" font-weight="600" class="muted">三种体验入口（同一确定性内核）</text>
+  <rect x="60" y="128" width="330" height="30" rx="6" class="box"/>
+  <text x="76" y="148" font-size="13" class="t">Windows x64 便携版 · 双击即用（普通用户）</text>
+  <rect x="425" y="128" width="330" height="30" rx="6" class="box"/>
+  <text x="441" y="148" font-size="13" class="t">嘉立创 EDA 原生扩展 · 客户端内检查定位</text>
+  <rect x="790" y="128" width="330" height="30" rx="6" class="box"/>
+  <text x="806" y="148" font-size="13" class="t">Python CLI · MCP · CI（AI / 开发者）</text>
+
+  <!-- 主流程 -->
+  <rect x="40" y="214" width="180" height="96" rx="10" class="box accent-blue"/>
+  <text x="60" y="244" font-size="15" font-weight="600" class="blue">AI / 工程师改板</text>
+  <text x="60" y="266" font-size="12" class="muted">官方 CLI / Agent / 手工</text>
+  <text x="60" y="284" font-size="12" class="muted">只改独立工程副本</text>
+
+  <rect x="270" y="214" width="180" height="96" rx="10" class="box"/>
+  <text x="290" y="244" font-size="15" font-weight="600" class="t">.eprj3 工程</text>
+  <text x="290" y="266" font-size="12" class="muted">磁盘文件夹工程</text>
+  <text x="290" y="284" font-size="12" class="muted">原始工程只读</text>
+
+  <rect x="500" y="214" width="200" height="96" rx="10" class="box"/>
+  <text x="520" y="244" font-size="15" font-weight="600" class="t">Doctor 静态内核</text>
+  <text x="520" y="266" font-size="12" class="muted">解析 IR · 11 项体检规则</text>
+  <text x="520" y="284" font-size="12" class="muted">覆盖率自证 · 零第三方依赖</text>
+
+  <rect x="750" y="214" width="220" height="96" rx="10" class="box accent-red"/>
+  <text x="770" y="244" font-size="15" font-weight="600" class="t">声明式设计测试</text>
+  <text x="770" y="266" font-size="12" class="muted">18 断言 · 语义 Diff</text>
+  <text x="770" y="284" font-size="12" class="muted">基线指纹 + 信任校验</text>
+
+  <rect x="1020" y="214" width="120" height="96" rx="10" class="box accent-green"/>
+  <text x="1040" y="244" font-size="15" font-weight="600" class="t">确定性判定</text>
+  <text x="1040" y="266" font-size="12" class="green">PASS</text>
+  <text x="1040" y="284" font-size="12" class="red">FAIL</text>
+  <text x="1040" y="302" font-size="12" class="amber">INCONCLUSIVE</text>
+
+  <path d="M220,262 L268,262" class="flow" marker-end="url(#ah)"/>
+  <path d="M450,262 L498,262" class="flow" marker-end="url(#ah)"/>
+  <path d="M700,262 L748,262" class="flow" marker-end="url(#ah)"/>
+  <path d="M970,262 L1018,262" class="flow" marker-end="url(#ah)"/>
+
+  <!-- 入口到内核的虚线 -->
+  <path d="M225,170 L225,196 L560,196 L560,212" class="flow" stroke-dasharray="3 3" marker-end="url(#ah)"/>
+  <path d="M590,170 L590,212" class="flow" stroke-dasharray="3 3" marker-end="url(#ah)"/>
+  <path d="M955,170 L955,196 L640,196 L640,212" class="flow" stroke-dasharray="3 3" marker-end="url(#ah)"/>
+
+  <!-- 输出层 -->
+  <rect x="270" y="380" width="240" height="72" rx="10" class="box"/>
+  <text x="290" y="408" font-size="14" font-weight="600" class="t">Studio 可视化工作台</text>
+  <text x="290" y="430" font-size="12" class="muted">双画布对照 · 失败定位 · 仅 127.0.0.1</text>
+
+  <rect x="560" y="380" width="240" height="72" rx="10" class="box"/>
+  <text x="580" y="408" font-size="14" font-weight="600" class="t">单文件 HTML 验收报告</text>
+  <text x="580" y="430" font-size="12" class="muted">免安装查看 · 可归档证据</text>
+
+  <rect x="850" y="380" width="290" height="72" rx="10" class="box"/>
+  <text x="870" y="408" font-size="14" font-weight="600" class="t">MCP 13 工具 / CI 退出码</text>
+  <text x="870" y="430" font-size="12" class="muted">结构化结果供 Agent 与流水线消费</text>
+
+  <path d="M1080,310 L1080,346 L390,346 L390,378" class="flow" marker-end="url(#ah)"/>
+  <path d="M1080,346 L680,346 L680,378" class="flow" marker-end="url(#ah)"/>
+  <path d="M1080,346 L995,346 L995,378" class="flow" marker-end="url(#ah)"/>
+
+  <!-- 反馈回路 -->
+  <path d="M270,416 L130,416 L130,312" class="feedback" marker-end="url(#aha)"/>
+  <text x="60" y="474" font-size="13" font-weight="600" class="amber">风险反馈 → 修正 → 再验收</text>
+  <text x="60" y="494" font-size="12" class="muted">失败解释含位号 / 坐标 / 文件行号 / 位移向量，AI 据此修正后重新提交验收</text>
+
+  <!-- 纪律条 -->
+  <rect x="40" y="524" width="1100" height="86" rx="10" class="panel"/>
+  <text x="60" y="552" font-size="14" font-weight="600" class="t">核心纪律</text>
+  <text x="60" y="576" font-size="13" class="muted">· 核心测试框架离线确定性运行，无需大模型；模型自述不是最终通过依据</text>
+  <text x="60" y="598" font-size="13" class="muted">· 告警归零 ≠ 电路正确；删器件 / 关规则 / 篡改基线等假修复被拦截 · 离线预检查不替代投板前完整官方 DRC</text>
+</svg>

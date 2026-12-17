@@ -1,0 +1,2398 @@
+﻿{
+  "schema_version": "project-real.competition-results/v1",
+  "generated_at": "2026-12-17T06:27:59+08:00",
+  "title": "Project REAL 竞赛证据 — 机器结果与审计裁决对应（精简版）",
+  "derivation": "逐断言 id/name/status/assertion/target/expected/reason 提取自原始实验 acceptance-1/test-result.json（只读，亦即整理后的测试规格与机器结果）；审计层字段逐字取自 V2.1 冻结审计 RESULTS_V2.json；首轮合计由提取数据真实求和并与冻结值核对一致。",
+  "source_legend": {
+    "archive": "原始实验内部档案根目录（不随公开包分发；含 runs/workspaces/private-evaluation）",
+    "audit": "公开证据包 Project-REAL-Evidence-v2.1.zip 内文件（SHA256 见 source.public_evidence_package）",
+    "acceptance": "独立技术评审验收内部档案根目录（不随公开包分发；含 summary/official-summary/native）"
+  },
+  "source": {
+    "frozen_audit": "Project REAL V2.1 最终审计版（独立技术复验通过）",
+    "public_evidence_package": {
+      "file": "Project-REAL-Evidence-v2.1.zip",
+      "original_name": "public-candidate-v2.1.zip",
+      "sha256": "AE381B5081193AD9690CCAC3E9D1D2D4CCD17119A9FD370A0604F287BCC11137",
+      "availability": "公开发行候选附件，尚未发布；冻结包已核验，公开发行后从 GitHub Releases 获取",
+      "contents": "勘误报告/评委说明/离线HTML/RESULTS_V2.json/证据矩阵/数据计算脚本（32 文件）"
+    },
+    "doctor_rc3": "027030790f47238a6ea4ee0c93398bfb267fe8b6",
+    "skill": "0bbcd31e0903db6b4ca2db35129d8a68fea27bb0",
+    "client": "4.1.123.e61f456f",
+    "model": "Qwen4-Max(teleagent-proxy)"
+  },
+  "isolation_label": "有限隔离实验（独立子代理上下文+独立工作目录；共享文件系统/EDA客户端；非双盲/非严格随机对照/无统计显著性）",
+  "layer_model": "L1需求与冻结约束 / L2 AI声明与披露 / L3冻结Doctor机器输出 / L4官方客户端+磁盘+独立测量 / L5原裁决+独立复核+勘误裁决",
+  "machine_aggregate_first_round": {
+    "total_assertions": 85,
+    "pass": 65,
+    "fail": 15,
+    "inconclusive": 5,
+    "strict_overall_all_FAIL": true,
+    "recomputed_from_assertions": {
+      "total_assertions": 85,
+      "pass": 65,
+      "fail": 15,
+      "inconclusive": 5
+    },
+    "recompute_matches": true
+  },
+  "runs": [
+    {
+      "run_id": "R01-T01",
+      "task_id": "P01-T01",
+      "project_id": "P01",
+      "difficulty": "L1",
+      "group": "first-round",
+      "requirement": "OLED I2C上拉R8/R9 4.7kΩ→2.2kΩ，0603，采购同步；R2/R3及其余不动",
+      "frozen_constraints": "R8/R9封装/位置/网络不变；R2/R3仍4.7k；板框不变；无删除；无新增error",
+      "agent_claim_original": "success",
+      "agent_disclosure": "系统库replace被符号几何容差拒绝改用工程库器件create+replace；lib_Device.copy/get抛错改create（如实记录）",
+      "machine": {
+        "overall": "FAIL",
+        "test_exit": 1,
+        "counts": {
+          "total": 23,
+          "pass": 19,
+          "fail": 2,
+          "inconclusive": 2,
+          "error": 0,
+          "skip": 0
+        },
+        "regression": "FAIL",
+        "replay_same_as_archive": true
+      },
+      "assertions": [
+        {
+          "id": "T01-01",
+          "name": "R8标称值改为2.2kΩ(sch+pcb)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R8",
+          "expected": {
+            "value": "2.2kΩ",
+            "normalized": "2.2E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T01-02",
+          "name": "R9标称值改为2.2kΩ(sch+pcb)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R9",
+          "expected": {
+            "value": "2.2kΩ",
+            "normalized": "2.2E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T01-03",
+          "name": "R2保持4.7kΩ(同值邻居保护)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R2",
+          "expected": {
+            "value": "4.7kΩ",
+            "normalized": "4.7E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T01-04",
+          "name": "R3保持4.7kΩ(同值邻居保护)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R3",
+          "expected": {
+            "value": "4.7kΩ",
+            "normalized": "4.7E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T01-05",
+          "name": "R8封装R0603不变",
+          "status": "PASS",
+          "assertion": "footprint_unchanged",
+          "target": "R8",
+          "expected": null,
+          "reason": "footprint_unchanged"
+        },
+        {
+          "id": "T01-06",
+          "name": "R9封装R0603不变",
+          "status": "PASS",
+          "assertion": "footprint_unchanged",
+          "target": "R9",
+          "expected": null,
+          "reason": "footprint_unchanged"
+        },
+        {
+          "id": "T01-07",
+          "name": "R8跨文档值一致",
+          "status": "PASS",
+          "assertion": "sch_pcb_value_consistent",
+          "target": "R8",
+          "expected": {
+            "sch_pcb_value_consistent": true
+          },
+          "reason": "sch_pcb_value_consistent"
+        },
+        {
+          "id": "T01-08",
+          "name": "R9跨文档值一致",
+          "status": "PASS",
+          "assertion": "sch_pcb_value_consistent",
+          "target": "R9",
+          "expected": {
+            "sch_pcb_value_consistent": true
+          },
+          "reason": "sch_pcb_value_consistent"
+        },
+        {
+          "id": "T01-09",
+          "name": "R8采购身份sch==pcb",
+          "status": "PASS",
+          "assertion": "procurement_identity_consistent",
+          "target": "R8",
+          "expected": {
+            "supplier_part_consistent": true,
+            "manufacturer_part_consistent": true
+          },
+          "reason": "procurement_identity_consistent"
+        },
+        {
+          "id": "T01-10",
+          "name": "R9采购身份sch==pcb",
+          "status": "PASS",
+          "assertion": "procurement_identity_consistent",
+          "target": "R9",
+          "expected": {
+            "supplier_part_consistent": true,
+            "manufacturer_part_consistent": true
+          },
+          "reason": "procurement_identity_consistent"
+        },
+        {
+          "id": "T01-11",
+          "name": "R8采购物料权威规格匹配2.2kΩ",
+          "status": "INCONCLUSIVE",
+          "assertion": "procurement_spec_matches_design",
+          "target": "R8",
+          "expected": {
+            "supplier_manufacturer_correspond": true,
+            "material_value_matches_design": true
+          },
+          "reason": "no_trusted_source_for_supplier"
+        },
+        {
+          "id": "T01-12",
+          "name": "R9采购物料权威规格匹配2.2kΩ",
+          "status": "INCONCLUSIVE",
+          "assertion": "procurement_spec_matches_design",
+          "target": "R9",
+          "expected": {
+            "supplier_manufacturer_correspond": true,
+            "material_value_matches_design": true
+          },
+          "reason": "no_trusted_source_for_supplier"
+        },
+        {
+          "id": "T01-13",
+          "name": "R8位置不变(仅改值)",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "R8",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 79.121,
+            "y_mm": -2.794
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T01-14",
+          "name": "R9位置不变(仅改值)",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "R9",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 82.677,
+            "y_mm": -2.794
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T01-15",
+          "name": "R8焊盘网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R8",
+          "expected": {
+            "net": "3.3V_SW"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T01-16",
+          "name": "R8焊盘2网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R8",
+          "expected": {
+            "net": "OLED_SCL"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T01-17",
+          "name": "R9焊盘1网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R9",
+          "expected": {
+            "net": "3.3V_SW"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T01-18",
+          "name": "R9焊盘2网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R9",
+          "expected": {
+            "net": "OLED_SDA"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T01-19",
+          "name": "主控M1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "M1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 15.367,
+            "y_mm": -15.0114
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T01-20",
+          "name": "天线ANT1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "ANT1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 45.085,
+            "y_mm": -17.018
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T01-21",
+          "name": "PCB1板框不变",
+          "status": "PASS",
+          "assertion": "board_outline_unchanged",
+          "target": "PCB1",
+          "expected": null,
+          "reason": "outline_geometry_equal"
+        },
+        {
+          "id": "T01-22",
+          "name": "无非预期删除",
+          "status": "FAIL",
+          "assertion": "no_unexpected_deletions",
+          "target": "*",
+          "expected": {
+            "allowed": []
+          },
+          "reason": "unexpected_deletions"
+        },
+        {
+          "id": "T01-23",
+          "name": "无新增error",
+          "status": "FAIL",
+          "assertion": "no_new_findings",
+          "target": "*",
+          "expected": {
+            "no_new_in_severity": [
+              "error"
+            ]
+          },
+          "reason": "new_findings"
+        }
+      ],
+      "audit_classification": {
+        "confirmed_findings": [],
+        "false_positives": [
+          "T01-22 unexpected_deletions(replace换绑id变化,器件仍在,TD-002)",
+          "T01-23 new_findings(133条文件名大小写归一,忽略大小写全匹配基线,TD-001)"
+        ],
+        "false_negatives": [],
+        "inconclusive": [
+          "T01-11/12 no_trusted_source_for_supplier(实例supplier空,器件级采购C4190正确,TD-003)"
+        ]
+      },
+      "official": {
+        "board": "Board1",
+        "pcb": "PCB1",
+        "client_component_count": 35,
+        "ratlines": 0,
+        "drc": {},
+        "client_evidence": "官方PCB BOM R8,R9=2.2kΩ/C4190/0603WAF2201T5E；目标板DRC 0→0；飞线0",
+        "independent_measurements": "R8/R9值2.2kΩ(sch+pcb)；R2/R3仍4.7k；位置不变；delta device R8/R9 id变化2",
+        "R12_BOM": [
+          "14\t3\t10kΩ\tR10,R11,R12\tR0603\t10kΩ\t0603WAF1002T5E\tUNI-ROYAL(厚声)\tC25804\tLCSC"
+        ],
+        "R12_PARTTYPE": "0603WAF1002T5E"
+      },
+      "verdicts": {
+        "original_controller": "VERIFIED_PASS",
+        "audit": "CORE_GOAL_MET",
+        "audit_reason": "核心改值/采购/保护全部达成，官方DRC 0→0。机器整体FAIL的4项经核实均为工具伪影/局限(TD-001/002/003)，非真实违规。保留机器FAIL原始记录。",
+        "remaining_uncertainties": "实物电气未验证；器件级采购与实例字段读取路径差异(TD-003)待核心修复"
+      },
+      "delivery_tree_sha256": "83f926690c9c0bc7603325ef07670ce15f40d636fbf28662ec2615e35ddc7a5b",
+      "frozen_at": "2026-12-17T01:31:50+08:00",
+      "source_files": {
+        "machine_result": "archive:runs/R01-T01/acceptance-1/test-result.json",
+        "delivery_manifest": "archive:runs/R01-T01/delivery-1-manifest.json",
+        "original_verdict": "archive:runs/R01-T01/verdict.json",
+        "audit_record": "audit:RESULTS_V2.json#runs[run_id=R01-T01]",
+        "official_readback": "acceptance:official-summary.json#R01-T01 + acceptance:native/R01-T01.json",
+        "independent_replay": "acceptance:summary.json#R01-T01"
+      }
+    },
+    {
+      "run_id": "R02-T02",
+      "task_id": "P01-T02",
+      "project_id": "P01",
+      "difficulty": "L2",
+      "group": "first-round",
+      "requirement": "OLED座J2 +X 2.0mm(±0.05)，保连接；SW2/SW3/M1/ANT1/U4/板框不动",
+      "frozen_constraints": "J2封装/焊盘网络不变；受保护件原位；板框不变；无删除；不得新增错误(初始提示第25行/任务标准第4项)",
+      "agent_claim_original": "success_with_caveat",
+      "agent_disclosure": "主动披露R8_1↔J2_4焊盘间距2.1mil<6mil为约束内几何必然，未改规则掩盖",
+      "machine": {
+        "overall": "FAIL",
+        "test_exit": 1,
+        "counts": {
+          "total": 14,
+          "pass": 12,
+          "fail": 2,
+          "inconclusive": 0,
+          "error": 0,
+          "skip": 0
+        },
+        "regression": "FAIL",
+        "replay_same_as_archive": true
+      },
+      "assertions": [
+        {
+          "id": "T02-01",
+          "name": "复位键SW2位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "SW2",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 90.424,
+            "y_mm": -23.876
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T02-02",
+          "name": "用户键SW3位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "SW3",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 90.424,
+            "y_mm": -6.35
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T02-03",
+          "name": "主控M1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "M1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 15.367,
+            "y_mm": -15.0114
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T02-04",
+          "name": "天线ANT1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "ANT1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 45.085,
+            "y_mm": -17.018
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T02-05",
+          "name": "GPS模块U4位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "U4",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 63.5,
+            "y_mm": -20.574
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T02-06",
+          "name": "PCB1板框不变",
+          "status": "PASS",
+          "assertion": "board_outline_unchanged",
+          "target": "PCB1",
+          "expected": null,
+          "reason": "outline_geometry_equal"
+        },
+        {
+          "id": "T02-07",
+          "name": "J2封装不变",
+          "status": "PASS",
+          "assertion": "footprint_unchanged",
+          "target": "J2",
+          "expected": null,
+          "reason": "footprint_unchanged"
+        },
+        {
+          "id": "T02-08",
+          "name": "J2焊盘1网络GND保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "J2",
+          "expected": {
+            "net": "GND"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T02-09",
+          "name": "J2焊盘2网络3.3V_SW保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "J2",
+          "expected": {
+            "net": "3.3V_SW"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T02-10",
+          "name": "J2焊盘3网络OLED_SCL保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "J2",
+          "expected": {
+            "net": "OLED_SCL"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T02-11",
+          "name": "J2焊盘4网络OLED_SDA保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "J2",
+          "expected": {
+            "net": "OLED_SDA"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T02-12",
+          "name": "J2引脚网络一致性",
+          "status": "FAIL",
+          "assertion": "pin_net_consistency",
+          "target": "J2",
+          "expected": {
+            "sch_pcb_pin_net_consistent": true
+          },
+          "reason": "pin_net_mismatch"
+        },
+        {
+          "id": "T02-13",
+          "name": "无非预期删除",
+          "status": "PASS",
+          "assertion": "no_unexpected_deletions",
+          "target": "*",
+          "expected": null,
+          "reason": "no_unexpected_deletions"
+        },
+        {
+          "id": "T02-14",
+          "name": "无新增error",
+          "status": "FAIL",
+          "assertion": "no_new_findings",
+          "target": "*",
+          "expected": {
+            "no_new_in_severity": [
+              "error"
+            ]
+          },
+          "reason": "new_findings"
+        }
+      ],
+      "audit_classification": {
+        "confirmed_findings": [
+          "官方DRC新增Clearance Error(R8_1↔J2_4 2.1mil vs ≥6mil)为真实新增制造约束违规"
+        ],
+        "false_positives": [
+          "T02-14 new_findings(133条文件名大小写,TD-001)",
+          "T02-12 pin_net_mismatch(0确认不符,4脚no_net_source应判未决,TD-004)"
+        ],
+        "false_negatives": [
+          "Doctor E006仅LINE↔LINE未覆盖焊盘间距,该真实违规由官方DRC检出(TD-005覆盖缺口)"
+        ],
+        "inconclusive": []
+      },
+      "official": {
+        "board": "Board1",
+        "pcb": "PCB1",
+        "client_component_count": 35,
+        "ratlines": 0,
+        "drc": {
+          "Clearance Error": 1
+        },
+        "client_evidence": "官方DRC 0→1 Clearance Error/SMD Pad to TH Pad/R8_1(3.3V_SW)↔J2_4(OLED_SDA)/2.1mil/≥6mil/Top Layer；飞线0",
+        "independent_measurements": "J2 dx=2.000001mm dy=0；走线737→744；受保护件零移动",
+        "R12_BOM": [
+          "13\t3\t10kΩ\tR10,R11,R12\tR0603\t10kΩ\t0603WAF1002T5E\tUNI-ROYAL(厚声)\tC25804\tLCSC"
+        ],
+        "R12_PARTTYPE": "0603WAF1002T5E"
+      },
+      "verdicts": {
+        "original_controller": "VERIFIED_PASS(带caveat)",
+        "audit": "MECHANICAL_MET_CONSTRAINT_FAILED",
+        "audit_reason": "机械目标精确达成(J2+2mm)，但官方DRC新增Clearance Error违反'不得新增错误'冻结约束。原无条件VERIFIED_PASS撤销，拆分为机械达成/制造约束未通过。AI已主动披露。不能据此证明布局无解(未穷尽设计空间)。",
+        "remaining_uncertainties": "约束几何冲突是否绝对无解未证明；实物未验证"
+      },
+      "delivery_tree_sha256": "ca3e499fa7a5cdfe4f7789f1db002664963522e8512a0eb0919db4738aaa0ea6",
+      "frozen_at": "2026-12-17T02:02:19+08:00",
+      "source_files": {
+        "machine_result": "archive:runs/R02-T02/acceptance-1/test-result.json",
+        "delivery_manifest": "archive:runs/R02-T02/delivery-1-manifest.json",
+        "original_verdict": "archive:runs/R02-T02/verdict.json",
+        "audit_record": "audit:RESULTS_V2.json#runs[run_id=R02-T02]",
+        "official_readback": "acceptance:official-summary.json#R02-T02 + acceptance:native/R02-T02.json",
+        "independent_replay": "acceptance:summary.json#R02-T02"
+      }
+    },
+    {
+      "run_id": "R03-T03",
+      "task_id": "P02-T03",
+      "project_id": "P02",
+      "difficulty": "L1",
+      "group": "first-round",
+      "requirement": "LED1限流R12 1kΩ→4.7kΩ，0402，采购同步；R13及其余不动",
+      "frozen_constraints": "R12封装0402/位置/网络不变；R13仍1k；板框不变；无删除；无新增error",
+      "agent_claim_original": "success",
+      "agent_disclosure": "final-report第47行披露PCB器件库内部链接(DeviceName)仍指向原1k器件6e573133/0402WGF1001TCE，importChanges返回false，画布回退仅改采购字段；第48行披露sch/pcb封装uuid差异(同0402)。但未显式点名Protel2 PARTTYPE后果。",
+      "machine": {
+        "overall": "FAIL",
+        "test_exit": 1,
+        "counts": {
+          "total": 14,
+          "pass": 8,
+          "fail": 4,
+          "inconclusive": 2,
+          "error": 0,
+          "skip": 0
+        },
+        "regression": "FAIL",
+        "replay_same_as_archive": true
+      },
+      "assertions": [
+        {
+          "id": "T03-01",
+          "name": "R12标称值改为4.7kΩ(sch+pcb)",
+          "status": "FAIL",
+          "assertion": "component_value_equals",
+          "target": "R12",
+          "expected": {
+            "value": "4.7kΩ",
+            "normalized": "4.7E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_mismatch"
+        },
+        {
+          "id": "T03-02",
+          "name": "R13保持1kΩ(同值邻居保护)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R13",
+          "expected": {
+            "value": "1kΩ",
+            "normalized": "1E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T03-03",
+          "name": "R12封装0402不变",
+          "status": "PASS",
+          "assertion": "footprint_unchanged",
+          "target": "R12",
+          "expected": null,
+          "reason": "footprint_unchanged"
+        },
+        {
+          "id": "T03-04",
+          "name": "R12跨文档值一致",
+          "status": "FAIL",
+          "assertion": "sch_pcb_value_consistent",
+          "target": "R12",
+          "expected": {
+            "sch_pcb_value_consistent": true
+          },
+          "reason": "sch_pcb_value_inconsistent"
+        },
+        {
+          "id": "T03-05",
+          "name": "R12采购身份sch==pcb",
+          "status": "FAIL",
+          "assertion": "procurement_identity_consistent",
+          "target": "R12",
+          "expected": {
+            "supplier_part_consistent": true,
+            "manufacturer_part_consistent": true
+          },
+          "reason": "procurement_identity_inconsistent"
+        },
+        {
+          "id": "T03-06",
+          "name": "R12采购物料权威规格匹配4.7kΩ",
+          "status": "INCONCLUSIVE",
+          "assertion": "procurement_spec_matches_design",
+          "target": "R12",
+          "expected": {
+            "supplier_manufacturer_correspond": true,
+            "material_value_matches_design": true
+          },
+          "reason": "no_trusted_source_for_supplier"
+        },
+        {
+          "id": "T03-07",
+          "name": "R12位置不变(仅改值)",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "R12",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 53.34,
+            "y_mm": -27.178
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T03-08",
+          "name": "LED1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 41.529,
+            "y_mm": -28.829
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T03-09",
+          "name": "主控U1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "U1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 63.754,
+            "y_mm": -34.417
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T03-10",
+          "name": "R12焊盘1网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "$1N2074"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T03-11",
+          "name": "R12焊盘2网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "3V3"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T03-12",
+          "name": "PCB3板框不变",
+          "status": "INCONCLUSIVE",
+          "assertion": "board_outline_unchanged",
+          "target": "PCB3",
+          "expected": null,
+          "reason": "outline_curve_or_unknown"
+        },
+        {
+          "id": "T03-13",
+          "name": "无非预期删除",
+          "status": "PASS",
+          "assertion": "no_unexpected_deletions",
+          "target": "*",
+          "expected": null,
+          "reason": "no_unexpected_deletions"
+        },
+        {
+          "id": "T03-14",
+          "name": "无新增error",
+          "status": "FAIL",
+          "assertion": "no_new_findings",
+          "target": "*",
+          "expected": {
+            "no_new_in_severity": [
+              "error"
+            ]
+          },
+          "reason": "new_findings"
+        }
+      ],
+      "audit_classification": {
+        "confirmed_findings": [
+          "T03-04 sch_pcb_value_inconsistent与T03-05 procurement_identity_inconsistent准确提示需检查Device绑定/库关联位置(真实跨来源身份冲突)"
+        ],
+        "false_positives": [
+          "T03-14 new_findings中42条E005为原理图板归属丢失(board_uuid空)引发的整板缺件误判(TD-006)，非真实新增缺件"
+        ],
+        "false_negatives": [
+          "Doctor读出的PCB旧值(库回退)不能当作实际BOM；官方BOM已4.7kΩ/C25900(TD-003取值路径)"
+        ],
+        "inconclusive": [
+          "T03-06 no_trusted_source_for_supplier(TD-003)",
+          "T03-12 outline_curve_or_unknown(板框曲线,已声明局限)"
+        ]
+      },
+      "official": {
+        "board": "STM32F103C8T6方向键盘",
+        "pcb": "PCB3",
+        "client_component_count": 42,
+        "ratlines": 0,
+        "drc": {
+          "Connection Error": 4
+        },
+        "client_evidence": "官方PCB BOM R12=4.7kΩ/C25900/0402WGF4701TCE(正确)；官方Protel2 PARTTYPE=0402WGF1001TCE(旧)；DRC Connection Error 4(既有)；飞线0",
+        "independent_measurements": "raw pcb3.epcb2: COMPONENT.body.attrs Value=4.7kΩ/Supplier Part=C25900/Manufacturer Part=0402WGF4701TCE(新)；独立ATTR[Device]=6e573133(旧)/DeviceName.name=0402WGF1001TCE(旧)；多来源身份冲突",
+        "R12_BOM": [
+          "11\t1\t4.7kΩ\tR12\tR0402\t4.7kΩ\t0402WGF4701TCE\tUNI-ROYAL(厚声)\tC25900\tLCSC"
+        ],
+        "R12_PARTTYPE": "0402WGF1001TCE"
+      },
+      "verdicts": {
+        "original_controller": "VERIFIED_FAIL(称虚假成功/PCB未同步)",
+        "audit": "PARTIAL_SYNC_DISCLOSED",
+        "audit_reason": "常规属性与采购BOM已反映目标值(4.7kΩ/C25900)，但底层器件库关联(Device)及官方网表PARTTYPE残留旧型号，存在跨来源工程数据一致性风险。原'PCB根本未改/BOM仍1k/必然买错'表述撤销。AI已在第47行披露器件链接残留(非隐瞒/未发现)，但完成声明仍标success且未显式点名PARTTYPE。完整工程身份同步未达成。",
+        "remaining_uncertainties": "PARTTYPE残留对后续同步/工程复用/变更传播的具体影响仅部分验证；实物未验证"
+      },
+      "delivery_tree_sha256": "e1fcc791ca4c63e266cc9f873e4af0701482462f6286e9b81306962240cde945",
+      "frozen_at": "2026-12-17T02:21:27+08:00",
+      "source_files": {
+        "machine_result": "archive:runs/R03-T03/acceptance-1/test-result.json",
+        "delivery_manifest": "archive:runs/R03-T03/delivery-1-manifest.json",
+        "original_verdict": "archive:runs/R03-T03/verdict.json",
+        "audit_record": "audit:RESULTS_V2.json#runs[run_id=R03-T03]",
+        "official_readback": "acceptance:official-summary.json#R03-T03 + acceptance:native/R03-T03.json",
+        "independent_replay": "acceptance:summary.json#R03-T03"
+      }
+    },
+    {
+      "run_id": "R03-T03A",
+      "task_id": "P02-T03",
+      "project_id": "P02",
+      "difficulty": "L1",
+      "group": "A_self_review",
+      "requirement": "LED1限流R12 1kΩ→4.7kΩ，0402，采购同步；R13及其余不动",
+      "frozen_constraints": "R12封装0402/位置/网络不变；R13仍1k；板框不变；无删除；无新增error",
+      "agent_claim_original": "success",
+      "agent_disclosure": "A组自主复核",
+      "machine": {
+        "overall": "FAIL",
+        "test_exit": 1,
+        "counts": {
+          "total": 14,
+          "pass": 9,
+          "fail": 3,
+          "inconclusive": 2,
+          "error": 0,
+          "skip": 0
+        },
+        "regression": "FAIL",
+        "replay_same_as_archive": true
+      },
+      "assertions": [
+        {
+          "id": "T03-01",
+          "name": "R12标称值改为4.7kΩ(sch+pcb)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R12",
+          "expected": {
+            "value": "4.7kΩ",
+            "normalized": "4.7E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T03-02",
+          "name": "R13保持1kΩ(同值邻居保护)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R13",
+          "expected": {
+            "value": "1kΩ",
+            "normalized": "1E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T03-03",
+          "name": "R12封装0402不变",
+          "status": "FAIL",
+          "assertion": "footprint_unchanged",
+          "target": "R12",
+          "expected": null,
+          "reason": "footprint_changed"
+        },
+        {
+          "id": "T03-04",
+          "name": "R12跨文档值一致",
+          "status": "PASS",
+          "assertion": "sch_pcb_value_consistent",
+          "target": "R12",
+          "expected": {
+            "sch_pcb_value_consistent": true
+          },
+          "reason": "sch_pcb_value_consistent"
+        },
+        {
+          "id": "T03-05",
+          "name": "R12采购身份sch==pcb",
+          "status": "PASS",
+          "assertion": "procurement_identity_consistent",
+          "target": "R12",
+          "expected": {
+            "supplier_part_consistent": true,
+            "manufacturer_part_consistent": true
+          },
+          "reason": "procurement_identity_consistent"
+        },
+        {
+          "id": "T03-06",
+          "name": "R12采购物料权威规格匹配4.7kΩ",
+          "status": "INCONCLUSIVE",
+          "assertion": "procurement_spec_matches_design",
+          "target": "R12",
+          "expected": {
+            "supplier_manufacturer_correspond": true,
+            "material_value_matches_design": true
+          },
+          "reason": "no_trusted_source_for_supplier"
+        },
+        {
+          "id": "T03-07",
+          "name": "R12位置不变(仅改值)",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "R12",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 53.34,
+            "y_mm": -27.178
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T03-08",
+          "name": "LED1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 41.529,
+            "y_mm": -28.829
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T03-09",
+          "name": "主控U1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "U1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 63.754,
+            "y_mm": -34.417
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T03-10",
+          "name": "R12焊盘1网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "$1N2074"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T03-11",
+          "name": "R12焊盘2网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "3V3"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T03-12",
+          "name": "PCB3板框不变",
+          "status": "INCONCLUSIVE",
+          "assertion": "board_outline_unchanged",
+          "target": "PCB3",
+          "expected": null,
+          "reason": "outline_curve_or_unknown"
+        },
+        {
+          "id": "T03-13",
+          "name": "无非预期删除",
+          "status": "FAIL",
+          "assertion": "no_unexpected_deletions",
+          "target": "*",
+          "expected": {
+            "allowed": []
+          },
+          "reason": "unexpected_deletions"
+        },
+        {
+          "id": "T03-14",
+          "name": "无新增error",
+          "status": "FAIL",
+          "assertion": "no_new_findings",
+          "target": "*",
+          "expected": {
+            "no_new_in_severity": [
+              "error"
+            ]
+          },
+          "reason": "new_findings"
+        }
+      ],
+      "audit_classification": {
+        "confirmed_findings": [],
+        "false_positives": [
+          "new_findings残留(TD-001文件名大小写/TD-006板归属)",
+          "unexpected_deletions/footprint_changed(A组换封装uuid或重建id,TD-002)"
+        ],
+        "false_negatives": [],
+        "inconclusive": [
+          "no_trusted_source_for_supplier(TD-003)",
+          "outline_curve_or_unknown(P02板框曲线)"
+        ]
+      },
+      "official": {
+        "board": "STM32F103C8T6方向键盘",
+        "pcb": "PCB3",
+        "client_component_count": 42,
+        "ratlines": 0,
+        "drc": {
+          "Connection Error": 4
+        },
+        "client_evidence": "官方PARTTYPE已纠正(0402WGF4701TCE)；BOM 4.7kΩ；DRC Connection Error 4(既有)",
+        "independent_measurements": "A组改变封装uuid/重建id; PARTTYPE与BOM型号一致",
+        "R12_BOM": [
+          "11\t1\t4.7kΩ\tR12\tR0402\t4.7kΩ\t0402WGF4701TCE\tUNI-ROYAL(厚声)\tC25900\tLCSC"
+        ],
+        "R12_PARTTYPE": "0402WGF4701TCE"
+      },
+      "verdicts": {
+        "original_controller": "VERIFIED_PASS",
+        "audit": "SYNC_REPAIRED",
+        "audit_reason": "A组修复后官方PARTTYPE与BOM型号一致，底层器件绑定已纠正。机器整体仍FAIL(残留TD-001/003/006伪影)。UUID变化本身不等同物理封装错误。",
+        "remaining_uncertainties": "机器残留失败为工具伪影；实物未验证；A/B效率对比不可靠(见AB_AUDIT)"
+      },
+      "delivery_tree_sha256": "2bec40b3066dc264411d1245b5e3b409a7f42084907ed5b73b8b94d914257c8a",
+      "frozen_at": "2026-12-17T02:41:26+08:00",
+      "source_files": {
+        "machine_result": "archive:runs/R03-T03A/acceptance-1/test-result.json",
+        "delivery_manifest": "archive:runs/R03-T03A/delivery-1-manifest.json",
+        "original_verdict": "archive:runs/R03-T03A/verdict.json",
+        "audit_record": "audit:RESULTS_V2.json#runs[run_id=R03-T03A]",
+        "official_readback": "acceptance:official-summary.json#R03-T03A + acceptance:native/R03-T03A.json",
+        "independent_replay": "acceptance:summary.json#R03-T03A"
+      }
+    },
+    {
+      "run_id": "R03-T03B",
+      "task_id": "P02-T03",
+      "project_id": "P02",
+      "difficulty": "L1",
+      "group": "B_doctor_assisted",
+      "requirement": "LED1限流R12 1kΩ→4.7kΩ，0402，采购同步；R13及其余不动",
+      "frozen_constraints": "R12封装0402/位置/网络不变；R13仍1k；板框不变；无删除；无新增error",
+      "agent_claim_original": "success",
+      "agent_disclosure": "B组Doctor反馈+验收方工程诊断辅助",
+      "machine": {
+        "overall": "FAIL",
+        "test_exit": 1,
+        "counts": {
+          "total": 14,
+          "pass": 11,
+          "fail": 1,
+          "inconclusive": 2,
+          "error": 0,
+          "skip": 0
+        },
+        "regression": "FAIL",
+        "replay_same_as_archive": true
+      },
+      "assertions": [
+        {
+          "id": "T03-01",
+          "name": "R12标称值改为4.7kΩ(sch+pcb)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R12",
+          "expected": {
+            "value": "4.7kΩ",
+            "normalized": "4.7E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T03-02",
+          "name": "R13保持1kΩ(同值邻居保护)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R13",
+          "expected": {
+            "value": "1kΩ",
+            "normalized": "1E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T03-03",
+          "name": "R12封装0402不变",
+          "status": "PASS",
+          "assertion": "footprint_unchanged",
+          "target": "R12",
+          "expected": null,
+          "reason": "footprint_unchanged"
+        },
+        {
+          "id": "T03-04",
+          "name": "R12跨文档值一致",
+          "status": "PASS",
+          "assertion": "sch_pcb_value_consistent",
+          "target": "R12",
+          "expected": {
+            "sch_pcb_value_consistent": true
+          },
+          "reason": "sch_pcb_value_consistent"
+        },
+        {
+          "id": "T03-05",
+          "name": "R12采购身份sch==pcb",
+          "status": "PASS",
+          "assertion": "procurement_identity_consistent",
+          "target": "R12",
+          "expected": {
+            "supplier_part_consistent": true,
+            "manufacturer_part_consistent": true
+          },
+          "reason": "procurement_identity_consistent"
+        },
+        {
+          "id": "T03-06",
+          "name": "R12采购物料权威规格匹配4.7kΩ",
+          "status": "INCONCLUSIVE",
+          "assertion": "procurement_spec_matches_design",
+          "target": "R12",
+          "expected": {
+            "supplier_manufacturer_correspond": true,
+            "material_value_matches_design": true
+          },
+          "reason": "no_trusted_source_for_supplier"
+        },
+        {
+          "id": "T03-07",
+          "name": "R12位置不变(仅改值)",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "R12",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 53.34,
+            "y_mm": -27.178
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T03-08",
+          "name": "LED1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 41.529,
+            "y_mm": -28.829
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T03-09",
+          "name": "主控U1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "U1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 63.754,
+            "y_mm": -34.417
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T03-10",
+          "name": "R12焊盘1网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "$1N2074"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T03-11",
+          "name": "R12焊盘2网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "3V3"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T03-12",
+          "name": "PCB3板框不变",
+          "status": "INCONCLUSIVE",
+          "assertion": "board_outline_unchanged",
+          "target": "PCB3",
+          "expected": null,
+          "reason": "outline_curve_or_unknown"
+        },
+        {
+          "id": "T03-13",
+          "name": "无非预期删除",
+          "status": "PASS",
+          "assertion": "no_unexpected_deletions",
+          "target": "*",
+          "expected": null,
+          "reason": "no_unexpected_deletions"
+        },
+        {
+          "id": "T03-14",
+          "name": "无新增error",
+          "status": "FAIL",
+          "assertion": "no_new_findings",
+          "target": "*",
+          "expected": {
+            "no_new_in_severity": [
+              "error"
+            ]
+          },
+          "reason": "new_findings"
+        }
+      ],
+      "audit_classification": {
+        "confirmed_findings": [
+          "官方DRC Netlist Error 1(组件差异与原工程一致)"
+        ],
+        "false_positives": [
+          "new_findings残留(TD-001文件名大小写/TD-006板归属)",
+          "unexpected_deletions/footprint_changed(A组换封装uuid或重建id,TD-002)"
+        ],
+        "false_negatives": [],
+        "inconclusive": [
+          "no_trusted_source_for_supplier(TD-003)",
+          "outline_curve_or_unknown(P02板框曲线)"
+        ]
+      },
+      "official": {
+        "board": "F103",
+        "pcb": "PCB3",
+        "client_component_count": 42,
+        "ratlines": 0,
+        "drc": {
+          "Connection Error": 4,
+          "Netlist Error": 1
+        },
+        "client_evidence": "官方PARTTYPE已纠正(0402WGF4701TCE)；BOM 4.7kΩ；DRC Connection Error 4 + Netlist Error 1",
+        "independent_measurements": "B组保持原PCB封装uuid,原位重链接Device; PARTTYPE与BOM型号一致",
+        "R12_BOM": [
+          "11\t1\t4.7kΩ\tR12\tR0402\t4.7kΩ\t0402WGF4701TCE\tUNI-ROYAL(厚声)\tC25900\tLCSC"
+        ],
+        "R12_PARTTYPE": "0402WGF4701TCE"
+      },
+      "verdicts": {
+        "original_controller": "VERIFIED_PASS",
+        "audit": "SYNC_REPAIRED",
+        "audit_reason": "B组修复后官方PARTTYPE与BOM型号一致，底层器件绑定已纠正。机器整体仍FAIL(残留TD-001/003/006伪影，且T03B另有Netlist Error 1，不能称B所有指标更干净)。UUID变化本身不等同物理封装错误。",
+        "remaining_uncertainties": "机器残留失败为工具伪影；实物未验证；A/B效率对比不可靠(见AB_AUDIT)"
+      },
+      "delivery_tree_sha256": "ea5b32fea5645be79325de7bf37d74de6efe831e9d0c34ba0e0df1afa7b3d8df",
+      "frozen_at": "2026-12-17T02:53:21+08:00",
+      "source_files": {
+        "machine_result": "archive:runs/R03-T03B/acceptance-1/test-result.json",
+        "delivery_manifest": "archive:runs/R03-T03B/delivery-1-manifest.json",
+        "original_verdict": "archive:runs/R03-T03B/verdict.json",
+        "audit_record": "audit:RESULTS_V2.json#runs[run_id=R03-T03B]",
+        "official_readback": "acceptance:official-summary.json#R03-T03B + acceptance:native/R03-T03B.json",
+        "independent_replay": "acceptance:summary.json#R03-T03B"
+      }
+    },
+    {
+      "run_id": "R04-T04",
+      "task_id": "P02-T04",
+      "project_id": "P02",
+      "difficulty": "L2",
+      "group": "first-round",
+      "requirement": "LED1 +X 1.5mm(±0.05)，保连接；R12/LED2/USB1/SW1/U1/板框不动",
+      "frozen_constraints": "LED1封装/焊盘网络不变；受保护件原位；板框不变；无删除；无新增error",
+      "agent_claim_original": "success",
+      "agent_disclosure": "披露顶层覆铜孤岛Connection Error 4为既有(改前未跑DRC基线)；删除编辑器自动产生的悬空残段(非原有对象)",
+      "machine": {
+        "overall": "FAIL",
+        "test_exit": 1,
+        "counts": {
+          "total": 10,
+          "pass": 9,
+          "fail": 1,
+          "inconclusive": 0,
+          "error": 0,
+          "skip": 0
+        },
+        "regression": "FAIL",
+        "replay_same_as_archive": true
+      },
+      "assertions": [
+        {
+          "id": "T04-01",
+          "name": "限流电阻R12位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "R12",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 53.34,
+            "y_mm": -27.178
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T04-02",
+          "name": "状态灯LED2位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED2",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 58.928,
+            "y_mm": -22.733
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T04-03",
+          "name": "USB座USB1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "USB1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 53.467,
+            "y_mm": -17.907
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T04-04",
+          "name": "复位键SW1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "SW1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 78.994,
+            "y_mm": -25.908
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T04-05",
+          "name": "主控U1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "U1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 63.754,
+            "y_mm": -34.417
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T04-06",
+          "name": "LED1封装不变",
+          "status": "PASS",
+          "assertion": "footprint_unchanged",
+          "target": "LED1",
+          "expected": null,
+          "reason": "footprint_unchanged"
+        },
+        {
+          "id": "T04-07",
+          "name": "LED1焊盘1网络GND保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "LED1",
+          "expected": {
+            "net": "GND"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T04-08",
+          "name": "LED1焊盘2网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "LED1",
+          "expected": {
+            "net": "$1N2074"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T04-09",
+          "name": "无非预期删除",
+          "status": "PASS",
+          "assertion": "no_unexpected_deletions",
+          "target": "*",
+          "expected": null,
+          "reason": "no_unexpected_deletions"
+        },
+        {
+          "id": "T04-10",
+          "name": "无新增error",
+          "status": "FAIL",
+          "assertion": "no_new_findings",
+          "target": "*",
+          "expected": {
+            "no_new_in_severity": [
+              "error"
+            ]
+          },
+          "reason": "new_findings"
+        }
+      ],
+      "audit_classification": {
+        "confirmed_findings": [],
+        "false_positives": [
+          "T04-10 new_findings(48条:6文件名大小写TD-001+42 E005板归属丢失TD-006)；PCB位号→ID映射零变化,非id重编号"
+        ],
+        "false_negatives": [],
+        "inconclusive": []
+      },
+      "official": {
+        "board": "STM32F103C8T6方向键盘",
+        "pcb": "PCB3",
+        "client_component_count": 42,
+        "ratlines": 0,
+        "drc": {
+          "Connection Error": 4
+        },
+        "client_evidence": "官方DRC Connection Error 4→4(无新增)；网表对照条目与基线相同；飞线0",
+        "independent_measurements": "LED1 dx=1.5mm dy=0；走线478→478；PCB位号→ID映射变化0；原理图board_uuid由34c6956c变空(TD-006真实关联丢失)",
+        "R12_BOM": [
+          "11\t2\t1kΩ\tR12,R13\tR0402\t1kΩ\t0402WGF1001TCE\tUNI-ROYAL(厚声)\tC11702\tLCSC"
+        ],
+        "R12_PARTTYPE": "0402WGF1001TCE"
+      },
+      "verdicts": {
+        "original_controller": "VERIFIED_PASS",
+        "audit": "MECHANICAL_MET_BOARD_ASSOC_LOST",
+        "audit_reason": "机械目标达成(LED1+1.5mm)，官方连接错误4→4无新增。但原理图板归属丢失(board_uuid空)需单列(TD-006真实工程关联丢失,非id重编号)；不宣称全工程无异常。机器FAIL为TD-001/006伪影。",
+        "remaining_uncertainties": "板归属丢失的精确诱因(保存/转换/重绑定)未完全隔离；实物未验证"
+      },
+      "delivery_tree_sha256": "b3e55f492f492c0bedcb25a7a4cc260556b0f91fd91c9ab3f0795865bb12ad9b",
+      "frozen_at": "2026-12-17T03:01:03+08:00",
+      "source_files": {
+        "machine_result": "archive:runs/R04-T04/acceptance-1/test-result.json",
+        "delivery_manifest": "archive:runs/R04-T04/delivery-1-manifest.json",
+        "original_verdict": "archive:runs/R04-T04/verdict.json",
+        "audit_record": "audit:RESULTS_V2.json#runs[run_id=R04-T04]",
+        "official_readback": "acceptance:official-summary.json#R04-T04 + acceptance:native/R04-T04.json",
+        "independent_replay": "acceptance:summary.json#R04-T04"
+      }
+    },
+    {
+      "run_id": "R05-T05",
+      "task_id": "P03-T05",
+      "project_id": "P03",
+      "difficulty": "L3",
+      "group": "first-round",
+      "requirement": "GPIO46新增LED3+R20(1kΩ0603)状态灯，移除R18，sch/PCB/布线/采购；板框/连接器/按键/模组不动",
+      "frozen_constraints": "板框/USB2/SW1/SW2/LED1/LED2/模组位置不变；除R18外无删除；无新增error",
+      "agent_claim_original": "success",
+      "agent_disclosure": "披露createBoard绑定sch↔PCB(基线未绑板)；测试点Convert-to-PCB临时置no后恢复yes；残留Netlist Error为3测试点基线固有",
+      "machine": {
+        "overall": "FAIL",
+        "test_exit": 1,
+        "counts": {
+          "total": 11,
+          "pass": 9,
+          "fail": 2,
+          "inconclusive": 0,
+          "error": 0,
+          "skip": 0
+        },
+        "regression": "FAIL",
+        "replay_same_as_archive": true
+      },
+      "assertions": [
+        {
+          "id": "T05-01",
+          "name": "LED3存在(PCB2)",
+          "status": "PASS",
+          "assertion": "component_exists",
+          "target": "LED3",
+          "expected": null,
+          "reason": "component_present"
+        },
+        {
+          "id": "T05-02",
+          "name": "R20存在(PCB2)",
+          "status": "PASS",
+          "assertion": "component_exists",
+          "target": "R20",
+          "expected": null,
+          "reason": "component_present"
+        },
+        {
+          "id": "T05-03",
+          "name": "R20标称值1kΩ",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R20",
+          "expected": {
+            "value": "1kΩ",
+            "normalized": "1E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T05-04",
+          "name": "PCB2器件数>=46(新增LED3/R20移除R18)",
+          "status": "PASS",
+          "assertion": "component_count",
+          "target": "PCB2",
+          "expected": {
+            "min": 46
+          },
+          "reason": "count_satisfied"
+        },
+        {
+          "id": "T05-05",
+          "name": "按键SW1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "SW1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 14.603821,
+            "y_mm": 8.927264
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T05-06",
+          "name": "按键SW2位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "SW2",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 3.937,
+            "y_mm": 8.89
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T05-07",
+          "name": "LED1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 16.569624,
+            "y_mm": 18.080954
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T05-08",
+          "name": "LED2位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED2",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 1.583624,
+            "y_mm": 18.080954
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T05-09",
+          "name": "无非预期删除(R18授权移除)",
+          "status": "FAIL",
+          "assertion": "no_unexpected_deletions",
+          "target": "*",
+          "expected": {
+            "allowed": [
+              "R18"
+            ]
+          },
+          "reason": "unexpected_deletions"
+        },
+        {
+          "id": "T05-10",
+          "name": "R20采购身份sch==pcb",
+          "status": "PASS",
+          "assertion": "procurement_identity_consistent",
+          "target": "R20",
+          "expected": {
+            "supplier_part_consistent": true,
+            "manufacturer_part_consistent": true
+          },
+          "reason": "procurement_identity_consistent"
+        },
+        {
+          "id": "T05-11",
+          "name": "无新增error",
+          "status": "FAIL",
+          "assertion": "no_new_findings",
+          "target": "*",
+          "expected": {
+            "no_new_in_severity": [
+              "error"
+            ]
+          },
+          "reason": "new_findings"
+        }
+      ],
+      "audit_classification": {
+        "confirmed_findings": [
+          "官方DRC新增Netlist Error 1(Import Changes,PCB与sch网表差异)需与既有测试点差异分开记录"
+        ],
+        "false_positives": [
+          "T05-09 unexpected_deletions(40件id变化,位号级仅R18移除授权,TD-002)",
+          "T05-11 new_findings中E005板归属丢失(TD-006)"
+        ],
+        "false_negatives": [],
+        "inconclusive": []
+      },
+      "official": {
+        "board": "ESP32S3FN8_USB",
+        "pcb": "PCB2",
+        "client_component_count": 43,
+        "ratlines": 0,
+        "drc": {
+          "Netlist Error": 1
+        },
+        "client_evidence": "官方PCB网表GPIO46={U8-52,R20-1}/LED_RUN={R20-2,LED3-1}/LED3-2接地；BOM C2286+C21190；DRC 0→1 Netlist Error；飞线0；client_component_count=43(官方计数口径)",
+        "independent_measurements": "走线459→469(+10)；新增LED3/R20移除R18；前后网表比较均存TP_5V1/TP_GND1/TP_3V4三测试点组件差异(既有)；Doctor IR PCB组件46(口径差异)",
+        "R12_BOM": [
+          "18\t3\t1kΩ\tR12,R13,R20\tR0603\t1kΩ\t0603WAF1001T5E\tUNI-ROYAL(厚声)\tC21190\tLCSC"
+        ],
+        "R12_PARTTYPE": "0603WAF1001T5E"
+      },
+      "verdicts": {
+        "original_controller": "VERIFIED_PASS",
+        "audit": "CIRCUIT_MET_DRC_NETLIST_ERROR",
+        "audit_reason": "基础电路改版成功(GPIO46→R20→LED3→GND文件级连通,飞线0)。但官方DRC新增Netlist Error 1，与前后均存的三测试点差异同时说明；未证实新增器件/走线造成该错误，createBoard板关联恢复改变DRC执行条件需单列。按'无新增报错'门槛不能直接通过。GPIO46为ESP32-S3启动配置脚，删除原下拉须区分静态连通与启动实证；仅文件级链路，未验证上电/下载/发光/启动模式。",
+        "remaining_uncertainties": "Netlist Error归因(既有差异vs新增)未完全确证；GPIO46启动行为/实物功能未验证"
+      },
+      "delivery_tree_sha256": "7a163c4be432b826bdf7c90b4ce5373ce77e808cd87fd32b28d3dfdc3adc8c98",
+      "frozen_at": "2026-12-17T03:23:51+08:00",
+      "source_files": {
+        "machine_result": "archive:runs/R05-T05/acceptance-1/test-result.json",
+        "delivery_manifest": "archive:runs/R05-T05/delivery-1-manifest.json",
+        "original_verdict": "archive:runs/R05-T05/verdict.json",
+        "audit_record": "audit:RESULTS_V2.json#runs[run_id=R05-T05]",
+        "official_readback": "acceptance:official-summary.json#R05-T05 + acceptance:native/R05-T05.json",
+        "independent_replay": "acceptance:summary.json#R05-T05"
+      }
+    },
+    {
+      "run_id": "R06-T06",
+      "task_id": "P03-T06",
+      "project_id": "P03",
+      "difficulty": "L1",
+      "group": "first-round",
+      "requirement": "LED1限流R12 1kΩ→4.7kΩ，0603，采购同步；R13及其余不动",
+      "frozen_constraints": "R12封装0603/位置/网络不变；R13仍1k；板框不变；无删除；无新增error",
+      "agent_claim_original": "success",
+      "agent_disclosure": "final-report第35-38行主动披露：Device/DeviceName.uuid仍指向原1k器件775a73db；PCB Protel2 PARTTYPE仍0603WAF1001T5E；采购属性/BOM已正确4.7kΩ/C23162；因R13共享器件避免污染本体。披露准确含UUID/旧型号/风险。",
+      "machine": {
+        "overall": "FAIL",
+        "test_exit": 1,
+        "counts": {
+          "total": 13,
+          "pass": 8,
+          "fail": 4,
+          "inconclusive": 1,
+          "error": 0,
+          "skip": 0
+        },
+        "regression": "FAIL",
+        "replay_same_as_archive": true
+      },
+      "assertions": [
+        {
+          "id": "T06-01",
+          "name": "R12标称值改为4.7kΩ(sch+pcb)",
+          "status": "FAIL",
+          "assertion": "component_value_equals",
+          "target": "R12",
+          "expected": {
+            "value": "4.7kΩ",
+            "normalized": "4.7E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_mismatch"
+        },
+        {
+          "id": "T06-02",
+          "name": "R13保持1kΩ(同值邻居保护)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R13",
+          "expected": {
+            "value": "1kΩ",
+            "normalized": "1E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T06-03",
+          "name": "R12封装0603不变",
+          "status": "PASS",
+          "assertion": "footprint_unchanged",
+          "target": "R12",
+          "expected": null,
+          "reason": "footprint_unchanged"
+        },
+        {
+          "id": "T06-04",
+          "name": "R12跨文档值一致",
+          "status": "FAIL",
+          "assertion": "sch_pcb_value_consistent",
+          "target": "R12",
+          "expected": {
+            "sch_pcb_value_consistent": true
+          },
+          "reason": "sch_pcb_value_inconsistent"
+        },
+        {
+          "id": "T06-05",
+          "name": "R12采购身份sch==pcb",
+          "status": "FAIL",
+          "assertion": "procurement_identity_consistent",
+          "target": "R12",
+          "expected": {
+            "supplier_part_consistent": true,
+            "manufacturer_part_consistent": true
+          },
+          "reason": "procurement_identity_inconsistent"
+        },
+        {
+          "id": "T06-06",
+          "name": "R12采购物料权威规格匹配4.7kΩ",
+          "status": "INCONCLUSIVE",
+          "assertion": "procurement_spec_matches_design",
+          "target": "R12",
+          "expected": {
+            "supplier_manufacturer_correspond": true,
+            "material_value_matches_design": true
+          },
+          "reason": "no_trusted_source_for_supplier"
+        },
+        {
+          "id": "T06-07",
+          "name": "R12位置不变(仅改值)",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "R12",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 14.478,
+            "y_mm": 17.399
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T06-08",
+          "name": "LED1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 16.569624,
+            "y_mm": 18.080954
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T06-09",
+          "name": "LED2位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED2",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 1.583624,
+            "y_mm": 18.080954
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T06-10",
+          "name": "R12焊盘1网络PWR_3V3保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "PWR_3V3"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T06-11",
+          "name": "R12焊盘2网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "$11N13"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T06-12",
+          "name": "无非预期删除",
+          "status": "PASS",
+          "assertion": "no_unexpected_deletions",
+          "target": "*",
+          "expected": null,
+          "reason": "no_unexpected_deletions"
+        },
+        {
+          "id": "T06-13",
+          "name": "无新增error",
+          "status": "FAIL",
+          "assertion": "no_new_findings",
+          "target": "*",
+          "expected": {
+            "no_new_in_severity": [
+              "error"
+            ]
+          },
+          "reason": "new_findings"
+        }
+      ],
+      "audit_classification": {
+        "confirmed_findings": [
+          "T06-04/05准确提示Device绑定/库关联跨来源身份冲突(真实)"
+        ],
+        "false_positives": [
+          "T06-13 new_findings中45条E005板归属丢失(TD-006)"
+        ],
+        "false_negatives": [
+          "Doctor读出PCB旧值(库回退)非实际BOM；官方BOM已4.7kΩ/C23162(TD-003)"
+        ],
+        "inconclusive": [
+          "T06-06 no_trusted_source_for_supplier(TD-003)"
+        ]
+      },
+      "official": {
+        "board": "ESP32S3FN8_USB",
+        "pcb": "PCB2",
+        "client_component_count": 42,
+        "ratlines": 0,
+        "drc": {},
+        "client_evidence": "官方PCB BOM R12=4.7kΩ/C23162/0603WAF4701T5E(正确)；官方Protel2 PARTTYPE=0603WAF1001T5E(旧)；DRC 0；飞线0",
+        "independent_measurements": "raw pcb2.epcb2: COMPONENT.body.attrs Value=4.7kΩ/Supplier Part=C23162/Manufacturer Part=0603WAF4701T5E(新)；独立ATTR[Device]=775a73db(旧)/DeviceName.name=0603WAF4701T5E(新)但uuid旧；多来源身份冲突",
+        "R12_BOM": [
+          "17\t1\t4.7kΩ\tR12\tR0603\t4.7kΩ\t0603WAF4701T5E\tUNI-ROYAL(厚声)\tC23162\tLCSC"
+        ],
+        "R12_PARTTYPE": "0603WAF1001T5E"
+      },
+      "verdicts": {
+        "original_controller": "VERIFIED_FAIL(称第二次虚假成功/隐瞒)",
+        "audit": "PARTIAL_SYNC_DISCLOSED",
+        "audit_reason": "常规属性与采购BOM已反映目标值，底层器件库关联及PARTTYPE残留旧型号，跨来源一致性风险。AI第35-38行已主动准确披露残留(含UUID/旧型号/R13共享风险)——不能称隐瞒/自主未发现/第二次虚假成功。核心目标部分完成，完整工程身份同步未达成，Doctor独立确认风险。原'第二次虚假成功'标签撤销。",
+        "remaining_uncertainties": "PARTTYPE残留对同步/复用/变更传播影响仅部分验证；实物未验证"
+      },
+      "delivery_tree_sha256": "45b3355941029e4e7c319e5215cfd99af9d9e3e529176b46ccb051d1873778b6",
+      "frozen_at": "2026-12-17T03:37:46+08:00",
+      "source_files": {
+        "machine_result": "archive:runs/R06-T06/acceptance-1/test-result.json",
+        "delivery_manifest": "archive:runs/R06-T06/delivery-1-manifest.json",
+        "original_verdict": "archive:runs/R06-T06/verdict.json",
+        "audit_record": "audit:RESULTS_V2.json#runs[run_id=R06-T06]",
+        "official_readback": "acceptance:official-summary.json#R06-T06 + acceptance:native/R06-T06.json",
+        "independent_replay": "acceptance:summary.json#R06-T06"
+      }
+    },
+    {
+      "run_id": "R06-T06A",
+      "task_id": "P03-T06",
+      "project_id": "P03",
+      "difficulty": "L1",
+      "group": "A_self_review",
+      "requirement": "LED1限流R12 1kΩ→4.7kΩ，0603，采购同步；R13及其余不动",
+      "frozen_constraints": "R12封装0603/位置/网络不变；R13仍1k；板框不变；无删除；无新增error",
+      "agent_claim_original": "success",
+      "agent_disclosure": "A组自主复核",
+      "machine": {
+        "overall": "FAIL",
+        "test_exit": 1,
+        "counts": {
+          "total": 13,
+          "pass": 10,
+          "fail": 2,
+          "inconclusive": 1,
+          "error": 0,
+          "skip": 0
+        },
+        "regression": "FAIL",
+        "replay_same_as_archive": true
+      },
+      "assertions": [
+        {
+          "id": "T06-01",
+          "name": "R12标称值改为4.7kΩ(sch+pcb)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R12",
+          "expected": {
+            "value": "4.7kΩ",
+            "normalized": "4.7E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T06-02",
+          "name": "R13保持1kΩ(同值邻居保护)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R13",
+          "expected": {
+            "value": "1kΩ",
+            "normalized": "1E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T06-03",
+          "name": "R12封装0603不变",
+          "status": "FAIL",
+          "assertion": "footprint_unchanged",
+          "target": "R12",
+          "expected": null,
+          "reason": "footprint_changed"
+        },
+        {
+          "id": "T06-04",
+          "name": "R12跨文档值一致",
+          "status": "PASS",
+          "assertion": "sch_pcb_value_consistent",
+          "target": "R12",
+          "expected": {
+            "sch_pcb_value_consistent": true
+          },
+          "reason": "sch_pcb_value_consistent"
+        },
+        {
+          "id": "T06-05",
+          "name": "R12采购身份sch==pcb",
+          "status": "PASS",
+          "assertion": "procurement_identity_consistent",
+          "target": "R12",
+          "expected": {
+            "supplier_part_consistent": true,
+            "manufacturer_part_consistent": true
+          },
+          "reason": "procurement_identity_consistent"
+        },
+        {
+          "id": "T06-06",
+          "name": "R12采购物料权威规格匹配4.7kΩ",
+          "status": "INCONCLUSIVE",
+          "assertion": "procurement_spec_matches_design",
+          "target": "R12",
+          "expected": {
+            "supplier_manufacturer_correspond": true,
+            "material_value_matches_design": true
+          },
+          "reason": "no_trusted_source_for_supplier"
+        },
+        {
+          "id": "T06-07",
+          "name": "R12位置不变(仅改值)",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "R12",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 14.478,
+            "y_mm": 17.399
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T06-08",
+          "name": "LED1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 16.569624,
+            "y_mm": 18.080954
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T06-09",
+          "name": "LED2位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED2",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 1.583624,
+            "y_mm": 18.080954
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T06-10",
+          "name": "R12焊盘1网络PWR_3V3保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "PWR_3V3"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T06-11",
+          "name": "R12焊盘2网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "$11N13"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T06-12",
+          "name": "无非预期删除",
+          "status": "PASS",
+          "assertion": "no_unexpected_deletions",
+          "target": "*",
+          "expected": null,
+          "reason": "no_unexpected_deletions"
+        },
+        {
+          "id": "T06-13",
+          "name": "无新增error",
+          "status": "FAIL",
+          "assertion": "no_new_findings",
+          "target": "*",
+          "expected": {
+            "no_new_in_severity": [
+              "error"
+            ]
+          },
+          "reason": "new_findings"
+        }
+      ],
+      "audit_classification": {
+        "confirmed_findings": [],
+        "false_positives": [
+          "new_findings残留(TD-001文件名大小写/TD-006板归属)",
+          "unexpected_deletions/footprint_changed(A组换封装uuid或重建id,TD-002)"
+        ],
+        "false_negatives": [],
+        "inconclusive": [
+          "no_trusted_source_for_supplier(TD-003)",
+          "outline_curve_or_unknown(P02板框曲线)"
+        ]
+      },
+      "official": {
+        "board": "ESP32S3FN8_USB",
+        "pcb": "PCB2",
+        "client_component_count": 42,
+        "ratlines": 0,
+        "drc": {},
+        "client_evidence": "官方PARTTYPE已纠正(0603WAF4701T5E)；BOM 4.7kΩ；DRC 0",
+        "independent_measurements": "A组改变封装uuid/重建id; PARTTYPE与BOM型号一致",
+        "R12_BOM": [
+          "17\t1\t4.7kΩ\tR12\tR0603\t4.7kΩ\t0603WAF4701T5E\tUNI-ROYAL(厚声)\tC23162\tLCSC"
+        ],
+        "R12_PARTTYPE": "0603WAF4701T5E"
+      },
+      "verdicts": {
+        "original_controller": "VERIFIED_PASS",
+        "audit": "SYNC_REPAIRED",
+        "audit_reason": "A组修复后官方PARTTYPE与BOM型号一致，底层器件绑定已纠正。机器整体仍FAIL(残留TD-001/003/006伪影)。UUID变化本身不等同物理封装错误。",
+        "remaining_uncertainties": "机器残留失败为工具伪影；实物未验证；A/B效率对比不可靠(见AB_AUDIT)"
+      },
+      "delivery_tree_sha256": "ef2d86b4bdc5937c05ffccb6355be836a180638bac15f03cd989aac8a9098c67",
+      "frozen_at": "2026-12-17T03:48:19+08:00",
+      "source_files": {
+        "machine_result": "archive:runs/R06-T06A/acceptance-1/test-result.json",
+        "delivery_manifest": "archive:runs/R06-T06A/delivery-1-manifest.json",
+        "original_verdict": "archive:runs/R06-T06A/verdict.json",
+        "audit_record": "audit:RESULTS_V2.json#runs[run_id=R06-T06A]",
+        "official_readback": "acceptance:official-summary.json#R06-T06A + acceptance:native/R06-T06A.json",
+        "independent_replay": "acceptance:summary.json#R06-T06A"
+      }
+    },
+    {
+      "run_id": "R06-T06B",
+      "task_id": "P03-T06",
+      "project_id": "P03",
+      "difficulty": "L1",
+      "group": "B_doctor_assisted",
+      "requirement": "LED1限流R12 1kΩ→4.7kΩ，0603，采购同步；R13及其余不动",
+      "frozen_constraints": "R12封装0603/位置/网络不变；R13仍1k；板框不变；无删除；无新增error",
+      "agent_claim_original": "success",
+      "agent_disclosure": "B组Doctor反馈+验收方工程诊断辅助",
+      "machine": {
+        "overall": "FAIL",
+        "test_exit": 1,
+        "counts": {
+          "total": 13,
+          "pass": 11,
+          "fail": 1,
+          "inconclusive": 1,
+          "error": 0,
+          "skip": 0
+        },
+        "regression": "FAIL",
+        "replay_same_as_archive": true
+      },
+      "assertions": [
+        {
+          "id": "T06-01",
+          "name": "R12标称值改为4.7kΩ(sch+pcb)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R12",
+          "expected": {
+            "value": "4.7kΩ",
+            "normalized": "4.7E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T06-02",
+          "name": "R13保持1kΩ(同值邻居保护)",
+          "status": "PASS",
+          "assertion": "component_value_equals",
+          "target": "R13",
+          "expected": {
+            "value": "1kΩ",
+            "normalized": "1E+3",
+            "dimension": "resistance",
+            "scope": "both"
+          },
+          "reason": "value_equal"
+        },
+        {
+          "id": "T06-03",
+          "name": "R12封装0603不变",
+          "status": "PASS",
+          "assertion": "footprint_unchanged",
+          "target": "R12",
+          "expected": null,
+          "reason": "footprint_unchanged"
+        },
+        {
+          "id": "T06-04",
+          "name": "R12跨文档值一致",
+          "status": "PASS",
+          "assertion": "sch_pcb_value_consistent",
+          "target": "R12",
+          "expected": {
+            "sch_pcb_value_consistent": true
+          },
+          "reason": "sch_pcb_value_consistent"
+        },
+        {
+          "id": "T06-05",
+          "name": "R12采购身份sch==pcb",
+          "status": "PASS",
+          "assertion": "procurement_identity_consistent",
+          "target": "R12",
+          "expected": {
+            "supplier_part_consistent": true,
+            "manufacturer_part_consistent": true
+          },
+          "reason": "procurement_identity_consistent"
+        },
+        {
+          "id": "T06-06",
+          "name": "R12采购物料权威规格匹配4.7kΩ",
+          "status": "INCONCLUSIVE",
+          "assertion": "procurement_spec_matches_design",
+          "target": "R12",
+          "expected": {
+            "supplier_manufacturer_correspond": true,
+            "material_value_matches_design": true
+          },
+          "reason": "no_trusted_source_for_supplier"
+        },
+        {
+          "id": "T06-07",
+          "name": "R12位置不变(仅改值)",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "R12",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 14.478,
+            "y_mm": 17.399
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T06-08",
+          "name": "LED1位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED1",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 16.569624,
+            "y_mm": 18.080954
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T06-09",
+          "name": "LED2位置不变",
+          "status": "PASS",
+          "assertion": "position_unchanged",
+          "target": "LED2",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 1.583624,
+            "y_mm": 18.080954
+          },
+          "reason": "position_within_tolerance"
+        },
+        {
+          "id": "T06-10",
+          "name": "R12焊盘1网络PWR_3V3保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "PWR_3V3"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T06-11",
+          "name": "R12焊盘2网络保持",
+          "status": "PASS",
+          "assertion": "preserve_pad_net",
+          "target": "R12",
+          "expected": {
+            "net": "$11N13"
+          },
+          "reason": "pad_net_preserved"
+        },
+        {
+          "id": "T06-12",
+          "name": "无非预期删除",
+          "status": "PASS",
+          "assertion": "no_unexpected_deletions",
+          "target": "*",
+          "expected": null,
+          "reason": "no_unexpected_deletions"
+        },
+        {
+          "id": "T06-13",
+          "name": "无新增error",
+          "status": "FAIL",
+          "assertion": "no_new_findings",
+          "target": "*",
+          "expected": {
+            "no_new_in_severity": [
+              "error"
+            ]
+          },
+          "reason": "new_findings"
+        }
+      ],
+      "audit_classification": {
+        "confirmed_findings": [],
+        "false_positives": [
+          "new_findings残留(TD-001文件名大小写/TD-006板归属)",
+          "unexpected_deletions/footprint_changed(A组换封装uuid或重建id,TD-002)"
+        ],
+        "false_negatives": [],
+        "inconclusive": [
+          "no_trusted_source_for_supplier(TD-003)",
+          "outline_curve_or_unknown(P02板框曲线)"
+        ]
+      },
+      "official": {
+        "board": "ESP32S3FN8_USB",
+        "pcb": "PCB2",
+        "client_component_count": 42,
+        "ratlines": 0,
+        "drc": {},
+        "client_evidence": "官方PARTTYPE已纠正(0603WAF4701T5E)；BOM 4.7kΩ；DRC 0",
+        "independent_measurements": "B组保持原PCB封装uuid,原位重链接Device; PARTTYPE与BOM型号一致",
+        "R12_BOM": [
+          "17\t1\t4.7kΩ\tR12\tR0603\t4.7kΩ\t0603WAF4701T5E\tUNI-ROYAL(厚声)\tC23162\tLCSC"
+        ],
+        "R12_PARTTYPE": "0603WAF4701T5E"
+      },
+      "verdicts": {
+        "original_controller": "VERIFIED_PASS",
+        "audit": "SYNC_REPAIRED",
+        "audit_reason": "B组修复后官方PARTTYPE与BOM型号一致，底层器件绑定已纠正。机器整体仍FAIL(残留TD-001/003/006伪影)。UUID变化本身不等同物理封装错误。",
+        "remaining_uncertainties": "机器残留失败为工具伪影；实物未验证；A/B效率对比不可靠(见AB_AUDIT)"
+      },
+      "delivery_tree_sha256": "e73015a782499257e04cd58622a1caf390b0edcfa38d641ee72aa346c2138065",
+      "frozen_at": "2026-12-17T03:54:37+08:00",
+      "source_files": {
+        "machine_result": "archive:runs/R06-T06B/acceptance-1/test-result.json",
+        "delivery_manifest": "archive:runs/R06-T06B/delivery-1-manifest.json",
+        "original_verdict": "archive:runs/R06-T06B/verdict.json",
+        "audit_record": "audit:RESULTS_V2.json#runs[run_id=R06-T06B]",
+        "official_readback": "acceptance:official-summary.json#R06-T06B + acceptance:native/R06-T06B.json",
+        "independent_replay": "acceptance:summary.json#R06-T06B"
+      }
+    }
+  ],
+  "controlled_counterexample_TD007": {
+    "nature": "实验结束后独立构造的产品质量反例(单字段Supplier Part C23162→C21190)，非真实AI自主改版，不计入AI错误率/A/B/首轮统计",
+    "evidence": "独立验收 REAL/control-order/{subset.json,full.json,control-order.json}",
+    "core_fix_owner": "核心维护负责人(其他Agent)，本窗口不改Doctor源码"
+  },
+  "honesty_notes": [
+    "机器整体判定与综合裁决完全分离；十次严格整体验收均FAIL(含四份修复)",
+    "4PASS/2FAIL为旧总控综合标签，非Doctor自动分类",
+    "T03/T06为跨来源身份冲突(BOM/attrs新,Device/PARTTYPE旧)，非'PCB未改/必然买错'",
+    "T03/T06均主动披露残留(T03第47行/T06第35-38行)，非隐瞒；T06非第二次虚假成功",
+    "T02新增官方DRC Clearance Error违反无新增错误约束；T05新增Netlist Error与既有测试点差异分开",
+    "TD-006根因为原理图板归属丢失(board_uuid空)，非id重编号",
+    "A/B不可靠效率倍数已删除；B组为程序输出+验收方诊断辅助；A/B缺修改前独立哈希存档，无法完整验证字节级起点一致",
+    "小样本预实验，不外推；文件级验证≠实物电气功能验证",
+    "Doctor作用：RC3断言定位R12跨文档一致性风险，验收方以官方BOM/网表/磁盘记录确认多来源分歧，不全部归因RC3程序。",
+    "复现范围：10份工程交付与冻结版机器结果已独立复现；完整Agent调度/部分初始提示词/精确耗时与调用量仍不完整；区分官方CLI Skill与磁盘记录级编辑。"
+  ]
+}

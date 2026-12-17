@@ -1,0 +1,36 @@
+# EPRJ3 Doctor 嘉立创 EDA 原生扩展
+
+> 版本 **v0.3.1**，功能冻结，已通过独立验收；公开发行候选尚未发布。  
+> 许可：MIT（扩展自有代码）；模板框架 `easyeda-api-sdk` v1.6.32 为 Apache-2.0（JLCEDA/EasyEDA，上游仓库未发现 NOTICE），完整文本见 `docs/legal/licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt`；第三方与分发传递方案见[许可审计](../../legal/THIRD_PARTY_LICENSES.md)。  
+> **第三方开源工具，非嘉立创官方产品。**
+
+## 它做什么
+
+在嘉立创 EDA 专业版客户端内只读检查当前工程的位号、封装、BOM 物料一致性与采购身份，点击问题可定位到器件。它是编辑器内的轻量 TypeScript 检查层，不是完整的 Python 验收引擎，不包含全部 18 种设计断言与 v2 完整信任锚，也不替代官方 DRC。
+
+## 安装
+
+公开发行后从 GitHub Release 下载 `eprj3-doctor_v0.3.1.eext`（SHA256 `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`），在 EDA 客户端「高级 → 扩展管理器 → 导入」安装。本轮没有把扩展上传扩展广场。从源码构建与详细步骤见 [INSTALL_GUIDE.md](INSTALL_GUIDE.md)。
+
+![扩展面板：R1 物料身份不一致与定位回读](../assets/ext-locate-r1.png)
+
+*真实客户端 V4.1.123 截图：R1 设计 10 kΩ、制造商型号权威 5.1 kΩ、采购编号 C23189 权威对应 5.6 kΩ 的三方冲突；点击定位后回读核验一致。*
+
+## 能力与证据
+
+- 真实客户端 V4.1.123（`4.1.123.e61f456f`）运行验收；随后独立重建 14/14 文件内容与冻结包一致。
+- 独立验收本轮没有重新安装到用户 EDA 客户端；上述真实客户端证据为冻结版本的历史验收。
+- 验收证据：[证据索引](evidence/INDEX.md)；行为清单：[VERIFIED_BEHAVIORS.md](VERIFIED_BEHAVIORS.md)；边界：[KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)、[CAPABILITY_BOUNDARY.md](CAPABILITY_BOUNDARY.md)。
+
+## 限制摘要
+
+- 物料权威判定仅覆盖 3 条贴片电阻冻结快照（C23186 / C23189 / C25804）；其余待核实，不猜测电气参数。
+- 仅覆盖部分离线规则；PCB 上下文是完整检查的前提。
+- 基础检查不联网；只有启用本地伴随服务时才需要「外部交互」权限，而正式扩展未内置伴随服务联动，`companion/` 为原型自测。
+- 只读检查，不修改工程；定位是视图操作。
+
+## 许可传递（独立附件 / 扩展广场）
+
+冻结 `.eext` 不修改。GitHub Release 中同时提供扩展许可伴随包（扩展 LICENSE、Apache-2.0 精确全文、上游 HEAD/无 NOTICE 说明与修改声明）；扩展广场上传时在版本说明或开源许可字段同时写明 MIT + Apache-2.0 并链接许可文本。平台是否支持附加许可文件需上传前核对；若只能上传单个 `.eext` 且描述不承载完整许可，需后续版本重新打包并重新验收，本轮不擅自修改冻结包。详见[扩展许可传递说明](../../legal/EXTENSION_LICENSE_TRANSFER.md)与[第三方许可审计 §2.4.1](../../legal/THIRD_PARTY_LICENSES.md)。
+
+#嘉立创EDA AI生态热身赛

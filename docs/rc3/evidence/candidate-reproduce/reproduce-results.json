@@ -1,5 +1,5 @@
 {
-  "work": "C:\\Users\\Osaka\\AppData\\Local\\Temp\\rc3-candidate-v8iba19s",
+  "work": "<temp>\\rc3-candidate-v8iba19s",
   "clone": {
     "exit": 0,
     "head": "ad1229bcb956d20551e7e99910da87730fa56213"
@@ -8,14 +8,14 @@
     "exit": 0,
     "version": "eprj3-doctor 0.1.0"
   },
-  "import_path": "C:\\Users\\Osaka\\AppData\\Local\\Temp\\rc3-candidate-v8iba19s\\venv\\Lib\\site-packages\\eprj3_doctor\\__init__.py",
+  "import_path": "<temp>\\rc3-candidate-v8iba19s\\venv\\Lib\\site-packages\\eprj3_doctor\\__init__.py",
   "verify_integration": {
     "exit": 0,
     "summary": [
       "[SUITE] offline: discovered=534 passed=533 failed=0 errors=0 inconclusive=0 skipped=1",
       "[PASS] Offline suite (parser/rules/fixtures/MCP/AI-mock/encoding/apply-fix) — discovered=534 passed=533 failed=0 errors=0 inconclusive=0 skipped=1",
       "[SUITE] official-validator: discovered=3 passed=3 failed=0 errors=0 inconclusive=0 skipped=0",
-      "[PASS] Official validator integration — D:\\dshwork\\easyeda-format-skill\\skill_zh-cn\\validate-source.js; discovered=3 passed=3 failed=0 errors=0 inconclusive=0 skipped=0",
+      "[PASS] Official validator integration — <workspace>\\easyeda-format-skill\\skill_zh-cn\\validate-source.js; discovered=3 passed=3 failed=0 errors=0 inconclusive=0 skipped=0",
       "===== SUMMARY =====",
       "Test buckets (all suites): discovered=537 passed=536 failed=0 errors=0 inconclusive=0 skipped=1",
       "Offline verification: PASS"

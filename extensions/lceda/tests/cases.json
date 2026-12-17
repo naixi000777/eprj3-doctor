@@ -1,0 +1,38 @@
+[
+  { "id": "M1", "kind": "material", "supplier": "C23189", "manufacturer": "0603WAF5101T5E", "design": "10kΩ", "nominal": "fail/supplier_manufacturer_mismatch", "note": "R1 旗舰：C23189 官方对应 0603WAF5601T5E(5.6k)，工程写 0603WAF5101T5E(实为 C23186)" },
+  { "id": "M2", "kind": "material", "supplier": "C25804", "manufacturer": "0603WAF1002T5E", "design": "10kΩ", "nominal": "pass/procurement_spec_matches_design", "note": "R2 正常" },
+  { "id": "M3", "kind": "material", "supplier": "C23186", "manufacturer": "0603WAF5101T5E", "design": "5.1kΩ", "nominal": "pass/procurement_spec_matches_design", "note": "R3 正常" },
+  { "id": "M4", "kind": "material", "supplier": "C25804", "manufacturer": "0603WAF1002T5E", "design": "4.7kΩ", "nominal": "fail/material_value_mismatch", "note": "值不符" },
+  { "id": "M5", "kind": "material", "supplier": "C25804", "manufacturer": "0603WAF1002T5E", "design": "10kF", "nominal": "fail/material_dimension_mismatch", "note": "量纲不符（电容 vs 电阻）" },
+  { "id": "M6", "kind": "material", "supplier": "C99999", "manufacturer": "ANY-MFR", "design": "10k", "nominal": "inconclusive/no_trusted_source_for_supplier", "note": "无快照权威记录" },
+  { "id": "M7", "kind": "material", "supplier": "C25804", "manufacturer": "", "design": "10kΩ", "nominal": "inconclusive/manufacturer_part_missing", "note": "缺制造商型号" },
+  { "id": "M8", "kind": "material", "supplier": " C25804 ", "manufacturer": "0603WAF1002T5E", "design": "10kΩ", "nominal": "inconclusive/no_trusted_source_for_supplier", "note": "探针：supplier 含空白。RC3 lookup_part 精确键匹配不 strip → 无记录" },
+  { "id": "M9", "kind": "material", "supplier": "C25804", "manufacturer": " 0603WAF1002T5E ", "design": "10kΩ", "nominal": "fail/supplier_manufacturer_mismatch", "note": "探针：manufacturer 含空白。RC3 不 strip → 与官方型号不等 → mismatch" },
+
+  { "id": "C1", "kind": "compare", "a": "10k", "b": "10kΩ", "context": "resistance", "nominal": "equal", "note": "电阻上下文：无单位 10k 解析为 resistance" },
+  { "id": "C2", "kind": "compare", "a": "4K7", "b": "4.7k", "context": "resistance", "nominal": "equal", "note": "嵌入式记法 4K7=4.7k" },
+  { "id": "C3", "kind": "compare", "a": "100pF", "b": "470pF", "nominal": "not_equal", "note": "小容量差异不得被绝对容差吞没" },
+  { "id": "C4", "kind": "compare", "a": "10kF", "b": "10kΩ", "nominal": "dimension_mismatch", "note": "量纲冲突 FAIL 级" },
+  { "id": "C5", "kind": "compare", "a": "10k", "b": "10", "nominal": "not_equal", "note": "两侧均无单位：10000≠10 → not_equal（任务名义 inconclusive，RC3 实际 not_equal）" },
+  { "id": "C6", "kind": "compare", "a": "10k", "b": "10kΩ", "nominal": "inconclusive", "note": "无上下文：无单位 vs 显式单位、数值同 → inconclusive(expected_unitless_vs_explicit_unit)" },
+  { "id": "C7", "kind": "compare", "a": "10uf", "b": "10uF", "nominal": "invalid", "note": "探针：小写 f。RC3 F$ 大小写敏感 → 10uf 不可解析 → invalid" },
+  { "id": "C8", "kind": "compare", "a": "10uh", "b": "10uH", "nominal": "invalid", "note": "探针：小写 h。RC3 H$ 大小写敏感 → invalid" },
+  { "id": "C9", "kind": "compare", "a": "10r", "b": "10R", "nominal": "invalid", "note": "探针：小写 r。RC3 R 判定大小写敏感且乘数类不含 r → invalid" },
+  { "id": "C10", "kind": "compare", "a": "10 henries", "b": "10H", "nominal": "invalid", "note": "探针：RC3 尾部单位词仅 ohms/farads/henry，不含 henries → invalid" },
+  { "id": "C11", "kind": "compare", "a": "10k", "b": "10.05k", "context": "resistance", "relTol": 0.01, "nominal": "equal", "note": "显式用户相对容差 1%：50≤100.5 → equal" },
+  { "id": "C12", "kind": "compare", "a": "0", "b": "0", "nominal": "equal", "note": "零值精确相等" },
+  { "id": "C13", "kind": "compare", "a": "4R7", "b": "4.7", "context": "resistance", "nominal": "equal", "note": "嵌入式 4R7=4.7Ω" },
+  { "id": "C14", "kind": "compare", "a": "10kΩ", "b": "10k", "nominal": "inconclusive", "note": "无上下文：显式单位 vs 无单位、数值同 → inconclusive(actual_unitless_vs_explicit_unit)" },
+
+  { "id": "N1", "kind": "norm", "a": "0603WAF5101T5E", "b": "0603WAF5101T5E", "nominal": "consistent/string_exact", "note": "文本型号相等 → 退化 strip 精确比较 consistent" },
+  { "id": "N2", "kind": "norm", "a": "0603WAF5101T5E", "b": "0603WAF5601T5E", "nominal": "unverified", "note": "文本型号不等 → unverified" },
+  { "id": "N3", "kind": "norm", "a": "5.1k", "b": "5.1kΩ", "nominal": "unverified", "note": "无上下文电气比较 inconclusive → 文本不等 → unverified" },
+  { "id": "N4", "kind": "norm", "a": null, "b": "5.1k", "nominal": "missing", "note": "一侧缺失" },
+  { "id": "N5", "kind": "norm", "a": "10k", "b": "10k", "nominal": "consistent", "note": "电气相等 → consistent（RC3 detail 无 compare 键）" },
+
+  { "id": "S1", "kind": "simple", "a": "C25804", "b": "C25804", "nominal": "consistent", "note": "身份字段相等" },
+  { "id": "S2", "kind": "simple", "a": "C25804", "b": "C23189", "nominal": "confirmed_inconsistent", "note": "身份字段不等" },
+  { "id": "S3", "kind": "simple", "a": null, "b": "C25804", "nominal": "missing", "note": "一侧 None" },
+  { "id": "S4", "kind": "simple", "a": "", "b": "", "nominal": "missing", "note": "两侧空" },
+  { "id": "S5", "kind": "simple", "a": " C25804 ", "b": "C25804", "nominal": "consistent", "note": "strip 后相等" }
+]

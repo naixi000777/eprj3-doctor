@@ -1,204 +1,246 @@
-# eprj3-doctor
+# EPRJ3 Doctor Studio
+
+**AI 帮你改板，Doctor 帮你验板。**
+
+让 PCB 像软件一样拥有自动化测试。EPRJ3 Doctor Studio 面向嘉立创 EDA 专业版与 AI 硬件开发，提供**确定性硬件工程验收、设计约束回归和只读体检**：把工程师的设计要求写成声明式测试，对 `.eprj3` 工程独立计算 PASS / FAIL / INCONCLUSIVE，不靠模型自述。
 
 #嘉立创EDA AI生态热身赛
 
-**eprj3-doctor** 是一个面向嘉立创 EDA 专业版 `.eprj3` 工程的**离线静态解析与工程体检 CLI 工具**，无需启动 EDA 客户端即可直接解析磁盘上的 `.eprj3` 文件夹工程，输出结构化体检报告（彩色终端 / JSON / Markdown），方便本地自检与 CI/CD 流水线集成；同时内置 **MCP stdio 服务器**，可被 Claude Code、DSH 等 AI Agent 宿主直接调用（见 [docs/MCP.md](docs/MCP.md)）。
+> 参赛赛事：嘉立创「AI 驱动硬件开发工具生态热身赛」· 工具生态赛道（[赛事主页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)）。
+> 许可证：[MIT](LICENSE) · 环境：Python 3.10+（核心零第三方依赖）· 仓库：[naixi000777/eprj3-doctor](https://github.com/naixi000777/eprj3-doctor)
 
-**核心定位：让 AI 的每一次改板都有验证依据——告警归零 ≠ 电路正确。** 除体检外，提供「查 → 改 → 验」闭环：结构化修复建议（safe/manual 分级）、副本/备份式安全执行、以及**工程语义 Diff 修复验收**（拦截删器件/关规则/换配置等假修复）。
+## 当前版本状态
 
----
+- **公开发行候选 `competition-candidate-1`**：已通过独立技术验收（2026-12-17，基于冻结源码快照，实际执行 683 项离线测试 + 3 项官方格式集成测试 = **686 项，685 通过，1 平台跳过，0 失败，0 错误**）。
+- **第二轮发行整改候选（最终文档收尾）**：公开预发行标签建议 `competition-rc1`（独立技术总监推荐；YG 未最终决定，尚未发布）。本轮只收尾 REL-005/REL-006 发行文档，不扩展产品功能。
+- 本页所在源码是**公开发行候选，尚未发布**。Windows 便携版、wheel、EDA 扩展与 Project REAL 资料包已冻结并核验；正式下载将在负责人批准并发布 GitHub Release 后提供。
+- 公开基线仍为 [Release rc3](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3)；**历史 commit `027030790f47238a6ea4ee0c93398bfb267fe8b6` 只是 RC3 基线，不是本候选的公开提交**。本候选在其上合入了可靠性核心、Windows 便携版与 EDA 扩展成果；正式公开提交只能在 YG 授权后创建并另行记录。组件版本独立，见[版本关系](docs/final/product/VERSION_RELATIONS.md)。
+- 最终版多模型兼容性实测**未执行**（`NOT_RUN_FINAL_VERSION`）；历史 RC2/RC3 的厂商结果不计入当前候选。
+- 变更与修复清单见[发行说明](docs/RELEASE_NOTES.md)；许可与隐私审计见[法律与来源](docs/legal/THIRD_PARTY_LICENSES.md)。
 
-## RC3 旗舰版本：EPRJ3 Doctor Studio（候选冻结，rc3-dev 分支）
+## 10 秒理解：解决什么问题
 
-> **让 PCB 像软件一样拥有自动化测试；让 AI 每一次改板都能被独立验收。**
-> RC3 在 RC2 稳定内核之上，新增**声明式硬件设计测试框架** + **本地可视化工作台 Studio** + **AI Agent 原生测试能力**。
-> 核心测试框架无需大模型即可独立运行；模型输出不决定 PASS/FAIL，最终验收来自真实数据与确定性逻辑。
+AI 已经能改电路板，但「AI 说改好了」不等于真的改好了：
 
-**RC3 新增能力**
-- **硬件自动化测试框架**：18 种声明式断言（器件存在/数量/标称值/属性/封装/位置/板框/焊盘网络/禁删/禁新增问题 +
-  焊盘距离/网络线宽/走线长度/过孔增量 + 跨文档标称值一致/采购身份一致/权威物料规格/引脚网络一致），
-  五态判定 PASS/FAIL/INCONCLUSIVE/ERROR/SKIP，聚合门禁与 CI 退出码；基线语义指纹冻结 + 完整性/绑定信任校验（拦截篡改基线假 PASS）。
-- **EPRJ3 Doctor Studio**：标准库本地 HTTP（仅 127.0.0.1）+ 原生 Canvas 真实 PCB 画布（板框/焊盘/走线/过孔/丝印/多图层），
-  平移缩放选择/搜索定位/双画布同步对比/差异叠加风险地图/约束锁定右键菜单/约束管理面板/锁图标/规则级问题聚合/语义差异父子归组/单文件 HTML 报告导出。
-- **AI Agent 原生**：MCP 13 工具（原 6 + inspect_baseline/validate_test_spec/run_design_tests/compare_designs/explain_test_failure/analyze_impact/review_component），
-  自然语言→模型生成规格→确定性验收→结构化失败解释→修正→复验闭环；修改影响分析（关联网络/共网器件）。
+- 原理图改了，PCB 忘记同步；属性改了，底层器件库绑定没换；
+- BOM 看着对，官方网表里的 PARTTYPE 还是旧型号；
+- 常规体检没有新增错误，连接器却移动了 1.2 毫米，达到设计允许偏差的 24 倍，存在外壳装配风险；
+- 更隐蔽的是「假修复」：删掉出错器件、关掉规则或篡改基线，让告警归零冒充修复。
 
-**RC3 快速上手**
-```bash
-pip install .                                   # 前端资源随 wheel 分发（已净室验证）
-# 一键演示（自包含，无需 EDA/模型 API/外部工程；从仓库内署名 MIT fixture 派生到独立目录）
-python scripts/rc3_demo_prepare.py --out ../rc3-demo --studio   # 生成 before/after + baseline + spec 并启动 Studio
-eprj3-doctor baseline create <工程> -o baseline.json
-eprj3-doctor spec init <工程> -o design-tests.json --designator J1 --lock position --baseline baseline.json
-eprj3-doctor test <工程> --spec design-tests.json --baseline baseline.json   # 退出码 0=PASS 1=FAIL 2=规格错 3=未知/错误
-eprj3-doctor studio <工程> --compare <修改后> --spec design-tests.json --baseline baseline.json   # 浏览器打开工作台
-```
+EPRJ3 Doctor 把设计要求写成声明式测试，对真实工程做确定性验收；每次改板后重跑，像软件回归测试一样拦截非预期变化。
 
-**RC3 测试统计**：`python scripts/verify.py --integration` → **537 项测试、536 通过、1 平台跳过、零失败**
-（offline 534/533/1 环境 skip；官方格式集成 3/3）。相比 RC2 新增 161 项；18 种设计断言、13 个 MCP 工具。
-> RC2 稳定内核资料见下方历史章节（明确标注）；RC3 当前版本以 docs/rc3/ 为准。
+![EPRJ3 Doctor Studio 双画布对照：J1 连接器位移 1.200 mm 超出 0.050 mm 容差](docs/final/assets/candidate-dual-canvas.png)
 
-**RC3 文档**：[架构](docs/rc3/ARCHITECTURE.md) · [执行计划](docs/rc3/EXECUTION_PLAN.md) · [设计测试规范](docs/rc3/DESIGN_TEST_SPEC.md) ·
-[基线格式](docs/rc3/BASELINE_FORMAT.md) · [Studio 指南](docs/rc3/STUDIO_GUIDE.md) · [验收表](docs/rc3/ACCEPTANCE.md) ·
-[已知限制](docs/rc3/KNOWN_LIMITATIONS.md) · [演示脚本](docs/rc3/DEMO_SCRIPT.md) · [浏览器实测证据](docs/rc3/evidence/README.md)。
-RC3 评委入口：[docs/rc3/JUDGES_GUIDE_RC3.md](docs/rc3/JUDGES_GUIDE_RC3.md)。
+*真实运行截图：左侧基线 / 右侧改版，J1 位移 1.200 mm > 容差 0.050 mm，`position_unchanged` FAIL；同时 `no_new_findings` PASS——**告警无新增 ≠ 设计正确**。*
 
----
+## 30 秒看到真实证据
 
-```mermaid
-flowchart LR
-  P[".eprj3 工程（磁盘）"] --> D["eprj3-doctor 静态内核<br/>11 规则 · 零第三方依赖 · coverage 自证"]
-  D --> R["终端 / JSON / Markdown 报告<br/>位号·网络·坐标·行号定位"]
-  D --> M["MCP stdio 六工具<br/>check/parse/validate/list_rules/suggest_fixes/verify_fix"]
-  M --> A["嘉立创 Agent / Claude Code / DSH / 任意 MCP 宿主"]
-  A -->|"safe 动作 + 副本/备份"| F["apply-fix CLI（实验后端）<br/>或官方 EDA 对象 API"]
-  F --> P
-  D --> AI["可选 AI 解读<br/>OpenAI 兼容 / agy-Gemini · 多厂商归档"]
-  F --> V["verify_fix 语义 Diff<br/>resolved/remaining/new + 假修复拦截"]
-  V -->|PASS/FAIL| A
-```
+- **独立技术验收**：冻结源码快照 1281 文件；产品源码指纹 `bd4b0ceb5107a368a7390f0b512115462a5ba10c91ecd32dccca8746eae014cc`、构建输入指纹 `a9caa5e7e7b842b4cc8ca0502c68eabe923bbf953631c4a9efc4531d3978ece1`、验证样例指纹 `53d3fa14a6681e92d0739d73bf60f3577f2adc9fc28526609b2ba3e013003498` 均经独立复算一致。指纹按冻结快照/ZIP 原始字节计算；Git 检出按 `.gitattributes` 做 LF 规范化，详见[版本关系](docs/final/product/VERSION_RELATIONS.md)与[目标验收表](docs/final/product/ACCEPTANCE_TABLE.md)。
+- **Project REAL 真实工程研究**：3 块真实开源板、6 条改版需求、10 次 AI 交付、首轮 85 条断言与官方客户端回读交叉核对。最有价值的发现：AI 改完电阻后原理图、PCB 属性、采购 BOM 均写成 4.7 kΩ，**但官方网表 PARTTYPE 仍是旧 1 kΩ 型号**；Doctor 独立定位该跨来源不一致风险。**T03 和 T06 的修改 AI 均已在原始报告主动披露旧绑定**；修复后回读一致只是局部绑定一致，**不等于整份工程严格验收 PASS**。详见 [Project REAL](docs/project-real/README.md)。
+- **可复现案例**：连接器位移、R1 采购身份三方冲突、AI 假修复拦截，全部使用仓库内已署名的 MIT fixture 派生，不需要外部工程、EDA 客户端或模型 API。
 
-**30 秒上手**：`pip install .` → `eprj3-doctor check <工程目录>` → 看报告与 coverage；完整核验见下方 `scripts/verify.py` 三入口。
+## 60 秒找到你的入口
 
-> **社区提前试用已开放！** 欢迎直接安装并在你的 `.eprj3` 工程上试用，任何规则误报、漏报、格式兼容问题或新规则建议，请提交至 [GitHub Issues](https://github.com/naixi000777/eprj3-doctor/issues)（附上脱敏工程片段或报错输出即可）。
+| 你是谁 | 入口 | 当前可用方式 |
+|---|---|---|
+| 普通用户 / 硬件工程师 | **Windows x64 便携版**：解压、双击、选择内置案例、理解问题、导出 HTML | 候选包已构建并验收（SHA256 `833545e4df7a3033d62936c1bdd9970164f106716a5b2f28688b9d33c3c4f260`）；**公开发布后将出现在 [Releases](https://github.com/naixi000777/eprj3-doctor/releases)**。当前可从源码构建，见 [Windows 构建说明](docs/final/windows/BUILD.md)。 |
+| 嘉立创 EDA 专业版用户 | **原生扩展 v0.3.1**：客户端内只读检查当前 PCB / 物料一致性，点击问题定位器件 | 候选包 SHA256 `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`；**公开发布后提供 `.eext` 附件**。当前见[安装指南](docs/final/extension/INSTALL_GUIDE.md)（含本地构建）。 |
+| AI / 开发者 / CI | **Python CLI + MCP + Studio**：`pip install .`，13 个只读 MCP 工具，退出码接 CI | 当前即可从本源码使用，见下方 3 分钟体验。 |
 
----
+> 本轮没有创建任何新的 GitHub Release，也没有上架扩展广场。上表中的二进制哈希用于核验已冻结的候选产物，不代表已经存在公开下载地址。
 
-## 快速上手（3 条命令跑通）
+![Windows 便携版中文首页：打开工程、双版本比较、运行设计测试与三个内置案例](docs/final/assets/candidate-home.png)
 
-```bash
+![嘉立创 EDA 客户端内 EPRJ3 Doctor 扩展面板：R1 物料身份不一致与定位回读](docs/final/assets/ext-locate-r1.png)
+
+## 3 分钟体验第一个案例
+
+环境要求：Python 3.10+。**核心运行时零第三方依赖**；三案例和核心判定不需要 EDA 客户端、模型 API Key 或联网。**Git clone 需要网络**；源码安装 `pip install .` 需要构建依赖 `setuptools>=68.0`（离线新 venv 缺少它时会失败），而已下载的 wheel 可用 `pip install --no-index --no-deps <wheel>` 离线安装。按场景选择：
+
+```powershell
+# 方式 A：从源码体验三案例（Windows PowerShell；git clone 需要网络，pip install . 需要构建依赖 setuptools>=68.0）
 git clone https://github.com/naixi000777/eprj3-doctor.git
-cd eprj3-doctor && pip install .
-python scripts/verify.py --offline       # 推荐首跑：纯 Python、无外网（含对象级 fixture 断言/MCP/AI mock）
-python scripts/verify.py --integration   # 追加官方 validate-source.js 集成（需 Node.js 与 ../easyeda-format-skill）
-python scripts/verify.py --all           # 再追加归档证据完整性校验与可选 live 环境探测
+cd eprj3-doctor
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\python.exe scripts\rc3_demo_prepare.py --out ..\rc3-demo
+.\.venv\Scripts\eprj3-doctor.exe studio ..\rc3-demo\before --compare ..\rc3-demo\after-moved --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json
 ```
 
-> 核心运行时仅使用 Python 3.10+ 标准库，零第三方 Python 依赖；安装后可直接使用全局命令 `eprj3-doctor`。
-> `verify.py` 严格区分 **PASS / ARCHIVED / SKIP / NOT RUN / FAIL**：缺 Node.js 或校验器时集成项记 SKIP，绝不混入 PASS；离线主体在无 EDA、无 API Key 的机器上即可完成核验。
-> 注：全量 **376** 项测试（375 通过 + 1 项 Windows 符号链接权限平台 skip）中包含 3 项 `ValidateSourceIntegrationTest`（需本机安装 Node.js 并克隆 [easyeda-format-skill](https://github.com/easyeda/easyeda-format-skill) 到上级目录 `../easyeda-format-skill`，脚本会在仓库根目录 / `skill_zh-cn` / `skill_en` 内自动定位 `validate-source.js`；也可通过 `EPRJ3_VALIDATE_SOURCE_JS` 指定脚本路径或仓库目录）。无 Node.js 时跑 `python scripts/verify.py --offline`（373 项纯 Python，含本地 mock、无外网）；集成与归档证据核验用 `--integration` / `--all`。RC2 相对 RC1（全量 255）新增 121 项测试。
+```powershell
+# 方式 B：已有 wheel 与公开源码附件时离线安装。wheel 本身不含 scripts；
+# 需先解压 eprj3-doctor-competition-candidate-1-r3-public-source.zip 取得示例脚本。
+# 假设 wheel 与源码 ZIP 已下载到当前目录。
+Expand-Archive .\eprj3-doctor-competition-candidate-1-r3-public-source.zip -DestinationPath .
+cd .\eprj3-doctor-competition-candidate-1
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-index --no-deps ..\eprj3_doctor-0.1.0-py3-none-any.whl
+.\.venv\Scripts\python.exe scripts\rc3_demo_prepare.py --out ..\rc3-demo
+.\.venv\Scripts\eprj3-doctor.exe studio ..\rc3-demo\before --compare ..\rc3-demo\after-moved --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json
+```
+
+> Linux/macOS 将块内 `.\.venv\Scripts\python.exe` 换为 `.venv/bin/python`、`.\.venv\Scripts\eprj3-doctor.exe` 换为 `.venv/bin/eprj3-doctor`，并把 `..\` 改为 `../`。只安装 wheel 而不解压公开源码附件时，wheel 中没有仓库示例脚本；可改用 Windows 便携版内置案例，或用 venv 内显式路径 `.\.venv\Scripts\eprj3-doctor.exe check <你的工程>`（Linux/macOS 用 `.venv/bin/eprj3-doctor check <你的工程>`）。
+
+`rc3_demo_prepare.py --out ..\rc3-demo` 只从仓库内署名的 MIT fixture 派生到仓库外独立目录（原始 fixture 只读）后退出；随后 `.\.venv\Scripts\eprj3-doctor.exe studio ...` 显式启动本地 Studio。浏览器打开 `http://127.0.0.1:8765` 后：
+
+1. 点「运行测试」→ 整体 **FAIL**；
+2. 点 **T001 失败** → 画布定位 J1，显示基线位置、位移箭头与容差（1.200 mm / 允许 0.050 mm，达到允许值的 24 倍）；
+3. 注意 **T002 `no_new_findings` PASS**——常规体检没有新增错误，但设计约束被违反。
+
+纯命令行路径（先验证设计测试，再显式启动 Studio）：
+
+```powershell
+.\.venv\Scripts\python.exe scripts\rc3_demo_prepare.py --out ..\rc3-demo
+.\.venv\Scripts\eprj3-doctor.exe test ..\rc3-demo\after-moved --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json
+# 预期：退出码 1；T001 position_unchanged FAIL（1.200 mm > 0.050 mm），T002 no_new_findings PASS
+
+# 显式启动本地 Studio（Ctrl+C 或关闭窗口退出）
+.\.venv\Scripts\eprj3-doctor.exe studio ..\rc3-demo\before --compare ..\rc3-demo\after-moved --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json
+
+# 无浏览器自动验证时可用独立端口（退出后该端口应释放）
+.\.venv\Scripts\eprj3-doctor.exe studio ..\rc3-demo\before --compare ..\rc3-demo\after-moved --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json --no-browser --port 13063
+```
+
+> 不要依赖全局 `eprj3-doctor` 命令：若未激活 venv，请始终写 `.\.venv\Scripts\eprj3-doctor.exe`（Windows）或 `.venv/bin/eprj3-doctor`（Linux/macOS）；也可用 `.\.venv\Scripts\python.exe -m eprj3_doctor.cli` 等价入口。 
+
+## 三个可复现案例（命令与预期结果）
+
+| 案例 | 运行 | 预期结果 |
+|---|---|---|
+| **① R1 采购身份三方冲突** | `.\.venv\Scripts\python.exe scripts\rc3_crossdoc_experiment.py` | A/B/C/D/control 是**人工受控改版**（不是自然 AI 失败实验）。A/B/C 均 FAIL（C 电气值 PASS 但采购规格 FAIL）；同步正确物料 `C25804 / 0603WAF1002T5E` 后 D **7/7 PASS**；control FAIL |
+| **② 连接器位移** | `.\.venv\Scripts\python.exe scripts\rc3_demo_prepare.py --out ..\rc3-demo` 后运行 `.\.venv\Scripts\eprj3-doctor.exe test ..\rc3-demo\after-moved --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json` | 退出码 **1**；T001 `position_unchanged` FAIL（1.200 mm，容差 0.050 mm 的 24 倍）；T002 `no_new_findings` PASS |
+| **③ 假修复拦截** | `.\.venv\Scripts\eprj3-doctor.exe test ..\rc3-demo\after-deleted --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json`；基线篡改反例见快速开始 | 删 R4 → 退出码 **1**（`no_new_findings` FAIL）；篡改基线 → **ERROR 退出码 2** 阻断 |
+
+> 案例①的物料权威数据来自立创商城公开产品页 C23186 / C23189 / C25804，快照包含查询时间与内容哈希，判定过程不联网。
+> 案例②的 1.2 mm 是最小演示数值；历史四层工程 `prompt-badge-4layer` 的 2.0 mm / 40 倍是另一套板卡与数据，两者不混用。**该四层工程的布局截图因上游许可不明确已从第二轮公开候选移除。** 完整命令见[快速开始](docs/final/quickstart/QUICKSTART.md)，时间有限可看[评委三分钟指南](docs/final/judges/JUDGES_3MIN.md)。
 >
-> **评委快速入口：[docs/JUDGES_GUIDE.md](docs/JUDGES_GUIDE.md)**（30 秒理解 / 3 分钟离线体验 / 三结果对照 / 11 规则范围 / 独立验证证据 / 矩阵入口 / 验收索引 / 真实限制）。RC2 候选冻结 `c287c76`（rc2-dev，待负责人确认后正式打 RC2 tag）；RC1 历史基线 `rc1=0aef1b5` 保留；候选冻结后仅证据/文档变更，产品源码 src/ 与候选一致。
-> **DRC 对照对外口径**：12 案例 = 9 支持范围内二分类（5 正确检出 + 4 正确排除）+ 1 边界 + 2 范围外；不宣传普遍准确率 100%。
+> **假修复口径**：Windows 内置「AI 假修复」案例覆盖删除器件 → FAIL、关闭依赖规则 → INCONCLUSIVE、未经授权移动器件 → FAIL；**完整外部锚保护下的基线篡改 → ERROR 退出码 2 是单独的受控测试**（见快速开始 4.3），不在 Windows 内置三反例中。
 
----
+![R1 跨文档对照面板：原理图、PCB、BOM 与权威物料规格](docs/final/assets/studio-crossdoc-panel.png)
 
-## 常用 CLI 命令
+## 安装与使用
+
+### 安装方式与 venv 路径
+
+| 方式 | 前提 | 离线可行性 | 命令要点 |
+|---|---|---|---|
+| 冻结 wheel | 已有 `eprj3_doctor-0.1.0-py3-none-any.whl` | **可用 `--no-index --no-deps` 离线安装** | wheel 本身不含示例脚本；需解压公开源码附件取得 `scripts/` |
+| 源码安装 | `git clone` 与构建依赖 `setuptools>=68.0` | clone 需网络；离线新 venv 缺构建依赖时 `pip install --no-index .` 会失败 | 联网或准备本地 wheelhouse 后 `pip install .` |
+| 运行核心/三案例 | 已安装 wheel 或源码可导入 | 不需要 EDA、API key 或网络 | `--offline` 测试与物料快照不联网 |
+
+Windows PowerShell（源码安装；需要网络或含 `setuptools>=68.0` 的本地 wheelhouse）：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\eprj3-doctor.exe --version
+```
+
+Windows PowerShell（已有 wheel，离线安装；wheel 本身不含仓库示例脚本）：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-index --no-deps .\eprj3_doctor-0.1.0-py3-none-any.whl
+.\.venv\Scripts\eprj3-doctor.exe --version
+```
+
+Linux/macOS 的等价路径为 `.venv/bin/python` 与 `.venv/bin/eprj3-doctor`：源码安装用 `.venv/bin/python -m pip install .`，离线 wheel 安装用 `.venv/bin/python -m pip install --no-index --no-deps ./eprj3_doctor-0.1.0-py3-none-any.whl`。
+
+也可先激活 venv（Windows `.\.venv\Scripts\Activate.ps1`；Linux/macOS `source .venv/bin/activate`），但本页命令默认使用 venv 内 Python/CLI 的相对路径，避免误用到全局旧包。
+
+常用命令（激活 venv 后；未激活则替换为上述 venv 内路径）：
 
 ```bash
-# 1. 对 .eprj3 工程执行 8 项离线体检（彩色终端输出）
-eprj3-doctor check tests/fixtures/good-board/project
-
-# 2. 输出 JSON 或 Markdown 报告
-eprj3-doctor check tests/fixtures/good-board/project --format json
-eprj3-doctor check tests/fixtures/good-board/project --format markdown --md-out report.md
-
-# 3. 使用自定义规则配置（阈值 / 开关可改）与严格模式（warning 也返回非零退出码）
-eprj3-doctor check <工程目录> --config rules.json --strict
-
-# 4. 单独运行离线解析（输出中间 JSON）或官方格式校验
-eprj3-doctor parse tests/fixtures/good-board/project -o ir.json
-eprj3-doctor validate tests/fixtures/good-board/project --lenient
-
-# 5. 查看完整帮助
-eprj3-doctor --help
-eprj3-doctor check --help
-
-# 6. 启动 MCP stdio 服务器（供 AI Agent 宿主接入，详见 docs/MCP.md）
-eprj3-doctor mcp
-
-# 7. 可选 AI 诊断：静态体检后追加大模型根因解读（OpenAI 兼容，多厂商可换，详见 docs/AI_REPORT.md）
-export EPRJ3_AI_API_KEY="sk-你的密钥"
-eprj3-doctor check tests/fixtures/good-board/project --ai-report \
-  --ai-model deepseek-chat --ai-api-base https://api.deepseek.com/v1 \
-  --ai-log docs/ai-runs/deepseek-deepseek-chat.json
+eprj3-doctor check <工程目录>                 # 只读离线体检
+eprj3-doctor baseline create <工程目录> -o baseline.json
+eprj3-doctor spec init <工程目录> -o design-tests.json --designator J1 --lock position --baseline baseline.json
+eprj3-doctor test <工程目录> --spec design-tests.json --baseline baseline.json
+eprj3-doctor studio <工程目录> --compare <修改后> --spec design-tests.json --baseline baseline.json
+eprj3-doctor mcp                             # stdio MCP 服务器，13 个只读工具
 ```
 
-### 退出码约定（方便接 CI）
+`test` / `regression` 退出码：0=PASS、1=FAIL、2=规格或用法错误、3=无 FAIL 但有 INCONCLUSIVE/ERROR。完整命令与 CI 接入见[快速开始](docs/final/quickstart/QUICKSTART.md)与 [MCP 说明](docs/MCP.md)。
 
-- `0`：无 `error` 级问题（仅存在 `warning` 时默认仍返回 `0`）。
-- `1`：存在 `error > 0`；或显式传入 `--strict` 且 `warning > 0`。
+### Windows 便携版
 
----
+候选包为免安装 onedir + ZIP，双击 `EPRJ3 Doctor Studio.exe` 即用，内置采购物料、连接器偏移、AI 假修复三个案例。公开发布后从 GitHub Releases 下载；当前可从源码构建：
 
-## AI 诊断（可选）
-
-`check --ai-report` 在静态体检之后，把体检报告交给 **OpenAI 兼容**大模型做根因分析与按优先级排序的修复清单（DeepSeek / 通义千问 / 智谱 GLM / Kimi 等换 base url 即可）。静态规则引擎仍是唯一事实来源：prompt 严禁编造报告中不存在的参数 / 器件 / 网络；AI 调用失败自动降级，**不影响静态体检结论与退出码**；`--ai-log` 可归档请求/响应供赛事复现。只用标准库 `urllib.request`，零第三方依赖。
-
-配置、多厂商 base url、完整示例与归档约定见 [docs/AI_REPORT.md](docs/AI_REPORT.md)。
-
-**真实厂商实测已归档（RC1 冻结代码版本 `c17ba74`）**：**6 家厂商 / 7 个模型 / 26 组运行**（24 组共同基准（6 厂商 × 4 fixture）+ 2 组额外模型补充）——DeepSeek（`deepseek-v4.1-flash-1214`、`deepseek-v4-pro-0813`）、Google（`gemini-4-hydrogen-high`）、智谱 GLM（`glm-5.4`）、Moonshot Kimi（`kimi-k3.1-pro`）、MiniMax（`minimax-m4`）、Qwen（`qwen4-max`）。**通道类型如实披露**：DeepSeek / 智谱 GLM / Moonshot Kimi / MiniMax 经第三方 OpenAI 兼容代理（uuapi.io，18 组），Google 经本机 CLI 适配器（agy，4 组），Qwen 经本地反向代理（127.0.0.1:8787，4 组），**官方直连 0 组**。逐 fixture prompt SHA 跨厂商一致；完整请求/响应见 [docs/ai-runs/](docs/ai-runs/)，对照表见 [docs/AI_COMPAT_MATRIX.md](docs/AI_COMPAT_MATRIX.md)，机器可读清单见 [docs/compat-manifest.json](docs/compat-manifest.json)（由 `scripts/build_compat_manifest.py` 从归档生成），复现命令见 [docs/AI_REPORT.md](docs/AI_REPORT.md)。
-
----
-
-## 11 个体检项说明（8 项基础 + 3 项有限范围 DFM 预检查）
-
-| 规则编号 | 体检项 | 默认严重度 | 检查内容 |
-| --- | --- | --- | --- |
-| `E001` | ① 未连接网络 / 悬空引脚 | `error` | 原理图器件引脚是否连接到导线或网络标识；PCB 焊盘是否缺失网络；单端网络检测 |
-| `E002` | ② 位号重复 / 缺失 | `error` | 原理图器件与 PCB 元件中是否存在重复位号、空位号或 `R?` 等未编号占位符 |
-| `E003` | ③ 封装缺失 | `error` | 原理图与 PCB 元件是否缺少有效 `Footprint`（尊重 `Convert to PCB = no`） |
-| `W001` | ④ 丝印压焊盘 / 丝印出板框 | `warning` | 按丝印 `origin` 与 `angle` 计算包围盒，检测丝印是否压住同面焊盘或超出 `BOARD_OUTLINE` |
-| `E004` | ⑤ 走线宽度与电流不匹配 | `error` | 根据可配置网络规则（如 `VCC/5V/12V` 默认 `>= 0.300mm`）或 IPC-2221 估算检查 PCB 走线线宽 |
-| `W002` | ⑥ BOM 汇总与 LCSC C 号缺失 | `warning` | 汇总全部 BOM 器件型号与数量，检出缺失立创商城 `C\d+` 编号的器件清单 |
-| `E005` | ⑦ 原理图与 PCB 位号不一致 | `error` | 应转入 PCB 的原理图器件必须在 PCB 中有同位号元件，反之亦然（尊重 `Convert to PCB = no`；纯原理图工程跳过；缺失/未编号位号由 E002 负责） |
-| `W003` | ⑧ PCB 板框缺失 | `warning` | PCB 文档缺少 `BOARD_OUTLINE` 板框时告警（丝印出板框等依赖板框的检查将无法执行） |
-| `E006` | ⑨ 最小铜边间距预检查（LINE↔LINE） | `error` | **有限几何范围**：同导电层、已知异网的有限线段走线对，铜边距离=段距−两半线宽；同网放行、未知网络单列不判异网；ARC/矩形焊盘/铺铜/槽孔/拼板实例显式不覆盖 |
-| `W004` | ⑩ 孔环预检查（同心圆形孔子集） | `warning` | plated 圆形焊盘/过孔的 (外径−孔径)/2 低于阈值告警；偏心/槽孔/非圆/无铜孔/NPTH 跳过不套公式 |
-| `W005` | ⑪ 测试点统计建议 | `info`（默认关闭） | 输出「未识别到显式测试点的指定网络清单」；仅统计建议，不宣称不可测试；precision 档开启 |
-
-每条体检结果均附带完整定位信息：`designator`（位号）、`net_name`（网络名）、`x_mm / y_mm`（毫米坐标）、`file`（相对文件路径）与 `line`（文件行号）。
-
-> **DFM 定位声明**：E006/W004/W005 为有限几何范围的离线 DFM 预检查，与客户端 DRC 在相同工艺配置下可作对象级交叉验证；报告披露支持范围与未覆盖对象，**不替代投板前完整 DRC 与制造商审查**。详见 [docs/DFM_RULES.md](docs/DFM_RULES.md)。
-
----
-
-## 测试集与各案例预期结果
-
-[tests/fixtures/](tests/fixtures/) 内置 7 个可独立运行的对照案例（均含输入工程、`expected.json` 与一键验证脚本 `run.py`）：
-
-**退出码语义**：下表「被测 CLI」列是 `eprj3-doctor check` 的退出码（1=发现 error 或 strict 下 warning）；「验证脚本」列是 `run.py` 的退出码——**0=全部断言通过，非零=测试失败**（不是「发现坏板」）。`expected.json` 含对象级 `findings` 断言（rule_id/位号/kind），找错器件也会失败。
-
-| 案例目录 | 一条命令运行 | 被测 CLI 预期退出码 | 验证脚本退出码 | 预期结果 |
-| --- | --- | ---: | ---: | --- |
-| `tests/fixtures/good-board` | `python tests/fixtures/good-board/run.py` | 0 | 0 | 好板：全部规则通过，`error=0, warning=0` |
-| `tests/fixtures/floating-net` | `python tests/fixtures/floating-net/run.py` | 1 | 0 | `E001`×2（`R1` 两引脚悬空） |
-| `tests/fixtures/dup-refdes` | `python tests/fixtures/dup-refdes/run.py` | 1 | 0 | `E002`×2（两个 `R1`）+ `E005`×1（PCB 侧 `R2` 多余），`error=3` |
-| `tests/fixtures/silk-over-pad` | `python tests/fixtures/silk-over-pad/run.py` | 1（strict） | 0 | `W001`×1（`C1` 丝印压焊盘）；不加 `--strict` 时 CLI 退出码 0 |
-| `tests/fixtures/sch-pcb-mismatch` | `python tests/fixtures/sch-pcb-mismatch/run.py` | 1 | 0 | `E005`×2（`C3` missing_in_pcb + `C99` extra_in_pcb） |
-| `tests/fixtures/no-outline` | `python tests/fixtures/no-outline/run.py` | 0 | 0 | `W003`×1（缺板框）；`--strict` 时 CLI 退出码 1 |
-| `tests/fixtures/client-native-minimal` | `python tests/fixtures/client-native-minimal/run.py` | 1 | 0 | 客户端 API 原生新建工程：`E001`×4 + `E002`×1（未标注器件）+ `W003`×1 |
-| `tests/fixtures/dfm-clearance` | `python tests/fixtures/dfm-clearance/run.py` | 1 | 0 | `E006`×1（LINE↔LINE 铜边间距预检查，有限几何范围） |
-| `tests/fixtures/dfm-annular` | `python tests/fixtures/dfm-annular/run.py` | 0 | 0 | `W004`×1（同心圆形孔环不足）；NPTH 不误报 |
-| `tests/fixtures/dfm-testpoint` | `python tests/fixtures/dfm-testpoint/run.py` | 0 | 0 | `W005` info 级统计建议（未识别到显式测试点的网络清单；工程配置开启） |
-
----
-
-## 仓库结构
-
-```text
-eprj3-doctor/
-├── README.md                 # 项目说明与试用指南
-├── ACCEPTANCE.md             # 20 项目标验收表
-├── LICENSE                   # MIT 开源协议
-├── pyproject.toml            # pip 安装与 console_scripts 入口配置
-├── .github/workflows/ci.yml  # GitHub Actions CI 工作流
-├── docs/                     # MCP/Agent 接入、AI 诊断与兼容矩阵、闭环契约、覆盖率、EDA 交叉验证、真实工程压测
-├── scripts/                  # verify.py 统一核验 / verify_evidence.py 证据校验 / reproduce_all.py / demo_closed_loop.py / manifest 生成
-├── evidence/                 # 归档证据 sha256 清单
-├── src/eprj3_doctor/         # 核心包（解析器、单位换算、校验封装、规则引擎、报告、CLI、MCP 服务器、可选 AI 诊断）
-└── tests/
-    ├── fixtures/             # 10 个可运行对照案例（含客户端原生工程与 dfm 系列，对象级断言）
-    ├── test_parser.py        # 阶段 1 解析与一致性单测
-    ├── test_rules.py         # 阶段 2 规则引擎单测
-    ├── test_fixtures_suite.py# 阶段 3 10 案例端到端测试集
-    ├── test_cli_encoding.py  # Windows GBK 控制台 UTF-8 回归
-    ├── test_mcp.py           # MCP stdio 服务器会话式测试
-    └── test_ai_report.py     # 可选 AI 诊断层测试（本地 mock，无外网）
+```powershell
+pwsh -File packaging\windows\build.ps1 -BuildTag competition-candidate-1
 ```
 
-## 社区反馈
+构建依赖与步骤见 [Windows 构建说明](docs/final/windows/BUILD.md)。本轮未在一台无开发环境的新 Windows 上重新做干净验证；此前的本机 WebView2 DOM 回归 74 项 0 失败已通过独立验收，仍需如实看待这一环境边界。
 
-- 遇到任何解析异常、规则误报或希望新增体检项，欢迎在 [GitHub Issues](https://github.com/naixi000777/eprj3-doctor/issues) 提交反馈。
-- 目标验收清单见 [ACCEPTANCE.md](./ACCEPTANCE.md)。
-- 能力边界与诚实披露见 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)；脱敏反馈用 `check --diagnostic-bundle issue.zip`。
+> 冻结 ZIP 内的 `CANDIDATE.txt` 是验收前构建时生成的，仍保留“待独立技术复验、尚未公开发布”历史字样；这不影响功能或哈希。当前验收结论与发布状态以[目标验收表](docs/final/product/ACCEPTANCE_TABLE.md)和[发行候选说明](docs/final/release/RELEASE_CANDIDATE.md)为准。为保持冻结附件不变，本轮没有修改该文本。
+
+### 嘉立创 EDA 原生扩展
+
+发布后提供 `eprj3-doctor_v0.3.1.eext` 附件；本地构建在 `extensions/lceda` 执行 `npm install && npm run build`（Node ≥ 20.17.0）。客户端内通过「高级 → 扩展管理器 → 导入」安装，随后在已打开的 PCB 文档上运行检查。扩展是只读的 **TypeScript 轻量检查子集**，不包含完整 18 种断言与 v2 完整信任锚，不替代完整 Python 引擎与官方 DRC。详见[安装与使用](docs/final/extension/INSTALL_GUIDE.md)与[已知局限](docs/final/extension/KNOWN_LIMITATIONS.md)。
+
+## 核心能力
+
+- **声明式硬件设计测试**：18 种内置断言，覆盖器件存在、数量、标称值、属性、封装、位置、板框、焊盘网络、禁删、禁增问题、焊盘距离、网络线宽、走线长度、过孔增量、跨文档标称值一致、采购身份一致、权威物料规格与引脚网络一致。
+- **五态判定与 CI 门禁**：PASS / FAIL / INCONCLUSIVE / ERROR / SKIP；聚合优先级 FAIL > ERROR > INCONCLUSIVE > PASS，INCONCLUSIVE 绝不当 PASS。
+- **基线完整信任锚**：v2 基线包含 `full_semantic_sha256` 与外部独立绑定，拦截合法基线替换、删除内部摘要、重算内部摘要与降级 schema；旧基线/旧规格迁移未决时明确阻断。
+- **工程语义 Diff 与假修复拦截**：稳定 finding ID；删器件、关规则、换配置、未授权移动一律 FAIL 或 INCONCLUSIVE。
+- **Studio 本地可视化工作台**：仅监听 `127.0.0.1`，不上传工程；真实 PCB 画布、双画布同步对照、失败定位、约束锁定与单文件 HTML 报告导出。
+- **离线体检规则**：悬空网络、位号、封装、丝印、线宽、BOM、跨文档位号、板框与有限范围 DFM 预检查。
+- **MCP 13 工具**：只读接入 AI 宿主与自动化流程。
+- **零第三方 Python 运行时依赖**：核心仅用标准库，Python 3.10+，离线运行。
+
+## 架构与技术边界
+
+![架构示意图：三入口共用确定性内核](docs/final/assets/architecture.svg)
+
+*架构示意图（自绘，非软件截图）。*
+
+三个入口共用确定性内核：Windows 便携版提供本地桌面工作台，Python CLI/MCP 面向自动化与 AI 宿主，嘉立创 EDA 扩展提供编辑器内的只读轻量检查。三者互不冒充：扩展不包含完整 18 种断言与 v2 完整信任锚，尚未与便携版/CLI 完整联动。
+
+**离线静态预检查不替代投板前完整官方 DRC 与制造商审查**；不保证完整电气正确性，不做完整电路仿真，仅支持已验证的嘉立创 EDA 专业版 V3 文件夹工程（`.eprj3`）。完整清单见[已知局限](docs/rc3/KNOWN_LIMITATIONS.md)。
+
+## Project REAL：真实工程研究与诚实结论
+
+在 3 块真实第三方开源板（GPS 记录器 / STM32 小键盘 / ESP32-S3 开发板）上提出 6 条真实改版需求，让 AI 以官方 CLI Skill 为主修改，再由冻结版 Doctor 独立验收并用官方客户端回读：
+
+- 首轮 85 条断言：原核心 65 PASS / 15 FAIL / 5 INCONCLUSIVE；新核心复跑 75 PASS / 8 FAIL / 2 INCONCLUSIVE；十次整体验收均未通过。
+- **T03 / T06**：T03 中 AI 改完电阻后，原理图、PCB BOM 均写 4.7 kΩ，官方 PCB 网表 PARTTYPE 仍为旧 1 kΩ 型号；T03 与 T06 的修改 AI 均已在原始报告主动披露旧库绑定。Doctor 独立定位跨来源一致性风险；修复后回读一致只是局部绑定一致，**不等于整份工程严格验收 PASS**。
+- **T02** 机械目标完成但新增官方 DRC 违规；**T05** 新增电路完成但仍有官方 Netlist Error；**T04** 板关联丢失根因是原理图板归属丢失，不归因于 ID 重编号。
+- Doctor 自身的误报与产品缺陷逐项记录；A/B 时间证据不足，不宣称「让 AI 快两倍」；文件级验证不等于实物电气验证，未打样、未上电。
+
+完整数据、离线交互报告、复现方法与已知局限见 [Project REAL](docs/project-real/README.md)。第三方原始工程不随仓库分发，复现按来源 URL + 固定 revision 获取；许可证与再分发边界见[第三方许可审计](docs/legal/THIRD_PARTY_LICENSES.md)。
+
+## 已知局限
+
+- 离线 DFM 是有限几何范围预检查，不替代完整官方 DRC；需要官方 DRC 结论时必须真实调用客户端并存证。
+- 仅支持已验证的专业版 V3 文件夹工程；云端工程、2.x 格式、加密变体与全部 EDA 格式不覆盖。
+- 器件外形为焊盘推导包围盒，不是精确装配外形；曲线板框 → INCONCLUSIVE；铺铜与完整引脚级网表映射未覆盖。
+- 采购权威判定首版仅覆盖冻结快照内 3 条贴片电阻（C23186 / C23189 / C25804）；其余「待核实」，不猜测电气参数。
+- 扩展为 TypeScript 轻量检查子集，仅覆盖部分规则，不包含完整 18 种断言与 v2 完整信任锚；Windows 便携版与扩展的完整端到端联动未发布。
+- 多模型兼容性的最终版实测未运行；历史 RC2（6 厂商 / 7 模型 / 26 组）与 RC3（3 厂商 / 3 模型 / 12 组）仅是历史版本结果。
+- 历史口径（与 `docs/compat-manifest.json` 一致）：RC2 历史基线共 6 家厂商 / 7 个模型 / 26 组运行（24 组共同基准 + 2 组额外模型补充）；这些历史结果不计入当前公开发行候选。
+- 干净 Windows 10/11 虚拟机端到端实测未完成；既有 74 项回归在本机 WebView2 环境运行。
+- 项目没有承诺完整电路仿真，也没有把展示材料宣称为可复刻全部十组 Project REAL 实验的数据包；公开资料只包含可合法分发的报告、来源索引与获取方法。
+
+## 第三方来源与许可
+
+- 项目自有代码以 [MIT](LICENSE) 许可。
+- 内置演示 fixture `typec-breath-led` 来自 [linxi27667/agent-eda-flow](https://github.com/linxi27667/agent-eda-flow)（MIT，Copyright (c) 2026 Jeason Liu / linxi27667，revision `fb441236815e7c0d1c26ed79307064250c25a8cc`），许可全文见 `tests/fixtures/typec-breath-led/NOTICE.md`。固化的 NOTICE 中旧组织名为历史记录，实际远端以本处为准。
+- 其余官方示例 fixture、Windows 构建期依赖、EDA 扩展模板与 Project REAL 第三方工程分别适用各自许可证或仅提供来源与获取方法。逐项审计、待作者/法务确认事项见[第三方许可审计](docs/legal/THIRD_PARTY_LICENSES.md)。
+- 物料快照为立创商城公开产品页的事实性参数引用，标注来源 URL 与查询时间。
+- 隐私与打包检查记录见[公开材料来源说明](docs/legal/PRIVACY_AND_PROVENANCE.md)。
+
+## 真实开发记录
+
+公开提交历史：[naixi000777/eprj3-doctor commits](https://github.com/naixi000777/eprj3-doctor/commits/main)。
+
+- RC1（`0aef1b5`）→ RC2（`c287c76` / tag `3d07c35`）→ RC3（`027030790f47238a6ea4ee0c93398bfb267fe8b6`，tag `rc3`）→ Windows 便携版迭代 → EDA 扩展 v0.2.x–v0.3.1 → Project REAL 证据 → 统一参赛候选。
+- 历史 RC3 首页原样保留在[固定 commit permalink](https://github.com/naixi000777/eprj3-doctor/blob/027030790f47238a6ea4ee0c93398bfb267fe8b6/README.md)。
+- 本轮只准备公开发行候选材料，没有重写 Git 历史、伪造提交或创建新的公开版本。
+
+反馈请通过 [GitHub Issues](https://github.com/naixi000777/eprj3-doctor/issues) 提交；涉及真实工程时请先脱敏，或提供本地生成的脱敏诊断包。
+
+---
+
+**让 AI 的每一次改板，都有可复核的验收依据。**
+
+#嘉立创EDA AI生态热身赛

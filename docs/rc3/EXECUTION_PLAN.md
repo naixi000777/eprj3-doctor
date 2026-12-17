@@ -1,8 +1,8 @@
 # RC3 执行计划与状态板（跨会话主控）
 
-> 新会话接续：先读本文件 + docs/rc3/ARCHITECTURE.md + docs/rc3/STUDIO_GUIDE.md + D:\dshwork\EXECUTION_PLAN.md（RC2 主控）。
-> 工作树：D:\dshwork\eprj3-doctor-rc3（分支 rc3-dev，从正式 rc2 标签 3d07c35 创建）。
-> venv：D:\dshwork\eprj3-doctor-rc3\.venv（editable 安装，导入路径指向本工作树 src）。
+> 新会话接续：先读本文件 + docs/rc3/ARCHITECTURE.md + docs/rc3/STUDIO_GUIDE.md + <workspace>\EXECUTION_PLAN.md（RC2 主控）。
+> 工作树：<workspace>\eprj3-doctor-rc3（分支 rc3-dev，从正式 rc2 标签 3d07c35 创建）。
+> venv：<workspace>\eprj3-doctor-rc3\.venv（editable 安装，导入路径指向本工作树 src）。
 > 纪律：保护 RC1/RC2/main 及其他工作树；未经本人明确指示不 commit/push/tag/PR/Release/发帖/赛事提交/新增付费。
 > 核心零第三方运行时依赖；所有结论来自真实运行；不伪造功能/数据/完成度。
 

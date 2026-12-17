@@ -1,3 +1,3 @@
 ﻿
-{"ok":true,"value":{"sessionId":"ba3664b7-e4b5-422a-87dc-02d9d01edff9","renderId":1,"path":"D:/dshwork/tmp-eda/eprj3-example/eprj3-example.eprj3","headless":true},"logs":[],"durationMs":695}
+{"ok":true,"value":{"sessionId":"ba3664b7-e4b5-422a-87dc-02d9d01edff9","renderId":1,"path":"<workspace>/tmp-eda/eprj3-example/eprj3-example.eprj3","headless":true},"logs":[],"durationMs":695}
 

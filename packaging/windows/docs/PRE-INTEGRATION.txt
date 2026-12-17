@@ -1,0 +1,16 @@
+EPRJ3 Doctor Studio — PRE-INTEGRATION 预集成包（非最终候选）
+============================================================
+
+本包为 Project FINAL 的 PRE-INTEGRATION（预集成）构建，不是最终参赛候选。
+
+- 基线：正式 RC3（commit 027030790f47238a6ea4ee0c93398bfb267fe8b6）
+  + Windows 启动层 rc3-win5 已独立验收版本（三个共享 Studio 文件同步）。
+- 可靠性新核心尚未通过独立验收，未合入本包
+  （核心门禁：WAITING_INDEPENDENT_ACCEPTANCE）。
+- 用途：整合验证、关键路径回归与评审预览。
+- 最终候选 competition-candidate-1 将在可靠性核心通过独立验收并合入后
+  另行冻结发布；届时本预集成包作废。
+
+构建追溯：_internal/_build_info.json（base_commit / input_fingerprint /
+dirty_files / build_tag）；包外 build-summary.json（ZIP SHA256 与大小）。
+包内全部文件哈希见 SHA256SUMS.txt。

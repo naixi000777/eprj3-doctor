@@ -1,4 +1,4 @@
-# 闭环契约：查 → 改 → 验（apply-fix）
+﻿# 闭环契约：查 → 改 → 验（apply-fix）
 
 ## 架构与安全边界
 
@@ -49,13 +49,13 @@ python scripts/eda_drc_crosscheck.py tests/fixtures/good-board/project --out doc
 # 查 + 建议（MCP 或 CLI 等价）
 eprj3-doctor check tests/fixtures/silk-over-pad/project --format json
 # 改（副本模式）+ 自动复检
-eprj3-doctor apply-fix tests/fixtures/silk-over-pad/project --out-dir D:\tmp\fixed
+eprj3-doctor apply-fix tests/fixtures/silk-over-pad/project --out-dir <workspace>\tmp\fixed
 # 或就地 + 强制备份
 eprj3-doctor apply-fix <工程> --in-place --backup
 # 只校验不写
-eprj3-doctor apply-fix <工程> --out-dir D:\tmp\x --dry-run
+eprj3-doctor apply-fix <工程> --out-dir <workspace>\tmp\x --dry-run
 # 指定动作
-eprj3-doctor apply-fix <工程> --out-dir D:\tmp\x --action-id A001
+eprj3-doctor apply-fix <工程> --out-dir <workspace>\tmp\x --action-id A001
 ```
 
 一键闭环演示（归档 before/after 工程 + 动作清单 + 复检 + 重放命令）：

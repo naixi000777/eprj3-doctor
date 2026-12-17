@@ -7,7 +7,7 @@ import path from 'node:path';
 const OUT = path.resolve('docs/rc3/evidence');
 const REPO = path.resolve('.');
 const CLI = path.join(REPO, '.venv', 'Scripts', 'eprj3-doctor.exe');
-const PROJECT = process.argv[2] || 'D:\\dshwork\\rc3-demo-flagship\\before';
+const PROJECT = process.argv[2] || process.env.EPRJ3_FLAGSHIP_BOARD || '../rc3-demo-flagship/before';
 const PORT = 8780;
 const N = 3;
 const median = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];

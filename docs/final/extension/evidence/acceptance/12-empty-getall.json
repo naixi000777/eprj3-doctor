@@ -1,0 +1,154 @@
+{
+	"meta": {
+		"test": "12",
+		"title": "官方接口空值/失败 → runChecks 不崩溃",
+		"method": "逻辑级喂空数组 + CLI 无PCB会话真实 getAll(throw) 记录",
+		"session": "(logic + edb3d2f6/a06259a2)",
+		"projectPath": "(empty)",
+		"harness": "scripts/acceptance/logic-entry.ts (esbuild bundle of src/doctor/checks+materials+electrical)",
+		"ranAt": "2026-12-16T18:24:22.464Z"
+	},
+	"apiEvidence": {
+		"schGetAll": {
+			"ok": false,
+			"threw": true,
+			"error": "TypeError: Cannot read properties of null (reading 'map')"
+		},
+		"bareGetAll": {
+			"ok": false,
+			"threw": true,
+			"error": "TypeError: Cannot read properties of null (reading 'map')"
+		}
+	},
+	"sourceRefs": [
+		"src/doctor/collect.ts:68-71",
+		"src/doctor/checks.ts:33-98"
+	],
+	"report": {
+		"schema": "eprj3-doctor.lceda-report/v1",
+		"generatedAt": "2026-12-16T18:24:22.465Z",
+		"toolVersion": "0.2.3",
+		"project": {
+			"uuid": "empty-test",
+			"friendlyName": "empty",
+			"name": ""
+		},
+		"board": null,
+		"document": {
+			"type": 3,
+			"uuid": "",
+			"tabId": ""
+		},
+		"coverage": {
+			"scope": "当前激活 PCB（(empty)）",
+			"componentCount": 0,
+			"rulesRun": [
+				"E002-PCB",
+				"W002",
+				"E003-PCB",
+				"MATERIAL"
+			],
+			"rulesNotRun": [
+				{
+					"ruleId": "E001-SCH",
+					"reason": "原理图悬空引脚需导线/引脚坐标几何，扩展 MVP 不覆盖（用离线引擎）"
+				},
+				{
+					"ruleId": "E006",
+					"reason": "铜边间距需全量走线几何，官方 DRC / 离线引擎更合适"
+				},
+				{
+					"ruleId": "W001",
+					"reason": "丝印压焊盘需丝印/焊盘包围盒，MVP 不覆盖"
+				},
+				{
+					"ruleId": "W003",
+					"reason": "板框缺失需板框层图元查询，MVP 不覆盖"
+				},
+				{
+					"ruleId": "E005",
+					"reason": "原理图↔PCB 位号一致需两侧集合，MVP 仅 PCB 侧"
+				}
+			]
+		},
+		"components": [],
+		"findings": [],
+		"summary": {
+			"error": 0,
+			"warning": 0,
+			"info": 0,
+			"passed": true
+		},
+		"notes": [
+			"只读检查，未修改工程。",
+			"物料权威判定仅覆盖 RC3 冻结快照内器件；其余待核实。"
+		]
+	},
+	"perBoard": [
+		{
+			"board": "(empty)",
+			"componentCount": 0,
+			"ruleFindings": 0,
+			"materialFindings": 0,
+			"byRule": {},
+			"findings": []
+		}
+	],
+	"materialVerdicts": [],
+	"snapshotSha256": "2851957c3fca1c1a5f9ea57c3ef86dd1c2d3fa289b5490238d5e09746b51831c",
+	"rulesRun": [
+		"E002-PCB",
+		"W002",
+		"E003-PCB",
+		"MATERIAL"
+	],
+	"rulesNotRun": [
+		{
+			"ruleId": "E001-SCH",
+			"reason": "原理图悬空引脚需导线/引脚坐标几何，扩展 MVP 不覆盖（用离线引擎）"
+		},
+		{
+			"ruleId": "E006",
+			"reason": "铜边间距需全量走线几何，官方 DRC / 离线引擎更合适"
+		},
+		{
+			"ruleId": "W001",
+			"reason": "丝印压焊盘需丝印/焊盘包围盒，MVP 不覆盖"
+		},
+		{
+			"ruleId": "W003",
+			"reason": "板框缺失需板框层图元查询，MVP 不覆盖"
+		},
+		{
+			"ruleId": "E005",
+			"reason": "原理图↔PCB 位号一致需两侧集合，MVP 仅 PCB 侧"
+		}
+	],
+	"assertions": [
+		{
+			"name": "no_crash_error==0",
+			"path": "summary.error",
+			"op": "eq",
+			"expected": 0,
+			"actual": 0,
+			"pass": true
+		},
+		{
+			"name": "componentCount==0",
+			"path": "coverage.componentCount",
+			"op": "eq",
+			"expected": 0,
+			"actual": 0,
+			"pass": true
+		},
+		{
+			"name": "findings==0",
+			"path": "findings.length",
+			"op": "eq",
+			"expected": 0,
+			"actual": 0,
+			"pass": true
+		}
+	],
+	"verdict": "PASS"
+}

@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -37,6 +38,14 @@ _STATIC_DIR = Path(__file__).resolve().parent / "studio_static"
 _MAX_BODY = 8 * 1024 * 1024  # 8MB
 
 
+def _spec_sha256(spec: dict | None) -> str | None:
+    """规格内容指纹：用于判定缓存结果是否对应当前有效规格（防保存新规格后导出旧结果）。"""
+    if spec is None:
+        return None
+    return hashlib.sha256(json.dumps(spec, ensure_ascii=False, sort_keys=True,
+                                     separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
 class StudioState:
     """工作台共享状态（单工程 / 前后对比）。线程锁保护写操作。"""
 
@@ -58,6 +67,8 @@ class StudioState:
             self.spec = resolve_spec_resources(
                 json.loads(self.spec_path.read_text(encoding="utf-8")), self.spec_path.parent)
         self.results: dict | None = None
+        # 结果对应的规格指纹；保存/切换规格后失效，导出据此重算（rc3-win2 P0-2）
+        self.results_spec_sha256: str | None = None
         self.cfg = load_rules_config(config_path, profile=profile, project_dir=self.before_parsed.project_dir)
 
     def _coverage(self, ir: dict) -> dict:
@@ -86,7 +97,16 @@ class StudioState:
         with self.lock:
             boards = [{"uuid": d.get("board_uuid"), "title": d.get("title")}
                       for d in self.before_ir.get("pcb", {}).get("documents", [])]
-            return {
+            # 单工程体检真实 findings（rc3-win2 P0-1）：与同配置 CLI run_rules 一致。
+            before_report = run_rules(self.before_ir, self.cfg)
+            inspection = {"source": "before", "summary": before_report["summary"],
+                          "findings": before_report["findings"]}
+            inspection_after = None
+            if self.after_ir is not None:
+                after_report = run_rules(self.after_ir, self.cfg)
+                inspection_after = {"source": "after", "summary": after_report["summary"],
+                                    "findings": after_report["findings"]}
+            payload = {
                 "meta": {
                     "tool_version": __version__,
                     "mode": "compare" if self.after_ir is not None else "single",
@@ -102,7 +122,10 @@ class StudioState:
                 "results": self.results,
                 "diff": self._diff(),
                 "coverage": self._coverage(self.before_ir),
+                "inspection": inspection,
+                "inspection_after": inspection_after,
             }
+            return payload
 
     def run_tests(self, spec: dict | None) -> dict:
         with self.lock:
@@ -120,6 +143,7 @@ class StudioState:
             )
             self.results = result
             self.spec = use_spec
+            self.results_spec_sha256 = _spec_sha256(use_spec)
             return result
 
     def save_spec(self, spec: dict) -> dict:
@@ -131,7 +155,50 @@ class StudioState:
         with self.lock:
             self.spec_path.write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
             self.spec = spec
+            # 规格已变更：旧结果不得再标作当前结论（rc3-win2 P0-2）
+            self.results = None
+            self.results_spec_sha256 = None
         return {"ok": True, "path": str(self.spec_path)}
+
+    def build_export(self, spec_override: dict | None = None) -> dict:
+        """导出单一事实来源（rc3-win2 P0-2/P0-3，rc3-win3 绑定当前已应用规格）。
+
+        - spec_override：用户当前已应用规格（可未写盘）。导出据此重算，不要求先保存到磁盘，
+          也不把 transient override 写回服务端已保存状态。
+        - 有规格：结果缺失或规格指纹不匹配 → 按该规格重算后渲染设计测试报告。
+        - 无规格：渲染真实体检报告，设计测试单列「未运行」，不伪造设计 PASS/ERROR。
+        返回 {kind, html, payload, overall_status}；payload 即 HTML 内嵌 JSON，
+        启动层伴随 JSON 与之完全一致。
+        """
+        from .html_design_report import render_design_test_html, render_inspection_html
+        with self.lock:
+            ir = self.after_ir if self.after_ir is not None else self.before_ir
+            cov = self._coverage(ir)
+            spec = spec_override if spec_override is not None else self.spec
+            if spec is not None:
+                sha = _spec_sha256(spec)
+                result = self.results
+                if result is None or self.results_spec_sha256 != sha:
+                    result = run_design_tests(
+                        spec, ir, baseline=self.baseline,
+                        before_ir=self.before_ir if self.after_ir is not None else None,
+                        cfg=self.cfg, profile=self.profile, config_path=self.config_path,
+                    )
+                    # 仅当导出的是服务端自身规格时才回写缓存；transient override 不污染已保存状态
+                    if spec_override is None:
+                        self.results = result
+                        self.results_spec_sha256 = sha
+                html_text = render_design_test_html(
+                    result, before_ir=self.before_ir, after_ir=self.after_ir, spec=spec)
+                payload = {"kind": "design_test", "result": result, "spec": spec}
+                return {"kind": "design_test", "html": html_text, "payload": payload,
+                        "overall_status": result.get("overall_status")}
+            report = run_rules(ir, self.cfg)
+            html_text = render_inspection_html(report, cov, before_ir=ir)
+            payload = {"kind": "inspection", "inspection": report, "coverage": cov,
+                       "design_tests": {"status": "not_run", "reason": "no_spec_provided"}}
+            return {"kind": "inspection", "html": html_text, "payload": payload,
+                    "overall_status": None}
 
 
 def _make_handler(state: StudioState):
@@ -243,25 +310,14 @@ def _make_handler(state: StudioState):
                 spec = generate_candidate_tests(
                     ir, designators=body.get("designators"), locks=body.get("locks"),
                     baseline_sha=(state.baseline or {}).get("semantic_sha256"),
+                    baseline_full_sha=(state.baseline or {}).get("full_semantic_sha256"),
                 )
                 return self._send_json(spec)
             if path == "/api/export/html":
-                from .html_design_report import render_design_test_html
-                with state.lock:
-                    result = state.results
-                    if result is None and state.spec is not None:
-                        result = run_design_tests(
-                            state.spec, state.after_ir if state.after_ir is not None else state.before_ir,
-                            baseline=state.baseline,
-                            before_ir=state.before_ir if state.after_ir is not None else None,
-                            cfg=state.cfg,
-                        )
-                        state.results = result
-                    html_text = render_design_test_html(
-                        result or {"overall_status": "ERROR", "counts": {}, "results": []},
-                        before_ir=state.before_ir, after_ir=state.after_ir, spec=state.spec,
-                    )
-                return self._send_json({"html": html_text})
+                export = state.build_export(spec_override=body.get("spec"))
+                return self._send_json({"html": export["html"], "kind": export["kind"],
+                                        "overall_status": export["overall_status"],
+                                        "payload": export["payload"]})
             return self._send_json({"error": "not_found"}, 404)
 
     return Handler

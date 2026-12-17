@@ -1,0 +1,14 @@
+EPRJ3 Doctor Studio — 统一候选 competition-candidate-1
+============================================================
+
+本包为统一候选（competition-candidate-1），已整合 Windows 启动层与可靠性核心。
+
+- 状态：统一候选，待独立技术复验。尚未公开发布。
+- 基线：正式 RC3（commit 027030790f47238a6ea4ee0c93398bfb267fe8b6）
+  + Windows 启动层（rc3-win5 已验收）+ 可靠性核心（经独立核验与三方合并）。
+- 核心引擎离线确定性判定，不依赖大模型；可选 AI 解读默认关闭。
+- 本包供独立技术复验与评审使用；公开发布须另行授权。
+
+构建追溯：_internal/_build_info.json（base_commit / input_fingerprint /
+dirty_files / build_tag）；包外 build-summary.json（ZIP SHA256 与大小）。
+包内全部文件哈希见 SHA256SUMS.txt。

@@ -1,0 +1,271 @@
+{
+	"meta": {
+		"test": "03",
+		"title": "纯原理图激活 → 提示需激活PCB（不崩溃）",
+		"method": "CLI 真实激活原理图图页 P1(documentType=1) → 守卫判定",
+		"session": "edb3d2f6-2dcf-4ad9-8798-5333da576cab",
+		"projectPath": "tmp-eprj3-ext/projects/sch-pcb-mismatch/eprj3-example.eprj3",
+		"harness": "scripts/acceptance/logic-entry.ts (esbuild bundle of src/doctor/checks+materials+electrical)",
+		"ranAt": "2026-12-16T18:24:21.909Z"
+	},
+	"apiEvidence": {
+		"schDeep": {
+			"probe": "sch-deep",
+			"ranAt": "2026-12-16T18:19:05.300Z",
+			"steps": [
+				{
+					"name": "openDocument.Schematic1",
+					"value": {
+						"tabId": null
+					}
+				},
+				{
+					"name": "openDocument.P1",
+					"value": {
+						"tabId": "ea6d0c40a1576515@a76b579e057699e64c520061054d682cb35fe9538e3fb9c9ed237ee31e50028c"
+					}
+				}
+			],
+			"project": {
+				"uuid": "a76b579e057699e64c520061054d682cb35fe9538e3fb9c9ed237ee31e50028c",
+				"friendlyName": "eprj3-example"
+			},
+			"board0shape": {
+				"pcb": {
+					"itemType": "PCB",
+					"uuid": "31fcc6617aca97ff",
+					"name": "PCB1",
+					"parentProjectUuid": "a76b579e057699e64c520061054d682cb35fe9538e3fb9c9ed237ee31e50028c",
+					"parentBoardName": "Board1"
+				},
+				"uuid": "b928e3404d112d89",
+				"name": "Board1",
+				"zIndex": 1,
+				"schematic": {
+					"itemType": "Schematic",
+					"uuid": "e29c1d7709c34a2e",
+					"page": [
+						{
+							"itemType": "Schematic Page",
+							"uuid": "ea6d0c40a1576515",
+							"name": "P1",
+							"parentSchematicUuid": "e29c1d7709c34a2e",
+							"showTitleBlock": true,
+							"titleBlockData": {}
+						},
+						{
+							"itemType": "Schematic Page",
+							"uuid": "85209a7882b26d01",
+							"name": "P2",
+							"parentSchematicUuid": "e29c1d7709c34a2e",
+							"showTitleBlock": true,
+							"titleBlockData": {}
+						},
+						{
+							"itemType": "Schematic Page",
+							"uuid": "bd47e4ec49a79945",
+							"name": "P3",
+							"parentSchematicUuid": "e29c1d7709c34a2e",
+							"showTitleBlock": true,
+							"titleBlockData": {}
+						}
+					],
+					"parentProjectUuid": "a76b579e057699e64c520061054d682cb35fe9538e3fb9c9ed237ee31e50028c",
+					"parentBoardName": "Board1",
+					"name": "Schematic1",
+					"cbbSymbol": "(undefined)"
+				},
+				"parentProjectUuid": "a76b579e057699e64c520061054d682cb35fe9538e3fb9c9ed237ee31e50028c",
+				"itemType": "Board"
+			},
+			"schUuidCandidates": [
+				{
+					"uuid": "e29c1d7709c34a2e",
+					"name": "Schematic1",
+					"parentKeys": "itemType,uuid,page,parentProjectUuid,parentBoardName,name,cbbSymbol"
+				},
+				{
+					"uuid": "ea6d0c40a1576515",
+					"name": "P1",
+					"parentKeys": "itemType,uuid,name,parentSchematicUuid,showTitleBlock,titleBlockData"
+				},
+				{
+					"uuid": "85209a7882b26d01",
+					"name": "P2",
+					"parentKeys": "itemType,uuid,name,parentSchematicUuid,showTitleBlock,titleBlockData"
+				},
+				{
+					"uuid": "bd47e4ec49a79945",
+					"name": "P3",
+					"parentKeys": "itemType,uuid,name,parentSchematicUuid,showTitleBlock,titleBlockData"
+				}
+			],
+			"activeDoc": {
+				"documentType": 1,
+				"uuid": "ea6d0c40a1576515",
+				"tabId": "ea6d0c40a1576515@a76b579e057699e64c520061054d682cb35fe9538e3fb9c9ed237ee31e50028c",
+				"via": {
+					"uuid": "ea6d0c40a1576515",
+					"name": "P1",
+					"parentKeys": "itemType,uuid,name,parentSchematicUuid,showTitleBlock,titleBlockData"
+				}
+			},
+			"getAllWithSchActive": {
+				"ok": false,
+				"threw": true,
+				"error": "TypeError: Cannot read properties of null (reading 'map')"
+			},
+			"guard": {
+				"condition": "!ctx.project || ctx.doc?.type !== 3",
+				"triggered": true,
+				"panelMessage": "请先在编辑器中打开并激活一个 PCB 文档。",
+				"menuDialogMessage": "请先打开并激活一个 PCB 文档，再运行检查。",
+				"crashed": false
+			}
+		},
+		"schActive": {
+			"probe": "sch-active",
+			"ranAt": "2026-12-16T18:16:45.464Z",
+			"steps": [
+				{
+					"name": "openDocument.sch",
+					"value": {
+						"schUuid": "e29c1d7709c34a2e",
+						"tabId": null
+					}
+				}
+			],
+			"project": {
+				"uuid": "a76b579e057699e64c520061054d682cb35fe9538e3fb9c9ed237ee31e50028c",
+				"friendlyName": "eprj3-example"
+			},
+			"boards": [
+				{
+					"name": "Board1",
+					"pcbUuid": "31fcc6617aca97ff",
+					"schUuid": "e29c1d7709c34a2e"
+				}
+			],
+			"activeDoc": null,
+			"getAllInSch": {
+				"ok": false,
+				"threw": true,
+				"error": "TypeError: Cannot read properties of null (reading 'map')"
+			},
+			"guard": {
+				"condition": "!ctx.project || ctx.doc?.type !== 3",
+				"triggered": true,
+				"panelMessage": "请先在编辑器中打开并激活一个 PCB 文档。",
+				"menuDialogMessage": "请先打开并激活一个 PCB 文档，再运行检查。",
+				"crashed": false
+			}
+		},
+		"schPages": {
+			"probe": "sch-pages",
+			"ranAt": "2026-12-16T18:17:23.983Z",
+			"steps": [
+				{
+					"name": "openDocument.Panel1",
+					"value": {
+						"type": null,
+						"tabId": "e330b73ea11360a7@a76b579e057699e64c520061054d682cb35fe9538e3fb9c9ed237ee31e50028c"
+					}
+				}
+			],
+			"project": {
+				"uuid": "a76b579e057699e64c520061054d682cb35fe9538e3fb9c9ed237ee31e50028c",
+				"friendlyName": "eprj3-example"
+			},
+			"docs": [
+				{
+					"keys": [
+						"itemType",
+						"name",
+						"schematic",
+						"pcb",
+						"parentProjectUuid"
+					],
+					"name": "Board1",
+					"type": null
+				},
+				{
+					"keys": [
+						"itemType",
+						"uuid",
+						"name",
+						"parentProjectUuid"
+					],
+					"uuid": "e330b73ea11360a7",
+					"name": "Panel1",
+					"type": null
+				}
+			],
+			"activeDoc": {
+				"documentType": 26,
+				"uuid": "e330b73ea11360a7",
+				"tabId": "e330b73ea11360a7@a76b579e057699e64c520061054d682cb35fe9538e3fb9c9ed237ee31e50028c",
+				"name": "Panel1"
+			},
+			"getAllWithSchActive": {
+				"ok": false,
+				"threw": true,
+				"error": "TypeError: Cannot read properties of null (reading 'map')"
+			},
+			"guard": {
+				"condition": "!ctx.project || ctx.doc?.type !== 3",
+				"triggered": true,
+				"panelMessage": "请先在编辑器中打开并激活一个 PCB 文档。",
+				"menuDialogMessage": "请先打开并激活一个 PCB 文档，再运行检查。",
+				"crashed": false
+			}
+		}
+	},
+	"sourceRefs": [
+		"src/panel-entry.ts:51-55",
+		"src/index.ts:36-42"
+	],
+	"guard": {
+		"condition": "!ctx.project || ctx.doc?.type !== 3",
+		"ctxProject": {
+			"uuid": "a76b579e057699e64c520061054d682cb35fe9538e3fb9c9ed237ee31e50028c",
+			"friendlyName": "eprj3-example",
+			"name": ""
+		},
+		"ctxDocType": 1,
+		"triggered": true,
+		"panelMessage": "请先在编辑器中打开并激活一个 PCB 文档。",
+		"menuDialogMessage": "请先打开并激活一个 PCB 文档，再运行检查。",
+		"sourceRefs": [
+			"src/panel-entry.ts:51-55",
+			"src/index.ts:36-42"
+		]
+	},
+	"report": null,
+	"assertions": [
+		{
+			"name": "guard_triggered",
+			"path": "guard.triggered",
+			"op": "eq",
+			"expected": true,
+			"actual": true,
+			"pass": true
+		},
+		{
+			"name": "panelMessage",
+			"path": "guard.panelMessage",
+			"op": "eq",
+			"expected": "请先在编辑器中打开并激活一个 PCB 文档。",
+			"actual": "请先在编辑器中打开并激活一个 PCB 文档。",
+			"pass": true
+		},
+		{
+			"name": "report_null",
+			"path": "report",
+			"op": "eq",
+			"expected": null,
+			"actual": null,
+			"pass": true
+		}
+	],
+	"verdict": "PASS"
+}

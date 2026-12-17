@@ -13,7 +13,7 @@ gemini-4-hydrogen-medium	Gemini 4 Hydrogen (Medium)
 gemini-4-hydrogen-low	Gemini 4 Hydrogen (Low)
 
 ## agy 版本/安装
-C:\Users\Osaka\AppData\Local\agy\bin\agy.exe
+<home>\AppData\Local\agy\bin\agy.exe
 1.5.31:
 · Added `/usage` command support to `agy acp` (advertised in `available_commands_update`), returning live session context usage, cumulative token counts (including resumed and forked history), and refreshed account quota without making a model call.
 · Changed model selection in `/model`, `--model <model>`, and `agy acp` to honor each model family's server-configured default reasoning effort when selecting a non-default model family (previously always fell back to `medium`), while keeping explicit `--effort` overrides and saved per-family choices intact.

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """M4-3 官方客户端网表独立交叉验证：lceda-pro 导出原理图网表 vs 本工具引脚级提取。"""
 import json
+import os
 import subprocess
 from pathlib import Path
 
-LCEDA = r"D:\lceda-pro\lceda-pro.exe"
+LCEDA = os.environ.get("EPRJ3_LCEDA_EXE", "lceda-pro")
 REPO = Path(__file__).resolve().parents[1]
-PROJECT = Path(r"D:\dshwork\rc3-demo\before")
+PROJECT = Path(os.environ.get("EPRJ3_RC3_DEMO", "../rc3-demo")) / "before"
 OUT = REPO / "docs" / "rc3" / "evidence" / "official-crosscheck"
 OUT.mkdir(parents=True, exist_ok=True)
 CODE = REPO / "scripts" / "lceda_netlist_probe.js"

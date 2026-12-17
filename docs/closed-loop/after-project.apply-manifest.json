@@ -1,8 +1,8 @@
 {
   "schema_version": "eprj3-doctor.apply-manifest/v1",
   "backend": "lceda",
-  "source_project": "D:\\dshwork\\eprj3-doctor\\tests\\fixtures\\silk-over-pad\\project",
-  "work_dir": "D:\\dshwork\\eprj3-doctor\\docs\\closed-loop\\after-project",
+  "source_project": "<workspace>\\eprj3-doctor\\tests\\fixtures\\silk-over-pad\\project",
+  "work_dir": "<workspace>\\eprj3-doctor\\docs\\closed-loop\\after-project",
   "backup_dir": null,
   "applied": [
     {

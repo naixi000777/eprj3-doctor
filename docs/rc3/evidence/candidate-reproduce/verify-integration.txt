@@ -34,7 +34,7 @@ BOM 汇总（3 种物料）:
   - SMMS0850-100M | 数量=3 | LCSC=C2977795 | 位号=L1, L3, L2
 
 覆盖率: FULL (unknown=0, skipped=0, warnings=0; 文档 68/68)
-[baseline] 已写入 C:\Users\Osaka\AppData\Local\Temp\tmpxxwddd3a\baseline.json
+[baseline] 已写入 <temp>\tmpxxwddd3a\baseline.json
   semantic_sha256=c7c2bf0b64a44238c84e199f56f164f1e49d47ff1fa07199e8a1d94448d75cba
   器件 12 / 焊盘 25 / 走线 2 / 网络 2
 {
@@ -132,7 +132,7 @@ BOM 汇总（3 种物料）:
     "基线不判定历史设计决策正确性，仅冻结当时语义"
   ]
 }
-[spec] 已生成 C:\Users\Osaka\AppData\Local\Temp\tmpxxwddd3a\spec.json（2 条测试）
+[spec] 已生成 <temp>\tmpxxwddd3a\spec.json（2 条测试）
 {
   "ok": true,
   "errors": []
@@ -224,7 +224,7 @@ BOM 汇总（3 种物料）:
 [PASS] fixture sch-pcb-mismatch (object-level assertions) — [PASS] sch-pcb-mismatch: exit=1, error=2, warning=0, rules=['E005']
 [PASS] fixture silk-over-pad (object-level assertions) — [PASS] silk-over-pad: exit=1, error=0, warning=1, rules=['W001']
 [SUITE] official-validator: discovered=3 passed=3 failed=0 errors=0 inconclusive=0 skipped=0
-[PASS] Official validator integration — D:\dshwork\easyeda-format-skill\skill_zh-cn\validate-source.js; discovered=3 passed=3 failed=0 errors=0 inconclusive=0 skipped=0
+[PASS] Official validator integration — <workspace>\easyeda-format-skill\skill_zh-cn\validate-source.js; discovered=3 passed=3 failed=0 errors=0 inconclusive=0 skipped=0
 [NOT RUN] Evidence integrity / live probes — use --all
 
 ===== SUMMARY =====

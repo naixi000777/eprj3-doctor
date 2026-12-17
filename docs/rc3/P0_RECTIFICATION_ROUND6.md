@@ -26,7 +26,7 @@
 
 ## P0-3 物料快照跨机器复现 — ✅ PASS（已修复）
 **反例**：冻结规格 T007 原含本机绝对路径；复制规格+快照到独立目录用相对路径从异 cwd 运行→ERROR。
-- **整改前**：T007 material_snapshot=`D:\dshwork\eprj3-doctor-rc3\...`（绝对），无 expected_snapshot_sha256；异 cwd ERROR/material_snapshot_integrity。
+- **整改前**：T007 material_snapshot=`<workspace>\eprj3-doctor-rc3\...`（绝对），无 expected_snapshot_sha256；异 cwd ERROR/material_snapshot_integrity。
 - **整改后**：
   - 统一资源解析契约 `resolve_spec_resources(spec, base_dir)`（design_tests.py ~36）：相对 material_snapshot/baseline.file 以**规格文件目录**解析。CLI（cli_rc3.py ~164）/MCP（mcp_design.py `_resource_root`，内联规格须 resource_root 或 spec_path）/Studio（studio.py 规格加载）共用。
   - 冻结实验改用相对路径 `material_snapshot="resistors.json"` + 绑定 `expected_snapshot_sha256=2851957c3fca1c1a…`（快照复制到规格目录）。

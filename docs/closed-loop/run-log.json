@@ -56,9 +56,9 @@
       }
     ],
     "skipped": [],
-    "work_dir": "D:\\dshwork\\eprj3-doctor\\docs\\closed-loop\\after-project",
+    "work_dir": "<workspace>\\eprj3-doctor\\docs\\closed-loop\\after-project",
     "backup_dir": null,
-    "manifest_path": "D:\\dshwork\\eprj3-doctor\\docs\\closed-loop\\after-project.apply-manifest.json"
+    "manifest_path": "<workspace>\\eprj3-doctor\\docs\\closed-loop\\after-project.apply-manifest.json"
   },
   "verify": {
     "resolved": [

@@ -15,7 +15,7 @@ REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "docs" / "rc3" / "evidence" / "candidate-reproduce"
 OUT.mkdir(parents=True, exist_ok=True)
 REMOTE = "https://github.com/naixi000777/eprj3-doctor.git"
-VALIDATOR = r"D:\dshwork\easyeda-format-skill\skill_zh-cn\validate-source.js"
+VALIDATOR = os.environ.get("EPRJ3_VALIDATE_SOURCE_JS", "../easyeda-format-skill/skill_zh-cn/validate-source.js")
 
 
 def run(cmd, cwd=None, env=None, timeout=600):

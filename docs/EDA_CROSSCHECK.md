@@ -4,7 +4,7 @@
 - **验证对象**：`eprj3-doctor` 离线解析器 `src/eprj3_doctor/project_parser.py`（`parse_eprj3_project`）的 `summary` 统计口径
 - **基准工程**：`tests/fixtures/eprj3-example`（客户端仅打开其临时副本，原件零接触）
 - **参照客户端**：嘉立创EDA专业版（JLCEDA Pro / `lceda-pro`）桌面客户端内置 CLI
-- **方法依据**：`D:\dshwork\easyeda-cli-skill\SKILL.md`（先检测安装；命令/API 一律以本机 `--help` 与 `doc` 实时输出为准；渐进式查询；异步 API 等待屏障；用完关闭自建会话）
+- **方法依据**：`<workspace>\easyeda-cli-skill\SKILL.md`（先检测安装；命令/API 一律以本机 `--help` 与 `doc` 实时输出为准；渐进式查询；异步 API 等待屏障；用完关闭自建会话）
 - **总体结论**：**9 项核心指标全部一致**。在正确取数口径下，离线解析器统计与客户端 4.1.123 实测逐项吻合；唯一需要记录的口径差异（`allSchematicPages=true` 会纳入仿真文档）经源码与逐页计数证实，属客户端 API 统计范围问题，**非解析器缺陷**。全程无阻塞。
 
 ---
@@ -14,14 +14,14 @@
 检测命令：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File D:\dshwork\easyeda-cli-skill\scripts\detect-easyeda-cli.ps1 -Text
+powershell -NoProfile -ExecutionPolicy Bypass -File <workspace>\easyeda-cli-skill\scripts\detect-easyeda-cli.ps1 -Text
 ```
 
 | 项目 | 实测值 |
 | --- | --- |
 | 发行版 | `lceda-pro`（mainland，嘉立创EDA专业版 / JLCEDA Pro） |
-| 安装目录 | `D:/lceda-pro` |
-| 可执行文件 | `D:/lceda-pro/lceda-pro.exe` |
+| 安装目录 | `<lceda-install>` |
+| 可执行文件 | `<lceda-install>/lceda-pro.exe` |
 | 客户端版本（`--help` 头） | `JLCEDA Pro 4.1.123.e61f456f` |
 | buildId（安装目录 version 文件） | `v41.2.1-jlc-sa-win-x64.6` |
 | 在 PATH 上 | 是 |
@@ -43,11 +43,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File D:\dshwork\easyeda-cli-skill
 为避免客户端双向同步写回污染原件，先完整复制再打开副本：
 
 ```powershell
-Copy-Item -Recurse -Force D:\dshwork\eprj3-doctor\tests\fixtures\eprj3-example D:\dshwork\tmp-eda\eprj3-example
+Copy-Item -Recurse -Force <workspace>\eprj3-doctor\tests\fixtures\eprj3-example <workspace>\tmp-eda\eprj3-example
 ```
 
 ```powershell
-lceda-pro open --path D:/dshwork/tmp-eda/eprj3-example/eprj3-example.eprj3 --headless true
+lceda-pro open --path <workspace>/tmp-eda/eprj3-example/eprj3-example.eprj3 --headless true
 ```
 
 副本 13 个文件齐全（3 张原理图页 P1/P2/P3、2 个仿真页 Simulide1/NGspice1、1 个 PCB、1 个面板、清单/配置/变体/说明）。
@@ -68,13 +68,13 @@ lceda-pro open --path D:/dshwork/tmp-eda/eprj3-example/eprj3-example.eprj3 --hea
 | PCB 网络 | `pcb_Net.getAllNetsName` |
 | 关闭会话 | `lceda-pro session close --session <id> --destroy true` |
 
-invoke 一律走 `--code-file`（脚本存于 `D:\dshwork\tmp-eda\invoke1.js … invoke4.js`），避免命令行长度限制；每次先查 `ok`，再校验 `value`。
+invoke 一律走 `--code-file`（脚本存于 `<workspace>\tmp-eda\invoke1.js … invoke4.js`），避免命令行长度限制；每次先查 `ok`，再校验 `value`。
 
 离线对照值取数（**未走 cli.py**，直接调用稳定的 `project_parser`）：
 
 ```powershell
-$env:PYTHONPATH = 'D:\dshwork\eprj3-doctor\src'
-python -c "from eprj3_doctor.project_parser import parse_eprj3_project; import json; print(json.dumps(parse_eprj3_project(r'D:\dshwork\eprj3-doctor\tests\fixtures\eprj3-example').to_dict()['summary'], ensure_ascii=False, indent=2))"
+$env:PYTHONPATH = '<workspace>\eprj3-doctor\src'
+python -c "from eprj3_doctor.project_parser import parse_eprj3_project; import json; print(json.dumps(parse_eprj3_project(r'<workspace>\eprj3-doctor\tests\fixtures\eprj3-example').to_dict()['summary'], ensure_ascii=False, indent=2))"
 ```
 
 ## 4. 逐项对照表（客户端实测 vs 离线解析）
@@ -149,7 +149,7 @@ python -c "from eprj3_doctor.project_parser import parse_eprj3_project; import j
 
 - `lceda-pro session close --session ba3664b7-e4b5-422a-87dc-02d9d01edff9 --destroy true` → `ok:true, status:"closed"`，自建 headless 窗口已销毁。
 - `session list` 中该会话保留为 `closed` 记录（正常现象，非活动窗口）；无 `origin:user` 会话被触碰。
-- 按 SKILL.md 规则**未执行 `stop`**（需用户明确要求）。`open` 启动的客户端服务进程仍在（4 个 `lceda-pro` 进程，`doctor` 仍 `connected:true`），其对临时副本 `eprj3-intro.md` 的文件锁即来源于此；临时副本按任务约定保留在 `D:\dshwork\tmp-eda\`。
+- 按 SKILL.md 规则**未执行 `stop`**（需用户明确要求）。`open` 启动的客户端服务进程仍在（4 个 `lceda-pro` 进程，`doctor` 仍 `connected:true`），其对临时副本 `eprj3-intro.md` 的文件锁即来源于此；临时副本按任务约定保留在 `<workspace>\tmp-eda\`。
 
 ## 8. 阻塞点
 
@@ -157,9 +157,9 @@ python -c "from eprj3_doctor.project_parser import parse_eprj3_project; import j
 
 ## 9. 证据文件
 
-**关键证据已随仓库归档于 [`docs/eda-evidence/`](eda-evidence/)**（检测输出、会话生命周期、4 个 invoke 脚本及其客户端原始返回、离线 summary、完整性比对），评委可直接核验；其余过程性查询记录（`doc api` 渐进查询、`--help` 输出等共 60 余个文件）保留在作者本机临时区 `D:\dshwork\tmp-eda\`，可按需索取。
+**关键证据已随仓库归档于 [`docs/eda-evidence/`](eda-evidence/)**（检测输出、会话生命周期、4 个 invoke 脚本及其客户端原始返回、离线 summary、完整性比对），评委可直接核验；其余过程性查询记录（`doc api` 渐进查询、`--help` 输出等共 60 余个文件）保留在作者本机临时区 `<workspace>\tmp-eda\`，可按需索取。
 
-完整证据清单（临时区 `D:\dshwork\tmp-eda\`，带 📦 者已归档进仓库）：
+完整证据清单（临时区 `<workspace>\tmp-eda\`，带 📦 者已归档进仓库）：
 
 | 文件 | 内容 |
 | --- | --- |
@@ -198,7 +198,7 @@ python -c "from eprj3_doctor.project_parser import parse_eprj3_project; import j
   2. 改用「打开 fixture 副本」的会话建立工作区上下文；以固定工程名重试返回 `undefined`（首次尝试已占用该名，工程名不可重复）。
   3. 用时间戳唯一名 `eprj3-xcheck-<ts>` 重试**成功**：`openProject`/`waitForReady`=true，当前工程建立，磁盘出现客户端原生 `.eprj3` 文件夹工程。
   4. `createProject` 实测**自动初始化**了 Board1 + Schematic1/P1 + PCB1 + Panel1（与 doc「不初始化任何文档」表述不符，以实测为准）；我额外创建的 Schematic2/PCB2 已用 `deleteSchematic`/`deletePcb` 删除，精简为 1 图页 + 1 PCB。
-- **落地与清理**：客户端原生工程位于 `C:\Users\Osaka\Documents\LCEDA-Pro\projects\xcheck eprj3-xcheck-1797397237884\`；按 SHA256 逐文件一致复制到 `D:\dshwork\tmp-eda\new-project\` 后，`deleteProject` API 对本地文件夹工程返回 `false`（该 API 面向云端工作区，不处理本地文件夹工程），遂按**已核验的精确路径**用文件系统删除自建原件；用户工程目录恢复为 1 个自有工程、无 xcheck 残留。自建会话以 `session close --destroy true` 关闭。
+- **落地与清理**：客户端原生工程位于 `<home>\Documents\LCEDA-Pro\projects\xcheck eprj3-xcheck-1797397237884\`；按 SHA256 逐文件一致复制到 `<workspace>\tmp-eda\new-project\` 后，`deleteProject` API 对本地文件夹工程返回 `false`（该 API 面向云端工作区，不处理本地文件夹工程），遂按**已核验的精确路径**用文件系统删除自建原件；用户工程目录恢复为 1 个自有工程、无 xcheck 残留。自建会话以 `session close --destroy true` 关闭。
 
 ### 11.2 工程内容（客户端原生序列化）
 
@@ -215,12 +215,12 @@ python -c "from eprj3_doctor.project_parser import parse_eprj3_project; import j
 
 ### 11.3 离线工具三命令实测
 
-全局命令 `eprj3-doctor.exe`（`C:\Users\Osaka\AppData\Local\Programs\Python\Python311\Scripts\`）：
+全局命令 `eprj3-doctor.exe`（`<home>\AppData\Local\Programs\Python\Python311\Scripts\`）：
 
 ```powershell
-eprj3-doctor parse D:\dshwork\tmp-eda\new-project -o D:\dshwork\tmp-eda\new-project-ir.json
-eprj3-doctor check D:\dshwork\tmp-eda\new-project --format json
-$env:EPRJ3_VALIDATE_SOURCE_JS='D:\dshwork\easyeda-format-skill'; eprj3-doctor validate D:\dshwork\tmp-eda\new-project --lenient
+eprj3-doctor parse <workspace>\tmp-eda\new-project -o <workspace>\tmp-eda\new-project-ir.json
+eprj3-doctor check <workspace>\tmp-eda\new-project --format json
+$env:EPRJ3_VALIDATE_SOURCE_JS='<workspace>\easyeda-format-skill'; eprj3-doctor validate <workspace>\tmp-eda\new-project --lenient
 ```
 
 | 命令 | 退出码 | 结果摘要 |
@@ -264,7 +264,7 @@ $env:EPRJ3_VALIDATE_SOURCE_JS='D:\dshwork\easyeda-format-skill'; eprj3-doctor va
 
 **eprj3-doctor 对客户端原生生成的工程可用**：`parse`/`check`/`validate` 三命令均正常运行，正确识别工程结构（小写文件名、含空格清单名、`BLOB` 段、新增字段 `yAxisDirection` 等），`check` 给出合理设计告警，`validate` 零错误。发现 1 个实质兼容问题（未标注器件的 device 分类）与 1 个校验器 schema 漂移（warning 级），均已精确定性并附证据与建议。
 
-### 11.6 证据文件（临时区 `D:\dshwork\tmp-eda\`）
+### 11.6 证据文件（临时区 `<workspace>\tmp-eda\`）
 
 | 文件 | 内容 |
 | --- | --- |
@@ -291,8 +291,8 @@ $env:EPRJ3_VALIDATE_SOURCE_JS='D:\dshwork\easyeda-format-skill'; eprj3-doctor va
 
 ### 12.1 方法与打开结果
 
-- 先把 `after-project` 完整复制到 `D:\dshwork\tmp-eda\roundtrip-after\`（13 文件 SHA256 逐一一致），**不直接打开仓库内副本**。
-- `lceda-pro open --path D:/dshwork/tmp-eda/roundtrip-after/eprj3-example.eprj3 --headless true` → 会话 `dfb54f84-031a-449e-bcb0-61f0a61dc32e`（alive，origin cli）。
+- 先把 `after-project` 完整复制到 `<workspace>\tmp-eda\roundtrip-after\`（13 文件 SHA256 逐一一致），**不直接打开仓库内副本**。
+- `lceda-pro open --path <workspace>/tmp-eda/roundtrip-after/eprj3-example.eprj3 --headless true` → 会话 `dfb54f84-031a-449e-bcb0-61f0a61dc32e`（alive，origin cli）。
 - `doctor`：`connected:true`、`bridgeVersion:4.1.123.e61f456f`、**`versionMatch:true`**；`mode query`：HALF_OFFLINE。
 - 打开 Schematic1/P1 并激活后 `sch_Document.waitForAllDocsConsistent({timeoutMs:60000})` → **`{ok:true, timeout:false}`**。
 - **结论：直接文本修改后的工程客户端可正常 headless 打开，无报错、无登录弹窗。**
@@ -326,7 +326,7 @@ $env:EPRJ3_VALIDATE_SOURCE_JS='D:\dshwork\easyeda-format-skill'; eprj3-doctor va
 
 ### 12.4 validate --lenient 结果（如实记录：非 0 error，但为 fixture 固有）
 
-`EPRJ3_VALIDATE_SOURCE_JS=D:\dshwork\easyeda-format-skill eprj3-doctor validate after-project --lenient` → 退出码 **1**，`ok=false`，`files_checked=7`，**errors=6 / warnings=47 / infos=11**。
+`EPRJ3_VALIDATE_SOURCE_JS=<workspace>\easyeda-format-skill eprj3-doctor validate after-project --lenient` → 退出码 **1**，`ok=false`，`files_checked=7`，**errors=6 / warnings=47 / infos=11**。
 
 **关键对照：`before-project` 的 validate 结果与 `after-project` 完全相同（errors=6 / warnings=47 / infos=11，错误签名一致）→ apply-fix 零新增错误。** 6 个 error 均为 silk-over-pad fixture 固有：
 
@@ -349,7 +349,7 @@ $env:EPRJ3_VALIDATE_SOURCE_JS='D:\dshwork\easyeda-format-skill'; eprj3-doctor va
 
 **直接文本修改保持客户端兼容**：apply-fix 后的工程可被客户端 4.1.123 无损 headless 打开（connected/versionMatch true、一致性屏障 ok），PCB 计数与离线 IR 逐项一致，被平移丝印坐标精确等于 run-log 目标（偏差 < 0.000001 mm ≪ 0.001 mm 容差），设计数据零改动。validate 的 6 个 error 为 fixture 固有（before/after 完全相同），非修复引入。**round-trip 协议成立：文本日志修改 → 客户端无损打开 → 坐标/计数精确保持。**
 
-### 12.7 证据文件（临时区 `D:\dshwork\tmp-eda\`）
+### 12.7 证据文件（临时区 `<workspace>\tmp-eda\`）
 
 | 文件 | 内容 |
 | --- | --- |
@@ -429,7 +429,7 @@ $env:EPRJ3_VALIDATE_SOURCE_JS='D:\dshwork\easyeda-format-skill'; eprj3-doctor va
 
 `pcb_Drc.checkDetailed / getDrcResult / getAllRuleConfigurations` 在 4.1.123 headless **可用且稳定**：能触发真实 DRC、返回完整原始结果（state/totalCount/failedItems/violations/groups）、违规明细精确映射到图元 ID/层/位置/间距量（网络可经图元解析），保存重开 3 次结果一致。方法虽标 beta，实测无 BETA 功能缺失；唯一须遵守的语义是 `failedItems>0 / incomplete / INCOMPLETE_RESULT` 不得当作通过。
 
-### 13.8 证据文件（临时区 `D:\dshwork\tmp-eda\`）
+### 13.8 证据文件（临时区 `<workspace>\tmp-eda\`）
 
 | 文件 | 内容 |
 | --- | --- |
@@ -475,7 +475,7 @@ $env:EPRJ3_VALIDATE_SOURCE_JS='D:\dshwork\easyeda-format-skill'; eprj3-doctor va
 **`tmp-eda\move-silkscreen-api.js`**（参数化，`__CLI__.args`）：
 
 ```powershell
-lceda-pro invoke --session <id> --code-file D:/dshwork/tmp-eda/move-silkscreen-api.js `
+lceda-pro invoke --session <id> --code-file <workspace>/tmp-eda/move-silkscreen-api.js `
   --args '{"objectId":"<图元ID>","x":<新X mil>,"y":<新Y mil>,"pcbUuid":"<可选>","save":true}'
 ```
 
@@ -487,7 +487,7 @@ lceda-pro invoke --session <id> --code-file D:/dshwork/tmp-eda/move-silkscreen-a
 
 经官方对象 API 移动独立丝印文本**稳定可行**：定位/只改 x/y/独立副本保存/重开保留/无关对象零变化五项全部通过，3 次重开一致。推荐 `move-silkscreen-api.js`（`pcb_PrimitiveString.modify`/`pcb_PrimitiveAttribute.modify` 只改 `{x,y}`）作为 apply-fix `move_silkscreen` 的**官方 API 后端**，相较直接改文本日志可避免行尾/元数据规范化噪声（参见第 15 节空操作基线）。
 
-### 14.6 证据文件（临时区 `D:\dshwork\tmp-eda\`）
+### 14.6 证据文件（临时区 `<workspace>\tmp-eda\`）
 
 | 文件 | 内容 |
 | --- | --- |
@@ -542,7 +542,7 @@ lceda-pro invoke --session <id> --code-file D:/dshwork/tmp-eda/move-silkscreen-a
 - **对 EPRJ3-RTV 协议的意义**：判断 apply-fix 是否「只改目标、无损其余」时，**不能以整文件哈希/字节相等为准**（客户端保存本身就会改名/改行尾/加 ticket/清坏记录），应以**设计指纹（计数 + 图元坐标）**为不变量。第 12 节 round-trip 与第 14 节 API 写入均采用此口径：目标丝印坐标精确改变、无关设计对象逐项不变，即判无损；文件层面的行尾/改名/元数据差异归入本基线描述的客户端噪声，不算修复副作用。
 - 官方 API 后端（§14）与直接改文本（§12）一样经客户端保存，都会触发上述规范化；本基线为两者提供共同的噪声扣除参照。
 
-### 15.6 证据文件（临时区 `D:\dshwork\tmp-eda\`）
+### 15.6 证据文件（临时区 `<workspace>\tmp-eda\`）
 
 | 文件 | 内容 |
 | --- | --- |

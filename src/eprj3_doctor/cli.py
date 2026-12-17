@@ -152,11 +152,56 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _format_input_error(exc: Exception, args) -> str:
+    """把工程加载/解析等输入异常转为清晰中文提示（原因+建议），替代裸 traceback。
+
+    退出码语义不变：此类错误原本以未捕获异常退出 1，这里仍返回 1（非假 PASS，
+    不输出体检/测试报告）。断言/判定逻辑不受影响。
+    """
+    target = (getattr(args, "target", None) or getattr(args, "before", None)
+              or getattr(args, "spec", None))
+    msg = str(exc)
+    if isinstance(exc, json.JSONDecodeError):
+        reason = "工程索引或输入文件不是合法 JSON（文件损坏或格式错误）"
+        action = "确认工程/规格文件完整未损坏；必要时从嘉立创 EDA 专业版重新导出工程。"
+    elif isinstance(exc, FileNotFoundError) and "索引文件" in msg:
+        reason = "目录中缺少 .eprj3 索引文件（空目录或不是受支持的工程结构）"
+        action = "请指向嘉立创 EDA 专业版导出的 .eprj3 工程文件夹（根目录含 *.eprj3 索引文件），或重新导出工程。"
+    elif isinstance(exc, FileNotFoundError):
+        reason = "路径不存在，或不是 .eprj3 工程目录/索引文件"
+        action = "检查路径拼写与是否存在；目标应为 .eprj3 工程文件夹或 .eprj3 索引文件。"
+    elif isinstance(exc, NotADirectoryError):
+        reason = "路径不是目录"
+        action = "请提供 .eprj3 工程文件夹路径（而非单个无关文件）。"
+    elif isinstance(exc, ValueError):
+        reason = "工程结构/内容无法解析（损坏或非工程结构）"
+        action = "确认工程来自嘉立创 EDA 专业版且文件完整；必要时重新导出。"
+    else:
+        reason = "读取工程/输入文件失败"
+        action = "检查路径与文件可读性后重试。"
+    lines = [f"[输入错误] {reason}。"]
+    if target:
+        lines.append(f"  目标：{target}")
+    lines.append(f"  详情：{msg}")
+    lines.append(f"  建议：{action}")
+    lines.append("  （退出码 1；未输出体检/测试报告，不构成 PASS。）")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     _force_utf8_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
+    try:
+        return _dispatch(args)
+    except (OSError, ValueError) as exc:
+        # 工程加载/解析等输入错误：清晰中文提示替代裸 traceback。
+        # 退出码保持 1（与原未捕获异常退出码一致；非假 PASS，不输出报告）。
+        sys.stderr.write(_format_input_error(exc, args) + "\n")
+        return 1
 
+
+def _dispatch(args) -> int:
     from .cli_rc3 import dispatch_rc3
     rc3_code = dispatch_rc3(args)
     if rc3_code is not None:

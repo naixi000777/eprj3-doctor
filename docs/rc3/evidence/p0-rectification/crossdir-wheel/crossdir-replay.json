@@ -1,8 +1,8 @@
 {
   "wheel": "eprj3_doctor-0.1.0-py3-none-any.whl",
-  "import_path": "C:\\Users\\Osaka\\AppData\\Local\\Temp\\rc3-p03-ri9tl1xn\\venv\\Lib\\site-packages\\eprj3_doctor\\__init__.py",
-  "independent_dir": "C:\\Users\\Osaka\\AppData\\Local\\Temp\\rc3-p03-ri9tl1xn\\中文 空格 独立目录",
-  "cwd": "C:\\",
+  "import_path": "<temp>\\rc3-p03-ri9tl1xn\\venv\\Lib\\site-packages\\eprj3_doctor\\__init__.py",
+  "independent_dir": "<temp>\\rc3-p03-ri9tl1xn\\中文 空格 独立目录",
+  "cwd": "<drive-root>",
   "t007_binding": {
     "material_snapshot": "resistors.json",
     "expected_snapshot_sha256": "2851957c3fca1c1a5f9ea57c3ef86dd1c2d3fa289b5490238d5e09746b51831c"

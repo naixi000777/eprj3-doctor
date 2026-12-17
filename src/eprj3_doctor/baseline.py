@@ -27,7 +27,9 @@ from .project_parser import parse_eprj3_project
 from .rules import run_rules
 from .rules_config import load_rules_config
 
-BASELINE_SCHEMA = "eprj3-doctor.baseline/v1"
+BASELINE_SCHEMA = "eprj3-doctor.baseline/v1"          # 旧版（legacy 语义哈希，不含有效采购身份）
+BASELINE_SCHEMA_V2 = "eprj3-doctor.baseline/v2"        # 新版（完整语义哈希覆盖 effective_identity/pcb_uuid）
+SUPPORTED_BASELINE_SCHEMAS = (BASELINE_SCHEMA, BASELINE_SCHEMA_V2)
 
 # 语义快照中剔除的易变字段（绝对路径 / 行号），保证跨目录跨机器可复现。
 _VOLATILE = {"file", "line", "root_dir", "index_file"}
@@ -53,7 +55,15 @@ def _canonical(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def _project_component(c: dict[str, Any]) -> dict[str, Any]:
+# P0-3：新增组件投影字段（有效采购身份 / PCB 文档 uuid）。这些字段**不参与** legacy semantic_sha256
+# （见 semantic_sha256），以保持冻结 RC3/旧基线哈希与独立信任锚逐字不变；有效身份另由
+# effective_identity_sha256 锚定。旧基线缺这些字段时采购锁定返回未决并提示迁移。
+_NEW_COMPONENT_FIELDS = ("effective_identity", "pcb_uuid")
+
+
+def _project_component(c: dict[str, Any], devices: dict[str, Any] | None = None) -> dict[str, Any]:
+    from .material_identity import resolve_component_identity
+    eff = resolve_component_identity(c, devices or {})["effective_identity"]
     return {
         "id": c.get("id"),
         "board_uuid": c.get("board_uuid"),
@@ -71,6 +81,9 @@ def _project_component(c: dict[str, Any]) -> dict[str, Any]:
         "manufacturer_part": c.get("manufacturer_part"),
         "supplier_part": c.get("supplier_part"),
         "attrs": c.get("attrs") or {},
+        # 新增（不入 legacy 哈希）：
+        "pcb_uuid": c.get("pcb_uuid"),
+        "effective_identity": eff,
     }
 
 
@@ -166,7 +179,7 @@ def build_semantic_snapshot(
     enabled = sorted(k for k, v in rules_status.items() if (v or {}).get("status") == "executed")
     disabled = sorted(k for k, v in rules_status.items() if (v or {}).get("status") in ("disabled", "na"))
     return {
-        "components": sorted((_project_component(c) for c in pcb.get("components", [])),
+        "components": sorted((_project_component(c, ir.get("devices", {})) for c in pcb.get("components", [])),
                              key=lambda c: str(c.get("id"))),
         "pads": sorted((_project_pad(p) for p in pcb.get("pads", [])), key=lambda p: str(p.get("id"))),
         "tracks": sorted((_project_track(t) for t in pcb.get("tracks", [])), key=lambda t: str(t.get("id"))),
@@ -208,7 +221,47 @@ def build_semantic_snapshot(
 
 
 def semantic_sha256(snapshot: dict[str, Any]) -> str:
+    """语义哈希（legacy 兼容）：剔除 P0-3 新增组件字段（effective_identity/pcb_uuid），
+    保证冻结 RC3 与旧基线的 semantic_sha256 逐字不变、独立信任锚不被破坏。
+    新增有效采购身份由 effective_identity_sha256 单独锚定（见 create_baseline）。"""
+    legacy = dict(snapshot)
+    comps = snapshot.get("components")
+    if isinstance(comps, list):
+        legacy["components"] = [
+            {k: v for k, v in c.items() if k not in _NEW_COMPONENT_FIELDS}
+            for c in comps if isinstance(c, dict)
+        ]
+    return _sha256_text(_canonical(legacy))
+
+
+def effective_identity_sha256(snapshot: dict[str, Any]) -> str:
+    """P0-3：有效采购身份独立锚（覆盖 legacy 哈希未覆盖的新字段，防篡改）。"""
+    effs = sorted(
+        ({"id": c.get("id"), "board_uuid": c.get("board_uuid"),
+          "effective_identity": c.get("effective_identity")}
+         for c in snapshot.get("components", []) if isinstance(c, dict)),
+        key=lambda x: str(x.get("id")),
+    )
+    return _sha256_text(_canonical(effs))
+
+
+def full_semantic_sha256(snapshot: dict[str, Any]) -> str:
+    """R3 P0：版本化完整语义哈希——覆盖完整快照（含 effective_identity、pcb_uuid 等全部新增判定字段）。
+
+    与 legacy semantic_sha256（剔除新字段）互补：legacy 保持冻结 RC3/旧规格信任锚逐字不变；
+    full 覆盖所有参与新增可信判定的数据，必须由独立外部规格/CI 指纹绑定（防合法基线替换）。
+    """
     return _sha256_text(_canonical(snapshot))
+
+
+def _snapshot_has_new_identity(snapshot: Any) -> bool:
+    """快照是否含新增身份字段（effective_identity / pcb_uuid），用于反降级检测。"""
+    if not isinstance(snapshot, dict):
+        return False
+    for c in snapshot.get("components", []) or []:
+        if isinstance(c, dict) and ("effective_identity" in c or "pcb_uuid" in c):
+            return True
+    return False
 
 
 # 基线快照必备字段（缺失视为结构不合法）。
@@ -216,28 +269,38 @@ _REQUIRED_SNAPSHOT_FIELDS = ("components", "pads", "tracks", "outlines", "nets",
 
 
 def verify_baseline_integrity(
-    baseline: Any, *, expected_sha256: str | None = None
+    baseline: Any, *, expected_sha256: str | None = None,
+    expected_full_sha256: str | None = None,
 ) -> dict[str, Any]:
     """集中式基线完整性 + 绑定信任校验（Studio/CLI/MCP/HTML 共用同一逻辑）。
 
-    区分两层：
-    - 基线完整性：对实际 snapshot 内容重算 semantic_sha256，须等于基线登记值
-      （检测 snapshot 被篡改但保留旧哈希，评审反例 B）。
-    - 绑定信任：重算值须等于规格绑定值 / 调用方独立指定的 expected_sha256
-      （检测错误绑定，评审反例 A）。外部信任锚点由调用方/CI 独立保管才有防篡改意义。
+    区分三层（R3 P0）：
+    - 内部完整性：legacy semantic_sha256 与 full_semantic_sha256/effective_identity_sha256
+      对实际 snapshot 重算须等于登记值（检测篡改但保留旧摘要）。
+    - 外部受信任绑定：legacy 须等于规格/CI 独立持有的 expected_sha256；新增身份须等于独立持有的
+      expected_full_sha256（覆盖 effective_identity/pcb_uuid）。**仅文件内部摘要不足以抗替换**——
+      合法基线替换/删摘要/重算内部摘要都必须被独立外部锚阻断。
+    - 旧版兼容与反降级：v1 旧基线按 legacy 校验；含新增身份字段却无任何保护登记 → 反降级报错。
 
-    返回 {ok, errors[], recomputed_sha256, registered_sha256, expected_sha256}。
-    绝不修改或重生成基线。
+    返回含 ok/errors/recomputed_sha256/recomputed_full_sha256/has_new_identity_fields/
+    new_identity_externally_bound 等。绝不修改或重生成基线。
     """
     import re as _re
 
+    def _is_sha(x: Any) -> bool:
+        return isinstance(x, str) and bool(_re.fullmatch(r"[0-9a-f]{64}", x))
+
     errors: list[str] = []
     recomputed: str | None = None
+    recomputed_full: str | None = None
     registered: Any = None
+    has_new = False
     if not isinstance(baseline, dict):
         return {"ok": False, "errors": ["baseline_not_object"],
-                "recomputed_sha256": None, "registered_sha256": None, "expected_sha256": expected_sha256}
-    if baseline.get("schema_version") != BASELINE_SCHEMA:
+                "recomputed_sha256": None, "registered_sha256": None, "expected_sha256": expected_sha256,
+                "has_new_identity_fields": False, "new_identity_externally_bound": False}
+    schema = baseline.get("schema_version")
+    if schema not in SUPPORTED_BASELINE_SCHEMAS:
         errors.append("unsupported_schema_version")
     registered = baseline.get("semantic_sha256")
     snap = baseline.get("snapshot")
@@ -248,21 +311,58 @@ def verify_baseline_integrity(
             if k not in snap:
                 errors.append(f"missing_snapshot_field:{k}")
         recomputed = semantic_sha256(snap)
-        if not isinstance(registered, str) or not _re.fullmatch(r"[0-9a-f]{64}", registered):
+        if not _is_sha(registered):
             errors.append("invalid_registered_sha256")
         elif recomputed != registered:
             errors.append("baseline_content_hash_mismatch")
+        has_new = _snapshot_has_new_identity(snap)
+        recomputed_full = full_semantic_sha256(snap)
+        eff_registered = baseline.get("effective_identity_sha256")
+        full_registered = baseline.get("full_semantic_sha256")
+        # 内部完整性：新增身份摘要（若登记）须与重算一致。
+        if eff_registered is not None:
+            if not _is_sha(eff_registered):
+                errors.append("invalid_effective_identity_sha256")
+            elif effective_identity_sha256(snap) != eff_registered:
+                errors.append("effective_identity_hash_mismatch")
+        if full_registered is not None:
+            if not _is_sha(full_registered):
+                errors.append("invalid_full_semantic_sha256")
+            elif recomputed_full != full_registered:
+                errors.append("full_semantic_hash_mismatch")
+        # v2 必须登记完整语义哈希；含新增字段却无任何保护登记 → 反降级（禁止删摘要/降级绕过）。
+        if schema == BASELINE_SCHEMA_V2 and full_registered is None:
+            errors.append("missing_full_semantic_sha256")
+        if has_new and schema == BASELINE_SCHEMA and eff_registered is None and full_registered is None:
+            errors.append("new_identity_fields_unprotected")
+    # 外部 legacy 绑定。
     if expected_sha256 is not None:
-        if not isinstance(expected_sha256, str) or not _re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
+        if not _is_sha(expected_sha256):
             errors.append("invalid_expected_sha256")
         elif recomputed is None or recomputed != expected_sha256:
             errors.append("binding_sha256_mismatch")
+    # 外部新增身份绑定（独立锚，抗合法基线替换/删摘要/重算内部摘要）。
+    new_bound = False
+    if expected_full_sha256 is not None:
+        if not _is_sha(expected_full_sha256):
+            errors.append("invalid_expected_full_sha256")
+        elif not has_new:
+            errors.append("full_anchor_requires_new_baseline")
+        elif recomputed_full is None or recomputed_full != expected_full_sha256:
+            errors.append("full_binding_sha256_mismatch")
+        else:
+            new_bound = True
     return {
         "ok": not errors,
         "errors": errors,
         "recomputed_sha256": recomputed,
         "registered_sha256": registered,
         "expected_sha256": expected_sha256,
+        "recomputed_full_sha256": recomputed_full,
+        "registered_full_sha256": baseline.get("full_semantic_sha256"),
+        "expected_full_sha256": expected_full_sha256,
+        "has_new_identity_fields": has_new,
+        "new_identity_externally_bound": new_bound,
     }
 
 
@@ -304,9 +404,10 @@ def create_baseline(
     snapshot = build_semantic_snapshot(ir, cfg, report, coverage)
     file_hashes = _file_hashes(parsed.project_dir, ir)
     tree_hash = _sha256_text(_canonical(sorted(file_hashes.items())))
-    boards = [{"uuid": b.get("uuid"), "title": b.get("title")} for b in snapshot["boards"]]
+    boards = [{"uuid": b.get("uuid"), "title": b.get("title"), "board_uuid": b.get("board_uuid")}
+              for b in snapshot["boards"]]
     return {
-        "schema_version": BASELINE_SCHEMA,
+        "schema_version": BASELINE_SCHEMA_V2,
         "tool_version": __version__,
         "created_at": _utc_now_iso(),
         "project": {
@@ -315,15 +416,20 @@ def create_baseline(
             "files": ir.get("project", {}).get("files", {}),
         },
         "source": {"project_tree_sha256": tree_hash, "file_hashes": file_hashes},
+        # legacy 语义哈希（剔除新字段）：保持冻结 RC3/旧规格信任锚逐字兼容。
         "semantic_sha256": semantic_sha256(snapshot),
+        # R3 P0：完整语义哈希（覆盖 effective_identity/pcb_uuid），须由独立外部规格/CI 绑定。
+        "full_semantic_sha256": full_semantic_sha256(snapshot),
+        # P0-3：有效采购身份独立锚（保留兼容）。
+        "effective_identity_sha256": effective_identity_sha256(snapshot),
         "snapshot": snapshot,
     }
 
 
 def load_baseline(path: str | Path) -> dict[str, Any]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or data.get("schema_version") != BASELINE_SCHEMA:
-        raise ValueError(f"不是有效的基线文件（schema_version 应为 {BASELINE_SCHEMA}）: {path}")
+    if not isinstance(data, dict) or data.get("schema_version") not in SUPPORTED_BASELINE_SCHEMAS:
+        raise ValueError(f"不是有效的基线文件（schema_version 应为 {SUPPORTED_BASELINE_SCHEMAS}）: {path}")
     return data
 
 

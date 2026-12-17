@@ -6,7 +6,7 @@
 
 批量案例模式（评审 P0.3，≥10 几何正反例）：
     python scripts/eda_drc_crosscheck.py --cases tests/fixtures/drc-cases \
-        --out docs/drc-crosscheck/cases [--work-root D:/dshwork/tmp-drc-exp]
+--out docs/drc-crosscheck/cases [--work-root <临时工作目录>]
 
 流程：副本 headless 打开 → 官方 pcb_Drc.checkDetailed 真实检查 → 违规 obj1/obj2 映射到
 离线 E006 的 pair_ids → 支持范围内 TP/FP/FN → 归档原始结果与对照表。
@@ -487,7 +487,7 @@ def main() -> int:
     ap.add_argument("project", nargs="?", help="单工程模式：工程目录")
     ap.add_argument("--out", required=True, help="输出目录（单工程）或案例归档根目录（批量）")
     ap.add_argument("--cases", help="批量模式：案例根目录（含 <name>/human-truth.json + project/）")
-    ap.add_argument("--work-root", help="批量模式副本工作根目录（默认临时目录；建议 D:/dshwork/tmp-drc-exp）")
+    ap.add_argument("--work-root", help="批量模式副本工作根目录（默认使用系统临时目录）")
     ap.add_argument("--only", help="批量模式仅跑指定案例（逗号分隔目录名），用于补跑 INCONCLUSIVE 案例")
     args = ap.parse_args()
     if args.cases:

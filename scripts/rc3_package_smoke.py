@@ -20,7 +20,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PORT = 8799
-DEMO_BEFORE = Path(r"D:\dshwork\rc3-demo\before")
+DEMO_BEFORE = Path(os.environ.get("EPRJ3_RC3_DEMO", "../rc3-demo")) / "before"
 
 
 def run(cmd, **kw):
