@@ -428,13 +428,36 @@ class ReleaseArtifactTests(ProvenanceTestBase):
         # Clean tar.gz with one wrapper directory (sdist-style).
         tgz = out / "eprj3-doctor-0.2.2.tar.gz"
         with tarfile.open(tgz, "w:gz") as tf:
+            import io
+            # setuptools sdists explicitly materialize directories (for example
+            # eprj3_doctor-0.2.2/eprj3_doctor/), not just regular file members.
+            directories: set[str] = set()
+            for name in self._clean_entries():
+                parent = Path("eprj3-doctor-0.2.2/" + name).parent
+                while str(parent) not in (".", "eprj3-doctor-0.2.2"):
+                    directories.add(parent.as_posix())
+                    parent = parent.parent
+            for directory in sorted(directories):
+                d = tarfile.TarInfo(directory)
+                d.type = tarfile.DIRTYPE
+                d.mode = 0o755
+                tf.addfile(d)
             for name, data in self._clean_entries().items():
-                import io
                 info = tarfile.TarInfo("eprj3-doctor-0.2.2/" + name)
                 info.size = len(data)
                 tf.addfile(info, io.BytesIO(data))
         proc = self.run_cli(root, "--all-tree", "--release-zips", str(tgz))
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        # Directory support must not weaken rejection of links in tarballs.
+        unsafe = out / "unsafe.tar.gz"
+        with tarfile.open(unsafe, "w:gz") as tf:
+            link = tarfile.TarInfo("eprj3-doctor-0.2.2/escape")
+            link.type = tarfile.SYMTYPE
+            link.linkname = "/etc/passwd"
+            tf.addfile(link)
+        proc = self.run_cli(root, "--all-tree", "--release-zips", str(unsafe))
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("unsafe non-regular tar member", proc.stdout)
         # Unpacked Windows-style directory argument with hidden legacy bytes fails.
         unpacked = out / "EPRJ3-Doctor-Studio-Windows-x64"
         _write(unpacked / "resources" / "old.bin", LEGACY_CONTENT)

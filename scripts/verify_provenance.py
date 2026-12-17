@@ -991,6 +991,11 @@ def _extract_tar(path: Path, dest: Path) -> None:
                 if member.isdir():
                     continue
                 continue
+            # Real PEP 517 sdists commonly materialize directory entries before
+            # their files. They carry no payload; skip them after validating the
+            # path, but never extract links, devices or other special members.
+            if member.isdir():
+                continue
             if not member.isfile():
                 raise AuditError(f"unsafe non-regular tar member: {member.name!r}")
             key = rel.casefold()
