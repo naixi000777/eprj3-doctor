@@ -1,29 +1,8 @@
-# 证据位置说明（EVIDENCE RELOCATION）
+# 扩展证据位置说明（当前）
 
-> 证据归档跟进（2026-12-17）：为保持扩展目录官方格式精简，原 `extensions/lceda/docs/evidence/`（147 文件）已**全量内部留档并从工作树删除**。
-> 本目录内已验收文档（ACCEPTANCE_REPORT / FEASIBILITY_MATRIX / RECTIFICATION_REPORT / DECISION_GATE / INSTALL_GUIDE / MARKETPLACE_LISTING / CHANGELOG / INDEPENDENT_EVALUATION 等）正文保持原样，其历史 `evidence/…` 相对引用按本说明解析。
+当前公开仓库只引用**实际存在、可打开/可复跑**的材料；不再用“内部留档147文件未分发”为由引用缺失文件。
 
-## 证据现位置
-
-| 内容 | 位置 |
-|---|---|
-| **全量原始留档（147 文件，含未脱敏原始版）** | 内部证据留档（不随仓库分发，含逐文件 SHA256 哈希清单） |
-| **公开精选验收证据（10 acceptance + 10 截图，已脱敏）** | 整合仓库 `docs/final/extension/evidence/`（`INDEX.md` 含 provenance/脱敏说明/逐文件 SHA256） |
-| 独立验收权威记录 | `<ACCEPTANCE_DIR>`（内部验收资产，不随仓库分发，只读） |
-
-## 引用解析对照
-
-| 文档中的历史引用 | 解析到 |
-|---|---|
-| `evidence/acceptance/NN-*.json`（判定 JSON） | 公开精选 `docs/final/extension/evidence/acceptance/`（01/02/03/04/04b/05/06/07/08/12，已脱敏）；其余（09/10/11）与全量在内部留档 acceptance/ |
-| `evidence/acceptance/raw/*.api.json`（原始 API 输出） | 内部留档 acceptance/raw/ |
-| `evidence/api/*.json`（CLI 签名） | 内部留档 api/ |
-| `evidence/screenshots/*.png`（60 张） | 关键 10 张在公开精选 `docs/final/extension/evidence/screenshots/`；全量 60 张在内部留档 screenshots/ |
-| `evidence/consistency-result.{json,md}`、`regression-p0*.json`、`probe*.json` 等 | 内部证据留档 |
-| `evidence/companion-selftest.json`（原型本机记录） | 未迁入整合仓库（来源工作树只读保留） |
-
-## 脱敏说明
-
-- 公开精选 acceptance JSON 的 `meta.projectPath` 已脱敏：原本机绝对路径前缀 → 相对 fixture 标识 `tmp-eprj3-ext/projects/…`（8 处；仅路径字段，verdict/断言/哈希数据不变）。
-- 原始未脱敏版以内部留档为准；删除工作树证据目录前已确认留档哈希一致（147/147）。
-- 详见 `MIGRATION_NOTES.md` §7 与 `docs/final/extension/evidence/INDEX.md`。
+- **v0.3.2自动化证据（当前）**：[evidence-v0.3.2](evidence-v0.3.2/README.md)及 `SHA256SUMS`。从公开附件 f0fa 解包后的实际运行时文件重跑菜单26/26与Chrome18/18，并保留源码回归、变异检查与当前一致性31/33的两处不一致。
+- **v0.3.1真实客户端精选证据（历史）**：[docs/final/extension/evidence/INDEX.md](../../../docs/final/extension/evidence/INDEX.md)，只含仓库实际提交的脱敏acceptance与截图。
+- 历史上 `extensions/lceda/docs/evidence/` 的147文件内部留档未随公开仓库分发，不得在公开材料中当作可获取证据；旧版文档原文保存在Git历史 `e397c12^`，不再维护失效链接。
+- 复现：`extensions/lceda/tests` 的回归脚本及 `tests/compare.py`。当前一致性命令预期 exit1，直到M9、C10修复并重新发布扩展。

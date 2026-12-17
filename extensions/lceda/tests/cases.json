@@ -7,7 +7,7 @@
   { "id": "M6", "kind": "material", "supplier": "C99999", "manufacturer": "ANY-MFR", "design": "10k", "nominal": "inconclusive/no_trusted_source_for_supplier", "note": "无快照权威记录" },
   { "id": "M7", "kind": "material", "supplier": "C25804", "manufacturer": "", "design": "10kΩ", "nominal": "inconclusive/manufacturer_part_missing", "note": "缺制造商型号" },
   { "id": "M8", "kind": "material", "supplier": " C25804 ", "manufacturer": "0603WAF1002T5E", "design": "10kΩ", "nominal": "inconclusive/no_trusted_source_for_supplier", "note": "探针：supplier 含空白。RC3 lookup_part 精确键匹配不 strip → 无记录" },
-  { "id": "M9", "kind": "material", "supplier": "C25804", "manufacturer": " 0603WAF1002T5E ", "design": "10kΩ", "nominal": "fail/supplier_manufacturer_mismatch", "note": "探针：manufacturer 含空白。RC3 不 strip → 与官方型号不等 → mismatch" },
+  { "id": "M9", "kind": "material", "supplier": "C25804", "manufacturer": " 0603WAF1002T5E ", "design": "10kΩ", "nominal": "pass/procurement_spec_matches_design", "note": "当前 Python 核心对 manufacturer 首尾 strip 后精确比较；v0.3.3 TS 已对齐（内部空白仍不归一）" },
 
   { "id": "C1", "kind": "compare", "a": "10k", "b": "10kΩ", "context": "resistance", "nominal": "equal", "note": "电阻上下文：无单位 10k 解析为 resistance" },
   { "id": "C2", "kind": "compare", "a": "4K7", "b": "4.7k", "context": "resistance", "nominal": "equal", "note": "嵌入式记法 4K7=4.7k" },
@@ -18,7 +18,7 @@
   { "id": "C7", "kind": "compare", "a": "10uf", "b": "10uF", "nominal": "invalid", "note": "探针：小写 f。RC3 F$ 大小写敏感 → 10uf 不可解析 → invalid" },
   { "id": "C8", "kind": "compare", "a": "10uh", "b": "10uH", "nominal": "invalid", "note": "探针：小写 h。RC3 H$ 大小写敏感 → invalid" },
   { "id": "C9", "kind": "compare", "a": "10r", "b": "10R", "nominal": "invalid", "note": "探针：小写 r。RC3 R 判定大小写敏感且乘数类不含 r → invalid" },
-  { "id": "C10", "kind": "compare", "a": "10 henries", "b": "10H", "nominal": "invalid", "note": "探针：RC3 尾部单位词仅 ohms/farads/henry，不含 henries → invalid" },
+  { "id": "C10", "kind": "compare", "a": "10 henries", "b": "10H", "nominal": "equal", "note": "当前 Python 核心接受 henries 并令其等价于 H；v0.3.3 TS 已对齐" },
   { "id": "C11", "kind": "compare", "a": "10k", "b": "10.05k", "context": "resistance", "relTol": 0.01, "nominal": "equal", "note": "显式用户相对容差 1%：50≤100.5 → equal" },
   { "id": "C12", "kind": "compare", "a": "0", "b": "0", "nominal": "equal", "note": "零值精确相等" },
   { "id": "C13", "kind": "compare", "a": "4R7", "b": "4.7", "context": "resistance", "nominal": "equal", "note": "嵌入式 4R7=4.7Ω" },

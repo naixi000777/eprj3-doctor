@@ -109,11 +109,23 @@ def main() -> int:
     fixes = json.loads((TESTS / "fixes.json").read_text(encoding="utf-8")) if (TESTS / "fixes.json").exists() else []
     before = json.loads((BUILD / "before-result.json").read_text(encoding="utf-8")) if (BUILD / "before-result.json").exists() else None
 
+    # Record what was actually compared. The earlier hardcoded rc3 label made a
+    # fresh run against a newer Python core look like the old frozen baseline.
+    try:
+        head_proc = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True, check=True)
+        status_proc = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain"], capture_output=True, text=True, check=True)
+        repo_head = head_proc.stdout.strip()
+        if status_proc.stdout.strip():
+            repo_head += " (working tree dirty)"
+    except (OSError, subprocess.CalledProcessError):
+        repo_head = "unknown (not a git checkout)"
+    repo_head = os.environ.get("EPRJ3_COMPARE_HEAD_LABEL", repo_head)
     result = {
         "schema": "eprj3-doctor.lceda-consistency/v1",
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "label": args.label,
-        "repoHead": "027030790f47238a6ea4ee0c93398bfb267fe8b6 (tag rc3)",
+        "repoHead": repo_head,
+        "comparisonScope": "TypeScript extension src/doctor against the Python core src/eprj3_doctor at repoHead; nominal expectations in tests/cases.json are historical RC3 probes",
         "environment": {"node": _run([node, "--version"]).strip(), "python": sys.version.split()[0], "esbuild": esbuild_ver},
         "snapshotSha256": snap["snapshot_sha256"],
         "total": total, "consistent": consistent, "mismatchCount": len(mismatches),

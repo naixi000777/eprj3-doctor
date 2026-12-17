@@ -1,0 +1,72 @@
+{
+  "schema": "eprj3-doctor.extension-mutation-regression/v1",
+  "generatedAt": "2026-12-17T19:32:05.143Z",
+  "total": 4,
+  "passed": 4,
+  "allPass": true,
+  "results": [
+    {
+      "name": "基线：真实菜单产物回归绿",
+      "pass": true,
+      "detail": {
+        "status": 0,
+        "signal": null,
+        "error": "",
+        "summary": "[fix-menu] artifact=dist/index.js sha256=b52a2d297f4f total=26 passed=26",
+        "failedAssertions": [],
+        "stderr": ""
+      }
+    },
+    {
+      "name": "基线：真实浏览器回归绿",
+      "pass": true,
+      "detail": {
+        "status": 0,
+        "signal": null,
+        "error": "",
+        "summary": "[fix-browser] artifact=iframe/doctor.html sha256=db522de7c1d0 browser=chrome.exe total=18 passed=18",
+        "failedAssertions": [],
+        "stderr": ""
+      }
+    },
+    {
+      "name": "FIX-21 旧 bug 注入（跳过 wait）后菜单回归变红",
+      "pass": true,
+      "detail": {
+        "status": 1,
+        "signal": null,
+        "error": "",
+        "summary": "[fix-menu] artifact=C:/Users/Osaka/AppData/Local/Temp/eprj3-extension-mutants-4J9aPQ/index-fix21-oldbug.js sha256=bf1eb3e27916 total=26 passed=21",
+        "failedAssertions": [
+          "FAIL: FIX-21 checkProject 双板 80ms：open→wait→回读→getAll 顺序 [\"open:pcb1\",\"getAll:pcb1\",\"open:pcb2\",\"open:pcb1\"]",
+          "FAIL: FIX-21 双板均覆盖且组件来自各自板（1+1）",
+          "FAIL: FIX-21 Board2 缺失位号 error 保留且归属 Board2/pcb2 []",
+          "FAIL: FIX-21 双板真实错误→failed 非通过",
+          "FAIL: FIX-21 部分超时：仍保留 Board1/错误0/警告0/待核实0"
+        ],
+        "stderr": "",
+        "mutation": "skip waitForDocumentReady",
+        "artifactSha256": "bf1eb3e27916e096cfcdd2a5ce865e4411ef3bfb2e5da069683dab752c7539e3"
+      }
+    },
+    {
+      "name": "FIX-20 旧 bug 注入（忽略交接+UI 重算丢 warning）后浏览器回归变红",
+      "pass": true,
+      "detail": {
+        "status": 1,
+        "signal": null,
+        "error": "",
+        "summary": "[fix-browser] artifact=C:/Users/Osaka/AppData/Local/Temp/eprj3-extension-mutants-4J9aPQ/doctor-fix20-oldbug.html sha256=886551c1ba1c browser=chrome.exe total=18 passed=14",
+        "failedAssertions": [
+          "FAIL: 菜单→iframe 同报告：同一 generatedAt/scope/footer",
+          "FAIL: iframe 缺供应商 R1：warning 徽标非绿、不是“无错误”",
+          "FAIL: iframe 缺供应商 R1：计数 0/1/0 与警告列表",
+          "FAIL: iframe 消费一次性交接：不重算、不残留 pendingReport"
+        ],
+        "stderr": "",
+        "mutation": "ignore handoff and drop UI material findings",
+        "artifactSha256": "886551c1ba1cf88583a753ba87e4639f7ecc2bca3c96e7246598fca1efe9b65d"
+      }
+    }
+  ]
+}

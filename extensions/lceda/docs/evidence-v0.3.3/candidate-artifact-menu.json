@@ -1,0 +1,437 @@
+{
+  "schema": "eprj3-doctor.extension-fix-regression/v1",
+  "artifact": "candidate eprj3-doctor_v0.3.3.eext [locally built, NOT published] :: index.js",
+  "artifactSha256": "db9e345292c037082c15d38f6eba1fd0dcd0aff21a66133ff390841454ed5f37",
+  "generatedAt": "2026-12-17T19:39:34.140Z",
+  "timeoutConstantMs": 30000,
+  "total": 26,
+  "passed": 26,
+  "allPass": true,
+  "results": [
+    {
+      "name": "FIX-21 checkProject 双板 80ms：open→wait→回读→getAll 顺序",
+      "pass": true,
+      "detail": [
+        "open:pcb1",
+        "wait:pcb1",
+        "getAll:pcb1",
+        "open:pcb2",
+        "wait:pcb2",
+        "getAll:pcb2",
+        "open:pcb1"
+      ]
+    },
+    {
+      "name": "FIX-21 waitForDocumentReady 收到显式超时参数",
+      "pass": true,
+      "detail": [
+        {
+          "op": "wait",
+          "uuid": "pcb1",
+          "tabId": "tab-pcb1",
+          "timeoutMs": 30000
+        },
+        {
+          "op": "wait",
+          "uuid": "pcb2",
+          "tabId": "tab-pcb2",
+          "timeoutMs": 30000
+        }
+      ]
+    },
+    {
+      "name": "FIX-21 双板均覆盖且组件来自各自板（1+1）",
+      "pass": true,
+      "detail": {
+        "covered": [
+          "Board1",
+          "Board2"
+        ],
+        "failed": [],
+        "components": [
+          "r2id",
+          "r3id"
+        ],
+        "scope": "工程 测试工程（2/2 板）"
+      }
+    },
+    {
+      "name": "FIX-21 Board2 缺失位号 error 保留且归属 Board2/pcb2",
+      "pass": true,
+      "detail": [
+        {
+          "ruleId": "E002",
+          "ruleKey": "duplicate_or_missing_designator",
+          "ruleName": "位号重复 / 缺失",
+          "severity": "error",
+          "message": "PCB 元件位号缺失或未编号: ''",
+          "primitiveId": "r3id",
+          "x": 300,
+          "y": 300,
+          "board": "Board2",
+          "projectUuid": "proj1",
+          "pcbUuid": "pcb2",
+          "evidence": {
+            "scope": "pcb",
+            "component_id": "r3id"
+          },
+          "suggestion": "为该元件分配唯一位号（工具 → 位号重标注 或手动修改）。"
+        }
+      ]
+    },
+    {
+      "name": "FIX-21 双板真实错误→failed 非通过",
+      "pass": true,
+      "detail": {
+        "error": 1,
+        "warning": 0,
+        "info": 0,
+        "passed": false,
+        "readFailed": false,
+        "conclusion": "failed",
+        "complete": true,
+        "checked": true
+      }
+    },
+    {
+      "name": "菜单调用结果经一次性交接给 iframe",
+      "pass": true,
+      "detail": {
+        "schema": "eprj3-doctor.panel-handoff/v1",
+        "mode": "project",
+        "iframeCalls": 1
+      }
+    },
+    {
+      "name": "FIX-21 部分超时：仍保留 Board1/错误0/警告0/待核实0",
+      "pass": true,
+      "detail": {
+        "readState": {
+          "status": "ok",
+          "boardsCovered": [
+            "Board1"
+          ],
+          "boardsFailed": [
+            "Board2(等待就绪超时（30000ms）)"
+          ],
+          "message": "未完整检查（INCONCLUSIVE）：未覆盖 Board2(等待就绪超时（30000ms）)"
+        },
+        "summary": {
+          "error": 0,
+          "warning": 0,
+          "info": 0,
+          "passed": false,
+          "readFailed": false,
+          "conclusion": "inconclusive",
+          "complete": false,
+          "checked": true
+        }
+      }
+    },
+    {
+      "name": "FIX-21 部分超时：passed=false / conclusion=inconclusive / complete=false",
+      "pass": true,
+      "detail": {
+        "error": 0,
+        "warning": 0,
+        "info": 0,
+        "passed": false,
+        "readFailed": false,
+        "conclusion": "inconclusive",
+        "complete": false,
+        "checked": true
+      }
+    },
+    {
+      "name": "FIX-21 超时板不调用 getAll（不冒领上一板数据）",
+      "pass": true,
+      "detail": [
+        {
+          "op": "getAll",
+          "uuid": "pcb1"
+        }
+      ]
+    },
+    {
+      "name": "FIX-21 部分超时：toast 明示未完整检查/INCONCLUSIVE 且非成功",
+      "pass": true,
+      "detail": {
+        "message": "未完整检查（INCONCLUSIVE）：错误 0 · 警告 0 · 待核实 0（1 板失败）",
+        "type": "warn"
+      }
+    },
+    {
+      "name": "FIX-21 全部超时：readFailed=true / passed=false / inconclusive / 0 板覆盖",
+      "pass": true,
+      "detail": {
+        "summary": {
+          "error": 0,
+          "warning": 0,
+          "info": 0,
+          "passed": false,
+          "readFailed": true,
+          "conclusion": "inconclusive",
+          "complete": false,
+          "checked": true
+        },
+        "readState": {
+          "status": "read_failed",
+          "boardsCovered": [],
+          "boardsFailed": [
+            "Board2(等待就绪超时（30000ms）)"
+          ],
+          "message": "未完整检查（INCONCLUSIVE）：未覆盖 Board2(等待就绪超时（30000ms）)"
+        },
+        "getAll": []
+      }
+    },
+    {
+      "name": "FIX-21 全部超时：toast error 含读取失败/INCONCLUSIVE",
+      "pass": true,
+      "detail": {
+        "message": "读取失败，未完整检查（INCONCLUSIVE）（已撤销旧结论）",
+        "type": "error"
+      }
+    },
+    {
+      "name": "FIX-20 缺 supplierId：至少 warning 且含缺失字段证据",
+      "pass": true,
+      "detail": {
+        "warning": {
+          "ruleId": "MATERIAL",
+          "ruleKey": "procurement_identity_incomplete",
+          "ruleName": "采购身份完整性",
+          "severity": "warning",
+          "message": "器件 R1 采购身份不完整：缺少供应商编号（供应商编号 '(无)' / 制造商型号 '0603WAF1002T5E'），无法核验采购物料。",
+          "designator": "R1",
+          "primitiveId": "r1id",
+          "x": 200,
+          "y": 200,
+          "board": "Board1",
+          "projectUuid": "proj1",
+          "pcbUuid": "pcb1",
+          "evidence": {
+            "supplier_part": "",
+            "manufacturer_part": "0603WAF1002T5E",
+            "missing_fields": [
+              "供应商编号"
+            ]
+          },
+          "suggestion": "补充供应商编号与制造商型号后再复检；身份不完整时保持待核实，不猜测物料规格。"
+        },
+        "summary": {
+          "error": 0,
+          "warning": 1,
+          "info": 0,
+          "passed": false,
+          "readFailed": false,
+          "conclusion": "inconclusive",
+          "complete": true,
+          "checked": true
+        }
+      }
+    },
+    {
+      "name": "FIX-20 缺 supplierId：零 error 也不得 passed/绿色通过",
+      "pass": true,
+      "detail": {
+        "error": 0,
+        "warning": 1,
+        "info": 0,
+        "passed": false,
+        "readFailed": false,
+        "conclusion": "inconclusive",
+        "complete": true,
+        "checked": true
+      }
+    },
+    {
+      "name": "FIX-20 缺 supplierId：toast 非 success 且标 INCONCLUSIVE",
+      "pass": true,
+      "detail": {
+        "message": "检查完成（INCONCLUSIVE）：错误 0 · 警告 1 · 待核实 0",
+        "type": "warn"
+      }
+    },
+    {
+      "name": "FIX-20 菜单审查选中产出 same handoff 供 iframe",
+      "pass": true,
+      "detail": {
+        "mode": "selected",
+        "iframeCalls": 1
+      }
+    },
+    {
+      "name": "FIX-20 缺 manufacturerId：warning + 缺失字段",
+      "pass": true,
+      "detail": {
+        "warning": {
+          "ruleId": "MATERIAL",
+          "ruleKey": "procurement_identity_incomplete",
+          "ruleName": "采购身份完整性",
+          "severity": "warning",
+          "message": "器件 R1 采购身份不完整：缺少制造商型号（供应商编号 'C25804' / 制造商型号 '(无)'），无法核验采购物料。",
+          "designator": "R1",
+          "primitiveId": "r1id",
+          "x": 200,
+          "y": 200,
+          "board": "Board1",
+          "projectUuid": "proj1",
+          "pcbUuid": "pcb1",
+          "evidence": {
+            "supplier_part": "C25804",
+            "manufacturer_part": "",
+            "missing_fields": [
+              "制造商型号"
+            ]
+          },
+          "suggestion": "补充供应商编号与制造商型号后再复检；身份不完整时保持待核实，不猜测物料规格。"
+        },
+        "summary": {
+          "error": 0,
+          "warning": 1,
+          "info": 0,
+          "passed": false,
+          "readFailed": false,
+          "conclusion": "inconclusive",
+          "complete": true,
+          "checked": true
+        }
+      }
+    },
+    {
+      "name": "FIX-20 零选中：阻止 getAll 与报告/iframe",
+      "pass": true,
+      "detail": {
+        "getAll": [],
+        "iframeCalls": 0,
+        "handoff": null
+      }
+    },
+    {
+      "name": "FIX-20 零选中：明确提示未检查",
+      "pass": true,
+      "detail": [
+        {
+          "message": "未检查：请先在 PCB 选择一个或多个器件，再运行审查。",
+          "title": "EPRJ3 Doctor"
+        }
+      ]
+    },
+    {
+      "name": "FIX-20 零选中：无成功 toast",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "FIX-20 零匹配：读取后仍阻止报告/iframe",
+      "pass": true,
+      "detail": {
+        "getAll": [
+          {
+            "op": "getAll",
+            "uuid": "pcb1"
+          }
+        ],
+        "iframeCalls": 0
+      }
+    },
+    {
+      "name": "FIX-20 零匹配：提示没有可检查器件",
+      "pass": true,
+      "detail": [
+        {
+          "message": "未检查：所选对象中没有可检查的 PCB 器件，请重新选择后再审查。",
+          "title": "EPRJ3 Doctor"
+        }
+      ]
+    },
+    {
+      "name": "FIX-20 完整身份正常：0 findings / passed=true / conclusion=passed",
+      "pass": true,
+      "detail": {
+        "summary": {
+          "error": 0,
+          "warning": 0,
+          "info": 0,
+          "passed": true,
+          "readFailed": false,
+          "conclusion": "passed",
+          "complete": true,
+          "checked": true
+        },
+        "findings": []
+      }
+    },
+    {
+      "name": "FIX-20 完整身份正常：成功 toast 明确通过",
+      "pass": true,
+      "detail": {
+        "message": "检查完成：通过（当前范围未发现问题）",
+        "type": "success"
+      }
+    },
+    {
+      "name": "FIX-20 当前 PCB 完整正常：四规则运行 + passed",
+      "pass": true,
+      "detail": {
+        "summary": {
+          "error": 0,
+          "warning": 0,
+          "info": 0,
+          "passed": true,
+          "readFailed": false,
+          "conclusion": "passed",
+          "complete": true,
+          "checked": true
+        },
+        "rulesRun": [
+          "E002-PCB",
+          "W002",
+          "E003-PCB",
+          "MATERIAL"
+        ]
+      }
+    },
+    {
+      "name": "FIX-20 物料模式缺身份：warning + inconclusive，不因合法器件拉高通过",
+      "pass": true,
+      "detail": {
+        "summary": {
+          "error": 0,
+          "warning": 1,
+          "info": 0,
+          "passed": false,
+          "readFailed": false,
+          "conclusion": "inconclusive",
+          "complete": true,
+          "checked": true
+        },
+        "findings": [
+          {
+            "ruleId": "MATERIAL",
+            "ruleKey": "procurement_identity_incomplete",
+            "ruleName": "采购身份完整性",
+            "severity": "warning",
+            "message": "器件 R1 采购身份不完整：缺少供应商编号（供应商编号 '(无)' / 制造商型号 '0603WAF1002T5E'），无法核验采购物料。",
+            "designator": "R1",
+            "primitiveId": "r1id",
+            "x": 200,
+            "y": 200,
+            "board": "Board1",
+            "projectUuid": "proj1",
+            "pcbUuid": "pcb1",
+            "evidence": {
+              "supplier_part": "",
+              "manufacturer_part": "0603WAF1002T5E",
+              "missing_fields": [
+                "供应商编号"
+              ]
+            },
+            "suggestion": "补充供应商编号与制造商型号后再复检；身份不完整时保持待核实，不猜测物料规格。"
+          }
+        ]
+      }
+    }
+  ]
+}

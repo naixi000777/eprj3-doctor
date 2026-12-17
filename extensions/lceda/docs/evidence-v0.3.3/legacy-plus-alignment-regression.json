@@ -1,0 +1,261 @@
+{
+  "schema": "eprj3-doctor.regression/v1",
+  "version": "0.3.3",
+  "note": "includes legacy regression cases inherited by v0.3.3 plus v0.3.3 TS/Python alignment guards",
+  "total": 27,
+  "passed": 27,
+  "allPass": true,
+  "results": [
+    {
+      "name": "P0-1 连续失败→read_failed",
+      "pass": true,
+      "detail": {
+        "status": "read_failed",
+        "components": [],
+        "error": "Cannot read properties of null (reading map)"
+      }
+    },
+    {
+      "name": "P0-1 失败报告 readFailed=true 且 passed=false",
+      "pass": true,
+      "detail": {
+        "error": 0,
+        "warning": 0,
+        "info": 0,
+        "passed": false,
+        "readFailed": true,
+        "conclusion": "inconclusive",
+        "complete": false,
+        "checked": true
+      }
+    },
+    {
+      "name": "P0-1 短暂失败恢复→ok",
+      "pass": true,
+      "detail": "ok"
+    },
+    {
+      "name": "P0-1 null→read_failed",
+      "pass": true,
+      "detail": "read_failed"
+    },
+    {
+      "name": "P0-1 真实空数组→empty",
+      "pass": true,
+      "detail": "empty"
+    },
+    {
+      "name": "P0-1 无PCB→not_ready",
+      "pass": true,
+      "detail": "not_ready"
+    },
+    {
+      "name": "P0-1 部分板失败：covered=1 failed=1 保留已读板",
+      "pass": true,
+      "detail": {
+        "covered": [
+          "Board1"
+        ],
+        "failed": [
+          "Board2"
+        ]
+      }
+    },
+    {
+      "name": "P1 物料模式 rulesRun=[MATERIAL]",
+      "pass": true,
+      "detail": [
+        "MATERIAL"
+      ]
+    },
+    {
+      "name": "P1 物料报告覆盖仅1项",
+      "pass": true,
+      "detail": [
+        "MATERIAL"
+      ]
+    },
+    {
+      "name": "P1 缺制造商→manufacturer_part_missing",
+      "pass": true,
+      "detail": {
+        "reason": "manufacturer_part_missing",
+        "msg": "器件 R2 物料待核实：快照已收录 C25804（10k），但工程缺制造商型号，无法核验权威规格"
+      }
+    },
+    {
+      "name": "P1 缺设计值→value_uninterpretable",
+      "pass": true,
+      "detail": {
+        "reason": "value_uninterpretable",
+        "msg": "器件 R2 物料待核实：快照已收录 C25804（10k），但设计标称值缺失或无法解析，无法比对"
+      }
+    },
+    {
+      "name": "P1 无快照→no_trusted_source",
+      "pass": true,
+      "detail": {
+        "reason": "no_trusted_source_for_supplier",
+        "msg": "器件 R2 物料待核实：供应商 'C99999' 无权威快照记录"
+      }
+    },
+    {
+      "name": "P1 旗舰R1 mismatch + 制造商反查5.1k",
+      "pass": true,
+      "detail": {
+        "reason": "supplier_manufacturer_mismatch",
+        "mfrTrusted": "5.1k",
+        "rev": "C23186"
+      }
+    },
+    {
+      "name": "P0-2 finding 携带身份",
+      "pass": true,
+      "detail": {
+        "p": "proj1",
+        "b": "pcb1"
+      }
+    },
+    {
+      "name": "v0.3.3 M9 制造商型号首尾空白不误报（strip 精确匹配）",
+      "pass": true,
+      "detail": {
+        "overall": "pass",
+        "reason": "procurement_spec_matches_design",
+        "correspondence": "match",
+        "valueMatch": "match",
+        "trustedManufacturerPart": "0603WAF1002T5E",
+        "trustedValue": "10k",
+        "sourceUrl": "https://www.lcsc.com/product-detail/C25804.html",
+        "queriedAt": "2026-12-16T15:23:57Z",
+        "compareStatus": "equal"
+      }
+    },
+    {
+      "name": "v0.3.3 M9 全空白型号仍为 missing",
+      "pass": true,
+      "detail": {
+        "overall": "inconclusive",
+        "reason": "manufacturer_part_missing",
+        "correspondence": "missing",
+        "valueMatch": "match",
+        "trustedManufacturerPart": "0603WAF1002T5E",
+        "trustedValue": "10k",
+        "sourceUrl": "https://www.lcsc.com/product-detail/C25804.html",
+        "queriedAt": "2026-12-16T15:23:57Z",
+        "compareStatus": "equal"
+      }
+    },
+    {
+      "name": "v0.3.3 M9 内部空白不归一仍 mismatch",
+      "pass": true,
+      "detail": {
+        "overall": "fail",
+        "reason": "supplier_manufacturer_mismatch",
+        "correspondence": "mismatch",
+        "valueMatch": "match",
+        "trustedManufacturerPart": "0603WAF1002T5E",
+        "trustedValue": "10k",
+        "sourceUrl": "https://www.lcsc.com/product-detail/C25804.html",
+        "queriedAt": "2026-12-16T15:23:57Z",
+        "compareStatus": "equal"
+      }
+    },
+    {
+      "name": "v0.3.3 C10 henries 与 H 等价",
+      "pass": true,
+      "detail": "equal"
+    },
+    {
+      "name": "v0.3.3 C10 内部空白与符号归一",
+      "pass": true,
+      "detail": "equal"
+    },
+    {
+      "name": "P0-2 跨板定位回读 R606/pcb2",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "actualPcbUuid": "pcb2",
+        "actualDesignator": "R606",
+        "selectedIds": [
+          "shared"
+        ]
+      }
+    },
+    {
+      "name": "P0-2 身份不符→identity_mismatch",
+      "pass": true,
+      "detail": {
+        "ok": false,
+        "reason": "identity_mismatch",
+        "actualPcbUuid": "pcb2",
+        "actualDesignator": "R6"
+      }
+    },
+    {
+      "name": "P0-2 不可靠跨板→cross_board_unsupported",
+      "pass": true,
+      "detail": {
+        "ok": false,
+        "reason": "cross_board_unsupported",
+        "actualPcbUuid": "pcb1"
+      }
+    },
+    {
+      "name": "P0-2 工程切换→project_changed",
+      "pass": true,
+      "detail": {
+        "ok": false,
+        "reason": "project_changed"
+      }
+    },
+    {
+      "name": "v0.3.1 位号清空→identity_mismatch（不宣称一致）",
+      "pass": true,
+      "detail": {
+        "ok": false,
+        "reason": "identity_mismatch",
+        "actualPcbUuid": "pcb1",
+        "actualDesignator": ""
+      }
+    },
+    {
+      "name": "v0.3.1 选中集不含目标→select_failed",
+      "pass": true,
+      "detail": {
+        "ok": false,
+        "reason": "select_failed",
+        "actualPcbUuid": "pcb1",
+        "actualDesignator": "R1",
+        "selectedIds": [
+          "otherId"
+        ]
+      }
+    },
+    {
+      "name": "v0.3.1 单板R1定位仍正常",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "actualPcbUuid": "pcb1",
+        "actualDesignator": "R1",
+        "selectedIds": [
+          "r1id"
+        ]
+      }
+    },
+    {
+      "name": "v0.3.1 跨板R606定位仍正常",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "actualPcbUuid": "pcb2",
+        "actualDesignator": "R606",
+        "selectedIds": [
+          "shared"
+        ]
+      }
+    }
+  ]
+}

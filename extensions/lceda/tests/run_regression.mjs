@@ -126,6 +126,18 @@ const rev = M.lookupByManufacturerPart('0603WAF5101T5E');
 check('P1 旗舰R1 mismatch + 制造商反查5.1k', vR1.reason === 'supplier_manufacturer_mismatch' && fR1.evidence.manufacturer_trusted_value === '5.1k' && rev.supplierPart === 'C23186', { reason: vR1.reason, mfrTrusted: fR1.evidence.manufacturer_trusted_value, rev: rev.supplierPart });
 check('P0-2 finding 携带身份', fR1.projectUuid === 'proj1' && fR1.pcbUuid === 'pcb1', { p: fR1.projectUuid, b: fR1.pcbUuid });
 
+// ---- v0.3.3 对齐当前 Python 核心：M9 空白型号 + C10 henries ----
+const vM9 = M.evaluateMaterialSpec('C25804', ' 0603WAF1002T5E ', '10kΩ');
+check('v0.3.3 M9 制造商型号首尾空白不误报（strip 精确匹配）', vM9.overall === 'pass' && vM9.reason === 'procurement_spec_matches_design' && vM9.correspondence === 'match', vM9);
+const vM9Blank = M.evaluateMaterialSpec('C25804', '   ', '10kΩ');
+check('v0.3.3 M9 全空白型号仍为 missing', vM9Blank.reason === 'manufacturer_part_missing' && vM9Blank.correspondence === 'missing', vM9Blank);
+const vM9Inner = M.evaluateMaterialSpec('C25804', '0603WAF 1002T5E', '10kΩ');
+check('v0.3.3 M9 内部空白不归一仍 mismatch', vM9Inner.reason === 'supplier_manufacturer_mismatch' && vM9Inner.correspondence === 'mismatch', vM9Inner);
+const c10 = M.compareElectrical('10 henries', '10H');
+check('v0.3.3 C10 henries 与 H 等价', c10 === 'equal', c10);
+const c10Space = M.compareElectrical('10 kΩ', '10kR');
+check('v0.3.3 C10 内部空白与符号归一', c10Space === 'equal', c10Space);
+
 // ---- P0-2 定位身份核验 ----
 // 跨板成功：当前 pcb1，目标 pcb2，get 返回 R606
 globalThis.eda = makeEda({ docType: 3, currentPcb: 'pcb1', components: [], getComponents: [{ primitiveId: 'shared', designator: 'R606', x: 1, y: 1 }] });
@@ -163,7 +175,7 @@ loc = await M.locateComponent({ primitiveId: 'shared', x: 1, y: 1, pcbUuid: 'pcb
 check('v0.3.1 跨板R606定位仍正常', loc.ok === true && loc.actualDesignator === 'R606' && loc.actualPcbUuid === 'pcb2', loc);
 
 const total = results.length, passed = results.filter(x => x.pass).length;
-const out = { schema: 'eprj3-doctor.regression/v1', version: '0.3.1', total, passed, allPass: passed === total, results };
+const out = { schema: 'eprj3-doctor.regression/v1', version: '0.3.3', note: 'includes legacy regression cases inherited by v0.3.3 plus v0.3.3 TS/Python alignment guards', total, passed, allPass: passed === total, results };
 const evidenceDir = path.join(root, 'tests', 'build', 'evidence');
 fs.mkdirSync(evidenceDir, { recursive: true });
 fs.writeFileSync(path.join(evidenceDir, 'regression-p0.json'), JSON.stringify(out, null, 2));

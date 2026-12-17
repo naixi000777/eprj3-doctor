@@ -1,0 +1,243 @@
+{
+  "schema": "eprj3-doctor.extension-browser-regression/v1",
+  "artifact": "candidate eprj3-doctor_v0.3.3.eext [locally built, NOT published] :: doctor.html",
+  "artifactSha256": "1fcd42ee9d960435b78960b78da60289ef6992d625689936689103e3c4a510a1",
+  "browser": "local installed chrome.exe",
+  "generatedAt": "2026-12-17T19:39:35.875Z",
+  "total": 18,
+  "passed": 18,
+  "allPass": true,
+  "results": [
+    {
+      "name": "菜单→iframe 同报告：同一 generatedAt/scope/footer",
+      "pass": true,
+      "detail": {
+        "generatedAt": "2026-12-17T19:39:34.630Z",
+        "footer": "生成时间 2026-12-17T19:39:34.630Z · 物料快照哈希 2851957c…（RC3 冻结）第三方开源工具（MIT），不是嘉立创官方产品。只读检查，不修改工程；一致 ≠ 已核实电气参数。",
+        "summary": "0错误1警告0待核实1器件工程 测试工程 · Board Board1范围 选中器件审查（1 个）INCONCLUSIVE · 需关注"
+      }
+    },
+    {
+      "name": "iframe 缺供应商 R1：warning 徽标非绿、不是“无错误”",
+      "pass": true,
+      "detail": {
+        "badgeClass": "pass warn",
+        "badgeText": "INCONCLUSIVE · 需关注"
+      }
+    },
+    {
+      "name": "iframe 缺供应商 R1：计数 0/1/0 与警告列表",
+      "pass": true,
+      "detail": {
+        "counts": [
+          "0错误",
+          "1警告",
+          "0待核实",
+          "1器件"
+        ],
+        "listText": "MATERIAL · 采购身份完整性1 条警告R1[Board1]器件 R1 采购身份不完整：缺少供应商编号（供应商编号 '(无)' / 制造商型号 '0603WAF1002T5E'），无法核验采购物料。定位建议：补充供应商编号与制造商型号后再复检；身份不完整时保持待核实，不猜测物料规格。{\n  \"supplier_part\": \"\",\n  \"manufacturer_part\": \"0603WAF1002T5E\",\n  \"missing_fields\": [\n    \"供应商编号\"\n  ]\n}"
+      }
+    },
+    {
+      "name": "iframe 消费一次性交接：不重算、不残留 pendingReport",
+      "pass": true,
+      "detail": {
+        "calls": [],
+        "storeEntries": [
+          [
+            "eprj3Doctor.mode",
+            "selected"
+          ]
+        ],
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "iframe 零选中：无报告徽标、无 summary/counts",
+      "pass": true,
+      "detail": {
+        "badgeText": "",
+        "summaryText": ""
+      }
+    },
+    {
+      "name": "iframe 零选中：明确未检查并阻止 getAll",
+      "pass": true,
+      "detail": {
+        "listText": "未检查：请先在 PCB 选择一个或多个器件，再运行审查。",
+        "calls": []
+      }
+    },
+    {
+      "name": "iframe 零选中：无脚本错误",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "iframe 完整身份正常：绿色通过徽标 + 0 发现",
+      "pass": true,
+      "detail": {
+        "badgeClass": "pass yes",
+        "badgeText": "通过",
+        "counts": [
+          "0错误",
+          "0警告",
+          "0待核实",
+          "1器件"
+        ],
+        "listText": "当前范围内未发现问题，检查通过。"
+      }
+    },
+    {
+      "name": "iframe 完整身份正常：确实采集一次且无错误",
+      "pass": true,
+      "detail": {
+        "calls": [
+          {
+            "op": "getAll",
+            "uuid": "pcb1"
+          }
+        ],
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "iframe 工程双板 80ms：按序读取 pcb1/pcb2 且各一次",
+      "pass": true,
+      "detail": [
+        {
+          "op": "open",
+          "uuid": "pcb1"
+        },
+        {
+          "op": "wait",
+          "uuid": "pcb1",
+          "tabId": "tab-pcb1",
+          "timeoutMs": 30000
+        },
+        {
+          "op": "getAll",
+          "uuid": "pcb1"
+        },
+        {
+          "op": "open",
+          "uuid": "pcb2"
+        },
+        {
+          "op": "wait",
+          "uuid": "pcb2",
+          "tabId": "tab-pcb2",
+          "timeoutMs": 30000
+        },
+        {
+          "op": "getAll",
+          "uuid": "pcb2"
+        },
+        {
+          "op": "open",
+          "uuid": "pcb1"
+        }
+      ]
+    },
+    {
+      "name": "iframe 工程双板：错误计数 1、红徽标、范围 2/2、Board2 缺失位号可见",
+      "pass": true,
+      "detail": {
+        "counts": [
+          "1错误",
+          "0警告",
+          "0待核实",
+          "2器件"
+        ],
+        "badgeText": "存在错误",
+        "summaryText": "1错误0警告0待核实2器件工程 测试工程 · Board Board1范围 工程 测试工程（2/2 板）存在错误",
+        "listText": "E002 · 位号重复 / 缺失1 条错误[Board2]PCB 元件位号缺失或未编号: ''定位建议：为该元件分配唯一位号（工具 → 位号重标注 或手动修改）。{\n  \"scope\": \"pcb\",\n  \"component_id\": \"r3id\"\n}"
+      }
+    },
+    {
+      "name": "iframe 工程双板：无脚本错误",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "iframe 工程超时：仅读取可用的 pcb1",
+      "pass": true,
+      "detail": [
+        {
+          "op": "open",
+          "uuid": "pcb1"
+        },
+        {
+          "op": "wait",
+          "uuid": "pcb1",
+          "tabId": "tab-pcb1",
+          "timeoutMs": 30000
+        },
+        {
+          "op": "getAll",
+          "uuid": "pcb1"
+        },
+        {
+          "op": "open",
+          "uuid": "pcb2"
+        },
+        {
+          "op": "wait",
+          "uuid": "pcb2",
+          "tabId": "tab-pcb2",
+          "timeoutMs": 30000
+        },
+        {
+          "op": "open",
+          "uuid": "pcb1"
+        }
+      ]
+    },
+    {
+      "name": "iframe 工程超时：warn 徽标 INCONCLUSIVE/未完整检查，零发现仍不通过",
+      "pass": true,
+      "detail": {
+        "badgeClass": "pass warn",
+        "badgeText": "INCONCLUSIVE · 未完整检查",
+        "counts": [
+          "0错误",
+          "0警告",
+          "0待核实",
+          "1器件"
+        ]
+      }
+    },
+    {
+      "name": "iframe 工程超时：说明/列表明确未完整、非成功",
+      "pass": true,
+      "detail": {
+        "notesText": "⚠ 未完整检查（INCONCLUSIVE）：未覆盖 Board2(等待就绪超时（30000ms）)· 只读检查，未修改工程。· 物料权威判定仅覆盖 RC3 冻结快照内器件；其余待核实。· 已覆盖 Board：Board1· 未覆盖（结果不完整）：Board2(等待就绪超时（30000ms）)",
+        "summaryText": "0错误0警告0待核实1器件工程 测试工程 · Board Board1范围 工程 测试工程（1/2 板）INCONCLUSIVE · 未完整检查",
+        "listText": "当前没有发现项；检查未完整完成或未通过，结论见上方。"
+      }
+    },
+    {
+      "name": "iframe 工程超时：无脚本错误",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "FIX-38 覆盖披露：明确仅轻量子集与 11 条/已实现 3/未覆盖 8 对齐",
+      "pass": true,
+      "detail": {
+        "coverage": "检查覆盖范围（本次实际运行 4 项；Python 11 条规则类别中仅覆盖轻量子集 E002/W002/E003：本次运行 3 项 / 未覆盖 8 项；扩展自有 MATERIAL 本次运行）本次已运行（4 项）E002-PCBW002E003-PCBMATERIAL未覆盖的 Python 规则类别（8 项，用离线引擎/官方 DRC）E001-SCH：原理图悬空引脚需导线/引脚坐标几何，扩展 MVP 不覆盖（用离线引擎）E004：走线宽度与电流不匹配需走线几何、网络与载流配置，扩展不覆盖（用离线引擎）E005：原理图↔PCB 位号一致需两侧集合，MVP 仅 PCB 侧，扩展不覆盖（用离线引擎）E006：铜边间距需全量走线几何，官方 DRC / 离线引擎更合适W001：丝印压焊盘需丝印/焊盘包围盒，MVP 不覆盖W003：板框缺失需板框层图元查询，MVP 不覆盖W004：孔环不足需焊盘/过孔钻孔与环宽几何，仅同心圆形孔子集，扩展不覆盖（用离线引擎）W005：测试点覆盖统计建议需焊盘/过孔网络与测试点识别，扩展不覆盖（Python 默认关闭 opt-in）扩展只覆盖轻量子集：E002-PCB / E003-PCB 为 PCB 局部口径，W002 为扩展侧 BOM 检查；MATERIAL 为扩展自有采购身份规则，不属于 Python 11 类。未覆盖清单不含以上已覆盖子集，也不代表其余规则已检查。",
+        "coveredPresent": true,
+        "missingPresent": true
+      }
+    },
+    {
+      "name": "FIX-38 覆盖披露：正常当前 PCB 仍绿色通过且无脚本错误",
+      "pass": true,
+      "detail": {
+        "badgeClass": "pass yes",
+        "badgeText": "通过",
+        "pageErrors": []
+      }
+    }
+  ]
+}

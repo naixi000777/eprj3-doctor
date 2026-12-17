@@ -10,9 +10,10 @@
  * - 量纲后缀 F/H/R 大小写敏感（与 RC3 re.search(r"F$"/"H$"/"R$") 一致）；
  *   上下文 contextCategory 取量纲名 resistance/capacitance/inductance（与 RC3 _apply_context 一致）。
  *
- * 注：RC3 用 Python Decimal 精确相等；此处用 JS number（双精度）。
+ * 注：当前 Python 核心用 Decimal 精确相等；此处用 JS number（双精度）。
  * 对快照内阻值（5.1k/5.6k/10k 等）与常见标称值，两者判定一致；
- * 双端一致性由 tests/consistency 对照验证（见 docs/evidence/consistency-result.md）。
+ * v0.3.3 起接受 henries 并忽略内部空白；双端一致性由 tests/compare.py 对照，
+ * 当前公开证据见 docs/evidence-v0.3.2/consistency-current-core.md（v0.3.3 将重跑更新）。
  */
 
 export type Dimension = 'resistance' | 'capacitance' | 'inductance' | 'dimensionless';
@@ -47,15 +48,20 @@ export function parseElectrical(raw: string | null | undefined, contextCategory?
 	let s = String(raw).trim();
 	if (!s) return invalid;
 
-	// 统一微符号与欧姆符号（RC3: µ/μ→u, Ω→R）
-	s = s.replace(/[µμ]/g, 'u').replace(/Ω/g, 'R');
-	// 去尾部单位词（RC3 仅 ohms/farads/henry，大小写不敏感，允许词前空白）
-	s = s.replace(/\s*(ohms?|farads?|henry)\s*$/i, '').trim();
+	// 统一微符号与欧姆符号，并忽略电气表达式内部空白（与当前 Python parse_electrical 一致）。
+	s = s.replace(/[µμ]/g, 'u').replace(/Ω/g, 'R').replace(/\s+/g, '');
 
 	let dimension: Dimension = 'dimensionless';
 
+	// 先识别词形单位并写入量纲，再剥离单位词（与当前 Python 一致；不能只删词丢掉量纲）。
+	const wordUnit = s.match(/(ohms?|farads?|henries|henry)$/i);
+	if (wordUnit) {
+		const word = wordUnit[1].toLowerCase();
+		dimension = word.startsWith('ohm') ? 'resistance' : word.startsWith('farad') ? 'capacitance' : 'inductance';
+		s = s.slice(0, -wordUnit[0].length).trim();
+	}
 	// 后缀 F/H/R 判定量纲（大小写敏感；R$ 排除 \dR\d 嵌入式记法）
-	if (/F$/.test(s)) {
+	else if (/F$/.test(s)) {
 		dimension = 'capacitance';
 		s = s.slice(0, -1).trim();
 	}

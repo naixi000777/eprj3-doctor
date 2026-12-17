@@ -110,11 +110,13 @@ export function evaluateMaterialSpec(
 		};
 	}
 
-	// RC3: manufacturer 原始值参与真值判定与相等比较（不 strip）
-	const mfr = manufacturer ?? '';
+	// 当前 Python 核心的采购语义：首尾空白不改变存在性或型号身份；内部字符仍须精确一致。
+	// 这里只做 strip（不是模糊匹配/大小写归一），同时保持空白型号为 missing。
+	const mfr = String(manufacturer ?? '').trim();
+	const trustedMfr = String(part.manufacturer_part ?? '').trim();
 	let correspondence: MaterialVerdict['correspondence'] = 'unknown';
-	if (mfr && part.manufacturer_part) {
-		correspondence = part.manufacturer_part === mfr ? 'match' : 'mismatch';
+	if (mfr && trustedMfr) {
+		correspondence = trustedMfr === mfr ? 'match' : 'mismatch';
 	}
 	else if (!mfr) {
 		correspondence = 'missing';

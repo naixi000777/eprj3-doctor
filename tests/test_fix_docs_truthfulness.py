@@ -476,7 +476,7 @@ class LicenseAndSourceTruthTests(unittest.TestCase):
         for rel in ("build/utils.ts", "build/packaged.ts"):
             self.assertIn("Modified by EPRJ3 Doctor contributors", read("extensions/lceda/" + rel))
         for rel in ("package.json", "extension.json", "package-lock.json"):
-            self.assertEqual(json.loads(read("extensions/lceda/" + rel))["version"], "0.3.2")
+            self.assertEqual(json.loads(read("extensions/lceda/" + rel))["version"], "0.3.3")
 
     def test_flagship_png_is_not_falsely_declared_cleared(self) -> None:
         for rel in ("docs/legal/THIRD_PARTY_LICENSES.md", "docs/legal/PRIVACY_AND_PROVENANCE.md", "docs/legal/THIRD_PARTY_PROVENANCE.md", "THIRD_PARTY_NOTICES.md"):

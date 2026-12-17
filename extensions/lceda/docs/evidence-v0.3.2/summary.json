@@ -1,0 +1,87 @@
+{
+  "schema": "eprj3-doctor.extension-v032-automated-evidence/v1",
+  "recordedAt": "2026-12-18T03:35:00+08:00",
+  "source": "Working tree runtime at published v0.3.1 main 3064f31e26b6a1ae68373544738aef33a987f93b; extension runtime unchanged since v0.3.0/e397c12.",
+  "publishedArtifact": {
+    "file": "eprj3-doctor_v0.3.2.eext",
+    "bytes": 69382,
+    "sha256": "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38",
+    "release": "v0.3.1 (also byte-identical attachment on older releases)"
+  },
+  "embeddedRuntime": {
+    "dist/index.js": {
+      "bytes": 48591,
+      "sha256": "b52a2d297f4fb6d9b99ef959a8655ef534461f39ba0074d134b58698c286e7f0"
+    },
+    "iframe/doctor.html": {
+      "bytes": 60681,
+      "sha256": "db522de7c1d02378cd2d6a53d4dcb99cd9473228ace7c32faf28aba01dfab6d9"
+    }
+  },
+  "environment": {
+    "os": "Windows",
+    "node": "v24.19.0",
+    "python": "3.11.9",
+    "browser": "local installed Google Chrome via playwright-core"
+  },
+  "checks": [
+    {
+      "name": "legacy regression (source suite, inherited v0.3.1 cases on v0.3.2 source)",
+      "target": "current source bundle built by suite",
+      "total": 22,
+      "passed": 22,
+      "exit": 0,
+      "file": "legacy-regression.json"
+    },
+    {
+      "name": "menu/core regression on extracted published artifact",
+      "target": "published f0fa archive :: dist/index.js",
+      "total": 26,
+      "passed": 26,
+      "exit": 0,
+      "file": "published-artifact-menu.json"
+    },
+    {
+      "name": "iframe real-browser regression on extracted published artifact",
+      "target": "published f0fa archive :: iframe/doctor.html",
+      "total": 18,
+      "passed": 18,
+      "exit": 0,
+      "file": "published-artifact-browser.json"
+    },
+    {
+      "name": "mutation discrimination (normal green, injected FIX-20/FIX-21 mutants red)",
+      "target": "locally rebuilt runtime files with hashes equal to published archive contents",
+      "total": 4,
+      "passed": 4,
+      "exit": 0,
+      "file": "mutation-check.json"
+    },
+    {
+      "name": "key lint",
+      "target": "extension changed source/test set",
+      "exit": 0,
+      "file": null
+    },
+    {
+      "name": "TS/Python consistency current core",
+      "target": "TypeScript src/doctor vs Python src/eprj3_doctor at 3064f31",
+      "total": 33,
+      "consistent": 31,
+      "mismatch": 2,
+      "exit": 1,
+      "status": "KNOWN MISMATCH, not a pass",
+      "mismatches": [
+        "M9 manufacturer whitespace: TS fail/supplier_manufacturer_mismatch, Python pass/procurement_spec_matches_design",
+        "C10 '10 henries' vs '10H': TS invalid, Python equal"
+      ],
+      "file": "consistency-current-core.json"
+    }
+  ],
+  "limitations": [
+    "No real JiaLiChuang EDA desktop GUI / real-client revalidation of the v0.3.2 .eext was performed for this evidence.",
+    "Real-client EDA V4.1.123 evidence under docs/final/extension/evidence is historical v0.3.1 and is not evidence of v0.3.2 UI behavior.",
+    "Automated harnesses use injected adapters/mocks for EDA APIs; they are not a substitute for actual-client or physical-board validation.",
+    "The rebuilt .eext ZIP hash is not expected to equal the uploaded archive due archive timestamps; compared runtime member hashes equal the published archive."
+  ]
+}
