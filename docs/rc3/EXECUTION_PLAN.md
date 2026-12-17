@@ -1,5 +1,7 @@
 # RC3 执行计划与状态板（跨会话主控）
 
+> **历史版本状态板（RC3）｜非当前开发计划。** 本页仅保留 RC3 开发过程，文中 373 等数字属于 RC2/RC3 历史口径；当前工程已终止主动研发，交付为 CC1，见 [根 README](../../README.md) 与 [CC1 目标验收表](../final/product/ACCEPTANCE_TABLE.md)。
+
 > 新会话接续：先读本文件 + docs/rc3/ARCHITECTURE.md + docs/rc3/STUDIO_GUIDE.md + <workspace>\EXECUTION_PLAN.md（RC2 主控）。
 > 工作树：<workspace>\eprj3-doctor-rc3（分支 rc3-dev，从正式 rc2 标签 3d07c35 创建）。
 > venv：<workspace>\eprj3-doctor-rc3\.venv（editable 安装，导入路径指向本工作树 src）。

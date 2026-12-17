@@ -1,5 +1,7 @@
 # RC3 第六轮评审 P0 整改报告（电气比较正确性 + 物料快照跨机器）
 
+> **历史版本整改记录（RC3）｜不作为当前验收口径。** 文中 537 项测试等为 RC3 开发阶段历史结果；当前 CC1 为 686 项测试（685 通过 / 1 平台跳过 / 0 失败），当前入口见 [根 README](../../README.md) 与 [CC1 目标验收表](../final/product/ACCEPTANCE_TABLE.md)。
+
 > 三个 P0 全部真实修复并复测。先归档整改前失败反例，再修复核心实现，再复测同一反例。
 > 复现：`python scripts/rc3_p0_repro.py before|after`、`python scripts/rc3_p03_crossdir_replay.py`。
 > 证据：evidence/p0-rectification/{before,after,crossdir-wheel}/。

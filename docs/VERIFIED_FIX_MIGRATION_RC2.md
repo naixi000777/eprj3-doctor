@@ -1,5 +1,7 @@
 # Verified Fix 验收语义迁移说明（RC1 → RC2，P0-1）
 
+> **历史版本迁移记录（RC2）｜不作为当前验收口径。** 文中 376、373、255 项测试均为 RC2 对 RC1 的历史对比；该迁移已进入后续版本。当前 CC1 口径见 [根 README](../README.md) 与 [CC1 目标验收表](final/product/ACCEPTANCE_TABLE.md)。
+
 > 适用版本：RC2（rc2-dev 分支）。冻结基线 rc1=0aef1b5 行为保留为历史证据；本说明描述 RC2 的**有意行为变更**与兼容边界。
 > 驱动来源：第六轮评审 GPT-6.3A 对 6669b1f 的独立实测（`tests/fixtures/sch-pcb-mismatch/project`，before==after）。
 

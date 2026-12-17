@@ -26,7 +26,7 @@ jobs:
     with:
       project_path: path/to/your/project   # 相对你的仓库根目录
       strict: true
-      doctor_ref: 6908e4a45b7a35b33d329459eb52df0781acf639
+      doctor_ref: 6e9be39155794273e3c28d58944543b904e54903
 ```
 
 注意 `@main` 固定的是 **workflow 定义**的版本，`doctor_ref` 固定的是 **体检器安装**的版本，两者独立。
@@ -37,7 +37,7 @@ jobs:
 | --- | --- | --- | --- |
 | `project_path` | string | 本仓库 workflow：`tests/fixtures/good-board/project`；外部模板：`"."` | 工程目录或 `.eprj3` 索引文件路径（相对仓库根目录）。外部模板 push/PR 触发时改用 `env.PROJECT_PATH` |
 | `strict` | boolean | `false` | 严格模式：存在 warning 也返回非零退出码（见下） |
-| `doctor_ref` | string | `6908e4a45b7a35b33d329459eb52df0781acf639`（HEAD `6908e4a`） | 体检器版本（SHA / tag / branch）。发布时改为 tag（如 `v0.1.0`） |
+| `doctor_ref` | string | `6e9be39155794273e3c28d58944543b904e54903`（CC1 产品提交，`competition-rc1` 解引用） | 体检器版本（SHA / tag / branch）；默认一键体检即验收 CC1 |
 
 ## strict 语义与退出码传播
 
@@ -53,14 +53,17 @@ jobs:
 
 ## 固定版本依赖说明
 
-- 体检器通过 `pip install git+https://github.com/naixi000777/eprj3-doctor.git@<doctor_ref>` 安装，默认固定当前 HEAD `6908e4a45b7a35b33d329459eb52df0781acf639`，保证结果可复现；**发布时把两处默认值改为 tag（如 `v0.1.0`）**。
+- 体检器通过 `pip install git+https://github.com/naixi000777/eprj3-doctor.git@<doctor_ref>` 安装。`.github/workflows/project-check.yml` 的 `workflow_dispatch` 与 `workflow_call` 两处默认值均固定为 CC1 产品提交 `6e9be39155794273e3c28d58944543b904e54903`（与 `competition-rc1` 解引用一致），保证默认运行可复现。
+- `templates/github-actions/eprj3-check.yml` 属于计入产品指纹的早期外部接入模板，保留创建时默认引用以保证冻结产物身份不变；复制到外部仓库使用时，请将 `doctor_ref` 显式设为当前 CC1 产品提交 `6e9be39155794273e3c28d58944543b904e54903`，或直接调用上述可复用 workflow 的当前默认值。
 - 本仓库 dispatch / 本地复用：`actions/checkout` 也固定 `ref=doctor_ref`，体检器与 fixtures 快照一致；想体检最新代码可把 `doctor_ref` 设为目标分支或 SHA。
 - 外部仓库 `workflow_call`：checkout 的是**调用方仓库**（默认调用方 SHA），体检器版本仅由 `doctor_ref` 的 pip 安装固定。
 - 本仓库内调用（dispatch / 本地 `uses: ./.github/workflows/project-check.yml`）直接 `pip install .`，安装当前 checkout 的代码。
 
 ## 本仓库实测记录
 
-> 状态：**已实测通过**（2026-12-16，workflow 随 commit `88c55b8` 推送到 `main`；两次运行 `doctor_ref` 均固定 `6908e4a`，checkout 与安装步骤均 success）。
+### 早期默认版本历史实测（RC 时期，2026-12-16）
+
+> 历史记录：以下为 RC 时期旧默认引用的实测，仅保留供追溯，不代表 CC1 默认值。当前默认已固定为 CC1 产品提交 `6e9be391…`。
 
 | # | 命令 | 预期 | run id | 实测结论 |
 | --- | --- | --- | --- | --- |

@@ -1,5 +1,7 @@
 # 冻结基准与原始缺陷复现
 
+> **历史版本复现记录（RC3 基线）｜不作为当前验收口径。** 本页复现的是 RC3 时期冻结基准 `0270307`，其中 537 项测试合计为 RC3 历史结果，不计入 CC1；当前 CC1 口径见 [根 README](../../README.md) 与 [CC1 目标验收表](../final/product/ACCEPTANCE_TABLE.md)。
+
 ## 基准核实
 ```
 git worktree list

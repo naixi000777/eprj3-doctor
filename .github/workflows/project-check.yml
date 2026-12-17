@@ -19,8 +19,8 @@ on:
       doctor_ref:
         description: "eprj3-doctor 版本（SHA / tag / branch）"
         type: string
-        # 固定当前 HEAD 6908e4a；发布时改为 tag（如 v0.1.0）
-        default: 6908e4a45b7a35b33d329459eb52df0781acf639
+        # 固定 CC1 产品提交（competition-rc1 解引用）；默认一键体检即验收该版本
+        default: 6e9be39155794273e3c28d58944543b904e54903
   workflow_call:
     inputs:
       project_path:
@@ -34,8 +34,8 @@ on:
       doctor_ref:
         description: "eprj3-doctor 版本（SHA / tag / branch）"
         type: string
-        # 固定当前 HEAD 6908e4a；发布时改为 tag（如 v0.1.0）
-        default: 6908e4a45b7a35b33d329459eb52df0781acf639
+        # 固定 CC1 产品提交（competition-rc1 解引用）；外部复用默认验收该版本
+        default: 6e9be39155794273e3c28d58944543b904e54903
 
 permissions:
   contents: read

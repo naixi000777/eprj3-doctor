@@ -15,6 +15,8 @@
 
 ## 当前版本状态
 
+> **版本命名速查（`rc1` ≠ `competition-rc1`）：** RC1 = `0aef1b5`（tag `rc1`，历史基线）；RC2 = 候选 `c287c76`（历史版本，tag `rc2` 解引用到合并提交 `3d07c35`）；RC3 = `027030790f47238a6ea4ee0c93398bfb267fe8b6`（短写 `0270307`，tag `rc3`，历史基线）；**CC1 = `competition-candidate-1`**（当前参赛与交付版本，产品提交 `6e9be39155794273e3c28d58944543b904e54903`），以 **`competition-rc1`** 作为 GitHub Pre-release 标签。`competition-rc1` 是 CC1 的预发行标签，不是历史 RC1。
+
 - **CC1（公开发行候选 `competition-candidate-1`）**：已通过独立技术验收（2026-12-17，基于冻结源码快照，实际执行 683 项离线测试 + 3 项官方格式集成测试 = **686 项，685 通过，1 平台跳过，0 失败，0 错误**）。
 - **CC1 已于 `competition-rc1` 预发行（Pre-release）**，对应提交 `6e9be39155794273e3c28d58944543b904e54903`。
 - Windows 便携版、wheel、EDA 扩展与 Project REAL 资料包可从本页“下载”区的 Release 附件获取；下载后请核对[校验文件](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/SHA256SUMS.txt)。

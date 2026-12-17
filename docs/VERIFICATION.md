@@ -1,6 +1,6 @@
-# eprj3-doctor 可运行性实证报告
+# eprj3-doctor 可运行性实证报告（RC1 历史时点快照）
 
-> 时点注记：本文件主体为 2026-12-16 上午净室时点快照（29/41 项等历史数字保留原貌）。**当前口径以 README/JUDGES_GUIDE 为准：255 项测试（254 过 + 1 平台 skip）、12 fixture、rc1=0aef1b5 冻结、HEAD 6669b1f**；rc1 净室轮 2 记录见 docs/SUBMISSION_REHEARSAL.md。
+> **历史版本记录（RC1 历史时点，2026-12-16 上午）｜不作为当前口径。** 本文件主体是该时点净室可运行性快照；文中的 255 项测试（254 过 + 1 平台 skip）、12 fixture、当时的 4 个工具口径、`rc1=0aef1b5` 与 `HEAD 6669b1f` 均保留原貌，仅用于历史追溯。当前 CC1 口径为 **686 项测试（685 通过 / 1 平台跳过 / 0 失败）、11 条规则、18 种断言、13 个只读 MCP 工具、扩展 v0.3.1、`competition-rc1` 预发行**；当前入口见 [根 README](../README.md)、[CC1 目标验收表](final/product/ACCEPTANCE_TABLE.md)与 [CC1 评委指南](final/judges/JUDGES_3MIN.md)。RC1 的净室轮 2 记录见 `docs/SUBMISSION_REHEARSAL.md`。
 
 - **日期**：2026-12-16
 - **目的**：证明本仓库「克隆即可安装、安装即可运行、MCP 可被真实第三方宿主调用」，全部结论来自真实执行输出，非仅单元测试自证。
