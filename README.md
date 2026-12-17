@@ -2,6 +2,10 @@
 
 **AI 帮你改板，Doctor 帮你验板。**
 
+[▶ 3 分 57 秒看真实操作](https://www.bilibili.com/video/BV1BFmozxEVS/) · [下载 Windows 便携版和源码](https://github.com/naixi000777/eprj3-doctor/releases/tag/competition-rc1) · [三分钟体验](docs/final/judges/JUDGES_3MIN.md)
+
+从 [00:08 看 R1 采购冲突](https://www.bilibili.com/video/BV1BFmozxEVS/?t=8)，[01:02 看连接器位移](https://www.bilibili.com/video/BV1BFmozxEVS/?t=62)，或 [02:05 看真实键盘 BOM 与网表分歧](https://www.bilibili.com/video/BV1BFmozxEVS/?t=125)。
+
 让 PCB 像软件一样拥有自动化测试。EPRJ3 Doctor Studio 面向嘉立创 EDA 专业版与 AI 硬件开发，提供**确定性硬件工程验收、设计约束回归和只读体检**：把工程师的设计要求写成声明式测试，对 `.eprj3` 工程独立计算 PASS / FAIL / INCONCLUSIVE，不靠模型自述。
 
 #嘉立创EDA AI生态热身赛
@@ -11,16 +15,16 @@
 
 ## 当前版本状态
 
-- **公开发行候选 `competition-candidate-1`**：已通过独立技术验收（2026-12-17，基于冻结源码快照，实际执行 683 项离线测试 + 3 项官方格式集成测试 = **686 项，685 通过，1 平台跳过，0 失败，0 错误**）。
-- **第二轮发行整改候选（最终文档收尾）**：已作为公开预发行 `competition-rc1` 发布（实际发布标签由 YG 确认；未选择其他标签时按推荐标签渲染）。本次文档收尾只处理 REL-005/REL-006 发行文档问题，不扩展产品功能。
-- 本版本**已作为 Pre-release 发布**。Windows 便携版、wheel、EDA 扩展与 Project REAL 资料包可从上方 Release 附件下载；下载后请核对[校验文件](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/SHA256SUMS.txt)。
-- 公开基线仍为 [Release rc3](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3)；**历史 commit `027030790f47238a6ea4ee0c93398bfb267fe8b6` 只是 RC3 基线，不是本候选的公开提交**。本候选在其上合入了可靠性核心、Windows 便携版与 EDA 扩展成果；正式公开提交只能在 YG 授权后创建并另行记录。组件版本独立，见[版本关系](docs/final/product/VERSION_RELATIONS.md)。
-- 最终版多模型兼容性实测**未执行**（`NOT_RUN_FINAL_VERSION`）；历史 RC2/RC3 的厂商结果不计入当前候选。
+- **CC1（公开发行候选 `competition-candidate-1`）**：已通过独立技术验收（2026-12-17，基于冻结源码快照，实际执行 683 项离线测试 + 3 项官方格式集成测试 = **686 项，685 通过，1 平台跳过，0 失败，0 错误**）。
+- **CC1 已于 `competition-rc1` 预发行（Pre-release）**，对应提交 `6e9be39155794273e3c28d58944543b904e54903`。
+- Windows 便携版、wheel、EDA 扩展与 Project REAL 资料包可从本页“下载”区的 Release 附件获取；下载后请核对[校验文件](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/SHA256SUMS.txt)。
+- [Release rc3](https://github.com/naixi000777/eprj3-doctor/releases/tag/rc3) 及对应提交 `027030790f47238a6ea4ee0c93398bfb267fe8b6` 仅为历史基线；组件版本独立，见[版本关系](docs/final/product/VERSION_RELATIONS.md)。
+- 最终版多厂商实测进行中，历史记录不计入。
 - 变更与修复清单见[发行说明](docs/RELEASE_NOTES.md)；许可与隐私审计见[法律与来源](docs/legal/THIRD_PARTY_LICENSES.md)。
 
-## 下载（Release 已发布）
+## 下载（Pre-release 已发布）
 
-本版本为 **Pre-release**，以下链接固定使用标签 `competition-rc1` 的 GitHub Release 附件地址；不依赖 `releases/latest/download/`（GitHub 的 latest 不包含 Pre-release）：
+CC1 当前以 **Pre-release** 形式提供，以下链接固定使用标签 `competition-rc1` 的 GitHub Release 附件地址；不依赖 `releases/latest/download/`（GitHub 的 latest 不包含 Pre-release）：
 
 | 附件 | 下载 | SHA256 |
 |---|---|---|
@@ -28,7 +32,7 @@
 | Python wheel | [eprj3_doctor-0.1.0-py3-none-any.whl](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/eprj3_doctor-0.1.0-py3-none-any.whl) | `074c8311768e84a4d793db65c1a3411465fa4de1912ec8ef168e98954c762b3f` |
 | 嘉立创 EDA 扩展 | [eprj3-doctor_v0.3.1.eext](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/eprj3-doctor_v0.3.1.eext) | `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39` |
 | Project REAL 证据包 | [Project-REAL-Evidence-v2.1.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/Project-REAL-Evidence-v2.1.zip) | `ae381b5081193ad9690ccac3e9d1d2d4ccd17119a9fd370a0604f287bcc11137` |
-| 公开候选源码 ZIP（文档收尾版） | [eprj3-doctor-competition-candidate-1-r3-public-source.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/eprj3-doctor-competition-candidate-1-r3-public-source.zip) | `90c7b070e9ae3c3a6131f248c7a0338438b389d125e2a745d90a1ed36c4d04ce` |
+| CC1 公开源码 ZIP | [eprj3-doctor-competition-candidate-1-r3-public-source.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/eprj3-doctor-competition-candidate-1-r3-public-source.zip) | `90c7b070e9ae3c3a6131f248c7a0338438b389d125e2a745d90a1ed36c4d04ce` |
 | 第三方许可审计包 | [licenses-3rd-party-r2.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/licenses-3rd-party-r2.zip) | `1716ab844731cd914c50e484d044df7d7ecbe07453e3415e0bb0ee2805659a6b` |
 | 扩展独立许可伴随包 | [extension-license-companion-v0.3.1.zip](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/extension-license-companion-v0.3.1.zip) | `1e0f55a23a48d1a5ca9b78f866e71e1634e240fcb268f5aae693cb545f5027ff` |
 | 校验文件 | [SHA256SUMS.txt](https://github.com/naixi000777/eprj3-doctor/releases/download/competition-rc1/SHA256SUMS.txt) | 见文件内容 |
@@ -58,11 +62,11 @@ EPRJ3 Doctor 把设计要求写成声明式测试，对真实工程做确定性�
 
 | 你是谁 | 入口 | 当前可用方式 |
 |---|---|---|
-| 普通用户 / 硬件工程师 | **Windows x64 便携版**：解压、双击、选择内置案例、理解问题、导出 HTML | 候选包已构建并验收（SHA256 `833545e4df7a3033d62936c1bdd9970164f106716a5b2f28688b9d33c3c4f260`）；**已随本版本 Release 发布**；也可从源码构建，见 [Windows 构建说明](docs/final/windows/BUILD.md)。 |
-| 嘉立创 EDA 专业版用户 | **原生扩展 v0.3.1**：客户端内只读检查当前 PCB / 物料一致性，点击问题定位器件 | 候选包 SHA256 `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`；**已随本版本 Release 提供 `.eext` 附件**；详见[安装指南](docs/final/extension/INSTALL_GUIDE.md)（含本地构建）。 |
+| 普通用户 / 硬件工程师 | **Windows x64 便携版**：解压、双击、选择内置案例、理解问题、导出 HTML | SHA256 `833545e4df7a3033d62936c1bdd9970164f106716a5b2f28688b9d33c3c4f260`；**已随 `competition-rc1` Pre-release 提供**；也可从源码构建，见 [Windows 构建说明](docs/final/windows/BUILD.md)。 |
+| 嘉立创 EDA 专业版用户 | **原生扩展 v0.3.1**：客户端内只读检查当前 PCB / 物料一致性，点击问题定位器件 | 附件 SHA256 `762a535fdf5627d1ee16184504091306c66eff1f6874424873af91b299165f39`；**已随 `competition-rc1` Pre-release 提供**；详见[安装指南](docs/final/extension/INSTALL_GUIDE.md)（含本地构建）。 |
 | AI / 开发者 / CI | **Python CLI + MCP + Studio**：`pip install .`，13 个只读 MCP 工具，退出码接 CI | 当前即可从本源码使用，见下方 3 分钟体验。 |
 
-> 本版本已创建 GitHub Release；扩展广场是否上架以发布说明为准。请始终用 SHA256 核对下载文件。
+> CC1 已作为 GitHub Pre-release 发布；扩展广场是否上架以发布说明为准。请始终用 SHA256 核对下载文件。
 
 ![Windows 便携版中文首页：打开工程、双版本比较、运行设计测试与三个内置案例](docs/final/assets/candidate-home.png)
 
@@ -127,7 +131,7 @@ python -m venv .venv
 | **③ 假修复拦截** | `.\.venv\Scripts\eprj3-doctor.exe test ..\rc3-demo\after-deleted --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json`；基线篡改反例见快速开始 | 删 R4 → 退出码 **1**（`no_new_findings` FAIL）；篡改基线 → **ERROR 退出码 2** 阻断 |
 
 > 案例①的物料权威数据来自立创商城公开产品页 C23186 / C23189 / C25804，快照包含查询时间与内容哈希，判定过程不联网。
-> 案例②的 1.2 mm 是最小演示数值；历史四层工程 `prompt-badge-4layer` 的 2.0 mm / 40 倍是另一套板卡与数据，两者不混用。**该四层工程的布局截图因上游许可不明确已从第二轮公开候选移除。** 完整命令见[快速开始](docs/final/quickstart/QUICKSTART.md)，时间有限可看[评委三分钟指南](docs/final/judges/JUDGES_3MIN.md)。
+> 案例②的 1.2 mm 是最小演示数值；历史四层工程 `prompt-badge-4layer` 的 2.0 mm / 40 倍是另一套板卡与数据，两者不混用。**该四层工程的布局截图因上游许可不明确已从公开材料中移除。** 完整命令见[快速开始](docs/final/quickstart/QUICKSTART.md)，时间有限可看[评委三分钟指南](docs/final/judges/JUDGES_3MIN.md)。
 >
 > **假修复口径**：Windows 内置「AI 假修复」案例覆盖删除器件 → FAIL、关闭依赖规则 → INCONCLUSIVE、未经授权移动器件 → FAIL；**完整外部锚保护下的基线篡改 → ERROR 退出码 2 是单独的受控测试**（见快速开始 4.3），不在 Windows 内置三反例中。
 
@@ -190,7 +194,7 @@ pwsh -File packaging\windows\build.ps1 -BuildTag competition-candidate-1
 
 ### 嘉立创 EDA 原生扩展
 
-发布后提供 `eprj3-doctor_v0.3.1.eext` 附件；本地构建在 `extensions/lceda` 执行 `npm install && npm run build`（Node ≥ 20.17.0）。客户端内通过「高级 → 扩展管理器 → 导入」安装，随后在已打开的 PCB 文档上运行检查。扩展是只读的 **TypeScript 轻量检查子集**，不包含完整 18 种断言与 v2 完整信任锚，不替代完整 Python 引擎与官方 DRC。详见[安装与使用](docs/final/extension/INSTALL_GUIDE.md)与[已知局限](docs/final/extension/KNOWN_LIMITATIONS.md)。
+`eprj3-doctor_v0.3.1.eext` 已随 `competition-rc1` Pre-release 提供；本地构建在 `extensions/lceda` 执行 `npm install && npm run build`（Node ≥ 20.17.0）。客户端内通过「高级 → 扩展管理器 → 导入」安装，随后在已打开的 PCB 文档上运行检查。扩展是只读的 **TypeScript 轻量检查子集**，不包含完整 18 种断言与 v2 完整信任锚，不替代完整 Python 引擎与官方 DRC。详见[安装与使用](docs/final/extension/INSTALL_GUIDE.md)与[已知局限](docs/final/extension/KNOWN_LIMITATIONS.md)。
 
 ## 核心能力
 
@@ -205,11 +209,7 @@ pwsh -File packaging\windows\build.ps1 -BuildTag competition-candidate-1
 
 ## 架构与技术边界
 
-![架构示意图：三入口共用确定性内核](docs/final/assets/architecture.svg)
-
-*架构示意图（自绘，非软件截图）。*
-
-三个入口共用确定性内核：Windows 便携版提供本地桌面工作台，Python CLI/MCP 面向自动化与 AI 宿主，嘉立创 EDA 扩展提供编辑器内的只读轻量检查。三者互不冒充：扩展不包含完整 18 种断言与 v2 完整信任锚，尚未与便携版/CLI 完整联动。
+Windows 工作台和 Python CLI/MCP 使用确定性核心；EDA 原生扩展在编辑器内执行 TypeScript 轻量检查子集。
 
 **离线静态预检查不替代投板前完整官方 DRC 与制造商审查**；不保证完整电气正确性，不做完整电路仿真，仅支持已验证的嘉立创 EDA 专业版 V3 文件夹工程（`.eprj3`）。完整清单见[已知局限](docs/rc3/KNOWN_LIMITATIONS.md)。
 
@@ -231,8 +231,8 @@ pwsh -File packaging\windows\build.ps1 -BuildTag competition-candidate-1
 - 器件外形为焊盘推导包围盒，不是精确装配外形；曲线板框 → INCONCLUSIVE；铺铜与完整引脚级网表映射未覆盖。
 - 采购权威判定首版仅覆盖冻结快照内 3 条贴片电阻（C23186 / C23189 / C25804）；其余「待核实」，不猜测电气参数。
 - 扩展为 TypeScript 轻量检查子集，仅覆盖部分规则，不包含完整 18 种断言与 v2 完整信任锚；Windows 便携版与扩展的完整端到端联动未发布。
-- 多模型兼容性的最终版实测未运行；历史 RC2（6 厂商 / 7 模型 / 26 组）与 RC3（3 厂商 / 3 模型 / 12 组）仅是历史版本结果。
-- 历史口径（与 `docs/compat-manifest.json` 一致）：RC2 历史基线共 6 家厂商 / 7 个模型 / 26 组运行（24 组共同基准 + 2 组额外模型补充）；这些历史结果不计入当前公开发行候选。
+- 最终版多厂商实测进行中，历史记录不计入。
+- 历史口径（与 `docs/compat-manifest.json` 一致）：RC2 历史基线共 6 家厂商 / 7 个模型 / 26 组运行（24 组共同基准 + 2 组额外模型补充）；这些历史结果仅适用于当时版本，不计入当前版本。
 - 干净 Windows 10/11 虚拟机端到端实测未完成；既有 74 项回归在本机 WebView2 环境运行。
 - 项目没有承诺完整电路仿真，也没有把展示材料宣称为可复刻全部十组 Project REAL 实验的数据包；公开资料只包含可合法分发的报告、来源索引与获取方法。
 
