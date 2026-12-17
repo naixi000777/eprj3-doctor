@@ -4,7 +4,7 @@
 
 ## 1. 结论摘要
 
-**按核心兼容口径，7 家厂商、各 1 个模型、每家 4 个固定样例，共 28/28 次调用完成并达到核心通过。** 同版本（v0.3.1）、同样例、同温度（`0`）、同一套 Doctor 请求构造；返回的模型 ID 与请求 ID 逐项一致。
+**按核心兼容口径，7 家厂商、各 1 个模型、每家 4 个固定样例，共 28/28 次调用完成并达到核心通过。** 最终 28 次全部使用同版本（v0.3.1）、同组样例、同一温度（`0`）、同一 240 秒超时预算、同一套 Doctor 请求构造；模型是请求体中唯一的变量，返回的模型 ID 与请求 ID 逐项一致。
 
 这表示「产品能拿到正常、非空、与静态报告核心事实一致的最终答复」，**不表示 28 份回答零瑕疵、可绕过人工复核或可直接执行其通用工艺数字**。人工抽查发现若干模型把推测性根因写得过强、通用工艺口诀不属于报告事实或个别计数笔误；全部详见逐厂商质量备注和 [summary.json](model-runs-v0.3.1/summary.json)。若按更严格的「零推测、零笔误、零通用数值建议」标准，通过数会低于此核心数。
 
@@ -13,15 +13,18 @@
 | 实际完成四例的厂商 / 所选模型 | **7 / 7** | [summary.json](model-runs-v0.3.1/summary.json) `vendors[].runs[]` |
 | 正常结束（`finish_reason=stop`）且返回模型与请求一致的调用 | **28 / 28** | 各日志 `response_body.choices[0]`、`response_body.model` |
 | 静态报告与预期样例完全一致（退出码、error/warning、规则集、`FULL`） | **28 / 28** | 各 `--ai-log` 的 `summary`、`request_body` 及原始报告 |
-| 核心内容核验通过 | **28 / 28** | 预期规则/对象/结论、标识符事实检查、质量备注 |
-可机读逐次回执在 [docs/model-runs-v0.3.1](model-runs-v0.3.1/)：28 份脱敏 `--ai-log` 原样保存请求体、响应体、请求 ID、usage、结束原因；[SHA256SUMS.txt](model-runs-v0.3.1/SHA256SUMS.txt) 锁定清单。凭据只从运行时输入进入子进程环境，未写入日志或仓库；对归档做了通用密钥模式扫描，零命中。
+| 核心内容核验通过 | **28 / 28** | 预期规则/对象/结论、标识符事实检查、人工复核质量备注 |
+| 保存的最终原始回复 | **28 / 28** | [responses/](model-runs-v0.3.1/responses/)，逐字节取自 `choices[0].message.content` |
+| 接口实际返回 `reasoning` 文本 | **8 / 28** | DeepSeek 4 份、MiniMax 4 份；[reasoning/](model-runs-v0.3.1/reasoning/)，其余未返回该字段 |
+
+可机读逐次回执在 [docs/model-runs-v0.3.1](model-runs-v0.3.1/)：28 份脱敏 `--ai-log` 保存请求体、完整响应体、请求 ID、usage、结束原因；28 份独立最终回复与 8 份接口实际返回的推理文本按原文字节保存；[summary.json](model-runs-v0.3.1/summary.json) 索引及 [SHA256SUMS.txt](model-runs-v0.3.1/SHA256SUMS.txt) 对 65 个文件锁定哈希。凭据只从运行时输入进入子进程环境，未写入日志或仓库；归档密钥模式扫描零命中。
 
 ## 2. 身份、配置与判定口径
 
 - **工具与版本：** 发布 wheel `eprj3_doctor-0.3.1-py3-none-any.whl`，SHA-256 `2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047`，安装于隔离环境；执行 `eprj3-doctor check ... --ai-report`。版本字符串与报告均由该 v0.3.1 CLI 实际产生，未用开发工作树的新模型代码替换。
 - **接口配置：** 本轮使用 OpenAI 兼容端点 `https://uuapi.io/v1/chat/completions`；模型名与版本按请求体和响应体的记录值核对，逐调用保持一致。
-- **固定参数：** `EPRJ3_AI_TEMPERATURE=0`、`--ai-report`、`--format json --no-color`；Doctor v0.3.1 的请求体只发送 `model/messages/temperature`，**不发送 `max_tokens`**。Claude 组使用 `--ai-timeout 90`，其余组为 `240`。每组每例各调用一次；温度 0 也不保证不同时间逐字相同，故保存原始回执而不是仅存转述。
-- **计入标准（核心 PASS）：** ① AI 请求无错误、返回非空最终 `content`、`finish_reason=stop`；② 请求模型 == 响应返回模型 == 计划模型；③ CLI 静态结果符合预期退出码、计数、规则集与 `coverage_status=FULL`；④ 回答正确识别应报规则与关键对象，不把应报问题说成无问题，未把推测当作确定根因写进核心结论；⑤ 回答中位号/网络样 token、16 位十六进制对象 ID 能在本轮报告或其明确举例上下文中溯源，预期规则 ID 覆盖率通过；⑥ 人工抽查核心结论与严重质量备注。轻微笔误/超范围建议不改变核心结论时记为质量备注，不宣称零瑕疵。
+- **固定参数：** `EPRJ3_AI_TEMPERATURE=0`、`--ai-report`、`--format json --no-color`、`--ai-timeout 240`；Doctor v0.3.1 的请求体只发送 `model/messages/temperature`，**不发送 `max_tokens`**。模型名是各厂商组的自变量，其余请求字段、样例内容和调用参数相同；每组每例各调用一次，保存原始回执而不是仅存转述。
+- **计入标准（核心 PASS）：** ① AI 请求无错误、返回非空最终 `content`、`finish_reason=stop`；② 请求模型 == 响应返回模型 == 计划模型；③ CLI 静态结果符合预期退出码、计数、规则集与 `coverage_status=FULL`；④ 回答正确识别应报规则与关键对象，不把应报问题说成无问题；⑤ 回答中位号/网络样 token、16 位十六进制对象 ID 能在本轮报告或其明确举例上下文中溯源，预期规则 ID 覆盖率通过；⑥ 人工抽查核心结论与质量备注。自动标识符扫描有两处把通用建议误判为引用（Anthropic 的 `GND/VCC` 通用示例、段落编号 `B1/B2`），保留原始判定并在 summary 的 `fact_check_manual_adjudication` 说明人工复核依据；质量瑕疵逐项披露，不宣称零瑕疵。
 
 ## 3. 同一组测试样例与预期结果
 
@@ -34,7 +37,16 @@
 | 原生最小例 `client-native-minimal` | 混合 error 与 warning、未知板框 | **1** | **5 / 1 / 0** | `E001`×4、`E002`×1、`W003`×1 | 分清五 error/一 warning 和三类规则；不把未执行检查说成全部通过 |
 | 丝印压焊盘 `silk-over-pad` | 查 warning 语义与定位 | **0** | **0 / 1 / 0** | `W001` | 识别唯一 warning：C1 丝印压到焊盘 C1:1；不是 error，也不是零问题；不凭报告给封装或精确工艺阈值 |
 
-四例静态基线对全部 28 次成功调用均保持 `FULL`。下表的字数为接口响应给出的最终 `content` 字符数；完整原文在每份回执的 `response_body.choices[0].message.content`。
+**同条件核对：** 对每份 `request_body.messages` 做规范化 JSON 的 SHA-256，同一 fixture 下七家厂商的哈希完全相同，证明模型看到的 system+user 提示与报告内容一致；规范为 `ensure_ascii=False, sort_keys=True, separators=(",", ":")`。每组请求键集合均为 `messages/model/temperature`，温度均 `0`，`max_tokens` 均未发送，超时预算均 240 秒，接口地址与协议一致。
+
+| 固定样例 | 七家厂商共同的 `messages` SHA-256 |
+|---|---|
+| `good-board` | `8732ce94f010e4706d84a0ad562c265d04227465176028e987e91abfeddbff71` |
+| `sch-pcb-mismatch` | `84a6b149824ee89840b9b29f2d7f9f262bf6b746367378e22a0dd1f6c90fb52f` |
+| `client-native-minimal` | `653dfa49c4b6db3b7fe6cb5d2f90266fdc845c9db5f53ad018c8875248be80b4` |
+| `silk-over-pad` | `208eb4ef0fe2139019d40add778baea42f5aaa431a69883cc101255b1268da15` |
+
+四例静态基线对全部 28 次成功调用均保持 `FULL`。下表字数为接口响应给出的最终 `content` 字符数；原始正文另存于 `responses/`，每份回执的完整响应体仍在 `logs/`。
 
 ## 4. 逐厂商一组：模型、命令、预期与实测
 
@@ -156,28 +168,35 @@ foreach ($fx in "good-board","sch-pcb-mismatch","client-native-minimal","silk-ov
 
 - **模型 / 版本（请求与返回一致）：** `claude-sonnet-4-5-20250929`。
 - **测试样例：** 四个固定样例。
-- **运行命令（实际用 90 秒预算，较大预算可按部署需要上调）：**
+- **运行命令（与其他六组相同的 240 秒预算）：**
 
 ```powershell
 $model = "claude-sonnet-4-5-20250929"
 foreach ($fx in "good-board","sch-pcb-mismatch","client-native-minimal","silk-over-pad") {
   eprj3-doctor check "tests\fixtures\$fx\project" --format json --no-color --ai-report `
-    --ai-model $model --ai-api-base "https://uuapi.io/v1" --ai-timeout 90 `
+    --ai-model $model --ai-api-base "https://uuapi.io/v1" --ai-timeout 240 `
     --ai-log "compat-receipts\anthropic-$fx.json"
 }
 ```
 
 - **预期结果：** 同第 3 节四例。
-- **实测结果：** 核心 **4/4 PASS**，但延迟明显高于其他组。实际单次墙钟约 **39.95 / 66.80 / 89.06 / 59.51 秒**（好板/失配/混合/丝印），全部最终 `stop`、无重试，其中混合样例距 90 秒预算仅约 0.94 秒；生产使用应留更大超时余量。四例静态结果一致，回答长度 2,147 / 2,571 / 3,957 / 2,574 字。
-- **质量备注（本组最需谨慎）：** 形式兼容与核心提取通过，不代表建议全部严谨。失配例把“同一器件被单边改名”写成“强烈信号/高概率”，超出静态报告能证明的范围（虽又提示需核对属性）；混合例推断两个悬空引脚“应挂 GND/VCC（或反之）”、推测删除器件同步后单端网络会消除，缺证据且可能误导修复；丝印例写“工程整体可提交制造”，与本项目把 warning 视为导出前阻断的口径不一致，还给出未经报告/本轮实测支持的精确字高、净空/孔径等通用数字。**这些只能作为模型质量风险与待人工核对的说法，不能照单执行；较严格的内容标准可把本组计为部分通过。** 核心 4/4 的计数仅按第 2 节已声明 rubric。
+- **实测结果：** 核心 **4/4 PASS**。统一 240 秒预算后实际单次墙钟约 **41.05 / 58.17 / 90.42 / 48.84 秒**（好板/失配/混合/丝印），比另外六组慢，但均正常返回且有余量；全部最终 `stop`、无重试。四例静态结果一致，回答长度 2,393 / 2,667 / 3,664 / 2,291 字。
+- **质量备注（本组最需谨慎）：** 形式兼容与核心提取通过，不代表建议全部严谨。`good-board` 把有限规则通过扩张为网表同步、工厂孔环要求、生产就绪度高等结论；失配例把 PCB 侧手改位号称“最可能的根因”、总结称“高度疑似同一器件”，超出静态报告能证明的范围（原文也要求先核对器件属性）；混合例列出两种待核实可能，较克制，但“形态上很像连接器/测试点”、部分快捷键及删除焊盘建议仍属推断；丝印例把 `passed:true` 写成其他规则均合格、猜测 0402/0603 封装，并给出未经报告支持的净空、字高、笔宽等精确数值。**这些只能作为模型质量备注，不能照单执行；较严格的内容标准可把本组计为部分通过。** 核心 4/4 的计数仅按第 2 节已声明口径。
 
-## 5. 逐次回执与怎样核查
+## 5. 测试日志、原始回复与推理记录
 
-[summary.json](model-runs-v0.3.1/summary.json) 为机器可读台账，含每次请求时间、请求 ID、返回模型、结束原因、usage、字符数、请求/回答哈希、静态退出与规则集、AI调用/事实核验/总体结果及质量备注。原始日志保持 v0.3.1 `--ai-log` 结构，可直接检查：
+完整过程与读取方式见[实测过程与原始材料说明](model-runs-v0.3.1/PROCESS.md)。核心材料分四层：
 
-- `request_body.model/messages/temperature`：真实发送的提示、报告内容、模型与温度；可重算 `request_sha256`。
-- `response_body.model/id/choices[0].finish_reason/usage`：不是手写转述；最终正文在 `response_body.choices[0].message.content`，哈希为 `response_sha256`。
-- 用 `SHA256SUMS.txt` 逐文件核对 28 份日志与 summary。日志中的原始报告文字包含反斜杠等转义是 JSON 正常编码；密钥扫描零命中。
+| 材料 | 位置 | 内容 |
+|---|---|---|
+| 原始测试日志（28） | [logs/](model-runs-v0.3.1/logs/) | v0.3.1 `--ai-log`：实际请求体与完整响应体，保留模型、请求 ID、结束原因、usage、错误/思考 token 计数 |
+| 原始最终回复（28） | [responses/](model-runs-v0.3.1/responses/) | 逐字节保存 `choices[0].message.content`，不是摘要或重写；每份哈希与 summary 的 `response_sha256` 一致 |
+| 接口返回的推理文本（8） | [reasoning/](model-runs-v0.3.1/reasoning/) | 仅保存响应实际出现的 `reasoning_content` 原文：DeepSeek 四例、MiniMax 四例；DeepSeek 的结构化 `reasoning_details` 完整保留在原始日志 |
+| 索引与清单 | [summary.json](model-runs-v0.3.1/summary.json)、[SHA256SUMS.txt](model-runs-v0.3.1/SHA256SUMS.txt) | 每次调用的时间、耗时、返回模型、usage、请求/提示/回复/推理哈希、文件位置、判定与质量备注；哈希锁定 65 个文件 |
+
+**推理记录的覆盖边界：** “推理过程”只收录模型接口实际返回、随响应落盘的文本，不补写、不推测模型内部思路。DeepSeek 的 `reasoning_content`/`reasoning` 在四例非空（878 / 1,485 / 8,296 / 2,615 字符），并有结构化 `reasoning_details`；MiniMax 的 `reasoning_content` 四例均出现但长短差异大（278 / 2,811 / 17 / 428 字符，混合例仅“Provide analysis.”）。OpenAI 与 Anthropic 的 usage 报告了 `reasoning_tokens`，但消息体没有推理正文；GLM、Kimi、Gemini 的消息体既无推理正文字段也无单独 reasoning token 计数。故 16/28 次有推理 token 计数（其中仅 8 次附正文），另 12 次只有最终回复。不能把 token 数当推理过程，也不能从最终答案反推隐藏思维链。
+
+**逐文件核查：** `request_body.model/messages/temperature` 可重算 `request_sha256` 与 `messages_sha256`；`response_body.model/id/choices[0].finish_reason/usage` 是实际响应；`responses/` 与 `reasoning/` 文件字节哈希分别对应 `response_sha256`、`reasoning_text_sha256`。`SHA256SUMS.txt` 可用 `Get-FileHash` 或 `sha256sum` 验证。日志中的反斜杠是 JSON 正常转义；密钥扫描零命中。
 
 **独立复跑注意：** ① 复跑需自行配置可用的 OpenAI 兼容端点、凭据及对应模型 ID；本文命令中的地址与模型名只是本轮配置，其他端点的可用性需另行确认。② 本文不复用历史归档脚本中的旧模型集合，改为按上表模型逐例调用。③ 本文只保存 usage，未作账单凭证；重复实验会产生新费用。④ 内容核验基于本轮报告的自动检查加人工抽查，不是对所有可能回答的保证。
 

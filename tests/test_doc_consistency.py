@@ -129,14 +129,20 @@ class DocCountConsistencyTest(unittest.TestCase):
 
         doc = CURRENT_MODEL_DOC.read_text(encoding="utf-8")
         summary = json.loads(CURRENT_MODEL_SUMMARY.read_text(encoding="utf-8"))
+        self.assertEqual(summary["schema_version"], 2)
         self.assertEqual(summary["tool"]["version"], "0.3.1")
         self.assertEqual(summary["tool"]["wheel_sha256"], "2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047")
         self.assertEqual(summary["channel"]["base"], "https://uuapi.io/v1")
         self.assertEqual(summary["channel"]["protocol"], "OpenAI-compatible /chat/completions")
         self.assertEqual(summary["settings"]["temperature"], 0)
+        self.assertEqual(summary["settings"]["ai_timeout_seconds"], 240)
+        self.assertEqual(summary["settings"]["doctor_request_keys"], ["messages", "model", "temperature"])
         self.assertFalse(summary["settings"]["max_tokens_sent_by_doctor"])
         self.assertEqual(len(summary["vendors"]), 7)
-        self.assertEqual(summary["totals"], {"vendors_with_four_core_passes": 7, "vendors_listed": 7, "runs_recorded": 28, "runs_core_pass": 28})
+        self.assertEqual(summary["totals"], {
+            "vendors_with_four_core_passes": 7, "vendors_listed": 7, "runs_recorded": 28, "runs_core_pass": 28,
+            "responses_saved": 28, "reasoning_texts_returned": 8, "runs_with_reasoning_token_count": 16,
+        })
         self.assertEqual(len({v["model"] for v in summary["vendors"]}), 7)
         root = CURRENT_MODEL_SUMMARY.parent
         checked = 0
@@ -144,8 +150,14 @@ class DocCountConsistencyTest(unittest.TestCase):
             digest, rel = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((root / rel).read_bytes()).hexdigest(), digest, rel)
             checked += 1
-        self.assertEqual(checked, 29)  # 28 raw AI logs + summary.json; manifest itself is not self-hashed.
+        # 28 raw AI logs + 28 byte-exact final responses + 8 returned reasoning texts + summary.json.
+        self.assertEqual(checked, 65)
+        self.assertEqual(len(list((root / "responses").iterdir())), 28)
+        self.assertEqual(len(list((root / "reasoning").iterdir())), 8)
         notes = []
+        prompts_by_fixture = {}
+        reasoning_texts = 0
+        reasoning_counts = 0
         for v in summary["vendors"]:
             self.assertTrue(v["complete"], v["vendor"])
             self.assertEqual(v["core_tests_passed"], 4)
@@ -157,20 +169,75 @@ class DocCountConsistencyTest(unittest.TestCase):
                 self.assertEqual(r["finish_reason"], "stop")
                 self.assertEqual(r["observed_static_exit"], r["expected_static_exit"])
                 self.assertEqual(r["coverage_status"], "FULL")
+                self.assertEqual(r["ai_timeout_seconds"], 240)
+                self.assertEqual(r["request_keys"], ["messages", "model", "temperature"])
+                self.assertEqual(r["temperature"], 0)
+                self.assertFalse(r["max_tokens_sent_by_doctor"])
+                self.assertTrue(r["requested_at_utc"] and r["request_id"] and r["elapsed_seconds"] > 0)
                 self.assertTrue((root / r["raw_log"]).is_file())
                 log = json.loads((root / r["raw_log"]).read_text(encoding="utf-8"))
+                body = log["request_body"]
+                self.assertEqual(sorted(body.keys()), ["messages", "model", "temperature"])
+                self.assertEqual(body["model"], v["model"])
+                self.assertEqual(log["model"], v["model"])
+                self.assertEqual(body["temperature"], 0)
+                messages_bytes = json.dumps(body["messages"], ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+                self.assertEqual(hashlib.sha256(messages_bytes).hexdigest(), r["messages_sha256"])
+                self.assertEqual(summary["prompt_sha256_per_fixture"][r["fixture"]], r["messages_sha256"])
+                prompts_by_fixture.setdefault(r["fixture"], set()).add(r["messages_sha256"])
                 rb = log["response_body"]
                 self.assertEqual(rb["model"], v["model"])
                 self.assertEqual(rb["choices"][0]["finish_reason"], "stop")
-                content = rb["choices"][0]["message"]["content"]
+                self.assertEqual(r["request_id"], rb["id"])
+                self.assertEqual(r["usage"], rb["usage"])
+                message_obj = rb["choices"][0]["message"]
+                content = message_obj["content"]
                 self.assertEqual(hashlib.sha256(content.encode("utf-8")).hexdigest(), r["response_sha256"])
+                self.assertEqual((root / r["response_file"]).read_bytes(), content.encode("utf-8"))
+                expected_reasoning = v["vendor"] in ("DeepSeek", "MiniMax")
+                self.assertEqual(r["reasoning_text_available"], expected_reasoning)
+                self.assertEqual(sorted(message_obj.keys()), r["response_message_fields"])
+                if expected_reasoning:
+                    reasoning_texts += 1
+                    field = r["reasoning_text_field"]
+                    self.assertIn(field, ("reasoning_content", "reasoning"))
+                    reasoning = message_obj[field]
+                    self.assertIsInstance(reasoning, str)
+                    self.assertTrue(reasoning.strip())
+                    self.assertEqual(r["reasoning_text_chars"], len(reasoning))
+                    self.assertEqual(r["reasoning_text_sha256"], hashlib.sha256(reasoning.encode("utf-8")).hexdigest())
+                    self.assertEqual((root / r["reasoning_file"]).read_bytes(), reasoning.encode("utf-8"))
+                    if v["vendor"] == "DeepSeek":
+                        self.assertEqual(message_obj["reasoning"], reasoning)
+                        self.assertIn("reasoning.text", r["reasoning_details_types_returned"])
+                else:
+                    self.assertIsNone(r["reasoning_text_field"])
+                    self.assertEqual(r["reasoning_text_chars"], 0)
+                    self.assertIsNone(r["reasoning_text_sha256"])
+                    self.assertIsNone(r["reasoning_file"])
+                    self.assertNotIn("reasoning_content", message_obj)
+                if r["reasoning_tokens_reported"] is not None:
+                    reasoning_counts += 1
+                    details = rb["usage"].get("completion_tokens_details") or {}
+                    self.assertEqual(r["reasoning_tokens_reported"], details.get("reasoning_tokens"))
+                if v["vendor"] in ("OpenAI", "Anthropic"):
+                    self.assertIsNotNone(r["reasoning_tokens_reported"])
+                if v["vendor"] in ("智谱 GLM", "Moonshot Kimi", "Google"):
+                    self.assertIsNone(r["reasoning_tokens_reported"])
                 if r["quality_note"] and "未见" not in r["quality_note"] and "未发现" not in r["quality_note"]:
                     notes.append((v["vendor"], r["fixture"], r["quality_note"]))
+        self.assertEqual(reasoning_texts, 8)
+        self.assertEqual(reasoning_counts, 16)
+        self.assertEqual(len(prompts_by_fixture), 4)
+        self.assertTrue(all(len(h) == 1 for h in prompts_by_fixture.values()))
         self.assertGreaterEqual(len(notes), 8)
         for model in ("deepseek-v4.1-flash-1214", "glm-5.4", "kimi-k3.1-pro", "minimax-m4", "gpt-5.6", "gemini-3.6-flash", "claude-sonnet-4-5-20250929"):
             self.assertIn(model, doc)
-        for phrase in ("89.06", "较严格的内容标准可把本组计为部分通过", "逐厂商质量备注"):
+        process = (root / "PROCESS.md").read_text(encoding="utf-8")
+        for phrase in ("41.05 / 58.17 / 90.42 / 48.84", "较严格的内容标准可把本组计为部分通过", "逐厂商质量备注", "原始最终回复", "实际返回 `reasoning`"):
             self.assertIn(phrase, doc)
+        for phrase in ("相同测试条件", "执行与核验过程", "逐次过程台账", "原始回复与推理字段覆盖", "28 次", "8/28", "16/28"):
+            self.assertIn(phrase, process)
         for removed in ("第三方网关", "官方直连", "厂商官方认证", "通道探测", "型号切换", "换渠道", "Haiku", "240.49"):
             self.assertNotIn(removed, doc)
 

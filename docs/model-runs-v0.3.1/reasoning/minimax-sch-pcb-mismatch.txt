@@ -1,0 +1,27 @@
+The report shows two E005 findings: C99 extra in PCB, C3 missing in PCB. Both likely the same root cause: a device was renamed/replaced (e.g., C3 renamed to C99 during update from PCB, or footprint swapped). Note coordinates: C99 in PCB at (29.972, 13.208) mm; C3 in schematic at (350.52, 218.44) mm. These are different coordinate spaces (schematic page coordinate vs board coordinate), so cannot compare positions. But the hypothesis: a capacitor was changed in schematic (designator C3 -> C99) but PCB not updated, or PCB was imported with C99 while schematic still says C3.
+
+Also, the report shows E002 "位号重复/缺失" enabled but no finding — no duplicate.
+
+Let me write root cause analysis and fix list. Careful not to fabricate net names or parts. I can mention checking schematic variant (Schematic1.evar) since it's listed.
+
+Also note both are E005 error, same rule, likely a pair from one single rename operation. Note component_id differ (each element has its own id), so can't conclude they're the same physical part from the report. But plausible.
+
+I'll present with uncertainty markers.
+
+Fix steps: In EDA 专业版, open PCB1.epcb2, use "更新 PCB" / "从原理图更新" (Update PCB from schematic) which detects extra components (C99) and offers to remove them, and adds missing C3 (needs footprint assignment). Steps:
+1. Open sch/Schematic1/P1.esch2, locate C3 at line 531, verify its封装 (footprint) is not empty, verify attribute/designator.
+2. Check Schematic1.evar variant whether C3 is variant-specific (unfitted) — if C3 in variant is set to 不装配/未安装, the consistency engine may not map it; check.
+3. Do 更新PCB (Design > Update PCB from Schematic), which will list "Add C3" and "Delete C99".
+4. Alternatively if C99 was intended to be C3 (i.e., schematic designator renamed C3→C99), instead rename PCB C99 back to C3 and then update.
+5. Verify C3's footprint exists; if E003-style footprint missing, assign package.
+6. Re-run DFM check.
+
+Also mention C99 position near board origin corner (29.97,13.21 mm) — could be leftover from prior manual placement; but the location isn't necessarily suspicious. I should not fabricate. I can say C99 is in PCB at that coordinate, and it's not in schematic — could be leftover from deleted schematic symbol or leftover placement.
+
+Also note net_name null in both findings, so consistency check is designator-level only; cannot confirm connectivity.
+
+Priority: both error. Order: Which first? If we blindly "update PCB from schematic", C99 gets deleted — fine. But if the intent was actually renaming, deleting loses work. So first do confirmation step, then fix. I'll rank P0 = 定位确认 (no fabrication), P1 = 修复 C3 缺失, P2 = 处理 C99 多余, then verify.
+
+Actually the two are likely one root cause. I'll present a single root cause with two branches.
+
+Let me write in Chinese, structured.

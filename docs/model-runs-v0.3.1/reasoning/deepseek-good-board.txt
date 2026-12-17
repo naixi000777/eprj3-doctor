@@ -1,0 +1,12 @@
+The report shows zero findings, passed true. So I must state the check passed, and only give generic DFM advice without fabricating specific components. I can reference the工程摘要 (one schematic page, one config, one variant, one PCB, no panels) — that's from the report, so allowed. Rule catalog is also from the report; I can mention which rules were enabled and thus covered, and note W005 is disabled (info-level test point coverage not executed) — that's traceable to the report.
+
+Structure:
+1. 结论：体检通过
+2. 报告可溯源信息梳理（工程结构、规则执行覆盖面）
+3. 根因分析 (无问题，所以说明为何无问题：0 findings; also note the caveat: W005 disabled so test point coverage not evaluated; panel empty)
+4. 修复清单：无 error/warning，无需修复；仅通用DFM建议（不得虚构具体器件）
+5. 复检建议
+
+Careful: must not fabricate. Generic advice should be phrased as general practice, applicable to any board, not claiming specific issues in this design.
+
+Let me write.

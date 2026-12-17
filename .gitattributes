@@ -7,6 +7,9 @@
 tests/fixtures/** binary
 docs/eda-evidence/** binary
 docs/ai-runs/** binary
+# 模型原始回复与接口返回的 reasoning 文本按响应字节原样保存；行尾空格也是原始内容。
+docs/model-runs-v0.3.1/responses/** binary
+docs/model-runs-v0.3.1/reasoning/** binary
 docs/verify-evidence/** binary
 docs/closed-loop/** binary
 docs/rc2-drc-crosscheck/** binary
