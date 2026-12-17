@@ -538,7 +538,13 @@ class PackagingHardeningTest(unittest.TestCase):
             raise check_toolchain.importlib.metadata.PackageNotFoundError(name)
 
         with mock.patch.object(check_toolchain.importlib.metadata, "version", side_effect=fake_version):
-            self.assertEqual(check_toolchain.check_installed(), [])
+            installed_errors = check_toolchain.check_installed()
+            if sys.version.split()[0] == expected_python:
+                self.assertEqual(installed_errors, [])
+            else:
+                # check_installed 复验 Python；非打包 CI 解释器应只报该版本约束。
+                self.assertTrue(installed_errors)
+                self.assertTrue(all("Python version" in e and "!= pinned" in e for e in installed_errors))
             with mock.patch.object(check_toolchain.importlib.metadata, "version", return_value="0.0.0"):
                 errors = check_toolchain.check_installed()
                 self.assertTrue(any("!= pinned" in e for e in errors))
