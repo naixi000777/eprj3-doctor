@@ -1,6 +1,6 @@
 # 已验收行为核对表（v0.3.1）
 
-> **历史口径（整改后）：** 下表 22/22、33/33 等为旧 v0.3.1 项目方历史核对记录，不是本次文档代理重跑，也不代表 v0.3.2 新候选。扩展代理报告 v0.3.2 候选 `npm run verify`：legacy 22/22、menu 26/26、browser 18/18 Chrome、mutation 4/4、关键 lint exit0、unittest6/6；这些是其报告值，文档代理只独立核包条目/哈希，未重跑 npm/浏览器/真实 EDA。FIX-20/21/38 修复以新代码与报告为准；**v0.3.2 真实 EDA 客户端复验尚未执行**，候选未发布。见[发布与证据状态](../../RELEASE_STATUS.md)。
+> **历史口径（发布回填）：** 下表 22/22、33/33 等为旧 v0.3.1 项目方历史核对，不是本次重跑或 v0.3.2 发布验证。**v0.3.2 已随 v0.2.0 unsigned Pre-release 发布**（Release digest `f0fa7dc0…bb1c38`）。扩展代理在洁净 HEAD `caa6932` 执行 `npm.cmd ci` exit0、`npm.cmd run verify` exit0：legacy22/22、fix-menu26/26（dist/index.js `b52a2d29…c286e7f0`）、Chrome iframe18/18（iframe/doctor.html `db522de7…ab6d9`）、mutation4/4（FIX-21变体21/26 exit1、FIX-20变体14/18 exit1）、lint exit0、根契约unittest6/6；这些为扩展代理报告值，文档代理未重跑 npm/Chrome/真实 EDA。重建把本地 ignored 包覆盖为新字节 SHA256 `4c6a8594…debd49bc`（同69,382 B，JSZip时间戳非确定性），上传附件仍是 `f0fa…`。**真实 EDA 客户端 v0.3.2 未复验**；扩展广场上架未宣称；FIX-20/21/38修复以新代码与报告为准。见[发布与证据状态](../../RELEASE_STATUS.md)。
 
 > 逐条核对必须维持的已验收行为在迁移后源码 / 测试中仍在，并附 独立环境复跑与独立验收证据。
 > 核对时间：2026-12-17（项目整合阶段，扩展整合核对）。

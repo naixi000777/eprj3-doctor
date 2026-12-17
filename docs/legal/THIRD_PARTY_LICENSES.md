@@ -1,6 +1,6 @@
 # 第三方许可、来源与再分发审计（整改后记录）
 
-> **状态口径：** 本页记录 CC1 历史发行时的审计事实及本次文档/来源整改结果；历史冻结附件未因本页改写。记录时修复源码已升 **0.2.0**、集成候选本地离线验证 PASS（867/865/2 skip）；Windows 两个 EXE 本地实构候选版本资源 0.2.0.0/0.2.0、仍 `NotSigned`；扩展本地候选 v0.3.2 已内嵌 Apache 原文/声明并自测。**全部尚未 commit/上传/发布；真实 EDA 客户端 v0.3.2、干净 Windows 虚拟机、模型/REAL 最终验收仍未完成**，见[当前发布与证据状态](../RELEASE_STATUS.md)。本页是工程审计，不是法律意见；权利方确认、法务意见与外部平台操作没有被本页代替。
+> **状态口径（发布回填）：** 本页记录 CC1 历史发行审计事实及整改结果；历史冻结附件未因本页改写。**v0.2.0 已作为 GitHub unsigned Pre-release 发布**（提交 `caa6932…`、annotated tag `v0.2.0`、Release id `486568183`）；实际发布资产/许可内嵌事实/验证见[当前发布与证据状态](../RELEASE_STATUS.md)。Windows 两 EXE 版本资源0.2.0.0/0.2.0、仍 `NotSigned`；扩展 v0.3.2 已上传并内嵌 Apache 原文/声明，洁净 HEAD 本地重建字节因 ZIP 时间戳非确定性另为 `4c6a…`（非上传附件）。**真实 EDA 客户端 v0.3.2、独立干净 Windows 虚拟机、0.2.0 模型/REAL 最终验收仍未完成；easyeda 示例许可与历史旗舰 PNG 未闭合**。本页是工程审计，不是法律意见；权利方确认、法务意见与外部平台操作没有被本页代替。
 > 实测来源、提交、文件哈希、修改声明与新包接口详见[第三方来源可核事实](THIRD_PARTY_PROVENANCE.md)。
 
 ## 1. 结论摘要与未决项
@@ -10,8 +10,8 @@
 | 项目自有代码与文档 | 根 `LICENSE`/扩展 `LICENSE`：MIT | 保留版权/许可；扩展中第三方模板按各自许可以下分列 |
 | `typec-breath-led` fixture | 作者 `linxi27667/agent-eda-flow` @ `fb441236815e7c0d1c26ed79307064250c25a8cc`，子目录 `examples/case1-555-typec-breath-led/board_eprj3`，MIT，Copyright (c) 2026 Jeason Liu | 已统一 NOTICE/说明的作者 URL、revision 与全文；旧 `easyeda/agent-eda-flow` 仅作更正说明 |
 | `eprj3-example` 及派生 fixture | 实际来自 `easyeda/easyeda-eprj3-format` `example/eprj3-example` @ `211ebee8cb269a7c7b05950e4f9f1d443b293859`；12/13 原始字节一致，一处 `DOCHEAD` 加 `"ticket":2` 并小写文件名 | **许可待权利方确认**：该 revision 无 LICENSE；不能把 `easyeda-format-skill` 的 MIT 套过来；已加 fixture NOTICE，不称已获许可/已清偿 |
-| EDA 扩展模板 `easyeda-api-sdk` | v1.6.32，Apache-2.0；初始化清单精确锚 `4a474e7299f604e636ec97c11627cd5b69bf64b3`，本地 `.sdk-manifest.json` 与该提交逐字节一致；最终修改 `build/utils.ts`、`build/packaged.ts`（均加声明） | 精确 Apache 原文已在仓库（SHA256 `4822eb00…622e4`）；**旧冻结 v0.3.1 未内嵌**；**新候选 v0.3.2 已本地构建**，ZIP 内嵌原文/声明并自测，尚未发布或真实 EDA 复验；候选事实见 §2.4 与[来源核对](THIRD_PARTY_PROVENANCE.md) §3.2 |
-| Windows 便携版依赖 | 历史冻结包内含第三方许可声明；新版本地构建候选（安全/打包代理报告版本资源0.2.0.0/0.2.0、NotSigned）仍须由 packaging 重新核验依赖许可清单；PyInstaller/Python/WebView 等见 §4 | 旧包文本保留；本地候选未签名、未上传正式 Release；不把旧包或本地候选当已发布修复版；正式发布所需许可文本/依赖声明按新包实际内容复核 |
+| EDA 扩展模板 `easyeda-api-sdk` | v1.6.32，Apache-2.0；初始化清单精确锚 `4a474e7299f604e636ec97c11627cd5b69bf64b3`，本地 `.sdk-manifest.json` 与该提交逐字节一致；最终修改 `build/utils.ts`、`build/packaged.ts`（均加声明） | 精确 Apache 原文已在仓库及**已发布 v0.3.2 包内**（SHA256 `4822eb00…622e4`）；**旧冻结 v0.3.1 未内嵌**；v0.3.2 已随 v0.2.0 Release 上传（API digest `f0fa7dc0…bb1c38`），洁净 HEAD 重建本地 ignored 新字节 `4c6a8594…debd49bc` 非上传资产；真实 EDA 客户端 v0.3.2 复验未执行；见 §2.4 与[来源核对](THIRD_PARTY_PROVENANCE.md) §3.2 |
+| Windows 便携版依赖 | 历史冻结包含旧声明；已发布 v0.2.0 Windows ZIP 由洁净 HEAD `caa6932…` 重建（`_build_info` dirty=false、两 EXE 版本资源0.2.0.0/0.2.0/产品名/公司正确、**NotSigned**；包内1230文件哈希/输入清单通过，仅当前CANDIDATE无PRE-INTEGRATION）；PyInstaller/Python/WebView 等见 §4及包内声明 | v0.2.0 ZIP 已上传 Release（SHA `c6a18232…beef6`），不是旧脏包；仍无有效签名，未做独立干净 Windows VM 最终验收；旧包文本保留历史；未把构建/包完整性通过扩称为全部法律/独立验收完成 |
 | P01 gps_tracker | 代码 Apache-2.0、硬件 CERN-OHL-S-2.0、文档 CC-BY-4.0 | 当前不分发原始/改版设计源；仅报告与事实引用，不触发强互惠再分发的判断由发布方/法务确认，不声称获法律放行 |
 | P02 STM32-Little-Key | MIT，Copyright (c) 2025-2026 LongGuann | 当前不分发设计源；若未来分发保留版权/许可 |
 | P03 esp32s3-usb-devboard | CERN-OHL-S-2.0 | 当前不分发改版设计源；未来分发须准备完整对应源等义务 |
@@ -21,7 +21,7 @@
 ### 1.1 当前开放的合规/分发事项
 
 1. **easyeda 示例许可**：需权利方澄清/授权，或由发布负责人决定用有明确许可的自研/合成 fixture 替换并重跑。文本更正和 NOTICE 不消除权利不确定性。
-2. **扩展新包许可传递与发布**：冻结 v0.3.1 既有 Release 的独立许可 companion 只作旧发布补救；新本地候选 v0.3.2 已由 extension-fixes 内嵌 Apache 原文（10,882 B、SHA 同上游）与声明并构建自测，文档代理已核 ZIP 条目/哈希。仍需 lead 实际纳入发布/平台分发及真实 EDA 客户端复验；未实际发布/复验前不称已上架或客户端已验证，旧 v0.3.1 不改称内嵌。
+2. **扩展新包许可传递与发布**：旧 v0.3.1 companion 只作旧发布补救。新 v0.3.2 已实际作为 v0.2.0 Release 附件发布（发布 digest `f0fa…1c38`），包内嵌 Apache 原文（10,882 B）与声明；洁净 HEAD 重跑 npm verify 通过、本地新字节 `4c6a…d49bc` 非上传资产。真实 EDA 客户端 v0.3.2 复验未执行，扩展广场上架未由本仓库宣称；旧 v0.3.1 不改称内嵌。
 3. **历史旗舰 PNG**：当前候选移除不等于历史归档清除；`rc3` 标签/旧归档/可能缓存的副本仍存在。是否取得授权或撤回/替换旧归档是 lead/权利方决策，本次无外部操作。
 4. **强互惠设计与商标说明性使用**：继续保守不分发 P01/P03 衍生设计源；精确边界如需法律定论由主办方/律师确认，不写“已获法务确认”。
 
@@ -48,7 +48,7 @@
 - 作者/来源：模板 `easyeda-api-sdk`（JLCEDA/EasyEDA，Apache-2.0）；扩展自有 `src/` 等为项目 MIT。
 - 模板清单生成锚与逐文件比较见 [第三方来源可核事实](THIRD_PARTY_PROVENANCE.md)。初始化清单的精确提交是 `4a474e7299f604e636ec97c11627cd5b69bf64b3`；审计时 HEAD `a74bb5bc2646dc3f9a43dd8f24c33937cf01a5f0`。最终本地 `build/`+`config/` 12 文件中 10 个与该 HEAD 字节一致，修改为 `build/utils.ts`（2,907 B、SHA256 `0af2c307…05d43f`：目录确保修复加顶部修改声明）与 `build/packaged.ts`（2,059 B、SHA256 `23db5356…8df3ec`：顶部声明加打包前必需许可/声明校验）。其中 4 个文件是较晚上游提交引入，不冒充初始模板所含；早期「仅 utils 2,620 B」记录已过时。
 - 精确 Apache 文本 `licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt` 为上游 LICENSE 原文（10,882 B、SHA256 `4822eb00dda345a406cc96b8dc352f5d851c5fb216c0fcc14190a107b56222e4`）。根独立的 `licenses/Apache-2.0.txt` 是 11,357 B 的标准附录版，不应把两者哈希混写。
-- 审计 HEAD 未发现上游 NOTICE；只对已查 revision 作事实陈述。保留版权、许可全文，对修改给予显著声明；新包自行携带许可文本，不靠外链/companion 替代。**本地候选 v0.3.2**（`extensions/lceda/build/dist/eprj3-doctor_v0.3.2.eext`，69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`）实测 16 文件+6 目录项，根含 `LICENSE` 与 `THIRD_PARTY_NOTICES.md`、`LICENSES/Apache-2.0.txt` 与上游原文逐字节一致；旧错误路径不在包内。`package.json`/`extension.json`/`package-lock.json` 版本均 0.3.2；扩展代理报告 `npm run verify` legacy22/22、menu26/26、browser18/18、mutation4/4 全绿及 unittest6/6（文档代理未重跑）。候选未上传 Release/扩展广场、真实 EDA 客户端 v0.3.2 复验未执行；旧线上 v0.3.1 附件未被本仓库撤回。
+- 审计 HEAD 未发现上游 NOTICE；只对已查 revision 作事实陈述。保留版权、许可全文，对修改给予显著声明；新包自行携带许可文本，不靠外链/companion 替代。**已发布 v0.3.2**（`eprj3-doctor_v0.3.2.eext`，69,382 B，**GitHub API digest `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`**）实测 16 文件+6 目录项，根含 `LICENSE` 与 `THIRD_PARTY_NOTICES.md`、`LICENSES/Apache-2.0.txt` 与上游原文逐字节一致；旧错误路径不在包内。**洁净 HEAD `caa6932` 重建**：`npm.cmd ci` exit0，`npm.cmd run verify` exit0（legacy22/22、fix-menu26/26、Chrome iframe18/18、mutation4/4：FIX-21变体21/26 exit1、FIX-20变体14/18 exit1；lint exit0、根契约unittest6/6，扩展代理报告、文档代理未重跑）；本地 ignored 新 `.eext` 同69,382 B、SHA256 `4c6a859403cac95ef0bbe0beccc50b032c3d43a28674737bc9653b67debd49bc`，JSZip 当前时间戳导致 ZIP 容器非字节可复现，**本地当前文件是 `4c6a…`，已上传 Release 附件是 `f0fa…`**。旧 v0.3.1 附件未撤；真实 EDA 客户端 v0.3.2 未复验，扩展广场上架未宣称。
 
 ### 2.5 历史冻结 Windows 包/构建依赖
 
@@ -79,11 +79,11 @@
 - `licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt`（上游扩展模板精确原文）
 - `licenses/Apache-2.0-gps_tracker-code.txt`、`licenses/CERN-OHL-S-2.0.txt`、`licenses/CERN-OHL-S-2.0-esp32s3-usb-devboard.txt`、`licenses/CC-BY-4.0.txt`
 
-## 5. 后续/外部动作（已完成候选构建与仍未执行项分开）
+## 5. 后续/外部动作（已发布与仍未执行项分开）
 
 - 权利方确认 easyeda 示例再分发或替换；历史旗舰图实际授权或旧归档处置，不能只改文字。
-- 扩展代理已完成本地候选 v0.3.2 内嵌原文、修改/第三方声明、重建与自测（事实见 §2.4；旧 v0.3.1 不改称已内嵌）。**尚未做**：lead/发布负责人实际附到 Release/扩展广场、真实 EDA 客户端复验、若后续洁净重建则重新登记发布附件哈希；这些未被记为已发布或已复验。
-- packaging 在新 Windows 包带入新第三方声明与许可文本、PE 版本资源与代码签名（有证书才可写签名有效）；发布后再更新外部发行页。
+- 扩展 v0.3.2 已上传为 v0.2.0 Release 资产并内嵌原文/声明，旧 v0.3.1 不改称已内嵌；洁净 HEAD 重建自测通过，本地新字节 `4c6a…` 与上传附件 digest `f0fa…` 区分记录（事实见 §2.4）。**尚未做**：真实 EDA 客户端 v0.3.2 复验、扩展广场上架（本仓库不宣称）。
+- packaging 已在洁净 HEAD 重建 Windows ZIP 并带入版本资源/许可文本/包完整性校验，已上传发布；**仍未签名**（两 EXE NotSigned），未做独立干净 Windows 虚拟机最终验收；旧 Release 正文已 PATCH 替代/缺陷声明且旧附件未撤。若未来取得证书/重新签名，应走新版本发布并更新哈希，不改已上传 v0.2.0 资产。
 - 法务问题保留为开放项，不作「已清偿」断言。
 
 #嘉立创EDA AI生态热身赛

@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-> **整改后口径：** 本 FAQ 主要保留 CC1 历史产品说明；记录时修复源码已升 **0.2.0**、集成候选本地离线验证 PASS（867/865/2 skip），Windows 本地实构候选版本资源 0.2.0.0/0.2.0 但仍 NotSigned，扩展本地候选 v0.3.2 已内嵌许可并自测；尚未 commit/上传/发布，真实 EDA 客户端/干净 Windows 虚拟机/0.2.0 模型/REAL 最终验收仍未完成。历史 CC1 是旧 Pre-release；模型仅作者经第三方渠道加工后的诊断案例，非官方认证且 0.2.0 未重测；Project REAL 为内部研究展示不可全量复现、正式最终 JSON 待产出。现行总口径见[发布与证据状态](../../RELEASE_STATUS.md)，具体答案中的旧数字按历史读。
+> **发布回填口径：** 本 FAQ 主要保留 CC1 历史产品说明；**v0.2.0 修复候选已作为 unsigned Pre-release 发布**（提交 `caa6932…`、annotated tag `v0.2.0`、Release id486568183），实际资产/验证/限制以[发布与证据状态](../../RELEASE_STATUS.md)与[v0.2.0发行说明](../../RELEASE_NOTES.md)为准。离线/证据预检867/865/2 skip PASS、fixtures全PASS；Windows两EXE洁净HEAD重建但NotSigned、未做独立干净Windows虚拟机最终验收；扩展v0.3.2已发布（附件digest `f0fa…1c38`；本地重建新字节 `4c6a…d49bc` 非上传资产），真实EDA客户端未复验；0.2.0模型未重测、REAL最终JSON待产出、easyeda/旗舰PNG许可未闭合、FIX40视频简介未改；不称全部/独立验收完成。历史CC1是旧Pre-release；模型仅作者加工诊断案例非官方认证；具体答案旧数字按历史读。
 
 ## 定位与能力
 
@@ -63,7 +63,7 @@ CLI 需要 Python 3.10+（核心运行时零第三方依赖）。`git clone` 需
 ## 证据与参赛
 
 **Q16：537 项测试（RC3 历史口径）是全部通过吗？**
-不是「全部通过」口径：RC3 旧记录 537/536/1 skip、CC1 历史项目方记录 686/685/1 skip 都只属历史，不能代替新结果。记录时 0.2.0 本地修复候选的 `scripts/verify.py --offline` 实际记录为 discovered 867 / passed 865 / failed 0 / errors 0 / inconclusive 0 / skipped 2（symlink），离线验证 PASS；这是本地未提交候选的离线结果，不是正式发布验收，`--integration/--all/live`、真实 EDA/模型/REAL 最终验收未由该数字覆盖；缺 Node.js 等项按 SKIP，不混入 PASS。
+不是「全部通过」口径：RC3 旧记录 537/536/1 skip、CC1 历史项目方记录 686/685/1 skip 都只属历史，不能代替 v0.2.0 结果。最终预提交 `scripts/verify.py --all` 的离线段实际记录 discovered 867 / passed 865 / failed 0 / errors 0 / inconclusive 0 / skipped 2（symlink），Offline PASS；fixtures全PASS、证据段PASS（归档）；这是发布前本地预检，官方validator缺脚本SKIP、live EDA/模型未跑，不等同全部/独立验收完成；真实客户端、干净VM、模型重测、REAL最终JSON等限制见状态页。
 
 **Q17：多模型兼容性是最终版本的结果吗？**
 不是当前修复版的正式认证结果。CC1 发行后补充的是作者经第三方中转/渠道调用后整理的加工诊断案例：4 份固定输入、渠道返回七个模型 ID、28 份回答；作者记录 27 份符合其判据、六个模型 ID 归档判定 4/4、MiniMax 归档 3/4（M2 将输入 C3 的对象 ID `878b7700aa00b06f` 写成 `878b7704aa00b06f`，此差异可由机械探针复核）。公开包没有原始 HTTP 请求/响应、完整回执或上游身份认证；**不等同官方认证，不说明通用准确率、自动布板能力或最新修复版兼容**；输出上限有差异、记录时间晚于旧 Release。本地 [verify.py](../../cc1-matrix/verify.py) 只核归档哈希/字面输入与标签一致性/有限 ID 探针并标明自报局限。RC2/RC3 历史记录按[证据对账](../../../evidence/RECONCILIATION.md)分开，不冒作当前结论。

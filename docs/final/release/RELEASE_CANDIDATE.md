@@ -2,7 +2,7 @@
 
 > **历史状态（整改后）：** 本页只记录 CC1 冻结项目方验收与旧 Pre-release `competition-rc1`，不是当前 main 状态，也不是新修复版说明。现行口径仅以[发布与证据状态](../../RELEASE_STATUS.md)为准。
 > **历史发行身份：** 解引用提交 `6e9be39155794273e3c28d58944543b904e54903`；Git Tree `a0245cdfa68f375ef328adffbb86f5cf5883c123`；旧记录称公开源码 1253 文件。
-> `main` 在旧标签之后已有**功能源码修复、CI 与文档变更**（如 `2aa7131`），不是“只有维护提交”；记录时修复候选在未提交工作树中，源码已升 **0.2.0** 并通过本地离线验证（867/865/2 skip），Windows 两个 EXE 已本地实构（版本资源 0.2.0.0/0.2.0，NotSigned），扩展本地候选 v0.3.2 已内嵌许可原文自测。均未移动旧标签、未替换旧附件、**未 commit/上传/发布新版本**；真实 EDA/干净 Windows 虚拟机/模型/REAL 最终验收仍未完成。现行口径见[发布与证据状态](../../RELEASE_STATUS.md)。
+> `main` 在旧标签之后已有修复提交 `2aa7131`、`3e7e73b`、`d59c207`、`e397c12`、`1012499` 与产品基线 `caa6932…`；**v0.2.0 已作为 unsigned Pre-release 发布**（annotated tag `v0.2.0` 对象 `ccaf0dc…`，Release id486568183，资产/哈希见[当前状态](../../RELEASE_STATUS.md)与[正式发行说明](../../RELEASE_NOTES.md)）。发布后 main 仅 docs-only 回填，不移动旧标签、不替换旧附件。旧 `competition-rc1` Release id485689953 原 tag/附件未动，正文已 PATCH 历史/缺陷/替代声明并保留原正文。新版本仍 NotSigned、真实 EDA客户端v0.3.2/独立干净Windows VM/0.2.0模型重测/REAL最终JSON未完成，easyeda与旗舰PNG许可未闭合、FIX40视频简介未改；不称全部/独立验收完成。
 
 ## 1. 发行身份
 

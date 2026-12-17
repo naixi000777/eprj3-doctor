@@ -43,7 +43,7 @@ class CompatibilityClaimTests(unittest.TestCase):
         self.assertNotIn("当前 7 家已完成", t)
         self.assertNotIn("6 家四任务全部通过", t)
         rel = read("docs/RELEASE_STATUS.md")
-        self.assertIn("0.2.0 候选 **未重测**模型兼容性", rel)
+        self.assertIn("0.2.0 发布前/后均未重测模型兼容性", rel)
         self.assertIn("c287c768936e2ba87a3ec150c8842e5104a4fb48", rel)
 
     def test_offline_verifier_exposes_self_report_and_mechanically_probes_id(self) -> None:
@@ -108,7 +108,8 @@ class ProjectRealTruthTests(unittest.TestCase):
         history = root.split("### CC1 历史记录（不是当前验收）", 1)[1].split("## 模型兼容性", 1)[0]
         self.assertIn("686", history)
         acc = read("ACCEPTANCE.md")
-        self.assertIn("未发布/未最终验收", acc.splitlines()[0])
+        self.assertIn("unsigned prerelease", acc.splitlines()[0])
+        self.assertIn("不宣称全部验收或独立最终验收完成", acc)
         hist = acc.split("## C. 历史 CC1 记录", 1)[1]
         self.assertIn("686", hist)
         # Current local candidate records its real offline totals, separate from CC1's 685/686.
@@ -123,17 +124,22 @@ class ProjectRealTruthTests(unittest.TestCase):
 class VersionTruthTests(unittest.TestCase):
     def test_current_status_distinguishes_all_three_generations(self) -> None:
         t = read("docs/RELEASE_STATUS.md")
-        for phrase in ("源码版本已实际升到 0.2.0", "修复候选已集成", "discovered 867 / passed 865",
-                       "skipped 2", "Offline verification: PASS", "尚未 commit/发布", "NotSigned",
-                       "未签名", "历史 CC1 公开发行", "<PUBLISH_COMMIT>", "<PUBLISH_TAG>",
-                       "<RELEASE_URL>", "<WHEEL_SHA256>", "<WINDOWS_ZIP_SHA256>", "<EEXT_SHA256>"):
+        for phrase in ("v0.2.0 修复候选已作为未签名 GitHub Pre-release 公开发行",
+                       "caa6932ca177d81c5841bf4b7c7a1f3716039ee8",
+                       "ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419", "486568183",
+                       "https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0",
+                       "prerelease=true", "draft=false", "discovered **867** / passed **865**",
+                       "skipped **2**", "Offline verification: PASS", "证据段 PASS", "NotSigned",
+                       "未签名", "competition-rc1", "历史追溯", "485689953", "FIX40 视频简介未改"):
             self.assertIn(phrase, t)
-        for stale in ("仍为 **0.1.0**", "尚未升版、未构建", "产品 0.2.0 wheel/Windows 未构建"):
+        for stale in ("仍为 **0.1.0**", "尚未升版、未构建", "产品 0.2.0 wheel/Windows 未构建",
+                      "<PUBLISH_COMMIT>", "<PUBLISH_TAG>", "<RELEASE_URL>", "<WHEEL_SHA256>",
+                      "<WINDOWS_ZIP_SHA256>", "<EEXT_SHA256>", "尚未 commit/发布", "尚未上传 Release",
+                      "尚未发布 0.2.0"):
             self.assertNotIn(stale, t)
         self.assertIn("6e9be39155794273e3c28d58944543b904e54903", t)
-        self.assertIn("2aa713197965263bdec4ec9c59f231469520d2c1", t)
-        self.assertIn("v0.3.2 已在本地候选目录构建", t)
-        self.assertIn("真实 EDA 客户端对 v0.3.2 的复验尚未执行", t)
+        self.assertIn("真实嘉立创 EDA 客户端对 v0.3.2 的新包复验尚未执行", t)
+        self.assertIn("真实 EDA 客户端 v0.3.2", t)
         self.assertIn("正式最终 JSON", t)
         self.assertIn("未重测", t)
 
@@ -141,56 +147,91 @@ class VersionTruthTests(unittest.TestCase):
         self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.2\.0"$')
         self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.2\.0"$')
         root = read("README.md")
-        self.assertIn("0.2.0 修复候选已集成并通过最终预提交离线/证据验证", root)
+        status = read("docs/RELEASE_STATUS.md")
+        product = "caa6932ca177d81c5841bf4b7c7a1f3716039ee8"
+        tag_obj = "ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419"
+        release_url = "https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0"
+        pub = {
+            "wheel": "d9b77743fb7ed558ec41c4e91714c9471a606bbacf078cc1ec04f4fdcfe3a5a6",
+            "win": "c6a18232025b21cad9bb8d9df3089c0808487e8d3f100bea17c8c9402a3beef6",
+            "ext_published": "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38",
+            "source": "c428b2c848a240aa6f405c29c9859548f5dbe131e8cbb2ad9f9e58c601d7420e",
+            "sums": "841a781db7c3a6e8afd414d7ff3669040a182e1c44303f06551750c007f5633d",
+        }
+        local_rebuild = "4c6a859403cac95ef0bbe0beccc50b032c3d43a28674737bc9653b67debd49bc"
+        for name, t in (("README", root), ("ACCEPTANCE", read("ACCEPTANCE.md")),
+                        ("RELEASE_STATUS", status), ("VERSION_RELATIONS", read("docs/final/product/VERSION_RELATIONS.md")),
+                        ("RELEASE_NOTES", read("docs/RELEASE_NOTES.md"))):
+            with self.subTest(doc=name):
+                for phrase in (product, tag_obj, release_url, "unsigned prerelease", "NotSigned",
+                               "867", "865", "FIX40", "真实", "Project REAL", "easyeda"):
+                    self.assertIn(phrase, t)
+                for v in pub.values():
+                    self.assertIn(v, t)
+                self.assertNotIn("<PUBLISH_", t)
+                self.assertNotIn("<RELEASE_URL>", t)
+                self.assertNotIn("<WHEEL_SHA256>", t)
+                self.assertNotIn("尚未发布 0.2.0/0.3.2 新附件", t)
         self.assertIn("867 discovered / 865 passed", root)
         self.assertNotIn("863", root)
-        self.assertNotIn("865 discovered", status := read("docs/RELEASE_STATUS.md"))
-        self.assertIn("discovered 867 / passed 865", status)
-        self.assertIn("Authenticode `NotSigned`", root)
-        self.assertIn("尚未发布 0.2.0/0.3.2 新附件", root)
         self.assertNotIn("实际仍为 `0.1.0`", root)
-        self.assertNotIn("当前工作树未构建新 wheel", root)
+        self.assertIn("discovered **867** / passed **865**", status)
+        self.assertIn(local_rebuild, status)
+        self.assertIn("不是已上传附件哈希", status)
         acc = read("ACCEPTANCE.md")
-        self.assertIn("discovered 867 / passed 865 / failed 0 / errors 0", acc)
+        self.assertIn("discovered **867** / passed **865**", acc)
         self.assertIn("FileVersion `0.2.0.0`、ProductVersion `0.2.0`", acc)
         self.assertIn("NotSigned", acc)
+        self.assertIn("两 EXE NotSigned", acc)
+        self.assertIn("FIX40 视频简介未改", acc)
         self.assertNotIn("产品 0.2.0 wheel/Windows 未构建", acc)
+        self.assertNotIn("**未发布**", acc)
         ver = read("docs/final/product/VERSION_RELATIONS.md")
-        self.assertIn("eprj3-doctor 0.2.0", ver)
-        self.assertIn("FileVersion `0.2.0.0`、ProductVersion `0.2.0`", ver)
-        self.assertIn("尚未上传", ver)
-        self.assertNotIn("尚未升版仍 0.1.0", ver)
-        self.assertNotIn("新版本未构建", ver)
+        self.assertIn("Python 包 | **0.2.0**", ver)
+        self.assertIn("eprj3_doctor-0.2.0-py3-none-any.whl", ver)
+        self.assertIn("FileVersion0.2.0.0、ProductVersion0.2.0", ver)
+        self.assertIn("已发布", ver)
+        self.assertIn(local_rebuild, ver)
+        self.assertIn("非上传资产", ver)
+        self.assertNotIn("未发布草案", ver)
+        self.assertNotIn("尚未上传", ver)
         rn = read("docs/RELEASE_NOTES.md")
-        self.assertIn("CC1 历史发行说明", rn.splitlines()[0])
-        self.assertIn("不是 0.2.0 修复候选的发行说明", rn)
+        self.assertEqual(rn.splitlines()[0], "# EPRJ3 Doctor Studio v0.2.0 修复候选公开发行说明（unsigned prerelease）")
+        for phrase in ("unsigned prerelease", "NotSigned", "真实 EDA 客户端 v0.3.2 未复验",
+                       "未做独立干净 Windows 虚拟机最终验收", "0.2.0 未重测模型兼容性",
+                       "Project REAL 正式最终 JSON 待产出", "许可仍未全部闭合", "FIX40 视频简介未改",
+                       local_rebuild, "GitHub API 实际发布附件", pub["ext_published"]):
+            self.assertIn(phrase, rn)
         self.assertNotIn("下一版本建议 0.2.0 仍未构建/发布", rn)
 
-    def test_root_and_release_notes_are_not_claims_of_new_release(self) -> None:
-        for rel in ("README.md", "docs/RELEASE_NOTES.md", "docs/final/release/RELEASE_CANDIDATE.md", "docs/final/product/VERSION_RELATIONS.md"):
-            with self.subTest(doc=rel):
-                t = read(rel)
-                self.assertIn("历史", t)
-                self.assertIn("0.2.0", t)
-                self.assertIn("未", t)
+    def test_release_notes_state_unsigned_prerelease_without_all_accepted_claim(self) -> None:
         rn = read("docs/RELEASE_NOTES.md")
-        self.assertIn("CC1 历史发行说明", rn.splitlines()[0])
+        self.assertIn("v0.2.0 修复候选公开发行说明（unsigned prerelease）", rn.splitlines()[0])
         self.assertNotIn("当前状态：** `competition-candidate-1`（CC1）已通过", rn)
+        self.assertIn("旧 CC1 历史材料", rn)
 
     def test_draft_is_historical_plan_with_actual_local_state_not_old_unbuilt_claims(self) -> None:
         t = read("docs/release/REPAIR_RELEASE_DRAFT.md")
-        for phrase in ("保留为发布计划/历史占位模板", "不是当前版本事实来源", "源码已升 **0.2.0**",
-                       "867 discovered / 865 passed / 0 failed / 0 errors / 2 skipped", "证据段 PASS", "NotSigned", "尚未 commit/push",
-                       "尚未上传任何新附件、未发布", "<PUBLISH_COMMIT>", "<RELEASE_URL>"):
+        pub = {
+            "wheel": "d9b77743fb7ed558ec41c4e91714c9471a606bbacf078cc1ec04f4fdcfe3a5a6",
+            "win": "c6a18232025b21cad9bb8d9df3089c0808487e8d3f100bea17c8c9402a3beef6",
+            "ext_published": "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38",
+            "source": "c428b2c848a240aa6f405c29c9859548f5dbe131e8cbb2ad9f9e58c601d7420e",
+            "sums": "841a781db7c3a6e8afd414d7ff3669040a182e1c44303f06551750c007f5633d",
+        }
+        for phrase in ("发布后回填与历史占位对照", "旧计划已由实际发布取代", "Release id `486568183`",
+                       "caa6932ca177d81c5841bf4b7c7a1f3716039ee8", "unsigned Pre-release",
+                       "discovered 867 / passed 865", "证据段 PASS", "NotSigned", "真实 EDA 客户端 v0.3.2 未复验",
+                       "FIX40 视频简介未改", "由 v0.2.0 替代声明"):
             self.assertIn(phrase, t)
-        for stale in ("未升版 / 未构建 / 未验收 / 未发布", "产品 0.2.0 wheel/Windows 未构建"):
+        for stale in ("未升版 / 未构建 / 未验收 / 未发布", "产品 0.2.0 wheel/Windows 未构建",
+                      "<PUBLISH_", "<FILL_AFTER_BUILD", "<RELEASE_URL>", "<WHEEL_SHA256>",
+                      "<WINDOWS_ZIP_SHA256>", "<EEXT_SHA256>", "<VERSION>", "尚未 commit/push",
+                      "尚未上传任何新附件"):
             self.assertNotIn(stale, t)
-        # Old unfilled slots remain explicitly historical; real local extension hash is labeled local.
-        self.assertIn("<FILL_AFTER_BUILD_wheel_sha256>", t)
-        self.assertIn("<FILL_AFTER_BUILD_win_zip_sha256>", t)
-        self.assertIn("<SIGNATURE_STATUS>", t)
-        self.assertIn("本地候选 v0.3.2，69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`", t)
-        self.assertIn("占位从未对应已上传文件", t)
+        for v in (pub["wheel"], pub["win"], pub["ext_published"], pub["source"], pub["sums"]):
+            self.assertIn(v, t)
+        self.assertIn("4c6a859403cac95ef0bbe0beccc50b032c3d43a28674737bc9653b67debd49bc", t)
 
     def test_tag_history_is_immutable_identity_used_by_git(self) -> None:
         def git(*args: str) -> str:
@@ -198,6 +239,9 @@ class VersionTruthTests(unittest.TestCase):
                                   encoding="utf-8", check=True).stdout.strip()
         self.assertEqual(git("rev-parse", "competition-rc1^{commit}"), "6e9be39155794273e3c28d58944543b904e54903")
         self.assertEqual(git("rev-parse", "rc3^{commit}"), "027030790f47238a6ea4ee0c93398bfb267fe8b6")
+        self.assertEqual(git("cat-file", "-t", "v0.2.0"), "tag")
+        self.assertEqual(git("rev-parse", "v0.2.0"), "ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419")
+        self.assertEqual(git("rev-parse", "v0.2.0^{commit}"), "caa6932ca177d81c5841bf4b7c7a1f3716039ee8")
 
 
 class LicenseAndSourceTruthTests(unittest.TestCase):
@@ -269,32 +313,52 @@ class LicenseAndSourceTruthTests(unittest.TestCase):
         # Final post-remediation template source and local candidate package facts.
         utils_final = "0af2c307bc904ad496c234c475b31bf187d4fbacca0a3502883a0e43bc05d43f"
         packaged_final = "23db5356fba6ba64735aca0ac0bd3364da978ae7a6aa7427976fd46aeb8df3ec"
-        eext_final = "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38"
+        eext_published = "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38"
+        eext_rebuilt = "4c6a859403cac95ef0bbe0beccc50b032c3d43a28674737bc9653b67debd49bc"
         for t in (prov, transfer, notices):
             self.assertIn(utils_final, t)
             self.assertIn(packaged_final, t)
-            self.assertIn(eext_final, t)
+            self.assertIn(eext_published, t)
+            self.assertIn(eext_rebuilt, t)
         self.assertIn("10 个与上游 `a74bb5…` 字节一致", prov)
         self.assertIn("`build/packaged.ts`", prov)
-        self.assertIn("不存在旧中间路径", transfer)
+        self.assertIn("旧错误路径 `licenses/Apache-2.0-easyeda-api-sdk.txt` 不在包内", transfer)
         for t in (prov, transfer, audit, notices):
-            self.assertIn("真实 EDA 客户端", t)
+            self.assertIn("EDA 客户端", t)
+            self.assertRegex(t, r"未复验|未执行|尚未执行")
         self.assertIn("16 个文件条目 + 6 个目录项", prov)
-        self.assertIn("未附到 Release/扩展广场", read("docs/RELEASE_STATUS.md"))
         status = read("docs/RELEASE_STATUS.md")
         self.assertIn("NotSigned", status)
         self.assertNotIn("未构建 wheel/EXE", status)
+        self.assertIn("v0.3.2 已随 v0.2.0 Release 发布", status)
+        self.assertIn(eext_published, status)
+        self.assertIn(eext_rebuilt, status)
+        self.assertIn("不是已上传附件哈希", status)
+        for t in (audit,):
+            self.assertIn(eext_published, t)
+            self.assertIn(eext_rebuilt, t)
 
     @unittest.skipUnless((REPO / "extensions/lceda/build/dist/eprj3-doctor_v0.3.2.eext").is_file(),
                          "local ignored extension candidate artifact is not present in this checkout")
-    def test_local_v032_candidate_package_if_present_matches_recorded_identity(self) -> None:
+    def test_local_v032_package_if_present_matches_published_or_clean_rebuild_identity(self) -> None:
         import zipfile
         ext = REPO / "extensions/lceda"
         utils_final = "0af2c307bc904ad496c234c475b31bf187d4fbacca0a3502883a0e43bc05d43f"
         packaged_final = "23db5356fba6ba64735aca0ac0bd3364da978ae7a6aa7427976fd46aeb8df3ec"
+        eext_published = "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38"
+        eext_rebuilt = "4c6a859403cac95ef0bbe0beccc50b032c3d43a28674737bc9653b67debd49bc"
         artifact = ext / "build/dist/eprj3-doctor_v0.3.2.eext"
         self.assertEqual(artifact.stat().st_size, 69382)
-        self.assertEqual(sha256(artifact), "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38")
+        actual = sha256(artifact)
+        # The uploaded asset digest is f0fa...; a clean-HEAD rebuild after the
+        # release overwrites this ignored path with new ZIP timestamp bytes 4c6a...
+        self.assertIn(actual, (eext_published, eext_rebuilt))
+        status = read("docs/RELEASE_STATUS.md")
+        self.assertIn(eext_published, status)
+        self.assertIn(eext_rebuilt, status)
+        if actual == eext_rebuilt:
+            self.assertNotEqual(eext_published, eext_rebuilt)
+            self.assertIn("JSZip 写入当前时间戳", status)
         canonical = (REPO / "docs/legal/licenses/LICENSE-easyeda-api-sdk-Apache-2.0.txt").read_bytes()
         with zipfile.ZipFile(artifact) as z:
             files = [i for i in z.infolist() if not i.is_dir()]

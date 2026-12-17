@@ -2,7 +2,7 @@
 
 #嘉立创EDA AI生态热身赛
 
-> **状态（整改后）：** 本页演示命令/验收数字为 CC1 冻结历史记录，只适用于旧版本，不是 0.2.0 候选的发布验收。记录时修复源码已升 **0.2.0**、集成候选本地离线验证 PASS（867/865/2 skip）；Windows 本地实构候选版本资源 0.2.0.0/0.2.0、仍未签名；扩展本地候选 v0.3.2 已内嵌原文并自测。均尚未 commit/上传/发布，真实 EDA 客户端 v0.3.2、干净 Windows 虚拟机、0.2.0 模型/REAL 最终验收仍未完成。现行口径见[发布与证据状态](../../RELEASE_STATUS.md)。旧 Pre-release `competition-rc1` 解引用 `6e9be39155794273e3c28d58944543b904e54903`，不是修复版。正式主视频 V2.1 是历史素材；模型仅作者加工案例、非官方认证且 0.2.0 未重测；Project REAL 为内部研究不可全量复现。
+> **状态（发布回填）：** 本页演示命令/逐案例数字保留 CC1 历史口径，不是 v0.2.0 的完整新指南。**v0.2.0 已作为 unsigned Pre-release 发布**（提交 `caa6932…`、annotated tag `v0.2.0`、Release id486568183）；离线/证据预检 867/865/2 skip PASS、fixtures全PASS；Windows 已发布 ZIP 由洁净 HEAD重建、版本资源0.2.0.0/0.2.0但仍 NotSigned；扩展 v0.3.2 已发布（附件 SHA `f0fa…1c38`；本地重建新字节 `4c6a…d49bc` 非上传资产），真实 EDA 客户端未复验；未做独立干净 Windows 虚拟机最终验收、0.2.0模型未重测、REAL最终JSON待产出、easyeda/历史旗舰PNG许可未闭合、FIX40视频简介未改；不称全部/独立验收完成。正式说明见[发布与证据状态](../../RELEASE_STATUS.md)与[v0.2.0发行说明](../../RELEASE_NOTES.md)。旧 `competition-rc1` 解引用 `6e9be39155794273e3c28d58944543b904e54903`，旧Release正文已PATCH替代声明且原tag/附件未动；正式主视频V2.1为历史素材。
 
 ## 30 秒理解
 
@@ -21,7 +21,7 @@ python -m venv .venv
 .\.venv\Scripts\eprj3-doctor.exe studio ..\rc3-demo\before --compare ..\rc3-demo\after-moved --spec ..\rc3-demo\design-tests.json --baseline ..\rc3-demo\baseline.json
 ```
 
-`git clone` 需网络；`pip install .` 需构建依赖 `setuptools>=68.0`，离线新 venv 缺它时会失败。当前未提交工作树源码版本为 0.2.0，本地离线全量验证 PASS（867 discovered / 865 passed / 2 skipped，0 failed/errors）；历史 `0.1.0` wheel 是旧缺陷版本，不作为修复版，0.2.0 正式发布用 wheel/Release 身份待 lead 实际上传后回填。旧演示记录：打开本地 `127.0.0.1:8765` 后运行测试整体 FAIL，T001 显示 J1 位移 1.200 mm / 允许 0.050 mm（24 倍），T002 `no_new_findings` PASS；删 R4 的假修复案例 FAIL，完整外部锚下基线篡改 ERROR=2 是单独受控测试。案例是人工受控构造，不是自然 AI 实验或实物外壳失败；R1 采购受控改版见[快速开始](../quickstart/QUICKSTART.md)。
+`git clone` 需网络；`pip install .` 需构建依赖 `setuptools>=68.0`，离线新 venv 缺它时会失败。已发布 v0.2.0 源码基线 `caa6932…`，wheel/CLI/METADATA 实测0.2.0；最终预提交离线全量 PASS（discovered 867 / passed 865 / 0 failed / 0 errors / 2 skipped），fixtures全PASS、证据段PASS、官方validator缺脚本SKIP；发布后 main 仅文档回填。历史 `0.1.0` wheel 是旧缺陷版本，不用于修复版；v0.2.0 实际资产名/大小/SHA256见[当前状态](../../RELEASE_STATUS.md)与 [Release](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0)。旧演示记录：打开本地 `127.0.0.1:8765` 后运行测试整体 FAIL，T001 显示 J1 位移 1.200 mm / 允许 0.050 mm（24 倍），T002 `no_new_findings` PASS；删 R4 的假修复案例 FAIL，完整外部锚下基线篡改 ERROR=2 是单独受控测试。案例是人工受控构造，不是自然 AI 实验或实物外壳失败；R1 采购受控改版见[快速开始](../quickstart/QUICKSTART.md)。
 
 ## 可独立核对与不可外推
 

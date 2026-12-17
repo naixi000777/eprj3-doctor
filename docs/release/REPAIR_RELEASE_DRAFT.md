@@ -1,50 +1,41 @@
-# 0.2.0 修复候选的发行计划与历史占位（仍非发行说明）
+# v0.2.0 发布后回填与历史占位对照（旧计划已由实际发布取代）
 
-> **状态（更新）：本文件保留为发布计划/历史占位模板，不是当前版本事实来源。** 记录时的实际状态是：源码已升 **0.2.0**、修复候选已集成、最终预提交 `verify.py --all` 离线段 867 discovered / 865 passed / 0 failed / 0 errors / 2 skipped 且证据段 PASS（归档校验见审核日志 `run/precommit-verify-all.log`），Windows 两个 EXE 本地实构且版本资源 0.2.0.0/0.2.0、仍未签名，扩展本地候选 v0.3.2 已内嵌许可并自测；**尚未 commit/push、尚未上传任何新附件、未发布**。实际哈希/候选包/测试结果只在维护中的[当前发布与证据状态](../RELEASE_STATUS.md)登记；发布后由 lead 回填 commit/tag/URL/实测哈希。本页下方旧占位从未对应已上传文件，禁止把它们或旧 CC1 哈希填入新发行页、写成可下载附件。
+> **状态（发布回填）：** 本文件保留为发布计划/占位的归档对照，不再是当前状态来源。原计划中的未发布占位已被实际 GitHub unsigned Pre-release 取代：产品提交 `caa6932ca177d81c5841bf4b7c7a1f3716039ee8`、annotated tag `v0.2.0`（对象 `ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419`）、Release id `486568183`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0>（prerelease=true、draft=false）。现行口径见[发布与证据状态](../RELEASE_STATUS.md)与正式 [v0.2.0 发行说明](../RELEASE_NOTES.md)。发布后 main 仅文档回填（本次 docs-only），不改已上传资产。
 
-## 1. 定位与发布门禁
+## 1. 历史计划槽位 → 实际发布身份
 
-- 0.2.0 是修复版本候选，不覆盖旧 `competition-rc1` 标签或旧附件；旧标签/附件保持历史身份。
-- 没有 commit/push、新 tag、Release URL 与实际上传哈希前，所有对外入口只可写「本地候选/未发布」，不得称「已发布」「已签名」「最终独立验收」。
-- 待 lead 干净提交并实际发布后，另写正式 Release notes，并从真实发布物回填下列身份；本页历史占位不自动转成正式记录。
+| 旧计划槽位/占位意图 | 已被以下真实发布事实取代 |
+|---|---|
+| 源码提交 / tag / Release URL（曾用待发布占位） | 产品提交 `caa6932ca177d81c5841bf4b7c7a1f3716039ee8`；annotated tag 对象 `ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419` → 解引用该提交；<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0>，id `486568183`，prerelease=true，draft=false |
+| wheel 名称 / SHA256 占位 | 已上传 `eprj3_doctor-0.2.0-py3-none-any.whl`，274,386 B，SHA256 `d9b77743fb7ed558ec41c4e91714c9471a606bbacf078cc1ec04f4fdcfe3a5a6`；隔离 venv 安装 `__version__`/METADATA/CLI 0.2.0 与安全语义实测通过 |
+| Windows ZIP 哈希占位 | 已上传 `EPRJ3-Doctor-Studio-Windows-x64.zip`，20,265,911 B，SHA256 `c6a18232025b21cad9bb8d9df3089c0808487e8d3f100bea17c8c9402a3beef6`；洁净 HEAD `caa6932…` 重建，`_build_info` dirty=false/dirty_files=0、core0.2.0、tag release-0.2.0、input_fingerprint `83dc25853fae0736dafaf12da2d3b583b5b36d6a0ad2121f9e4e7ddcf7832991`；1230 文件哈希/输入清单通过；两 EXE 版本资源 0.2.0.0/0.2.0，仍 NotSigned |
+| 扩展 `.eext` 发布哈希占位 | 已上传 `eprj3-doctor_v0.3.2.eext`，69,382 B，**GitHub API 发布附件 digest `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`**。注意：洁净 HEAD `caa6932` 重跑 npm 后本地 ignored 包被重建覆盖，新本地字节同69,382 B、SHA256 `4c6a859403cac95ef0bbe0beccc50b032c3d43a28674737bc9653b67debd49bc`；JSZip 当前时间戳使 ZIP 容器非字节可复现，新本地哈希不是已上传附件哈希 |
+| 源码归档 SHA256 占位 | 已上传 `eprj3-doctor-0.2.0-source.zip`，18,495,900 B，SHA256 `c428b2c848a240aa6f405c29c9859548f5dbe131e8cbb2ad9f9e58c601d7420e` |
+| SHA256SUMS 哈希占位 | 已上传 `SHA256SUMS.txt`，395 B，SHA256 `841a781db7c3a6e8afd414d7ff3669040a182e1c44303f06551750c007f5633d` |
+| 正式说明字段（版本/总数/通过/跳过/签名状态等旧模板项） | v0.2.0 unsigned prerelease；最终预提交 `verify.py --all` 离线 discovered 867 / passed 865 / failed 0 / errors 0 / inconclusive 0 / skipped 2（symlink），Offline PASS，fixtures 全 PASS，证据段 PASS（归档校验）；官方 validator 缺脚本 SKIP、live 未跑；Windows Authenticode NotSigned。正式说明见 [RELEASE_NOTES](../RELEASE_NOTES.md) |
+| Project REAL 新包槽位 | 未产出/未上传；v0.2.0 Release 资产不含新 REAL 包；仍是内部研究展示，正式最终 JSON 待产出，不编造资产 |
 
-## 2. 实际本地候选与仍未上传的发布物（详细值见状态页）
+旧计划中形如尖括号的 FILL/PUBLISH 占位均为历史模板记号，已经从现行状态/README/验收/版本关系中移除或替换为上面真实值；任何下载以实际 Release 页面与 API digest 为准。
 
-| 对象 | 已发生的本地事实 | 尚未发生/发布后回填 |
-|---|---|---|
-| 源码 | `pyproject.toml`、`src/eprj3_doctor/__init__.py` 均 0.2.0；本地离线验证 discovered 867 / passed 865 / failed 0 / errors 0 / skipped 2（symlink） | 干净提交 `<PUBLISH_COMMIT>`、正式 tag `<PUBLISH_TAG>`、实际发布时间；若重建再实测 |
-| Windows | 安全/打包代理报告本地实构两个 EXE：FileVersion `0.2.0.0`、ProductVersion `0.2.0`，Authenticode `NotSigned` | 正式归档名/大小/SHA256 为 `<WINDOWS_ZIP_SHA256>` 等占位，待 lead 上传后回填；未在真实干净 Windows 虚拟机最终验收 |
-| 扩展 | 本地候选 v0.3.2，69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`；含 `LICENSES/Apache-2.0.txt` 原文和声明；扩展代理回归报告通过 | 未上传 Release/扩展广场；若正式从最终提交重建，以新生成物实测哈希为准；真实 EDA 客户端 v0.3.2 复验未执行；发布附件哈希 `<EEXT_SHA256>` |
-| Python 分发 | 源码集成安装/`eprj3-doctor --version` 本地记录 0.2.0；离线套件通过 | 正式发布用 wheel 的最终文件名/大小/SHA256 `<WHEEL_SHA256>` 与 Release URL `<RELEASE_URL>` 待 lead 上传后回填；旧 0.1.0 wheel 不是候选 |
-| 公开源码归档/校验文件 | 尚无已上传事实 | 发布后回填实际归档名/大小/SHA256 与 `SHA256SUMS.txt`；不得把审核工作区临时文件当下载链接 |
-| Project REAL 新包（如需） | 内部研究展示；正式最终 JSON 仍待产出，不因离线测试升级 | 未产出/未上传，不编造附件；`<NEW_REAL_ARTIFACT_NAME>`/哈希保持未适用或待产出 |
+## 2. 发布后核对结果
 
-## 3. 历史占位表（仅说明未被填实；不得用于发布）
+- [x] 产品源码基线、annotated tag 对象/解引用、main 推送与 GitHub Release id/草稿/预发行状态已由发布负责人实际创建并回填；此前 5 个修复提交已推送。
+- [x] 5 个实际资产的名称、字节大小、SHA256/API digest 已记录；本仓库 docs-only 回填不改源码、构建物、tag 或上传资产。
+- [x] 扩展代理洁净 HEAD `caa6932` 执行 `npm.cmd ci` exit0、`npm.cmd run verify` exit0：legacy22/22、fix-menu26/26、Chrome iframe18/18、mutation4/4（FIX-21 变体21/26 exit1、FIX-20 变体14/18 exit1）、lint exit0、根契约unittest6/6；dist/index.js 与 iframe/doctor.html 哈希保持 `b52a2d29…c286e7f0` / `db522de7…ab6d9`，包内许可/声明哈希不变。重建覆盖本地 ignored `.eext` 的哈希差异仅反映 ZIP 时间戳非确定性，不改变已上传附件。
+- [x] 旧 `competition-rc1` Release id `485689953` 原 tag/附件未动，正文已 PATCH 增加历史预发行/已知缺陷/由 v0.2.0 替代声明并保留原正文。原先「建议更正旧 Release 正文」已实际完成，不再列为待办。
+- [x] 最终预提交 `python scripts/verify.py --all` 的离线 867/865/2 skip、fixtures 全 PASS、证据段 PASS 已回填状态/验收/README；官方 validator integration SKIP、live 未跑保持如实披露。
 
-| 历史计划槽位 | 旧占位 | 当前说明 |
-|---|---|---|
-| wheel SHA256 | `<FILL_AFTER_BUILD_wheel_sha256>` | 本地已有 0.2.0 验证环境，但正式上传 wheel 身份与哈希待 lead 回填；本占位未上传 |
-| 扩展 SHA256 | `<FILL_AFTER_BUILD_eext_sha256>` | 本地候选 v0.3.2 的实际 SHA256 已在状态页登记；仍未上传，是否原样发布由 lead 决定，本条不冒填 |
-| Windows ZIP SHA256 | `<FILL_AFTER_BUILD_win_zip_sha256>` | 本地 EXE 实构/版本资源已报告，正式 ZIP 上传身份未提供；未上传 |
-| 源码归档 SHA256 | `<FILL_AFTER_BUILD_source_zip_sha256>` | 待正式归档生成/上传后回填 |
-| SHA256SUMS.txt | `<FILL_AFTER_BUILD_checksums_sha256>` | 待正式上传后回填 |
-| 发布说明字段 | `<VERSION>`、`<ACTUAL_TOTAL>`、`<PASS>`、`<SKIP>`、`<SIGNATURE_STATUS>`、`<ENV>` 等 | 当前实际本地结果见状态页（0.2.0、867/865/2 skip、NotSigned）；正式说明待发布事实齐全后另写，不把历史模板当已发布文案 |
+## 3. 仍未完成的边界（发布不冒充全部验收）
 
-## 4. 发布前仍需逐项确认（勾选只代表实际完成后可更新）
+- **unsigned prerelease**：Windows 两 EXE `NotSigned`；无有效可信代码签名，不称正式稳定版或已签名。
+- **真实 EDA 客户端 v0.3.2 未复验**；扩展广场上架状态未由本仓库宣称；旧 v0.3.1 历史记录不自动套给 v0.3.2。
+- **未做独立干净 Windows 虚拟机最终验收**：洁净 HEAD 重建、版本资源与包内哈希/清单校验通过不替代该环境证据。
+- **0.2.0 未重测模型兼容性**：CC1 加工诊断案例非官方认证、原始完整回执缺失；不称 0.2.0 兼容。
+- **Project REAL 正式最终 JSON 待产出**，内部研究展示不可全量复现；非 0.2.0 发布验收。
+- **许可未全部闭合**：easyeda 示例实际来源 revision 缺 LICENSE，待权利方确认；历史 rc3 旗舰 PNG 14 张/Git 历史仍在，未清偿、旧 rc3 归档未撤；P01/P03 等强互惠设计源不分发。v0.3.2 包内嵌 Apache 原文只覆盖该包模板传递事实。
+- **FIX40 视频简介未改**：B 站历史视频及简介保留旧素材/旧口径，未更新为 v0.2.0；不当作新版本签名/模型重测/全部验收证据。
+- 离线有限 DFM 不替代官方完整 DRC/实物验证；发布后 docs-only 回填不改已发布产物，后续缺陷修复另行新版本。
 
-- [x] 源码版本升 0.2.0（实际文件已核）；修复候选集成；最终预提交 `verify.py --all` 离线段记录 867 discovered/865 passed/0 failed/0 errors/2 skipped，证据段 PASS（见状态页/审核日志 `run/precommit-verify-all.log`；官方 validator/live 项按日志 SKIP/NOT RUN）。
-- [x] 扩展候选 v0.3.2 本地内嵌 Apache-2.0 原文、修改与第三方声明，扩展代理自测回归报告通过（旧 v0.3.1 不改称内嵌）。
-- [x] Windows 本地构建报告：两个 EXE 版本资源 0.2.0.0/0.2.0；仍 **NotSigned**，不把未签名写成已签名。
-- [ ] 干净 commit/push；固定正式 tag/Release URL；从该提交实际发布/登记 wheel、Windows ZIP、扩展、源码归档文件名/大小/SHA256，验证外部链接可用。
-- [ ] 真实 EDA 客户端复验 v0.3.2；真实干净 Windows 虚拟机验证；代码签名（有证书才可写有效签名）；非本轮已执行项。
-- [ ] 模型兼容性若需对 0.2.0 宣称，面向该版本重新调用并保留可核原始回执；否则继续写加工案例/未重测。
-- [ ] Project REAL 若需称正式最终验收，先产出正式最终 JSON 与可核材料；否则继续写内部研究/待产出。
-- [ ] 许可开放项由负责人/权利方处理：easyeda 示例许可待确认、历史旗舰 PNG 在 rc3/Git 历史未清偿、CERN 等边界不替法务下结论；扩展候选内嵌事实不消除其他项。
+## 4. 后续发布说明模板（仅当另发新版本时）
 
-## 5. 正式发行说明模板（发布完成前不启用）
-
-> EPRJ3 Doctor Studio `<VERSION>`（`<PUBLISH_COMMIT>`）为修复版本；实际测试总数 `<ACTUAL_TOTAL>`（`<PASS>` 通过、`<SKIP>` 跳过、`<FAIL>` 失败、`<ERROR>` 错误），环境 `<ENV>`；离线结论 `<OFFLINE_RESULT>`。Windows 包已实构候选版本资源 0.2.0.0/0.2.0 且签名状态 `<SIGNATURE_STATUS>`（当前为 NotSigned）；正式附件 `<RELEASE_URL>` 与各 SHA256 以实际上传清单为准。模型兼容性 `<RETEST_STATUS>`（当前 0.2.0 未重测）；Project REAL `<FINAL_JSON_STATUS>`（当前正式最终 JSON 待产出）；仍开放许可/外部认证见状态页。旧 `competition-rc1` 仅为历史预发行。
-
-## 6. 旧 Release 页面更正建议（仍需 lead 在托管平台实际执行）
-
-若托管平台允许编辑旧 Pre-release 正文且不改附件，可在旧 `competition-rc1` 页面加历史/已知缺陷说明：旧包为脏工作树构建且未签名、旧扩展未内嵌 Apache 全文、easyeda 示例许可待确认、rc3 历史 PNG 未清偿；模型只是作者加工案例、非官方认证且 0.2.0 未重测；Project REAL 为内部研究不可全量复现、正式最终 JSON 待产出。旧页面不应再被当作新修复版；实际是否编辑、发布时间与结果由 lead 操作留证。
+> 本页历史模板不再对应 v0.2.0 的实际说明；v0.2.0 正式说明已经发布为 [RELEASE_NOTES](../RELEASE_NOTES.md)。若未来另发新版本，须使用新 commit/tag/实际归档与新实测数，不复用 v0.2.0 资产或把旧 CC1 数字冒充新结果。
