@@ -1,12 +1,12 @@
 # 当前发布与证据状态（v0.2.0 已发布回填）
 
-> **现状：v0.2.0 修复候选已作为未签名 GitHub Pre-release 公开发行。** 产品源码基线提交 `caa6932ca177d81c5841bf4b7c7a1f3716039ee8` 已推送到 `main`（此前 5 个修复提交已推送），annotated tag `v0.2.0` 对象 `ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419` 解引用到该提交并已推送。GitHub Release `id=486568183`：<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0>，`prerelease=true`、`draft=false`。**发布身份为 unsigned prerelease：Windows 两个 EXE 仍 `NotSigned`，不称正式稳定版、已签名或全部独立验收完成。** 发布后 `main` 有 `a006af0` 的 docs-only 回填与 `4cdbfb1` 的 CI 可移植性维护（仅 CI/测试依赖跳过与打包脚本惰性导入，不改运行时判定或已发布资产；本文件回填提交由 Git 记录）。
+> **现状：v0.2.0 修复候选已作为未签名 GitHub Pre-release 公开发行。** 产品源码基线提交 `caa6932ca177d81c5841bf4b7c7a1f3716039ee8` 已推送到 `main`（此前 5 个修复提交已推送），annotated tag `v0.2.0` 对象 `ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419` 解引用到该提交并已推送。GitHub Release `id=486568183`：<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0>，`prerelease=true`、`draft=false`。**发布身份为 unsigned prerelease：Windows 两个 EXE 仍 `NotSigned`，不称正式稳定版、已签名或全部独立验收完成。** 发布后 `main` 先有 `a006af0` 的 docs-only 回填，再有 `4cdbfb1`/`63649b2`/`f318d60` 等 CI 与测试可移植性维护（不改运行时判定或已发布资产；本文件回填提交由 Git 记录）。
 
 ## 1. 已发布身份与资产（实际发布事实）
 
 | 对象 | 发布身份 |
 |---|---|
-| 已发布产品源码基线 / main | `caa6932ca177d81c5841bf4b7c7a1f3716039ee8`（`docs: reconcile evidence and separate historical claims from 0.2.0 candidate`）；此前 5 个修复提交 `2aa7131`、`3e7e73b`、`d59c207`、`e397c12`、`1012499` 已推送。其后 `main` 的 `a006af0` 回填发布文档、`4cdbfb1` 提升 CI 在无打包附加依赖环境的可移植性；二者均不改 tag、附件或已发布运行时，发行物仍以 `caa6932`/`v0.2.0` 为源 |
+| 已发布产品源码基线 / main | `caa6932ca177d81c5841bf4b7c7a1f3716039ee8`（`docs: reconcile evidence and separate historical claims from 0.2.0 candidate`）；此前 5 个修复提交 `2aa7131`、`3e7e73b`、`d59c207`、`e397c12`、`1012499` 已推送。其后 `main` 的 `a006af0` 回填发布文档，`4cdbfb1`/`63649b2`/`f318d60` 提升 CI 与测试在无打包附加依赖、多 Python 平台的兼容性；均不改 tag、附件或已发布运行时，发行物仍以 `caa6932`/`v0.2.0` 为源 |
 | Tag `v0.2.0` | annotated tag 对象 `ccaf0dc2f6204c0a72d0ba7e90e99ade61e43419` → 解引用 `caa6932ca177d81c5841bf4b7c7a1f3716039ee8`，已推送；不移动旧标签 |
 | Release | [v0.2.0](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.0)，id `486568183`，Pre-release=`true`，draft=`false` |
 | 版本状态 | 源码 `pyproject.toml`、`__init__.py`、安装验证 `__version__`/`METADATA`/CLI 均为 **0.2.0**；Windows 两个 EXE FileVersion `0.2.0.0`、ProductVersion `0.2.0`、ProductName `EPRJ3 Doctor Studio`、Company `eprj3-doctor contributors`，**Authenticode 两 EXE `NotSigned`** |
@@ -27,6 +27,7 @@
 - **最终本地全量 `python scripts/verify.py --all`**：审核工作区日志 `run/final-verify-all.log`（发布后 `4cdbfb1` 上重跑）仍为离线 discovered **867** / passed **865** / failed **0** / errors **0** / inconclusive **0** / skipped **2**（symlink 平台跳过），`Offline verification: PASS`；fixtures 全 PASS；证据段 PASS：`[ARCHIVED] Evidence integrity — checksums + archive reconciliation + compat matrix coverage/rows verified`。官方 validator integration 因本机缺 `validate-source.js` 为 **SKIP**，live EDA/模型调用未执行。此数来自本地验证；发布后的文档/CI 可移植性提交未改产品运行时，也不扩大为所有托管平台已验证。
 - **Windows 洁净 HEAD 重建与包校验（安全/打包代理实际结果）**：从 `head=caa6932…` 洁净重建，`_build_info.json` 记录 `dirty=false`、`dirty_files=0`、`core=0.2.0`、`tag=release-0.2.0`、`input_fingerprint=83dc25853fae0736dafaf12da2d3b583b5b36d6a0ad2121f9e4e7ddcf7832991`；两 EXE 文件版本/产品版本/产品名/公司匹配上述 0.2.0，`Get-AuthenticodeSignature` 两 EXE **NotSigned**。包内 **1230 文件哈希/输入清单校验通过**；ZIP 只包含当前 `CANDIDATE` 文本，不含历史 `PRE-INTEGRATION` 残留。Windows ZIP 实际 Release digest 见上表。
 - **wheel 隔离 venv 实测（发布负责人/安全代理结果）**：`__version__`、METADATA、CLI `--version` 均 0.2.0；恶意 `Host` → **403**、跨 `Origin` → **403**、无 `Origin` 的 `text/plain` → **415**、正常同源 JSON 保存 → **200**；启用 W001 出现新 finding 时得 `FAIL/new_findings`，依赖规则被禁用时得 `INCONCLUSIVE/relied_rule_disabled`。wheel 实际 Release digest 见上表。
+- **托管 GitHub Actions（维护线）**：提交 `f318d60` 的 CI 运行 [`50088557427`](https://github.com/naixi000777/eprj3-doctor/actions/runs/50088557427) 已 `completed/success`；`ubuntu-latest` Python 3.10/3.11/3.12、`windows-latest` Python 3.11、`extension-verification` 与 `upstream-compatibility` 全部成功。该运行验证的是维护线在托管 runner 上的离线/集成/fixture/证据与扩展门禁；仍不等同 live EDA 客户端、模型重测或 Windows 干净 VM 人工验收。
 - 以上为实际本地/构建验证汇总；本页文档回填不把它们扩大为「全部独立验收/全部平台完成」。
 
 ## 3. 扩展、模型与 Project REAL 的证据等级
@@ -46,6 +47,6 @@
 
 ## 5. 发布后状态与仍未完成项
 
-- **已完成**：v0.2.0 源码提交/tag/main 推送；GitHub unsigned Pre-release 与 5 个实际资产发布；洁净 HEAD Windows 重建/版本资源/包完整性；wheel 隔离安装与安全语义实测；旧 Release 正文已加替代/缺陷声明且旧 tag/资产未动；发布后 docs-only 回填及 CI 无打包附加依赖环境可移植性修正均不改变已发布资产；本地在无条件跳过包装依赖的 `-S` 模拟下打包回归 22 项通过（1 项按依赖跳过）。
+- **已完成**：v0.2.0 源码提交/tag/main 推送；GitHub unsigned Pre-release 与 5 个实际资产发布；洁净 HEAD Windows 重建/版本资源/包完整性；wheel 隔离安装与安全语义实测；旧 Release 正文已加替代/缺陷声明且旧 tag/资产未动；发布后 docs-only 回填及 CI 无打包附加依赖环境可移植性修正均不改变已发布资产；本地在无 site-packages 的 `-S` 模拟下打包回归 22 项通过（1 项按依赖跳过）；维护线 `f318d60` 的托管 CI 六 job 全部成功。
 - **未完成/不得扩大宣称**：真实 EDA 客户端 v0.3.2 复验未执行；未做独立干净 Windows 虚拟机最终验收；未做 0.2.0 模型兼容性重测；Project REAL 正式最终 JSON 待产出；easyeda 示例许可与历史旗舰 PNG 仍未闭合；FIX40 视频简介未改；Windows 主程序/CLI 仍未签名（`NotSigned`），不作有效签名/稳定正式版宣称。离线与归档证据通过、安装/安全回归通过均不等同「全部验收/独立验收完成」。
 - 本页为当前状态唯一口径；历史 CC1 686/643 等只属旧冻结项目方记录，保留在各历史页，不与 v0.2.0 本轮 867/865/2 skip 或发布资产混算。
