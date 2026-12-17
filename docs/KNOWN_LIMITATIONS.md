@@ -26,9 +26,10 @@
 
 ## 4. AI 层边界
 - 系统 prompt 反幻觉是**约束而非保证**；事后事实校验 scripts/validate_ai_runs.py 对归档输出做位号/网络越界检查（示例性引用单独标注）。
-- temperature=0 不保证逐字复现；跨厂商比较以请求体 SHA 一致为准。
-- agy 适配器返回不含模型 id：身份链 = requested --model + 本机模型清单 + conversation_id + CLI 版本（docs/ai-runs/google-adapter-identity.txt）。
-- mock / 真实调用 / 历史重放三类记录分列标注；AI 失败降级不改变静态结论与退出码。
+- 静态结论与退出码永不依赖模型；AI 调用失败只降级到确定性报告。AI 诊断是可选辅助，不替代官方 DRC/DFM、电气确认或人工复核。
+- temperature=0 不保证逐字复现，也不保证所有模型都能自然结束。v0.3.1 的 `--ai-report` 当前不透传 `max_tokens`；要求显式输出预算的渠道可能超时或返回异常。各模型按不同输出预算、上下文窗口与推理开销计费，不能把一次调用的行为外推到同厂商其他模型。
+- 当前模型兼容口径只以 [MODEL_COMPATIBILITY.md](MODEL_COMPATIBILITY.md) 的本轮 v0.3.1 实测为准：记录最终请求/返回模型、28 次调用结果、脱敏回执与逐项质量备注；核心通过不等同零瑕疵，详见该文。
+- 历史 RC2/RC1 的 agy 身份链、重放记录与归档只用于追溯，见[历史归档](history/README.md)；不再用作当前模型矩阵或当前版本兼容结论。
 
 ## 5. 第三方工程复现边界
 - 真实工程不 vendor 进 MIT 仓库（许可证不兼容）；docs/real-projects-manifest.json 提供 source_url/pinned revision/license/retrieved_at/project_tree_sha256/复现命令；评委自行克隆核对哈希后复现。
@@ -40,3 +41,11 @@
 - 工程内文本字段一律按数据处理，不拼入有指令权的 AI 消息；AI 诊断默认关闭。
 - 脱敏诊断包 --diagnostic-bundle 默认去除路径/用户名/工程名/网络名/位号/型号/BOM/坐标；写包后打印清单供预览。
 - API key 仅环境变量；归档/日志/示例零密钥（每次运行扫描断言）。
+
+## 7. 发行、客户端与证据口径
+- **未签名预发行：** Studio v0.3.1 与独立扩展 v0.3.3 均为 GitHub unsigned prerelease；Windows 两 EXE 为 `NotSigned`、无受信时间戳。不是正式稳定版、签名版或独立第三方认证，未完成独立干净 Windows 10/11 VM 端到端验收。
+- **独立扩展的有限实机范围：** v0.3.3 在本机嘉立创 EDA 专业版 V4.1.123 的一个已有原生工程上完成导入启用、单板只读检查与一次 C1 定位回读，不能外推到其他版本、多板、全菜单、全功能、扩展广场上架或主产品核心认证；主产品 v0.3.1 Release 当时随附的旧 v0.3.2 是修复前冻结字节，未改。见 [v0.3.3 证据](../extensions/lceda/docs/evidence-v0.3.3/README.md)。
+- **官方 CLI 接入尚欠端到端回执：** [集成指南](INTEGRATION_EASYEDA_CLI.md) 是参考方案，不表示并入官方技能或上游采用。导出 API 在本机合成样例上返回空文件，随后的诊断调用超时，未产出制造文件；制造导出段必须先在真实工程完成试点。
+- **Project REAL：** 属于内部研究展示，依赖未公开的运行过程与材料，**不可全量复现**，正式最终 JSON 待产出；不把它当作独立第三方结果、完整统计或当前模型兼容证据。机器人/Agent 的改动、误报、返工与未采纳结果均保留相应边界。
+- **自动修复范围：** `apply-fix` 仅覆盖已文档化的窄范围 safe 动作，输出副本或强制备份，改后仍需复检与人工核对；它不是通用自动改板，也不保证消除全部问题。
+- **历史不追溯清零：** 旧标签、Release、附件和 Git 历史不重写；旧样例许可/隐私事项（例如 v0.2.1 当时 11 个旧派生目录/265 个文件、历史 rc3 14 张 PNG 等）未撤回，不称已清偿，详见[历史索引](history/README.md)、[第三方来源说明](legal/THIRD_PARTY_PROVENANCE.md)和[证据入口](../evidence/README.md)。v0.3.1 的精确资产哈希、CI 与逐项验收见 [ACCEPTANCE.md](../ACCEPTANCE.md) 和[版本状态](RELEASE_STATUS.md)。

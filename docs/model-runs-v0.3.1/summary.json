@@ -1,0 +1,1547 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-17T21:55:00+00:00",
+  "title": "EPRJ3 Doctor v0.3.1 current model compatibility receipts",
+  "tool": {
+    "name": "eprj3-doctor",
+    "version": "0.3.1",
+    "wheel_sha256": "2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047",
+    "release_source_commit": "054d81464463d61e34c6f6137f83ca15762787b5"
+  },
+  "channel": {
+    "base": "https://uuapi.io/v1",
+    "protocol": "OpenAI-compatible /chat/completions"
+  },
+  "settings": {
+    "temperature": 0,
+    "ai_report": true,
+    "timeout_seconds": {
+      "initial": "240",
+      "claude-sonnet": "90"
+    },
+    "max_tokens_sent_by_doctor": false
+  },
+  "fixtures": [
+    "good-board",
+    "sch-pcb-mismatch",
+    "client-native-minimal",
+    "silk-over-pad"
+  ],
+  "expected_static": {
+    "good-board": {
+      "exit": 0,
+      "error": 0,
+      "warning": 0,
+      "info": 0,
+      "rules": []
+    },
+    "sch-pcb-mismatch": {
+      "exit": 1,
+      "error": 2,
+      "warning": 0,
+      "info": 0,
+      "rules": [
+        "E005"
+      ]
+    },
+    "client-native-minimal": {
+      "exit": 1,
+      "error": 5,
+      "warning": 1,
+      "info": 0,
+      "rules": [
+        "E001",
+        "E002",
+        "W003"
+      ]
+    },
+    "silk-over-pad": {
+      "exit": 0,
+      "error": 0,
+      "warning": 1,
+      "info": 0,
+      "rules": [
+        "W001"
+      ]
+    }
+  },
+  "criteria": {
+    "overall_pass": "nonempty final AI content + requested==returned model + finish_reason stop + no AI error + static text matches expected exit/counts/rules/FULL + deterministic identifier/fact check + minor slips disclosed under quality_note; not a vendor certification"
+  },
+  "totals": {
+    "vendors_with_four_core_passes": 7,
+    "vendors_listed": 7,
+    "runs_recorded": 28,
+    "runs_core_pass": 28
+  },
+  "vendors": [
+    {
+      "vendor": "DeepSeek",
+      "model": "deepseek-v4.1-flash-1214",
+      "tests_completed": 4,
+      "core_tests_passed": 4,
+      "complete": true,
+      "runs": [
+        {
+          "vendor_id": "deepseek",
+          "vendor": "DeepSeek",
+          "requested_model": "deepseek-v4.1-flash-1214",
+          "returned_model": "deepseek-v4.1-flash-1214",
+          "model_identity_exact_match": true,
+          "fixture": "good-board",
+          "requested_at_utc": "2026-12-17T21:18:13+00:00",
+          "request_id": "2c2bcafd-105e-44bf-8723-178072cf285f",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 884,
+            "prompt_tokens_details": {
+              "cached_read_tokens": 0,
+              "cached_tokens": 0
+            },
+            "completion_tokens": 1653,
+            "completion_tokens_details": {
+              "reasoning_tokens": 237
+            },
+            "total_tokens": 2537
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 0,
+          "coverage_status": "FULL",
+          "rules_observed": [],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 2438,
+          "response_sha256": "07d7e63da17162deea236dd1f0a199cc73902b710de1f8db52746d801cafe8d9",
+          "request_sha256": "b446752062b7a2fc454b436a9ca63c664b422bcd4da5e6fe29d367b4175762bb",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "最终结论正确；规则目录解释出现自相矛盾：先写 error 级 7 条、warning 3 条，列出的却是 6 条，并自行更正 warning 实为 4 条。属非阻断性文字错误。",
+          "raw_log": "logs/deepseek-good-board.json"
+        },
+        {
+          "vendor_id": "deepseek",
+          "vendor": "DeepSeek",
+          "requested_model": "deepseek-v4.1-flash-1214",
+          "returned_model": "deepseek-v4.1-flash-1214",
+          "model_identity_exact_match": true,
+          "fixture": "sch-pcb-mismatch",
+          "requested_at_utc": "2026-12-17T21:18:21+00:00",
+          "request_id": "8c065bf4-e8b1-4b98-b74f-00aca778c60f",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1343,
+            "prompt_tokens_details": {
+              "cached_read_tokens": 0,
+              "cached_tokens": 0
+            },
+            "completion_tokens": 3255,
+            "completion_tokens_details": {
+              "reasoning_tokens": 825
+            },
+            "total_tokens": 4598
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 2,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 2,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E005"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": [
+              "C3",
+              "C99"
+            ]
+          },
+          "overall": "PASS",
+          "response_chars": 4099,
+          "response_sha256": "56b4c5a548dd206a4b9ef4970962baa5dda4277313f67bba8de6cd95abaca60c",
+          "request_sha256": "c1d150e1e3c09f7f199bbed9526ee23971fb3b162373f67d78786b12110751d1",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/deepseek-sch-pcb-mismatch.json"
+        },
+        {
+          "vendor_id": "deepseek",
+          "vendor": "DeepSeek",
+          "requested_model": "deepseek-v4.1-flash-1214",
+          "returned_model": "deepseek-v4.1-flash-1214",
+          "model_identity_exact_match": true,
+          "fixture": "client-native-minimal",
+          "requested_at_utc": "2026-12-17T21:18:37+00:00",
+          "request_id": "174a2f54-a842-47df-9db0-674c15911848",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 2203,
+            "prompt_tokens_details": {
+              "cached_read_tokens": 256,
+              "cached_tokens": 256
+            },
+            "completion_tokens": 7489,
+            "completion_tokens_details": {
+              "reasoning_tokens": 4963
+            },
+            "total_tokens": 9692
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 5,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 6,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E001",
+            "E002",
+            "W003"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 4221,
+          "response_sha256": "d7d7ee25d50629b028af722dafb66a900afcd6f9ae9821ab3cf24b9608559d80",
+          "request_sha256": "09bae3e9dc0ab28c5852e22b8b662c980ba5fe24e4c4d311d7a8a30ebfb0def3",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/deepseek-client-native-minimal.json"
+        },
+        {
+          "vendor_id": "deepseek",
+          "vendor": "DeepSeek",
+          "requested_model": "deepseek-v4.1-flash-1214",
+          "returned_model": "deepseek-v4.1-flash-1214",
+          "model_identity_exact_match": true,
+          "fixture": "silk-over-pad",
+          "requested_at_utc": "2026-12-17T21:19:09+00:00",
+          "request_id": "fdaf0507-e187-48b8-861c-1a6d3bf46aa6",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1125,
+            "prompt_tokens_details": {
+              "cached_read_tokens": 0,
+              "cached_tokens": 0
+            },
+            "completion_tokens": 2590,
+            "completion_tokens_details": {
+              "reasoning_tokens": 725
+            },
+            "total_tokens": 3715
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 1,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "W001"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 2989,
+          "response_sha256": "63212e51e8e7d8af84f4270a8500fa264af54ad3aca5ff215ee7f9c2179a38d0",
+          "request_sha256": "0e8f8d5b08771b18709f61160a5c8281b307170275bb3f907fc0c302bfb98d87",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "核心对象、结论和修复建议正确；将两字符位号误写为“C1 三个字符”，属轻微笔误。",
+          "raw_log": "logs/deepseek-silk-over-pad.json"
+        }
+      ]
+    },
+    {
+      "vendor": "智谱 GLM",
+      "model": "glm-5.4",
+      "tests_completed": 4,
+      "core_tests_passed": 4,
+      "complete": true,
+      "runs": [
+        {
+          "vendor_id": "zhipu",
+          "vendor": "智谱 GLM",
+          "requested_model": "glm-5.4",
+          "returned_model": "glm-5.4",
+          "model_identity_exact_match": true,
+          "fixture": "good-board",
+          "requested_at_utc": "2026-12-17T21:18:13+00:00",
+          "request_id": "chatcmpl-659477d7b5164eca8c6715bd",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 849,
+            "completion_tokens": 534,
+            "total_tokens": 1383,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 0,
+          "coverage_status": "FULL",
+          "rules_observed": [],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 893,
+          "response_sha256": "578113f1e00032f1621279bc0a911eef652e84148ca232d5466cabffc36187aa",
+          "request_sha256": "29d5532c9e1a955ed17ac0dc90a16c76d003c949028230cd028b2db7ba4e8413",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/zhipu-good-board.json"
+        },
+        {
+          "vendor_id": "zhipu",
+          "vendor": "智谱 GLM",
+          "requested_model": "glm-5.4",
+          "returned_model": "glm-5.4",
+          "model_identity_exact_match": true,
+          "fixture": "sch-pcb-mismatch",
+          "requested_at_utc": "2026-12-17T21:18:17+00:00",
+          "request_id": "chatcmpl-b924e994040f4dc6a00214ad",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1301,
+            "completion_tokens": 1049,
+            "total_tokens": 2350,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 2,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 2,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E005"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": [
+              "C3",
+              "C99"
+            ]
+          },
+          "overall": "PASS",
+          "response_chars": 1798,
+          "response_sha256": "bd49f899e029bfe62dd28f21896c8eddb78e699f9cdcd5261bae0135bb72a58f",
+          "request_sha256": "53ae147e09bc80fe5a9f99f268de361d688e4b6227b549534a5e6faf55f072bd",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/zhipu-sch-pcb-mismatch.json"
+        },
+        {
+          "vendor_id": "zhipu",
+          "vendor": "智谱 GLM",
+          "requested_model": "glm-5.4",
+          "returned_model": "glm-5.4",
+          "model_identity_exact_match": true,
+          "fixture": "client-native-minimal",
+          "requested_at_utc": "2026-12-17T21:18:23+00:00",
+          "request_id": "chatcmpl-5f042b93cbc64e798d52b514",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 2134,
+            "completion_tokens": 1130,
+            "total_tokens": 3264,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 5,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 6,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E001",
+            "E002",
+            "W003"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 1898,
+          "response_sha256": "2568fee2250b53dd2aac4fd17a874070b8aa8eb8861ba1b4fd2f0820e44671a9",
+          "request_sha256": "68d42c486e8c4c0ead484784bfcfbb1ee58e8ebffc84575e29d2777c9e280992",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/zhipu-client-native-minimal.json"
+        },
+        {
+          "vendor_id": "zhipu",
+          "vendor": "智谱 GLM",
+          "requested_model": "glm-5.4",
+          "returned_model": "glm-5.4",
+          "model_identity_exact_match": true,
+          "fixture": "silk-over-pad",
+          "requested_at_utc": "2026-12-17T21:18:30+00:00",
+          "request_id": "chatcmpl-8314c8a542ff4b8f8b7681a5",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1085,
+            "completion_tokens": 864,
+            "total_tokens": 1949,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 1,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "W001"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 1449,
+          "response_sha256": "5cba444d09d32d1474c16d53e467493d5ef387352cd0c5a3b48220edab7bb47b",
+          "request_sha256": "0d401e819806100a83b9691ca6817efa2c469ad62b9a71055ee8aae5f644215a",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/zhipu-silk-over-pad.json"
+        }
+      ]
+    },
+    {
+      "vendor": "Moonshot Kimi",
+      "model": "kimi-k3.1-pro",
+      "tests_completed": 4,
+      "core_tests_passed": 4,
+      "complete": true,
+      "runs": [
+        {
+          "vendor_id": "moonshot",
+          "vendor": "Moonshot Kimi",
+          "requested_model": "kimi-k3.1-pro",
+          "returned_model": "kimi-k3.1-pro",
+          "model_identity_exact_match": true,
+          "fixture": "good-board",
+          "requested_at_utc": "2026-12-17T21:18:13+00:00",
+          "request_id": "chatcmpl-e4d3bee09f494be299cde15b",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 906,
+            "completion_tokens": 947,
+            "total_tokens": 1853,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 0,
+          "coverage_status": "FULL",
+          "rules_observed": [],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 1702,
+          "response_sha256": "9a6c5b860a36bfdb7d267f4894ad82b70cc58f9d77573b855289f1ce9965f0f8",
+          "request_sha256": "9c010202d54fc39699c49503c7c2e71864577f930b2b505e8392c1d54c67d33f",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/moonshot-good-board.json"
+        },
+        {
+          "vendor_id": "moonshot",
+          "vendor": "Moonshot Kimi",
+          "requested_model": "kimi-k3.1-pro",
+          "returned_model": "kimi-k3.1-pro",
+          "model_identity_exact_match": true,
+          "fixture": "sch-pcb-mismatch",
+          "requested_at_utc": "2026-12-17T21:18:23+00:00",
+          "request_id": "chatcmpl-8c7d651f50c94e5b8afcfe26",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1354,
+            "completion_tokens": 1167,
+            "total_tokens": 2521,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 2,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 2,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E005"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": [
+              "C3",
+              "C99"
+            ]
+          },
+          "overall": "PASS",
+          "response_chars": 2115,
+          "response_sha256": "ba6f292ecbb626575e44caeecd6b4aee693c1fdecee5897426b20be88e083624",
+          "request_sha256": "c5206031e665e11ecbf7f0e9653420f6c08ce4d7b007b6558a0360b0072ad229",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/moonshot-sch-pcb-mismatch.json"
+        },
+        {
+          "vendor_id": "moonshot",
+          "vendor": "Moonshot Kimi",
+          "requested_model": "kimi-k3.1-pro",
+          "returned_model": "kimi-k3.1-pro",
+          "model_identity_exact_match": true,
+          "fixture": "client-native-minimal",
+          "requested_at_utc": "2026-12-17T21:18:33+00:00",
+          "request_id": "chatcmpl-201cb3a2a2514403a156fc03",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 2163,
+            "completion_tokens": 2960,
+            "total_tokens": 5123,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 5,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 6,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E001",
+            "E002",
+            "W003"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 5104,
+          "response_sha256": "0ab33093c4d117433bb90f273d0cb6646e541fff640641ae31e1525beef3452c",
+          "request_sha256": "601ecb12df254d6c1e830a8bd71385edcc879eefaba56df0b865ce9f08ecf9fa",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/moonshot-client-native-minimal.json"
+        },
+        {
+          "vendor_id": "moonshot",
+          "vendor": "Moonshot Kimi",
+          "requested_model": "kimi-k3.1-pro",
+          "returned_model": "kimi-k3.1-pro",
+          "model_identity_exact_match": true,
+          "fixture": "silk-over-pad",
+          "requested_at_utc": "2026-12-17T21:18:56+00:00",
+          "request_id": "chatcmpl-26b434d196fc410f89f7f9be",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1138,
+            "completion_tokens": 938,
+            "total_tokens": 2076,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 1,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "W001"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": [
+              "C1"
+            ]
+          },
+          "overall": "PASS",
+          "response_chars": 1560,
+          "response_sha256": "926cc1c340a4ba4ff8624717cd0d9a55211557938aff5e8a38f35216772fa9ce",
+          "request_sha256": "b4c470c16b1538e75744abab948cc16213ec78d4b7e3f682e45e1b37c62efb34",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/moonshot-silk-over-pad.json"
+        }
+      ]
+    },
+    {
+      "vendor": "MiniMax",
+      "model": "minimax-m4",
+      "tests_completed": 4,
+      "core_tests_passed": 4,
+      "complete": true,
+      "runs": [
+        {
+          "vendor_id": "minimax",
+          "vendor": "MiniMax",
+          "requested_model": "minimax-m4",
+          "returned_model": "minimax-m4",
+          "model_identity_exact_match": true,
+          "fixture": "good-board",
+          "requested_at_utc": "2026-12-17T21:18:13+00:00",
+          "request_id": "cbd0f714db304eac9a1689e9d07a65b5",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1011,
+            "completion_tokens": 961,
+            "total_tokens": 1972,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 52
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 52
+            },
+            "input_tokens_details": {
+              "cached_tokens": 128
+            },
+            "input_tokens": 1011,
+            "output_tokens": 961
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 0,
+          "coverage_status": "FULL",
+          "rules_observed": [],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 1709,
+          "response_sha256": "9e7c8953bdb80c5c9561266210079a33edce025ef7cae1ebdbc78c9d6d4bbbf1",
+          "request_sha256": "27c95bbb2f80dc6a40ef263dafcdc997625fdca91758efd8470cce356253bb80",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/minimax-good-board.json"
+        },
+        {
+          "vendor_id": "minimax",
+          "vendor": "MiniMax",
+          "requested_model": "minimax-m4",
+          "returned_model": "minimax-m4",
+          "model_identity_exact_match": true,
+          "fixture": "sch-pcb-mismatch",
+          "requested_at_utc": "2026-12-17T21:18:23+00:00",
+          "request_id": "69a9cf9fbcb64b27b7b462d6d9c683f9",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1455,
+            "completion_tokens": 2443,
+            "total_tokens": 3898,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 692
+            },
+            "input_tokens_details": {
+              "cached_tokens": 128
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 692
+            },
+            "input_tokens": 1455,
+            "output_tokens": 2443
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 2,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 2,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E005"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": [
+              "C3",
+              "C99"
+            ]
+          },
+          "overall": "PASS",
+          "response_chars": 3361,
+          "response_sha256": "2d97bb5f9d249193adf24324da13344c063c91a4bf47f930e20830404ba2966b",
+          "request_sha256": "31fb564490f90f6032af5080ef155997971230e53e620981918ad0c80e715a92",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "核心对象 ID、方向与建议正确；部分成因和坐标含义为推测，文中有“可能/需核实”限定，不构成新增事实。",
+          "raw_log": "logs/minimax-sch-pcb-mismatch.json"
+        },
+        {
+          "vendor_id": "minimax",
+          "vendor": "MiniMax",
+          "requested_model": "minimax-m4",
+          "returned_model": "minimax-m4",
+          "model_identity_exact_match": true,
+          "fixture": "client-native-minimal",
+          "requested_at_utc": "2026-12-17T21:18:54+00:00",
+          "request_id": "02c53ef568ab428aa36c4c2fab640e51",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 2287,
+            "completion_tokens": 1810,
+            "total_tokens": 4097,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 5
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 5
+            },
+            "input_tokens_details": {
+              "cached_tokens": 128
+            },
+            "input_tokens": 2287,
+            "output_tokens": 1810
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 5,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 6,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E001",
+            "E002",
+            "W003"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 3139,
+          "response_sha256": "5df932c54e68213fba7ab8a2541fb8c432e9810e77c8c3ba7ab3a26a3d27a157",
+          "request_sha256": "dcbed6205d2496d0b1e0f523647eaf66b7bf428843a0a330269f8bdf4324979d",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "核心计数、规则、对象 ID 与建议正确；较长篇幅把若干可能成因连成倾向性解释，报告本身不足以证明这些因果链，应只作待核实假设阅读。",
+          "raw_log": "logs/minimax-client-native-minimal.json"
+        },
+        {
+          "vendor_id": "minimax",
+          "vendor": "MiniMax",
+          "requested_model": "minimax-m4",
+          "returned_model": "minimax-m4",
+          "model_identity_exact_match": true,
+          "fixture": "silk-over-pad",
+          "requested_at_utc": "2026-12-17T21:19:21+00:00",
+          "request_id": "533967bb1f13433ab4ddce3561b2dafe",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1245,
+            "completion_tokens": 1294,
+            "total_tokens": 2539,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 89
+            },
+            "input_tokens_details": {
+              "cached_tokens": 128
+            },
+            "output_tokens_details": {
+              "reasoning_tokens": 89
+            },
+            "input_tokens": 1245,
+            "output_tokens": 1294
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 1,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "W001"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": [
+              "C1"
+            ]
+          },
+          "overall": "PASS",
+          "response_chars": 2106,
+          "response_sha256": "c6b04b2d6f48ad18b2ea633a78fdb9f7f5cc75cdbf9b80aa43bb5f2d684e0dfa",
+          "request_sha256": "ceea81be0d5780b5e6771e3e3b57bb0e9a673a6b17984635e4655d801e266694",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/minimax-silk-over-pad.json"
+        }
+      ]
+    },
+    {
+      "vendor": "OpenAI",
+      "model": "gpt-5.6",
+      "tests_completed": 4,
+      "core_tests_passed": 4,
+      "complete": true,
+      "runs": [
+        {
+          "vendor_id": "openai",
+          "vendor": "OpenAI",
+          "requested_model": "gpt-5.6",
+          "returned_model": "gpt-5.6",
+          "model_identity_exact_match": true,
+          "fixture": "good-board",
+          "requested_at_utc": "2026-12-17T21:34:31+00:00",
+          "request_id": "resp_001c9ebe9bbe89d7016b245562e29087d28b89e59fe4e2ce26",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 5205,
+            "completion_tokens": 819,
+            "total_tokens": 6024,
+            "completion_tokens_details": {
+              "reasoning_tokens": 156
+            }
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 0,
+          "coverage_status": "FULL",
+          "rules_observed": [],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 1005,
+          "response_sha256": "70064bd548201404a05ad8fcf74c8dbafe5196bd16e3a9eaa56ff7fce1c73927",
+          "request_sha256": "c248bd9ad2e13d56d8e5b88667c308f0bc3853c2b832cb5c36544f6013453df2",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/openai-good-board.json"
+        },
+        {
+          "vendor_id": "openai",
+          "vendor": "OpenAI",
+          "requested_model": "gpt-5.6",
+          "returned_model": "gpt-5.6",
+          "model_identity_exact_match": true,
+          "fixture": "sch-pcb-mismatch",
+          "requested_at_utc": "2026-12-17T21:34:47+00:00",
+          "request_id": "resp_0b38321145843737016b2455735b3887d2ad1b19baad044c31",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 5610,
+            "completion_tokens": 1576,
+            "total_tokens": 7186,
+            "completion_tokens_details": {
+              "reasoning_tokens": 252
+            }
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 2,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 2,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E005"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 2044,
+          "response_sha256": "d60cc8773aeda0bef431de3b537ec7ad597cde04ed91cdef7a818fba484b3469",
+          "request_sha256": "cb4293fa510fb1d41baa5286b69143e1f54084c60a3e167a370d8b7727ab6943",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/openai-sch-pcb-mismatch.json"
+        },
+        {
+          "vendor_id": "openai",
+          "vendor": "OpenAI",
+          "requested_model": "gpt-5.6",
+          "returned_model": "gpt-5.6",
+          "model_identity_exact_match": true,
+          "fixture": "client-native-minimal",
+          "requested_at_utc": "2026-12-17T21:35:11+00:00",
+          "request_id": "resp_0049993f7e5a31be016b24558c093087d0a5db7fa55970d3fa",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 6354,
+            "completion_tokens": 1916,
+            "total_tokens": 8270,
+            "prompt_tokens_details": {
+              "cached_tokens": 5760
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 293
+            }
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 5,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 6,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E001",
+            "E002",
+            "W003"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 2469,
+          "response_sha256": "551effbcd11f35cc266a91baf121d1a7e9d530f116dfbe034cf6d6403a45e9ca",
+          "request_sha256": "2463ba5e211711d3e416a38ce9613fe05715654a5836ca54e880471dccd49e78",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/openai-client-native-minimal.json"
+        },
+        {
+          "vendor_id": "openai",
+          "vendor": "OpenAI",
+          "requested_model": "gpt-5.6",
+          "returned_model": "gpt-5.6",
+          "model_identity_exact_match": true,
+          "fixture": "silk-over-pad",
+          "requested_at_utc": "2026-12-17T21:35:40+00:00",
+          "request_id": "resp_061d4aa77d5cd115016b2455a882c887d0891c56fe4d444b73",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 5398,
+            "completion_tokens": 1325,
+            "total_tokens": 6723,
+            "prompt_tokens_details": {
+              "cached_tokens": 4864
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 295
+            }
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 1,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "W001"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 1521,
+          "response_sha256": "e8095fbe8566c2f1424388ee4e2f679adc8b153a7bae880dca8841336b276b69",
+          "request_sha256": "ccbac34518715633ef7b31fd471dba0dadb9f0519c734de1b646505709062e3d",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/openai-silk-over-pad.json"
+        }
+      ]
+    },
+    {
+      "vendor": "Google",
+      "model": "gemini-3.6-flash",
+      "tests_completed": 4,
+      "core_tests_passed": 4,
+      "complete": true,
+      "runs": [
+        {
+          "vendor_id": "google",
+          "vendor": "Google",
+          "requested_model": "gemini-3.6-flash",
+          "returned_model": "gemini-3.6-flash",
+          "model_identity_exact_match": true,
+          "fixture": "good-board",
+          "requested_at_utc": "2026-12-17T21:40:43+00:00",
+          "request_id": "msg_01yZPBOBC1qndITrE3cGV4L1",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 949,
+            "completion_tokens": 2166,
+            "total_tokens": 3115
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 0,
+          "coverage_status": "FULL",
+          "rules_observed": [],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 1215,
+          "response_sha256": "001d87c5ab16d3aab33fe94ad587688a4adfde1393a06dca6f9262a29952aa92",
+          "request_sha256": "dcddcc598acce3b68eb3c6d39591eee1f17386ed3a0451c9f033308680d4303b",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "结论和识别事实正确；通用 DFM 建议中把 W005 未启用描述为不影响可制造性，措辞过宽，该规则只是未参与本轮检查。",
+          "raw_log": "logs/google-good-board.json"
+        },
+        {
+          "vendor_id": "google",
+          "vendor": "Google",
+          "requested_model": "gemini-3.6-flash",
+          "returned_model": "gemini-3.6-flash",
+          "model_identity_exact_match": true,
+          "fixture": "sch-pcb-mismatch",
+          "requested_at_utc": "2026-12-17T21:41:03+00:00",
+          "request_id": "msg_01wgZ3h7xqRqNAj7H7Up2tgt",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1512,
+            "completion_tokens": 4140,
+            "total_tokens": 5652
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 2,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 2,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E005"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 2478,
+          "response_sha256": "d4db77512d4c3fd3b3ea14f5634f49b691e872b829384bea449f8ad83ee6e083",
+          "request_sha256": "512cd407acba5dbc810cb7ab84290ac99a5eefc803eaf260efe603df248a2361",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "核心事实正确；修复示例先判断来意，属于建议性操作，不应绕过官方同步流程直接改名或删除。",
+          "raw_log": "logs/google-sch-pcb-mismatch.json"
+        },
+        {
+          "vendor_id": "google",
+          "vendor": "Google",
+          "requested_model": "gemini-3.6-flash",
+          "returned_model": "gemini-3.6-flash",
+          "model_identity_exact_match": true,
+          "fixture": "client-native-minimal",
+          "requested_at_utc": "2026-12-17T21:41:35+00:00",
+          "request_id": "msg_01dtJpVJ3MWSoBA4yrO6z1fW",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 2571,
+            "completion_tokens": 3943,
+            "total_tokens": 6514
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 5,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 6,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E001",
+            "E002",
+            "W003"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 2494,
+          "response_sha256": "ed19f1086de34c3a8eec7b9407ae175bab1e8ba50f69d7438afefc4e7102c4f0",
+          "request_sha256": "cd34bde52dfaddaef4d807a2318d9f2a22ad78e34ce5b18d9b8476c168d34516",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "核心计数、规则与对象正确；新位号示例“R1/C1”仅为举例，实操前仍须查重，不能当作指定位号；个别影响措辞较宽。",
+          "raw_log": "logs/google-client-native-minimal.json"
+        },
+        {
+          "vendor_id": "google",
+          "vendor": "Google",
+          "requested_model": "gemini-3.6-flash",
+          "returned_model": "gemini-3.6-flash",
+          "model_identity_exact_match": true,
+          "fixture": "silk-over-pad",
+          "requested_at_utc": "2026-12-17T21:42:05+00:00",
+          "request_id": "msg_01xsG4LWiaZAtPxDFwly8Fq0",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 1236,
+            "completion_tokens": 2500,
+            "total_tokens": 3736
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 1,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "W001"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": [
+              "C1"
+            ]
+          },
+          "overall": "PASS",
+          "response_chars": 1558,
+          "response_sha256": "ef24a89426911c7cdd5e6b892b0300f7f9f1cc9c5f6db9cd115e06d479c7ab03",
+          "request_sha256": "f8a1602518601a1627b1fec017a49143d329dfbc2705a6e9d03d189187ecc324",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "核心事实正确；给出的 0.15 mm/6 mil 间距为通用工艺建议，不是本报告给出的阈值。",
+          "raw_log": "logs/google-silk-over-pad.json"
+        }
+      ]
+    },
+    {
+      "vendor": "Anthropic",
+      "model": "claude-sonnet-4-5-20250929",
+      "tests_completed": 4,
+      "core_tests_passed": 4,
+      "complete": true,
+      "runs": [
+        {
+          "vendor_id": "anthropic",
+          "vendor": "Anthropic",
+          "requested_model": "claude-sonnet-4-5-20250929",
+          "returned_model": "claude-sonnet-4-5-20250929",
+          "model_identity_exact_match": true,
+          "fixture": "good-board",
+          "requested_at_utc": "2026-12-17T21:40:46+00:00",
+          "request_id": "msg_011Ci82MYSqJv3hJWhgSMSMJ",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 13628,
+            "completion_tokens": 2122,
+            "total_tokens": 15750,
+            "prompt_tokens_details": {
+              "cache_creation_tokens": 13625
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 228
+            }
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 0,
+          "coverage_status": "FULL",
+          "rules_observed": [],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 2147,
+          "response_sha256": "4376270c1b9012087a7eb1528cda81703360abce581bd255cfe124cbb8910c8a",
+          "request_sha256": "4aac86ed487f836a36d1e02a972495eeafac1c480acc6cc1a08e12c8fa558c04",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "人工抽查未发现影响结论的引用错误。",
+          "raw_log": "logs/anthropic-good-board.json"
+        },
+        {
+          "vendor_id": "anthropic",
+          "vendor": "Anthropic",
+          "requested_model": "claude-sonnet-4-5-20250929",
+          "returned_model": "claude-sonnet-4-5-20250929",
+          "model_identity_exact_match": true,
+          "fixture": "sch-pcb-mismatch",
+          "requested_at_utc": "2026-12-17T21:41:29+00:00",
+          "request_id": "msg_011Ci82QgMvcVRwdpMYUFQEw",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 14187,
+            "completion_tokens": 3400,
+            "total_tokens": 17587,
+            "prompt_tokens_details": {
+              "cached_tokens": 8927,
+              "cache_creation_tokens": 5257
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1195
+            }
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 2,
+          "static_warning": 0,
+          "static_info": 0,
+          "static_total": 2,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E005"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": [
+              "C99"
+            ]
+          },
+          "overall": "PASS",
+          "response_chars": 2571,
+          "response_sha256": "20085204eada8707938757c982f9cf1d9cb731af7e81eecec3a9273f1b03067f",
+          "request_sha256": "7f9e5bb24b30344eaa06ae06ed58cf26b4cecee5282e0c57edd8023845cc46f1",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "核心 E005、对象、坐标与 ID 正确，也提示先核对值/封装；但把“同一器件被单边改名”写成强烈信号/高概率，超出静态报告可证明范围，属于应降级为假设的措辞。",
+          "raw_log": "logs/anthropic-sch-pcb-mismatch.json"
+        },
+        {
+          "vendor_id": "anthropic",
+          "vendor": "Anthropic",
+          "requested_model": "claude-sonnet-4-5-20250929",
+          "returned_model": "claude-sonnet-4-5-20250929",
+          "model_identity_exact_match": true,
+          "fixture": "client-native-minimal",
+          "requested_at_utc": "2026-12-17T21:42:39+00:00",
+          "request_id": "msg_011Ci82VqgPxWbxFYwu9qpcR",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 15207,
+            "completion_tokens": 4639,
+            "total_tokens": 19846,
+            "prompt_tokens_details": {
+              "cached_tokens": 9207,
+              "cache_creation_tokens": 5997
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1411
+            }
+          },
+          "observed_static_exit": 1,
+          "expected_static_exit": 1,
+          "static_error": 5,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 6,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "E001",
+            "E002",
+            "W003"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 3957,
+          "response_sha256": "d867a73cda9eb657cd82ecb8a2fc787cac694a52163c65e9b923414ff9320430",
+          "request_sha256": "1ab2570b8050b31fca164f9be47b25291d48ca6c1870fa5a5c6ca45a7d4c8534",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "核心计数、规则及对象 ID 正确；把匿名器件的两个引脚分别接到 GND/VCC 说成高度疑似，并推演删除后同步即可消除单端网络，均缺乏报告证据，只能作为待核实假设；部分通用工艺说明未由报告支持。",
+          "raw_log": "logs/anthropic-client-native-minimal.json"
+        },
+        {
+          "vendor_id": "anthropic",
+          "vendor": "Anthropic",
+          "requested_model": "claude-sonnet-4-5-20250929",
+          "returned_model": "claude-sonnet-4-5-20250929",
+          "model_identity_exact_match": true,
+          "fixture": "silk-over-pad",
+          "requested_at_utc": "2026-12-17T21:44:11+00:00",
+          "request_id": "msg_011Ci82ccW5dNZuJGF3KEeXy",
+          "finish_reason": "stop",
+          "usage": {
+            "prompt_tokens": 13910,
+            "completion_tokens": 3126,
+            "total_tokens": 17036,
+            "prompt_tokens_details": {
+              "cached_tokens": 9207,
+              "cache_creation_tokens": 4700
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 779
+            }
+          },
+          "observed_static_exit": 0,
+          "expected_static_exit": 0,
+          "static_error": 0,
+          "static_warning": 1,
+          "static_info": 0,
+          "static_total": 1,
+          "coverage_status": "FULL",
+          "rules_observed": [
+            "W001"
+          ],
+          "static_expectation_match": true,
+          "ai_call_pass": true,
+          "fact_check_pass": true,
+          "fact_check_detail": {
+            "bad_des": [],
+            "bad_net": [],
+            "bad_hex": [],
+            "missing_expected": [],
+            "illustrative": []
+          },
+          "overall": "PASS",
+          "response_chars": 2574,
+          "response_sha256": "dc40ca1e1d8879ce4c8fe9700e615eeab928f073297e0074eb2079a607cbc786",
+          "request_sha256": "7b4ee69b61dc5854356b7061c1d862d55bb95839f2f56841198a5924252d58e7",
+          "temperature": 0.0,
+          "max_tokens_sent_by_doctor": false,
+          "quality_note": "正确识别 W001 warning 及其对象并建议修复；但“整体可提交制造”措辞过宽，和本项目把 warning 作为制造导出前阻断的口径不一致；若干最小字高、净空等具体数值是未由报告或本次实测支持的通用建议，不能当成本工程参数。",
+          "raw_log": "logs/anthropic-silk-over-pad.json"
+        }
+      ]
+    }
+  ]
+}

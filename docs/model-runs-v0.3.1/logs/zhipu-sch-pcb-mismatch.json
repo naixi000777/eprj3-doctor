@@ -1,0 +1,60 @@
+{
+  "request_body": {
+    "model": "glm-5.4",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"mit-derived-sch-pcb-mismatch\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\P1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\"\n    ],\n    \"sch_variants\": [\n      \"sch\\\\Schematic1\\\\Schematic1.evar\"\n    ],\n    \"pcbs\": [\n      \"pcb\\\\PCB1.epcb2\"\n    ],\n    \"panels\": []\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 2,\n  \"error\": 2,\n  \"warning\": 0,\n  \"info\": 0,\n  \"unknown_severity\": 0,\n  \"by_severity\": {\n    \"error\": 2\n  },\n  \"by_rule\": {\n    \"sch_pcb_consistency\": 2\n  },\n  \"passed\": false\n}\n\n【问题明细】（共 2 条，全部展示）\n[\n  {\n    \"rule_id\": \"E005\",\n    \"rule_key\": \"sch_pcb_consistency\",\n    \"rule_name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"message\": \"PCB 元件 C99 在原理图中没有对应器件（多余元件或位号不一致）\",\n    \"location\": {\n      \"designator\": \"C99\",\n      \"net_name\": null,\n      \"x_mm\": 29.972,\n      \"y_mm\": 13.208,\n      \"x_mil\": 1180.0,\n      \"y_mil\": 520.0,\n      \"file\": \"pcb/PCB1.epcb2\",\n      \"line\": 536\n    },\n    \"extra\": {\n      \"scope\": \"extra_in_pcb\",\n      \"board\": \"2fc63e381df6ae5d\",\n      \"component_id\": \"d2f9327f64b04b27\"\n    }\n  },\n  {\n    \"rule_id\": \"E005\",\n    \"rule_key\": \"sch_pcb_consistency\",\n    \"rule_name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"message\": \"原理图器件 C3 未出现在 PCB 中（漏同步或位号不一致）\",\n    \"location\": {\n      \"designator\": \"C3\",\n      \"net_name\": null,\n      \"x_mm\": 350.52,\n      \"y_mm\": 218.44,\n      \"x_mil\": 13800.0,\n      \"y_mil\": 8600.0,\n      \"file\": \"sch/Schematic1/P1.esch2\",\n      \"line\": 531\n    },\n    \"extra\": {\n      \"scope\": \"missing_in_pcb\",\n      \"board\": \"2fc63e381df6ae5d\",\n      \"component_id\": \"622a30ec54eebe12\"\n    }\n  }\n]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "glm-5.4",
+  "api_base": "https://uuapi.io/v1",
+  "requested_at": "2026-12-17T21:18:17+00:00",
+  "project_name": "mit-derived-sch-pcb-mismatch",
+  "summary": {
+    "total_findings": 2,
+    "error": 2,
+    "warning": 0,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "error": 2
+    },
+    "by_rule": {
+      "sch_pcb_consistency": 2
+    },
+    "passed": false
+  },
+  "provider": "openai-compatible",
+  "response_body": {
+    "id": "chatcmpl-b924e994040f4dc6a00214ad",
+    "object": "chat.completion",
+    "created": 1797542298,
+    "model": "glm-5.4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "# 嘉立创 EDA 专业版工程体检报告分析与修复清单\n\n## 一、总体结论\n\n本工程（`mit-derived-sch-pcb-mismatch`）**体检未通过**：共 2 条问题，全部为 **error** 级别，均归属于规则 **E005（原理图与 PCB 位号不一致）**。无 warning 与 info 项。\n\n## 二、根因分析（按规则归类）\n\n### 规则 E005：原理图与 PCB 位号不一致（2 条 error）\n\n**问题 1：PCB 多余元件 C99**\n- 报告原文：PCB 元件 **C99**（文件 `pcb/PCB1.epcb2`，第 536 行，坐标 29.972 / 13.208 mm，元件 ID `d2f9327f64b04b27`）在原理图中没有对应器件，scope 为 `extra_in_pcb`。\n\n**问题 2：原理图器件 C3 未同步到 PCB**\n- 报告原文：原理图器件 **C3**（文件 `sch/Schematic1/P1.esch2`，第 531 行，坐标 350.52 / 218.44 mm，器件 ID `622a30ec54eebe12`）未出现在 PCB 中，scope 为 `missing_in_pcb`。\n\n**可能的工程成因（两条问题高度相关，很可能是同一操作的两面）：**\n\n1. **原理图中重命名位号后未重新同步到 PCB**：最典型的成因。工程师可能将原理图中的 C99 改为 C3（或反之），但未通过“更新 PCB / 从原理图导入变更”完成同步，导致 PCB 保留了旧位号 C99，而原理图已变为 C3。两个元件 ID 不同（`d2f9327f64b04b27` 与 `622a30ec54eebe12`）说明静态引擎按 ID+位号双重比对后未能匹配。\n2. **手工在 PCB 中直接放置/复制了元件**：绕过原理图流程在 PCB 上新增了 C99（例如从其他板复制粘贴），从而在原理图中无对应。\n3. **原理图中新增了 C3（或删除了旧器件后重画），但未执行“更新到 PCB”**，导致 PCB 缺少该器件。\n\n⚠️ 请注意：报告无法确定 C99 与 C3 是否为“同一颗器件改名”，只能确定两者当前不匹配。需工程师结合设计意图核实。\n\n## 三、修复清单（按优先级排序）\n\n### P1-1（error / E005）：处理 PCB 多余元件 C99\n1. 打开 `pcb/PCB1.epcb2`，定位到 C99（约在 29.972 / 13.208 mm 处）。\n2. 核对设计意图：\n   - 若 C99 是被改名的旧器件（实际对应原理图 C3）：在原理图中确认最终位号后，通过 **“设计 → 从原理图更新 PCB”** 让工具自动完成位号/映射同步；\n   - 若 C99 确属多余元件：在 PCB 中确认其连接的走线/网络后删除该元件，并清理残留走线，避免产生悬空网络（防止触发 E001）。\n3. 若采用删除方案，同步检查 BOM 是否受影响。\n\n### P1-2（error / E005）：将原理图器件 C3 同步至 PCB\n1. 打开 `sch/Schematic1/P1.esch2`，定位到 C3（约在 350.52 / 218.44 mm 处），确认其封装已正确指定（避免修复后触发 E003 封装缺失）。\n2. 执行 **“更新/导入到 PCB1”**，在变更预览（ECO）窗口中确认 C3 的添加动作并应用。\n3. 在 PCB 中完成 C3 的摆放与布线，检查无悬空引脚（E001）及走线宽度合规（E004）。\n\n### P2（建议，修复后复核）\n1. 重新运行体检/规则检查，确认 E005 两条 error 清零。\n2. 若 P1-1 与 P1-2 实为“同一器件改名”，修复一次同步即可同时消除两条问题——优先尝试同步方案而非手工增删。\n3. 后续流程建议：所有位号修改只在原理图侧进行，并通过“从原理图更新 PCB”单向同步，避免再次产生 sch/PCB 不一致。\n\n## 四、说明\n\n以上全部引用（位号 C99、C3，坐标，文件路径，行号 536 / 531，元件 ID）均来自报告原文；报告未提供器件参数、封装型号、所属网络等信息，故未作任何推断性补充。"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1301,
+      "completion_tokens": 1049,
+      "total_tokens": 2350,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  "request_id": "chatcmpl-b924e994040f4dc6a00214ad"
+}

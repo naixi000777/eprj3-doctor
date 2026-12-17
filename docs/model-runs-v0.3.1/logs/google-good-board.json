@@ -1,0 +1,53 @@
+{
+  "request_body": {
+    "model": "gemini-3.6-flash",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"mit-derived-good-board\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\P1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\"\n    ],\n    \"sch_variants\": [\n      \"sch\\\\Schematic1\\\\Schematic1.evar\"\n    ],\n    \"pcbs\": [\n      \"pcb\\\\PCB1.epcb2\"\n    ],\n    \"panels\": []\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 0,\n  \"error\": 0,\n  \"warning\": 0,\n  \"info\": 0,\n  \"unknown_severity\": 0,\n  \"by_severity\": {},\n  \"by_rule\": {},\n  \"passed\": true\n}\n\n【问题明细】（共 0 条，全部展示）\n[]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "gemini-3.6-flash",
+  "api_base": "https://uuapi.io/v1",
+  "requested_at": "2026-12-17T21:40:43+00:00",
+  "project_name": "mit-derived-good-board",
+  "summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {},
+    "by_rule": {},
+    "passed": true
+  },
+  "provider": "openai-compatible",
+  "response_body": {
+    "id": "msg_01yZPBOBC1qndITrE3cGV4L1",
+    "object": "chat.completion",
+    "created": 1797543654,
+    "model": "gemini-3.6-flash",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "### 一、 工程体检结论与根因分析\n\n根据对嘉立创 EDA 专业版工程 **`mit-derived-good-board`** 的静态规则检测报告分析：\n\n* **体检结论**：**【体检通过】（`passed: true`）**\n* **问题统计**：总计 **0** 项异常（`total_findings: 0`），其中 `error: 0`、`warning: 0`、`info: 0`。\n\n#### 根因分析\n1. **设计合规性**：原理图文件（`sch\\Schematic1\\P1.esch2`）与 PCB 文件（`pcb\\PCB1.epcb2`）在当前已启用的 10 项核心检查规则（E001~E006、W001~W004）下表现良好，未发现未连接网络、位号重复/缺失/不一致、封装缺失、丝印压焊盘、线宽与电流不匹配、铜边间距不足或孔环不足等硬件设计缺陷。\n2. **规则覆盖状态**：报告中规则 **W005（测试点覆盖统计建议）** 处于未启用状态（`enabled: false`），该规则仅用于量产测试覆盖率评估，不影响当前板级的电气与物理可制造性。\n\n---\n\n### 二、 修复清单与通用 DFM 优化建议\n\n由于本次体检未发现具体缺陷，**无需进行针对性错误修复**。为了确保工程在投产、采购及 SMT 贴片阶段顺利过审，建议按以下优先级执行通用 DFM/DFA（可制造性/可装配性）检查流程：\n\n#### 优先级 1：SMT 贴片与器件 BOM 预审（建议出厂前确认）\n1. **BOM 与 C 号匹配校验**：若需使用嘉立创 SMT 贴片服务，建议在导出 BOM 前核对关键器件的立创商城 C 号（LCSC Part Number），确保无停产或缺料情况。\n2. **贴片坐标与角度检查**：导出元件坐标文件（Pick and Place / CPO）后，利用 3D 预览功能核对二极管、集成电路等有极性器件的封装零度角（Pin 1 位置）是否与贴片库一致。\n\n#### 优先级 2：PCB 物理工艺边际检查（制造前确认）\n1. **工程 Gerber/网表二次比对**：在嘉立创 EDA 专业版中生成 Gerber 及 IPC-D-356 网表文件后，建议使用内置 Gerber 查看器确认叠层结构、阻焊开窗（Solder Mask Expansion）及工艺边/定位孔放置。\n2. **板厂工艺能力匹配**：检查最小线宽/线距、最小钻孔孔径及孔环大小，确保设计参数符合选定的 PCB 制造工艺等级（如标准单双面板工艺或多层板高精工艺极限）。\n\n#### 优先级 3：检测规则覆盖度扩展（可选）\n1. **启用量产测试规则**：若该项目后续有自动测试（ICT/FCT）需求，可在工程规则设置中开启 **W005（测试点覆盖统计建议）** 规则，重新运行体检以评估测试点的覆盖率与分布合理性。"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 949,
+      "completion_tokens": 2166,
+      "total_tokens": 3115
+    }
+  },
+  "request_id": "msg_01yZPBOBC1qndITrE3cGV4L1"
+}

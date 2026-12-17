@@ -37,11 +37,16 @@ class CompatibilityClaimTests(unittest.TestCase):
 
     def test_root_readme_downgrades_and_keeps_history_separate(self) -> None:
         t = read("README.md")
-        self.assertIn("加工后的历史诊断案例", t)
-        self.assertIn("不等同任何厂商官方认证", t)
+        # 当前入口只讲本轮 v0.3.1 的证据与边界；旧 RC2/CC1 诊断仍留历史，不在 README 充数。
+        self.assertIn("docs/MODEL_COMPATIBILITY.md", t)
+        self.assertIn("模型质量备注须一并阅读", t)
+        self.assertIn("docs/INTEGRATION_EASYEDA_CLI.md", t)
+        self.assertIn("docs/KNOWN_LIMITATIONS.md", t)
         self.assertIn("docs/history/README.md", t)
         self.assertIn("docs/release/V0.3.1_RELEASE_NOTES.md", t)
         self.assertIn("v0.3.1", t)
+        self.assertNotIn("加工后的历史诊断案例", t)
+        self.assertNotIn("6 家厂商", t)
         self.assertNotIn("v0.2.2 均未重测模型", t)
         self.assertNotIn("当前 7 家已完成", t)
         self.assertNotIn("6 家四任务全部通过", t)
@@ -86,7 +91,7 @@ class CompatibilityClaimTests(unittest.TestCase):
 
 class ProjectRealTruthTests(unittest.TestCase):
     def test_key_entrances_unify_internal_research_and_pending_json(self) -> None:
-        for rel in ("README.md", "ACCEPTANCE.md", "docs/project-real/README.md", "docs/final/product/ACCEPTANCE_TABLE.md"):
+        for rel in ("ACCEPTANCE.md", "docs/KNOWN_LIMITATIONS.md", "docs/project-real/README.md", "docs/final/product/ACCEPTANCE_TABLE.md"):
             with self.subTest(doc=rel):
                 t = read(rel)
                 self.assertRegex(t, r"内部研究")
@@ -194,20 +199,24 @@ class VersionTruthTests(unittest.TestCase):
             for label, text in (("README", root), ("ACCEPTANCE", acc), ("V0.3.1 notes", read("docs/release/V0.3.1_RELEASE_NOTES.md"))):
                 with self.subTest(doc=label, stale=stale):
                     self.assertNotIn(stale, text)
-        for phrase in ("v0.3.1", "已作为 GitHub unsigned prerelease 发布",
-                       "054d81464463d61e34c6f6137f83ca15762787b5",
-                       "c923aeae54c7f46369a682ec7fe10880239c2079", "486897742",
-                       "2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047",
-                       "7b7150bc71a03ef7f16eb05b75328ca7609ce0caa48e0786159d419e8c6ef49a",
-                       "a337d0547e2d6d53ea39e20af4fe857c009edf24d2be84623cb382bad025c1a4",
-                       "f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38",
-                       "072d9c2e72280fd71c092c194d84660141997d424c4d3496843d773141f55f06",
-                       "docs/assets/studio-v031-realpass.png",
-                       "docs/assets/studio-v031-polygon-detail.png", "docs/history/README.md",
-                       "ACCEPTANCE.md", "docs/release/V0.3.1_RELEASE_NOTES.md", "30 秒安装",
-                       "good-board", "dup-refdes", "typec-breath-led", "219", "14", "1121", "1115",
-                       "7/7", "13/13", "8/8", "50134801752", "NotSigned", "演示视频", "赛事话题"):
+        # README 是精简产品页：保留价值、安装、案例、截图、视频入口与限制摘要；
+        # 精确哈希、CI run 与对账台账移到 ACCEPTANCE/RELEASE_STATUS，不在首屏堆数字。
+        for phrase in ("AI 帮你改板，Doctor 帮你验板", "30 秒安装", "三个可直接运行的案例",
+                       "good-board", "dup-refdes", "typec-breath-led",
+                       "docs/assets/studio-v031-realpass.png", "219", "14",
+                       "## 演示视频", "已录制本地成片", "尚未公开上传", "#嘉立创EDA AI生态热身赛",
+                       "立项目标 ↔ 已实现功能 ↔ 限制", "docs/MODEL_COMPATIBILITY.md",
+                       "docs/INTEGRATION_EASYEDA_CLI.md", "## 诚实边界",
+                       "docs/KNOWN_LIMITATIONS.md", "docs/history/README.md",
+                       "ACCEPTANCE.md", "docs/release/V0.3.1_RELEASE_NOTES.md"):
             self.assertIn(phrase, root)
+        for heavy in ("2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047",
+                      "7b7150bc71a03ef7f16eb05b75328ca7609ce0caa48e0786159d419e8c6ef49a",
+                      "50134801752", "50152996486", "Release 数字 ID", "SHA-256"):
+            self.assertNotIn(heavy, root)
+        positions = [root.index(h) for h in ("AI 帮你改板，Doctor 帮你验板", "## 30 秒安装", "## 三个可直接运行的案例",
+                                               "## Studio 截图", "## 演示视频", "## 立项目标 ↔ 已实现功能 ↔ 限制")]
+        self.assertEqual(positions, sorted(positions))
         for phrase in ("v0.3.1 验收台账", "unsigned prerelease 已发布", "486897742",
                        "054d81464463d61e34c6f6137f83ca15762787b5",
                        "c923aeae54c7f46369a682ec7fe10880239c2079",

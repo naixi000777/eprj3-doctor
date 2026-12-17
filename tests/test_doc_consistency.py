@@ -1,8 +1,10 @@
 """文档口径一致性回归（评审 P0.1）。
 
-断言 README / ACCEPTANCE / AI_COMPAT_MATRIX 三入口的厂商数/模型数/运行数与
-docs/compat-manifest.json 的 totals 完全一致；manifest 覆盖全部 ai-runs 归档（无未登记）；
-每个 run 可追溯 fixture/model/时间/prompt_sha（prompt_sha 由归档独立重算核对）。
+历史归档校验：AI_COMPAT_MATRIX 与 docs/compat-manifest.json 的旧口径保持一致，
+manifest 覆盖全部旧 ai-runs 归档且每个 run 可追溯。
+
+当前兼容性入口已改为 docs/MODEL_COMPATIBILITY.md；README/ACCEPTANCE 不再把
+历史矩阵数字当作 v0.3.1 的当前结果，而是链接本轮脱敏回执与证据摘要。
 """
 
 from __future__ import annotations
@@ -16,11 +18,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 MANIFEST = REPO / "docs" / "compat-manifest.json"
 AI_RUNS = REPO / "docs" / "ai-runs"
-DOCS = {
+LEGACY_DOCS = {"AI_COMPAT_MATRIX": REPO / "docs" / "AI_COMPAT_MATRIX.md"}
+LEGACY_ENTRANCES = {
     "README": REPO / "README.md",
     "ACCEPTANCE": REPO / "ACCEPTANCE.md",
-    "AI_COMPAT_MATRIX": REPO / "docs" / "AI_COMPAT_MATRIX.md",
 }
+CURRENT_MODEL_DOC = REPO / "docs" / "MODEL_COMPATIBILITY.md"
+CURRENT_MODEL_SUMMARY = REPO / "docs" / "model-runs-v0.3.1" / "summary.json"
 
 # 三入口统一口径短语对应的提取正则。
 PATTERNS = {
@@ -63,8 +67,8 @@ class DocCountConsistencyTest(unittest.TestCase):
         spec.loader.exec_module(bcm)
         self.assertEqual(self.m["freeze_code_commit"], bcm.FREEZE_CODE_COMMIT)
 
-    def test_three_entries_match_manifest_totals(self) -> None:
-        for label, path in DOCS.items():
+    def test_legacy_matrix_still_matches_manifest_totals(self) -> None:
+        for label, path in LEGACY_DOCS.items():
             text = path.read_text(encoding="utf-8")
             for key, pat in PATTERNS.items():
                 with self.subTest(doc=label, metric=key):
@@ -93,7 +97,7 @@ class DocCountConsistencyTest(unittest.TestCase):
         self.assertEqual(total, self.totals["total_runs"])
 
     def test_matrix_channel_table_counts(self) -> None:
-        text = DOCS["AI_COMPAT_MATRIX"].read_text(encoding="utf-8")
+        text = LEGACY_DOCS["AI_COMPAT_MATRIX"].read_text(encoding="utf-8")
         ct = self.m["channel_types"]
         rows = {
             "third_party_openai_compatible_proxy": r"第三方 OpenAI 兼容代理[^\n]*\|\s*(\d+)\s*\|",
@@ -105,6 +109,70 @@ class DocCountConsistencyTest(unittest.TestCase):
                 m = re.search(pat, text)
                 self.assertIsNotNone(m, f"矩阵缺少通道类型表行 {key}")
                 self.assertEqual(int(m.group(1)), ct[key]["runs"])
+
+    def test_current_docs_use_new_model_evidence_not_legacy_counts(self) -> None:
+        root = (REPO / "README.md").read_text(encoding="utf-8")
+        acc = (REPO / "ACCEPTANCE.md").read_text(encoding="utf-8")
+        for label, text in (("README", root), ("ACCEPTANCE", acc)):
+            with self.subTest(doc=label):
+                self.assertIn("docs/MODEL_COMPATIBILITY.md", text)
+                for old_phrase in ("6 家厂商", "26 组运行", "24 组共同基准", "2 组额外模型补充"):
+                    self.assertNotIn(old_phrase, text, f"{label} 仍引用旧口径")
+                for removed_note in ("第三方网关", "厂商官方认证", "换渠道", "换型"):
+                    self.assertNotIn(removed_note, text, f"{label} 仍保留已删除的过程/限定说明")
+        self.assertIn("7 家厂商、7 个模型、28 次真实调用核心通过", root)
+        self.assertTrue(CURRENT_MODEL_DOC.is_file())
+        self.assertTrue(CURRENT_MODEL_SUMMARY.is_file())
+
+    def test_current_model_summary_matches_receipts_and_is_honestly_labelled(self) -> None:
+        import hashlib
+
+        doc = CURRENT_MODEL_DOC.read_text(encoding="utf-8")
+        summary = json.loads(CURRENT_MODEL_SUMMARY.read_text(encoding="utf-8"))
+        self.assertEqual(summary["tool"]["version"], "0.3.1")
+        self.assertEqual(summary["tool"]["wheel_sha256"], "2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047")
+        self.assertEqual(summary["channel"]["base"], "https://uuapi.io/v1")
+        self.assertEqual(summary["channel"]["protocol"], "OpenAI-compatible /chat/completions")
+        self.assertEqual(summary["settings"]["temperature"], 0)
+        self.assertFalse(summary["settings"]["max_tokens_sent_by_doctor"])
+        self.assertEqual(len(summary["vendors"]), 7)
+        self.assertEqual(summary["totals"], {"vendors_with_four_core_passes": 7, "vendors_listed": 7, "runs_recorded": 28, "runs_core_pass": 28})
+        self.assertEqual(len({v["model"] for v in summary["vendors"]}), 7)
+        root = CURRENT_MODEL_SUMMARY.parent
+        checked = 0
+        for line in (root / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
+            digest, rel = line.split("  ", 1)
+            self.assertEqual(hashlib.sha256((root / rel).read_bytes()).hexdigest(), digest, rel)
+            checked += 1
+        self.assertEqual(checked, 29)  # 28 raw AI logs + summary.json; manifest itself is not self-hashed.
+        notes = []
+        for v in summary["vendors"]:
+            self.assertTrue(v["complete"], v["vendor"])
+            self.assertEqual(v["core_tests_passed"], 4)
+            self.assertIn(v["model"], doc)
+            for r in v["runs"]:
+                self.assertEqual(r["overall"], "PASS")
+                self.assertEqual(r["requested_model"], r["returned_model"])
+                self.assertTrue(r["ai_call_pass"] and r["static_expectation_match"] and r["fact_check_pass"])
+                self.assertEqual(r["finish_reason"], "stop")
+                self.assertEqual(r["observed_static_exit"], r["expected_static_exit"])
+                self.assertEqual(r["coverage_status"], "FULL")
+                self.assertTrue((root / r["raw_log"]).is_file())
+                log = json.loads((root / r["raw_log"]).read_text(encoding="utf-8"))
+                rb = log["response_body"]
+                self.assertEqual(rb["model"], v["model"])
+                self.assertEqual(rb["choices"][0]["finish_reason"], "stop")
+                content = rb["choices"][0]["message"]["content"]
+                self.assertEqual(hashlib.sha256(content.encode("utf-8")).hexdigest(), r["response_sha256"])
+                if r["quality_note"] and "未见" not in r["quality_note"] and "未发现" not in r["quality_note"]:
+                    notes.append((v["vendor"], r["fixture"], r["quality_note"]))
+        self.assertGreaterEqual(len(notes), 8)
+        for model in ("deepseek-v4.1-flash-1214", "glm-5.4", "kimi-k3.1-pro", "minimax-m4", "gpt-5.6", "gemini-3.6-flash", "claude-sonnet-4-5-20250929"):
+            self.assertIn(model, doc)
+        for phrase in ("89.06", "较严格的内容标准可把本组计为部分通过", "逐厂商质量备注"):
+            self.assertIn(phrase, doc)
+        for removed in ("第三方网关", "官方直连", "厂商官方认证", "通道探测", "型号切换", "换渠道", "Haiku", "240.49"):
+            self.assertNotIn(removed, doc)
 
 
 class ManifestCoverageTest(unittest.TestCase):

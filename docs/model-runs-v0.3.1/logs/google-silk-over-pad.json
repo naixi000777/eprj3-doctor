@@ -1,0 +1,57 @@
+{
+  "request_body": {
+    "model": "gemini-3.6-flash",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"mit-derived-silk-over-pad\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\P1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\"\n    ],\n    \"sch_variants\": [\n      \"sch\\\\Schematic1\\\\Schematic1.evar\"\n    ],\n    \"pcbs\": [\n      \"pcb\\\\PCB1.epcb2\"\n    ],\n    \"panels\": []\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 1,\n  \"error\": 0,\n  \"warning\": 1,\n  \"info\": 0,\n  \"unknown_severity\": 0,\n  \"by_severity\": {\n    \"warning\": 1\n  },\n  \"by_rule\": {\n    \"silkscreen_clearance\": 1\n  },\n  \"passed\": true\n}\n\n【问题明细】（共 1 条，全部展示）\n[\n  {\n    \"rule_id\": \"W001\",\n    \"rule_key\": \"silkscreen_clearance\",\n    \"rule_name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"message\": \"丝印 'C1' 压到焊盘 C1:1\",\n    \"location\": {\n      \"designator\": \"C1\",\n      \"net_name\": \"TIM_RC\",\n      \"x_mm\": 21.844,\n      \"y_mm\": 13.208,\n      \"x_mil\": 860.0,\n      \"y_mil\": 520.0,\n      \"file\": \"pcb/PCB1.epcb2\",\n      \"line\": 532\n    },\n    \"extra\": {\n      \"issue\": \"silk_on_pad\",\n      \"silk_text\": \"C1\",\n      \"pad_id\": \"1de0f43175bc7d3e:e15\"\n    }\n  }\n]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "gemini-3.6-flash",
+  "api_base": "https://uuapi.io/v1",
+  "requested_at": "2026-12-17T21:42:05+00:00",
+  "project_name": "mit-derived-silk-over-pad",
+  "summary": {
+    "total_findings": 1,
+    "error": 0,
+    "warning": 1,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "warning": 1
+    },
+    "by_rule": {
+      "silkscreen_clearance": 1
+    },
+    "passed": true
+  },
+  "provider": "openai-compatible",
+  "response_body": {
+    "id": "msg_01xsG4LWiaZAtPxDFwly8Fq0",
+    "object": "chat.completion",
+    "created": 1797543733,
+    "model": "gemini-3.6-flash",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "这份体检报告针对工程 `mit-derived-silk-over-pad`（PCB 文件：`pcb/PCB1.epcb2`）生成。报告显示总体通过（`passed: true`），无 Error 级致命错误，存在 **1 处 Warning 级警告**。\n\n以下是针对该工程的根因分析及按优先级排序的修复清单：\n\n---\n\n### 一、 根因分析\n\n#### 规则分类：W001 - 丝印压焊盘 / 丝印出板框 (`silkscreen_clearance`)\n* **严重等级**：Warning（警告）\n* **涉及对象**：\n  * **器件位号**：`C1`\n  * **目标焊盘**：`C1:1`（关联网络：`TIM_RC`，焊盘唯一ID：`1de0f43175bc7d3e:e15`）\n  * **坐标位置**：X = `21.844 mm` (860.0 mil), Y = `13.208 mm` (520.0 mil)\n  * **文件位置**：`pcb/PCB1.epcb2` 第 `532` 行\n* **可能的工程成因**：\n  1. **位号手动调整不当**：在 PCB 布局或后处理阶段，器件 `C1` 的丝印字符 `\"C1\"` 被手动拖拽或旋转时，侵入了焊盘 `C1:1` 的开窗范围或最小丝印间距区域。\n  2. **封装库设计缺陷**：器件 `C1` 的原始封装在建库时，丝印层（Top/Bottom Silkscreen）的位号默认锚点离 Pin 1（`C1:1`）过近，缺乏足够的间距保护。\n* **可制造性（DFM）影响**：\n  若不作修改直接投产，板厂在制作 Gerber / SMT 过程通常会对压焊盘的丝印进行“削丝印”处理（Clipping），这会导致成品板上的字符 `\"C1\"` 缺失、破损或无法辨识；若板厂未自动优化且进行了印油，丝印油墨沾染焊盘将导致 SMT 焊接时出现**虚焊、假焊**等焊接质量缺陷。\n\n---\n\n### 二、 修复清单（按优先级排序）\n\n由于本次体检未发现 Error 级项，修复清单集中处理现存的 Warning 级问题。\n\n| 优先级 | 规则 ID | 严重程度 | 问题描述 | 修复目标文件与对象 |\n| :--- | :--- | :--- | :--- | :--- |\n| **P1** | **W001** | Warning | 丝印 'C1' 压到焊盘 C1:1 | `pcb/PCB1.epcb2` (器件 `C1` / 网络 `TIM_RC`) |\n\n#### 具体修改步骤（P1：规则 W001 修复）\n\n1. **定位问题位置**：\n   * 在嘉立创 EDA 专业版中打开 PCB 图纸 `pcb/PCB1.epcb2`。\n   * 使用快捷键或定位功能跳转至坐标 `(X: 21.844 mm, Y: 13.208 mm)` 或 `(X: 860.0 mil, Y: 520.0 mil)`，找到电容器件 **`C1`** 及其焊盘 **`C1:1`**（网络：`TIM_RC`）。\n2. **调整丝印位置**：\n   * 选中丝印文本 **`\"C1\"`**。\n   * 将字符平移或旋转至远离焊盘 `C1:1`（焊盘 ID `1de0f43175bc7d3e:e15`）及其他铜箔开窗的位置，确保丝印边缘距离焊盘边缘留有足够的 DFM 安全间距（通常建议 ≥ 0.15mm / 6mil）。\n3. **DRC / DFM 复验**：\n   * 重新运行嘉立创 EDA 专业版的 DRC（设计规则检查）与 DFM 检查，确认规则 `W001` (`silkscreen_clearance`) 警告消除。"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1236,
+      "completion_tokens": 2500,
+      "total_tokens": 3736
+    }
+  },
+  "request_id": "msg_01xsG4LWiaZAtPxDFwly8Fq0"
+}

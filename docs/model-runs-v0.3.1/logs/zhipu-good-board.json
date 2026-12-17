@@ -1,0 +1,56 @@
+{
+  "request_body": {
+    "model": "glm-5.4",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你是一名资深硬件 DFM/EDA 工程师，精通嘉立创 EDA 专业版 .eprj3 工程结构、原理图/PCB 设计规则与可制造性检查。用户会提供一份由确定性静态规则引擎生成的工程体检报告（JSON 字段均可在报告中溯源）。请完成：1) 根因分析：按规则归类问题，解释可能的工程成因；2) 修复清单：按优先级排序（error 优先于 warning，其次 info），逐条给出可执行的修改步骤。严禁编造报告中不存在的参数、器件、位号、网络、坐标或文件；所有引用必须来自报告原文。若报告显示无问题，请明确说明体检通过，仅给出通用 DFM 建议且不得虚构具体器件。全程使用简体中文输出。"
+      },
+      {
+        "role": "user",
+        "content": "请对以下嘉立创 EDA 专业版工程体检报告做根因分析，并给出按优先级排序的修复清单。\n\n【工程摘要】\n{\n  \"name\": \"mit-derived-good-board\",\n  \"format\": \"folder\",\n  \"files\": {\n    \"sch_pages\": [\n      \"sch\\\\Schematic1\\\\P1.esch2\"\n    ],\n    \"sch_configs\": [\n      \"sch\\\\Schematic1\\\\schematic1.ecfg\"\n    ],\n    \"sch_variants\": [\n      \"sch\\\\Schematic1\\\\Schematic1.evar\"\n    ],\n    \"pcbs\": [\n      \"pcb\\\\PCB1.epcb2\"\n    ],\n    \"panels\": []\n  }\n}\n\n【体检汇总】\n{\n  \"total_findings\": 0,\n  \"error\": 0,\n  \"warning\": 0,\n  \"info\": 0,\n  \"unknown_severity\": 0,\n  \"by_severity\": {},\n  \"by_rule\": {},\n  \"passed\": true\n}\n\n【问题明细】（共 0 条，全部展示）\n[]\n\n【规则目录简表】\n[\n  {\n    \"id\": \"E001\",\n    \"name\": \"未连接网络 / 悬空引脚\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E002\",\n    \"name\": \"位号重复 / 缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E003\",\n    \"name\": \"封装缺失\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W001\",\n    \"name\": \"丝印压焊盘 / 丝印出板框\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E004\",\n    \"name\": \"走线宽度与电流不匹配\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W002\",\n    \"name\": \"BOM 汇总与 LCSC C 号缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E005\",\n    \"name\": \"原理图与 PCB 位号不一致\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W003\",\n    \"name\": \"PCB 板框缺失\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"E006\",\n    \"name\": \"走线铜边间距预检查\",\n    \"severity\": \"error\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W004\",\n    \"name\": \"孔环不足\",\n    \"severity\": \"warning\",\n    \"enabled\": true\n  },\n  {\n    \"id\": \"W005\",\n    \"name\": \"测试点覆盖统计建议\",\n    \"severity\": \"info\",\n    \"enabled\": false\n  }\n]"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "model": "glm-5.4",
+  "api_base": "https://uuapi.io/v1",
+  "requested_at": "2026-12-17T21:18:13+00:00",
+  "project_name": "mit-derived-good-board",
+  "summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {},
+    "by_rule": {},
+    "passed": true
+  },
+  "provider": "openai-compatible",
+  "response_body": {
+    "id": "chatcmpl-659477d7b5164eca8c6715bd",
+    "object": "chat.completion",
+    "created": 1797542291,
+    "model": "glm-5.4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "# 工程体检报告分析结果\n\n## 一、体检结论\n\n**本次体检通过（passed: true）**，工程 `mit-derived-good-board` 未发现任何问题：\n\n- total_findings：0\n- error：0，warning：0，info：0，unknown_severity：0\n- 问题明细为空（共 0 条），无任何规则触发\n\n已启用并执行的规则包括：E001（悬空引脚）、E002（位号重复/缺失）、E003（封装缺失）、E004（走线宽度与电流不匹配）、E005（原理图与 PCB 位号不一致）、E006（走线铜边间距预检查）、W001（丝印压焊盘/出板框）、W002（BOM 与 LCSC C 号）、W003（板框缺失）、W004（孔环不足）；W005（测试点覆盖统计，info 级）处于停用状态，未参与本次检查。\n\n## 二、根因分析\n\n无问题明细，故无需进行根因归类。从汇总数据看，该工程在以下方面均满足当前启用的静态规则：网络连接完整性、位号唯一性与原理图/PCB 一致性、封装完整性、走线载流能力、铜边间距、丝印合规、板框定义、孔环尺寸及 BOM 物料信息。\n\n## 三、修复清单\n\n**无 error / warning / info 级问题需要修复，无具体修改项。**\n\n## 四、通用 DFM 建议（非报告问题，仅供参考）\n\n1. **测试点覆盖**：规则 W005 当前为停用状态，如需评估测试点覆盖率，可手动启用该规则后重新体检。\n2. **本报告为静态规则预检**，不能替代嘉立创 EDA 内置 DRC/ERC 全量检查，建议在投板前于软件中执行一次完整的设计规则检查。\n3. **工艺能力核对**：投板前确认走线线宽/间距、孔径、孔环等参数符合所选用板厂的制程能力（本报告未发现相关违规，仅为常规提醒）。\n4. **拼板与工艺边**：本工程 panels 列表为空，如需批量贴装，可在下单流程中再确认拼板方案（当前非问题项）。\n\n> 说明：以上建议均为通用性提示，报告中不存在任何具体违规项，未引用任何器件、位号、网络或坐标信息。"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 849,
+      "completion_tokens": 534,
+      "total_tokens": 1383,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  "request_id": "chatcmpl-659477d7b5164eca8c6715bd"
+}
