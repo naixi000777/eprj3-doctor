@@ -1,0 +1,4 @@
+# Validation/quality-gate development dependency only — NOT an eprj3-doctor runtime dependency.
+# Python 3.10 needs a TOML 1.0 parser for scripts/competition/qa_toml.py.
+# Python 3.11+ uses the standard library tomllib and needs nothing from this file.
+tomli==2.5.0; python_version < "3.11"

@@ -6,6 +6,10 @@
     python scripts/verify.py --integration  # 追加官方 validate-source.js 集成（需 Node.js + 校验器）
     python scripts/verify.py --all          # 追加归档证据完整性校验与可选 live 环境探测（不自动调用客户端/模型）
 
+Python 3.10 验证工具兼容性：本脚本会导入 scripts/competition 质量门工具，Python 3.10 需先安装
+scripts/competition/requirements-verify-py310.txt 中的测试/验证专用 tomli 回移；Python 3.11+
+使用标准库 tomllib，无需额外包。核心 eprj3_doctor 运行时仍为零第三方依赖。
+
 统计语义（评审 P0.2）：run_suite 用 unittest.TestResult 收集，五桶分别计数并打印——
     passed / failed / errors / INCONCLUSIVE（skip reason 含 REQUEST_TIMEOUT 或 冷启动）/ SKIP（环境缺失：
     symlink 权限、无客户端等）。discovered 为发现总数。退出码仅由 failed/errors（及非测试 FAIL 记录）决定；

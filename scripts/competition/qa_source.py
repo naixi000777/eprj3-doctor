@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 import re
-import tomllib
 from pathlib import Path
 
+from .qa_toml import load_path
 from .qa_common import (
     ALLOWED_CHANGE_FILES, ALLOWED_CHANGE_PREFIXES, Check, D1_SHARED_FILES,
     D25_AUTHORIZED_FILES, EXCLUDE_DIRS, GENERATED_DIR_NAMES, QaContext, RC3_COMMIT, RC3_SRC_TREE,
@@ -176,7 +176,7 @@ def run(ctx: QaContext) -> list[Check]:
     run_check(ctx, checks, "A4", "新增文件完整性与生成物排除检查", a4)
 
     def a5():
-        pyproject = tomllib.loads((ctx.repo / "pyproject.toml").read_text(encoding="utf-8"))
+        pyproject = load_path(ctx.repo / "pyproject.toml")
         ver = pyproject["project"]["version"]
         init_text = (ctx.repo / "src" / "eprj3_doctor" / "__init__.py").read_text(encoding="utf-8")
         m = re.search(r"__version__\s*=\s*[\"']([^\"']+)[\"']", init_text)
@@ -222,7 +222,12 @@ def run(ctx: QaContext) -> list[Check]:
         return Check("A5", "配置/资源/前端/启动层版本追溯", status,
                      "; ".join(problems) if problems else
                      f"pyproject=__init__={ver}；" + "；".join(static_notes + optional),
-                     reproduce=f"python -c \"import tomllib;print(tomllib.load(open(r'{ctx.repo}/pyproject.toml','rb'))['project']['version'])\"")
+                     reproduce=(
+                         "python -c \"import sys; "
+                         f"sys.path.insert(0, {str(ctx.repo / 'scripts')!r}); "
+                         "from competition.qa_toml import load_path; "
+                         f"print(load_path({str(ctx.repo / 'pyproject.toml')!r})['project']['version'])\""
+                     ))
 
     run_check(ctx, checks, "A5", "配置/资源/前端/启动层版本追溯", a5)
     return checks

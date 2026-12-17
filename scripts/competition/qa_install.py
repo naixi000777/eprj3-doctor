@@ -132,8 +132,8 @@ def run(ctx: QaContext) -> list[Check]:
 
     # ---- B1 声明核对 ----
     def b1():
-        import tomllib
-        pp = tomllib.loads((repo / "pyproject.toml").read_text(encoding="utf-8"))
+        from .qa_toml import load_path
+        pp = load_path(repo / "pyproject.toml")
         req = pp["project"]["requires-python"]
         deps = pp["project"]["dependencies"]
         ok = req == ">=3.10" and deps == []
