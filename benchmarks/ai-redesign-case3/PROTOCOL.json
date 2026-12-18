@@ -221,6 +221,7 @@
       "results/transport/kimi-r08-attempt0-infrastructure.json"
     ],
     "note": "Formal model calls were made by root after fixture freeze with unchanged prompt, oracle, measure, run_batch and gate. r04 missing getter snapshot was recovered from the same persisted official-API project; r08 first attempt left no receipt and was excluded before a fresh same-index attempt.",
-    "summary_builder_sha256": "7985301b9d4d5e0e857cf8c2d34a022cc154602ebb55b1dc788352fc19b5c94d"
+    "summary_builder_sha256": "7985301b9d4d5e0e857cf8c2d34a022cc154602ebb55b1dc788352fc19b5c94d",
+    "published_feature_commit": "288978a5320fca508ac2c0de47bf3fe8cae50d70"
   }
 }
