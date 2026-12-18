@@ -82,6 +82,33 @@ class E006CalibrationContractTests(unittest.TestCase):
         self.assertIn("v0.3.2 已校准两类边界", limits)
         self.assertIn("不证明 E006 等同官方", limits)
 
+    def test_published_v032_docs_lock_identity_assets_and_verification(self) -> None:
+        notes = (REPO / "docs" / "release" / "V0.3.2_RELEASE_NOTES.md").read_text(encoding="utf-8")
+        self.assertTrue(notes.startswith("# EPRJ3 Doctor Studio 0.3.2 - "))
+        for required in (
+            "0952fa1f71133428a9117dae6c088b9236b79d49",
+            "9c3ce84512d279660afe434135fbc3a1fabb1559",
+            "487905954", "50301843018", "completed/success，8/8 jobs 成功",
+            "372,082", "1e847e05465248993f78b8f8641bda936244a4413953bf3e84c4838513cbcec5",
+            "637,653", "e192502586ed9550e4cf0ebeca21fb77005ebe187c1998d44894ebae297590ad",
+            "20,439,096", "5a4ca6cbdebfa7154bdcb985758f236a5bb0aa8eaa9cf928fae7d46e8c67aa6b",
+            "36,635,295", "3c4b34f156d491b5bacebea162566340c4889a3e146b67bbc1e48f45ebb6a811",
+            "392", "d13352d09eedbda32d148c64295534b3615469902bc2826806969bedfe67725c",
+            "installed-cli", "frozen-cli", "working_tree_dirty=false",
+            "0.0005 mm", "0.002 mm", "0/0，分母为 0，不可估计",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, notes)
+        self.assertNotIn("__SOURCE_COMMIT__", notes)
+        self.assertNotIn("__VERIFICATION_PLACEHOLDER__", notes)
+        status = (REPO / "docs" / "RELEASE_STATUS.md").read_text(encoding="utf-8")
+        acceptance = (REPO / "ACCEPTANCE.md").read_text(encoding="utf-8")
+        for text in (status, acceptance):
+            self.assertNotIn("__RELEASE_ID__", text)
+            self.assertIn("487905954", text)
+            self.assertIn("0952fa1f71133428a9117dae6c088b9236b79d49", text)
+            self.assertIn("V0.3.2_RELEASE_NOTES.md", text)
+
 
 if __name__ == "__main__":
     unittest.main()

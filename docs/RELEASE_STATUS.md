@@ -1,6 +1,6 @@
 # 当前发布与证据状态（v0.3.2 已发布回填）
 
-> **现行主产品（2026-12-18，Asia/Shanghai）：v0.3.2 unsigned prerelease。** 发布源码 **`__SOURCE_COMMIT__`**，annotated tag `v0.3.2` 对象 `__TAG_OBJECT__`，GitHub Release id **`__RELEASE_ID__`**：[`v0.3.2`](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.2)。本版修复 E006 的 0.0005mm 半显示步长容差与短于 0.002mm 近零 LINE 未加载过滤；公开工程重跑 Doctor E006 候选由基线47降为0、官方正例0、参照误报率0/0 N/A、门禁一致率仍8/12=66.7%。wheel、sdist、Windows x64 ZIP 与源码 ZIP 的规格/哈希、复现与限制见 [v0.3.2 正式发行说明](release/V0.3.2_RELEASE_NOTES.md)。主产品与编辑器扩展版本线分别记账；扩展最新状态仍是历史 v0.3.3 unsigned prerelease，旧 tag、附件与历史数字不改。
+> **现行主产品（2026-12-18，Asia/Shanghai）：v0.3.2 unsigned prerelease。** 发布源码 **`0952fa1f71133428a9117dae6c088b9236b79d49`**，annotated tag `v0.3.2` 对象 `9c3ce84512d279660afe434135fbc3a1fabb1559`，GitHub Release id **`487905954`**：[`v0.3.2`](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.2)。本版修复 E006 的 0.0005mm 半显示步长容差与短于 0.002mm 近零 LINE 未加载过滤；公开工程重跑 Doctor E006 候选由基线47降为0、官方正例0、参照误报率0/0 N/A、门禁一致率仍8/12=66.7%。wheel、sdist、Windows x64 ZIP 与源码 ZIP 的规格/哈希、复现与限制见 [v0.3.2 正式发行说明](release/V0.3.2_RELEASE_NOTES.md)。主产品与编辑器扩展版本线分别记账；扩展最新状态仍是历史 v0.3.3 unsigned prerelease，旧 tag、附件与历史数字不改。
 >
 > **以下为 v0.3.1 及更早版本的历史冻结记录，不再是当前版本口径。**
 
