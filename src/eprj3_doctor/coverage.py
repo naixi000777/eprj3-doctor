@@ -65,6 +65,7 @@ def _rule_support(
         "clearance": "无同导电层（1/2/12）且已知网络的 LINE 走线候选（E006 不覆盖焊盘/ARC/VIA/无网络走线）",
         "annular_ring": "无同心圆形孔候选（需电镀圆焊盘带圆孔或直径完整的 VIA；纯 SMD 表贴不执行）",
         "testpoint_coverage": "无带焊盘且匹配 net_patterns 的网络候选",
+        "net_connectivity": "无至少两个已分配网络的铜焊盘组成的多端网络（E007 仅检查未开始布线的保守子集）",
     }
     if rule_key in reasons:
         return 0, reasons[rule_key], False
@@ -75,7 +76,7 @@ def _rule_support(
 def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """逐规则给出 executed / na / disabled 状态、原因与实际检查对象数。
 
-    11 项内置规则始终按固定注册表与 canonical ID 输出，不读取配置中的 `id`；
+    全部内置规则始终按固定注册表与 canonical ID 输出，不读取配置中的 `id`；
     即使调用方直接传入缺键/重排的配置，也不会漏掉内置 coverage 或让别名互相覆盖。
     未实现的多余配置键仍如实列出，但使用保留的 UNIMPLEMENTED 命名空间，不能
     冒用内置 ID（例如自定义 id=W001 不会覆盖丝印规则的执行状态）。
@@ -93,7 +94,7 @@ def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, di
     for key, raw_rcfg in entries:
         rcfg = raw_rcfg if isinstance(raw_rcfg, dict) else {}
         rule_id = canonical_rule_id(key)
-        if not rule_enabled(rcfg, default=(key != "testpoint_coverage")):
+        if not rule_enabled(rcfg, default=(key not in ("testpoint_coverage", "net_connectivity"))):
             rules[key] = {
                 "rule_id": rule_id,
                 "status": "disabled",
@@ -192,7 +193,7 @@ def _effective_config(
         key
         for key, rcfg in cfg.get("rules", {}).items()
         if isinstance(rcfg, dict)
-        and not rule_enabled(rcfg, default=(key != "testpoint_coverage"))
+        and not rule_enabled(rcfg, default=(key not in ("testpoint_coverage", "net_connectivity")))
     )
     return {
         "profile": effective_profile if isinstance(effective_profile, str) else None,

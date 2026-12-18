@@ -19,11 +19,11 @@ const PLACEHOLDER = /\?$/;
 
 export const RULES_RUN = ['E002-PCB', 'W002', 'E003-PCB', 'MATERIAL'];
 export const RULES_MATERIAL_ONLY = ['MATERIAL'];
-/** Python 核心的 11 个规则类别（用于诚实披露：扩展只实现其中轻量子集）。 */
-export const PYTHON_RULE_IDS = ['E001', 'E002', 'E003', 'E004', 'E005', 'E006', 'W001', 'W002', 'W003', 'W004', 'W005'];
+/** Python 核心当前 12 个规则类别（用于诚实披露：扩展只实现其中轻量子集；v0.3.3 已发布附件仍为其冻结时刻的 11 类快照）。 */
+export const PYTHON_RULE_IDS = ['E001', 'E002', 'E003', 'E004', 'E005', 'E006', 'W001', 'W002', 'W003', 'W004', 'W005', 'E007'];
 /** 扩展实际实现的 Python 规则类别（仅部分口径，见各规则说明）。 */
 export const PYTHON_RULES_COVERED = ['E002', 'W002', 'E003'];
-/** 扩展自有规则（不属于 Python 11 类）。 */
+/** 扩展自有规则（不属于 Python 12 类）。 */
 export const EXTENSION_RULE_IDS = ['MATERIAL'];
 export const RULES_NOT_RUN = [
 	{ ruleId: 'E001-SCH', reason: '原理图悬空引脚需导线/引脚坐标几何，扩展 MVP 不覆盖（用离线引擎）' },
@@ -34,6 +34,7 @@ export const RULES_NOT_RUN = [
 	{ ruleId: 'W003', reason: '板框缺失需板框层图元查询，MVP 不覆盖' },
 	{ ruleId: 'W004', reason: '孔环不足需焊盘/过孔钻孔与环宽几何，仅同心圆形孔子集，扩展不覆盖（用离线引擎）' },
 	{ ruleId: 'W005', reason: '测试点覆盖统计建议需焊盘/过孔网络与测试点识别，扩展不覆盖（Python 默认关闭 opt-in）' },
+	{ ruleId: 'E007', reason: '未布线多焊盘网络检查需全量焊盘、走线/圆弧/过孔网络分组，扩展不覆盖（用离线引擎显式开启 net_connectivity）' },
 ];
 
 /** 身份绑定（P0-2）：每条问题携带工程 UUID + PCB UUID，定位据此核对目标板。 */

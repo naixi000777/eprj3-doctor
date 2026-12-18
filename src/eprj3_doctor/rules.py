@@ -1,4 +1,4 @@
-"""11 项体检规则引擎实现（基于阶段 1 中间 JSON eprj3-doctor.ir/v1）。"""
+"""12 项体检规则引擎实现（基于阶段 1 中间 JSON eprj3-doctor.ir/v1）。"""
 
 from __future__ import annotations
 
@@ -32,6 +32,7 @@ CANONICAL_RULE_IDS: dict[str, str] = {
     "clearance": "E006",
     "annular_ring": "W004",
     "testpoint_coverage": "W005",
+    "net_connectivity": "E007",
 }
 
 
@@ -310,6 +311,79 @@ def _check_unconnected_net_or_pin(ir: dict[str, Any], cfg: dict[str, Any]) -> li
                     )
                 )
 
+    return findings
+
+
+def _net_connectivity_groups(ir: dict[str, Any]) -> tuple[list[tuple[tuple[tuple[str, str], str], list[dict[str, Any]]]], set[tuple[tuple[str, str], str]]]:
+    """Group copper pads by physical PCB + known net and collect nets with routed objects.
+
+    This is deliberately a small, conservative subset for E007: a multi-pad net
+    with zero recognized LINE/ARC/VIA objects is definitively unrouted.  Once a
+    net has any routed object we do not claim end-to-end connectivity; pours and
+    partial copper graphs are outside this first rule version.
+    """
+    pads_by_net: dict[tuple[tuple[str, str], str], list[dict[str, Any]]] = defaultdict(list)
+    for pad in ir.get("pcb", {}).get("pads", []):
+        if not pad.get("plated", True) or pad.get("pad_type") == "HOLE":
+            continue
+        raw_net = pad.get("net_name")
+        if isinstance(raw_net, str) and raw_net.strip():
+            pads_by_net[(_scope_key_of(pad), raw_net.strip())].append(pad)
+    routed: set[tuple[tuple[str, str], str]] = set()
+    for trk in ir.get("pcb", {}).get("tracks", []):
+        if trk.get("type") not in ("LINE", "ARC", "VIA"):
+            continue
+        raw_net = trk.get("net_name")
+        if isinstance(raw_net, str) and raw_net.strip():
+            routed.add((_scope_key_of(trk), raw_net.strip()))
+    return sorted(pads_by_net.items(), key=lambda item: item[0]), routed
+
+
+def _check_net_connectivity(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding]:
+    """E007：多焊盘网络缺少任何已识别铜布线对象（保守的未布线子集）。
+
+    Opt-in: does not alter existing zero-track synthetic fixtures unless enabled.
+    """
+    if not rule_enabled(cfg, default=False):
+        return []
+    findings: list[Finding] = []
+    sev = str(cfg.get("severity", "error"))
+    rule_id = canonical_rule_id("net_connectivity")
+    rule_name = str(cfg.get("name", "未连接网络（未布线多焊盘网络）"))
+    groups, routed = _net_connectivity_groups(ir)
+    for (scope_key, net_name), net_pads in groups:
+        if len(net_pads) < 2 or (scope_key, net_name) in routed:
+            continue
+        first = net_pads[0]
+        findings.append(
+            Finding(
+                rule_id=rule_id,
+                rule_key="net_connectivity",
+                rule_name=rule_name,
+                severity=sev,
+                message=(
+                    f"网络 '{net_name}' 有 {len(net_pads)} 个铜焊盘，但没有任何已识别的"
+                    f"铜布线对象（LINE/ARC/VIA）；该网络尚未开始布线，焊盘之间没有铜连接路径"
+                ),
+                designator=first.get("component_designator"),
+                net_name=net_name,
+                x_mm=first.get("center_x_mm"),
+                y_mm=first.get("center_y_mm"),
+                x_mil=first.get("center_x_mil"),
+                y_mil=first.get("center_y_mil"),
+                file=first.get("file"),
+                line=first.get("line"),
+                extra={
+                    "pad_count": len(net_pads),
+                    "routed_object_count": 0,
+                    "pad_ids": [str(p.get("id")) for p in net_pads],
+                    "coverage_subset": "multi_pad_nets_without_recognized_copper_routing",
+                    "board_scope": _scope_of(first),
+                    "board_uuid": first.get("board_uuid"),
+                    "pcb_uuid": first.get("pcb_uuid"),
+                },
+            )
+        )
     return findings
 
 
@@ -1706,6 +1780,9 @@ def rule_objects_checked(ir: dict[str, Any], rule_key: str, rcfg: dict[str, Any]
     if rule_key == "testpoint_coverage":
         if not rule_enabled(rcfg, default=False):
             return 0
+    elif rule_key == "net_connectivity":
+        if not rule_enabled(rcfg, default=False):
+            return 0
     elif not rule_enabled(rcfg):
         return 0
 
@@ -1807,11 +1884,15 @@ def rule_objects_checked(ir: dict[str, Any], rule_key: str, rcfg: dict[str, Any]
     if rule_key == "testpoint_coverage":
         return len(_testpoint_target_groups(ir, rcfg))
 
+    if rule_key == "net_connectivity":
+        groups, _ = _net_connectivity_groups(ir)
+        return sum(1 for _, net_pads in groups if len(net_pads) >= 2)
+
     return 0
 
 
 def run_rules(ir: dict[str, Any], rules_config: dict[str, Any] | None = None) -> dict[str, Any]:
-    """对解析后的中间 JSON 执行全部 11 项体检规则并返回完整体检报告结构。"""
+    """对解析后的中间 JSON 执行全部内置体检规则并返回完整体检报告结构。"""
     cfg = rules_config if rules_config is not None else load_rules_config()
     rc = cfg.get("rules", {})
 
@@ -1833,6 +1914,7 @@ def run_rules(ir: dict[str, Any], rules_config: dict[str, Any] | None = None) ->
     findings.extend(_check_clearance(ir, rc.get("clearance", {})))
     findings.extend(_check_annular_ring(ir, rc.get("annular_ring", {})))
     findings.extend(_check_testpoint_coverage(ir, rc.get("testpoint_coverage", {})))
+    findings.extend(_check_net_connectivity(ir, rc.get("net_connectivity", {})))
     findings.extend(_check_parse_integrity(ir))
 
     findings.sort(

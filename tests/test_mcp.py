@@ -7,6 +7,7 @@ input 结束即 EOF，进程退出；解析 stdout 每行 JSON 并按 id 对齐�
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -64,6 +65,14 @@ def _initialize(msg_id: Any, protocol_version: str = "2024-11-05") -> dict[str, 
 def _run_session(requests: list[dict[str, Any] | str]) -> list[dict[str, Any]]:
     """跑一次完整 stdio 会话，返回 stdout 解析出的全部 JSON-RPC 响应。"""
     lines = [req if isinstance(req, str) else json.dumps(req, ensure_ascii=False) for req in requests]
+    # Pin the child to this working tree, not an older wheel installed in the
+    # developer/CI venv.  In-process tests already insert src/ below; the real
+    # MCP subprocess needs the same explicit path to exercise current code.
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(REPO_ROOT / "src") + (
+        os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
+    )
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
     proc = subprocess.run(
         [sys.executable, "-m", "eprj3_doctor.cli", "mcp"],
         input="\n".join(lines) + "\n",
@@ -72,6 +81,7 @@ def _run_session(requests: list[dict[str, Any] | str]) -> list[dict[str, Any]]:
         encoding="utf-8",
         timeout=120,
         cwd=REPO_ROOT,
+        env=env,
     )
     if proc.returncode != 0:
         raise AssertionError(f"MCP 进程退出码 {proc.returncode}，stderr:\n{proc.stderr}")

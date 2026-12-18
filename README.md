@@ -6,7 +6,7 @@ EPRJ3 Doctor 是面向嘉立创 EDA 专业版 `.eprj3` 工程的开源验收工�
 
 > 主产品 **Studio v0.3.2（未签名预发行）** · 独立原生扩展 **v0.3.3** · 自研代码 MIT · Python 3.10+ · 核心检查零第三方依赖、无需模型 API Key。
 
-**入口：** [60 秒跑通声明式样例](#60-秒跑通声明式样例) · [官方 CLI 真实闭环](docs/OFFICIAL_CLI_LOOP.md) · [公开工程 DRC 对照](#与官方-drc-的公开工程对照) · [声明式验收规范](docs/DECLARATIVE_ACCEPTANCE.md) · [演示视频](#演示视频) · [模型兼容实测](docs/MODEL_COMPATIBILITY.md) · [验收台账](ACCEPTANCE.md)
+**入口：** [60 秒跑通声明式样例](#60-秒跑通声明式样例) · [E007 未布线公开样例](#e007-未连接网络与公开未布线样例) · [官方 CLI 真实闭环](docs/OFFICIAL_CLI_LOOP.md) · [公开工程 DRC 对照](#与官方-drc-的公开工程对照) · [声明式验收规范](docs/DECLARATIVE_ACCEPTANCE.md) · [演示视频](#演示视频) · [模型兼容实测](docs/MODEL_COMPATIBILITY.md) · [验收台账](ACCEPTANCE.md)
 
 ## 从“体检”到“声明式验收 + 基线回归”
 
@@ -87,6 +87,12 @@ W004 孔环与官方 Via Size 并非同一谓词，其他规则多数无同义�
 | warning 严格阻断 | `eprj3-doctor check tests/fixtures/typec-breath-led --strict --no-color` | 9×W001 丝印压焊盘；`FULL`，exit **1**（不加 `--strict` 为 0） |
 
 这些是通过底层规则观察系统的手段，不代表本项目以“检查项更多”或“几何能力更强”参与竞争。
+
+### E007 未连接网络与公开未布线样例
+
+**主分支新增（在 v0.3.2 正式发布之后；已公开源码与样例，尚未随下一发行包上传）。** E007 `net_connectivity` 是显式 opt-in 的保守未布线检查：同一物理 PCB 作用域、同一已知网络有至少两个已分配网络的铜焊盘，却没有任何带该网络的 `LINE`/`ARC`/`VIA`，则逐网络报 error，消息与 `extra` 给出网络名、焊盘数、全部焊盘 ID、首个定位与原生 `file:line`。没有多端网络时 coverage 为 `na`；关闭时明确 `disabled`，开启后 `executed`，不会把没检查伪装成通过。只要已有任一铜布线对象就不对该网络下结论，部分布线拓扑、未落焊盘、铜皮与制造连通不在当前子集；这是未布线下限检查，应配合完整 DRC/人工复核。E001 继续负责原理图悬空、未分配网络焊盘与单端网络。
+
+公开样例 [未布线 Type-C 555 呼吸灯](examples/unrouted-typec-555/README.md) 来自 MIT 上游 `linxi27667/agent-eda-flow` 固定提交 `fb441236815e7c0d1c26ed79307064250c25a8cc` 的原生五文件，原样保留并附完整许可与逐文件哈希：10 器件、26 铜焊盘、8 个命名网络、0 走线。用随样例的配置开启 E007 后真实检查 **8×E007 error**（GND 6 焊盘、VBUS5V 5、PWR_LED_A 2、CTRL_CAP 2、DISCH_N 3、PWM_OUT 2、TIM_RC 4、BREATH_LED_A 2），另有 9×W001 warning；`error=8, warning=9, passed=false, exit=1`，coverage `objects_checked=8`。完整可复跑命令、预期摘要和边界见[样例说明](examples/unrouted-typec-555/README.md)与[规则边界](docs/DFM_RULES.md)。默认配置保持 E007 关闭以兼容历史合成夹具；在项目自己的配置文件写 `{"rules":{"net_connectivity":{"enabled":true,"severity":"error"}}}` 即可启用为常规门禁。v0.3.2 已上传的 wheel、Windows 包与 sdist 不回溯修改，下一版本打包时一并纳入。
 
 ## Studio 与可选 AI 解读
 

@@ -112,6 +112,15 @@ DEFAULT_RULES_CONFIG: dict[str, Any] = {
             "severity": "info",
             "net_patterns": [r"^(VCC|VDD|VBUS|VIN|5V|12V|3V3|GND)$"],
         },
+        "net_connectivity": {
+            "id": "E007",
+            "name": "未连接网络（未布线多焊盘网络）",
+            "description": "保守子集：至少两个已分配网络的铜焊盘，但该 PCB 作用域内没有任何带网络的 LINE/ARC/VIA；已开始布线或可能依赖铺铜的网络不在本子集判定",
+            # 新规则先以显式 opt-in 发布，避免把历史只演练单一规则的半布线夹具
+            # 突然变成大量 error；公开未布线样板用 --config 或项目配置开启。
+            "enabled": False,
+            "severity": "error",
+        },
     }
 }
 
@@ -255,6 +264,7 @@ _RULE_FIELDS: dict[str, set[str]] = {
     "clearance": {"min_clearance_mm"},
     "annular_ring": {"min_annular_ring_mm"},
     "testpoint_coverage": {"net_patterns"},
+    "net_connectivity": set(),
 }
 
 

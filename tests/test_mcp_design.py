@@ -89,7 +89,8 @@ class McpDesignToolsTest(unittest.TestCase):
                                         baseline_sha=create_baseline(GOOD_BOARD)["semantic_sha256"])
         by = self._session([("run_design_tests", {
             "project_path": str(GOOD_BOARD), "spec": spec, "baseline_path": str(self.bl)})])
-        self.assertEqual(_structured(by[2])["overall_status"], "PASS")
+        result = _structured(by[2])
+        self.assertEqual(result["overall_status"], "PASS", json.dumps(result, ensure_ascii=False)[:2500])
 
     def test_compare_designs_identical(self):
         by = self._session([("compare_designs", {"before_path": str(GOOD_BOARD), "after_path": str(GOOD_BOARD)})])

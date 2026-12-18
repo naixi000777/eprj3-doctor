@@ -1,14 +1,13 @@
-# DFM 产线级规则（E006 / W004 / W005）
+# 规则几何与边界（E007 / E006 / W004 / W005）
 
-`eprj3-doctor` 在原有 8 项体检规则之上新增 3 条面向制造（DFM, Design for Manufacturing）的产线级规则，
-合计 **11 项**。三条规则均基于阶段 1 中间 JSON（`eprj3-doctor.ir/v1`）的 `pcb.pads` / `pcb.tracks` 几何，
-不改动解析器，零第三方依赖。
+`eprj3-doctor` 的规则引擎现在合计 **12 项**：原有 8 项体检、3 条面向制造（DFM）的有限几何/统计规则 E006/W004/W005，以及 E007 多焊盘未布线网络检查。它们均基于阶段 1 中间 JSON（`eprj3-doctor.ir/v1`）的 `pcb.pads` / `pcb.tracks` 几何，不改动解析器，零第三方依赖。E007 是显式 opt-in；其余三条 DFM 规则保持原档位。
 
 > **总定位（务必阅读）**：本组规则是**有限几何范围的离线 DFM 预检查，不替代投板前完整 DRC**。
 > 每条规则只覆盖一个明确声明的几何子集，子集之外一律显式声明不覆盖（见 §4），不做无依据外推。
 
 | 规则 | rule_key | 级别 | 默认开关 | 默认阈值 | 覆盖子集 |
 |---|---|---|---|---|---|
+| **E007** 未连接网络（未布线多焊盘网络） | `net_connectivity` | error | **关闭（opt-in）** | 无阈值 | 同一 PCB 已知网络、≥2铜焊盘、已识别布线对象为0 |
 | **E006** 走线铜边间距预检查 | `clearance` | error | 启用 | `min_clearance_mm = 0.15` | **仅 LINE↔LINE** |
 | **W004** 孔环不足 | `annular_ring` | warning | 启用 | `min_annular_ring_mm = 0.15` | **仅同心圆形孔** |
 | **W005** 测试点覆盖统计建议 | `testpoint_coverage` | **info** | **关闭（opt-in）** | `net_patterns` 电源轨 | 统计建议清单 |
@@ -16,6 +15,17 @@
 > **神圣不变量**：`tests/fixtures/good-board` 与 v0.2.1 当前 MIT 派生样例 `tests/fixtures/mit-example` 在 `jlcpcb-standard` 档保持 **0 findings**（`mit-example` 来自 MIT `typec-breath-led`，Notice 与逐文件哈希见 [fixture NOTICE](../tests/fixtures/mit-example/NOTICE.md)）。旧无明确许可的 `tests/fixtures/eprj3-example` 已从当前源码树删除，不再作为当前测试样例；其他历史派生夹具的许可边界仍未全部确认，见[来源事实](legal/THIRD_PARTY_PROVENANCE.md) §2.2。
 > 实测标定：好板仅 2 条**同网 GND** 走线（无异网 LINE 对，E006 天然不触发）；唯一圆形通孔焊盘
 > 外径 1.524mm、孔 0.9144mm → 环 **0.3048mm**，远高于 W004 默认阈值。
+
+---
+
+## 0. E007 未连接网络（net_connectivity，未布线保守子集）
+
+- **判定**：按 `(物理 PCB 作用域, 去首尾空格网络名)` 分组。同一网络在 PCB 中有至少 **2 个已分配网络的铜焊盘**（排除非电镀、HOLE 与空网络；SMD、电镀通孔焊盘计入），且该组没有任何带同一网络名的已识别铜布线对象 `LINE` / `ARC` / `VIA`，报一条 `error`。消息包含网络名、铜焊盘数、“未开始布线、没有铜连接路径”；定位首个网络焊盘。
+- **定位与证据**：`extra` 含 `pad_count`、`routed_object_count=0`、全部 `pad_ids`、`coverage_subset=multi_pad_nets_without_recognized_copper_routing`、`board_scope/board_uuid/pcb_uuid`。每种 `(PCB, 网络)` 至多一条，不把每个焊盘重复报。
+- **保守边界**：只要网络有任一 LINE/ARC/VIA，E007 静默；它不证明端到端连通、走线端点接触焊盘、拓扑正确、铜皮联通或制造签核。仅焊盘数与布线起点检查，不分析完整几何连通图。
+- **与 E001 分工**：未分配网络的悬空焊盘、单端网络和原理图悬空引脚由 E001 负责；E007 只看至少两铜焊盘的已知网络，不重复报单端网络。
+- **默认策略与覆盖**：`enabled=false` 为兼容历史合成夹具；显式配置 `true` 时执行，coverage 报 `executed` 并给出多端网络对象数，关闭时 `disabled`；没有多端网络时 `na`。
+- **公开真实输入**：[未布线 Type-C 555 呼吸灯样例](../examples/unrouted-typec-555/README.md)，26 铜焊盘、8 命名网络、0 识别铜布线。启用 E007 后实测八条 error（GND/VBUS5V/PWR_LED_A/CTRL_CAP/DISCH_N/PWM_OUT/TIM_RC/BREATH_LED_A），各网络定位、焊盘数和完整预期见样例 `expected-summary.json`。
 
 ---
 
@@ -124,12 +134,14 @@
 8. **VIA 视为贯穿双层**：盲孔/埋孔层归属不在 IR 内。
 9. **阻焊/钢网/助焊层**、孔径公差、铜厚相关间距（2oz 等）不覆盖；如需按板厂工艺单调整用 `--config` 覆盖阈值。
 10. **本组规则不替代投板前完整 DRC**：投板前仍须以板厂/EDA 完整 DRC 为准。
+11. **E007 不判部分布线拓扑**：已有任一走线/圆弧/过孔的网络、依赖铺铜或器件内部连接的路径、未落焊盘/断线/错层等连通缺陷不在该规则当前子集；E007 报错也不直接指定应移哪条线或具体飞线端点。
 
 ---
 
 ## 5. NA 语义（无支持对象时静默）
 
-三规则均支持 **NA（Not Applicable）语义**：当工程内**无该规则支持的对象**时，**不产生任何 finding**，静默返回空：
+规则均支持 **NA（Not Applicable）语义**：当工程内**无该规则支持的对象**时，**不产生任何 finding**，静默返回空：
+- E007：无具有至少两个已分配网络铜焊盘的多端网络 → 空（开启且存在多端网络才 executed）。
 - E006：无 LINE 走线（仅焊盘/ARC/VIA 也算无支持对象）→ 空。
 - W004：无同心圆形孔电镀焊盘/过孔（仅槽孔/非圆/NPTH/无孔）→ 空。
 - W005：无匹配 `net_patterns` 且有焊盘的网络 → 空。

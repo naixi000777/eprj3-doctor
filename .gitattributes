@@ -19,6 +19,7 @@ docs/rc2-closed-loop/after-project/** binary
 # 不随 core.autocrlf / 平台换行策略改写（对应测试会按归档字节复算）。
 evidence/official-cli-loop/** binary
 examples/declarative-acceptance/** binary
+examples/unrouted-typec-555/** binary
 benchmarks/official-drc-vs-doctor/** binary
 docs/media/** binary
 src/eprj3_doctor/examples/** binary

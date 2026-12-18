@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.baseline/v2",
-  "tool_version": "0.3.1",
-  "created_at": "2026-12-18T10:51:25Z",
+  "tool_version": "0.3.2",
+  "created_at": "2026-12-18T13:32:52Z",
   "project": {
     "name": "mit-derived-good-board",
     "boards": [
@@ -37,8 +37,8 @@
       "sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
     }
   },
-  "semantic_sha256": "d479d25acac7655b658116d7b547ca76f86c658264a9fc36a5ec95ad107b1ed2",
-  "full_semantic_sha256": "9259d5f89f5afcdd5771de9e57ad299bca37ee42897861c8a233546b2cb1d5be",
+  "semantic_sha256": "ee0593e794504a607b364eb3d338c7185dd406fb6794e1e9349bd61a6bca3908",
+  "full_semantic_sha256": "ebf53304119a4fef431b08e4c98b62143972b774d77a469442685a998fbdfe18",
   "effective_identity_sha256": "685ee63ec4950f1ce793da4d684c3df3129426a38c525168c549ecefac467632",
   "snapshot": {
     "components": [
@@ -1587,7 +1587,7 @@
     ],
     "findings": [],
     "config": {
-      "config_sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+      "config_sha256": "20979a7f06630381e3d87634269d380a16fabe0f6208d9722e88281c461d0403",
       "profile": null,
       "enabled_rules": [
         "annular_ring",
@@ -1602,6 +1602,7 @@
         "unconnected_net_or_pin"
       ],
       "disabled_rules": [
+        "net_connectivity",
         "testpoint_coverage"
       ]
     },
