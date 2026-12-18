@@ -1,0 +1,229 @@
+{
+  "schema_version": "eprj3-doctor.report/v1",
+  "project": {
+    "name": "Gemini_Hajimi_Card_v1_1796911923",
+    "format": "folder",
+    "root_dir": "<WORK_ROOT>\\cases\\gemini-hajimi-card\\project",
+    "index_file": "<WORK_ROOT>\\cases\\gemini-hajimi-card\\project\\Gemini_Hajimi_Card_v1_1796911923.eprj3",
+    "files": {
+      "sch_pages": [
+        "sch\\Schematic1\\P1.esch2"
+      ],
+      "sch_configs": [
+        "sch\\Schematic1\\Schematic1.ecfg"
+      ],
+      "sch_variants": [],
+      "pcbs": [
+        "pcb\\PCB1.epcb2"
+      ],
+      "panels": [
+        "panel\\Panel1.epan2"
+      ]
+    }
+  },
+  "summary": {
+    "total_findings": 4,
+    "error": 4,
+    "warning": 0,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "error": 4
+    },
+    "by_rule": {
+      "unconnected_net_or_pin": 4
+    },
+    "passed": false
+  },
+  "bom": [],
+  "findings": [
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 独立焊盘:H1 未分配网络",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": -24.0,
+        "y_mm": 39.000001,
+        "x_mil": -944.8819,
+        "y_mil": 1535.4331,
+        "file": "pcb/PCB1.epcb2",
+        "line": 153
+      },
+      "extra": {
+        "pad_id": "691d7ad5420eb250",
+        "pad_num": "H1"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 独立焊盘:H2 未分配网络",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 24.0,
+        "y_mm": 39.000001,
+        "x_mil": 944.8819,
+        "y_mil": 1535.4331,
+        "file": "pcb/PCB1.epcb2",
+        "line": 154
+      },
+      "extra": {
+        "pad_id": "2ad9f4fe62eb2894",
+        "pad_num": "H2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 独立焊盘:H3 未分配网络",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": -24.0,
+        "y_mm": -39.000001,
+        "x_mil": -944.8819,
+        "y_mil": -1535.4331,
+        "file": "pcb/PCB1.epcb2",
+        "line": 155
+      },
+      "extra": {
+        "pad_id": "9a63d299a91b0ee9",
+        "pad_num": "H3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 独立焊盘:H4 未分配网络",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 24.0,
+        "y_mm": -39.000001,
+        "x_mil": 944.8819,
+        "y_mil": -1535.4331,
+        "file": "pcb/PCB1.epcb2",
+        "line": 156
+      },
+      "extra": {
+        "pad_id": "e23bc901dcd8e3d5",
+        "pad_num": "H4"
+      }
+    }
+  ],
+  "coverage": {
+    "schema_version": "eprj3-doctor.coverage/v1",
+    "documents_discovered": 6,
+    "documents_parsed": 6,
+    "records_encountered": 250,
+    "records_recognized": 250,
+    "unknown_record_types": {},
+    "head_parse_error_records": 0,
+    "payload_parse_error_records": 0,
+    "malformed_record_lines": 0,
+    "unsupported_native_variant_records": 0,
+    "malformed_payload_records": 0,
+    "parse_error_records": 0,
+    "deleted_records": 6,
+    "overridden_records": 0,
+    "parse_warnings_count": 0,
+    "skipped_objects_count": 0,
+    "skipped_objects": [],
+    "rules": {
+      "unconnected_net_or_pin": {
+        "rule_id": "E001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 4
+      },
+      "duplicate_or_missing_designator": {
+        "rule_id": "E002",
+        "status": "na",
+        "reason": "无原理图器件或 PCB 元件",
+        "objects_checked": 0
+      },
+      "missing_footprint": {
+        "rule_id": "E003",
+        "status": "na",
+        "reason": "无原理图器件或 PCB 元件（或均应 Convert to PCB=no 而不检查）",
+        "objects_checked": 0
+      },
+      "silkscreen_clearance": {
+        "rule_id": "W001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1
+      },
+      "track_width_current": {
+        "rule_id": "E004",
+        "status": "na",
+        "reason": "无 LINE/ARC 走线",
+        "objects_checked": 0
+      },
+      "bom_and_lcsc_part": {
+        "rule_id": "W002",
+        "status": "na",
+        "reason": "无纳入 BOM 的原理图器件",
+        "objects_checked": 0
+      },
+      "sch_pcb_consistency": {
+        "rule_id": "E005",
+        "status": "na",
+        "reason": "无可比较的已确认板归属器件（关联未知对象不参与比较）",
+        "objects_checked": 0
+      },
+      "board_outline_missing": {
+        "rule_id": "W003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1
+      },
+      "clearance": {
+        "rule_id": "E006",
+        "status": "na",
+        "reason": "无同导电层（1/2/12）且已知网络的 LINE 走线候选（E006 不覆盖焊盘/ARC/VIA/无网络走线）",
+        "objects_checked": 0,
+        "scope_note": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+        "full_drc_equivalent": false
+      },
+      "annular_ring": {
+        "rule_id": "W004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 4,
+        "scope_note": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
+        "full_drc_equivalent": false
+      },
+      "testpoint_coverage": {
+        "rule_id": "W005",
+        "status": "disabled",
+        "reason": "配置关闭（enabled=false）",
+        "objects_checked": 0
+      }
+    },
+    "rule_indeterminate_objects_count": 0,
+    "coverage_status": "FULL",
+    "board_association_unknown": [],
+    "effective_config": {
+      "profile": null,
+      "sources": [
+        "default"
+      ],
+      "sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+      "disabled_rules": [
+        "testpoint_coverage"
+      ]
+    }
+  }
+}

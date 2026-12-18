@@ -1,96 +1,118 @@
-# EPRJ3 Doctor Studio
+# EPRJ3 Doctor
 
-**AI 帮你改板，Doctor 帮你验板。**
+**把“不能改坏什么”写成可执行测试，让每次改板都有可回归的验收依据。**
 
-把 PCB 验收变成可执行的确定性测试：对嘉立创 EDA 专业版工程做离线体检、声明式测试、基线与改版回归，用 `PASS / FAIL / INCONCLUSIVE`、规则、位号和坐标定位说话，不靠模型自述。
+EPRJ3 Doctor 是面向嘉立创 EDA 专业版 `.eprj3` 工程的开源验收工具：先用**声明式设计测试**写清楚连接器位置、关键网络、封装、线宽等设计意图，再用**语义基线与改版回归**回答“这次修改守住了哪些承诺、破坏了哪一条”。规则、位号、坐标与文件定位用于给出证据，不把“AI 说修好了”或“没新增告警”当验收结论。
 
 > 主产品 **Studio v0.3.1（未签名预发行）** · 独立原生扩展 **v0.3.3** · 自研代码 MIT · Python 3.10+ · 核心检查零第三方依赖、无需模型 API Key。
 
-**快速入口：** [30 秒安装](#30-秒安装) · [三个可运行案例](#三个可直接运行的案例) · [Studio 截图](#studio-截图真实工程上真的看得见点得中) · [演示视频](#演示视频) · [赛事逐项对照](#立项目标--已实现功能--限制) · [模型兼容实测](docs/MODEL_COMPATIBILITY.md) · [验收表](ACCEPTANCE.md)
+**入口：** [60 秒跑通声明式样例](#60-秒跑通声明式样例) · [官方 CLI 真实闭环](docs/OFFICIAL_CLI_LOOP.md) · [公开工程 DRC 对照](#与官方-drc-的公开工程对照) · [声明式验收规范](docs/DECLARATIVE_ACCEPTANCE.md) · [演示视频](#演示视频) · [模型兼容实测](docs/MODEL_COMPATIBILITY.md) · [验收台账](ACCEPTANCE.md)
 
-## 30 秒安装
+## 从“体检”到“声明式验收 + 基线回归”
 
-要求 Python 3.10+。在 PowerShell 中从源码安装并检查版本：
+检查工具擅长回答通用问题：“这条线是否低于某个工艺阈值？”但一次改版真正要守住的，往往是项目特有的意图：Type-C 口必须对准外壳开孔、某个连接器的位置不能动、关键电源网络线宽不能降、某个焊盘不能丢网、这次改动不能顺手删器件或引入新 finding。这些意图不一定被一条通用规则完整表达，也未必靠继续增加规则数量解决。
 
-```powershell
+EPRJ3 Doctor 把这些意图变成可评审、可版本管理、可执行的 JSON 测试，并把已有设计冻结为语义基线。改版后，确定性引擎逐条报告 `PASS / FAIL / INCONCLUSIVE / ERROR / SKIP`，给出断言 ID、对象、期望、实际和定位；`--strict` 把未知或错误也作为阻断信号。**规则执行是底层手段，产品主角是可执行的设计意图与回归。** 我们不主打规则数量或几何引擎覆盖，也不把有限检查包装成完整 DRC/DFM 或制造签核。
+
+当前契约支持 [18 种断言](docs/DESIGN_TEST_SPEC.md)：器件存在/数量/标称值、封装、位置、板框、焊盘网络、指定网络线宽/长度、过孔变化、非预期删除、新增 finding、跨文档值与采购身份一致性等。输入不足以证明时返回 `INCONCLUSIVE` 并说明原因，而不是猜一个绿色。
+
+## 60 秒跑通声明式样例
+
+要求 Python 3.10+ 与 Git。以下命令在克隆后的仓库根目录执行；样例工程、基线、规格、原始日志与哈希校验清单**全部随仓库分发**，不依赖作者本机目录、模型 Key 或联网。
+
+```text
 git clone --depth 1 https://github.com/naixi000777/eprj3-doctor.git
 cd eprj3-doctor
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\eprj3-doctor.exe --version
-# 实际输出：eprj3-doctor 0.3.1
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# macOS / Linux:     . .venv/bin/activate
+python -m pip install .
+python scripts/demo_declarative.py
 ```
 
-Linux/macOS 将 `.\.venv\Scripts\python.exe` / `.eprj3-doctor.exe` 换成 `.venv/bin/python` / `.venv/bin/eprj3-doctor`。离线安装可使用[已发布的 v0.3.1 wheel](docs/RELEASE_STATUS.md)，在全新 venv 中执行 `pip install --no-index --no-deps .\eprj3_doctor-0.3.1-py3-none-any.whl`。
+脚本使用 `pathlib` 与跨平台子进程调用，默认显式使用当前工作树源码中的 0.3.1，不会误用机器上其他已安装版本。它把样例复制到临时目录并真实执行 `spec validate`、`baseline create`、`test` 与 `regression`：
 
-## 三个可直接运行的案例
+| 阶段 | 实际结果 |
+|---|---|
+| 初始工程 | **PASS**，exit 0，5/5；基线 0 finding，覆盖率 `FULL` |
+| **无关改版**：只移动未受保护的 R4 | **PASS**，5/5，exit 0——不是冻结整板 |
+| **破坏性改版**：挪 J1、削细两段 GND、改 J1.1 网络 | **FAIL**，exit 1，1 PASS / 4 FAIL；分别命中 `position_out_of_tolerance`、`track_width_below_min`、`pad_net_changed`、`new_findings`，未被破坏的 U1 位置断言仍 PASS |
+| 恢复原始工程后 | **PASS**，5/5，exit 0；恢复后文件哈希与初始逐字节一致 |
 
-在克隆仓库根目录、完成上面的安装后直接执行。以下退出码与输出已用公开 **v0.3.1 CLI** 实跑。
+这里两次改版是**脚本直接编辑隔离副本的确定性离线演示，不是 AI 生成，也不是官方 EDA 客户端交互**。真实 AI/官方 CLI 回归见下一节。样例入口：[examples/declarative-acceptance](examples/declarative-acceptance/README.md)；原理解读：[声明式验收与基线回归](docs/DECLARATIVE_ACCEPTANCE.md)；机读摘要与原始输出：[evidence/summary.json](examples/declarative-acceptance/evidence/summary.json)、[evidence/logs](examples/declarative-acceptance/evidence/logs)。
 
-| 案例 | 一条命令 | 你会看到 | 退出码 |
-|---|---|---|---:|
-| 正常板：通过 | `eprj3-doctor check tests\fixtures\good-board\project --no-color` | 0 个问题；`覆盖率: FULL`；文档 50/50 | **0** |
-| 坏板：重复位号 + 多余器件 | `eprj3-doctor check tests\fixtures\dup-refdes\project --no-color` | 3 个 error：`E002` 位号 R1 重复×2、`E005` PCB 元件 R2 在原理图无对应；`FULL` | **1** |
-| 坏板：严格模式下 warning 阻断 | `eprj3-doctor check tests\fixtures\typec-breath-led --strict --no-color` | 0 error、9 warning，均为 `W001` 丝印压焊盘；`FULL` | **1**；不加 `--strict` 为 **0** |
+## 官方 CLI 真实闭环：AI 改板 → Doctor 检出 → 修复 → 通过 → 制造导出
 
-<details>
-<summary>展开：三个案例的实际输出要点</summary>
+**已在本机官方嘉立创 EDA 专业版 CLI `4.1.123.e61f456f`、`HALF_OFFLINE` 完成真实闭环。** 对象是 MIT 公开仓库 `agent-eda-flow` 的 `case2-4layer-mcu-emc-audit/fixed_board` 的独立副本；全部编辑由 AI 代理经官方 `invoke` 调用工程 API，Doctor 是独立只读门禁，制造文件由官方 getter 生成并落盘。
 
-1. `good-board`：`总问题: 0 (error=0, warning=0, info=0)`，`覆盖率: FULL (unknown=0, skipped=0, warnings=0; 文档 50/50)`。
-2. `dup-refdes`：`总问题: 3 (error=3, warning=0, info=0)`；两条 `[ERROR][E002] 原理图位号 'R1' 重复出现 2 次（页 P1）`，一条 `[ERROR][E005] PCB 元件 R2 在原理图中没有对应器件`。
-3. `typec-breath-led --strict`：`总问题: 9 (error=0, warning=9, info=0)`，逐条给出 `[WARNING][W001] 丝印 'J1' 压到焊盘 J1:1` 等对象；同一工程不加 `--strict` 仍有 9 条 warning，但退出码为 **0**。
+| 阶段 | 实际动作 | Doctor 0.3.1 严格结果 |
+|---|---|---|
+| 原始公开副本 | 改前基线 | **exit 1**：12 个 `W001` warning，`FULL`（64 文档 / 1928 记录） |
+| AI 清理丝印 | 官方 API `pcb_PrimitiveAttribute.modify` 上移 12 个位号丝印，保存并确认落盘 | **exit 0**：0 error / 0 warning / 0 info，`FULL`，10 类规则实际 executed |
+| 受控回归 | 官方 API **刻意把 R1 丝印移回焊盘中心**（Y 1150→1100 mil） | **exit 1**：1 个 `W001`，定位“丝印 R1 压到焊盘 R1:1”，`FULL` |
+| 修复 | 官方 API 把 R1 移回已验证的清晰位置，重新打开从磁盘读回 | **exit 0**：0/0/0，`FULL`；与清理后通过报告相等 |
+| 制造导出 | 仅在严格通过后由官方 getter 生成 | 全部 `ok:true, saved:true`：Gerber ZIP **20,559 B / 16 项**（12 个 Gerber 层文件 + 2 个真实 `.DRL`）、BOM XLSX **7,013 B**、贴片坐标 XLSX **7,805 B** |
 
-</details>
+Gerber 经 ZIP CRC、层名、D01/D03/G36 命令流与正常结束校验；BOM、PnP 经 OOXML 读取校验（BOM 标题 +7 组覆盖 13 位号，PnP 标题 +13 行、18 列）。测试表明**旧合成板空返的根因是 headless `open` 后 PCB 文档尚未就绪**；显式 `openDocument` + `waitForDocumentReady` 后导出成功。另在原始公开 `STM32Ruler` 副本独立取得三类导出（Gerber 254,816 B、BOM 8,191 B、PnP 10,092 B），但该原始版本未通过 Doctor 严格检查，**不把它混称为通过门禁后的闭环**；其 BOM 含真实料号，而 EMC 示例 BOM 字段稀疏，不能直接当可采购 BOM，更不能替代制造签核。
 
-**为什么值得看：** 它区分真实错误、严格 CI 门禁和无法验证。例如关掉规则或使用不匹配的基线时，会得到 `INCONCLUSIVE / config_changed`，而不是绿色通过。声明式测试、基线与假修复回归见[验收表](ACCEPTANCE.md)与[发行说明](docs/release/V0.3.1_RELEASE_NOTES.md)。
+- 机器可读总清单：[manifest.json](evidence/official-cli-loop/manifest.json)；阶段原始回执与报告：[invoke](evidence/official-cli-loop/invoke)、[doctor](evidence/official-cli-loop/doctor)；归档制造件：[emc-repaired](evidence/official-cli-loop/artifacts/emc-repaired)。
+- 完整方法、边界、官方保存导致 UUID/字节规范化与非字节确定性（Gerber/ZIP 时间戳）：[OFFICIAL_CLI_LOOP.md](docs/OFFICIAL_CLI_LOOP.md)。
+- 跨平台复现脚本：[reproduce_official_cli_loop.py](scripts/reproduce_official_cli_loop.py)。它已在新目录从零重跑成功；需要可连接的官方 CLI bridge 与固定公开工程，不声称冷启动服务或其它客户端版本。
+- 早期接口签名、路径白名单与一般接入注意事项仍保留在[官方 CLI 集成指南](docs/INTEGRATION_EASYEDA_CLI.md)；其中“端到端未取得回执”的旧状态已由上述实测取代。
 
-## Studio 截图：真实工程上真的“看得见、点得中”
+## 与官方 DRC 的公开工程对照
 
-![EPRJ3 Doctor Studio v0.3.1 打开 RealPassKeyBand：画布 50 器件 / 219 焊盘 / 734 走线，右侧检查器显示选中 SW2:3 的真实 POLYGON 外接框](docs/assets/studio-v031-realpass.png)
+**2026-12-18 实测，公开保留不利数字。** 对 13 个独立公开仓库各取一案（另列 1 个官方格式参考、6 个同仓其它设计，共 20 案），按固定 commit 与文件树哈希拉取真实原生 `.eprj3`；Doctor 用当前 0.3.1 源码，对照本机官方 `JLCEDA Pro 4.1.123.e61f456f` 的 `eda.pcb_Drc.checkDetailed({includeGroups:true})`。**逐案读取官方实际生效配置并换算阈值**（不全是默认值），只把同定义的 **E006 LINE↔LINE 间距** 与官方 `Safe Spacing` 的 **Track↔Track** 做对象级主对照。13 个独立样本中 12 个单 PCB、官方结果完整者进入主指标；多 PCB 的 `KicadConv` 保留原始数据但不混算。
 
-*Studio v0.3.1 在真实 Chrome 中打开 RealPassKeyBand，未裁剪。v0.3.1 修复旧版过滤独立焊盘、把原生 `POLYGON` 画成小点/退化外接框的问题：画布恢复 219 焊盘（含 14 个独立焊盘）；选中 SW2:3 可见 8 顶点线性多边形和 1.300 mm × 1.050 mm 外接框，BAT+ 独立焊盘可点中并显示无器件归属。*
+| 指标（主样本 12 个可比工程） | 实测结果 |
+|---|---|
+| **项目级门禁一致率**（任何 error 即 fail 口径） | **8/12 = 66.7%**，Wilson 95% CI **39.1%–86.2%**；双方通过 2、双方未通过 6、Doctor 通过而官方未通过 1、Doctor 未通过而官方通过 3 |
+| Doctor E006 可比候选对 | **47** |
+| 官方同口径 Track↔Track 正例 / TP / FN | **0 / 0 / 0** |
+| **以官方为参照的误报率**（官方未同报候选 / 全部 Doctor 候选） | **47/47 = 100.0%**，Wilson 95% CI **92.4%–100.0%** |
+| 相对官方精确率 / 召回率 | **0/47 = 0%** / **0/0 分母为零，不可估计** |
+| 差异复核 | **31/47** 落在阈值 ±0.001 mm 的数值/舍入边界带；其余 **16/47 = 34.0%**（CI 22.2%–48.3%）全来自 `CUBE-10-Pro-GL3590`：16 对均至少涉及一个官方运行时 `pcb_PrimitiveLine.get` 返回 `null` 的超短 LINE 源片段，Doctor 按源码字面计算，属加载/规范化表示差异，**未确认是 Doctor 几何错报** |
 
-这是几何显示、命中与检查器的修复，不是说该真实板被修好：Studio 对 RealPassKeyBand 的体检仍如实显示 175 个 error、63 个 warning 等原始结果。更多对照见[多边形放大截图](docs/assets/studio-v031-polygon-detail.png)与[验收记录](ACCEPTANCE.md)。
+这不是一份适合拿去做营销的“高准确率”成绩单：粗粒度门禁一致率只约三分之二，E006 相对官方又全部未同报；因此我们**不以准确率或几何覆盖作为主打**，继续把产品定位在声明式验收与基线回归。参照误报率保留为 `47/47`，不把人工解释回写到分子分母；它衡量的是“官方同口径未同报”，不等同于已证实的绝对错误率。W004 孔环与官方 Via Size 并非同一谓词，其他规则多数无同义官方 DRC 项，均**不拿来算误报或漏报**；本批没有官方 Track↔Track 正例，无法估计召回率，更不能宣称“无漏报”或“与官方一致”。完整阈值、逐案表、差异诊断、敏感性与限制见 [OFFICIAL_DRC_BENCHMARK.md](docs/OFFICIAL_DRC_BENCHMARK.md)；可复算 [summary.json](benchmarks/official-drc-vs-doctor/summary.json)、[adjudications.json](benchmarks/official-drc-vs-doctor/adjudications.json)、脱敏原始结果 [raw](benchmarks/official-drc-vs-doctor/raw) 与复现脚本 [benchmark_official_drc.py](scripts/benchmark_official_drc.py)。
+## 基础规则检查仍然可用
+
+`eprj3-doctor check` 是声明式测试里 `no_new_findings` 等断言可调用的底层确定层，也可单独做有限预检。以下三条命令已在公开 v0.3.1 CLI 实跑（仓库根目录，正斜杠路径在 PowerShell 与 POSIX 通用）：
+
+| 案例 | 命令 | 实际结果 |
+|---|---|---|
+| 正常板 | `eprj3-doctor check tests/fixtures/good-board/project --no-color` | 0 finding，`FULL`，exit **0** |
+| 坏板定位 | `eprj3-doctor check tests/fixtures/dup-refdes/project --no-color` | 3 error：E002×2 重复位号 R1、E005×1 PCB 多余 R2；`FULL`，exit **1** |
+| warning 严格阻断 | `eprj3-doctor check tests/fixtures/typec-breath-led --strict --no-color` | 9×W001 丝印压焊盘；`FULL`，exit **1**（不加 `--strict` 为 0） |
+
+这些是通过底层规则观察系统的手段，不代表本项目以“检查项更多”或“几何能力更强”参与竞争。
+
+## Studio 与可选 AI 解读
+
+Studio v0.3.1 是本地只读工作台，CLI `eprj3-doctor studio <project>`；可在真实 Chrome 的画布上点选器件/焊盘、检查网络与几何，并把声明式测试、基线和回归结果放到同一工程视图中。![Studio v0.3.1 在 RealPassKeyBand 上选中 SW2:3 的 POLYGON 焊盘](docs/assets/studio-v031-realpass.png)
+
+*截图是真实工程 RealPassKeyBand 的几何显示与命中证据：219 焊盘、原生多边形、独立焊盘；不是该板通过验收的声明。*
+
+可选 `--ai-report` 把确定性报告解释交给用户配置的 OpenAI 兼容模型，不参与 PASS/FAIL。v0.3.1 本轮 **7 家厂商、7 个模型、28 次真实调用核心通过**；保留了统一请求、原始回复与接口实际返回的推理字段，详见 [MODEL_COMPATIBILITY.md](docs/MODEL_COMPATIBILITY.md)。**模型质量备注须一并阅读**：核心事实通过不等于每句扩写都严谨，未返回推理正文的组不补造隐藏过程。
 
 ## 演示视频
 
-**公开演示视频：[EPRJ3 Doctor 实机演示（Bilibili）](https://www.bilibili.com/video/BV1zvUbzQELu)** · 4 分 37.57 秒 · 1080p H.264/AAC · 中文字幕。
+**公开使用指南：[EPRJ3 Doctor｜从体检到改版回归：完整项目使用指南（Bilibili）](https://www.bilibili.com/video/BV1zvUbzQELu)** · 页面显示 260 秒 · 1080p H.264/AAC · 中文字幕。从安装讲到体检、告警与 `--strict`、基线/设计测试/回归、Studio 与编辑器扩展。片中演示了配置与基线不一致时 `T002` 得到 `INCONCLUSIVE`、退出码 3，以及物料待核实时的 `INCONCLUSIVE`。
 
-> **视频简介：** AI 改完 PCB 说“已修复”，这句话本身不是证据。EPRJ3 Doctor 把验收做成可重复的确定性检查，用 `PASS / FAIL / INCONCLUSIVE` 和规则、位号、坐标、文件定位说话。本片用公开的 Studio v0.3.1 实跑好板、坏板与 warning 严格门禁，在真实 Chrome 中演示 219 焊盘、原生多边形与独立焊盘定位；同时区分独立扩展 v0.3.3 的限定实机证据与主产品版本，不把扩展素材说成本次新录交互。核心检查离线、无需模型 API Key，不修改被检查工程；它不替代完整官方 DRC/DFM、电气验证或打样签核。`INCONCLUSIVE` 的触发条件与判别见验收表，未纳入本片录制范围。真实仓库与可重跑入口见文末。
->
-> #嘉立创EDA AI生态热身赛
+> **视频简介（与平台当前公开内容同步）：** EPRJ3 Doctor 是面向嘉立创 EDA 专业版工程的开源验收工具。它把设计规则与改版要求变成离线、可复现的确定性检查，让 PCB 改版也有清晰的验收流程。这期视频从安装讲起，按实际使用顺序走完主要入口。核心检查离线、无需模型 API Key，不替代完整官方 DRC/DFM、电气验证或打样签核。`#嘉立创EDA AI生态热身赛`
 
-录制规格、内容与证据范围见[验收表 D 节](ACCEPTANCE.md#d-发布后仍未做--保留边界)。
+**补录视频（2026-12-18，3 分 41.47 秒）：** [EPRJ3 Doctor 补录｜INCONCLUSIVE 怎么处理 × 真实 AI 官方 CLI 改板回归](docs/media/EPRJ3-Doctor-Supplement-Intent-Acceptance.mp4) · 1080p H.264/AAC、普通话旁白与中文字幕，[独立 SRT](docs/media/EPRJ3-Doctor-Supplement.srt)、[封面](docs/media/EPRJ3-Doctor-Supplement-cover.png)、[视频简介](docs/media/视频简介.md) 与[制作报告](docs/media/制作报告.md)随仓公开。补录用当前 0.3.1 源码**新录**了 `INCONCLUSIVE/config_changed` 的触发、恢复一致配置后 PASS，以及官方 CLI 同一序列的独立重跑；第二章是按**本次新回执**整理的信息图卡，不是伪造的 GUI 操作界面，也不冒称另一次自由生成的模型会话。重跑产物因生成时间戳与归档主运行字节略有差异（Gerber 20,566 B 对 20,559 B），均绑定各自回执。
 
-## AI 深度：嵌入官方 easyeda-cli-skill 工作流
+## 诚实边界与版本关系
 
-让 AI 负责生成与修改，让确定性程序守门：**`easyeda-cli-skill` 生成/更新工程 → 等待落盘 → Doctor 验收 → 门禁 PASS 后才导出 Gerber/BOM/贴片坐标**；接入信号、参考脚本与尚未实跑的部分见[官方 CLI 集成指南](docs/INTEGRATION_EASYEDA_CLI.md)。
+- **成熟度：** 主产品 v0.3.1 是 GitHub unsigned prerelease，不是正式稳定版、签名版或独立第三方认证；扩展 v0.3.3 是另一条版本线的轻量只读子集，限定实机证据不外推全功能矩阵。独立项目，不是嘉立创官方联合产品或认证工具。
+- **验证范围：** `FULL` 只表示输入被完整识别；有限规则通过不等于完整官方 DRC/DFM、电气正确性、仿真或制造签核。`apply-fix` 自动修复是窄范围实验能力，本轮 AI 官方闭环使用官方 API 修改，不冒称自动修复覆盖所有意图。
+- **证据范围：** 官方 CLI 实测限本机 Windows、客户端 `4.1.123.e61f456f`、`HALF_OFFLINE`；服务为运行前既有，冷启动未验证。公开工程来自第三方，仓库不重新分发无明确许可的工程内容；证据文件与复现脚本在仓内，运行与归档说明注明原始绝对路径及非确定性字节边界。
+- **历史与限制：** 旧 tag、Release 与附件保持冻结；旧样例许可/隐私事项（如 v0.2.1 当时 11 个旧派生目录、265 个文件）未撤回、不称已清偿，详见[已知限制](docs/KNOWN_LIMITATIONS.md)与[历史归档](docs/history/README.md)。精确发布资产与旧验收台账见[验收表](ACCEPTANCE.md)、[v0.3.1 发行说明](docs/release/V0.3.1_RELEASE_NOTES.md)和[版本状态页](docs/RELEASE_STATUS.md)。
 
-## 立项目标 ↔ 已实现功能 ↔ 限制
+## 赛事、社区与许可
 
-| 立项目标（赛事口径） | 已实现；核验入口 | 限制 / 不宣称 |
-|---|---|---|
-| **能装、能跑、能看懂**：面向硬件开发者的确定性验收工具 | 公开 v0.3.1 未签名预发行；30 秒安装、三案例实际退出码；Studio 在真实 Chrome 的真实工程上可选中并定位对象；[验收表](ACCEPTANCE.md) | 两 EXE 未签名；没有正式稳定版、独立干净 Windows VM 验收或第三方认证。 |
-| **验收不是模型自说自话**：规则、声明式测试、基线与修订回归 | 确定性 JSON/文本报告与源码定位；`PASS / FAIL / INCONCLUSIVE` 不混用；`regression` 在规则被关闭时判 `config_changed`；[已知限制](docs/KNOWN_LIMITATIONS.md) | `FULL` 只表示输入无损识别；有限规则不是完整官方 DRC/DFM、电气或仿真验证，不能替代打样签核。 |
-| **AI 深度与可验证集成**：模型参与诊断，工具负责判定 | 可选 `--ai-report` 接 OpenAI 兼容接口；v0.3.1 本轮 **7 家厂商、7 个模型、28 次真实调用核心通过**，含逐次脱敏日志、过程台账、28 份原始回复、接口实际返回的 8 份推理原文与质量备注，见[模型兼容实测](docs/MODEL_COMPATIBILITY.md)；其他模型并不因此自动保证兼容 | 模型质量备注须一并阅读；推理记录仅含接口返回的字段，不补写隐藏思维过程。与官方 CLI 的生成→验收入口见[集成指南](docs/INTEGRATION_EASYEDA_CLI.md)，该指南未提交上游，端到端制造导出未取得实跑回执，属参考方案。 |
-| **贴进嘉立创 EDA 的真实工作台**：只读检查与证据联动 | 独立扩展 v0.3.3 修复 M9/C10，与当前 Python 核心 33/33 语义一致；本机 V4.1.123 完成导入启用、单工程检查和一次 C1 定位回读，见[实机证据](extensions/lceda/docs/evidence-v0.3.3/README.md) | 单机、单版本、单工程限定冒烟；轻量只读子集，不是全功能矩阵、扩展广场上架或完整核心替代。 |
-| **可信修复与可复现交付**：不靠删除换绿、不藏失败 | 假修复/无效目标/非授权范围有独立语义；安全动作副本输出或备份；公开 wheel、ZIP、源码和扩展附件带校验和；可复现实跑与脱敏归档见[证据入口](evidence/README.md) | 自动修复仅为窄范围实验能力；Project REAL 属内部研究、不可全量复现，正式最终 JSON 待产出；外部采用和社区传播尚未开展。 |
+本项目参加嘉立创「AI 驱动硬件开发工具生态热身赛」工具生态赛道：<https://oshwhub.com/activities/ai-hardware-tool-ecosystem>。社区文章稿件与可复现素材见 [docs/community](docs/community/README.md)。
 
-## 诚实边界
-
-- **成熟度：** v0.3.1 是未签名预发行，不是正式稳定版、签名版或独立第三方认证；扩展 v0.3.3 的实机验证仅限已披露的冒烟范围。
-- **验证范围：** `FULL` 不等于电气正确或可制造；有限规则不替代完整官方 DRC/DFM、电气验证、仿真或打样签核，自动修复只属窄范围实验能力。
-- **实测与来源：** 模型兼容只引用[本轮 v0.3.1 实测](docs/MODEL_COMPATIBILITY.md)及其质量备注；Project REAL 是内部研究、不可全量复现，正式最终 JSON 待产出。
-- **历史不称清零：** 旧 tag、Release 与附件保持冻结；旧样例许可/隐私事项（如 v0.2.1 当时 11 个旧派生目录、265 个文件）未撤回、不称已清偿，见[历史归档](docs/history/README.md)。
-
-完整限制清单、第三方工程和隐私边界见[已知限制](docs/KNOWN_LIMITATIONS.md)；精确哈希、CI run、已做/未做逐项台账见[验收表](ACCEPTANCE.md)与[版本状态页](docs/RELEASE_STATUS.md)。
-
-## 赛事话题与许可
-
-本项目参加嘉立创「AI 驱动硬件开发工具生态热身赛」工具生态赛道：<https://oshwhub.com/activities/ai-hardware-tool-ecosystem>。
-
-**#嘉立创EDA AI生态热身赛**
-
-自有代码采用 [MIT License](LICENSE)；第三方样例、扩展与商标遵循 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 及各自随附声明。历史版本见[历史归档](docs/history/README.md)。
+**#嘉立创EDA AI生态热身赛** · 自有代码 [MIT License](LICENSE)，第三方样例与声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 **让 AI 的每一次改板，都有可复核的验收依据。**

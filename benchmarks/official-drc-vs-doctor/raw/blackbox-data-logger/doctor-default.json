@@ -1,0 +1,4702 @@
+{
+  "schema_version": "eprj3-doctor.report/v1",
+  "project": {
+    "name": "blacbox_project",
+    "format": "folder",
+    "root_dir": "<WORK_ROOT>\\cases\\blackbox-data-logger\\project",
+    "index_file": "<WORK_ROOT>\\cases\\blackbox-data-logger\\project\\blacbox_project.eprj3",
+    "files": {
+      "sch_pages": [
+        "sch\\Schematic1\\00_Top_Overview.esch2",
+        "sch\\Schematic1\\01_Power_USB.esch2",
+        "sch\\Schematic1\\02_MCU_ESP32S3.esch2",
+        "sch\\Schematic1\\03_CAN_UART.esch2",
+        "sch\\Schematic1\\04_MicroSD_LED.esch2"
+      ],
+      "sch_configs": [
+        "sch\\Schematic1\\Schematic1.ecfg"
+      ],
+      "sch_variants": [],
+      "pcbs": [
+        "pcb\\PCB1.epcb2"
+      ],
+      "panels": [
+        "panel\\Panel1.epan2"
+      ]
+    }
+  },
+  "summary": {
+    "total_findings": 169,
+    "error": 44,
+    "warning": 125,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "error": 44,
+      "warning": 125
+    },
+    "by_rule": {
+      "unconnected_net_or_pin": 44,
+      "silkscreen_clearance": 5,
+      "annular_ring": 120
+    },
+    "passed": false
+  },
+  "bom": [
+    {
+      "device_title": "SN65HVD230DR",
+      "value": "",
+      "manufacturer_part": "SN65HVD230DR",
+      "lcsc_part": "C12084",
+      "footprint_uuid": "5e215244e44b02fc",
+      "quantity": 1,
+      "designators": [
+        "U5"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "KT-0603G",
+      "value": "",
+      "manufacturer_part": "KT-0603G",
+      "lcsc_part": "C12624",
+      "footprint_uuid": "51f1cf7a710c6cfb",
+      "quantity": 4,
+      "designators": [
+        "D3",
+        "D4",
+        "D5",
+        "D6"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "manufacturer_part": "CC0603KRX7R9BB104",
+      "lcsc_part": "C14663",
+      "footprint_uuid": "b4d890bd1e344e7d",
+      "quantity": 6,
+      "designators": [
+        "C3",
+        "C8",
+        "C9",
+        "C10",
+        "C11",
+        "C13"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CL10A105KB8NNNC",
+      "value": "1uF",
+      "manufacturer_part": "CL10A105KB8NNNC",
+      "lcsc_part": "C15849",
+      "footprint_uuid": "b4d890bd1e344e7d",
+      "quantity": 3,
+      "designators": [
+        "C4",
+        "C5",
+        "C1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CL21A106KAYNNNE_C15850",
+      "value": "10uF",
+      "manufacturer_part": "CL21A106KAYNNNE",
+      "lcsc_part": "C15850",
+      "footprint_uuid": "e00a8b12710065f5",
+      "quantity": 1,
+      "designators": [
+        "C6"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "TYPE-C-31-M-12",
+      "value": "",
+      "manufacturer_part": "TYPE-C-31-M-12",
+      "lcsc_part": "C165948",
+      "footprint_uuid": "025cf37cfbdfc8fe",
+      "quantity": 1,
+      "designators": [
+        "J1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "SM02B-GHS-TB(LF)(SN)",
+      "value": "",
+      "manufacturer_part": "SM02B-GHS-TB(LF)(SN)",
+      "lcsc_part": "C189893",
+      "footprint_uuid": "a44cfa897d408c33",
+      "quantity": 1,
+      "designators": [
+        "J2"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "SM04B-GHS-TB(LF)(SN)",
+      "value": "",
+      "manufacturer_part": "SM04B-GHS-TB(LF)(SN)",
+      "lcsc_part": "C189895",
+      "footprint_uuid": "d3073e92aacb52fb",
+      "quantity": 1,
+      "designators": [
+        "J3"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CL10A106KP8NNNC",
+      "value": "10uF",
+      "manufacturer_part": "CL10A106KP8NNNC",
+      "lcsc_part": "C19702",
+      "footprint_uuid": "b4d890bd1e344e7d",
+      "quantity": 2,
+      "designators": [
+        "C2",
+        "C12"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF0000T5E",
+      "value": "0Ω",
+      "manufacturer_part": "0603WAF0000T5E",
+      "lcsc_part": "C21189",
+      "footprint_uuid": "0b5991932980b62b",
+      "quantity": 1,
+      "designators": [
+        "R10"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF1001T5E",
+      "value": "1kΩ",
+      "manufacturer_part": "0603WAF1001T5E",
+      "lcsc_part": "C21190",
+      "footprint_uuid": "0b5991932980b62b",
+      "quantity": 4,
+      "designators": [
+        "R19",
+        "R20",
+        "R21",
+        "R22"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF1000T5E",
+      "value": "100Ω",
+      "manufacturer_part": "0603WAF1000T5E",
+      "lcsc_part": "C22775",
+      "footprint_uuid": "0b5991932980b62b",
+      "quantity": 2,
+      "designators": [
+        "R8",
+        "R9"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF1503T5E",
+      "value": "150kΩ",
+      "manufacturer_part": "0603WAF1503T5E",
+      "lcsc_part": "C22807",
+      "footprint_uuid": "0b5991932980b62b",
+      "quantity": 1,
+      "designators": [
+        "R4"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF5101T5E",
+      "value": "5.1kΩ",
+      "manufacturer_part": "0603WAF5101T5E",
+      "lcsc_part": "C23186",
+      "footprint_uuid": "0b5991932980b62b",
+      "quantity": 2,
+      "designators": [
+        "R1",
+        "R2"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF1003T5E",
+      "value": "100kΩ",
+      "manufacturer_part": "0603WAF1003T5E",
+      "lcsc_part": "C25803",
+      "footprint_uuid": "0b5991932980b62b",
+      "quantity": 1,
+      "designators": [
+        "R3"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "manufacturer_part": "0603WAF1002T5E",
+      "lcsc_part": "C25804",
+      "footprint_uuid": "0b5991932980b62b",
+      "quantity": 11,
+      "designators": [
+        "R5",
+        "R6",
+        "R23",
+        "R12",
+        "R24",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "JK-nSMD100-16_C2830246",
+      "value": "",
+      "manufacturer_part": "JK-nSMD100-16",
+      "lcsc_part": "C2830246",
+      "footprint_uuid": "4f3dac1dddc6d960",
+      "quantity": 2,
+      "designators": [
+        "F1",
+        "F2"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "PESD2CAN",
+      "value": "",
+      "manufacturer_part": "PESD2CAN",
+      "lcsc_part": "C284078",
+      "footprint_uuid": "bb646d43c112690d",
+      "quantity": 1,
+      "designators": [
+        "D2"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "ESP32-S3-WROOM-1-N16R8",
+      "value": "2.4GHz",
+      "manufacturer_part": "ESP32-S3-WROOM-1-N16R8",
+      "lcsc_part": "C2913202",
+      "footprint_uuid": "f02ec02fc4f1079f",
+      "quantity": 1,
+      "designators": [
+        "U1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "TS-1088R-02026",
+      "value": "",
+      "manufacturer_part": "TS-1088R-02026",
+      "lcsc_part": "C455280",
+      "footprint_uuid": "7b96ee8ef5ac4a57",
+      "quantity": 2,
+      "designators": [
+        "SW1",
+        "SW2"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CL21A226MAQNNNE",
+      "value": "22uF",
+      "manufacturer_part": "CL21A226MAQNNNE",
+      "lcsc_part": "C45783",
+      "footprint_uuid": "e00a8b12710065f5",
+      "quantity": 1,
+      "designators": [
+        "C7"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "AP2112K-3.3TRG1",
+      "value": "",
+      "manufacturer_part": "AP2112K-3.3TRG1",
+      "lcsc_part": "C51118",
+      "footprint_uuid": "28867865b6dfae40",
+      "quantity": 1,
+      "designators": [
+        "U4"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "TF-115-BCP9",
+      "value": "",
+      "manufacturer_part": "TF-115-BCP9",
+      "lcsc_part": "C720505",
+      "footprint_uuid": "babd56a7a87dc36f",
+      "quantity": 1,
+      "designators": [
+        "J4"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "USBLC6-2SC6_C7519",
+      "value": "",
+      "manufacturer_part": "USBLC6-2SC6",
+      "lcsc_part": "C7519",
+      "footprint_uuid": "a7ca07e4aefae5d2",
+      "quantity": 1,
+      "designators": [
+        "D1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "SN74LVC1G17DBVR",
+      "value": "",
+      "manufacturer_part": "SN74LVC1G17DBVR",
+      "lcsc_part": "C7836",
+      "footprint_uuid": "d6f1b0cc445b17fc",
+      "quantity": 1,
+      "designators": [
+        "U7"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "SN74LVC1T45DBVR",
+      "value": "",
+      "manufacturer_part": "SN74LVC1T45DBVR",
+      "lcsc_part": "C7843",
+      "footprint_uuid": "da09628da5d8f52a",
+      "quantity": 1,
+      "designators": [
+        "U6"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "SS34_C8678",
+      "value": "",
+      "manufacturer_part": "SS34",
+      "lcsc_part": "C8678",
+      "footprint_uuid": "4884a0880692d956",
+      "quantity": 2,
+      "designators": [
+        "D7",
+        "D8"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J1:B8 未分配网络",
+      "location": {
+        "designator": "J1",
+        "net_name": null,
+        "x_mm": 7.757287,
+        "y_mm": 31.59506,
+        "x_mil": 305.405,
+        "y_mil": 1243.9,
+        "file": "pcb/PCB1.epcb2",
+        "line": 2780
+      },
+      "extra": {
+        "pad_id": "a04d2bca1e23002f:e27",
+        "pad_num": "B8"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J1:A8 未分配网络",
+      "location": {
+        "designator": "J1",
+        "net_name": null,
+        "x_mm": 7.757287,
+        "y_mm": 28.59532,
+        "x_mil": 305.405,
+        "y_mil": 1125.8,
+        "file": "pcb/PCB1.epcb2",
+        "line": 2780
+      },
+      "extra": {
+        "pad_id": "a04d2bca1e23002f:e33",
+        "pad_num": "A8"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:15 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 18.015001,
+        "y_mm": 24.607647,
+        "x_mil": 709.252,
+        "y_mil": 968.805,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e68",
+        "pad_num": "15"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:16 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 19.285001,
+        "y_mm": 24.607647,
+        "x_mil": 759.252,
+        "y_mil": 968.805,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e69",
+        "pad_num": "16"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:24 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 29.445001,
+        "y_mm": 24.607647,
+        "x_mil": 1159.252,
+        "y_mil": 968.805,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e77",
+        "pad_num": "24"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:25 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 30.715001,
+        "y_mm": 24.607647,
+        "x_mil": 1209.252,
+        "y_mil": 968.805,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e78",
+        "pad_num": "25"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:26 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 31.985001,
+        "y_mm": 24.637619,
+        "x_mil": 1259.252,
+        "y_mil": 969.985,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e79",
+        "pad_num": "26"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:28 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 27.157553,
+        "x_mil": 1328.742,
+        "y_mil": 1069.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e81",
+        "pad_num": "28"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:29 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 28.427553,
+        "x_mil": 1328.742,
+        "y_mil": 1119.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e82",
+        "pad_num": "29"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:30 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 29.697553,
+        "x_mil": 1328.742,
+        "y_mil": 1169.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e83",
+        "pad_num": "30"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:31 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 30.967553,
+        "x_mil": 1328.742,
+        "y_mil": 1219.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e84",
+        "pad_num": "31"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:32 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 32.237553,
+        "x_mil": 1328.742,
+        "y_mil": 1269.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e85",
+        "pad_num": "32"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:33 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 33.507553,
+        "x_mil": 1328.742,
+        "y_mil": 1319.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e86",
+        "pad_num": "33"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:34 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 34.777553,
+        "x_mil": 1328.742,
+        "y_mil": 1369.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e87",
+        "pad_num": "34"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:35 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 36.047553,
+        "x_mil": 1328.742,
+        "y_mil": 1419.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e88",
+        "pad_num": "35"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:36 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 37.317553,
+        "x_mil": 1328.742,
+        "y_mil": 1469.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e89",
+        "pad_num": "36"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:37 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 38.587553,
+        "x_mil": 1328.742,
+        "y_mil": 1519.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e90",
+        "pad_num": "37"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:38 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 39.857553,
+        "x_mil": 1328.742,
+        "y_mil": 1569.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e91",
+        "pad_num": "38"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:39 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 33.750047,
+        "y_mm": 41.127553,
+        "x_mil": 1328.742,
+        "y_mil": 1619.195,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3018
+      },
+      "extra": {
+        "pad_id": "389e1d6d1d7e1b2a:e92",
+        "pad_num": "39"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U4:4 未分配网络",
+      "location": {
+        "designator": "U4",
+        "net_name": null,
+        "x_mm": 18.145481,
+        "y_mm": 19.562572,
+        "x_mil": 714.389,
+        "y_mil": 770.18,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3047
+      },
+      "extra": {
+        "pad_id": "ea0201c051322c26:e13",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U5:5 未分配网络",
+      "location": {
+        "designator": "U5",
+        "net_name": null,
+        "x_mm": 10.287,
+        "y_mm": 7.458456,
+        "x_mil": 405.0,
+        "y_mil": 293.64,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3059
+      },
+      "extra": {
+        "pad_id": "0643e28562f5df9b:e23",
+        "pad_num": "5"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U7:1 未分配网络",
+      "location": {
+        "designator": "U7",
+        "net_name": null,
+        "x_mm": 36.148899,
+        "y_mm": 10.98804,
+        "x_mil": 1423.185,
+        "y_mil": 432.6,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3079
+      },
+      "extra": {
+        "pad_id": "5418871f99a098ea:e18",
+        "pad_num": "1"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 01_Power_USB 器件 J1 引脚 B8 悬空未连接",
+      "location": {
+        "designator": "J1",
+        "net_name": null,
+        "x_mm": 69.85,
+        "y_mm": 215.9,
+        "x_mil": 2750.0,
+        "y_mil": 8500.0,
+        "file": "sch/Schematic1/01_Power_USB.esch2",
+        "line": 981
+      },
+      "extra": {
+        "pin_number": "B8",
+        "page": "01_Power_USB"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 01_Power_USB 器件 J1 引脚 A8 悬空未连接",
+      "location": {
+        "designator": "J1",
+        "net_name": null,
+        "x_mm": 69.85,
+        "y_mm": 200.66,
+        "x_mil": 2750.0,
+        "y_mil": 7900.0,
+        "file": "sch/Schematic1/01_Power_USB.esch2",
+        "line": 981
+      },
+      "extra": {
+        "pin_number": "A8",
+        "page": "01_Power_USB"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 01_Power_USB 器件 U4 引脚 4 悬空未连接",
+      "location": {
+        "designator": "U4",
+        "net_name": null,
+        "x_mm": 278.13,
+        "y_mm": 120.65,
+        "x_mil": 10950.0,
+        "y_mil": 4750.0,
+        "file": "sch/Schematic1/01_Power_USB.esch2",
+        "line": 1473
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "01_Power_USB"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 15 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 109.22,
+        "y_mm": 114.3,
+        "x_mil": 4300.0,
+        "y_mil": 4500.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "15",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 16 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 111.76,
+        "y_mm": 114.3,
+        "x_mil": 4400.0,
+        "y_mil": 4500.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "16",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 24 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 132.08,
+        "y_mm": 114.3,
+        "x_mil": 5200.0,
+        "y_mil": 4500.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "24",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 25 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 134.62,
+        "y_mm": 114.3,
+        "x_mil": 5300.0,
+        "y_mil": 4500.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "25",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 26 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 137.16,
+        "y_mm": 114.3,
+        "x_mil": 5400.0,
+        "y_mil": 4500.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "26",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 28 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 130.81,
+        "x_mil": 5650.0,
+        "y_mil": 5150.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "28",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 29 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 133.35,
+        "x_mil": 5650.0,
+        "y_mil": 5250.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "29",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 30 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 135.89,
+        "x_mil": 5650.0,
+        "y_mil": 5350.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "30",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 31 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 138.43,
+        "x_mil": 5650.0,
+        "y_mil": 5450.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "31",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 32 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 140.97,
+        "x_mil": 5650.0,
+        "y_mil": 5550.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "32",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 33 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 143.51,
+        "x_mil": 5650.0,
+        "y_mil": 5650.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "33",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 34 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 146.05,
+        "x_mil": 5650.0,
+        "y_mil": 5750.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "34",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 35 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 148.59,
+        "x_mil": 5650.0,
+        "y_mil": 5850.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "35",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 36 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 151.13,
+        "x_mil": 5650.0,
+        "y_mil": 5950.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "36",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 37 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 153.67,
+        "x_mil": 5650.0,
+        "y_mil": 6050.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "37",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 38 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 156.21,
+        "x_mil": 5650.0,
+        "y_mil": 6150.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "38",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 02_MCU_ESP32S3 器件 U1 引脚 39 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 143.51,
+        "y_mm": 158.75,
+        "x_mil": 5650.0,
+        "y_mil": 6250.0,
+        "file": "sch/Schematic1/02_MCU_ESP32S3.esch2",
+        "line": 734
+      },
+      "extra": {
+        "pin_number": "39",
+        "page": "02_MCU_ESP32S3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 03_CAN_UART 器件 U5 引脚 5 悬空未连接",
+      "location": {
+        "designator": "U5",
+        "net_name": null,
+        "x_mm": 88.9,
+        "y_mm": 201.93,
+        "x_mil": 3500.0,
+        "y_mil": 7950.0,
+        "file": "sch/Schematic1/03_CAN_UART.esch2",
+        "line": 1031
+      },
+      "extra": {
+        "pin_number": "5",
+        "page": "03_CAN_UART"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 03_CAN_UART 器件 U7 引脚 1 悬空未连接",
+      "location": {
+        "designator": "U7",
+        "net_name": null,
+        "x_mm": 339.09,
+        "y_mm": 219.71,
+        "x_mil": 13350.0,
+        "y_mil": 8650.0,
+        "file": "sch/Schematic1/03_CAN_UART.esch2",
+        "line": 1341
+      },
+      "extra": {
+        "pin_number": "1",
+        "page": "03_CAN_UART"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R17' 压到焊盘 J4:4",
+      "location": {
+        "designator": "J4",
+        "net_name": "3V3",
+        "x_mm": 44.7548,
+        "y_mm": 16.5862,
+        "x_mil": 1762.0,
+        "y_mil": 653.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 8772
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R17",
+        "pad_id": "335840d8f0eb64c4:e29"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R16' 压到焊盘 J4:1",
+      "location": {
+        "designator": "J4",
+        "net_name": "SD_D2",
+        "x_mm": 44.7548,
+        "y_mm": 13.8176,
+        "x_mil": 1762.0,
+        "y_mil": 544.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 8773
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R16",
+        "pad_id": "335840d8f0eb64c4:e26"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C10' 压到焊盘 J4:13",
+      "location": {
+        "designator": "J4",
+        "net_name": "GND",
+        "x_mm": 34.7218,
+        "y_mm": 8.13562,
+        "x_mil": 1367.0,
+        "y_mil": 320.3,
+        "file": "pcb/PCB1.epcb2",
+        "line": 8782
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C10",
+        "pad_id": "335840d8f0eb64c4:e38"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'J3' 压到焊盘 J4:13",
+      "location": {
+        "designator": "J4",
+        "net_name": "GND",
+        "x_mm": 34.925,
+        "y_mm": 6.46303,
+        "x_mil": 1375.0,
+        "y_mil": 254.45,
+        "file": "pcb/PCB1.epcb2",
+        "line": 8797
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "J3",
+        "pad_id": "335840d8f0eb64c4:e38"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'D8' 压到焊盘 J4:12",
+      "location": {
+        "designator": "J4",
+        "net_name": "GND",
+        "x_mm": 45.5676,
+        "y_mm": 8.763,
+        "x_mil": 1794.0,
+        "y_mil": 345.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 8802
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "D8",
+        "pad_id": "335840d8f0eb64c4:e37"
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 050ab0cb47a84712 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "BOOT0",
+        "x_mm": 7.88416,
+        "y_mm": 11.33856,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 7578
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "050ab0cb47a84712",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 776c6b893aa531f8 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "BOOT0",
+        "x_mm": 15.44066,
+        "y_mm": 23.46706,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 7579
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "776c6b893aa531f8",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 501bdb5248b644ce 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "CHIP_EN",
+        "x_mm": 13.09116,
+        "y_mm": 36.35756,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 7582
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "501bdb5248b644ce",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 e6ca9243370c0c80 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "CHIP_EN",
+        "x_mm": 12.71016,
+        "y_mm": 19.14906,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 7583
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "e6ca9243370c0c80",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 18424dabbd5c9f63 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "TWAI_RX",
+        "x_mm": 12.13866,
+        "y_mm": 34.13506,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 7624
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "18424dabbd5c9f63",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 31979a9488123727 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "TWAI_RX",
+        "x_mm": 12.13866,
+        "y_mm": 17.11706,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 7625
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "31979a9488123727",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 f10e6f05738f262f 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "TX_BUF",
+        "x_mm": 28.77566,
+        "y_mm": 10.89406,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 7628
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "f10e6f05738f262f",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 73f76814310c7bc5 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "TX_BUF",
+        "x_mm": 28.77566,
+        "y_mm": 6.63956,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 7629
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "73f76814310c7bc5",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 79efe7cbde26aa97 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "VBUS_SNS",
+        "x_mm": 10.61466,
+        "y_mm": 27.53106,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 7636
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "79efe7cbde26aa97",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 d5f9de876a4e396f 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "VBUS_SNS",
+        "x_mm": 9.34466,
+        "y_mm": 20.35556,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 7637
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "d5f9de876a4e396f",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 c6c57444c14298e9 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "TWAI_TX",
+        "x_mm": 14.351,
+        "y_mm": 37.338,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9382
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "c6c57444c14298e9",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 2dad248a2d5834ce 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "TWAI_TX",
+        "x_mm": 13.72616,
+        "y_mm": 16.10106,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9383
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "2dad248a2d5834ce",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 5ff04d6910ed1f65 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "USB_VBUS",
+        "x_mm": 4.445,
+        "y_mm": 27.3812,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9384
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "5ff04d6910ed1f65",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 fee76612387e231b 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "USB_VBUS",
+        "x_mm": 6.1468,
+        "y_mm": 21.1328,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9385
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "fee76612387e231b",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 c26ac4859e3c8cb9 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GH_5V_IN",
+        "x_mm": 33.05048,
+        "y_mm": 6.2992,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9388
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "c26ac4859e3c8cb9",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 c1be950e827ee8fa 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GH_5V_IN",
+        "x_mm": 39.116,
+        "y_mm": 7.0358,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9389
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "c1be950e827ee8fa",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 73664fa73f07183d 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "CC1",
+        "x_mm": 5.3594,
+        "y_mm": 31.3436,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9394
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "73664fa73f07183d",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 cf1bb175be3d0c6a 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "CC1",
+        "x_mm": 5.2324,
+        "y_mm": 25.4,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9395
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "cf1bb175be3d0c6a",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 a02c0b38bbb9d0cc 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 13.7668,
+        "y_mm": 23.6728,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9396
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "a02c0b38bbb9d0cc",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 ec53451d92fe95fd 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "CC2",
+        "x_mm": 8.4836,
+        "y_mm": 25.2476,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9399
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "ec53451d92fe95fd",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 761226525b5bea0f 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "CC2",
+        "x_mm": 5.1308,
+        "y_mm": 24.5872,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9400
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "761226525b5bea0f",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 ef7ba73fab120c01 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SD_CLK",
+        "x_mm": 18.542,
+        "y_mm": 28.42768,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9401
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "ef7ba73fab120c01",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 f3b20ebcc2b40fa7 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SD_CMD",
+        "x_mm": 28.702,
+        "y_mm": 15.1892,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9406
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "f3b20ebcc2b40fa7",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 4fcc4c220e736668 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "TWAI_RS",
+        "x_mm": 28.17622,
+        "y_mm": 22.987,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9414
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "4fcc4c220e736668",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 d13bd77258b2f502 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "TWAI_RS",
+        "x_mm": 19.7612,
+        "y_mm": 23.2156,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9415
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "d13bd77258b2f502",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 a008de581a5ea5df 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "MCU_RX",
+        "x_mm": 17.526,
+        "y_mm": 29.4132,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9416
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "a008de581a5ea5df",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 22ab084563d2c342 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "MCU_RX",
+        "x_mm": 32.766,
+        "y_mm": 13.6652,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9417
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "22ab084563d2c342",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 6d983619f5d6db0d 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "MCU_TX",
+        "x_mm": 14.986,
+        "y_mm": 27.7368,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9418
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "6d983619f5d6db0d",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 c1291406e8dbd766 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "MCU_TX",
+        "x_mm": 21.7424,
+        "y_mm": 16.8656,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9419
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "c1291406e8dbd766",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 abdbe0941352a083 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 20.0152,
+        "y_mm": 17.7292,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9421
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "abdbe0941352a083",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 90d45f804d7489d9 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 14.986,
+        "y_mm": 10.0584,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9422
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "90d45f804d7489d9",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 963b92a23a0db036 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 33.0708,
+        "y_mm": 9.1948,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9423
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "963b92a23a0db036",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 7a97f4b55098c314 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 30.6832,
+        "y_mm": 15.9512,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9424
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "7a97f4b55098c314",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 f8f208756d80bf35 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 36.576,
+        "y_mm": 16.3068,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9427
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "f8f208756d80bf35",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 4b2bc56c1488f2d9 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 12.954,
+        "y_mm": 14.3256,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9428
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "4b2bc56c1488f2d9",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 58cf2b19dea7a653 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 35.9156,
+        "y_mm": 24.384,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9429
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "58cf2b19dea7a653",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 986b43afebac2e3f 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 22.2504,
+        "y_mm": 10.5664,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9430
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "986b43afebac2e3f",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 9bca3574e752eb62 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 23.5712,
+        "y_mm": 13.4112,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9431
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "9bca3574e752eb62",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 88e8b94f1edc5aad 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 39.37,
+        "y_mm": 40.7416,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9437
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "88e8b94f1edc5aad",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 64e0858951be545c 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 39.37,
+        "y_mm": 38.2016,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9438
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "64e0858951be545c",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 ddc1f27bf9e3347c 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 39.37,
+        "y_mm": 35.6616,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9439
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "ddc1f27bf9e3347c",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 bc455fd551f4e0f5 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 14.986,
+        "y_mm": 41.148,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9440
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "bc455fd551f4e0f5",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 4f8d755de5d8be7e 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 17.0688,
+        "y_mm": 19.558,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9441
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "4f8d755de5d8be7e",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 4f0cd16a16da01c1 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 11.5824,
+        "y_mm": 11.2268,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9442
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "4f0cd16a16da01c1",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 d563feff2df77e00 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 31.1404,
+        "y_mm": 8.9916,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9443
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "d563feff2df77e00",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 15cb460d53f031a6 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 26.2636,
+        "y_mm": 9.9568,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9444
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "15cb460d53f031a6",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 d8d6e053e03f5f01 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 33.528,
+        "y_mm": 11.8364,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9445
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "d8d6e053e03f5f01",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 189ecf5e790697f7 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 39.37,
+        "y_mm": 33.1216,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9447
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "189ecf5e790697f7",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 ca362cd53d3c65fa 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 13.3096,
+        "y_mm": 17.272,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9448
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "ca362cd53d3c65fa",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 67098e54acda9dee 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 48.5648,
+        "y_mm": 14.5288,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9452
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "67098e54acda9dee",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 f0a0f84727ed9615 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 21.844,
+        "y_mm": 20.4216,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9453
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "f0a0f84727ed9615",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 46b16e376ef7d96b 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 17.3228,
+        "y_mm": 9.0932,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9454
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "46b16e376ef7d96b",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 d9f5992b33ebcd64 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 30.2768,
+        "y_mm": 12.192,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9455
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "d9f5992b33ebcd64",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 efd6d02622e6aad7 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 37.2872,
+        "y_mm": 9.1948,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9456
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "efd6d02622e6aad7",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 1bf1430bc3873639 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 32.0548,
+        "y_mm": 15.9512,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9457
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "1bf1430bc3873639",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 591844859a2ea879 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 40.9956,
+        "y_mm": 12.2936,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9458
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "591844859a2ea879",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 a8876d3897d3080e 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 6.1976,
+        "y_mm": 7.0104,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9460
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "a8876d3897d3080e",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 a1b994d593b87665 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 43.5864,
+        "y_mm": 39.8272,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9461
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "a1b994d593b87665",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 3a68a680b033fbb6 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 10.0076,
+        "y_mm": 33.02,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9462
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "3a68a680b033fbb6",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 b6d9b8c5f114cd67 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 14.6304,
+        "y_mm": 1.9812,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9463
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "b6d9b8c5f114cd67",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 25ba286b5b2bb99c 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 9.652,
+        "y_mm": 1.9812,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9464
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "25ba286b5b2bb99c",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 8d22af5ec75f1bbb 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 30.1752,
+        "y_mm": 1.8288,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9465
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "8d22af5ec75f1bbb",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 261b0fa41c79a4af 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 39.6748,
+        "y_mm": 1.8288,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9466
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "261b0fa41c79a4af",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 b4f97411e4300c3c 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 34.29,
+        "y_mm": 3.556,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9467
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "b4f97411e4300c3c",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 797d28dc31fe5fe0 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 36.576,
+        "y_mm": 18.0848,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9468
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "797d28dc31fe5fe0",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 29d6694feb5f6c38 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 37.2872,
+        "y_mm": 23.0124,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9469
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "29d6694feb5f6c38",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 7c148ca7c19755e9 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 47.244,
+        "y_mm": 23.0124,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9470
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "7c148ca7c19755e9",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 16465e51371457eb 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 37.2872,
+        "y_mm": 8.382,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9471
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "16465e51371457eb",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 b8e806432722fde2 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 45.6184,
+        "y_mm": 6.35,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9472
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "b8e806432722fde2",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 7e84bb6667e870e8 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 8.128,
+        "y_mm": 23.0632,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9473
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "7e84bb6667e870e8",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 448a78d4c13e07ef 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 2.2352,
+        "y_mm": 36.7792,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9474
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "448a78d4c13e07ef",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 9992505b0c91c789 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 8.6868,
+        "y_mm": 18.0848,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9475
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "9992505b0c91c789",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 2806c75e54e77f02 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 14.986,
+        "y_mm": 42.418,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9476
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "2806c75e54e77f02",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 568115f0c5a6eab1 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 32.4612,
+        "y_mm": 42.418,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9477
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "568115f0c5a6eab1",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 c421aee4c434dcdf 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 17.1704,
+        "y_mm": 15.9004,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9478
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "c421aee4c434dcdf",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 3ced732222698598 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 12.8016,
+        "y_mm": 11.2268,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9479
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "3ced732222698598",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 0ce320ceb3acbb2b 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 31.9532,
+        "y_mm": 10.8204,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9480
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "0ce320ceb3acbb2b",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 e5471fb27cd7fda5 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 34.3916,
+        "y_mm": 12.0904,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9481
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "e5471fb27cd7fda5",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 5bfc0f7a94ad40c8 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 18.4404,
+        "y_mm": 12.3952,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9483
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "5bfc0f7a94ad40c8",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 a0a174ce3898d144 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 3.6576,
+        "y_mm": 19.3548,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9484
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "a0a174ce3898d144",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 22a187008dabd435 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 3.6576,
+        "y_mm": 13.3096,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9485
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "22a187008dabd435",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 09c3b428f5953e3d 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 26.1112,
+        "y_mm": 33.274,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9486
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "09c3b428f5953e3d",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 d488d73fd86b242d 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 26.1112,
+        "y_mm": 36.068,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9487
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "d488d73fd86b242d",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 d407d661e8f8596d 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 16.4084,
+        "y_mm": 15.5956,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9488
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "d407d661e8f8596d",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 cf78d753da11965f 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 17.4244,
+        "y_mm": 15.0876,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9489
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "cf78d753da11965f",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 4242c6814bd25f46 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 32.6644,
+        "y_mm": 18.542,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9490
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "4242c6814bd25f46",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 78441112123c55cc 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 7.50316,
+        "y_mm": 40.6908,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9860
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "78441112123c55cc",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 b6f94f4b9b0a02fb 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 8.90524,
+        "y_mm": 40.6908,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9861
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "b6f94f4b9b0a02fb",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 9c361a2cda5e1739 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 10.62736,
+        "y_mm": 40.6908,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9862
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "9c361a2cda5e1739",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 557cfbd908ad929a 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 12.02944,
+        "y_mm": 40.6908,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9863
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "557cfbd908ad929a",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 19f22e84ad9aed8c 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 10.4902,
+        "y_mm": 20.574,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9864
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "19f22e84ad9aed8c",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 43e6cbd4ca66616b 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SYS_5V",
+        "x_mm": 9.271,
+        "y_mm": 36.02736,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9865
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "43e6cbd4ca66616b",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 28d0c14af1a47196 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SYS_5V",
+        "x_mm": 9.652,
+        "y_mm": 21.9964,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9866
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "28d0c14af1a47196",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 b30a99805e8cad04 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SYS_5V",
+        "x_mm": 47.76724,
+        "y_mm": 9.398,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9867
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "b30a99805e8cad04",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 c7659fc1fd9d704a 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SYS_5V",
+        "x_mm": 18.14576,
+        "y_mm": 15.875,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9868
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "c7659fc1fd9d704a",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 ddc43327cc59c270 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "USB_FUSED",
+        "x_mm": 11.37666,
+        "y_mm": 34.96056,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9869
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "ddc43327cc59c270",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 030017b5ba01a6b7 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "USB_FUSED",
+        "x_mm": 11.43,
+        "y_mm": 23.6728,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9870
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "030017b5ba01a6b7",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 9115124ab532f275 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 39.7256,
+        "y_mm": 17.2974,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9871
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "9115124ab532f275",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 7fa19bcf8e81e467 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 37.0332,
+        "y_mm": 13.5636,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9872
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "7fa19bcf8e81e467",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 736fedac54df5783 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SD_D0",
+        "x_mm": 21.82622,
+        "y_mm": 22.987,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9873
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "736fedac54df5783",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 3a3f171cb69ed460 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SD_D0",
+        "x_mm": 36.576,
+        "y_mm": 19.59102,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9874
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "3a3f171cb69ed460",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 5a3203d40b693d74 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SD_D1",
+        "x_mm": 23.09622,
+        "y_mm": 22.987,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9875
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "5a3203d40b693d74",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 6db826c969be74e7 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SD_D1",
+        "x_mm": 38.354,
+        "y_mm": 20.69084,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9876
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "6db826c969be74e7",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 b74e2849ff4feae1 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 41.5798,
+        "y_mm": 24.0284,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9877
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "b74e2849ff4feae1",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 0e5713bd25e4e40d 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SD_CD",
+        "x_mm": 33.528,
+        "y_mm": 21.79066,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9878
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "0e5713bd25e4e40d",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 b0db63c5db1506b6 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 41.14038,
+        "y_mm": 20.574,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9879
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "b0db63c5db1506b6",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 947ba9f69d5ff2ec 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 43.17238,
+        "y_mm": 15.1892,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9880
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "947ba9f69d5ff2ec",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 76be1e7c23a2b5eb 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SD_D2",
+        "x_mm": 31.00324,
+        "y_mm": 12.98956,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9881
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "76be1e7c23a2b5eb",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 9127e2d1bd974848 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SD_D2",
+        "x_mm": 40.6654,
+        "y_mm": 13.8176,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9882
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "9127e2d1bd974848",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 6b1c281bc95c02de 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "SD_D3",
+        "x_mm": 33.528,
+        "y_mm": 14.08938,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9883
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "6b1c281bc95c02de",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 08394d4335069bf1 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "LED_CAN",
+        "x_mm": 32.004,
+        "y_mm": 37.5666,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9884
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "08394d4335069bf1",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 7ac2f7fe49029ada 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "LED_CAN",
+        "x_mm": 35.56,
+        "y_mm": 37.5666,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9885
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "7ac2f7fe49029ada",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 74dfb033f07f8ebb 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "LED_UART",
+        "x_mm": 32.004,
+        "y_mm": 36.8046,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9886
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "74dfb033f07f8ebb",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 3578987e0782ef22 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "LED_UART",
+        "x_mm": 35.56,
+        "y_mm": 36.8046,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9887
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "3578987e0782ef22",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 ad4527e65a80cc78 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "LED_SD",
+        "x_mm": 32.004,
+        "y_mm": 32.4358,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9888
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "ad4527e65a80cc78",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 db2722634459f81d 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "LED_SD",
+        "x_mm": 35.56,
+        "y_mm": 32.4358,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9889
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "db2722634459f81d",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 41460991e2868c25 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "CAN_N",
+        "x_mm": 11.0998,
+        "y_mm": 4.0894,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9890
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "41460991e2868c25",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 246af486343bda22 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "CAN_N",
+        "x_mm": 15.23238,
+        "y_mm": 4.8768,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9891
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "246af486343bda22",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 071151b36890ad3d 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 5.78104,
+        "y_mm": 40.6908,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9892
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "071151b36890ad3d",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    },
+    {
+      "rule_id": "W004",
+      "rule_key": "annular_ring",
+      "rule_name": "孔环不足",
+      "severity": "warning",
+      "message": "过孔 904b3f48d558d3fd 孔环 0.127mm 小于最小孔环 0.150mm（外径 0.559mm，孔 0.305mm）",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 24.46782,
+        "y_mm": 19.2532,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": 9893
+      },
+      "extra": {
+        "kind": "via",
+        "track_id": "904b3f48d558d3fd",
+        "ring_mm": 0.127,
+        "threshold_mm": 0.15,
+        "via_diameter_mm": 0.5588,
+        "hole_diameter_mm": 0.3048
+      }
+    }
+  ],
+  "coverage": {
+    "schema_version": "eprj3-doctor.coverage/v1",
+    "documents_discovered": 187,
+    "documents_parsed": 187,
+    "records_encountered": 19755,
+    "records_recognized": 19755,
+    "unknown_record_types": {},
+    "head_parse_error_records": 0,
+    "payload_parse_error_records": 0,
+    "malformed_record_lines": 0,
+    "unsupported_native_variant_records": 0,
+    "malformed_payload_records": 0,
+    "parse_error_records": 0,
+    "deleted_records": 10145,
+    "overridden_records": 0,
+    "parse_warnings_count": 0,
+    "skipped_objects_count": 0,
+    "skipped_objects": [],
+    "rules": {
+      "unconnected_net_or_pin": {
+        "rule_id": "E001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 418
+      },
+      "duplicate_or_missing_designator": {
+        "rule_id": "E002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 114
+      },
+      "missing_footprint": {
+        "rule_id": "E003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 114
+      },
+      "silkscreen_clearance": {
+        "rule_id": "W001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 74
+      },
+      "track_width_current": {
+        "rule_id": "E004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 466
+      },
+      "bom_and_lcsc_part": {
+        "rule_id": "W002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 56
+      },
+      "sch_pcb_consistency": {
+        "rule_id": "E005",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 114
+      },
+      "board_outline_missing": {
+        "rule_id": "W003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1
+      },
+      "clearance": {
+        "rule_id": "E006",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 466,
+        "scope_note": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+        "full_drc_equivalent": false
+      },
+      "annular_ring": {
+        "rule_id": "W004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 120,
+        "scope_note": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
+        "full_drc_equivalent": false
+      },
+      "testpoint_coverage": {
+        "rule_id": "W005",
+        "status": "disabled",
+        "reason": "配置关闭（enabled=false）",
+        "objects_checked": 0
+      }
+    },
+    "rule_indeterminate_objects_count": 0,
+    "coverage_status": "FULL",
+    "board_association_unknown": [],
+    "effective_config": {
+      "profile": null,
+      "sources": [
+        "default"
+      ],
+      "sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+      "disabled_rules": [
+        "testpoint_coverage"
+      ]
+    }
+  }
+}

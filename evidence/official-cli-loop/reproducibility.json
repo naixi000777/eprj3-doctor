@@ -1,0 +1,93 @@
+{
+  "schema": "cli-loop.reproducibility/v1",
+  "script": "scripts/reproduce_official_cli_loop.py",
+  "freshRunFinishedAtUtc": "2026-12-18T11:01:08+00:00",
+  "scriptExitCode": 0,
+  "runRootWasOutsideRepo": true,
+  "ownSessionsRemaining": [],
+  "doctorStages": {
+    "emc_original": {
+      "exitCode": 1,
+      "total": 12,
+      "byRule": {
+        "silkscreen_clearance": 12
+      },
+      "coverage": "FULL"
+    },
+    "emc_clean_strict_pass": {
+      "exitCode": 0,
+      "total": 0,
+      "byRule": {},
+      "coverage": "FULL"
+    },
+    "emc_regression_strict_fail": {
+      "exitCode": 1,
+      "total": 1,
+      "byRule": {
+        "silkscreen_clearance": 1
+      },
+      "coverage": "FULL"
+    },
+    "emc_repaired_strict_pass": {
+      "exitCode": 0,
+      "total": 0,
+      "byRule": {},
+      "coverage": "FULL"
+    }
+  },
+  "reportsEqualCleanVsRepaired": true,
+  "freshArtifacts": {
+    "stm32_original": {
+      "gerber": {
+        "bytes": 254834,
+        "sha256": "133728d0b7c4b74d2af0c8a77f2dd1f0e75d34979d27f11f80cc1a906391d3d7"
+      },
+      "bom": {
+        "bytes": 8191,
+        "sha256": "899ca93ff806dbc6b0652310185b4b2dc43c37fb170b2a77b2bbb448046f503e"
+      },
+      "pnp": {
+        "bytes": 10092,
+        "sha256": "17e3e7c5fe58af539e43400cba0701cdb9d779a06ca9580584206c6fa553f1d5"
+      }
+    },
+    "emc_repaired_final": {
+      "gerber": {
+        "bytes": 20546,
+        "sha256": "f9d319b7fa3c767c1cf994ba6255bc69e91e8ffaa44033da622e528202633005"
+      },
+      "bom": {
+        "bytes": 7012,
+        "sha256": "8d88f40ccb582c45a8a0f8c837ad44de8648b942922983726f4734f7973c281c"
+      },
+      "pnp": {
+        "bytes": 7804,
+        "sha256": "8ceea77fed60701980bcf8a1e31cafd803c185c9c3e403fb299c39bc7b69dea9"
+      }
+    }
+  },
+  "nonByteDeterminism": "Gerber files embed generation time; OOXML/ZIP metadata/timestamps and official PCB canonicalization IDs also differ. Across 3 successful runs (manual + repro-selftest-4 + repo-repro-selftest-2), sizes and SHA-256 differed slightly (e.g. STM32 Gerber 254816/254819/254834 bytes), while all six containers opened, layer/workbook structure stayed equivalent, and Doctor stage outcomes were identical every time. The SHA-256 values in manifest.json bind the archived binaries; fresh runs must verify their own summary.json and artifact_checks.",
+  "variationExampleStm32Gerber": [
+    {
+      "run": "archived manual",
+      "bytes": 254816,
+      "sha256": "a8d4aaa86e22bd0b830559fa947ff72afc92a337315464b4df65cc68e1149fb3"
+    },
+    {
+      "run": "repro-selftest-4",
+      "bytes": 254819,
+      "sha256": "020c252d0797089ae800531f3356c2c61281c07801af13669e7e0d900ff660c5"
+    },
+    {
+      "run": "repo-repro-selftest-2",
+      "bytes": 254834,
+      "sha256": "133728d0b7c4b74d2af0c8a77f2dd1f0e75d34979d27f11f80cc1a906391d3d7"
+    }
+  ],
+  "scriptDevelopmentFailuresObserved": [
+    "First fresh iteration: immediate invoke after headless open saw undefined project-tree arrays; open_pcb.js now polls readiness and type-checks results.",
+    "Second fresh iteration: getter returned a nonempty File but save returned false because destination directory did not exist; script now mkdirs it.",
+    "Third fresh iteration: save returned true and live model readback showed R1 y=1150, but immediate Doctor still read old disk y=1100 and exited 1; script now polls persisted epcb2 designators before gating/closing.",
+    "First in-repo script run found wrong helper path; fixed CALLS_DIR. Second in-repo fresh run exit 0."
+  ]
+}

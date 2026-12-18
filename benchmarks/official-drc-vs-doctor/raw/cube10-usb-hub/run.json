@@ -1,0 +1,49 @@
+{
+  "schema_version": "eprj3-doctor.official-drc-benchmark.run/v1",
+  "case_id": "cube10-usb-hub",
+  "fetched_at": "2026-12-18T11:11:38Z",
+  "fetch_status": "fetched_verified",
+  "doctor_python_version": "3.11.9",
+  "doctor_version": "0.3.1",
+  "doctor_git_head": "78a2f7fffc0923c349319c2df0573a4fadcab0c3",
+  "doctor_aligned_config_sha256": "074420044e4c9733f9c0d2cbe5d2a8b5b93b73a704cf1c9f8d7a7ca9d92de198",
+  "doctor_aligned": {
+    "valid": true,
+    "returncode": 1,
+    "error": null,
+    "duration_ms": 6018,
+    "stderr_head": "",
+    "stdout_head": null
+  },
+  "doctor_default": {
+    "valid": true,
+    "returncode": 1,
+    "error": null,
+    "duration_ms": 8136,
+    "stderr_head": "",
+    "stdout_head": null
+  },
+  "official": {
+    "session_policy": "only benchmark-created session closed with --destroy true; never stop/abort/activate or touch other sessions",
+    "attempts": [
+      {
+        "attempt": 1,
+        "open_ms": 984,
+        "invoke_ms": 24919,
+        "outer_ok": true,
+        "api_error": null,
+        "ok": true,
+        "result_state": "passed",
+        "usable": true,
+        "session_closed_destroyed": true
+      }
+    ],
+    "usable_by_semantics": true,
+    "error": null
+  },
+  "doctor_aligned_config_path": "doctor-config.json",
+  "doctor_aligned_threshold_mm": 0.09500108,
+  "official_effective_track_track_raw": 0.09500108,
+  "official_effective_track_track_unit": "mm",
+  "official_config_name": "自定义配置1"
+}

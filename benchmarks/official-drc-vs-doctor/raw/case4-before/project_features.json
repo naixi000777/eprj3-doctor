@@ -1,0 +1,34 @@
+{
+  "schema_version": "eprj3-doctor.official-drc-benchmark.project-features/v1",
+  "summary": {
+    "schematic_pages": 1,
+    "schematic_device_components": 9,
+    "schematic_raw_components": 38,
+    "schematic_nets": 10,
+    "pcb_documents": 1,
+    "pcb_components": 9,
+    "pcb_pads": 28,
+    "pcb_tracks": 10,
+    "pcb_nets": 10,
+    "total_unique_nets": 10
+  },
+  "pcb_track_counts": {
+    "LINE": 9,
+    "VIA": 1
+  },
+  "line_track_ids": [
+    "e031bae46ddea44d",
+    "e5181e9ce099d41c",
+    "e5b5d3062d5534f4",
+    "e67f78dffe43b4d7",
+    "e7d9a2b62354e4db",
+    "e891a1d8018a047b",
+    "ea106dab442674e8",
+    "ec7226e01698e456",
+    "edb212065bc6349d"
+  ],
+  "arc_track_ids": [],
+  "via_track_ids": [
+    "ec37fecdc963648f"
+  ]
+}

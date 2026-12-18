@@ -1,0 +1,629 @@
+{
+  "schema": "cli-loop.artifact-checks/v1",
+  "note": "Checks run on the six binaries archived in this directory. SHA-256 identifies this particular archived run; exporter timestamps make bytes non-identical across runs.",
+  "sets": {
+    "stm32-original": {
+      "dir": "artifacts/stm32-original",
+      "files": [
+        {
+          "kind": "bom",
+          "file": "stm32ruler_bom.xlsx",
+          "bytes": 8191,
+          "sha256": "f8383474399dc9bdf19cb54f20f2ea024dfb3422303285bbef2c11160d8ac786",
+          "zip": true,
+          "badEntry": null,
+          "sheets": [
+            {
+              "name": "STM32Ruler_BOMxlsx",
+              "rowsIncludingHeader": 19,
+              "totalEncounteredRows": 20,
+              "columns": 10,
+              "headers": [
+                "No.",
+                "Quantity",
+                "Comment",
+                "Designator",
+                "Footprint",
+                "Value",
+                "Manufacturer Part",
+                "Manufacturer",
+                "Supplier Part",
+                "Supplier"
+              ],
+              "sampleFirstDataRow": [
+                1,
+                2,
+                "1uF",
+                "C1,C2",
+                "C0402",
+                "1uF",
+                "CL05A105KA5NQNC",
+                "SAMSUNG(三星)",
+                "C52923",
+                "LCSC"
+              ],
+              "lastDataRow": [
+                18,
+                1,
+                "32.768kHz",
+                "X2",
+                "OSC-SMD_L3.2-W1.5",
+                "32.768kHz",
+                "X321532768KGD2SI",
+                "YXC(扬兴晶振)",
+                "C620155",
+                "LCSC"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "gerber",
+          "file": "stm32ruler_gerber.zip",
+          "bytes": 254816,
+          "sha256": "a8d4aaa86e22bd0b830559fa947ff72afc92a337315464b4df65cc68e1149fb3",
+          "zip": true,
+          "badEntry": null,
+          "entries": [
+            {
+              "name": "Gerber_TopLayer.GTL",
+              "bytes": 127771,
+              "crc32": "ff35a1ba",
+              "header": "G04 Layer: TopLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 4461,
+              "d03Count": 201,
+              "g36Regions": 8
+            },
+            {
+              "name": "Gerber_BottomLayer.GBL",
+              "bytes": 76083,
+              "crc32": "4d58c8f4",
+              "header": "G04 Layer: BottomLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 2698,
+              "d03Count": 84,
+              "g36Regions": 2
+            },
+            {
+              "name": "Gerber_TopSilkscreenLayer.GTO",
+              "bytes": 125487,
+              "crc32": "0753ed83",
+              "header": "G04 Layer: TopSilkscreenLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 3596,
+              "d03Count": 0,
+              "g36Regions": 1
+            },
+            {
+              "name": "Gerber_BottomSilkscreenLayer.GBO",
+              "bytes": 631,
+              "crc32": "a68e3e25",
+              "header": "G04 Layer: BottomSilkscreenLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 0,
+              "d03Count": 0,
+              "g36Regions": 0
+            },
+            {
+              "name": "Gerber_TopSolderMaskLayer.GTS",
+              "bytes": 8560,
+              "crc32": "ffb6e87a",
+              "header": "G04 Layer: TopSolderMaskLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 106,
+              "d03Count": 169,
+              "g36Regions": 3
+            },
+            {
+              "name": "Gerber_BottomSolderMaskLayer.GBS",
+              "bytes": 482038,
+              "crc32": "abb3e1a1",
+              "header": "G04 Layer: BottomSolderMaskLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 19093,
+              "d03Count": 52,
+              "g36Regions": 79
+            },
+            {
+              "name": "Gerber_TopPasteMaskLayer.GTP",
+              "bytes": 9017,
+              "crc32": "382eaa97",
+              "header": "G04 Layer: TopPasteMaskLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 192,
+              "d03Count": 113,
+              "g36Regions": 16
+            },
+            {
+              "name": "Gerber_BottomPasteMaskLayer.GBP",
+              "bytes": 961,
+              "crc32": "2a3ed368",
+              "header": "G04 Layer: BottomPasteMaskLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 0,
+              "d03Count": 12,
+              "g36Regions": 0
+            },
+            {
+              "name": "Gerber_BoardOutlineLayer.GKO",
+              "bytes": 1744,
+              "crc32": "83ecfa2e",
+              "header": "G04 Layer: BoardOutlineLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 22,
+              "d03Count": 0,
+              "g36Regions": 0
+            },
+            {
+              "name": "Gerber_DocumentLayer.GDL",
+              "bytes": 36649,
+              "crc32": "a415f2aa",
+              "header": "G04 Layer: DocumentLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 1436,
+              "d03Count": 0,
+              "g36Regions": 35
+            },
+            {
+              "name": "Gerber_DrillDrawingLayer.GDD",
+              "bytes": 53566,
+              "crc32": "c0aefc03",
+              "header": "G04 Layer: DrillDrawingLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 1738,
+              "d03Count": 72,
+              "g36Regions": 2
+            },
+            {
+              "name": "Drill_PTH_Through.DRL",
+              "bytes": 1237,
+              "crc32": "f191f5c3",
+              "header": ";TYPE=PLATED",
+              "drillToolCount": 11,
+              "hasCoordinateFileAttribute": false
+            },
+            {
+              "name": "Drill_PTH_Through_Via.DRL",
+              "bytes": 705,
+              "crc32": "ae46ee64",
+              "header": ";TYPE=PLATED",
+              "drillToolCount": 8,
+              "hasCoordinateFileAttribute": false
+            },
+            {
+              "name": "FlyingProbeTesting.json",
+              "bytes": 22397,
+              "crc32": "27fbfc7c",
+              "jsonTopLevelKeys": [
+                "lengthUnit",
+                "remark",
+                "components",
+                "pins"
+              ],
+              "jsonRemark": []
+            },
+            {
+              "name": "PCB下单必读.txt",
+              "bytes": 94,
+              "crc32": "a6567801"
+            }
+          ],
+          "fileCount": 15,
+          "gerberLayerFiles": [
+            "Gerber_TopLayer.GTL",
+            "Gerber_BottomLayer.GBL",
+            "Gerber_TopSilkscreenLayer.GTO",
+            "Gerber_BottomSilkscreenLayer.GBO",
+            "Gerber_TopSolderMaskLayer.GTS",
+            "Gerber_BottomSolderMaskLayer.GBS",
+            "Gerber_TopPasteMaskLayer.GTP",
+            "Gerber_BottomPasteMaskLayer.GBP",
+            "Gerber_BoardOutlineLayer.GKO",
+            "Gerber_DocumentLayer.GDL",
+            "Gerber_DrillDrawingLayer.GDD"
+          ],
+          "drillFiles": [
+            "Drill_PTH_Through.DRL",
+            "Drill_PTH_Through_Via.DRL"
+          ],
+          "valid": true
+        },
+        {
+          "kind": "pnp",
+          "file": "stm32ruler_pnp.xlsx",
+          "bytes": 10092,
+          "sha256": "b752f819f56f8de903cea33dc7813f3ea1909b0cb97ea5acf994a7b641b8178e",
+          "zip": true,
+          "badEntry": null,
+          "sheets": [
+            {
+              "name": "STM32Ruler_PnP",
+              "rowsIncludingHeader": 33,
+              "totalEncounteredRows": 33,
+              "columns": 18,
+              "headers": [
+                "Designator",
+                "Device",
+                "Footprint",
+                "Mid X",
+                "Mid Y",
+                "Ref X",
+                "Ref Y",
+                "Pad X",
+                "Pad Y",
+                "Pins",
+                "Layer",
+                "Rotation",
+                "SMD",
+                "Comment",
+                "Value",
+                "Type",
+                "Supplier",
+                "Datasheet"
+              ],
+              "sampleFirstDataRow": [
+                "H1",
+                "HX PZ2.54-1x4P WT",
+                "CONN-SMD_HX-PZ2.54-1X4P-WT",
+                "145mm",
+                "15.319mm",
+                "145mm",
+                "15.319mm",
+                "145mm",
+                "11.509mm",
+                4,
+                "T",
+                90,
+                "Yes",
+                "HX PZ2.54-1x4P WT",
+                "",
+                "",
+                "LCSC",
+                "https://item.szlcsc.com/datasheet/HX%2520PZ2.54-1x4P%2520WT/48170537.html"
+              ],
+              "lastDataRow": [
+                "USB1",
+                "PCB Type-C",
+                "PCB Type-C",
+                "0.075mm",
+                "15mm",
+                "-2.5mm",
+                "15mm",
+                "-0.05mm",
+                "17.75mm",
+                24,
+                "T",
+                90,
+                "Yes",
+                "PCB Type-C",
+                "",
+                "",
+                "",
+                ""
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "emc-repaired": {
+      "dir": "artifacts/emc-repaired",
+      "files": [
+        {
+          "kind": "bom",
+          "file": "emc4layer_bom.xlsx",
+          "bytes": 7013,
+          "sha256": "5129666025419537231045470328605ca4fe1bb1edb48a11417f9b1bb56d67d4",
+          "zip": true,
+          "badEntry": null,
+          "sheets": [
+            {
+              "name": "EMC4Layer_BOMxlsx",
+              "rowsIncludingHeader": 8,
+              "totalEncounteredRows": 9,
+              "columns": 10,
+              "headers": [
+                "No.",
+                "Quantity",
+                "Comment",
+                "Designator",
+                "Footprint",
+                "Value",
+                "Manufacturer Part",
+                "Manufacturer",
+                "Supplier Part",
+                "Supplier"
+              ],
+              "sampleFirstDataRow": [
+                1,
+                4,
+                "C0603",
+                "C1,C2,C3,C4",
+                "C0603",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "lastDataRow": [
+                7,
+                1,
+                "8MHz",
+                "X1",
+                "SMD3225",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "gerber",
+          "file": "emc4layer_gerber.zip",
+          "bytes": 20559,
+          "sha256": "0eddfbb0372c330e903e18f9499de3e661bd1b36c33311b2d2aede37d7485e54",
+          "zip": true,
+          "badEntry": null,
+          "entries": [
+            {
+              "name": "Gerber_TopLayer.GTL",
+              "bytes": 6087,
+              "crc32": "0b8b1e6b",
+              "header": "G04 Layer: TopLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 150,
+              "d03Count": 40,
+              "g36Regions": 0
+            },
+            {
+              "name": "Gerber_BottomLayer.GBL",
+              "bytes": 1314,
+              "crc32": "87d6acbc",
+              "header": "G04 Layer: BottomLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 9,
+              "d03Count": 10,
+              "g36Regions": 0
+            },
+            {
+              "name": "Gerber_TopSilkscreenLayer.GTO",
+              "bytes": 12966,
+              "crc32": "71ec6c60",
+              "header": "G04 Layer: TopSilkscreenLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 391,
+              "d03Count": 0,
+              "g36Regions": 4
+            },
+            {
+              "name": "Gerber_BottomSilkscreenLayer.GBO",
+              "bytes": 637,
+              "crc32": "580c34b1",
+              "header": "G04 Layer: BottomSilkscreenLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 0,
+              "d03Count": 0,
+              "g36Regions": 0
+            },
+            {
+              "name": "Gerber_TopSolderMaskLayer.GTS",
+              "bytes": 1998,
+              "crc32": "c9ed017b",
+              "header": "G04 Layer: TopSolderMaskLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 0,
+              "d03Count": 30,
+              "g36Regions": 0
+            },
+            {
+              "name": "Gerber_BottomSolderMaskLayer.GBS",
+              "bytes": 637,
+              "crc32": "fc1679bb",
+              "header": "G04 Layer: BottomSolderMaskLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 0,
+              "d03Count": 0,
+              "g36Regions": 0
+            },
+            {
+              "name": "Gerber_TopPasteMaskLayer.GTP",
+              "bytes": 3339,
+              "crc32": "9faf4ed2",
+              "header": "G04 Layer: TopPasteMaskLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 72,
+              "d03Count": 24,
+              "g36Regions": 6
+            },
+            {
+              "name": "Gerber_BoardOutlineLayer.GKO",
+              "bytes": 748,
+              "crc32": "8dafa49d",
+              "header": "G04 Layer: BoardOutlineLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 4,
+              "d03Count": 0,
+              "g36Regions": 0
+            },
+            {
+              "name": "Gerber_DocumentLayer.GDL",
+              "bytes": 1431,
+              "crc32": "9d4a7a07",
+              "header": "G04 Layer: DocumentLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 24,
+              "d03Count": 0,
+              "g36Regions": 6
+            },
+            {
+              "name": "Gerber_InnerLayer1.G1",
+              "bytes": 896,
+              "crc32": "8b201793",
+              "header": "G04 Layer: InnerLayer1*",
+              "isGerberCommandStream": true,
+              "d01Count": 0,
+              "d03Count": 10,
+              "g36Regions": 0
+            },
+            {
+              "name": "Gerber_InnerLayer2.G2",
+              "bytes": 896,
+              "crc32": "d9735b56",
+              "header": "G04 Layer: InnerLayer2*",
+              "isGerberCommandStream": true,
+              "d01Count": 0,
+              "d03Count": 10,
+              "g36Regions": 0
+            },
+            {
+              "name": "Gerber_DrillDrawingLayer.GDD",
+              "bytes": 29715,
+              "crc32": "6f4c72ad",
+              "header": "G04 Layer: DrillDrawingLayer*",
+              "isGerberCommandStream": true,
+              "d01Count": 960,
+              "d03Count": 10,
+              "g36Regions": 1
+            },
+            {
+              "name": "Drill_PTH_Through.DRL",
+              "bytes": 342,
+              "crc32": "2bd7c59a",
+              "header": ";TYPE=PLATED",
+              "drillToolCount": 8,
+              "hasCoordinateFileAttribute": false
+            },
+            {
+              "name": "Drill_PTH_Through_Via.DRL",
+              "bytes": 346,
+              "crc32": "d085f33e",
+              "header": ";TYPE=PLATED",
+              "drillToolCount": 8,
+              "hasCoordinateFileAttribute": false
+            },
+            {
+              "name": "FlyingProbeTesting.json",
+              "bytes": 3280,
+              "crc32": "4213459c",
+              "jsonTopLevelKeys": [
+                "lengthUnit",
+                "remark",
+                "components",
+                "pins"
+              ],
+              "jsonRemark": [
+                "fly_line"
+              ]
+            },
+            {
+              "name": "PCB下单必读.txt",
+              "bytes": 94,
+              "crc32": "a6567801"
+            }
+          ],
+          "fileCount": 16,
+          "gerberLayerFiles": [
+            "Gerber_TopLayer.GTL",
+            "Gerber_BottomLayer.GBL",
+            "Gerber_TopSilkscreenLayer.GTO",
+            "Gerber_BottomSilkscreenLayer.GBO",
+            "Gerber_TopSolderMaskLayer.GTS",
+            "Gerber_BottomSolderMaskLayer.GBS",
+            "Gerber_TopPasteMaskLayer.GTP",
+            "Gerber_BoardOutlineLayer.GKO",
+            "Gerber_DocumentLayer.GDL",
+            "Gerber_InnerLayer1.G1",
+            "Gerber_InnerLayer2.G2",
+            "Gerber_DrillDrawingLayer.GDD"
+          ],
+          "drillFiles": [
+            "Drill_PTH_Through.DRL",
+            "Drill_PTH_Through_Via.DRL"
+          ],
+          "valid": true
+        },
+        {
+          "kind": "pnp",
+          "file": "emc4layer_pnp.xlsx",
+          "bytes": 7805,
+          "sha256": "8add50d3998e8c7eae04cea60ac63f155b92616b9046e09eca03de9850deb51e",
+          "zip": true,
+          "badEntry": null,
+          "sheets": [
+            {
+              "name": "EMC4Layer_PnP",
+              "rowsIncludingHeader": 14,
+              "totalEncounteredRows": 14,
+              "columns": 18,
+              "headers": [
+                "Designator",
+                "Device",
+                "Footprint",
+                "Mid X",
+                "Mid Y",
+                "Ref X",
+                "Ref Y",
+                "Pad X",
+                "Pad Y",
+                "Pins",
+                "Layer",
+                "Rotation",
+                "SMD",
+                "Comment",
+                "Value",
+                "Type",
+                "Supplier",
+                "Datasheet"
+              ],
+              "sampleFirstDataRow": [
+                "CN1",
+                "PWR_24V",
+                "HDR_2P",
+                "5.588mm",
+                "27.94mm",
+                "5.588mm",
+                "27.94mm",
+                "6.858mm",
+                "27.94mm",
+                2,
+                "T",
+                180,
+                "Yes",
+                "PWR_24V",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "lastDataRow": [
+                "D2",
+                "SMA",
+                "SMA",
+                "43.688mm",
+                "29.464mm",
+                "43.688mm",
+                "29.464mm",
+                "41.688mm",
+                "29.464mm",
+                2,
+                "T",
+                0,
+                "Yes",
+                "SMA",
+                "",
+                "",
+                "",
+                ""
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

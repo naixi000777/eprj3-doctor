@@ -1,0 +1,167 @@
+{
+  "schema_version": "eprj3-doctor.report/v1",
+  "project": {
+    "name": "New Project_2026-10-25_14-36-22",
+    "format": "folder",
+    "root_dir": "<WORK_ROOT>\\cases\\pcb-practice\\project",
+    "index_file": "<WORK_ROOT>\\cases\\pcb-practice\\project\\New Project_2026-10-25_14-36-22.eprj3",
+    "files": {
+      "sch_pages": [
+        "sch\\Schematic1\\P1.esch2"
+      ],
+      "sch_configs": [
+        "sch\\Schematic1\\Schematic1.ecfg"
+      ],
+      "sch_variants": [],
+      "pcbs": [
+        "pcb\\PCB1.epcb2"
+      ],
+      "panels": [
+        "panel\\Panel1.epan2"
+      ]
+    }
+  },
+  "summary": {
+    "total_findings": 1,
+    "error": 0,
+    "warning": 1,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "warning": 1
+    },
+    "by_rule": {
+      "board_outline_missing": 1
+    },
+    "passed": true
+  },
+  "bom": [],
+  "findings": [
+    {
+      "rule_id": "W003",
+      "rule_key": "board_outline_missing",
+      "rule_name": "PCB 板框缺失",
+      "severity": "warning",
+      "message": "PCB 'PCB1' 缺少板框（BOARD_OUTLINE），丝印出板框等检查无法执行",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": null,
+        "y_mm": null,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/PCB1.epcb2",
+        "line": null
+      },
+      "extra": {
+        "pcb": "PCB1",
+        "pcb_uuid": "a6e65faeaf2cbfe9",
+        "board_uuid": "6ac93f76d33fbb46"
+      }
+    }
+  ],
+  "coverage": {
+    "schema_version": "eprj3-doctor.coverage/v1",
+    "documents_discovered": 5,
+    "documents_parsed": 5,
+    "records_encountered": 92,
+    "records_recognized": 92,
+    "unknown_record_types": {},
+    "head_parse_error_records": 0,
+    "payload_parse_error_records": 0,
+    "malformed_record_lines": 0,
+    "unsupported_native_variant_records": 0,
+    "malformed_payload_records": 0,
+    "parse_error_records": 0,
+    "deleted_records": 5,
+    "overridden_records": 0,
+    "parse_warnings_count": 0,
+    "skipped_objects_count": 0,
+    "skipped_objects": [],
+    "rules": {
+      "unconnected_net_or_pin": {
+        "rule_id": "E001",
+        "status": "na",
+        "reason": "无实际参与检查的未标记 NC 原理图引脚或需检查的 PCB 焊盘",
+        "objects_checked": 0
+      },
+      "duplicate_or_missing_designator": {
+        "rule_id": "E002",
+        "status": "na",
+        "reason": "无原理图器件或 PCB 元件",
+        "objects_checked": 0
+      },
+      "missing_footprint": {
+        "rule_id": "E003",
+        "status": "na",
+        "reason": "无原理图器件或 PCB 元件（或均应 Convert to PCB=no 而不检查）",
+        "objects_checked": 0
+      },
+      "silkscreen_clearance": {
+        "rule_id": "W001",
+        "status": "na",
+        "reason": "无丝印对象",
+        "objects_checked": 0
+      },
+      "track_width_current": {
+        "rule_id": "E004",
+        "status": "na",
+        "reason": "无 LINE/ARC 走线",
+        "objects_checked": 0
+      },
+      "bom_and_lcsc_part": {
+        "rule_id": "W002",
+        "status": "na",
+        "reason": "无纳入 BOM 的原理图器件",
+        "objects_checked": 0
+      },
+      "sch_pcb_consistency": {
+        "rule_id": "E005",
+        "status": "na",
+        "reason": "无可比较的已确认板归属器件（关联未知对象不参与比较）",
+        "objects_checked": 0
+      },
+      "board_outline_missing": {
+        "rule_id": "W003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1
+      },
+      "clearance": {
+        "rule_id": "E006",
+        "status": "na",
+        "reason": "无同导电层（1/2/12）且已知网络的 LINE 走线候选（E006 不覆盖焊盘/ARC/VIA/无网络走线）",
+        "objects_checked": 0,
+        "scope_note": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+        "full_drc_equivalent": false
+      },
+      "annular_ring": {
+        "rule_id": "W004",
+        "status": "na",
+        "reason": "无同心圆形孔候选（需电镀圆焊盘带圆孔或直径完整的 VIA；纯 SMD 表贴不执行）",
+        "objects_checked": 0,
+        "scope_note": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
+        "full_drc_equivalent": false
+      },
+      "testpoint_coverage": {
+        "rule_id": "W005",
+        "status": "disabled",
+        "reason": "配置关闭（enabled=false）",
+        "objects_checked": 0
+      }
+    },
+    "rule_indeterminate_objects_count": 0,
+    "coverage_status": "FULL",
+    "board_association_unknown": [],
+    "effective_config": {
+      "profile": null,
+      "sources": [
+        "default"
+      ],
+      "sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+      "disabled_rules": [
+        "testpoint_coverage"
+      ]
+    }
+  }
+}

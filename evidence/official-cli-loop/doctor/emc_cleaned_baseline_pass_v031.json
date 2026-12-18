@@ -1,0 +1,341 @@
+{
+  "schema_version": "eprj3-doctor.report/v1",
+  "project": {
+    "name": "mcu_4layer_emc_fixed",
+    "format": "folder",
+    "root_dir": "D:\\new\\eprj3-doctor-v040-work\\cli-loop\\projects\\emc-fixed",
+    "index_file": "D:\\new\\eprj3-doctor-v040-work\\cli-loop\\projects\\emc-fixed\\mcu_4layer_emc_fixed.eprj3",
+    "files": {
+      "sch_pages": [
+        "sch\\Schematic1\\P1.esch2"
+      ],
+      "sch_configs": [
+        "sch\\Schematic1\\Schematic1.ecfg"
+      ],
+      "sch_variants": [
+        "sch\\Schematic1\\Schematic1.evar"
+      ],
+      "pcbs": [
+        "pcb\\pcb1.epcb2"
+      ],
+      "panels": []
+    }
+  },
+  "summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {},
+    "by_rule": {},
+    "passed": true
+  },
+  "bom": [
+    {
+      "device_title": "DIODE",
+      "value": "SMBJ33CA",
+      "manufacturer_part": "SMBJ33CA",
+      "lcsc_part": "C113946",
+      "footprint_uuid": "a976ca16ad7e389c",
+      "quantity": 1,
+      "designators": [
+        "D1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "8MHz",
+      "value": "8MHz",
+      "manufacturer_part": "X32258MSB4SI",
+      "lcsc_part": "C115962",
+      "footprint_uuid": "fbb3c4e40f0bbc0a",
+      "quantity": 1,
+      "designators": [
+        "X1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CAP",
+      "value": "100nF",
+      "manufacturer_part": "CC0603KRX7R9BB104",
+      "lcsc_part": "C14663",
+      "footprint_uuid": "f11fd053052c204d",
+      "quantity": 2,
+      "designators": [
+        "C1",
+        "C4"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "DIODE",
+      "value": "PESD5V0U1BL",
+      "manufacturer_part": "PESD5V0U1BL",
+      "lcsc_part": "C15879",
+      "footprint_uuid": "a976ca16ad7e389c",
+      "quantity": 1,
+      "designators": [
+        "D2"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CAP",
+      "value": "22pF",
+      "manufacturer_part": "CL10C220JB8NNNC",
+      "lcsc_part": "C1653",
+      "footprint_uuid": "f11fd053052c204d",
+      "quantity": 2,
+      "designators": [
+        "C2",
+        "C3"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "RES",
+      "value": "0Ω",
+      "manufacturer_part": "0603WAF0000T5E",
+      "lcsc_part": "C21190",
+      "footprint_uuid": "6fc3a9e2015d7e9d",
+      "quantity": 1,
+      "designators": [
+        "R3"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "RES",
+      "value": "100kΩ",
+      "manufacturer_part": "0603WAF1003T5E",
+      "lcsc_part": "C25803",
+      "footprint_uuid": "6fc3a9e2015d7e9d",
+      "quantity": 1,
+      "designators": [
+        "R1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "RES",
+      "value": "10kΩ",
+      "manufacturer_part": "0603WAF1002T5E",
+      "lcsc_part": "C25804",
+      "footprint_uuid": "6fc3a9e2015d7e9d",
+      "quantity": 1,
+      "designators": [
+        "R2"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "SMA_ANT",
+      "value": "SMA-50R",
+      "manufacturer_part": "SMA-KWE",
+      "lcsc_part": "C496550",
+      "footprint_uuid": "157370cc9b988858",
+      "quantity": 1,
+      "designators": [
+        "CN2"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "PWR_24V",
+      "value": "24V_IN",
+      "manufacturer_part": "KF301-2P",
+      "lcsc_part": "C8465",
+      "footprint_uuid": "157370cc9b988858",
+      "quantity": 1,
+      "designators": [
+        "CN1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "STM32F103C8T6",
+      "value": "STM32F103C8T6",
+      "manufacturer_part": "STM32F103C8T6",
+      "lcsc_part": "C8734",
+      "footprint_uuid": "fb6ba0310e745627",
+      "quantity": 1,
+      "designators": [
+        "U1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "schema_version": "eprj3-doctor.coverage/v1",
+    "documents_discovered": 64,
+    "documents_parsed": 64,
+    "records_encountered": 1928,
+    "records_recognized": 1928,
+    "unknown_record_types": {},
+    "head_parse_error_records": 0,
+    "payload_parse_error_records": 0,
+    "malformed_record_lines": 0,
+    "unsupported_native_variant_records": 0,
+    "malformed_payload_records": 0,
+    "parse_error_records": 0,
+    "deleted_records": 47,
+    "overridden_records": 0,
+    "parse_warnings_count": 0,
+    "skipped_objects_count": 0,
+    "skipped_objects": [],
+    "rules": {
+      "unconnected_net_or_pin": {
+        "rule_id": "E001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 60
+      },
+      "duplicate_or_missing_designator": {
+        "rule_id": "E002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 26
+      },
+      "missing_footprint": {
+        "rule_id": "E003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 26
+      },
+      "silkscreen_clearance": {
+        "rule_id": "W001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 13
+      },
+      "track_width_current": {
+        "rule_id": "E004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 159
+      },
+      "bom_and_lcsc_part": {
+        "rule_id": "W002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 13
+      },
+      "sch_pcb_consistency": {
+        "rule_id": "E005",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 26
+      },
+      "board_outline_missing": {
+        "rule_id": "W003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1
+      },
+      "clearance": {
+        "rule_id": "E006",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 159,
+        "scope_note": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+        "full_drc_equivalent": false
+      },
+      "annular_ring": {
+        "rule_id": "W004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 10,
+        "scope_note": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
+        "full_drc_equivalent": false
+      },
+      "testpoint_coverage": {
+        "rule_id": "W005",
+        "status": "disabled",
+        "reason": "配置关闭（enabled=false）",
+        "objects_checked": 0
+      }
+    },
+    "rule_indeterminate_objects_count": 0,
+    "coverage_status": "FULL",
+    "board_association_unknown": [],
+    "effective_config": {
+      "profile": null,
+      "sources": [
+        "default"
+      ],
+      "sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+      "disabled_rules": [
+        "testpoint_coverage"
+      ]
+    }
+  }
+}

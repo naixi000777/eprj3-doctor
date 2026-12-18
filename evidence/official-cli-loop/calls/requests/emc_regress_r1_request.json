@@ -1,0 +1,6 @@
+{
+  "purpose": "Controlled regression for independent Doctor verification: move only R1's visible reference designator back over its footprint pads; component position and copper untouched.",
+  "moves": [
+    {"designator": "R1", "primitiveId": "e69f8c41a872e854e16", "fromYMil": 1150, "toYMil": 1100}
+  ]
+}

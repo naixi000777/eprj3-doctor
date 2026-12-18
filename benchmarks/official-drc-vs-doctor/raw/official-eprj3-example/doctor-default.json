@@ -1,0 +1,212 @@
+{
+  "schema_version": "eprj3-doctor.report/v1",
+  "project": {
+    "name": "eprj3-example",
+    "format": "folder",
+    "root_dir": "<WORK_ROOT>\\cases\\official-eprj3-example\\project",
+    "index_file": "<WORK_ROOT>\\cases\\official-eprj3-example\\project\\eprj3-example.eprj3",
+    "files": {
+      "sch_pages": [
+        "sch\\Schematic1\\P1.esch2",
+        "sch\\Schematic1\\P2.esch2",
+        "sch\\Schematic1\\P3.esch2",
+        "sch\\Simulation1\\Simulide1.esch2",
+        "sch\\Simulation2\\NGspice1.esch2"
+      ],
+      "sch_configs": [
+        "sch\\Schematic1\\Schematic1.ecfg",
+        "sch\\Simulation1\\Simulation1.ecfg",
+        "sch\\Simulation2\\Simulation2.ecfg"
+      ],
+      "sch_variants": [
+        "sch\\Schematic1\\Schematic1.evar"
+      ],
+      "pcbs": [
+        "pcb\\PCB1.epcb2"
+      ],
+      "panels": [
+        "panel\\Panel1.epan2"
+      ]
+    }
+  },
+  "summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {},
+    "by_rule": {},
+    "passed": true
+  },
+  "bom": [
+    {
+      "device_title": "CR0201-FW-4701GLF",
+      "value": "4.7kΩ",
+      "manufacturer_part": "CR0201-FW-4701GLF",
+      "lcsc_part": "C2107912",
+      "footprint_uuid": "5b9c0c9f42a20be8",
+      "quantity": 6,
+      "designators": [
+        "R1",
+        "R2",
+        "R5",
+        "R6",
+        "R3",
+        "R4"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "UMK105CG181JV-F",
+      "value": "180pF",
+      "manufacturer_part": "UMK105CG181JV-F",
+      "lcsc_part": "C2176712",
+      "footprint_uuid": "b266ee7639f584b0",
+      "quantity": 3,
+      "designators": [
+        "C1",
+        "C3",
+        "C2"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "SMMS0850-100M",
+      "value": "10uH",
+      "manufacturer_part": "SMMS0850-100M",
+      "lcsc_part": "C2977795",
+      "footprint_uuid": "7ef2a648c50633e5",
+      "quantity": 3,
+      "designators": [
+        "L1",
+        "L3",
+        "L2"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    }
+  ],
+  "findings": [],
+  "coverage": {
+    "schema_version": "eprj3-doctor.coverage/v1",
+    "documents_discovered": 68,
+    "documents_parsed": 68,
+    "records_encountered": 2218,
+    "records_recognized": 2218,
+    "unknown_record_types": {},
+    "head_parse_error_records": 0,
+    "payload_parse_error_records": 0,
+    "malformed_record_lines": 0,
+    "unsupported_native_variant_records": 0,
+    "malformed_payload_records": 0,
+    "parse_error_records": 0,
+    "deleted_records": 166,
+    "overridden_records": 0,
+    "parse_warnings_count": 0,
+    "skipped_objects_count": 0,
+    "skipped_objects": [],
+    "rules": {
+      "unconnected_net_or_pin": {
+        "rule_id": "E001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 49
+      },
+      "duplicate_or_missing_designator": {
+        "rule_id": "E002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 24
+      },
+      "missing_footprint": {
+        "rule_id": "E003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 24
+      },
+      "silkscreen_clearance": {
+        "rule_id": "W001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 12
+      },
+      "track_width_current": {
+        "rule_id": "E004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 2
+      },
+      "bom_and_lcsc_part": {
+        "rule_id": "W002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 12
+      },
+      "sch_pcb_consistency": {
+        "rule_id": "E005",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 24
+      },
+      "board_outline_missing": {
+        "rule_id": "W003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1
+      },
+      "clearance": {
+        "rule_id": "E006",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 2,
+        "scope_note": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+        "full_drc_equivalent": false
+      },
+      "annular_ring": {
+        "rule_id": "W004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1,
+        "scope_note": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
+        "full_drc_equivalent": false
+      },
+      "testpoint_coverage": {
+        "rule_id": "W005",
+        "status": "disabled",
+        "reason": "配置关闭（enabled=false）",
+        "objects_checked": 0
+      }
+    },
+    "rule_indeterminate_objects_count": 0,
+    "coverage_status": "FULL",
+    "board_association_unknown": [],
+    "effective_config": {
+      "profile": null,
+      "sources": [
+        "default"
+      ],
+      "sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+      "disabled_rules": [
+        "testpoint_coverage"
+      ]
+    }
+  }
+}

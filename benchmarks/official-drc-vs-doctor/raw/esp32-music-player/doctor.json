@@ -1,0 +1,4174 @@
+{
+  "schema_version": "eprj3-doctor.report/v1",
+  "project": {
+    "name": "MusicPlayer",
+    "format": "folder",
+    "root_dir": "<WORK_ROOT>\\cases\\esp32-music-player\\project",
+    "index_file": "<WORK_ROOT>\\cases\\esp32-music-player\\project\\MusicPlayer.eprj3",
+    "files": {
+      "sch_pages": [
+        "sch\\Schematic1_1\\P10.esch2",
+        "sch\\Schematic1_1\\P11.esch2",
+        "sch\\Schematic1_1\\P12.esch2",
+        "sch\\Schematic1_1\\P13.esch2",
+        "sch\\Schematic1_1\\P4.esch2",
+        "sch\\Schematic1_1\\P8.esch2"
+      ],
+      "sch_configs": [
+        "sch\\Schematic1_1\\Schematic1_1.ecfg"
+      ],
+      "sch_variants": [],
+      "pcbs": [
+        "pcb\\PCB1.epcb2"
+      ],
+      "panels": [
+        "panel\\Panel1.epan2"
+      ]
+    }
+  },
+  "summary": {
+    "total_findings": 158,
+    "error": 143,
+    "warning": 15,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "error": 143,
+      "warning": 15
+    },
+    "by_rule": {
+      "unconnected_net_or_pin": 98,
+      "track_width_current": 45,
+      "silkscreen_clearance": 15
+    },
+    "passed": false
+  },
+  "bom": [
+    {
+      "device_title": "DM3AT-SF-PEJM5",
+      "value": "",
+      "manufacturer_part": "DM3AT-SF-PEJM5",
+      "lcsc_part": "C114218",
+      "footprint_uuid": "cfd3a9e821b6e97d",
+      "quantity": 1,
+      "designators": [
+        "J4"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "KT-0603G",
+      "value": "",
+      "manufacturer_part": "KT-0603G",
+      "lcsc_part": "C12624",
+      "footprint_uuid": "50ca6e37b7bec468",
+      "quantity": 1,
+      "designators": [
+        "D4"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CC0603KRX7R9BB104",
+      "value": "100nF",
+      "manufacturer_part": "CC0603KRX7R9BB104",
+      "lcsc_part": "C14663",
+      "footprint_uuid": "0292d123a18f82f7",
+      "quantity": 10,
+      "designators": [
+        "C11",
+        "C12",
+        "C14",
+        "C16",
+        "C18",
+        "C1",
+        "C10",
+        "C6",
+        "C8",
+        "C19"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "B2B-PH-SM4-TB(LF)(SN)",
+      "value": "",
+      "manufacturer_part": "B2B-PH-SM4-TB(LF)(SN)",
+      "lcsc_part": "C160352",
+      "footprint_uuid": "707899644c1a1d50",
+      "quantity": 2,
+      "designators": [
+        "J5",
+        "J2"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "TP4056-42-ESOP8",
+      "value": "",
+      "manufacturer_part": "TP4056-42-ESOP8",
+      "lcsc_part": "C16581",
+      "footprint_uuid": "4a97aebea7a7263d",
+      "quantity": 1,
+      "designators": [
+        "U3"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CL10A106MQ8NNNC",
+      "value": "10uF",
+      "manufacturer_part": "CL10A106MQ8NNNC",
+      "lcsc_part": "C1691",
+      "footprint_uuid": "0292d123a18f82f7",
+      "quantity": 4,
+      "designators": [
+        "C15",
+        "C17",
+        "C9",
+        "C7"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CL21A106KOQNNNE",
+      "value": "10uF",
+      "manufacturer_part": "CL21A106KOQNNNE",
+      "lcsc_part": "C1713",
+      "footprint_uuid": "2e23f4c32682ce1a",
+      "quantity": 2,
+      "designators": [
+        "C2",
+        "C4"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CL10A106KP8NNNC",
+      "value": "10uF",
+      "manufacturer_part": "CL10A106KP8NNNC",
+      "lcsc_part": "C19702",
+      "footprint_uuid": "0292d123a18f82f7",
+      "quantity": 2,
+      "designators": [
+        "C3",
+        "C5"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF1001T5E",
+      "value": "1kΩ",
+      "manufacturer_part": "0603WAF1001T5E",
+      "lcsc_part": "C21190",
+      "footprint_uuid": "6566853e4159ae5b",
+      "quantity": 3,
+      "designators": [
+        "R8",
+        "R9",
+        "R10"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "S8050 J3Y(RANGE:200-350)",
+      "value": "",
+      "manufacturer_part": "S8050 J3Y(RANGE:200-350)",
+      "lcsc_part": "C2146",
+      "footprint_uuid": "e01a4cf15c6ad6d0",
+      "quantity": 2,
+      "designators": [
+        "Q1",
+        "Q2"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "MSK12C02G15-B",
+      "value": "",
+      "manufacturer_part": "MSK12C02G15-B",
+      "lcsc_part": "C22435661",
+      "footprint_uuid": "a48a55c5937e7274",
+      "quantity": 1,
+      "designators": [
+        "SW1"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "KT-0603R",
+      "value": "",
+      "manufacturer_part": "KT-0603R",
+      "lcsc_part": "C2286",
+      "footprint_uuid": "bc93a9b392b27c02",
+      "quantity": 1,
+      "designators": [
+        "D3"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "KT-0603B",
+      "value": "",
+      "manufacturer_part": "KT-0603B",
+      "lcsc_part": "C2288",
+      "footprint_uuid": "50ca6e37b7bec468",
+      "quantity": 1,
+      "designators": [
+        "D5"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF2001T5E",
+      "value": "2kΩ",
+      "manufacturer_part": "0603WAF2001T5E",
+      "lcsc_part": "C22975",
+      "footprint_uuid": "6566853e4159ae5b",
+      "quantity": 1,
+      "designators": [
+        "R7"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF5101T5E",
+      "value": "5.1kΩ",
+      "manufacturer_part": "0603WAF5101T5E",
+      "lcsc_part": "C23186",
+      "footprint_uuid": "6566853e4159ae5b",
+      "quantity": 2,
+      "designators": [
+        "R1",
+        "R2"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "SS14_C2480",
+      "value": "",
+      "manufacturer_part": "SS14",
+      "lcsc_part": "C2480",
+      "footprint_uuid": "571cd167c422bfbc",
+      "quantity": 2,
+      "designators": [
+        "D1",
+        "D2"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF1003T5E",
+      "value": "100kΩ",
+      "manufacturer_part": "0603WAF1003T5E",
+      "lcsc_part": "C25803",
+      "footprint_uuid": "6566853e4159ae5b",
+      "quantity": 2,
+      "designators": [
+        "R13",
+        "R14"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "0603WAF1002T5E",
+      "value": "10kΩ",
+      "manufacturer_part": "0603WAF1002T5E",
+      "lcsc_part": "C25804",
+      "footprint_uuid": "6566853e4159ae5b",
+      "quantity": 6,
+      "designators": [
+        "R3",
+        "R4",
+        "R11",
+        "R12",
+        "R5",
+        "R6"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "TYPE-C 16PIN 2MD(073)",
+      "value": "",
+      "manufacturer_part": "TYPE-C 16PIN 2MD(073)",
+      "lcsc_part": "C2765186",
+      "footprint_uuid": "2431f94c23f3f130",
+      "quantity": 1,
+      "designators": [
+        "J1"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "ESP32-WROOM-32E",
+      "value": "",
+      "manufacturer_part": "ESP32-WROOM-32E",
+      "lcsc_part": "C2973652",
+      "footprint_uuid": "87eab64534bd26fa",
+      "quantity": 1,
+      "designators": [
+        "U1"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "TS-1187A-B-A-B",
+      "value": "",
+      "manufacturer_part": "TS-1187A-B-A-B",
+      "lcsc_part": "C318884",
+      "footprint_uuid": "320569cb1c13d7f4",
+      "quantity": 7,
+      "designators": [
+        "SW2",
+        "SW3",
+        "SW4",
+        "SW5",
+        "SW6",
+        "SW7",
+        "SW8"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "S8550_C51898304",
+      "value": "",
+      "manufacturer_part": "S8550",
+      "lcsc_part": "C51898304",
+      "footprint_uuid": "289250d0cb157afe",
+      "quantity": 1,
+      "designators": [
+        "Q3"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "USBLC6-2SC6_C7519",
+      "value": "",
+      "manufacturer_part": "USBLC6-2SC6",
+      "lcsc_part": "C7519",
+      "footprint_uuid": "8ea703eb5cf9fe0a",
+      "quantity": 1,
+      "designators": [
+        "U7"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "ME6211C33M5G-N",
+      "value": "",
+      "manufacturer_part": "ME6211C33M5G-N",
+      "lcsc_part": "C82942",
+      "footprint_uuid": "7f67614a2823d1c1",
+      "quantity": 1,
+      "designators": [
+        "U4"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CH340C",
+      "value": "",
+      "manufacturer_part": "CH340C",
+      "lcsc_part": "C84681",
+      "footprint_uuid": "9ec0c7df138debcd",
+      "quantity": 1,
+      "designators": [
+        "U2"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "MAX98357AETE+T",
+      "value": "",
+      "manufacturer_part": "MAX98357AETE+T",
+      "lcsc_part": "C910544",
+      "footprint_uuid": "a822b062031bda78",
+      "quantity": 1,
+      "designators": [
+        "U6"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CL10B105KP8NNNC",
+      "value": "1uF",
+      "manufacturer_part": "CL10B105KP8NNNC",
+      "lcsc_part": "C95843",
+      "footprint_uuid": "0292d123a18f82f7",
+      "quantity": 1,
+      "designators": [
+        "C13"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "W25Q128JVSIQ",
+      "value": "",
+      "manufacturer_part": "W25Q128JVSIQ",
+      "lcsc_part": "C97521",
+      "footprint_uuid": "98cdcbc890faab53",
+      "quantity": 1,
+      "designators": [
+        "U5"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "排母HDR1X8-2.54",
+      "value": "",
+      "manufacturer_part": "排母HDR1X8-2.54",
+      "lcsc_part": "C9900015386",
+      "footprint_uuid": "90c962c5e2fd3220",
+      "quantity": 1,
+      "designators": [
+        "J3"
+      ],
+      "supplier_part_source": "device_library",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J4:11 未分配网络",
+      "location": {
+        "designator": "J4",
+        "net_name": null,
+        "x_mm": 91.250084,
+        "y_mm": 50.150065,
+        "x_mil": 3592.523,
+        "y_mil": 1974.412,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3208
+      },
+      "extra": {
+        "pad_id": "86499bca55c82e17:e35",
+        "pad_num": "11"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J4:9 未分配网络",
+      "location": {
+        "designator": "J4",
+        "net_name": null,
+        "x_mm": 80.749978,
+        "y_mm": 51.100025,
+        "x_mil": 3179.133,
+        "y_mil": 2011.812,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3208
+      },
+      "extra": {
+        "pad_id": "86499bca55c82e17:e37",
+        "pad_num": "9"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J4:8 未分配网络",
+      "location": {
+        "designator": "J4",
+        "net_name": null,
+        "x_mm": 80.749978,
+        "y_mm": 52.049985,
+        "x_mil": 3179.133,
+        "y_mil": 2049.212,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3208
+      },
+      "extra": {
+        "pad_id": "86499bca55c82e17:e38",
+        "pad_num": "8"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J4:1 未分配网络",
+      "location": {
+        "designator": "J4",
+        "net_name": null,
+        "x_mm": 80.749978,
+        "y_mm": 59.749995,
+        "x_mil": 3179.133,
+        "y_mil": 2352.362,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3208
+      },
+      "extra": {
+        "pad_id": "86499bca55c82e17:e45",
+        "pad_num": "1"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J5:3 未分配网络",
+      "location": {
+        "designator": "J5",
+        "net_name": null,
+        "x_mm": 93.856454,
+        "y_mm": 35.549992,
+        "x_mil": 3695.136,
+        "y_mil": 1399.606,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3216
+      },
+      "extra": {
+        "pad_id": "cab892a8d1a44440:e12",
+        "pad_num": "3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J5:4 未分配网络",
+      "location": {
+        "designator": "J5",
+        "net_name": null,
+        "x_mm": 93.856454,
+        "y_mm": 42.250004,
+        "x_mil": 3695.136,
+        "y_mil": 1663.386,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3216
+      },
+      "extra": {
+        "pad_id": "cab892a8d1a44440:e13",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW1:4 未分配网络",
+      "location": {
+        "designator": "SW1",
+        "net_name": null,
+        "x_mm": 36.350016,
+        "y_mm": 31.150052,
+        "x_mil": 1431.103,
+        "y_mil": 1226.38,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3332
+      },
+      "extra": {
+        "pad_id": "24b94ba6416e7545:e13",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW1:5 未分配网络",
+      "location": {
+        "designator": "SW1",
+        "net_name": null,
+        "x_mm": 43.649976,
+        "y_mm": 31.150052,
+        "x_mil": 1718.503,
+        "y_mil": 1226.38,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3332
+      },
+      "extra": {
+        "pad_id": "24b94ba6416e7545:e14",
+        "pad_num": "5"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW1:5 未分配网络",
+      "location": {
+        "designator": "SW1",
+        "net_name": null,
+        "x_mm": 43.649976,
+        "y_mm": 28.949904,
+        "x_mil": 1718.503,
+        "y_mil": 1139.76,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3332
+      },
+      "extra": {
+        "pad_id": "24b94ba6416e7545:e15",
+        "pad_num": "5"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW1:4 未分配网络",
+      "location": {
+        "designator": "SW1",
+        "net_name": null,
+        "x_mm": 36.350016,
+        "y_mm": 28.950158,
+        "x_mil": 1431.103,
+        "y_mil": 1139.77,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3332
+      },
+      "extra": {
+        "pad_id": "24b94ba6416e7545:e16",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW1:3 未分配网络",
+      "location": {
+        "designator": "SW1",
+        "net_name": null,
+        "x_mm": 37.750064,
+        "y_mm": 31.850076,
+        "x_mil": 1486.223,
+        "y_mil": 1253.94,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3332
+      },
+      "extra": {
+        "pad_id": "24b94ba6416e7545:e17",
+        "pad_num": "3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW2:2 未分配网络",
+      "location": {
+        "designator": "SW2",
+        "net_name": null,
+        "x_mm": 32.599986,
+        "y_mm": 70.249872,
+        "x_mil": 1283.464,
+        "y_mil": 2765.743,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3340
+      },
+      "extra": {
+        "pad_id": "1f82ee6f6f33c89b:e21",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW2:4 未分配网络",
+      "location": {
+        "designator": "SW2",
+        "net_name": null,
+        "x_mm": 32.599986,
+        "y_mm": 66.550108,
+        "x_mil": 1283.464,
+        "y_mil": 2620.083,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3340
+      },
+      "extra": {
+        "pad_id": "1f82ee6f6f33c89b:e23",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW3:2 未分配网络",
+      "location": {
+        "designator": "SW3",
+        "net_name": null,
+        "x_mm": 39.999996,
+        "y_mm": 70.249872,
+        "x_mil": 1574.803,
+        "y_mil": 2765.743,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3348
+      },
+      "extra": {
+        "pad_id": "e7eff67d1879335d:e21",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW3:4 未分配网络",
+      "location": {
+        "designator": "SW3",
+        "net_name": null,
+        "x_mm": 39.999996,
+        "y_mm": 66.550108,
+        "x_mil": 1574.803,
+        "y_mil": 2620.083,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3348
+      },
+      "extra": {
+        "pad_id": "e7eff67d1879335d:e23",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW4:2 未分配网络",
+      "location": {
+        "designator": "SW4",
+        "net_name": null,
+        "x_mm": 58.399985,
+        "y_mm": 30.849875,
+        "x_mil": 2299.212,
+        "y_mil": 1214.562,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3356
+      },
+      "extra": {
+        "pad_id": "2d8144ad10fa4a36:e21",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW4:4 未分配网络",
+      "location": {
+        "designator": "SW4",
+        "net_name": null,
+        "x_mm": 58.399985,
+        "y_mm": 27.150111,
+        "x_mil": 2299.212,
+        "y_mil": 1068.902,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3356
+      },
+      "extra": {
+        "pad_id": "2d8144ad10fa4a36:e23",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW5:2 未分配网络",
+      "location": {
+        "designator": "SW5",
+        "net_name": null,
+        "x_mm": 65.899995,
+        "y_mm": 30.849875,
+        "x_mil": 2594.488,
+        "y_mil": 1214.562,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3364
+      },
+      "extra": {
+        "pad_id": "a5de7b750fddb875:e21",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW5:4 未分配网络",
+      "location": {
+        "designator": "SW5",
+        "net_name": null,
+        "x_mm": 65.899995,
+        "y_mm": 27.150111,
+        "x_mil": 2594.488,
+        "y_mil": 1068.902,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3364
+      },
+      "extra": {
+        "pad_id": "a5de7b750fddb875:e23",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW6:2 未分配网络",
+      "location": {
+        "designator": "SW6",
+        "net_name": null,
+        "x_mm": 73.400006,
+        "y_mm": 30.849875,
+        "x_mil": 2889.764,
+        "y_mil": 1214.562,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3372
+      },
+      "extra": {
+        "pad_id": "2b2e032a4580ba83:e21",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW6:4 未分配网络",
+      "location": {
+        "designator": "SW6",
+        "net_name": null,
+        "x_mm": 73.400006,
+        "y_mm": 27.150111,
+        "x_mil": 2889.764,
+        "y_mil": 1068.902,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3372
+      },
+      "extra": {
+        "pad_id": "2b2e032a4580ba83:e23",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW7:2 未分配网络",
+      "location": {
+        "designator": "SW7",
+        "net_name": null,
+        "x_mm": 80.899991,
+        "y_mm": 30.849875,
+        "x_mil": 3185.039,
+        "y_mil": 1214.562,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3380
+      },
+      "extra": {
+        "pad_id": "e9bd431767111564:e21",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW7:4 未分配网络",
+      "location": {
+        "designator": "SW7",
+        "net_name": null,
+        "x_mm": 80.899991,
+        "y_mm": 27.150111,
+        "x_mil": 3185.039,
+        "y_mil": 1068.902,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3380
+      },
+      "extra": {
+        "pad_id": "e9bd431767111564:e23",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW8:2 未分配网络",
+      "location": {
+        "designator": "SW8",
+        "net_name": null,
+        "x_mm": 88.400001,
+        "y_mm": 30.849875,
+        "x_mil": 3480.315,
+        "y_mil": 1214.562,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3388
+      },
+      "extra": {
+        "pad_id": "b35631c4dd5e93b3:e21",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 SW8:4 未分配网络",
+      "location": {
+        "designator": "SW8",
+        "net_name": null,
+        "x_mm": 88.400001,
+        "y_mm": 27.150111,
+        "x_mil": 3480.315,
+        "y_mil": 1068.902,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3388
+      },
+      "extra": {
+        "pad_id": "b35631c4dd5e93b3:e23",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:33 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 68.39999,
+        "y_mm": 59.45251,
+        "x_mil": 2692.913,
+        "y_mil": 2340.65,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3439
+      },
+      "extra": {
+        "pad_id": "4d5e7a040a068909:e64",
+        "pad_num": "33"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:32 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 68.39999,
+        "y_mm": 58.18251,
+        "x_mil": 2692.913,
+        "y_mil": 2290.65,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3439
+      },
+      "extra": {
+        "pad_id": "4d5e7a040a068909:e65",
+        "pad_num": "32"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:22 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 62.575262,
+        "y_mm": 47.797466,
+        "x_mil": 2463.593,
+        "y_mil": 1881.79,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3439
+      },
+      "extra": {
+        "pad_id": "4d5e7a040a068909:e75",
+        "pad_num": "22"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:21 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 61.305262,
+        "y_mm": 47.797466,
+        "x_mil": 2413.593,
+        "y_mil": 1881.79,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3439
+      },
+      "extra": {
+        "pad_id": "4d5e7a040a068909:e76",
+        "pad_num": "21"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:20 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 60.035262,
+        "y_mm": 47.797466,
+        "x_mil": 2363.593,
+        "y_mil": 1881.79,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3439
+      },
+      "extra": {
+        "pad_id": "4d5e7a040a068909:e77",
+        "pad_num": "20"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:19 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 58.765262,
+        "y_mm": 47.797466,
+        "x_mil": 2313.593,
+        "y_mil": 1881.79,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3439
+      },
+      "extra": {
+        "pad_id": "4d5e7a040a068909:e78",
+        "pad_num": "19"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:18 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 57.495262,
+        "y_mm": 47.797466,
+        "x_mil": 2263.593,
+        "y_mil": 1881.79,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3439
+      },
+      "extra": {
+        "pad_id": "4d5e7a040a068909:e79",
+        "pad_num": "18"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U1:17 未分配网络",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 56.225262,
+        "y_mm": 47.797466,
+        "x_mil": 2213.593,
+        "y_mil": 1881.79,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3439
+      },
+      "extra": {
+        "pad_id": "4d5e7a040a068909:e80",
+        "pad_num": "17"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U2:7 未分配网络",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 41.027502,
+        "y_mm": 56.225008,
+        "x_mil": 1615.256,
+        "y_mil": 2213.583,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3459
+      },
+      "extra": {
+        "pad_id": "a0afb16ff26f941b:e42",
+        "pad_num": "7"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U2:8 未分配网络",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 41.027502,
+        "y_mm": 54.955008,
+        "x_mil": 1615.256,
+        "y_mil": 2163.583,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3459
+      },
+      "extra": {
+        "pad_id": "a0afb16ff26f941b:e43",
+        "pad_num": "8"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U2:15 未分配网络",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 46.772474,
+        "y_mm": 62.575008,
+        "x_mil": 1841.436,
+        "y_mil": 2463.583,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3459
+      },
+      "extra": {
+        "pad_id": "a0afb16ff26f941b:e45",
+        "pad_num": "15"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U2:12 未分配网络",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 46.772474,
+        "y_mm": 58.765008,
+        "x_mil": 1841.436,
+        "y_mil": 2313.583,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3459
+      },
+      "extra": {
+        "pad_id": "a0afb16ff26f941b:e48",
+        "pad_num": "12"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U2:11 未分配网络",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 46.772474,
+        "y_mm": 57.495008,
+        "x_mil": 1841.436,
+        "y_mil": 2263.583,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3459
+      },
+      "extra": {
+        "pad_id": "a0afb16ff26f941b:e49",
+        "pad_num": "11"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U2:10 未分配网络",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 46.772474,
+        "y_mm": 56.225008,
+        "x_mil": 1841.436,
+        "y_mil": 2213.583,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3459
+      },
+      "extra": {
+        "pad_id": "a0afb16ff26f941b:e50",
+        "pad_num": "10"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U2:9 未分配网络",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 46.772474,
+        "y_mm": 54.955008,
+        "x_mil": 1841.436,
+        "y_mil": 2163.583,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3459
+      },
+      "extra": {
+        "pad_id": "a0afb16ff26f941b:e51",
+        "pad_num": "9"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U4:4 未分配网络",
+      "location": {
+        "designator": "U4",
+        "net_name": null,
+        "x_mm": 63.949961,
+        "y_mm": 42.153662,
+        "x_mil": 2517.715,
+        "y_mil": 1659.593,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3481
+      },
+      "extra": {
+        "pad_id": "98402c635b516c02:e7",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U6:2 未分配网络",
+      "location": {
+        "designator": "U6",
+        "net_name": null,
+        "x_mm": 80.899991,
+        "y_mm": 40.648534,
+        "x_mil": 3185.039,
+        "y_mil": 1600.336,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3514
+      },
+      "extra": {
+        "pad_id": "23800752023a5cb7:e31",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U6:5 未分配网络",
+      "location": {
+        "designator": "U6",
+        "net_name": null,
+        "x_mm": 81.652085,
+        "y_mm": 38.899998,
+        "x_mil": 3214.649,
+        "y_mil": 1531.496,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3514
+      },
+      "extra": {
+        "pad_id": "23800752023a5cb7:e34",
+        "pad_num": "5"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U6:6 未分配网络",
+      "location": {
+        "designator": "U6",
+        "net_name": null,
+        "x_mm": 82.151957,
+        "y_mm": 38.899998,
+        "x_mil": 3234.329,
+        "y_mil": 1531.496,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3514
+      },
+      "extra": {
+        "pad_id": "23800752023a5cb7:e35",
+        "pad_num": "6"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U6:12 未分配网络",
+      "location": {
+        "designator": "U6",
+        "net_name": null,
+        "x_mm": 83.899985,
+        "y_mm": 41.148406,
+        "x_mil": 3303.149,
+        "y_mil": 1620.016,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3514
+      },
+      "extra": {
+        "pad_id": "23800752023a5cb7:e41",
+        "pad_num": "12"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 U6:13 未分配网络",
+      "location": {
+        "designator": "U6",
+        "net_name": null,
+        "x_mm": 83.151955,
+        "y_mm": 41.899992,
+        "x_mil": 3273.699,
+        "y_mil": 1649.606,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3514
+      },
+      "extra": {
+        "pad_id": "23800752023a5cb7:e42",
+        "pad_num": "13"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J1:B8 未分配网络",
+      "location": {
+        "designator": "J1",
+        "net_name": null,
+        "x_mm": 33.275016,
+        "y_mm": 57.149924,
+        "x_mil": 1310.04,
+        "y_mil": 2249.997,
+        "file": "pcb/PCB1.epcb2",
+        "line": 12335
+      },
+      "extra": {
+        "pad_id": "0b92f65a84a266f8:e30",
+        "pad_num": "B8"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J1:A8 未分配网络",
+      "location": {
+        "designator": "J1",
+        "net_name": null,
+        "x_mm": 33.275016,
+        "y_mm": 54.14993,
+        "x_mil": 1310.04,
+        "y_mil": 2131.887,
+        "file": "pcb/PCB1.epcb2",
+        "line": 12335
+      },
+      "extra": {
+        "pad_id": "0b92f65a84a266f8:e36",
+        "pad_num": "A8"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J2:3 未分配网络",
+      "location": {
+        "designator": "J2",
+        "net_name": null,
+        "x_mm": 27.049984,
+        "y_mm": 28.843529,
+        "x_mil": 1064.96,
+        "y_mil": 1135.572,
+        "file": "pcb/PCB1.epcb2",
+        "line": 12344
+      },
+      "extra": {
+        "pad_id": "765fff2a8775f615:e12",
+        "pad_num": "3"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 J2:4 未分配网络",
+      "location": {
+        "designator": "J2",
+        "net_name": null,
+        "x_mm": 33.749996,
+        "y_mm": 28.843529,
+        "x_mil": 1328.74,
+        "y_mil": 1135.572,
+        "file": "pcb/PCB1.epcb2",
+        "line": 12344
+      },
+      "extra": {
+        "pad_id": "765fff2a8775f615:e13",
+        "pad_num": "4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P10 器件 U2 引脚 7 悬空未连接",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 90.17,
+        "y_mm": 135.89,
+        "x_mil": 3550.0,
+        "y_mil": 5350.0,
+        "file": "sch/Schematic1_1/P10.esch2",
+        "line": 523
+      },
+      "extra": {
+        "pin_number": "7",
+        "page": "P10"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P10 器件 U2 引脚 8 悬空未连接",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 90.17,
+        "y_mm": 133.35,
+        "x_mil": 3550.0,
+        "y_mil": 5250.0,
+        "file": "sch/Schematic1_1/P10.esch2",
+        "line": 523
+      },
+      "extra": {
+        "pin_number": "8",
+        "page": "P10"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P10 器件 U2 引脚 9 悬空未连接",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 113.03,
+        "y_mm": 133.35,
+        "x_mil": 4450.0,
+        "y_mil": 5250.0,
+        "file": "sch/Schematic1_1/P10.esch2",
+        "line": 523
+      },
+      "extra": {
+        "pin_number": "9",
+        "page": "P10"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P10 器件 U2 引脚 10 悬空未连接",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 113.03,
+        "y_mm": 135.89,
+        "x_mil": 4450.0,
+        "y_mil": 5350.0,
+        "file": "sch/Schematic1_1/P10.esch2",
+        "line": 523
+      },
+      "extra": {
+        "pin_number": "10",
+        "page": "P10"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P10 器件 U2 引脚 11 悬空未连接",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 113.03,
+        "y_mm": 138.43,
+        "x_mil": 4450.0,
+        "y_mil": 5450.0,
+        "file": "sch/Schematic1_1/P10.esch2",
+        "line": 523
+      },
+      "extra": {
+        "pin_number": "11",
+        "page": "P10"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P10 器件 U2 引脚 12 悬空未连接",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 113.03,
+        "y_mm": 140.97,
+        "x_mil": 4450.0,
+        "y_mil": 5550.0,
+        "file": "sch/Schematic1_1/P10.esch2",
+        "line": 523
+      },
+      "extra": {
+        "pin_number": "12",
+        "page": "P10"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P10 器件 U2 引脚 15 悬空未连接",
+      "location": {
+        "designator": "U2",
+        "net_name": null,
+        "x_mm": 113.03,
+        "y_mm": 148.59,
+        "x_mil": 4450.0,
+        "y_mil": 5850.0,
+        "file": "sch/Schematic1_1/P10.esch2",
+        "line": 523
+      },
+      "extra": {
+        "pin_number": "15",
+        "page": "P10"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P11 器件 J4 引脚 1 悬空未连接",
+      "location": {
+        "designator": "J4",
+        "net_name": null,
+        "x_mm": 189.23,
+        "y_mm": 149.86,
+        "x_mil": 7450.0,
+        "y_mil": 5900.0,
+        "file": "sch/Schematic1_1/P11.esch2",
+        "line": 660
+      },
+      "extra": {
+        "pin_number": "1",
+        "page": "P11"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P11 器件 J4 引脚 8 悬空未连接",
+      "location": {
+        "designator": "J4",
+        "net_name": null,
+        "x_mm": 189.23,
+        "y_mm": 132.08,
+        "x_mil": 7450.0,
+        "y_mil": 5200.0,
+        "file": "sch/Schematic1_1/P11.esch2",
+        "line": 660
+      },
+      "extra": {
+        "pin_number": "8",
+        "page": "P11"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P11 器件 J4 引脚 9 悬空未连接",
+      "location": {
+        "designator": "J4",
+        "net_name": null,
+        "x_mm": 217.17,
+        "y_mm": 134.62,
+        "x_mil": 8550.0,
+        "y_mil": 5300.0,
+        "file": "sch/Schematic1_1/P11.esch2",
+        "line": 660
+      },
+      "extra": {
+        "pin_number": "9",
+        "page": "P11"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P11 器件 J4 引脚 11 悬空未连接",
+      "location": {
+        "designator": "J4",
+        "net_name": null,
+        "x_mm": 217.17,
+        "y_mm": 139.7,
+        "x_mil": 8550.0,
+        "y_mil": 5500.0,
+        "file": "sch/Schematic1_1/P11.esch2",
+        "line": 660
+      },
+      "extra": {
+        "pin_number": "11",
+        "page": "P11"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P12 器件 U6 引脚 2 悬空未连接",
+      "location": {
+        "designator": "U6",
+        "net_name": null,
+        "x_mm": 176.53,
+        "y_mm": 153.67,
+        "x_mil": 6950.0,
+        "y_mil": 6050.0,
+        "file": "sch/Schematic1_1/P12.esch2",
+        "line": 826
+      },
+      "extra": {
+        "pin_number": "2",
+        "page": "P12"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P12 器件 U6 引脚 5 悬空未连接",
+      "location": {
+        "designator": "U6",
+        "net_name": null,
+        "x_mm": 176.53,
+        "y_mm": 146.05,
+        "x_mil": 6950.0,
+        "y_mil": 5750.0,
+        "file": "sch/Schematic1_1/P12.esch2",
+        "line": 826
+      },
+      "extra": {
+        "pin_number": "5",
+        "page": "P12"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P12 器件 U6 引脚 6 悬空未连接",
+      "location": {
+        "designator": "U6",
+        "net_name": null,
+        "x_mm": 176.53,
+        "y_mm": 143.51,
+        "x_mil": 6950.0,
+        "y_mil": 5650.0,
+        "file": "sch/Schematic1_1/P12.esch2",
+        "line": 826
+      },
+      "extra": {
+        "pin_number": "6",
+        "page": "P12"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P12 器件 U6 引脚 12 悬空未连接",
+      "location": {
+        "designator": "U6",
+        "net_name": null,
+        "x_mm": 209.55,
+        "y_mm": 146.05,
+        "x_mil": 8250.0,
+        "y_mil": 5750.0,
+        "file": "sch/Schematic1_1/P12.esch2",
+        "line": 826
+      },
+      "extra": {
+        "pin_number": "12",
+        "page": "P12"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P12 器件 U6 引脚 13 悬空未连接",
+      "location": {
+        "designator": "U6",
+        "net_name": null,
+        "x_mm": 209.55,
+        "y_mm": 148.59,
+        "x_mil": 8250.0,
+        "y_mil": 5850.0,
+        "file": "sch/Schematic1_1/P12.esch2",
+        "line": 826
+      },
+      "extra": {
+        "pin_number": "13",
+        "page": "P12"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P12 器件 J5 引脚 3 悬空未连接",
+      "location": {
+        "designator": "J5",
+        "net_name": null,
+        "x_mm": 260.35,
+        "y_mm": 135.89,
+        "x_mil": 10250.0,
+        "y_mil": 5350.0,
+        "file": "sch/Schematic1_1/P12.esch2",
+        "line": 912
+      },
+      "extra": {
+        "pin_number": "3",
+        "page": "P12"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P12 器件 J5 引脚 4 悬空未连接",
+      "location": {
+        "designator": "J5",
+        "net_name": null,
+        "x_mm": 260.35,
+        "y_mm": 148.59,
+        "x_mil": 10250.0,
+        "y_mil": 5850.0,
+        "file": "sch/Schematic1_1/P12.esch2",
+        "line": 912
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "P12"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P13 器件 J1 引脚 B8 悬空未连接",
+      "location": {
+        "designator": "J1",
+        "net_name": null,
+        "x_mm": 34.29,
+        "y_mm": 179.07,
+        "x_mil": 1350.0,
+        "y_mil": 7050.0,
+        "file": "sch/Schematic1_1/P13.esch2",
+        "line": 1266
+      },
+      "extra": {
+        "pin_number": "B8",
+        "page": "P13"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P13 器件 J1 引脚 A8 悬空未连接",
+      "location": {
+        "designator": "J1",
+        "net_name": null,
+        "x_mm": 34.29,
+        "y_mm": 163.83,
+        "x_mil": 1350.0,
+        "y_mil": 6450.0,
+        "file": "sch/Schematic1_1/P13.esch2",
+        "line": 1266
+      },
+      "extra": {
+        "pin_number": "A8",
+        "page": "P13"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P13 器件 J2 引脚 3 悬空未连接",
+      "location": {
+        "designator": "J2",
+        "net_name": null,
+        "x_mm": 186.69,
+        "y_mm": 102.87,
+        "x_mil": 7350.0,
+        "y_mil": 4050.0,
+        "file": "sch/Schematic1_1/P13.esch2",
+        "line": 1566
+      },
+      "extra": {
+        "pin_number": "3",
+        "page": "P13"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P13 器件 J2 引脚 4 悬空未连接",
+      "location": {
+        "designator": "J2",
+        "net_name": null,
+        "x_mm": 186.69,
+        "y_mm": 115.57,
+        "x_mil": 7350.0,
+        "y_mil": 4550.0,
+        "file": "sch/Schematic1_1/P13.esch2",
+        "line": 1566
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "P13"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 U1 引脚 17 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 127.0,
+        "y_mm": 118.11,
+        "x_mil": 5000.0,
+        "y_mil": 4650.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 761
+      },
+      "extra": {
+        "pin_number": "17",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 U1 引脚 18 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 127.0,
+        "y_mm": 115.57,
+        "x_mil": 5000.0,
+        "y_mil": 4550.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 761
+      },
+      "extra": {
+        "pin_number": "18",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 U1 引脚 19 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 127.0,
+        "y_mm": 113.03,
+        "x_mil": 5000.0,
+        "y_mil": 4450.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 761
+      },
+      "extra": {
+        "pin_number": "19",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 U1 引脚 20 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 157.48,
+        "y_mm": 113.03,
+        "x_mil": 6200.0,
+        "y_mil": 4450.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 761
+      },
+      "extra": {
+        "pin_number": "20",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 U1 引脚 21 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 157.48,
+        "y_mm": 115.57,
+        "x_mil": 6200.0,
+        "y_mil": 4550.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 761
+      },
+      "extra": {
+        "pin_number": "21",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 U1 引脚 22 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 157.48,
+        "y_mm": 118.11,
+        "x_mil": 6200.0,
+        "y_mil": 4650.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 761
+      },
+      "extra": {
+        "pin_number": "22",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 U1 引脚 32 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 157.48,
+        "y_mm": 143.51,
+        "x_mil": 6200.0,
+        "y_mil": 5650.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 761
+      },
+      "extra": {
+        "pin_number": "32",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 U1 引脚 33 悬空未连接",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 157.48,
+        "y_mm": 146.05,
+        "x_mil": 6200.0,
+        "y_mil": 5750.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 761
+      },
+      "extra": {
+        "pin_number": "33",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW2 引脚 2 悬空未连接",
+      "location": {
+        "designator": "SW2",
+        "net_name": null,
+        "x_mm": 50.8,
+        "y_mm": 101.6,
+        "x_mil": 2000.0,
+        "y_mil": 4000.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 890
+      },
+      "extra": {
+        "pin_number": "2",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW2 引脚 4 悬空未连接",
+      "location": {
+        "designator": "SW2",
+        "net_name": null,
+        "x_mm": 50.8,
+        "y_mm": 93.98,
+        "x_mil": 2000.0,
+        "y_mil": 3700.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 890
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW3 引脚 2 悬空未连接",
+      "location": {
+        "designator": "SW3",
+        "net_name": null,
+        "x_mm": 233.68,
+        "y_mm": 147.32,
+        "x_mil": 9200.0,
+        "y_mil": 5800.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 955
+      },
+      "extra": {
+        "pin_number": "2",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW3 引脚 4 悬空未连接",
+      "location": {
+        "designator": "SW3",
+        "net_name": null,
+        "x_mm": 233.68,
+        "y_mm": 139.7,
+        "x_mil": 9200.0,
+        "y_mil": 5500.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 955
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW4 引脚 2 悬空未连接",
+      "location": {
+        "designator": "SW4",
+        "net_name": null,
+        "x_mm": 208.28,
+        "y_mm": 109.22,
+        "x_mil": 8200.0,
+        "y_mil": 4300.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 991
+      },
+      "extra": {
+        "pin_number": "2",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW4 引脚 4 悬空未连接",
+      "location": {
+        "designator": "SW4",
+        "net_name": null,
+        "x_mm": 208.28,
+        "y_mm": 101.6,
+        "x_mil": 8200.0,
+        "y_mil": 4000.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 991
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW5 引脚 2 悬空未连接",
+      "location": {
+        "designator": "SW5",
+        "net_name": null,
+        "x_mm": 238.76,
+        "y_mm": 109.22,
+        "x_mil": 9400.0,
+        "y_mil": 4300.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 1027
+      },
+      "extra": {
+        "pin_number": "2",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW5 引脚 4 悬空未连接",
+      "location": {
+        "designator": "SW5",
+        "net_name": null,
+        "x_mm": 238.76,
+        "y_mm": 101.6,
+        "x_mil": 9400.0,
+        "y_mil": 4000.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 1027
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW6 引脚 2 悬空未连接",
+      "location": {
+        "designator": "SW6",
+        "net_name": null,
+        "x_mm": 269.24,
+        "y_mm": 109.22,
+        "x_mil": 10600.0,
+        "y_mil": 4300.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 1063
+      },
+      "extra": {
+        "pin_number": "2",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW6 引脚 4 悬空未连接",
+      "location": {
+        "designator": "SW6",
+        "net_name": null,
+        "x_mm": 269.24,
+        "y_mm": 101.6,
+        "x_mil": 10600.0,
+        "y_mil": 4000.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 1063
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW7 引脚 2 悬空未连接",
+      "location": {
+        "designator": "SW7",
+        "net_name": null,
+        "x_mm": 208.28,
+        "y_mm": 88.9,
+        "x_mil": 8200.0,
+        "y_mil": 3500.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 1099
+      },
+      "extra": {
+        "pin_number": "2",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW7 引脚 4 悬空未连接",
+      "location": {
+        "designator": "SW7",
+        "net_name": null,
+        "x_mm": 208.28,
+        "y_mm": 81.28,
+        "x_mil": 8200.0,
+        "y_mil": 3200.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 1099
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW8 引脚 2 悬空未连接",
+      "location": {
+        "designator": "SW8",
+        "net_name": null,
+        "x_mm": 238.76,
+        "y_mm": 88.9,
+        "x_mil": 9400.0,
+        "y_mil": 3500.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 1135
+      },
+      "extra": {
+        "pin_number": "2",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P4 器件 SW8 引脚 4 悬空未连接",
+      "location": {
+        "designator": "SW8",
+        "net_name": null,
+        "x_mm": 238.76,
+        "y_mm": 81.28,
+        "x_mil": 9400.0,
+        "y_mil": 3200.0,
+        "file": "sch/Schematic1_1/P4.esch2",
+        "line": 1135
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "P4"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P8 器件 SW1 引脚 3 悬空未连接",
+      "location": {
+        "designator": "SW1",
+        "net_name": null,
+        "x_mm": 104.14,
+        "y_mm": 170.18,
+        "x_mil": 4100.0,
+        "y_mil": 6700.0,
+        "file": "sch/Schematic1_1/P8.esch2",
+        "line": 832
+      },
+      "extra": {
+        "pin_number": "3",
+        "page": "P8"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P8 器件 SW1 引脚 4 悬空未连接",
+      "location": {
+        "designator": "SW1",
+        "net_name": null,
+        "x_mm": 111.76,
+        "y_mm": 160.02,
+        "x_mil": 4400.0,
+        "y_mil": 6300.0,
+        "file": "sch/Schematic1_1/P8.esch2",
+        "line": 832
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "P8"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P8 器件 SW1 引脚 5 悬空未连接",
+      "location": {
+        "designator": "SW1",
+        "net_name": null,
+        "x_mm": 111.76,
+        "y_mm": 162.56,
+        "x_mil": 4400.0,
+        "y_mil": 6400.0,
+        "file": "sch/Schematic1_1/P8.esch2",
+        "line": 832
+      },
+      "extra": {
+        "pin_number": "5",
+        "page": "P8"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "原理图页 P8 器件 U4 引脚 4 悬空未连接",
+      "location": {
+        "designator": "U4",
+        "net_name": null,
+        "x_mm": 170.18,
+        "y_mm": 160.02,
+        "x_mil": 6700.0,
+        "y_mil": 6300.0,
+        "file": "sch/Schematic1_1/P8.esch2",
+        "line": 854
+      },
+      "extra": {
+        "pin_number": "4",
+        "page": "P8"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 '3V3' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 82.651232,
+        "y_mm": 38.899833,
+        "x_mil": 3253.9855,
+        "y_mil": 1531.4895,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15090
+      },
+      "extra": {
+        "track_id": "6de610ebacd3518d",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 '3V3' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 82.651232,
+        "y_mm": 38.449834,
+        "x_mil": 3253.9855,
+        "y_mil": 1513.773,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15091
+      },
+      "extra": {
+        "track_id": "c13892e87f288b38",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 '3V3' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 82.701232,
+        "y_mm": 38.399834,
+        "x_mil": 3255.954,
+        "y_mil": 1511.8045,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15092
+      },
+      "extra": {
+        "track_id": "fc140a44fc6803ca",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 '3V3' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 83.101231,
+        "y_mm": 38.399834,
+        "x_mil": 3271.702,
+        "y_mil": 1511.8045,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15093
+      },
+      "extra": {
+        "track_id": "a1c717a211c5bfdc",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 '3V3' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 83.151231,
+        "y_mm": 38.449834,
+        "x_mil": 3273.6705,
+        "y_mil": 1513.773,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15094
+      },
+      "extra": {
+        "track_id": "a7df37b674fb2d86",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 '3V3' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 61.251275,
+        "y_mm": 37.149837,
+        "x_mil": 2411.4675,
+        "y_mil": 1462.592,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15164
+      },
+      "extra": {
+        "track_id": "277b69ea4849717a",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 '3V3' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "3V3",
+        "x_mm": 73.801249,
+        "y_mm": 51.149809,
+        "x_mil": 2905.561,
+        "y_mil": 2013.772,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15191
+      },
+      "extra": {
+        "track_id": "8386ee6426aa2226",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'BTN_NEXT' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "BTN_NEXT",
+        "x_mm": 51.301294,
+        "y_mm": 55.6498,
+        "x_mil": 2019.736,
+        "y_mil": 2190.937,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15221
+      },
+      "extra": {
+        "track_id": "4e7c600c6ad3ab7f",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'BTN_NEXT' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "BTN_NEXT",
+        "x_mm": 51.601294,
+        "y_mm": 55.6498,
+        "x_mil": 2031.547,
+        "y_mil": 2190.937,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15222
+      },
+      "extra": {
+        "track_id": "335588f4d91567df",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'BTN_NEXT' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "BTN_NEXT",
+        "x_mm": 49.401298,
+        "y_mm": 54.849801,
+        "x_mil": 1944.933,
+        "y_mil": 2159.441,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15225
+      },
+      "extra": {
+        "track_id": "524932ed03851206",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'BTN_VOLP' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "BTN_VOLP",
+        "x_mm": 66.351264,
+        "y_mm": 49.349812,
+        "x_mil": 2612.2545,
+        "y_mil": 1942.906,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15301
+      },
+      "extra": {
+        "track_id": "70de0f5ff45bd1ab",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'BTN_VOLP' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "BTN_VOLP",
+        "x_mm": 69.751258,
+        "y_mm": 46.099819,
+        "x_mil": 2746.1125,
+        "y_mil": 1814.9535,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15304
+      },
+      "extra": {
+        "track_id": "13c1303e19cc8b2e",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 81.451234,
+        "y_mm": 40.34983,
+        "x_mil": 3206.7415,
+        "y_mil": 1588.576,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15394
+      },
+      "extra": {
+        "track_id": "db15e5ffac99640b",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 48.001301,
+        "y_mm": 56.099799,
+        "x_mil": 1889.815,
+        "y_mil": 2208.6535,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15493
+      },
+      "extra": {
+        "track_id": "44c14dad003b56e4",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 47.951301,
+        "y_mm": 56.049799,
+        "x_mil": 1887.8465,
+        "y_mil": 2206.685,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15494
+      },
+      "extra": {
+        "track_id": "9adefe77edbd35f2",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 47.951301,
+        "y_mm": 55.899799,
+        "x_mil": 1887.8465,
+        "y_mil": 2200.7795,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15495
+      },
+      "extra": {
+        "track_id": "cfb80cfa7e782424",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 82.051233,
+        "y_mm": 42.849825,
+        "x_mil": 3230.3635,
+        "y_mil": 1687.001,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15508
+      },
+      "extra": {
+        "track_id": "84beedcf62cb0faa",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 82.051233,
+        "y_mm": 42.399826,
+        "x_mil": 3230.3635,
+        "y_mil": 1669.2845,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15509
+      },
+      "extra": {
+        "track_id": "42efa48fab4ca348",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 82.151233,
+        "y_mm": 42.299827,
+        "x_mil": 3234.3005,
+        "y_mil": 1665.3475,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15510
+      },
+      "extra": {
+        "track_id": "fce07d680204f698",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 83.55123,
+        "y_mm": 55.899799,
+        "x_mil": 3289.4185,
+        "y_mil": 2200.7795,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15591
+      },
+      "extra": {
+        "track_id": "3e1b61e5d189a8f3",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 83.55123,
+        "y_mm": 54.999801,
+        "x_mil": 3289.4185,
+        "y_mil": 2165.3465,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15593
+      },
+      "extra": {
+        "track_id": "286c7144bca15c42",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 38.40132,
+        "y_mm": 51.549808,
+        "x_mil": 1511.863,
+        "y_mil": 2029.52,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15605
+      },
+      "extra": {
+        "track_id": "c855ef4068141493",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 38.55132,
+        "y_mm": 51.549808,
+        "x_mil": 1517.7685,
+        "y_mil": 2029.52,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15606
+      },
+      "extra": {
+        "track_id": "31822f8856d962b8",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 38.60132,
+        "y_mm": 51.599808,
+        "x_mil": 1519.737,
+        "y_mil": 2031.4885,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15607
+      },
+      "extra": {
+        "track_id": "4ad374798344c7d7",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 36.401324,
+        "y_mm": 43.549824,
+        "x_mil": 1433.123,
+        "y_mil": 1714.56,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15646
+      },
+      "extra": {
+        "track_id": "decf5a34285a33a0",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 49.451298,
+        "y_mm": 67.249777,
+        "x_mil": 1946.9015,
+        "y_mil": 2647.629,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15659
+      },
+      "extra": {
+        "track_id": "99fa0f8f23d3b685",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 49.451298,
+        "y_mm": 67.149777,
+        "x_mil": 1946.9015,
+        "y_mil": 2643.692,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15660
+      },
+      "extra": {
+        "track_id": "37777e03fc94b628",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 33.274,
+        "y_mm": 58.60034,
+        "x_mil": 1310.0,
+        "y_mil": 2307.1,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15674
+      },
+      "extra": {
+        "track_id": "d77d596f877999f7",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 33.251331,
+        "y_mm": 58.599794,
+        "x_mil": 1309.1075,
+        "y_mil": 2307.0785,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15675
+      },
+      "extra": {
+        "track_id": "73fb4e5c5d82ca5e",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 34.051329,
+        "y_mm": 58.599794,
+        "x_mil": 1340.6035,
+        "y_mil": 2307.0785,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15676
+      },
+      "extra": {
+        "track_id": "2b69d815d328d62d",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 34.301328,
+        "y_mm": 58.349794,
+        "x_mil": 1350.446,
+        "y_mil": 2297.236,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15677
+      },
+      "extra": {
+        "track_id": "404c921dab99ee1c",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 33.274,
+        "y_mm": 52.19954,
+        "x_mil": 1310.0,
+        "y_mil": 2055.1,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15680
+      },
+      "extra": {
+        "track_id": "cbb9afd6733a81b9",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 33.951329,
+        "y_mm": 55.4498,
+        "x_mil": 1336.6665,
+        "y_mil": 2183.063,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15691
+      },
+      "extra": {
+        "track_id": "bd8564f02a886723",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 34.301328,
+        "y_mm": 56.949797,
+        "x_mil": 1350.446,
+        "y_mil": 2242.118,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15695
+      },
+      "extra": {
+        "track_id": "4d35180ba57db120",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 34.701328,
+        "y_mm": 57.349796,
+        "x_mil": 1366.194,
+        "y_mil": 2257.866,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15696
+      },
+      "extra": {
+        "track_id": "54e9355709b584cd",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'GND' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "GND",
+        "x_mm": 34.751327,
+        "y_mm": 57.349796,
+        "x_mil": 1368.1625,
+        "y_mil": 2257.866,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15697
+      },
+      "extra": {
+        "track_id": "43ab644dec3a64d3",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'HSPI_SCK' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "HSPI_SCK",
+        "x_mm": 51.851293,
+        "y_mm": 53.349804,
+        "x_mil": 2041.3895,
+        "y_mil": 2100.386,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15732
+      },
+      "extra": {
+        "track_id": "944f5acaad9413bd",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'IO0' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "IO0",
+        "x_mm": 70.001257,
+        "y_mm": 49.299812,
+        "x_mil": 2755.955,
+        "y_mil": 1940.9375,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15811
+      },
+      "extra": {
+        "track_id": "213871997b159517",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'LCD_CS' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "LCD_CS",
+        "x_mm": 73.50125,
+        "y_mm": 51.799808,
+        "x_mil": 2893.75,
+        "y_mil": 2039.3625,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15868
+      },
+      "extra": {
+        "track_id": "a1bfcf0e529a4d07",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'SPK_N' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "SPK_N",
+        "x_mm": 84.351228,
+        "y_mm": 40.149831,
+        "x_mil": 3320.9145,
+        "y_mil": 1580.702,
+        "file": "pcb/PCB1.epcb2",
+        "line": 15965
+      },
+      "extra": {
+        "track_id": "37903ff8c199aed7",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'VBAT_ADC' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "VBAT_ADC",
+        "x_mm": 51.751294,
+        "y_mm": 61.999787,
+        "x_mil": 2037.4525,
+        "y_mil": 2440.9365,
+        "file": "pcb/PCB1.epcb2",
+        "line": 16085
+      },
+      "extra": {
+        "track_id": "d9edde8707d1732c",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'VBAT_ADC' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "VBAT_ADC",
+        "x_mm": 51.951293,
+        "y_mm": 62.199787,
+        "x_mil": 2045.3265,
+        "y_mil": 2448.8105,
+        "file": "pcb/PCB1.epcb2",
+        "line": 16086
+      },
+      "extra": {
+        "track_id": "6d49b57fb2a7eb3f",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'VBAT_ADC' 走线线宽 0.127mm 小于要求最小线宽 0.150mm",
+      "location": {
+        "designator": null,
+        "net_name": "VBAT_ADC",
+        "x_mm": 52.351292,
+        "y_mm": 62.199787,
+        "x_mil": 2061.0745,
+        "y_mil": 2448.8105,
+        "file": "pcb/PCB1.epcb2",
+        "line": 16087
+      },
+      "extra": {
+        "track_id": "fd1b996144ca4f8b",
+        "actual_width_mm": 0.127,
+        "required_min_width_mm": 0.15,
+        "current_a": 0.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'VBUS' 走线线宽 0.203mm 小于要求最小线宽 0.300mm（对应载流 1.0A）",
+      "location": {
+        "designator": null,
+        "net_name": "VBUS",
+        "x_mm": 33.274,
+        "y_mm": 57.80024,
+        "x_mil": 1310.0,
+        "y_mil": 2275.6,
+        "file": "pcb/PCB1.epcb2",
+        "line": 16139
+      },
+      "extra": {
+        "track_id": "a556d17f90545516",
+        "actual_width_mm": 0.2032,
+        "required_min_width_mm": 0.3,
+        "current_a": 1.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'VBUS' 走线线宽 0.203mm 小于要求最小线宽 0.300mm（对应载流 1.0A）",
+      "location": {
+        "designator": null,
+        "net_name": "VBUS",
+        "x_mm": 33.274,
+        "y_mm": 52.99964,
+        "x_mil": 1310.0,
+        "y_mil": 2086.6,
+        "file": "pcb/PCB1.epcb2",
+        "line": 16151
+      },
+      "extra": {
+        "track_id": "be5b153aa3e97fa8",
+        "actual_width_mm": 0.2032,
+        "required_min_width_mm": 0.3,
+        "current_a": 1.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C6' 压到焊盘 C5:1",
+      "location": {
+        "designator": "C6",
+        "net_name": "GND",
+        "x_mm": 68.43588,
+        "y_mm": 41.283077,
+        "x_mil": 2694.326,
+        "y_mil": 1625.318,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3042
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C6",
+        "pad_id": "aeb301bde3f4c59b:e15"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C8' 压到焊盘 C7:1",
+      "location": {
+        "designator": "C8",
+        "net_name": "GND",
+        "x_mm": 68.43588,
+        "y_mm": 37.483085,
+        "x_mil": 2694.326,
+        "y_mil": 1475.712,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3054
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C8",
+        "pad_id": "dbef73dbbf3e3ea9:e15"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C11' 压到焊盘 R1:2",
+      "location": {
+        "designator": "C11",
+        "net_name": "GND",
+        "x_mm": 37.635891,
+        "y_mm": 60.48309,
+        "x_mil": 1481.728,
+        "y_mil": 2381.224,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3072
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C11",
+        "pad_id": "b6eca087b3288075:e7"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C13' 压到焊盘 U2:10",
+      "location": {
+        "designator": "C13",
+        "net_name": null,
+        "x_mm": 47.635897,
+        "y_mm": 54.483076,
+        "x_mil": 1875.429,
+        "y_mil": 2145.003,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3084
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C13",
+        "pad_id": "a0afb16ff26f941b:e50"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C14' 压到焊盘 U5:5",
+      "location": {
+        "designator": "C14",
+        "net_name": "HSPI_MOSI",
+        "x_mm": 77.935887,
+        "y_mm": 61.483088,
+        "x_mil": 3068.342,
+        "y_mil": 2420.594,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3090
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C14",
+        "pad_id": "24e28f1df12b0198:e12"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C16' 压到焊盘 C15:2",
+      "location": {
+        "designator": "C16",
+        "net_name": "3V3",
+        "x_mm": 75.683085,
+        "y_mm": 49.564112,
+        "x_mil": 2979.649,
+        "y_mil": 1951.343,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3102
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C16",
+        "pad_id": "5de754d012916818:e14"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C18' 压到焊盘 U6:5",
+      "location": {
+        "designator": "C18",
+        "net_name": null,
+        "x_mm": 80.883074,
+        "y_mm": 37.564111,
+        "x_mil": 3184.373,
+        "y_mil": 1478.902,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3114
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C18",
+        "pad_id": "23800752023a5cb7:e34"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'D5' 压到焊盘 C7:1",
+      "location": {
+        "designator": "D5",
+        "net_name": "GND",
+        "x_mm": 65.635378,
+        "y_mm": 36.9586,
+        "x_mil": 2584.07,
+        "y_mil": 1455.063,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3151
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "D5",
+        "pad_id": "dbef73dbbf3e3ea9:e15"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'J3' 超出 PCB 板框边界",
+      "location": {
+        "designator": "J3",
+        "net_name": null,
+        "x_mm": 72.372982,
+        "y_mm": 72.853906,
+        "x_mil": 2849.33,
+        "y_mil": 2868.264,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3192
+      },
+      "extra": {
+        "issue": "silk_out_of_board",
+        "silk_text": "J3"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R5' 压到焊盘 U2:14",
+      "location": {
+        "designator": "R5",
+        "net_name": "RTS",
+        "x_mm": 47.736201,
+        "y_mm": 59.338718,
+        "x_mil": 1879.378,
+        "y_mil": 2336.17,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3269
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R5",
+        "pad_id": "a0afb16ff26f941b:e46"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R11' 压到焊盘 U5:2",
+      "location": {
+        "designator": "R11",
+        "net_name": "HSPI_MISO",
+        "x_mm": 73.938714,
+        "y_mm": 54.663797,
+        "x_mil": 2910.973,
+        "y_mil": 2152.118,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3305
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R11",
+        "pad_id": "24e28f1df12b0198:e6"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'SW1' 超出 PCB 板框边界",
+      "location": {
+        "designator": "SW1",
+        "net_name": null,
+        "x_mm": 44.149975,
+        "y_mm": 25.772059,
+        "x_mil": 1738.188,
+        "y_mil": 1014.648,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3334
+      },
+      "extra": {
+        "issue": "silk_out_of_board",
+        "silk_text": "SW1"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'U1' 超出 PCB 板框边界",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 48.820959,
+        "y_mm": 73.53046,
+        "x_mil": 1922.085,
+        "y_mil": 2894.9,
+        "file": "pcb/PCB1.epcb2",
+        "line": 3441
+      },
+      "extra": {
+        "issue": "silk_out_of_board",
+        "silk_text": "U1"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R7' 压到焊盘 U3:2",
+      "location": {
+        "designator": "R7",
+        "net_name": "PROG",
+        "x_mm": 34.938716,
+        "y_mm": 36.163809,
+        "x_mil": 1375.54,
+        "y_mil": 1423.772,
+        "file": "pcb/PCB1.epcb2",
+        "line": 12364
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R7",
+        "pad_id": "7e524fb44d047591:e12"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'U7' 压到焊盘 C1:1",
+      "location": {
+        "designator": "U7",
+        "net_name": "GND",
+        "x_mm": 35.031616,
+        "y_mm": 57.21209,
+        "x_mil": 1379.1975,
+        "y_mil": 2252.4445,
+        "file": "pcb/PCB1.epcb2",
+        "line": 12399
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "U7",
+        "pad_id": "3502b48c274aa9b8:e15"
+      }
+    }
+  ],
+  "coverage": {
+    "schema_version": "eprj3-doctor.coverage/v1",
+    "documents_discovered": 253,
+    "documents_parsed": 253,
+    "records_encountered": 24055,
+    "records_recognized": 24055,
+    "unknown_record_types": {},
+    "head_parse_error_records": 0,
+    "payload_parse_error_records": 0,
+    "malformed_record_lines": 0,
+    "unsupported_native_variant_records": 0,
+    "malformed_payload_records": 0,
+    "parse_error_records": 0,
+    "deleted_records": 11536,
+    "overridden_records": 0,
+    "parse_warnings_count": 0,
+    "skipped_objects_count": 0,
+    "skipped_objects": [],
+    "rules": {
+      "unconnected_net_or_pin": {
+        "rule_id": "E001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 536
+      },
+      "duplicate_or_missing_designator": {
+        "rule_id": "E002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 122
+      },
+      "missing_footprint": {
+        "rule_id": "E003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 122
+      },
+      "silkscreen_clearance": {
+        "rule_id": "W001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 61
+      },
+      "track_width_current": {
+        "rule_id": "E004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1017
+      },
+      "bom_and_lcsc_part": {
+        "rule_id": "W002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 61
+      },
+      "sch_pcb_consistency": {
+        "rule_id": "E005",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 122
+      },
+      "board_outline_missing": {
+        "rule_id": "W003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1
+      },
+      "clearance": {
+        "rule_id": "E006",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1017,
+        "scope_note": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+        "full_drc_equivalent": false
+      },
+      "annular_ring": {
+        "rule_id": "W004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 157,
+        "scope_note": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
+        "full_drc_equivalent": false
+      },
+      "testpoint_coverage": {
+        "rule_id": "W005",
+        "status": "disabled",
+        "reason": "配置关闭（enabled=false）",
+        "objects_checked": 0
+      }
+    },
+    "rule_indeterminate_objects_count": 0,
+    "coverage_status": "FULL",
+    "board_association_unknown": [],
+    "effective_config": {
+      "profile": null,
+      "sources": [
+        "default",
+        "config:<REPO>\\benchmarks\\official-drc-vs-doctor\\raw\\esp32-music-player\\doctor-config.json"
+      ],
+      "sha256": "71fa795f31081c3cb18263646cfd77f9b06a07a7c0ee16945bf058a31e19e224",
+      "disabled_rules": [
+        "testpoint_coverage"
+      ]
+    }
+  }
+}

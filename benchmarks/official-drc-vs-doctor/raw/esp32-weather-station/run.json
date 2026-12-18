@@ -1,0 +1,49 @@
+{
+  "schema_version": "eprj3-doctor.official-drc-benchmark.run/v1",
+  "case_id": "esp32-weather-station",
+  "fetched_at": "2026-12-18T11:10:41Z",
+  "fetch_status": "fetched_verified",
+  "doctor_python_version": "3.11.9",
+  "doctor_version": "0.3.1",
+  "doctor_git_head": "78a2f7fffc0923c349319c2df0573a4fadcab0c3",
+  "doctor_aligned_config_sha256": "067cfb20112764b5fe62538c9ebe92f63520f3fcd2b0793ebe39d028d38f1c81",
+  "doctor_aligned": {
+    "valid": true,
+    "returncode": 1,
+    "error": null,
+    "duration_ms": 330,
+    "stderr_head": "",
+    "stdout_head": null
+  },
+  "doctor_default": {
+    "valid": true,
+    "returncode": 1,
+    "error": null,
+    "duration_ms": 342,
+    "stderr_head": "",
+    "stdout_head": null
+  },
+  "official": {
+    "session_policy": "only benchmark-created session closed with --destroy true; never stop/abort/activate or touch other sessions",
+    "attempts": [
+      {
+        "attempt": 1,
+        "open_ms": 1859,
+        "invoke_ms": 17884,
+        "outer_ok": true,
+        "api_error": null,
+        "ok": true,
+        "result_state": "failed",
+        "usable": true,
+        "session_closed_destroyed": true
+      }
+    ],
+    "usable_by_semantics": true,
+    "error": null
+  },
+  "doctor_aligned_config_path": "doctor-config.json",
+  "doctor_aligned_threshold_mm": 0.127,
+  "official_effective_track_track_raw": 5.0,
+  "official_effective_track_track_unit": "mil",
+  "official_config_name": "自定义配置"
+}

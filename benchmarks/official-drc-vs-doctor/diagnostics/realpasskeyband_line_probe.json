@@ -1,0 +1,104 @@
+{
+  "schema_version": "eprj3-doctor.official-drc-benchmark.diagnostic-line-probe/v1",
+  "case_id": "realpasskeyband",
+  "method": "一次性副本上用官方客户端 open --headless true，openDocument/waitForDocumentReady/activateDocument 后调用 eda.pcb_PrimitiveLine.get(id) 读取候选 LINE 的 net/layer/端点/线宽；只读取，不改工程。",
+  "returned_items": [
+    {
+      "id": "2c4f15ad571c2020",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "$1N75",
+        "layer": 1,
+        "startX": 444.8621,
+        "startY": -287.3268,
+        "endX": 444.8621,
+        "endY": -244.1686,
+        "lineWidth": 5.9055,
+        "primitiveLock": false,
+        "primitiveId": "2c4f15ad571c2020"
+      }
+    },
+    {
+      "id": "976ac040049e9aa7",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "$1N86",
+        "layer": 1,
+        "startX": 468.7626,
+        "startY": -293.0206,
+        "endX": 454.7722,
+        "endY": -279.0302,
+        "lineWidth": 5.9055,
+        "primitiveLock": false,
+        "primitiveId": "976ac040049e9aa7"
+      }
+    },
+    {
+      "id": "fd5e4b91bda9abac",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "$1N74",
+        "layer": 1,
+        "startX": 466.3067,
+        "startY": -208.69329999999997,
+        "endX": 431.678,
+        "endY": -243.322,
+        "lineWidth": 5.9055,
+        "primitiveLock": false,
+        "primitiveId": "fd5e4b91bda9abac"
+      }
+    },
+    {
+      "id": "b453f2e6327ed9b0",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "$1N75",
+        "layer": 1,
+        "startX": 444.8621,
+        "startY": -244.1686,
+        "endX": 476.2279,
+        "endY": -212.8028,
+        "lineWidth": 5.9055,
+        "primitiveLock": false,
+        "primitiveId": "b453f2e6327ed9b0"
+      }
+    },
+    {
+      "id": "899d83841ca8e4a3",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "T_TX",
+        "layer": 2,
+        "startX": 174.7488,
+        "startY": -366.2204,
+        "endX": 20.0788,
+        "endY": -520.8905,
+        "lineWidth": 5.9055,
+        "primitiveLock": false,
+        "primitiveId": "899d83841ca8e4a3"
+      }
+    },
+    {
+      "id": "9cad363dea823f4d",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "T_RX",
+        "layer": 2,
+        "startX": 132.9402,
+        "startY": -422.0598,
+        "endX": 40,
+        "endY": -515,
+        "lineWidth": 5.9055,
+        "primitiveLock": false,
+        "primitiveId": "9cad363dea823f4d"
+      }
+    }
+  ],
+  "note": "这些官方运行时 LINE 对象与 Doctor E006 候选 ID 一致，官方 get 返回的网络名为不同网络；官方 DRC 完整结果为 failed 但仅 Netlist Error / Import Changes，无 Safe Spacing Track↔Track。对应候选距离均在官方阈值 0.10199878mm 附近 0.001mm 带内，裁为阈值/数值边界差异。"
+}

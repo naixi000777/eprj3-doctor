@@ -39,7 +39,7 @@ def _force_utf8_stdio() -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="eprj3-doctor",
-        description="离线解析嘉立创 EDA 专业版 .eprj3 工程并输出体检报告。",
+        description="面向嘉立创 EDA 专业版 .eprj3 工程的声明式验收、语义基线回归与离线检查。",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
 

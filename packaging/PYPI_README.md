@@ -1,118 +1,95 @@
 # EPRJ3 Doctor
 
-EPRJ3 Doctor（命令 `eprj3-doctor`，本地工作台名称 EPRJ3 Doctor Studio）是面向嘉立创 EDA 专业版 `.eprj3` 工程的离线硬件设计检查工具。它把规则体检、声明式设计测试和改版回归施加到工程快照上，由确定性引擎给出可复核的结论，供工程师、CI 流水线和 AI Agent 使用。
+**把“不能改坏什么”写成可执行测试，让每次改板都有可回归的验收依据。**
+
+EPRJ3 Doctor（命令 `eprj3-doctor`，本地工作台 EPRJ3 Doctor Studio）是面向嘉立创 EDA 专业版 `.eprj3` 工程的独立开源验收工具。它把项目特有的设计意图——连接器位置、关键焊盘网络、线宽、封装、非预期删除等——写成声明式 JSON 测试，以语义基线和改版回归给出确定性结论。底层有限规则也可单独检查，但产品重点是**可执行的设计意图与回归门禁**，不以规则数量或几何引擎覆盖为主打。
+
+当前主产品版本为 v0.3.1（未签名预发行）；核心运行时使用 Python 标准库，不需要模型 API Key 或联网。
 
 ## 主要能力
 
-- **离线工程体检**：`check` 对 `.eprj3` 工程执行 8 项确定性检查，支持 text、json、json-compact、markdown 输出，可选 `jlcpcb-standard`、`jlcpcb-precision`、`prototype-relaxed` 工艺配置档及自定义配置文件。
-- **声明式硬件设计测试**：用 JSON 规格声明要验证的设计意图；支持器件存在性/数量/标称值、属性、封装、位置、板框、网络、线宽、走线长度、过孔数量变化、删除检查、规则告警增量、跨文档一致性、采购身份与受管物料快照等 18 种断言。
-- **改版回归与修复验收**：`baseline` 保存工程语义基线，`test` 对修改后的工程执行声明式测试，`regression` 对修改前后工程做回归比较；可导出单文件 HTML 报告。`apply-fix` 仅执行受支持的 `safe` 修复动作，支持输出副本、就地修改前备份与 `--dry-run`。
-- **明确区分不确定性与失败**：结果使用 PASS、FAIL、INCONCLUSIVE、ERROR、SKIP。证据不足、身份歧义、输入或基线完整性不成立时不会被当作 PASS。
-- **多种本地接口**：提供 CLI、MCP stdio 服务与 EPRJ3 Doctor Studio 本地浏览器工作台。MCP 向 AI 宿主提供只读的解析、体检、设计测试、修复建议与复核工具；Studio 支持工程对照、失败定位、约束锁定和报告查看。
-- **可选 AI 诊断解读**：`check --ai-report` 在静态体检后把报告交给已配置的 OpenAI 兼容服务生成说明。静态规则与测试结论不依赖模型，可选 AI 解读默认关闭。
+- **声明式硬件设计测试**：`test` 按 JSON 规格执行 18 种确定性断言，覆盖器件存在/数量/标称值、属性、封装、位置、板框、焊盘网络、指定网络线宽与长度、过孔变化、非预期删除、新增 finding、跨文档一致性、采购身份与受管物料快照等。`spec init` 只给起点，按真实意图编辑并评审。
+- **基线、改版回归与明确的不确定性**：`baseline create` 冻结对象身份、位置、网络、走线、板框、finding 指纹与有效配置；`regression` 对改版前后逐条执行测试。结果为 `PASS / FAIL / INCONCLUSIVE / ERROR / SKIP`：输入不足、规则未执行、配置改变不会冒充通过，`--strict` 可供 CI 硬门禁。
+- **底层离线规则与定位**：`check` 在快照上执行有限确定性检查，支持 text、json、markdown，以及 `jlcpcb-standard`、`jlcpcb-precision`、`prototype-relaxed` 预设。结果给规则、位号、坐标、文件与行号；它是 `no_new_findings` 等断言的执行层。
+- **受约束的修复实验与多种入口**：`apply-fix` 仅执行窄范围 `safe` 动作，强制副本或就地备份并可复验；项目的 CLI、MCP stdio 与本地 Studio 工作台可查看工程、约束、失败定位和报告。Studio 是本地工具，不应直接暴露公网。
+- **可选 AI 解读，不参与判定**：`check --ai-report` 可把已生成的静态报告交给用户配置的 OpenAI 兼容服务解释；核心检查和测试不依赖模型，模型输出不改写 PASS/FAIL。
 
 ## 安装
 
-需要 Python 3.10 或更高版本，以及 pip。核心运行时仅使用 Python 标准库，没有必装的第三方运行时依赖。
-
-从 PyPI 安装：
+要求 Python 3.10+。从 PyPI 安装：
 
 ```console
 python -m pip install eprj3-doctor
 ```
 
-从源码安装：
+从源码安装并运行随仓库分发的声明式验收样例：
 
 ```console
-git clone https://github.com/naixi000777/eprj3-doctor.git
+git clone --depth 1 https://github.com/naixi000777/eprj3-doctor.git
 cd eprj3-doctor
+python -m venv .venv
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# macOS / Linux:     . .venv/bin/activate
 python -m pip install .
-```
-
-源码构建需要 `setuptools>=68.0`。安装后可用以下命令确认入口：
-
-```console
+python scripts/demo_declarative.py
 eprj3-doctor --version
-eprj3-doctor --help
 ```
 
-Windows x64 便携版、源码归档及其他发行资产由项目发布页单独提供，不属于 pip 安装内容。
+源码构建需要 `setuptools>=68.0`。Windows x64 便携版、源码归档、扩展附件与校验和由 GitHub 发布页单独提供。
 
 ## 基本用法
 
-以下命令在仓库根目录或已安装环境中执行，`PROJECT_DIR`、`BEFORE_DIR`、`AFTER_DIR` 分别指向工程目录或 `.eprj3` 索引文件。
+以下在仓库根目录或已安装环境中执行，路径使用跨平台正斜杠；`PROJECT_DIR`、`BEFORE_DIR`、`AFTER_DIR` 指向工程目录或 `.eprj3` 索引。
 
-### 体检与报告
+### 声明式验收与基线回归
+
+```console
+eprj3-doctor baseline create PROJECT_DIR -o acceptance/baseline.json
+eprj3-doctor spec init PROJECT_DIR -o acceptance/design-tests.json --baseline acceptance/baseline.json --designator J1 --lock position --lock no_delete
+# 按项目真实设计意图审阅/编辑 design-tests.json
+eprj3-doctor spec validate acceptance/design-tests.json
+eprj3-doctor test AFTER_DIR --spec acceptance/design-tests.json --strict -f json
+eprj3-doctor regression BEFORE_DIR AFTER_DIR --spec acceptance/design-tests.json --strict -f json
+```
+
+退出码：`0` PASS；`1` FAIL（`--strict` 下 INCONCLUSIVE/ERROR 也阻断为 1）；`2` 规格或用法错误；非 strict 下无 FAIL 但存在 INCONCLUSIVE/ERROR 为 `3`。自动化应同时看退出码、汇总状态与依赖规则状态。CI 可用 `--expect-sha256` / `--expect-full-sha256` 在规格与基线之外独立锚定预期摘要。
+
+可运行的样例、精确断言和失败信息见 [声明式验收与基线回归](https://github.com/naixi000777/eprj3-doctor/blob/main/docs/DECLARATIVE_ACCEPTANCE.md)；完整契约见 [设计测试规范](https://github.com/naixi000777/eprj3-doctor/blob/main/docs/DESIGN_TEST_SPEC.md)。官方 CLI 与本工具的真实闭环及制造导出证据见 [OFFICIAL_CLI_LOOP.md](https://github.com/naixi000777/eprj3-doctor/blob/main/docs/OFFICIAL_CLI_LOOP.md)；公开工程上的官方 DRC 对照见 [OFFICIAL_DRC_BENCHMARK.md](https://github.com/naixi000777/eprj3-doctor/blob/main/docs/OFFICIAL_DRC_BENCHMARK.md)。
+
+### 底层检查、报告与工作台
 
 ```console
 eprj3-doctor check PROJECT_DIR
 eprj3-doctor check PROJECT_DIR --format json --json-out report.json
 eprj3-doctor check PROJECT_DIR --format markdown --md-out report.md
-```
-
-查看有效配置与规则状态，或生成脱敏诊断包：
-
-```console
-eprj3-doctor check PROJECT_DIR --show-effective-config
-eprj3-doctor check PROJECT_DIR --diagnostic-bundle diagnostic.zip
-```
-
-### 基线、声明式测试与回归
-
-```console
-eprj3-doctor baseline create PROJECT_DIR -o baseline.json
-eprj3-doctor spec init PROJECT_DIR -o design-tests.json --baseline baseline.json
-eprj3-doctor spec validate design-tests.json
-eprj3-doctor test AFTER_DIR --spec design-tests.json --baseline baseline.json
-eprj3-doctor regression BEFORE_DIR AFTER_DIR --spec design-tests.json --baseline baseline.json
-```
-
-在 CI 中，可通过独立于被测文件的预期摘要加强基线绑定：
-
-```console
-eprj3-doctor test AFTER_DIR --spec design-tests.json --baseline baseline.json --expect-sha256 EXPECT_SHA256
-eprj3-doctor regression BEFORE_DIR AFTER_DIR --spec design-tests.json --baseline baseline.json --expect-full-sha256 EXPECT_FULL_SHA256
-```
-
-`test` 与 `regression` 的退出码为：0 表示 PASS；1 表示 FAIL（`--strict` 下 INCONCLUSIVE/ERROR 也按失败处理）；2 表示规格或用法错误；3 表示没有 FAIL，但存在 INCONCLUSIVE 或 ERROR。自动化流程应同时检查退出码和报告状态，不应把非 PASS 当作通过。
-
-### 本地工作台与 MCP
-
-```console
-eprj3-doctor studio PROJECT_DIR
-eprj3-doctor studio PROJECT_DIR --compare AFTER_DIR --spec design-tests.json --baseline baseline.json
+eprj3-doctor studio PROJECT_DIR --compare AFTER_DIR --spec acceptance/design-tests.json --baseline acceptance/baseline.json
 eprj3-doctor mcp
 ```
 
-Studio 默认只绑定 `127.0.0.1` 并校验回环 Host 与浏览器同源请求。`mcp` 使用标准输入/输出与 MCP 宿主通信。
-
 ## 兼容性
 
-- **Python**：要求 Python 3.10 及以上。核心运行时与打包元数据不使用第三方运行时依赖。
-- **输入格式**：面向已验证的嘉立创 EDA 专业版 V3 文件夹式 `.eprj3` 工程，可传入工程目录或 `.eprj3` 索引文件。云端工程、2.x 格式、加密变体及其他未经验证的格式不在支持范围。
-- **离线能力**：`check`、`test`、`regression` 与派生报告不需要 EDA 客户端、模型 API Key 或联网。`validate` 使用官方 `validate-source.js` 时的 Node.js 与校验器需由用户环境另行提供。
-- **模型与物料快照**：AI 解读只使用用户显式配置的 OpenAI 兼容端点；受管物料规格在本地快照内核对，不联网查询元器件数据库。
-- **发行资产**：PyPI wheel 提供 Python 包、CLI 和 Studio 本地资源；Windows 便携式 EXE 由项目发布页单独构建和分发。EDA 扩展的客户端兼容范围以其随附声明为准。
+- **Python**：3.10 及以上；核心运行时与打包元数据不使用第三方运行时依赖。
+- **输入格式**：面向已验证的嘉立创 EDA 专业版 V3 文件夹式 `.eprj3`；云端、2.x、加密或未验证变体存在明确边界，遇缺失字段/歧义/未知量纲等不猜测通过。
+- **离线**：`check`、`baseline`、`spec`、`test`、`regression` 与派生报告不需要 EDA 客户端、模型 API Key 或联网；真实编辑与制造导出需对应官方客户端，且只按实测版本作限定声明。
+- **发行资产**：PyPI wheel 提供 Python 包、CLI 和 Studio 本地资源；Windows 便携式 EXE 与扩展由 GitHub 发布页单独提供，各自版本线与证据范围分别说明。
 
 ## 安全边界与已知限制
 
-- 本工具是设计检查与回归辅助工具。有限规则体检和离线 DFM 检查不代替投板前的完整官方 DRC、完整电气规则验证、电路仿真、实物测试或生产签核，也不保证设计本身正确或可制造。
-- 输入数据、解析结果与检查能力存在覆盖边界。遇到缺失字段、歧义器件/焊盘、曲线板框、未知量纲、无走线或其他证据不足情形时，结果可能为 INCONCLUSIVE、ERROR 或 SKIP；这些状态均不表示通过。
-- 基线、设计规格与外部预期摘要共同构成验收信任链。仅依赖与被测文件放在同一目录的基线或规格，不足以抵御配套文件被同时替换；需要独立可信锚时，应把预期的 SHA256 摘要保存在流水线或带外受信位置，并通过 `--expect-sha256` / `--expect-full-sha256` 校验。配置变化、规则关闭和被篡改的输入可能使相关断言降级为 INCONCLUSIVE 或 ERROR，应以报告中的状态与原因字段为准。
-- `apply-fix` 的设计范围是受约束的修复动作，不是任意工程改写器。执行前可使用 `--dry-run` 评估；就地修改时保留备份，优先输出到副本，并由人工复核差异后再采用。
-- 可选 AI 解读可能把静态报告中的工程、器件、网络与告警信息发送到用户配置的服务端点。启用前应确认数据范围、服务位置与保密要求；AI 输出是建议文本，不会改写确定性结论，也不替代独立复核。
-- Studio 是本地工具，不应直接暴露到公网或不可信网络。诊断包、报告与导出文件在对外共享前仍应按实际内容审查。
+- **不是完整签核**：有限规则 `FULL` 只表示输入被完整识别，不代表电气正确、完整官方 DRC/DFM、仿真或可制造；投板前仍应进行适用的官方检查、实物与工艺确认。
+- **基线是信任锚**：规格、基线与独立预期摘要共同构成验收链。只依赖同目录文件无法抵御配套同时被换；应把预期摘要固定在受信流水线中。规则关闭、配置变化或摘要不符可能得到 INCONCLUSIVE/ERROR，不应手动删测试或重绑摘要换绿；有意变更设计应先评审意图与影响，再更新基线。
+- **修复范围窄**：`apply-fix` 不是任意改写器；优先输出副本，就地须备份并人工复核差异。官方 CLI 的真实修改流程使用官方 API，不冒称自动修复覆盖所有意图。
+- **AI 只解释**：启用可选模型会把报告中的工程信息发送到用户配置的服务，应先核对数据范围。不同模型质量有差异，核心事实通过不等于扩展建议全部严谨。
+- **共享证据审查**：诊断包、报告与导出物在公开前仍应按实际内容复核。
 
 ## 项目链接
 
-- 源码仓库与说明：<https://github.com/naixi000777/eprj3-doctor>
+- 源码、示例与实测证据：<https://github.com/naixi000777/eprj3-doctor>
+- 官方 CLI 真实闭环：<https://github.com/naixi000777/eprj3-doctor/blob/main/docs/OFFICIAL_CLI_LOOP.md>
+- 公开工程官方 DRC 对照：<https://github.com/naixi000777/eprj3-doctor/blob/main/docs/OFFICIAL_DRC_BENCHMARK.md>
 - 设计测试规范：<https://github.com/naixi000777/eprj3-doctor/blob/main/docs/DESIGN_TEST_SPEC.md>
-- 问题反馈：<https://github.com/naixi000777/eprj3-doctor/issues>
+- 问题与兼容性反馈：<https://github.com/naixi000777/eprj3-doctor/issues>
 - 发行版本与资产：<https://github.com/naixi000777/eprj3-doctor/releases>
-- Windows 构建说明：<https://github.com/naixi000777/eprj3-doctor/blob/main/packaging/windows/README.md>
 
 ## 许可证
 
-eprj3-doctor 自有代码采用 MIT License，Copyright (c) 2026 eprj3-doctor contributors。完整条款见仓库中的 [LICENSE](https://github.com/naixi000777/eprj3-doctor/blob/main/LICENSE)。
-
-第三方组件、样例或扩展遵循各自随附的许可证、NOTICE 与来源声明，详见 [THIRD_PARTY_NOTICES.md](https://github.com/naixi000777/eprj3-doctor/blob/main/THIRD_PARTY_NOTICES.md)。
+eprj3-doctor 自有代码采用 MIT License，Copyright (c) 2026 eprj3-doctor contributors。完整条款及第三方声明见仓库中的 LICENSE 与 THIRD_PARTY_NOTICES.md。

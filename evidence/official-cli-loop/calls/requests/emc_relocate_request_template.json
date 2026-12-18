@@ -1,0 +1,17 @@
+{
+  "purpose": "Relocate visible top-silkscreen reference designators clear of exposed pads; keep all X anchors and component placements unchanged.",
+  "moves": [
+    {"designator": "CN1", "primitiveId": "73a7fc465886a9eb5590689449c24b01", "fromYMil": 1100, "toYMil": 1150},
+    {"designator": "D1", "primitiveId": "24b10b39e277fc10e18", "fromYMil": 960, "toYMil": 1010},
+    {"designator": "R1", "primitiveId": "e69f8c41a872e854e16", "fromYMil": 1100, "toYMil": 1150},
+    {"designator": "R2", "primitiveId": "a8e37c30f3ab53bfe16", "fromYMil": 1100, "toYMil": 1150},
+    {"designator": "C1", "primitiveId": "0d0134fa7153702ee18", "fromYMil": 1100, "toYMil": 1150},
+    {"designator": "C4", "primitiveId": "5503a4d5c49990d5e18", "fromYMil": 775, "toYMil": 820},
+    {"designator": "X1", "primitiveId": "3e166d2d0e21eadc01f0579d7e6e12e0", "fromYMil": 700, "toYMil": 750},
+    {"designator": "C2", "primitiveId": "573af871527528b8e18", "fromYMil": 520, "toYMil": 560},
+    {"designator": "C3", "primitiveId": "0376939398a3501ae18", "fromYMil": 520, "toYMil": 560},
+    {"designator": "R3", "primitiveId": "657f6bd02ef69b09e16", "fromYMil": 960, "toYMil": 1000},
+    {"designator": "CN2", "primitiveId": "b093793896b20bed5590689449c24b01", "fromYMil": 960, "toYMil": 1020},
+    {"designator": "D2", "primitiveId": "ede0575bfed8a2bfe18", "fromYMil": 1160, "toYMil": 1210}
+  ]
+}

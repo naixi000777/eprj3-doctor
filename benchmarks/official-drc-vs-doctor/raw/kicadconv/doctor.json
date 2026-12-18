@@ -1,0 +1,1533 @@
+{
+  "schema_version": "eprj3-doctor.report/v1",
+  "project": {
+    "name": "easyeda-eprj3-project",
+    "format": "folder",
+    "root_dir": "<WORK_ROOT>\\cases\\kicadconv\\project",
+    "index_file": "<WORK_ROOT>\\cases\\kicadconv\\project\\easyeda-eprj3-project.eprj3",
+    "files": {
+      "sch_pages": [
+        "sch\\CBB1\\P1.esch2",
+        "sch\\Schematic1\\P1.esch2",
+        "sch\\Schematic1\\P2.esch2"
+      ],
+      "sch_configs": [
+        "sch\\CBB1\\CBB1.ecfg",
+        "sch\\Schematic1\\Schematic1.ecfg"
+      ],
+      "sch_variants": [],
+      "pcbs": [
+        "pcb\\CBB1.epcb2",
+        "pcb\\PCB1.epcb2"
+      ],
+      "panels": [
+        "panel\\Panel1.epan2"
+      ]
+    }
+  },
+  "summary": {
+    "total_findings": 51,
+    "error": 33,
+    "warning": 18,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "error": 33,
+      "warning": 18
+    },
+    "by_rule": {
+      "unconnected_net_or_pin": 10,
+      "duplicate_or_missing_designator": 4,
+      "missing_footprint": 6,
+      "track_width_current": 6,
+      "sch_pcb_consistency": 7,
+      "bom_and_lcsc_part": 17,
+      "board_outline_missing": 1
+    },
+    "passed": false
+  },
+  "bom": [
+    {
+      "device_title": "CAP_0603",
+      "value": "100nF",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "935155de1d182b60",
+      "quantity": 2,
+      "designators": [
+        "C1",
+        "C2"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CAP_0603",
+      "value": "100nF",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "17a7b63e1010bd4e",
+      "quantity": 2,
+      "designators": [
+        "C1",
+        "C2"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "C_Ele_SMD_3x5.4mm",
+      "value": "10uF",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "f4f0d55db0fcce38",
+      "quantity": 2,
+      "designators": [
+        "C4",
+        "C3"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "L_0603",
+      "value": "10uH",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "411c078e69a16188",
+      "quantity": 1,
+      "designators": [
+        "L1"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "Netport-IN",
+      "value": "",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": null,
+      "quantity": 2,
+      "designators": [
+        "2c953eea779bfeed",
+        "7a6b7882dcfe2b62"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "Netport-OUT",
+      "value": "",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": null,
+      "quantity": 2,
+      "designators": [
+        "e6dea7a2123c7f2b",
+        "3b3e2bde2cb32c46"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "Res_0603",
+      "value": "10K",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "ec016a2a4b3aa756",
+      "quantity": 4,
+      "designators": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "复用模块",
+      "value": "",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": null,
+      "quantity": 2,
+      "designators": [
+        "CBB1",
+        "CBB2"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "单端网络 '$C1_2' 在 PCB 中仅连接 1 个焊盘",
+      "location": {
+        "designator": "C1",
+        "net_name": "$C1_2",
+        "x_mm": 7.681976,
+        "y_mm": -7.112,
+        "x_mil": 302.44,
+        "y_mil": -280.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 304
+      },
+      "extra": {
+        "pad_count": 1,
+        "pad_id": "b707c99cb6754199:e14",
+        "board_scope": "2e2dcab1266cc0ae",
+        "board_uuid": "5704c374b3c25820",
+        "pcb_uuid": "2e2dcab1266cc0ae"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "单端网络 '$C2_2' 在 PCB 中仅连接 1 个焊盘",
+      "location": {
+        "designator": "C2",
+        "net_name": "$C2_2",
+        "x_mm": 2.232533,
+        "y_mm": -14.355978,
+        "x_mil": 87.895,
+        "y_mil": -565.196,
+        "file": "pcb/PCB1.epcb2",
+        "line": 310
+      },
+      "extra": {
+        "pad_count": 1,
+        "pad_id": "d1373b02813f5535:e14",
+        "board_scope": "2e2dcab1266cc0ae",
+        "board_uuid": "5704c374b3c25820",
+        "pcb_uuid": "2e2dcab1266cc0ae"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 R1:2 未分配网络",
+      "location": {
+        "designator": "R1",
+        "net_name": null,
+        "x_mm": 1.143,
+        "y_mm": -9.389364,
+        "x_mil": 45.0,
+        "y_mil": -369.66,
+        "file": "pcb/PCB1.epcb2",
+        "line": 316
+      },
+      "extra": {
+        "pad_id": "b5e3acf1fd2c3d86:e7",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 R1:1 未分配网络",
+      "location": {
+        "designator": "R1",
+        "net_name": null,
+        "x_mm": 1.143,
+        "y_mm": -7.882636,
+        "x_mil": 45.0,
+        "y_mil": -310.34,
+        "file": "pcb/PCB1.epcb2",
+        "line": 316
+      },
+      "extra": {
+        "pad_id": "b5e3acf1fd2c3d86:e8",
+        "pad_num": "1"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 R2:2 未分配网络",
+      "location": {
+        "designator": "R2",
+        "net_name": null,
+        "x_mm": 6.595364,
+        "y_mm": -11.176,
+        "x_mil": 259.66,
+        "y_mil": -440.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 322
+      },
+      "extra": {
+        "pad_id": "c69a4e4b47817181:e7",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 R2:1 未分配网络",
+      "location": {
+        "designator": "R2",
+        "net_name": null,
+        "x_mm": 5.088636,
+        "y_mm": -11.176,
+        "x_mil": 200.34,
+        "y_mil": -440.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 322
+      },
+      "extra": {
+        "pad_id": "c69a4e4b47817181:e8",
+        "pad_num": "1"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 R3:2 未分配网络",
+      "location": {
+        "designator": "R3",
+        "net_name": null,
+        "x_mm": 12.818364,
+        "y_mm": -12.319,
+        "x_mil": 504.66,
+        "y_mil": -485.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 328
+      },
+      "extra": {
+        "pad_id": "c94750012fd72b85:e7",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 R3:1 未分配网络",
+      "location": {
+        "designator": "R3",
+        "net_name": null,
+        "x_mm": 11.311636,
+        "y_mm": -12.319,
+        "x_mil": 445.34,
+        "y_mil": -485.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 328
+      },
+      "extra": {
+        "pad_id": "c94750012fd72b85:e8",
+        "pad_num": "1"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 R4:2 未分配网络",
+      "location": {
+        "designator": "R4",
+        "net_name": null,
+        "x_mm": 7.440447,
+        "y_mm": -15.775229,
+        "x_mil": 292.931,
+        "y_mil": -621.072,
+        "file": "pcb/PCB1.epcb2",
+        "line": 334
+      },
+      "extra": {
+        "pad_id": "b662f9aceeeee033:e7",
+        "pad_num": "2"
+      }
+    },
+    {
+      "rule_id": "E001",
+      "rule_key": "unconnected_net_or_pin",
+      "rule_name": "未连接网络 / 悬空引脚",
+      "severity": "error",
+      "message": "PCB 焊盘 R4:1 未分配网络",
+      "location": {
+        "designator": "R4",
+        "net_name": null,
+        "x_mm": 8.947175,
+        "y_mm": -15.775229,
+        "x_mil": 352.251,
+        "y_mil": -621.072,
+        "file": "pcb/PCB1.epcb2",
+        "line": 334
+      },
+      "extra": {
+        "pad_id": "b662f9aceeeee033:e8",
+        "pad_num": "1"
+      }
+    },
+    {
+      "rule_id": "E002",
+      "rule_key": "duplicate_or_missing_designator",
+      "rule_name": "位号重复 / 缺失",
+      "severity": "error",
+      "message": "原理图器件位号缺失或未编号: ''（页 P1）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 86.36,
+        "y_mm": 142.24,
+        "x_mil": 3400.0,
+        "y_mil": 5600.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 494
+      },
+      "extra": {
+        "scope": "schematic",
+        "component_id": "2c953eea779bfeed"
+      }
+    },
+    {
+      "rule_id": "E002",
+      "rule_key": "duplicate_or_missing_designator",
+      "rule_name": "位号重复 / 缺失",
+      "severity": "error",
+      "message": "原理图器件位号缺失或未编号: ''（页 P1）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 86.36,
+        "y_mm": 132.08,
+        "x_mil": 3400.0,
+        "y_mil": 5200.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 503
+      },
+      "extra": {
+        "scope": "schematic",
+        "component_id": "7a6b7882dcfe2b62"
+      }
+    },
+    {
+      "rule_id": "E002",
+      "rule_key": "duplicate_or_missing_designator",
+      "rule_name": "位号重复 / 缺失",
+      "severity": "error",
+      "message": "原理图器件位号缺失或未编号: ''（页 P1）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 180.34,
+        "y_mm": 142.24,
+        "x_mil": 7100.0,
+        "y_mil": 5600.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 512
+      },
+      "extra": {
+        "scope": "schematic",
+        "component_id": "e6dea7a2123c7f2b"
+      }
+    },
+    {
+      "rule_id": "E002",
+      "rule_key": "duplicate_or_missing_designator",
+      "rule_name": "位号重复 / 缺失",
+      "severity": "error",
+      "message": "原理图器件位号缺失或未编号: ''（页 P1）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 180.34,
+        "y_mm": 132.08,
+        "x_mil": 7100.0,
+        "y_mil": 5200.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 521
+      },
+      "extra": {
+        "scope": "schematic",
+        "component_id": "3b3e2bde2cb32c46"
+      }
+    },
+    {
+      "rule_id": "E003",
+      "rule_key": "missing_footprint",
+      "rule_name": "封装缺失",
+      "severity": "error",
+      "message": "原理图器件 2c953eea779bfeed 封装缺失（Footprint=''）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 86.36,
+        "y_mm": 142.24,
+        "x_mil": 3400.0,
+        "y_mil": 5600.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 494
+      },
+      "extra": {
+        "scope": "schematic",
+        "footprint_uuid": ""
+      }
+    },
+    {
+      "rule_id": "E003",
+      "rule_key": "missing_footprint",
+      "rule_name": "封装缺失",
+      "severity": "error",
+      "message": "原理图器件 7a6b7882dcfe2b62 封装缺失（Footprint=''）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 86.36,
+        "y_mm": 132.08,
+        "x_mil": 3400.0,
+        "y_mil": 5200.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 503
+      },
+      "extra": {
+        "scope": "schematic",
+        "footprint_uuid": ""
+      }
+    },
+    {
+      "rule_id": "E003",
+      "rule_key": "missing_footprint",
+      "rule_name": "封装缺失",
+      "severity": "error",
+      "message": "原理图器件 e6dea7a2123c7f2b 封装缺失（Footprint=''）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 180.34,
+        "y_mm": 142.24,
+        "x_mil": 7100.0,
+        "y_mil": 5600.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 512
+      },
+      "extra": {
+        "scope": "schematic",
+        "footprint_uuid": ""
+      }
+    },
+    {
+      "rule_id": "E003",
+      "rule_key": "missing_footprint",
+      "rule_name": "封装缺失",
+      "severity": "error",
+      "message": "原理图器件 3b3e2bde2cb32c46 封装缺失（Footprint=''）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 180.34,
+        "y_mm": 132.08,
+        "x_mil": 7100.0,
+        "y_mil": 5200.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 521
+      },
+      "extra": {
+        "scope": "schematic",
+        "footprint_uuid": ""
+      }
+    },
+    {
+      "rule_id": "E003",
+      "rule_key": "missing_footprint",
+      "rule_name": "封装缺失",
+      "severity": "error",
+      "message": "原理图器件 CBB1 封装缺失（Footprint=''）",
+      "location": {
+        "designator": "CBB1",
+        "net_name": null,
+        "x_mm": 146.05,
+        "y_mm": 139.7,
+        "x_mil": 5750.0,
+        "y_mil": 5500.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 579
+      },
+      "extra": {
+        "scope": "schematic",
+        "footprint_uuid": ""
+      }
+    },
+    {
+      "rule_id": "E003",
+      "rule_key": "missing_footprint",
+      "rule_name": "封装缺失",
+      "severity": "error",
+      "message": "原理图器件 CBB2 封装缺失（Footprint=''）",
+      "location": {
+        "designator": "CBB2",
+        "net_name": null,
+        "x_mm": 207.01,
+        "y_mm": 139.7,
+        "x_mil": 8150.0,
+        "y_mil": 5500.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 607
+      },
+      "extra": {
+        "scope": "schematic",
+        "footprint_uuid": ""
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'VCC' 走线线宽 0.254mm 小于要求最小线宽 0.300mm（对应载流 1.0A）",
+      "location": {
+        "designator": null,
+        "net_name": "VCC",
+        "x_mm": 1.142997,
+        "y_mm": -9.389341,
+        "x_mil": 44.9999,
+        "y_mil": -369.6591,
+        "file": "pcb/PCB1.epcb2",
+        "line": 362
+      },
+      "extra": {
+        "track_id": "653123ab8956d850",
+        "actual_width_mm": 0.254,
+        "required_min_width_mm": 0.3,
+        "current_a": 1.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'VCC' 走线线宽 0.254mm 小于要求最小线宽 0.300mm（对应载流 1.0A）",
+      "location": {
+        "designator": null,
+        "net_name": "VCC",
+        "x_mm": 2.929628,
+        "y_mm": -11.175972,
+        "x_mil": 115.3397,
+        "y_mil": -439.9989,
+        "file": "pcb/PCB1.epcb2",
+        "line": 363
+      },
+      "extra": {
+        "track_id": "95064808c29f30e2",
+        "actual_width_mm": 0.254,
+        "required_min_width_mm": 0.3,
+        "current_a": 1.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'VCC' 走线线宽 0.254mm 小于要求最小线宽 0.300mm（对应载流 1.0A）",
+      "location": {
+        "designator": null,
+        "net_name": "VCC",
+        "x_mm": 5.088623,
+        "y_mm": -11.175972,
+        "x_mil": 200.3395,
+        "y_mil": -439.9989,
+        "file": "pcb/PCB1.epcb2",
+        "line": 364
+      },
+      "extra": {
+        "track_id": "cec1a3ec6691a1e9",
+        "actual_width_mm": 0.254,
+        "required_min_width_mm": 0.3,
+        "current_a": 1.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'VCC' 走线线宽 0.254mm 小于要求最小线宽 0.300mm（对应载流 1.0A）",
+      "location": {
+        "designator": null,
+        "net_name": "VCC",
+        "x_mm": 5.088623,
+        "y_mm": -11.916888,
+        "x_mil": 200.3395,
+        "y_mil": -469.1688,
+        "file": "pcb/PCB1.epcb2",
+        "line": 365
+      },
+      "extra": {
+        "track_id": "7989163569223f23",
+        "actual_width_mm": 0.254,
+        "required_min_width_mm": 0.3,
+        "current_a": 1.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'VCC' 走线线宽 0.254mm 小于要求最小线宽 0.300mm（对应载流 1.0A）",
+      "location": {
+        "designator": null,
+        "net_name": "VCC",
+        "x_mm": 12.818331,
+        "y_mm": -12.31897,
+        "x_mil": 504.6587,
+        "y_mil": -484.9988,
+        "file": "pcb/PCB1.epcb2",
+        "line": 366
+      },
+      "extra": {
+        "track_id": "f513804fa186c48e",
+        "actual_width_mm": 0.254,
+        "required_min_width_mm": 0.3,
+        "current_a": 1.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E004",
+      "rule_key": "track_width_current",
+      "rule_name": "走线宽度与电流不匹配",
+      "severity": "error",
+      "message": "网络 'VCC' 走线线宽 0.254mm 小于要求最小线宽 0.300mm（对应载流 1.0A）",
+      "location": {
+        "designator": null,
+        "net_name": "VCC",
+        "x_mm": 9.361909,
+        "y_mm": -15.775391,
+        "x_mil": 368.5791,
+        "y_mil": -621.0784,
+        "file": "pcb/PCB1.epcb2",
+        "line": 367
+      },
+      "extra": {
+        "track_id": "a8bc8db18c6292c2",
+        "actual_width_mm": 0.254,
+        "required_min_width_mm": 0.3,
+        "current_a": 1.0,
+        "violation_kind": "width_policy_violation"
+      }
+    },
+    {
+      "rule_id": "E005",
+      "rule_key": "sch_pcb_consistency",
+      "rule_name": "原理图与 PCB 位号不一致",
+      "severity": "error",
+      "message": "原理图器件 C1 未出现在 PCB 中（漏同步或位号不一致）",
+      "location": {
+        "designator": "C1",
+        "net_name": null,
+        "x_mm": 127.0,
+        "y_mm": 142.24,
+        "x_mil": 5000.0,
+        "y_mil": 5600.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 525
+      },
+      "extra": {
+        "scope": "missing_in_pcb",
+        "board": "6445647d6a12617d",
+        "component_id": "af92387ef25a62bb"
+      }
+    },
+    {
+      "rule_id": "E005",
+      "rule_key": "sch_pcb_consistency",
+      "rule_name": "原理图与 PCB 位号不一致",
+      "severity": "error",
+      "message": "原理图器件 C2 未出现在 PCB 中（漏同步或位号不一致）",
+      "location": {
+        "designator": "C2",
+        "net_name": null,
+        "x_mm": 128.27,
+        "y_mm": 132.08,
+        "x_mil": 5050.0,
+        "y_mil": 5200.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 535
+      },
+      "extra": {
+        "scope": "missing_in_pcb",
+        "board": "6445647d6a12617d",
+        "component_id": "11de8256634e9ff9"
+      }
+    },
+    {
+      "rule_id": "E005",
+      "rule_key": "sch_pcb_consistency",
+      "rule_name": "原理图与 PCB 位号不一致",
+      "severity": "error",
+      "message": "原理图器件 C4 未出现在 PCB 中（漏同步或位号不一致）",
+      "location": {
+        "designator": "C4",
+        "net_name": null,
+        "x_mm": 153.67,
+        "y_mm": 135.89,
+        "x_mil": 6050.0,
+        "y_mil": 5350.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 545
+      },
+      "extra": {
+        "scope": "missing_in_pcb",
+        "board": "6445647d6a12617d",
+        "component_id": "6a57dd58b6e2debd"
+      }
+    },
+    {
+      "rule_id": "E005",
+      "rule_key": "sch_pcb_consistency",
+      "rule_name": "原理图与 PCB 位号不一致",
+      "severity": "error",
+      "message": "原理图器件 L1 未出现在 PCB 中（漏同步或位号不一致）",
+      "location": {
+        "designator": "L1",
+        "net_name": null,
+        "x_mm": 102.87,
+        "y_mm": 137.16,
+        "x_mil": 4050.0,
+        "y_mil": 5400.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 555
+      },
+      "extra": {
+        "scope": "missing_in_pcb",
+        "board": "6445647d6a12617d",
+        "component_id": "4dc1f79dfc00d60c"
+      }
+    },
+    {
+      "rule_id": "E005",
+      "rule_key": "sch_pcb_consistency",
+      "rule_name": "原理图与 PCB 位号不一致",
+      "severity": "error",
+      "message": "原理图器件 CBB1 未出现在 PCB 中（漏同步或位号不一致）",
+      "location": {
+        "designator": "CBB1",
+        "net_name": null,
+        "x_mm": 146.05,
+        "y_mm": 139.7,
+        "x_mil": 5750.0,
+        "y_mil": 5500.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 579
+      },
+      "extra": {
+        "scope": "missing_in_pcb",
+        "board": "5704c374b3c25820",
+        "component_id": "ae2a2c3c34f4470d"
+      }
+    },
+    {
+      "rule_id": "E005",
+      "rule_key": "sch_pcb_consistency",
+      "rule_name": "原理图与 PCB 位号不一致",
+      "severity": "error",
+      "message": "原理图器件 C3 未出现在 PCB 中（漏同步或位号不一致）",
+      "location": {
+        "designator": "C3",
+        "net_name": null,
+        "x_mm": 184.15,
+        "y_mm": 143.51,
+        "x_mil": 7250.0,
+        "y_mil": 5650.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 589
+      },
+      "extra": {
+        "scope": "missing_in_pcb",
+        "board": "5704c374b3c25820",
+        "component_id": "8c295659c6c47580"
+      }
+    },
+    {
+      "rule_id": "E005",
+      "rule_key": "sch_pcb_consistency",
+      "rule_name": "原理图与 PCB 位号不一致",
+      "severity": "error",
+      "message": "原理图器件 CBB2 未出现在 PCB 中（漏同步或位号不一致）",
+      "location": {
+        "designator": "CBB2",
+        "net_name": null,
+        "x_mm": 207.01,
+        "y_mm": 139.7,
+        "x_mil": 8150.0,
+        "y_mil": 5500.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 607
+      },
+      "extra": {
+        "scope": "missing_in_pcb",
+        "board": "5704c374b3c25820",
+        "component_id": "406c3a97e741bafc"
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 2c953eea779bfeed（Netport-IN）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 86.36,
+        "y_mm": 142.24,
+        "x_mil": 3400.0,
+        "y_mil": 5600.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 494
+      },
+      "extra": {
+        "device_title": "Netport-IN",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 7a6b7882dcfe2b62（Netport-IN）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 86.36,
+        "y_mm": 132.08,
+        "x_mil": 3400.0,
+        "y_mil": 5200.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 503
+      },
+      "extra": {
+        "device_title": "Netport-IN",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 e6dea7a2123c7f2b（Netport-OUT）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 180.34,
+        "y_mm": 142.24,
+        "x_mil": 7100.0,
+        "y_mil": 5600.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 512
+      },
+      "extra": {
+        "device_title": "Netport-OUT",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 3b3e2bde2cb32c46（Netport-OUT）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": 180.34,
+        "y_mm": 132.08,
+        "x_mil": 7100.0,
+        "y_mil": 5200.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 521
+      },
+      "extra": {
+        "device_title": "Netport-OUT",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 C1（CAP_0603）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "C1",
+        "net_name": null,
+        "x_mm": 127.0,
+        "y_mm": 142.24,
+        "x_mil": 5000.0,
+        "y_mil": 5600.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 525
+      },
+      "extra": {
+        "device_title": "CAP_0603",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 C2（CAP_0603）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "C2",
+        "net_name": null,
+        "x_mm": 128.27,
+        "y_mm": 132.08,
+        "x_mil": 5050.0,
+        "y_mil": 5200.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 535
+      },
+      "extra": {
+        "device_title": "CAP_0603",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 C4（C_Ele_SMD_3x5.4mm）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "C4",
+        "net_name": null,
+        "x_mm": 153.67,
+        "y_mm": 135.89,
+        "x_mil": 6050.0,
+        "y_mil": 5350.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 545
+      },
+      "extra": {
+        "device_title": "C_Ele_SMD_3x5.4mm",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 L1（L_0603）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "L1",
+        "net_name": null,
+        "x_mm": 102.87,
+        "y_mm": 137.16,
+        "x_mil": 4050.0,
+        "y_mil": 5400.0,
+        "file": "sch/CBB1/P1.esch2",
+        "line": 555
+      },
+      "extra": {
+        "device_title": "L_0603",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 R1（Res_0603）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "R1",
+        "net_name": null,
+        "x_mm": 77.47,
+        "y_mm": 142.24,
+        "x_mil": 3050.0,
+        "y_mil": 5600.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 519
+      },
+      "extra": {
+        "device_title": "Res_0603",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 R2（Res_0603）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "R2",
+        "net_name": null,
+        "x_mm": 100.33,
+        "y_mm": 147.32,
+        "x_mil": 3950.0,
+        "y_mil": 5800.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 529
+      },
+      "extra": {
+        "device_title": "Res_0603",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 C1（CAP_0603）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "C1",
+        "net_name": null,
+        "x_mm": 121.92,
+        "y_mm": 142.24,
+        "x_mil": 4800.0,
+        "y_mil": 5600.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 539
+      },
+      "extra": {
+        "device_title": "CAP_0603",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 CBB1（复用模块）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "CBB1",
+        "net_name": null,
+        "x_mm": 146.05,
+        "y_mm": 139.7,
+        "x_mil": 5750.0,
+        "y_mil": 5500.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 579
+      },
+      "extra": {
+        "device_title": "复用模块",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 C3（C_Ele_SMD_3x5.4mm）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "C3",
+        "net_name": null,
+        "x_mm": 184.15,
+        "y_mm": 143.51,
+        "x_mil": 7250.0,
+        "y_mil": 5650.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 589
+      },
+      "extra": {
+        "device_title": "C_Ele_SMD_3x5.4mm",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 CBB2（复用模块）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "CBB2",
+        "net_name": null,
+        "x_mm": 207.01,
+        "y_mm": 139.7,
+        "x_mil": 8150.0,
+        "y_mil": 5500.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 607
+      },
+      "extra": {
+        "device_title": "复用模块",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 R3（Res_0603）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "R3",
+        "net_name": null,
+        "x_mm": 66.04,
+        "y_mm": 120.65,
+        "x_mil": 2600.0,
+        "y_mil": 4750.0,
+        "file": "sch/Schematic1/P2.esch2",
+        "line": 290
+      },
+      "extra": {
+        "device_title": "Res_0603",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 R4（Res_0603）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "R4",
+        "net_name": null,
+        "x_mm": 88.9,
+        "y_mm": 125.73,
+        "x_mil": 3500.0,
+        "y_mil": 4950.0,
+        "file": "sch/Schematic1/P2.esch2",
+        "line": 300
+      },
+      "extra": {
+        "device_title": "Res_0603",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 C2（CAP_0603）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "C2",
+        "net_name": null,
+        "x_mm": 110.49,
+        "y_mm": 120.65,
+        "x_mil": 4350.0,
+        "y_mil": 4750.0,
+        "file": "sch/Schematic1/P2.esch2",
+        "line": 310
+      },
+      "extra": {
+        "device_title": "CAP_0603",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W003",
+      "rule_key": "board_outline_missing",
+      "rule_name": "PCB 板框缺失",
+      "severity": "warning",
+      "message": "PCB 'CBB1' 缺少板框（BOARD_OUTLINE），丝印出板框等检查无法执行",
+      "location": {
+        "designator": null,
+        "net_name": null,
+        "x_mm": null,
+        "y_mm": null,
+        "x_mil": null,
+        "y_mil": null,
+        "file": "pcb/CBB1.epcb2",
+        "line": null
+      },
+      "extra": {
+        "pcb": "CBB1",
+        "pcb_uuid": "6b872e208e254029",
+        "board_uuid": "6445647d6a12617d"
+      }
+    }
+  ],
+  "coverage": {
+    "schema_version": "eprj3-doctor.coverage/v1",
+    "documents_discovered": 60,
+    "documents_parsed": 60,
+    "records_encountered": 2001,
+    "records_recognized": 2001,
+    "unknown_record_types": {},
+    "head_parse_error_records": 0,
+    "payload_parse_error_records": 0,
+    "malformed_record_lines": 0,
+    "unsupported_native_variant_records": 0,
+    "malformed_payload_records": 0,
+    "parse_error_records": 0,
+    "deleted_records": 172,
+    "overridden_records": 0,
+    "parse_warnings_count": 0,
+    "skipped_objects_count": 0,
+    "skipped_objects": [],
+    "rules": {
+      "unconnected_net_or_pin": {
+        "rule_id": "E001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 46
+      },
+      "duplicate_or_missing_designator": {
+        "rule_id": "E002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 23
+      },
+      "missing_footprint": {
+        "rule_id": "E003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 23
+      },
+      "silkscreen_clearance": {
+        "rule_id": "W001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 6
+      },
+      "track_width_current": {
+        "rule_id": "E004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 18
+      },
+      "bom_and_lcsc_part": {
+        "rule_id": "W002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 17
+      },
+      "sch_pcb_consistency": {
+        "rule_id": "E005",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 19
+      },
+      "board_outline_missing": {
+        "rule_id": "W003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 2
+      },
+      "clearance": {
+        "rule_id": "E006",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 18,
+        "scope_note": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+        "full_drc_equivalent": false
+      },
+      "annular_ring": {
+        "rule_id": "W004",
+        "status": "na",
+        "reason": "无同心圆形孔候选（需电镀圆焊盘带圆孔或直径完整的 VIA；纯 SMD 表贴不执行）",
+        "objects_checked": 0,
+        "scope_note": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
+        "full_drc_equivalent": false
+      },
+      "testpoint_coverage": {
+        "rule_id": "W005",
+        "status": "disabled",
+        "reason": "配置关闭（enabled=false）",
+        "objects_checked": 0
+      }
+    },
+    "rule_indeterminate_objects_count": 0,
+    "coverage_status": "FULL",
+    "board_association_unknown": [],
+    "effective_config": {
+      "profile": null,
+      "sources": [
+        "default",
+        "config:<REPO>\\benchmarks\\official-drc-vs-doctor\\raw\\kicadconv\\doctor-config.json"
+      ],
+      "sha256": "71fa795f31081c3cb18263646cfd77f9b06a07a7c0ee16945bf058a31e19e224",
+      "disabled_rules": [
+        "testpoint_coverage"
+      ]
+    }
+  }
+}

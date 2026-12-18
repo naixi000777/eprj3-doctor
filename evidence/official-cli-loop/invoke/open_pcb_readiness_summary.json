@@ -1,0 +1,41 @@
+{
+  "note": "Derived selected fields from official invoke output; workstation project-root paths intentionally omitted. Raw capture remains in the non-public working directory.",
+  "at": "2026-12-18T10:51:31.690Z",
+  "project": {
+    "uuid": "fd12bd341a5abf4b58f16d72dc60fb6a4b7a1582eab3a6a59753f5b8c0778f27",
+    "friendlyName": "STM32Ruler_Demo",
+    "name": "/STM32Ruler_Demo"
+  },
+  "projectReady": true,
+  "pcbs": [
+    {
+      "uuid": "b0efb7fde3b99542",
+      "name": "Ruler1",
+      "parentBoardName": "Ruler1"
+    }
+  ],
+  "boards": [
+    {
+      "name": "Ruler1",
+      "uuid": "75974a3777677633",
+      "pcbUuid": "b0efb7fde3b99542",
+      "schematicUuid": "76c3dcdeb2df5833"
+    }
+  ],
+  "tabTitlesBefore": [
+    "Start Page"
+  ],
+  "targetPcbUuid": "b0efb7fde3b99542",
+  "tabId": "b0efb7fde3b99542@fd12bd341a5abf4b58f16d72dc60fb6a4b7a1582eab3a6a59753f5b8c0778f27",
+  "ready": true,
+  "readyStateAfter": "ready",
+  "tabTitlesAfter": [
+    "Start Page",
+    "Ruler1"
+  ],
+  "currentPcb": {
+    "uuid": "b0efb7fde3b99542",
+    "name": "Ruler1"
+  },
+  "elapsedMs": 3250.0
+}

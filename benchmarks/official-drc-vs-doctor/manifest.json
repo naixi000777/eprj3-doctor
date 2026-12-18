@@ -1,0 +1,434 @@
+{
+  "schema_version": "eprj3-doctor.official-drc-benchmark.manifest/v1",
+  "generated_at": "2026-12-18T19:20:00+08:00",
+  "name": "official-drc-vs-doctor",
+  "description": "公开原生 .eprj3 工程上的官方 DRC 与 eprj3-doctor 对照基准；第三方工程源码不 vendor。",
+  "tree_hash_algorithm": "sorted(relative posix path bytes || sha256(file bytes)) -> sha256; excludes .git and VCS metadata; project subdir extracted by git archive at pinned full commit",
+  "tiers": {
+    "primary_independent": "每个独立公开仓库仅取一个原生 .eprj3 工程计入主样本",
+    "official_reference": "官方格式/示例参考板，单列，不计独立产品 N",
+    "secondary_same_repo": "同一公开仓库内其它独立设计路径，不增加独立来源数，分层披露"
+  },
+  "cases": [
+    {
+      "id": "realpasskeyband",
+      "title": "RealPassKeyBand",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/dfsmhfj/RealPassKeyBand",
+        "commit": "a60aec0e1fa69644d1ed1023a649b5bb384db430",
+        "subdir": ".",
+        "repository": "dfsmhfj/RealPassKeyBand",
+        "license": "未声明",
+        "license_evidence": "仓库树无根级 LICENSE 文件；仅公开克隆与测量，不 vendor"
+      },
+      "type": "双层 MCU 板",
+      "notes": "原始缓存样本",
+      "project_tree_sha256": "46bcbd96acc790fbb2735b60e2e88b517377014122eaf93148924b734679707e",
+      "project_file_count": 7,
+      "index_files": [
+        "RealPassKeyBand.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "prompt-badge-4layer",
+      "title": "prompt-badge-4layer",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/easyeda/using-easyeda-cli-to-design-pcb-with-ai",
+        "commit": "84560a02a06ae3804fc7fb548f816f890463e947",
+        "subdir": "board/rev3-4layer",
+        "repository": "easyeda/using-easyeda-cli-to-design-pcb-with-ai",
+        "license": "未声明（官方示例未附 LICENSE）",
+        "license_evidence": "仓库树无根级 LICENSE 文件；仅公开克隆与测量，不 vendor"
+      },
+      "type": "四层高速/电源板",
+      "notes": "原始缓存样本",
+      "project_tree_sha256": "30e03e68c352c4333e3378012fd8042a3f1758d561503c5f29fa75cf7a55f101",
+      "project_file_count": 5,
+      "index_files": [
+        "prompt-badge-4layer.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "stm32ruler",
+      "title": "STM32Ruler",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/klxf/STM32Ruler_Demo.eprj3",
+        "commit": "b8485fc911f9e98571d5891d1356d8e5d9f0f178",
+        "subdir": ".",
+        "repository": "klxf/STM32Ruler_Demo.eprj3",
+        "license": "未声明",
+        "license_evidence": "仓库树无根级 LICENSE 文件；仅公开克隆与测量，不 vendor"
+      },
+      "type": "异形板框",
+      "notes": "原始缓存样本",
+      "project_tree_sha256": "5df483828246dfc3128e2aa83e9ccd672f24dc15ac6a4334ae45fc04cf1a2136",
+      "project_file_count": 7,
+      "index_files": [
+        "STM32Ruler_Demo.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "case1-555",
+      "title": "case1-555-typec-breath-led",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/linxi27667/agent-eda-flow",
+        "commit": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+        "subdir": "examples/case1-555-typec-breath-led/board_eprj3",
+        "repository": "linxi27667/agent-eda-flow",
+        "license": "MIT",
+        "license_evidence": "仓库根 LICENSE；运行按固定 commit 拉取，不 vendor"
+      },
+      "type": "555/Type-C 呼吸灯小板（未布线）",
+      "notes": "同一仓库仅取此案计入独立来源；其余案例列入 secondary_same_repo",
+      "project_tree_sha256": "be6d745c6a206b1380c372b311c66538554e18c4f88818ae8e922fb9e6c350b8",
+      "project_file_count": 5,
+      "index_files": [
+        "typec_555_breath_led.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "kicadconv",
+      "title": "KicadConv",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/easyeda/kicad-to-easyeda-eprj3",
+        "commit": "c9ee416a8cf52bae403d70e8fabe6d6b08e52ddd",
+        "subdir": "example/easyeda/easyeda-eprj3-project",
+        "repository": "easyeda/kicad-to-easyeda-eprj3",
+        "license": "Apache-2.0",
+        "license_evidence": "仓库根 LICENSE（Apache-2.0）；仅公开克隆与测量，不 vendor"
+      },
+      "type": "KiCad 转换多文档 CBB（2 个 PCB）",
+      "notes": "官方 DRC API 本次只打开首个 PCB，与聚合两 PCB 的 Doctor 不可直接比；保留原始结果并排除主可比域",
+      "project_tree_sha256": "c4f864d4110f0b5627c71fa480935bf7ccd3e4364bdaaaa83b73923c8f15657c",
+      "project_file_count": 9,
+      "index_files": [
+        "easyeda-eprj3-project.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "esp32-music-player",
+      "title": "esp32-music-player",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/iyangming/esp32-music-player",
+        "commit": "dedf86c9390adb3f396346bea97fa5c5d0d9a530",
+        "subdir": "MusicPlayer",
+        "repository": "iyangming/esp32-music-player",
+        "license": "未声明",
+        "license_evidence": "仓库树无 LICENSE 文件；仅公开克隆与测量，不 vendor"
+      },
+      "type": "ESP32 便携音乐播放器硬件",
+      "notes": "2026-12-18 GitHub 检索新增",
+      "project_tree_sha256": "be26ce84c5aa805057dd75d52fd0e5fb220f5d186095874682d83936affa8fb7",
+      "project_file_count": 11,
+      "index_files": [
+        "MusicPlayer.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "blackbox-data-logger",
+      "title": "blackbox-data-logger",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/YunMo-yanyu/blackbox_project",
+        "commit": "0fe1b15ec54208a6e8b5da68792986985301c7d3",
+        "subdir": "blacbox_project",
+        "repository": "YunMo-yanyu/blackbox_project",
+        "license": "未声明",
+        "license_evidence": "仓库树无 LICENSE 文件；仅公开克隆与测量，不 vendor"
+      },
+      "type": "ESP32-S3 UART/CAN 数据记录器",
+      "notes": "2026-12-18 GitHub 检索新增；目录名原样 blacbox_project",
+      "project_tree_sha256": "751486d525587111f7207ae357560b2967261192549c42c964783f2b182525a9",
+      "project_file_count": 53,
+      "index_files": [
+        "blacbox_project.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "gemini-hajimi-card",
+      "title": "gemini-hajimi-pcb-card",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/WXFffff666/Gemini-Hajimi-PCB-Card",
+        "commit": "faa91c504586889f7f56e34794772a00177562a3",
+        "subdir": "projects/PlanA_ColorSilkscreen/Gemini_Hajimi_Card_v1_eprj3",
+        "repository": "WXFffff666/Gemini-Hajimi-PCB-Card",
+        "license": "未声明",
+        "license_evidence": "仓库树无 LICENSE 文件；仅公开克隆与测量，不 vendor"
+      },
+      "type": "NFC/PCB 艺术卡（PlanA）",
+      "notes": "同仓库 PlanB 为同设计变体，不计独立样本；仅取 PlanA",
+      "project_tree_sha256": "1b75e9623f7365d8eb25b2420219f40a45a17e5734d0d88845ecc34534968d9a",
+      "project_file_count": 6,
+      "index_files": [
+        "Gemini_Hajimi_Card_v1_1796911923.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "rei-00-pcb-art",
+      "title": "rei-00-pcb-art",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/daiz95526-lang/rei-00-pcb-art",
+        "commit": "2d9c77804a8a002372e7ea15e71034635c0e1c38",
+        "subdir": "REI-00-Standalone-Starter/Rei-Ayanami/04-EDA-Project/Native-Final/REI-00-Phase1",
+        "repository": "daiz95526-lang/rei-00-pcb-art",
+        "license": "未声明",
+        "license_evidence": "仓库树无 LICENSE 文件；仅公开克隆与测量，不 vendor"
+      },
+      "type": "Rei-00 主题 PCB 艺术板",
+      "notes": "2026-12-18 GitHub 检索新增；装饰板，电气稀疏",
+      "project_tree_sha256": "7949e8cca223661e92afe8e4ad2becb18c93a150ba276ebc6066ade40b863df1",
+      "project_file_count": 5,
+      "index_files": [
+        "REI-00-Phase1.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "esp32-weather-station",
+      "title": "esp32-weather-station",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/FlipFlopszzz/esp32-weather-station",
+        "commit": "8b122f9518d173171b0f599e234f325c8a0abcff",
+        "subdir": "esp32-weather-station",
+        "repository": "FlipFlopszzz/esp32-weather-station",
+        "license": "MIT",
+        "license_evidence": "仓库根 LICENSE 为 MIT License（Copyright 2026 FlipFlopszzz）；仅公开克隆与测量，不 vendor"
+      },
+      "type": "ESP32 温湿度天气站",
+      "notes": "2026-12-18 GitHub 检索新增",
+      "project_tree_sha256": "b0f841d526b632ff3fe8ba1d3eb45b34135ab9d92431109926a6e14701ca0080",
+      "project_file_count": 6,
+      "index_files": [
+        "esp32-weather-station.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "cube10-usb-hub",
+      "title": "CUBE-10-Pro-GL3590",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/mrlimuzi/CUBE-10-Pro-GL3590",
+        "commit": "99d2d655ef66e53b6e664848b8cdee555048ee27",
+        "subdir": "hardware/USB32_10Port_HUB_98x98_GL3590_Pro",
+        "repository": "mrlimuzi/CUBE-10-Pro-GL3590",
+        "license": "未声明",
+        "license_evidence": "仓库树无 LICENSE 文件；仅公开克隆与测量，不 vendor"
+      },
+      "type": "10 口 USB 3.2 Gen2 HUB",
+      "notes": "2026-12-18 GitHub 检索新增",
+      "project_tree_sha256": "06a4577499be62b7fc6316e272b481840fa3b25fb015fb19c108bc563cfb669e",
+      "project_file_count": 6,
+      "index_files": [
+        "USB32_10Port_HUB_98x98_GL3590_Pro.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "pcb-practice",
+      "title": "pcb-practice-51-mcu",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/pluteed/pcb-practice",
+        "commit": "ff3346765052a3dcf7fe9fef531c70f88da086c2",
+        "subdir": "my_project/New Project_2026-10-25_14-36-22",
+        "repository": "pluteed/pcb-practice",
+        "license": "未声明",
+        "license_evidence": "仓库树无 LICENSE 文件；仅公开克隆与测量，不 vendor"
+      },
+      "type": "51 单片机练习板",
+      "notes": "2026-12-18 GitHub 检索新增；练习工程，不作量产代表性外推",
+      "project_tree_sha256": "f2d0bb0138643755f1840a59c6f18f4fc46362b4ee7b34b65adcd8ae0121b6e0",
+      "project_file_count": 6,
+      "index_files": [
+        "New Project_2026-10-25_14-36-22.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "audio-eq",
+      "title": "3-band-audio-equalizer",
+      "tier": "primary_independent",
+      "source": {
+        "url": "https://github.com/maanikjoshy/3-band-audio-equalizer",
+        "commit": "6c23ff79a84f7d5ea5a76ba7bbbfdf8687a97617",
+        "subdir": "AUDIO_EQ",
+        "repository": "maanikjoshy/3-band-audio-equalizer",
+        "license": "未声明",
+        "license_evidence": "仓库树无 LICENSE 文件；仅公开克隆与测量，不 vendor"
+      },
+      "type": "三频段有源均衡/功放板",
+      "notes": "2026-12-18 GitHub 检索新增",
+      "project_tree_sha256": "bf2dee2adc4057a9dd346cf434bb412a250171dd9415713d2454d0991b2d30f0",
+      "project_file_count": 7,
+      "index_files": [
+        "AUDIO_EQ_GIT_copy.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "official-eprj3-example",
+      "title": "official-eprj3-example",
+      "tier": "official_reference",
+      "source": {
+        "url": "https://github.com/easyeda/easyeda-eprj3-format",
+        "commit": "211ebee8cb269a7c7b05950e4f9f1d443b293859",
+        "subdir": "example/eprj3-example",
+        "repository": "easyeda/easyeda-eprj3-format",
+        "license": "未声明（官方格式示例，仅 README）",
+        "license_evidence": "仓库树无根级 LICENSE；仅公开克隆与测量，不 vendor"
+      },
+      "type": "官方完整格式示例（含仿真/Panel）",
+      "notes": "官方格式参考样例，非独立硬件产品，不计入独立项目 N",
+      "project_tree_sha256": "82bfb453a44ca56da88d98f3ae99c12e56470cc2dfe229850f6f41e4c05f91fb",
+      "project_file_count": 13,
+      "index_files": [
+        "eprj3-example.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "case2-emc-faulty",
+      "title": "case2-emc-faulty",
+      "tier": "secondary_same_repo",
+      "source": {
+        "url": "https://github.com/linxi27667/agent-eda-flow",
+        "commit": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+        "subdir": "examples/case2-4layer-mcu-emc-audit/faulty_board",
+        "repository": "linxi27667/agent-eda-flow",
+        "license": "MIT",
+        "license_evidence": "仓库根 LICENSE；运行按固定 commit 拉取，不 vendor"
+      },
+      "type": "四层 MCU EMC 故障注入板",
+      "notes": "同一公开仓库的独立设计路径，不增加独立来源数",
+      "project_tree_sha256": "316043b69a6944075a8a7a32d3c486073a39695915192d8a0a399c68ff590bd2",
+      "project_file_count": 5,
+      "index_files": [
+        "mcu_4layer_emc_faulty.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "case2-emc-fixed",
+      "title": "case2-emc-fixed",
+      "tier": "secondary_same_repo",
+      "source": {
+        "url": "https://github.com/linxi27667/agent-eda-flow",
+        "commit": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+        "subdir": "examples/case2-4layer-mcu-emc-audit/fixed_board",
+        "repository": "linxi27667/agent-eda-flow",
+        "license": "MIT",
+        "license_evidence": "仓库根 LICENSE；运行按固定 commit 拉取，不 vendor"
+      },
+      "type": "四层 MCU EMC 修复对照板",
+      "notes": "同一公开仓库的独立设计路径，不增加独立来源数",
+      "project_tree_sha256": "c95ede3eaff7aed091680cbdef5a219eae5f24192e7bb83ce73f6cf9f2b78c20",
+      "project_file_count": 5,
+      "index_files": [
+        "mcu_4layer_emc_fixed.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "case3-io-reva",
+      "title": "case3-io-reva",
+      "tier": "secondary_same_repo",
+      "source": {
+        "url": "https://github.com/linxi27667/agent-eda-flow",
+        "commit": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+        "subdir": "examples/case3-industrial-io-spice-handoff/rev_a",
+        "repository": "linxi27667/agent-eda-flow",
+        "license": "MIT",
+        "license_evidence": "仓库根 LICENSE；运行按固定 commit 拉取，不 vendor"
+      },
+      "type": "工业 IO 模块 RevA",
+      "notes": "同一公开仓库的独立设计路径，不增加独立来源数",
+      "project_tree_sha256": "654a4bcc8e5d5986bfaad673bbc54b96999dee3d0bf1a6a7a912e4cec77b2668",
+      "project_file_count": 5,
+      "index_files": [
+        "open_io_module_rev_a.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "case3-io-revb",
+      "title": "case3-io-revb",
+      "tier": "secondary_same_repo",
+      "source": {
+        "url": "https://github.com/linxi27667/agent-eda-flow",
+        "commit": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+        "subdir": "examples/case3-industrial-io-spice-handoff/rev_b",
+        "repository": "linxi27667/agent-eda-flow",
+        "license": "MIT",
+        "license_evidence": "仓库根 LICENSE；运行按固定 commit 拉取，不 vendor"
+      },
+      "type": "工业 IO 模块 RevB",
+      "notes": "同一公开仓库的独立设计路径，不增加独立来源数",
+      "project_tree_sha256": "2b9e00774903f942b69dfa496faf5ef383322a9029ca696310baefbfd53e8427",
+      "project_file_count": 5,
+      "index_files": [
+        "open_io_module_rev_b.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "case4-before",
+      "title": "case4-signoff-before",
+      "tier": "secondary_same_repo",
+      "source": {
+        "url": "https://github.com/linxi27667/agent-eda-flow",
+        "commit": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+        "subdir": "examples/case4-4layer-industrial-signoff/before_signoff",
+        "repository": "linxi27667/agent-eda-flow",
+        "license": "MIT",
+        "license_evidence": "仓库根 LICENSE；运行按固定 commit 拉取，不 vendor"
+      },
+      "type": "四层工业 IoT 签核前",
+      "notes": "同一公开仓库的独立设计路径，不增加独立来源数",
+      "project_tree_sha256": "f66f0a5a7a66cabca66a24d1e7aa3264e36bd624723d0e6cdb1fb7720cbd5877",
+      "project_file_count": 5,
+      "index_files": [
+        "open_4layer_iot_signoff_before.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    },
+    {
+      "id": "case4-after",
+      "title": "case4-signoff-after",
+      "tier": "secondary_same_repo",
+      "source": {
+        "url": "https://github.com/linxi27667/agent-eda-flow",
+        "commit": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+        "subdir": "examples/case4-4layer-industrial-signoff/after_signoff",
+        "repository": "linxi27667/agent-eda-flow",
+        "license": "MIT",
+        "license_evidence": "仓库根 LICENSE；运行按固定 commit 拉取，不 vendor"
+      },
+      "type": "四层工业 IoT 签核后",
+      "notes": "同一公开仓库的独立设计路径，不增加独立来源数",
+      "project_tree_sha256": "3cd4a973a803221f5c01a302c5867dadb81fbfd1c90801e55c3df97aac10693e",
+      "project_file_count": 5,
+      "index_files": [
+        "open_4layer_iot_signoff_after.eprj3"
+      ],
+      "manifest_generated_at": "2026-12-18T19:20:00+08:00"
+    }
+  ]
+}

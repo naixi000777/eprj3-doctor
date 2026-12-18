@@ -4,6 +4,8 @@
 
 > **独立扩展发行补充：** 最新嘉立创EDA扩展 **v0.3.3** 已另发 [`lceda-v0.3.3`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3)（Release id `486935481`，附件 `f72d8b1b…cc3316`，70,781 B），修复M9/C10后TS/当前Python33/33、归档解包菜单26/26与Chrome18/18、回归27/27、变异4/4，并在本机真实EDA V4.1.123完成导入启用、已有原生工程单板检查、面板展示和一次C1定位回读的限定冒烟。该冒烟不外推全功能/多板/其他版本或独立第三方认证；旧v0.3.2附件未改且自身仍未实机复验。详见[v0.3.3发布证据](extensions/lceda/docs/evidence-v0.3.3/README.md)。本页A节其余内容是主产品/Studio v0.3.1的发布台账，不由此改写。
 
+> **2026-12-18 晚增量（未另升版本，不修改已发布资产）：** A–C 节与 B 表继续记录 v0.3.1 冻结发行台账；新工作在其上追加证据与呈现。① 主打叙事改为**声明式设计测试 + 语义基线与改版回归**，规则是底层执行手段；[README](README.md) 与打包说明已重写，CLI/包元数据说明同步，但版本字符串仍 0.3.1，已发布 wheel/EXE 的字节和哈希不改，本轮实测均指明使用工作树源码。② [声明式样例](examples/declarative-acceptance/README.md) 随仓分发，`python scripts/demo_declarative.py` 真实重放初始 PASS 5/5→无关 R4 移动仍 PASS→破坏 1 PASS/4 FAIL→恢复 PASS，原始 stdout/stderr 与哈希在 `examples/declarative-acceptance/evidence/`；自动化测试逐字节复跑对账。③ **官方 CLI 真实闭环**取得回执：原始 EMC 公开 MIT 功能板 12×W001 / exit1→AI 经官方 API 清理后 0 finding/FULL/exit0→刻意回归 R1 丝印 1×W001/exit1→官方 API 修复后 0 finding/FULL/exit0→官方 getter 导出 Gerber ZIP/BOM XLSX/PnP XLSX 并校验内容。原始报告、invoke 回执、调用代码、归档文件在 [evidence/official-cli-loop](evidence/official-cli-loop/manifest.json)，方法在 [OFFICIAL_CLI_LOOP.md](docs/OFFICIAL_CLI_LOOP.md)。④ **公开工程官方 DRC 对照**：13 个独立公开仓库主样本中 12 个单 PCB、官方结果完整者进入指标；项目级门禁一致 8/12=66.7%（Wilson 95% CI 39.1–86.2）；对象级仅 E006 LINE↔LINE 与官方 Track↔Track 同口径，Doctor 47 个候选、官方 0 个正例，参照误报率 47/47=100%（CI 92.4–100），31 对在 ±0.001mm 边界带、16 对源于官方运行时不可见超短 LINE，未确认 Doctor 几何错报；召回分母 0 不可估计，不能称与官方高准确或等同。原始脱敏结果、人工裁决、限制、脚本与复算测试在 [benchmark](benchmarks/official-drc-vs-doctor/README.md) 与 [报告](docs/OFFICIAL_DRC_BENCHMARK.md)。⑤ 公开 B 站当前条目已更新为《EPRJ3 Doctor｜从体检到改版回归：完整项目使用指南》（页面260秒），README 简介同步；另制作公开补录 MP4 3分41.47秒，新录 INCONCLUSIVE 触发/恢复与同一官方调用序列重跑，逐镜来源见 [制作报告](docs/media/制作报告.md)。⑥ 社区文章与封面已入 [docs/community](docs/community/README.md)，外部发布/传播凭证以实际账号操作为准，下文 D 节同步更新。
+
 ## A. v0.3.1 最终验收台账
 
 | 编号 | 项目 | 状态 | 实际证据 / 边界 |
@@ -22,8 +24,8 @@
 | A9c | 许可/来源与归档完整性 | **PASS** | `verify_provenance.py --root <洁净 tag 检出> --all-tree --release-zips <五类归档>` exit 0：树 `files_scanned=1127 unresolved=0 approved_roots=12 first_party_roots=5`；wheel 38、复用 eext 16、source ZIP 1,127、Windows ZIP 1,223 文件扫描全部 PASS，`RESULT: PASS violations=0`。source ZIP 为最终 annotated tag 的 `git archive`（1392 文件条目、单根 `eprj3-doctor-0.3.1/`、zip test 正常），关键源码/启动器/README 字节与 tag 检出相同。日志 `verify\logs\provenance-release.log`。 |
 | A9d | 发布源托管 CI | **PASS：run `50134801752` completed/success，8/8 jobs** | commit `054d81464463d61e34c6f6137f83ca15762787b5`（push），<https://github.com/naixi000777/eprj3-doctor/actions/runs/50134801752>。成功 jobs：`release-verification (ubuntu-latest, 3.10/3.11/3.12)`、`release-verification (windows-latest, 3.11)`、`pypi-metadata-verification`、`provenance-release-verification`、`extension-verification`、`upstream-compatibility`。Windows offline `1121 discovered / 1111 passed / 0 failed / 0 errors / 10 skipped`、official-validator 3/3、fixtures/provenance PASS；10 SKIP 未计通过。**失败基线已真实定位：** 原 `9ed6894…` run `50133043564` 为 7 success + Windows job failure（`test_real_chrome_cdp_frontend_regressions` 自启动 Chrome 后调试端口 15 秒未就绪）；发布源 `054d814…` 的 `scripts/cdp.mjs` 改用 Chrome 自选空闲端口/`DevToolsActivePort`、后备浏览器与失败诊断，并将两套 Chrome 回归切到实际端口，随后上述 8/8 全成功。原始 JSON/日志：`D:\new\eprj3-doctor-v031-release\released\ci-release-source.json`、`ci-release-source-windows-evidence.txt`、`baseline\ci-50133043564-win.log`、`baseline\ci-50134801752-win.log`。 |
 | A9e | 扩展 `.eext` 复用事实 | **PASS（仅同字节复用；非新构建/非新验证）** | `eprj3-doctor_v0.3.2.eext` 从 v0.3.0 Release 下载取回，69,382 B、SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`，与 v0.3.0 API digest 和本版上传后 API digest 一致。`git diff v0.3.0..v0.3.1 -- extensions` 为空；不称 v0.3.1 重建扩展或真实嘉立创 EDA 客户端新验证，扩展广场上架未宣称。 |
-| A10 | 参赛文档回填、产品页结构与一致性 | **已更新为精简产品页（2026-12-18）** | 主 [README](README.md) 现按评审阅读顺序组织：一句话价值 → 30 秒安装 → 三个可跑案例 → Studio 真实截图 → 视频入口/简介 → 赛事逐项对照 → 诚实边界；精确哈希表、CI run 与对账台账已移入本验收表、[发行说明](docs/release/V0.3.1_RELEASE_NOTES.md)和[当前发布状态入口](docs/RELEASE_STATUS.md)，不删除证据。模型兼容当前入口改为 [v0.3.1 模型实测](docs/MODEL_COMPATIBILITY.md)，官方 CLI 接入见[集成指南](docs/INTEGRATION_EASYEDA_CLI.md)。本回填是发布源之后的独立文档 commit；其 CI 单独记录，**不用发布源 run `50134801752` 冒充回填提交 CI**。 |
-| A11 | 诚实边界（不随发布扩大） | **保留并同步模型重测口径** | `FULL` 仅指解析覆盖，不等于完整 DRC/电气正确性/可制造/实物签核；有限规则不替代官方全量 DRC。曲线 POLYGON 与未知 pad 形状 fail-closed，W004 带孔对象不可判定。两 EXE `NotSigned`、无受信时间戳，不称正式稳定版、签名版或独立第三方认证。模型兼容当前仅引用[本轮 v0.3.1 实测](docs/MODEL_COMPATIBILITY.md)，记录最终模型、统一条件、过程台账、28 份脱敏日志与原始回复、接口实际返回的 8 份推理原文、质量备注；仅有 token 计数或接口未返回推理正文的组不补造过程，旧 RC2/CC1 数字仅保留历史，不用于当前加分计数。Project REAL 为内部研究展示、不可全量复现、正式最终 JSON 待产出。独立扩展 v0.3.3 的本机限定冒烟见发布证据；独立干净 Windows 10/11 VM、社区运营与外部采用、外部盲测未做。旧样例许可/隐私（如 v0.2.1 当时 11 个旧派生目录/265 个文件、历史 rc3 14 张 PNG 等）未撤回、不称已清偿，见 [历史归档](docs/history/README.md) 与 [证据入口](evidence/README.md)。 |
+| A10 | 参赛文档回填、产品页结构与一致性 | **2026-12-18 晚再更新为声明式验收版** | 主 [README](README.md) 已从“体检”主打改为“声明式验收 + 基线回归”，以一条命令随仓样例、官方 CLI 真实回环、公开工程 DRC 对照（含不利数字）、补录视频与限制为首屏证据；旧版“30秒安装/三案例/Studio首屏”已被本轮页面取代，历史仍可从 Git 读取。A 节精确发行台账不删除。模型兼容入口 [v0.3.1 模型实测](docs/MODEL_COMPATIBILITY.md)、[集成指南](docs/INTEGRATION_EASYEDA_CLI.md)保留；本轮文档/测试/证据更新是发布源之后的独立工作，**不用旧发布 run `50134801752` 冒充其 CI**。 |
+| A11 | 诚实边界（不随发布扩大） | **保留；新增数据不作营销外推** | `FULL` 仅指解析覆盖，不等于完整 DRC/电气正确性/可制造/实物签核；有限规则不替代官方全量 DRC。曲线 POLYGON 与未知 pad 形状 fail-closed，W004 带孔对象不可判定。两 EXE `NotSigned`、无受信时间戳，不称正式稳定版、签名版或独立第三方认证。模型兼容当前仅引用[本轮 v0.3.1 实测](docs/MODEL_COMPATIBILITY.md)，保留质量备注；仅有 token 计数或未返回推理正文的组不补造过程，旧 RC2/CC1 仅历史。Project REAL 仍为内部研究展示、不可全量复现、正式最终 JSON 待产出。公开 DRC 对照只支持其明确分层与同一谓词，不宣称准确率高、召回率或与官方等同；官方参照误报率偏高正是坚持声明式验收定位的原因。官方 CLI 闭环的第二次 R1 移动是**刻意受控回归**，EMC 为 MIT 公开示例、BOM 字段稀疏，不宣称量产可采购；实测限本机单版本/模式、非冷启动证明。独立干净 VM、外部盲测未做；社区文章已入库并不等于平台已过审，真实 star/issue 不能保证或伪造。旧样例许可/隐私（v0.2.1 当时 11 个旧派生目录/265 个文件、历史 rc3 14 张 PNG 等）未撤回、不称已清偿，见 [历史归档](docs/history/README.md) 与 [证据入口](evidence/README.md)。 |
 
 ## B. v0.3.1 Release 实际资产（本地重算 = API digest/size = 重新下载）
 
@@ -47,33 +49,45 @@
 - Studio 真实 Chrome：`verify\studio\wheel-studio-evidence.json`、`exe-studio-evidence.json`、`wheel-browser-probe.json`、`exe-browser-probe.json`、`wheel-v031-realpass*.png`、`exe-v031-realpass*.png`、`verify\logs\studio-*-orchestrator.log`、`studio-*-probe.std*.txt`。探测脚本：`tools\verify_studio.py`（只读真实工程，使用已安装 Chrome 与既有独立浏览器探针 `D:\new\eprj3-doctor-v031-independent\browser_probe.cjs`）。
 - 来源/CI：`verify\logs\provenance-release.log`、`released\ci-release-source.json`、`released\ci-release-source-windows-evidence.txt`、`baseline\ci-50133043564-win.log`。冻结前独立复审原件：`D:\new\eprj3-doctor-v0.3.1-独立复审.md`、`D:\new\eprj3-doctor-v031-independent\`（只读保留，不被本次结果覆盖）。
 
-## D. 发布后仍未做 / 保留边界
+## D. 发布后增量、外部状态与保留边界
 
-1. **视频与外部采用：** 演示视频**已录制、完成全片解码并公开上传至 Bilibili**：<https://www.bilibili.com/video/BV1zvUbzQELu>；README 已回填该公开链接。本地成片 `EPRJ3-Doctor-v0.3.1-v0.3.3-demo.mp4`（2026-12-18，仓库外独立制作工作区）：**277.57 秒（4 分 37.57 秒）**，H.264 High / yuv420p / 1920×1080 / 30 fps，AAC-LC 48 kHz 双声道，中文字幕烧录并附独立 SRT；**26,770,560 字节**，SHA-256 `312c8ea5a8674e652e28dfb76d389c0aba1c72d2dad2ae20ce8ecdbc5d8c0e96`，`ffmpeg` 全片解码退出码 0、stderr 0 字节。实际画面为公开 v0.3.1 wheel 的终端实跑与真实 Chrome Studio 交互录制；扩展段采用已公开四张真实实机截图并全程标注“非本次新录交互”，不冒充新操作。统一话题 `#嘉立创EDA AI生态热身赛`；公开上传已完成，社区运营、外部盲测/采用、真实用户反馈尚未开展，历史视频不冒充当前视频。
-2. **签名与外部环境：** 两 EXE 仍未代码签名（`NotSigned`/`timestamped=false`）；未做独立干净 Windows 10/11 VM 最终端到端验收、v0.3.1 打包内旧扩展单独复验、扩展广场上架或官方认证。模型兼容已完成[本轮 v0.3.1 实测](docs/MODEL_COMPATIBILITY.md)；官方 CLI 接入是参考指南，端到端制造导出未取得实跑回执，不称上游已采用。
-3. **产品/证据边界：** 完整官方 DRC/电气/仿真/实物签核、曲线与未知焊盘精确支持、可选 BOM 归一、Project REAL 正式最终 JSON 等未在本补丁扩围；旧 tags/Release/附件/Git 历史与历史许可/隐私边界未改写、未撤回。
+1. **演示视频已随平台现状同步，并新增补录：** B 站同一 BV 的**当前公开 API 元数据**为《EPRJ3 Doctor｜从体检到改版回归：完整项目使用指南》，发布于 2026-12-18 06:16:26 +08，页面时长 260 秒，简介含流程、仓库与统一话题；README 已按当前公开内容改写，不再把旧成片规格当作现网元数据。另行制作补录 `docs/media/EPRJ3-Doctor-Supplement-Intent-Acceptance.mp4`：**221.468 秒（3 分 41.47 秒）**，1920×1080 H.264 High/yuv420p/30fps、AAC-LC 48kHz 双声道，12,816,754 字节，SHA-256 `0503729c85bff5f1117fc71e5e2f007118b912b235d6de2a5eb08cb059b0c4a9`，独立 SRT 与封面在 [docs/media](docs/media/制作报告.md)。片中用当前源码新录 INCONCLUSIVE 触发/恢复及声明式样例，官方 CLI 段是**独立重跑同一调用序列的本次实际回执信息卡**，明确不是新 LLM 自由生成、不是伪造 GUI，也不冒充旧成片素材。补录已随公开仓库发布；截至本记录，未上传到视频平台、未取得观看/点赞数据，不将“仓内公开视频”写成“B 站已上传补录”。
+2. **官方 CLI 闭环已取得实跑，不再是未做项：** `docs/OFFICIAL_CLI_LOOP.md`、`evidence/official-cli-loop/`、`scripts/reproduce_official_cli_loop.py` 与测试记录公开了 headless 就绪根因、AI 官方 API 改位号丝印、1→0→1→0 严格 Doctor、制造导出三类内容校验与独立重跑。边界保持：单机 Windows/客户端 4.1.123/HALF_OFFLINE、复用既有 bridge、冷启动未验证、保存非字节确定、受控回归为刻意注入；STM32Ruler 原始导出可行但未过严格门禁/许可未声明，不混算。**公开工程 DRC 对照**已入 [benchmark](benchmarks/official-drc-vs-doctor/README.md)：主样本门禁一致66.7%，E006 官方参照未同报47/47，其中31对边界、16对表示差异，无官方正例召回不可估；不称准确率高或替代官方 DRC。W004 与其他规则未按同谓词纳入误报率。
+3. **签名、社区与产品边界：** 两 EXE 仍未签名（`NotSigned`/`timestamped=false`）；未做独立干净 Windows 10/11 VM 验收、扩展广场上架、官方认证或上游采用。社区文章正文、封面、分享短文与发布清单已在 [docs/community](docs/community/README.md) 随仓库公开；**OSHWHub 实际投稿审核、传播有礼凭证提交、B 站补录上传、前10 star、真实用户 issue 属于外部账号/真实用户结果**，仓库存稿不冒充已发布，更不购买、交换或伪造。完整官方 DRC/电气/仿真/实物签核、曲线与未知焊盘精确支持、可选 BOM 归一、Project REAL 正式最终 JSON 等未扩围；旧 tags/Release/附件/Git 历史与许可/隐私边界未改写、未撤回。
 
 ## E. 复现入口
 
-```powershell
-# 以下均在仓库根目录执行；python 指已按 pyproject.toml 安装的本项目环境（虚拟环境亦可）。
-# 最终 tag 对照（在发布源提交的干净检出）
+以下入口在仓库根目录执行，路径统一正斜杠，PowerShell 与 POSIX shell 均可读；`python` 指按 pyproject.toml 安装的环境，或显式换成虚拟环境解释器。
+
+```text
+# 60 秒自足样例：样例工程、规格、基线、证据全部在仓内；不依赖真实样本目录
+python scripts/demo_declarative.py
+
+# 本轮新证据的离线一致性/指标复算（不联网、不启动官方客户端）
+python -m unittest -v tests.test_declarative_example tests.test_official_cli_loop_evidence tests.test_official_drc_benchmark
+
+# 完整离线回归
+python -X utf8 scripts/verify.py --offline
+
+# 最终 tag 与旧发行台账（在含 tag 的干净检出）
 git cat-file -t v0.3.1
 git rev-parse v0.3.1
 git rev-parse 'v0.3.1^{commit}'
-python -X utf8 scripts\verify.py --offline
 
-# 真实工程样本不随仓库分发。示例使用仓库的相邻目录；换成你自己的固定样本根目录。
-python -X utf8 scripts\verify_real_projects.py --samples-root ..\eprj3-doctor-real-samples
+# 真实 Chrome 可选回归（需 Node 与已安装 Chrome）
+node tests/studio_geometry_chromium.mjs
+node tests/studio_frontend_chromium.mjs
+node tests/studio_v021_diff.mjs
 
-# 真实 Chrome 回归
-node tests\studio_geometry_chromium.mjs
-node tests\studio_frontend_chromium.mjs
-node tests\studio_v021_diff.mjs
+# 既有真实工程清单的可选复测：第三方工程不随仓库分发，按脚本配置/manifest 准备后传根目录
+python -X utf8 scripts/verify_real_projects.py --samples-root <REAL_PROJECTS_ROOT>
 
-# 最终 Windows ZIP（先在独立目录同时放置 ZIP 并解压出同名顶层目录；<clean-tag-checkout> 为干净检出路径）
-python packaging\windows\verify_build.py --package-dir .\EPRJ3-Doctor-Studio-Windows-x64 --source-root <clean-tag-checkout> --zip .\EPRJ3-Doctor-Studio-Windows-x64.zip
+# 官方 CLI 闭环与公开工程 DRC 对照需固定公开工程和官方客户端；参数见 docs/OFFICIAL_CLI_LOOP.md 与 docs/OFFICIAL_DRC_BENCHMARK.md
+python scripts/reproduce_official_cli_loop.py --client "<OFFICIAL_CLIENT_EXE>" --doctor-src "<REPO>/src" --run-root "<FRESH_EXTERNAL_WORK_DIR>"
+python scripts/benchmark_official_drc.py --help
 ```
+
+发布页仍保留历史 Windows ZIP 的构建/验签说明：在独立目录同时放置 ZIP 并解压出同名顶层目录，使用 `python packaging/windows/verify_build.py --package-dir <UNZIPPED_DIR> --source-root <clean-tag-checkout> --zip <RELEASE_ZIP>` 校验；这条只适用于 Windows 发布资产，不是体验声明式验收的前置条件。
 
 现行验收结论以本页、[README](README.md)、[v0.3.1 正式发行说明](docs/release/V0.3.1_RELEASE_NOTES.md) 与 GitHub Release `486897742` 读回为准；历史冻结事实见 [历史归档](docs/history/README.md)。
 

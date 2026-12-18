@@ -15,6 +15,12 @@ docs/closed-loop/** binary
 docs/rc2-drc-crosscheck/** binary
 docs/rc2-closed-loop/before-project/** binary
 docs/rc2-closed-loop/after-project/** binary
+# 本轮公开的原始回执、哈希绑定样例、公开工程测量结果与媒体成品：逐字节保留，
+# 不随 core.autocrlf / 平台换行策略改写（对应测试会按归档字节复算）。
+evidence/official-cli-loop/** binary
+examples/declarative-acceptance/** binary
+benchmarks/official-drc-vs-doctor/** binary
+docs/media/** binary
 
 # 二进制文件
 *.png binary

@@ -1,0 +1,174 @@
+{
+  "schema_version": "eprj3-doctor.official-drc-benchmark.diagnostic-object-visibility/v1",
+  "case_id": "cube10-usb-hub",
+  "method": "在一次性副本上用官方客户端 open --headless true，waitForReady、openDocument、waitForDocumentReady、activateDocument 后，对 Doctor E006 候选涉及的 12 个唯一 LINE ID 逐个调用 eda.pcb_PrimitiveLine.get(id)；另从原始工程 pcb/PCB1.epcb2 文本摘出未返回对象的 LINE 源记录。",
+  "official_get_summary": {
+    "queried_unique_ids": 12,
+    "returned_objects": 8,
+    "returned_null_ids": [
+      "9a012ab2f9109c8c",
+      "fda561b6a7b34204",
+      "fdfb9636b892df12",
+      "ffd594e04f0eb63c"
+    ]
+  },
+  "official_get_returned": [
+    {
+      "id": "14f815bc207bc5d1",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "BK3_BS",
+        "layer": 2,
+        "startX": 1828,
+        "startY": 2900,
+        "endX": 1830,
+        "endY": 2902,
+        "lineWidth": 4.2,
+        "primitiveLock": false,
+        "primitiveId": "14f815bc207bc5d1"
+      }
+    },
+    {
+      "id": "3793d0073978c44d",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "BK3_BS",
+        "layer": 2,
+        "startX": 1826,
+        "startY": 2882,
+        "endX": 1826,
+        "endY": 2888,
+        "lineWidth": 4.2,
+        "primitiveLock": false,
+        "primitiveId": "3793d0073978c44d"
+      }
+    },
+    {
+      "id": "871b52c124ccb5c9",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "BK3_BS",
+        "layer": 2,
+        "startX": 1830,
+        "startY": 2902,
+        "endX": 1830,
+        "endY": 2914,
+        "lineWidth": 4.2,
+        "primitiveLock": false,
+        "primitiveId": "871b52c124ccb5c9"
+      }
+    },
+    {
+      "id": "947f723f398c28fc",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "BK3_BS",
+        "layer": 2,
+        "startX": 1826,
+        "startY": 2888,
+        "endX": 1828,
+        "endY": 2890,
+        "lineWidth": 4.2,
+        "primitiveLock": false,
+        "primitiveId": "947f723f398c28fc"
+      }
+    },
+    {
+      "id": "96834bfbc017571b",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "UP1_DM",
+        "layer": 2,
+        "startX": 786,
+        "startY": 1548,
+        "endX": 780,
+        "endY": 1542,
+        "lineWidth": 4.2,
+        "primitiveLock": false,
+        "primitiveId": "96834bfbc017571b"
+      }
+    },
+    {
+      "id": "c76cd08a639b84dc",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "BK3_BS",
+        "layer": 2,
+        "startX": 1828,
+        "startY": 2890,
+        "endX": 1828,
+        "endY": 2900,
+        "lineWidth": 4.2,
+        "primitiveLock": false,
+        "primitiveId": "c76cd08a639b84dc"
+      }
+    },
+    {
+      "id": "cbdbe6287f512b88",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "UP1_DM",
+        "layer": 2,
+        "startX": 790,
+        "startY": 1562,
+        "endX": 786,
+        "endY": 1558,
+        "lineWidth": 4.2,
+        "primitiveLock": false,
+        "primitiveId": "cbdbe6287f512b88"
+      }
+    },
+    {
+      "id": "e0bb7bd960978564",
+      "item": {
+        "async": true,
+        "primitiveType": "Line",
+        "net": "UP1_DM",
+        "layer": 2,
+        "startX": 786,
+        "startY": 1558,
+        "endX": 786,
+        "endY": 1548,
+        "lineWidth": 4.2,
+        "primitiveLock": false,
+        "primitiveId": "e0bb7bd960978564"
+      }
+    }
+  ],
+  "source_records_for_null_ids": [
+    {
+      "id": "9a012ab2f9109c8c",
+      "file": "pcb/PCB1.epcb2",
+      "line": 20043,
+      "source_record_excerpt": "{\"type\":\"LINE\",\"ticket\":56438,\"id\":\"9a012ab2f9109c8c\"}||{\"partitionId\":\"\",\"groupId\":0,\"netName\":\"H2_W_TXN\",\"layerId\":2,\"startX\":787.44,\"startY\":1551.15,\"endX\":787.44,\"endY\":1551.2,\"width\":4.2,\"locked\":false,\"zIndex\":-1}|"
+    },
+    {
+      "id": "fda561b6a7b34204",
+      "file": "pcb/PCB1.epcb2",
+      "line": 28025,
+      "source_record_excerpt": "{\"type\":\"LINE\",\"ticket\":78940,\"id\":\"fda561b6a7b34204\"}||{\"partitionId\":\"\",\"groupId\":0,\"netName\":\"BK3_LX\",\"layerId\":2,\"startX\":1831.88,\"startY\":2894.96,\"endX\":1831.9,\"endY\":2894.96,\"width\":14,\"locked\":false,\"zIndex\":-1}|"
+    },
+    {
+      "id": "fdfb9636b892df12",
+      "file": "pcb/PCB1.epcb2",
+      "line": 20045,
+      "source_record_excerpt": "{\"type\":\"LINE\",\"ticket\":56441,\"id\":\"fdfb9636b892df12\"}||{\"partitionId\":\"\",\"groupId\":0,\"netName\":\"H2_W_TXN\",\"layerId\":2,\"startX\":787.4,\"startY\":1551.2,\"endX\":787.44,\"endY\":1551.2,\"width\":4.2,\"locked\":false,\"zIndex\":-1}|"
+    },
+    {
+      "id": "ffd594e04f0eb63c",
+      "file": "pcb/PCB1.epcb2",
+      "line": 28024,
+      "source_record_excerpt": "{\"type\":\"LINE\",\"ticket\":78938,\"id\":\"ffd594e04f0eb63c\"}||{\"partitionId\":\"\",\"groupId\":0,\"netName\":\"BK3_LX\",\"layerId\":2,\"startX\":1831.9,\"startY\":2894.96,\"endX\":1831.9,\"endY\":2895,\"width\":14,\"locked\":false,\"zIndex\":-1}|"
+    }
+  ],
+  "e006_unmatched_pair_count": 16,
+  "e006_unmatched_pairs_involving_null_id": 16,
+  "interpretation": "Doctor E006 的 16 个官方未同报对全部至少涉及一个官方 pcb_PrimitiveLine.get 返回 null 的 ID。源文件存在这些极短 LINE 记录（长度约 0.04–0.064 mil），Doctor 按字面解析，官方运行时未暴露这些对象；归为加载/规范化口径差异，不确认为 Doctor 几何错报，也不把官方 pass 当作该板真实无误。"
+}

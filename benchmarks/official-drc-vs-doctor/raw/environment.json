@@ -1,0 +1,54 @@
+{
+  "collected_at": "2026-12-18T11:08:00Z",
+  "doctor": {
+    "version": "0.3.1",
+    "python_version": "3.11.9",
+    "python_executable": "<REPO>-venv\\Scripts\\python.exe",
+    "git_head": "78a2f7fffc0923c349319c2df0573a4fadcab0c3",
+    "src_dirty": "",
+    "source_tree_sha256": "9858be2c0f0df10618e3bd6794f63f089b0ac7c856fd893b2fdaad828295af0f",
+    "source_py_files": 28
+  },
+  "official": {
+    "version_header": "JLCEDA Pro 4.1.123.e61f456f",
+    "doctor": {
+      "ok": true,
+      "value": {
+        "endpoint": "JLCEDAPro295c6f61",
+        "connected": true,
+        "bridgeVersion": "4.1.123.e61f456f",
+        "versionMatch": true,
+        "resultChannel": null
+      },
+      "logs": [],
+      "durationMs": 30
+    },
+    "mode": {
+      "ok": true,
+      "value": {
+        "mode": "HALF_OFFLINE"
+      },
+      "logs": [],
+      "durationMs": 0
+    },
+    "dfm_availability_probe": {
+      "ok": false,
+      "error": {
+        "code": "EXECUTION_ERROR",
+        "message": "扩展 API 不可用（extensionApi.PCB_Dfm.getDfmAvailability）：Error: 指定的主题消息在对应的画布内没有相关订阅",
+        "cause": {
+          "name": "SYS_ApiError",
+          "code": "UNSUPPORTED",
+          "extraKeys": [
+            "details"
+          ]
+        }
+      }
+    }
+  },
+  "host": {
+    "system": "Windows",
+    "release": "10",
+    "machine": "AMD64"
+  }
+}

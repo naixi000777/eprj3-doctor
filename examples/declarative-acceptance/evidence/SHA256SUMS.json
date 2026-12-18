@@ -1,0 +1,78 @@
+{
+  "schema_version": "eprj3-doctor.declarative-evidence-manifest/v1",
+  "generated_at": "2026-12-18T10:55:38Z",
+  "algorithm": "sha256",
+  "excludes": [
+    "SHA256SUMS.json"
+  ],
+  "files": {
+    "logs/00-version.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/00-version.stdout.txt": {
+      "bytes": 19,
+      "sha256": "8f3e61d4073ab47e29d6ccc0d52f72cedb04c9341287bd225a0d6a1a007e2124"
+    },
+    "logs/01-spec-validate.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/01-spec-validate.stdout.json": {
+      "bytes": 33,
+      "sha256": "9bf5d597ef1cce6c355e1727229cc29f9433e59b89ec5ce3fdd64387b7217581"
+    },
+    "logs/02-baseline-create.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/02-baseline-create.stdout.txt": {
+      "bytes": 174,
+      "sha256": "30e1ad1bc344c70d7c5d40899840cbe397a8e9f8d15af7730399bcdbd73827cd"
+    },
+    "logs/03-initial-test.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/03-initial-test.stdout.json": {
+      "bytes": 4610,
+      "sha256": "323d74e61239f3ea62df7bddd37f8ad2a9a444abd3ecbf563ffbcf886b53b6ad"
+    },
+    "logs/04-benign-regression.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/04-benign-regression.stdout.json": {
+      "bytes": 4610,
+      "sha256": "323d74e61239f3ea62df7bddd37f8ad2a9a444abd3ecbf563ffbcf886b53b6ad"
+    },
+    "logs/05-damaged-regression.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/05-damaged-regression.stdout.json": {
+      "bytes": 5692,
+      "sha256": "7e83805037ae579ce6b1abe7eb5d756174a9db88e491932550e995211b4c7cee"
+    },
+    "logs/06-restored-regression.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/06-restored-regression.stdout.json": {
+      "bytes": 4610,
+      "sha256": "323d74e61239f3ea62df7bddd37f8ad2a9a444abd3ecbf563ffbcf886b53b6ad"
+    },
+    "logs/07-restored-final-test.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/07-restored-final-test.stdout.json": {
+      "bytes": 4610,
+      "sha256": "323d74e61239f3ea62df7bddd37f8ad2a9a444abd3ecbf563ffbcf886b53b6ad"
+    },
+    "summary.json": {
+      "bytes": 36929,
+      "sha256": "c4b68847485d0066580ae4c5df681dcac79bccc808a987ebc194f292c9a91fb7"
+    }
+  }
+}

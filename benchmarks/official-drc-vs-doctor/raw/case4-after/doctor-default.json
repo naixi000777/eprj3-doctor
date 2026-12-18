@@ -1,0 +1,681 @@
+{
+  "schema_version": "eprj3-doctor.report/v1",
+  "project": {
+    "name": "open_4layer_iot_signoff_after",
+    "format": "folder",
+    "root_dir": "<WORK_ROOT>\\cases\\case4-after\\project",
+    "index_file": "<WORK_ROOT>\\cases\\case4-after\\project\\open_4layer_iot_signoff_after.eprj3",
+    "files": {
+      "sch_pages": [
+        "sch\\Schematic1\\P1.esch2"
+      ],
+      "sch_configs": [
+        "sch\\Schematic1\\Schematic1.ecfg"
+      ],
+      "sch_variants": [
+        "sch\\Schematic1\\Schematic1.evar"
+      ],
+      "pcbs": [
+        "pcb\\PCB1.epcb2"
+      ],
+      "panels": []
+    }
+  },
+  "summary": {
+    "total_findings": 16,
+    "error": 0,
+    "warning": 16,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "warning": 16
+    },
+    "by_rule": {
+      "silkscreen_clearance": 7,
+      "bom_and_lcsc_part": 9
+    },
+    "passed": true
+  },
+  "bom": [
+    {
+      "device_title": "CAP",
+      "value": "",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "f11fd053052c204d",
+      "quantity": 2,
+      "designators": [
+        "C1",
+        "C2"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "IO_BUS_4P",
+      "value": "",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "7a003d5d5404e425",
+      "quantity": 1,
+      "designators": [
+        "J2"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "MAINS_2P",
+      "value": "",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "2c2a054dd3701569",
+      "quantity": 1,
+      "designators": [
+        "J3"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "OPEN_IOT_MCU_8P",
+      "value": "",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "88c7ea0c3251c109",
+      "quantity": 1,
+      "designators": [
+        "U1"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "RELAY_AC_4P",
+      "value": "",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "666ac6e4463e7515",
+      "quantity": 1,
+      "designators": [
+        "RLY1"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "RES",
+      "value": "",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "6fc3a9e2015d7e9d",
+      "quantity": 2,
+      "designators": [
+        "R1",
+        "R2"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "RF_SMA_2P",
+      "value": "",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "3435ea720b9c89d5",
+      "quantity": 1,
+      "designators": [
+        "J1"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'J1' 压到焊盘 J1:1",
+      "location": {
+        "designator": "J1",
+        "net_name": "ANT_MAIN",
+        "x_mm": 6.604,
+        "y_mm": 29.972,
+        "x_mil": 260.0,
+        "y_mil": 1180.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 603
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "J1",
+        "pad_id": "7b4ac68a795ec4f2:e1"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'J2' 压到焊盘 J2:2",
+      "location": {
+        "designator": "J2",
+        "net_name": "MCU_UART_TX",
+        "x_mm": 37.084,
+        "y_mm": 10.668,
+        "x_mil": 1460.0,
+        "y_mil": 420.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 611
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "J2",
+        "pad_id": "a3c6b09534ed1dfc:e2"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C1' 压到焊盘 C1:1",
+      "location": {
+        "designator": "C1",
+        "net_name": "VCC3V3",
+        "x_mm": 17.272,
+        "y_mm": 23.368,
+        "x_mil": 680.0,
+        "y_mil": 920.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 617
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C1",
+        "pad_id": "e7a4929c7d829785:e15"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C2' 压到焊盘 C2:1",
+      "location": {
+        "designator": "C2",
+        "net_name": "ANT_MAIN",
+        "x_mm": 11.684,
+        "y_mm": 27.432,
+        "x_mil": 460.0,
+        "y_mil": 1080.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 623
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C2",
+        "pad_id": "e94b7231359c159e:e15"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R1' 压到焊盘 R1:1",
+      "location": {
+        "designator": "R1",
+        "net_name": "MCU_UART_TX",
+        "x_mm": 29.464,
+        "y_mm": 26.416,
+        "x_mil": 1160.0,
+        "y_mil": 1040.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 629
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R1",
+        "pad_id": "4880c51a42b5fa69:e8"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R2' 压到焊盘 R2:1",
+      "location": {
+        "designator": "R2",
+        "net_name": "MCU_4G_PWRKEY",
+        "x_mm": 29.464,
+        "y_mm": 22.352,
+        "x_mil": 1160.0,
+        "y_mil": 880.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 635
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R2",
+        "pad_id": "a9a9565085ee0a1f:e8"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'J3' 压到焊盘 J3:1",
+      "location": {
+        "designator": "J3",
+        "net_name": "AC_L_IN",
+        "x_mm": 54.864,
+        "y_mm": 26.924,
+        "x_mil": 2160.0,
+        "y_mil": 1060.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 649
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "J3",
+        "pad_id": "cb58898505a2c9a9:e1"
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 U1（OPEN_IOT_MCU_8P）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 76.2,
+        "y_mm": 304.8,
+        "x_mil": 3000.0,
+        "y_mil": 12000.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 569
+      },
+      "extra": {
+        "device_title": "OPEN_IOT_MCU_8P",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 J1（RF_SMA_2P）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "J1",
+        "net_name": null,
+        "x_mm": 167.64,
+        "y_mm": 304.8,
+        "x_mil": 6600.0,
+        "y_mil": 12000.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 580
+      },
+      "extra": {
+        "device_title": "RF_SMA_2P",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 J2（IO_BUS_4P）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "J2",
+        "net_name": null,
+        "x_mm": 259.08,
+        "y_mm": 304.8,
+        "x_mil": 10200.0,
+        "y_mil": 12000.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 591
+      },
+      "extra": {
+        "device_title": "IO_BUS_4P",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 C1（CAP）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "C1",
+        "net_name": null,
+        "x_mm": 350.52,
+        "y_mm": 304.8,
+        "x_mil": 13800.0,
+        "y_mil": 12000.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 602
+      },
+      "extra": {
+        "device_title": "CAP",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 C2（CAP）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "C2",
+        "net_name": null,
+        "x_mm": 76.2,
+        "y_mm": 218.44,
+        "x_mil": 3000.0,
+        "y_mil": 8600.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 613
+      },
+      "extra": {
+        "device_title": "CAP",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 R1（RES）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "R1",
+        "net_name": null,
+        "x_mm": 167.64,
+        "y_mm": 218.44,
+        "x_mil": 6600.0,
+        "y_mil": 8600.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 624
+      },
+      "extra": {
+        "device_title": "RES",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 R2（RES）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "R2",
+        "net_name": null,
+        "x_mm": 259.08,
+        "y_mm": 218.44,
+        "x_mil": 10200.0,
+        "y_mil": 8600.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 635
+      },
+      "extra": {
+        "device_title": "RES",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 RLY1（RELAY_AC_4P）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "RLY1",
+        "net_name": null,
+        "x_mm": 350.52,
+        "y_mm": 218.44,
+        "x_mil": 13800.0,
+        "y_mil": 8600.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 646
+      },
+      "extra": {
+        "device_title": "RELAY_AC_4P",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    },
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 J3（MAINS_2P）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "J3",
+        "net_name": null,
+        "x_mm": 76.2,
+        "y_mm": 132.08,
+        "x_mil": 3000.0,
+        "y_mil": 5200.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 657
+      },
+      "extra": {
+        "device_title": "MAINS_2P",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    }
+  ],
+  "coverage": {
+    "schema_version": "eprj3-doctor.coverage/v1",
+    "documents_discovered": 58,
+    "documents_parsed": 58,
+    "records_encountered": 1650,
+    "records_recognized": 1650,
+    "unknown_record_types": {},
+    "head_parse_error_records": 0,
+    "payload_parse_error_records": 0,
+    "malformed_record_lines": 0,
+    "unsupported_native_variant_records": 0,
+    "malformed_payload_records": 0,
+    "parse_error_records": 0,
+    "deleted_records": 45,
+    "overridden_records": 0,
+    "parse_warnings_count": 0,
+    "skipped_objects_count": 0,
+    "skipped_objects": [],
+    "rules": {
+      "unconnected_net_or_pin": {
+        "rule_id": "E001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 56
+      },
+      "duplicate_or_missing_designator": {
+        "rule_id": "E002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 18
+      },
+      "missing_footprint": {
+        "rule_id": "E003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 18
+      },
+      "silkscreen_clearance": {
+        "rule_id": "W001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 9
+      },
+      "track_width_current": {
+        "rule_id": "E004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 8
+      },
+      "bom_and_lcsc_part": {
+        "rule_id": "W002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 9
+      },
+      "sch_pcb_consistency": {
+        "rule_id": "E005",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 18
+      },
+      "board_outline_missing": {
+        "rule_id": "W003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1
+      },
+      "clearance": {
+        "rule_id": "E006",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 8,
+        "scope_note": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+        "full_drc_equivalent": false
+      },
+      "annular_ring": {
+        "rule_id": "W004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 2,
+        "scope_note": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
+        "full_drc_equivalent": false
+      },
+      "testpoint_coverage": {
+        "rule_id": "W005",
+        "status": "disabled",
+        "reason": "配置关闭（enabled=false）",
+        "objects_checked": 0
+      }
+    },
+    "rule_indeterminate_objects_count": 0,
+    "coverage_status": "FULL",
+    "board_association_unknown": [],
+    "effective_config": {
+      "profile": null,
+      "sources": [
+        "default"
+      ],
+      "sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+      "disabled_rules": [
+        "testpoint_coverage"
+      ]
+    }
+  }
+}

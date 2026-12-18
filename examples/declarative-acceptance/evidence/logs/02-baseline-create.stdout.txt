@@ -1,0 +1,3 @@
+[baseline] 已写入 generated/baseline.json
+  semantic_sha256=d479d25acac7655b658116d7b547ca76f86c658264a9fc36a5ec95ad107b1ed2
+  器件 10 / 焊盘 28 / 走线 2 / 网络 9

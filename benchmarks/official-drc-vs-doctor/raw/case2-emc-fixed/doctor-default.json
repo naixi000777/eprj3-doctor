@@ -1,0 +1,610 @@
+{
+  "schema_version": "eprj3-doctor.report/v1",
+  "project": {
+    "name": "mcu_4layer_emc_fixed",
+    "format": "folder",
+    "root_dir": "<WORK_ROOT>\\cases\\case2-emc-fixed\\project",
+    "index_file": "<WORK_ROOT>\\cases\\case2-emc-fixed\\project\\mcu_4layer_emc_fixed.eprj3",
+    "files": {
+      "sch_pages": [
+        "sch\\Schematic1\\P1.esch2"
+      ],
+      "sch_configs": [
+        "sch\\Schematic1\\Schematic1.ecfg"
+      ],
+      "sch_variants": [
+        "sch\\Schematic1\\Schematic1.evar"
+      ],
+      "pcbs": [
+        "pcb\\PCB1.epcb2"
+      ],
+      "panels": []
+    }
+  },
+  "summary": {
+    "total_findings": 12,
+    "error": 0,
+    "warning": 12,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "warning": 12
+    },
+    "by_rule": {
+      "silkscreen_clearance": 12
+    },
+    "passed": true
+  },
+  "bom": [
+    {
+      "device_title": "DIODE",
+      "value": "SMBJ33CA",
+      "manufacturer_part": "SMBJ33CA",
+      "lcsc_part": "C113946",
+      "footprint_uuid": "a976ca16ad7e389c",
+      "quantity": 1,
+      "designators": [
+        "D1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "8MHz",
+      "value": "8MHz",
+      "manufacturer_part": "X32258MSB4SI",
+      "lcsc_part": "C115962",
+      "footprint_uuid": "fbb3c4e40f0bbc0a",
+      "quantity": 1,
+      "designators": [
+        "X1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CAP",
+      "value": "100nF",
+      "manufacturer_part": "CC0603KRX7R9BB104",
+      "lcsc_part": "C14663",
+      "footprint_uuid": "f11fd053052c204d",
+      "quantity": 2,
+      "designators": [
+        "C1",
+        "C4"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "DIODE",
+      "value": "PESD5V0U1BL",
+      "manufacturer_part": "PESD5V0U1BL",
+      "lcsc_part": "C15879",
+      "footprint_uuid": "a976ca16ad7e389c",
+      "quantity": 1,
+      "designators": [
+        "D2"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "CAP",
+      "value": "22pF",
+      "manufacturer_part": "CL10C220JB8NNNC",
+      "lcsc_part": "C1653",
+      "footprint_uuid": "f11fd053052c204d",
+      "quantity": 2,
+      "designators": [
+        "C2",
+        "C3"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "RES",
+      "value": "0Ω",
+      "manufacturer_part": "0603WAF0000T5E",
+      "lcsc_part": "C21190",
+      "footprint_uuid": "6fc3a9e2015d7e9d",
+      "quantity": 1,
+      "designators": [
+        "R3"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "RES",
+      "value": "100kΩ",
+      "manufacturer_part": "0603WAF1003T5E",
+      "lcsc_part": "C25803",
+      "footprint_uuid": "6fc3a9e2015d7e9d",
+      "quantity": 1,
+      "designators": [
+        "R1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "RES",
+      "value": "10kΩ",
+      "manufacturer_part": "0603WAF1002T5E",
+      "lcsc_part": "C25804",
+      "footprint_uuid": "6fc3a9e2015d7e9d",
+      "quantity": 1,
+      "designators": [
+        "R2"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "SMA_ANT",
+      "value": "SMA-50R",
+      "manufacturer_part": "SMA-KWE",
+      "lcsc_part": "C496550",
+      "footprint_uuid": "157370cc9b988858",
+      "quantity": 1,
+      "designators": [
+        "CN2"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "PWR_24V",
+      "value": "24V_IN",
+      "manufacturer_part": "KF301-2P",
+      "lcsc_part": "C8465",
+      "footprint_uuid": "157370cc9b988858",
+      "quantity": 1,
+      "designators": [
+        "CN1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    },
+    {
+      "device_title": "STM32F103C8T6",
+      "value": "STM32F103C8T6",
+      "manufacturer_part": "STM32F103C8T6",
+      "lcsc_part": "C8734",
+      "footprint_uuid": "fb6ba0310e745627",
+      "quantity": 1,
+      "designators": [
+        "U1"
+      ],
+      "supplier_part_source": "instance_attr",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'CN1' 压到焊盘 CN1:2",
+      "location": {
+        "designator": "CN1",
+        "net_name": "GND",
+        "x_mm": 5.588,
+        "y_mm": 27.94,
+        "x_mil": 220.0,
+        "y_mil": 1100.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 567
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "CN1",
+        "pad_id": "73a7fc465886a9eb:e2"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'D1' 压到焊盘 D1:1",
+      "location": {
+        "designator": "D1",
+        "net_name": "VDD24V",
+        "x_mm": 11.684,
+        "y_mm": 24.384,
+        "x_mil": 460.0,
+        "y_mil": 960.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 573
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "D1",
+        "pad_id": "24b10b39e277fc10:e12"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R1' 压到焊盘 R1:1",
+      "location": {
+        "designator": "R1",
+        "net_name": "VDD24V",
+        "x_mm": 17.78,
+        "y_mm": 27.94,
+        "x_mil": 700.0,
+        "y_mil": 1100.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 579
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R1",
+        "pad_id": "e69f8c41a872e854:e8"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R2' 压到焊盘 R2:1",
+      "location": {
+        "designator": "R2",
+        "net_name": "MCU_ADC0",
+        "x_mm": 23.368,
+        "y_mm": 27.94,
+        "x_mil": 920.0,
+        "y_mil": 1100.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 585
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R2",
+        "pad_id": "a8e37c30f3ab53bf:e8"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C1' 压到焊盘 C1:1",
+      "location": {
+        "designator": "C1",
+        "net_name": "MCU_ADC0",
+        "x_mm": 28.448,
+        "y_mm": 27.94,
+        "x_mil": 1120.0,
+        "y_mil": 1100.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 591
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C1",
+        "pad_id": "0d0134fa7153702e:e15"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C4' 压到焊盘 C4:1",
+      "location": {
+        "designator": "C4",
+        "net_name": "VCC3V3",
+        "x_mm": 21.844,
+        "y_mm": 19.685,
+        "x_mil": 860.0,
+        "y_mil": 775.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 597
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C4",
+        "pad_id": "5503a4d5c49990d5:e15"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'X1' 压到焊盘 X1:1",
+      "location": {
+        "designator": "X1",
+        "net_name": "MCU_HSE_IN",
+        "x_mm": 39.37,
+        "y_mm": 17.78,
+        "x_mil": 1550.0,
+        "y_mil": 700.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 613
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "X1",
+        "pad_id": "3e166d2d0e21eadc:e1"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C2' 压到焊盘 C2:1",
+      "location": {
+        "designator": "C2",
+        "net_name": "MCU_HSE_IN",
+        "x_mm": 37.084,
+        "y_mm": 13.208,
+        "x_mil": 1460.0,
+        "y_mil": 520.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 619
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C2",
+        "pad_id": "573af871527528b8:e15"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'C3' 压到焊盘 C3:1",
+      "location": {
+        "designator": "C3",
+        "net_name": "MCU_HSE_OUT",
+        "x_mm": 41.656,
+        "y_mm": 13.208,
+        "x_mil": 1640.0,
+        "y_mil": 520.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 625
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "C3",
+        "pad_id": "0376939398a3501a:e15"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'R3' 压到焊盘 R3:1",
+      "location": {
+        "designator": "R3",
+        "net_name": "ANT_MAIN",
+        "x_mm": 39.37,
+        "y_mm": 24.384,
+        "x_mil": 1550.0,
+        "y_mil": 960.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 631
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "R3",
+        "pad_id": "657f6bd02ef69b09:e8"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'CN2' 压到焊盘 CN2:1",
+      "location": {
+        "designator": "CN2",
+        "net_name": "ANT_FEED",
+        "x_mm": 49.53,
+        "y_mm": 24.384,
+        "x_mil": 1950.0,
+        "y_mil": 960.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 637
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "CN2",
+        "pad_id": "b093793896b20bed:e1"
+      }
+    },
+    {
+      "rule_id": "W001",
+      "rule_key": "silkscreen_clearance",
+      "rule_name": "丝印压焊盘 / 丝印出板框",
+      "severity": "warning",
+      "message": "丝印 'D2' 压到焊盘 D2:1",
+      "location": {
+        "designator": "D2",
+        "net_name": "ANT_FEED",
+        "x_mm": 43.688,
+        "y_mm": 29.464,
+        "x_mil": 1720.0,
+        "y_mil": 1160.0,
+        "file": "pcb/PCB1.epcb2",
+        "line": 643
+      },
+      "extra": {
+        "issue": "silk_on_pad",
+        "silk_text": "D2",
+        "pad_id": "ede0575bfed8a2bf:e12"
+      }
+    }
+  ],
+  "coverage": {
+    "schema_version": "eprj3-doctor.coverage/v1",
+    "documents_discovered": 64,
+    "documents_parsed": 64,
+    "records_encountered": 1928,
+    "records_recognized": 1928,
+    "unknown_record_types": {},
+    "head_parse_error_records": 0,
+    "payload_parse_error_records": 0,
+    "malformed_record_lines": 0,
+    "unsupported_native_variant_records": 0,
+    "malformed_payload_records": 0,
+    "parse_error_records": 0,
+    "deleted_records": 47,
+    "overridden_records": 0,
+    "parse_warnings_count": 0,
+    "skipped_objects_count": 0,
+    "skipped_objects": [],
+    "rules": {
+      "unconnected_net_or_pin": {
+        "rule_id": "E001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 60
+      },
+      "duplicate_or_missing_designator": {
+        "rule_id": "E002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 26
+      },
+      "missing_footprint": {
+        "rule_id": "E003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 26
+      },
+      "silkscreen_clearance": {
+        "rule_id": "W001",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 13
+      },
+      "track_width_current": {
+        "rule_id": "E004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 159
+      },
+      "bom_and_lcsc_part": {
+        "rule_id": "W002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 13
+      },
+      "sch_pcb_consistency": {
+        "rule_id": "E005",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 26
+      },
+      "board_outline_missing": {
+        "rule_id": "W003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1
+      },
+      "clearance": {
+        "rule_id": "E006",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 159,
+        "scope_note": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+        "full_drc_equivalent": false
+      },
+      "annular_ring": {
+        "rule_id": "W004",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 10,
+        "scope_note": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
+        "full_drc_equivalent": false
+      },
+      "testpoint_coverage": {
+        "rule_id": "W005",
+        "status": "disabled",
+        "reason": "配置关闭（enabled=false）",
+        "objects_checked": 0
+      }
+    },
+    "rule_indeterminate_objects_count": 0,
+    "coverage_status": "FULL",
+    "board_association_unknown": [],
+    "effective_config": {
+      "profile": null,
+      "sources": [
+        "default"
+      ],
+      "sha256": "287a0c564bd11b8fb7015d7f8331c4e6761eb4f8fccaad631666eecc5b83d647",
+      "disabled_rules": [
+        "testpoint_coverage"
+      ]
+    }
+  }
+}

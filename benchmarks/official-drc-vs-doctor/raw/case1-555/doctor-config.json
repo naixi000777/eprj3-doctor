@@ -1,0 +1,7 @@
+{
+  "rules": {
+    "clearance": {
+      "min_clearance_mm": 0.10199878
+    }
+  }
+}

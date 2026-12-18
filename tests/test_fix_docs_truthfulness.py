@@ -199,27 +199,39 @@ class VersionTruthTests(unittest.TestCase):
             for label, text in (("README", root), ("ACCEPTANCE", acc), ("V0.3.1 notes", read("docs/release/V0.3.1_RELEASE_NOTES.md"))):
                 with self.subTest(doc=label, stale=stale):
                     self.assertNotIn(stale, text)
-        # README 是精简产品页：保留价值、安装、案例、截图、视频入口与限制摘要；
-        # 精确哈希、CI run 与对账台账移到 ACCEPTANCE/RELEASE_STATUS，不在首屏堆数字。
-        for phrase in ("AI 帮你改板，Doctor 帮你验板", "30 秒安装", "三个可直接运行的案例",
+        # README 是精简产品页：主打声明式验收、基线回归与真实证据，
+        # 不再把“体检/规则数量”当主卖点；精确哈希、CI run 与对账台账留在验收页。
+        for phrase in ("把“不能改坏什么”写成可执行测试", "## 从“体检”到“声明式验收 + 基线回归”",
+                       "## 60 秒跑通声明式样例", "python scripts/demo_declarative.py",
+                       "examples/declarative-acceptance", "不是 AI 生成",
                        "good-board", "dup-refdes", "typec-breath-led",
-                       "docs/assets/studio-v031-realpass.png", "219", "14",
-                       "## 演示视频", "https://www.bilibili.com/video/BV1zvUbzQELu", "公开演示视频", "#嘉立创EDA AI生态热身赛",
-                       "立项目标 ↔ 已实现功能 ↔ 限制", "docs/MODEL_COMPATIBILITY.md",
-                       "docs/INTEGRATION_EASYEDA_CLI.md", "## 诚实边界",
-                       "docs/KNOWN_LIMITATIONS.md", "docs/history/README.md",
-                       "ACCEPTANCE.md", "docs/release/V0.3.1_RELEASE_NOTES.md"):
+                       "docs/assets/studio-v031-realpass.png", "219",
+                       "## 演示视频", "https://www.bilibili.com/video/BV1zvUbzQELu", "#嘉立创EDA AI生态热身赛",
+                       "## 与官方 DRC 的公开工程对照", "docs/OFFICIAL_CLI_LOOP.md",
+                       "66.7%", "47/47 = 100.0%", "31/47", "不可估计",
+                       "docs/OFFICIAL_DRC_BENCHMARK.md", "benchmarks/official-drc-vs-doctor/summary.json",
+                       "docs/INTEGRATION_EASYEDA_CLI.md", "docs/MODEL_COMPATIBILITY.md",
+                       "## 诚实边界与版本关系", "docs/KNOWN_LIMITATIONS.md", "docs/history/README.md",
+                       "ACCEPTANCE.md", "docs/release/V0.3.1_RELEASE_NOTES.md",
+                       "7 家厂商、7 个模型、28 次真实调用核心通过", "规则执行是底层手段"):
             self.assertIn(phrase, root)
         for heavy in ("2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047",
                       "7b7150bc71a03ef7f16eb05b75328ca7609ce0caa48e0786159d419e8c6ef49a",
                       "50134801752", "50152996486", "Release 数字 ID", "SHA-256"):
             self.assertNotIn(heavy, root)
-        # 视频简介只描述 B 站成片实际包含的实跑环节；INCONCLUSIVE 的规则解释留在验收表。
-        self.assertIn("本片用公开的 Studio v0.3.1 实跑好板、坏板与 warning 严格门禁，在真实 Chrome", root)
-        self.assertIn("`INCONCLUSIVE` 的触发条件与判别见验收表，未纳入本片录制范围。", root)
-        self.assertNotIn("配置变化得 `INCONCLUSIVE` 的分支", root)
-        positions = [root.index(h) for h in ("AI 帮你改板，Doctor 帮你验板", "## 30 秒安装", "## 三个可直接运行的案例",
-                                               "## Studio 截图", "## 演示视频", "## 立项目标 ↔ 已实现功能 ↔ 限制")]
+        # 2026-12-18 平台当前公开条目是「完整项目使用指南」；README 随公开标题、时长与实际目录同步。
+        self.assertIn("EPRJ3 Doctor｜从体检到改版回归：完整项目使用指南", root)
+        self.assertIn("页面显示 260 秒", root)
+        self.assertIn("T002", root)
+        self.assertIn("INCONCLUSIVE", root)
+        self.assertNotIn("4 分 37.57 秒", root)
+        self.assertNotIn("未纳入本片录制范围", root)
+        self.assertNotIn("DRC_BENCHMARK_PLACEHOLDER", root)
+        self.assertNotIn("VIDEO_SUPPLEMENT_PLACEHOLDER", root)
+        positions = [root.index(h) for h in ("把“不能改坏什么”写成可执行测试", "## 从“体检”到“声明式验收 + 基线回归”",
+                                               "## 60 秒跑通声明式样例", "## 官方 CLI 真实闭环",
+                                               "## 与官方 DRC 的公开工程对照", "## 基础规则检查仍然可用",
+                                               "## Studio 与可选 AI 解读", "## 演示视频", "## 诚实边界与版本关系")]
         self.assertEqual(positions, sorted(positions))
         for phrase in ("v0.3.1 验收台账", "unsigned prerelease 已发布", "486897742",
                        "054d81464463d61e34c6f6137f83ca15762787b5",

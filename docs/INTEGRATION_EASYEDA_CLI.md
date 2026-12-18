@@ -1,6 +1,6 @@
 # 把 EPRJ3 Doctor 嵌入官方 easyeda-cli-skill 工作流
 
-> **定位：参考接入方案，不是官方联合产品，也未向上游提交或获采用。** 分工是「AI 用官方 CLI 生成/修改设计，Doctor 独立验收，官方 API 只导出已过门禁的版本」。截至 2026-12-18，本文命令与 API 签名已对当前 Doctor v0.3.1 和本机嘉立创 EDA 专业版 `4.1.123.e61f456f` 核对；**制造导出参考脚本尚未取得端到端成功回执**，边界见第 7 节。
+> **定位：独立接入指南，不是官方联合产品，也未向上游提交或获采用。** 分工是「AI 用官方 CLI 生成/修改设计，Doctor 独立验收，官方 API 只导出已过门禁的版本」。截至 2026-12-18，本文命令与 API 签名已对当前 Doctor v0.3.1 和本机嘉立创 EDA 专业版 `4.1.123.e61f456f` 核对。**端到端闭环随后已真实跑通**：见 [官方 CLI 实跑与公开证据](OFFICIAL_CLI_LOOP.md) 与仓内 [manifest](../evidence/official-cli-loop/manifest.json)。本文保留一般接入说明；第 5 节脚本是最初参考实现，实际成功版本与排障事实以实跑证据为准。
 
 参考的官方技能：[easyeda/easyeda-cli-skill](https://github.com/easyeda/easyeda-cli-skill)，本次查阅基线 `0bbcd31e0903db6b4ca2db35129d8a68fea27bb0`。该技能明确要求以已安装客户端的 `--help`、`doc api`、`doc format` 为准；版本不同时先重新查询，不要照抄本文参数。
 
@@ -194,7 +194,7 @@ eprj3-doctor check "<PROJECT>" --strict --format json --json-out "<RUN_DIR>/gate
 
 这样 AI 的价值在生成、理解结构化 findings、提出并执行修订；Doctor 的价值在独立判定；官方 CLI 的价值在真实编辑器和文件格式能力。三者责任不混在一起，评审才能逐项追到命令、报告和产物。
 
-## 7. 实测状态与未完成项
+## 7. 实测状态：从早期空返到端到端闭环
 
 **已核对：**
 
@@ -202,9 +202,9 @@ eprj3-doctor check "<PROJECT>" --strict --format json --json-out "<RUN_DIR>/gate
 - 本机 `doc api` 返回的 `PCB_ManufactureData.getGerberFile`、`getBomFile`、`getPickAndPlaceFile` 与 `SYS_FileSystem.saveFileToFileSystem` 的异步签名、返回类型、beta 标记及路径/扩展权限提示。
 - Doctor 的硬门禁行为：`good-board` 在公开 v0.3.1 CLI `--strict` 下退出 0、0 problem、`coverage_status=FULL`；坏板/有 warning 样例按预期阻断，模型兼容实测单独记录于 [MODEL_COMPATIBILITY.md](MODEL_COMPATIBILITY.md)。
 
-**未形成成功回执，不宣称已实现端到端：**
+**后续实测已完成，以下旧空返记录仅保留作排障背景：**
 
 - 在本机真实 EDA 中，把仓库 `good-board` 合成样例复制到独立工作目录后，以官方 CLI `open --path ... --headless true` 成功建立了新的自建会话；第一次 `invoke --ext-uuid eda` 调用已取得 API 对象，但 `getGerberFile` 返回空文件，脚本按设计抛出错误、**没有导出任何文件**。
 - 随后的非抛出诊断调用在 180 秒预算内超时，未产生 Gerber/BOM/贴片文件。该会话已用官方 CLI `session close --session ... --destroy true` 关闭，未触碰用户已有会话。超时不证明其他真实工程必然失败，也不能算导出通过。
-- 因此上面的导出脚本是**根据本机安装 API 文档编写的参考实现**；尚欠一个由官方技能从零生成或明确指定的真实可制造工程，完成「生成 → 持久化 → Doctor 实跑 PASS → 三类导出 -> 磁盘/内容校验 → 完整回执」的试点。取得回执后应把工程版本、脚本、报告与哈希补进本节；在此之前不把合成 fixture 的打开/空返回包装成端到端成功。
+- 根因后来经实际运行证实：headless `open` 成功只建立会话，初始标签页是 Start Page，PCB 尚未加载；显式 `openDocument` + `waitForDocumentReady` 后，同一类官方 getter 返回真实非空 `File`。此外，`save()` 返回真不等于磁盘已同步，必须核对实际工程文件；Gerber/ZIP 含生成时间，不能把跨运行字节哈希不同当失败。最终修正版导出代码、完整四阶段 Doctor 退出码 `1→0→1→0`、三类导出内容核验、原始回执与独立重跑结果见 [OFFICIAL_CLI_LOOP.md](OFFICIAL_CLI_LOOP.md) 与 [evidence/official-cli-loop](../evidence/official-cli-loop/manifest.json)。合成 `good-board` 的空返没有被包装成成功；成功证据来自固定公开真实工程。
 - 未修改或提交 `easyeda-cli-skill` 上游，未获其官方背书，不做对其他 EDA 版本、在线模式或所有工程的保证。扩展 v0.3.3 是编辑器内独立只读入口，与本参考导出流程亦须分开验收。

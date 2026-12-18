@@ -1,0 +1,1178 @@
+{
+  "schema_version": "eprj3-doctor.declarative-replay/v1",
+  "generated_at": "2026-12-18T10:55:38Z",
+  "demo": {
+    "kind": "deterministic-offline-revision-replay",
+    "generator": "scripts/demo_declarative.py",
+    "uses_ai": false,
+    "description": "确定性离线重放：脚本直接修改原始 PCB 日志来模拟一次无关改版和一次破坏性改版，不是 AI/模型生成的改版，也不是官方 EDA 客户端交互录像。"
+  },
+  "tool": {
+    "name": "eprj3-doctor",
+    "version": "0.3.1",
+    "version_output": "eprj3-doctor 0.3.1",
+    "backend": "working-tree-source",
+    "executable_label": "python",
+    "working_tree_source_injected": true,
+    "entry": "eprj3_doctor.cli:main"
+  },
+  "environment": {
+    "python": "3.11.9",
+    "implementation": "CPython",
+    "system": "Windows",
+    "release": "10",
+    "machine": "AMD64",
+    "platform": "Windows-10-10.0.22631-SP0"
+  },
+  "sample": {
+    "root": "examples/declarative-acceptance",
+    "project": "project",
+    "spec": "acceptance/design-tests.json",
+    "pinned_baseline": "acceptance/baseline.json",
+    "spec_sha256": "33596f45da9a6845069804475b058e3e2abc3696eecf33e5176e0dddff3ee930",
+    "pinned_baseline_file_sha256": "6f8f9df447be2e21ffe463761394961d61fdd78e0d0ca015f862c33c8d29e424",
+    "project_files_sha256": {
+      "good-board.eprj3": "63937f38d5735550af5ee051d77fa0051ae22af7db7587312921a463fe94627d",
+      "pcb/PCB1.epcb2": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7",
+      "sch/Schematic1/P1.esch2": "e8f22fb85cd4aa19abfbf83c5edcabaf0148ac8081b7a8923fc1da4e8706e900",
+      "sch/Schematic1/Schematic1.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sch/Schematic1/schematic1.ecfg": "498357228cf9720c18e97dc475022bde070baaa9234ec7ce3917a2943ebf75c0"
+    },
+    "project_tree_digest_sha256": "bcd6bb6f1c476a013a0fb58163416f6726f26815272092c2c9219181ff6e5044"
+  },
+  "baseline": {
+    "pinned": {
+      "semantic_sha256": "d479d25acac7655b658116d7b547ca76f86c658264a9fc36a5ec95ad107b1ed2",
+      "full_semantic_sha256": "9259d5f89f5afcdd5771de9e57ad299bca37ee42897861c8a233546b2cb1d5be",
+      "source_project_tree_sha256": "bcd6bb6f1c476a013a0fb58163416f6726f26815272092c2c9219181ff6e5044"
+    },
+    "regenerated": {
+      "semantic_sha256": "d479d25acac7655b658116d7b547ca76f86c658264a9fc36a5ec95ad107b1ed2",
+      "full_semantic_sha256": "9259d5f89f5afcdd5771de9e57ad299bca37ee42897861c8a233546b2cb1d5be",
+      "source_project_tree_sha256": "bcd6bb6f1c476a013a0fb58163416f6726f26815272092c2c9219181ff6e5044"
+    },
+    "spec_binding": {
+      "file": "baseline.json",
+      "sha256": "d479d25acac7655b658116d7b547ca76f86c658264a9fc36a5ec95ad107b1ed2",
+      "full_sha256": "9259d5f89f5afcdd5771de9e57ad299bca37ee42897861c8a233546b2cb1d5be"
+    },
+    "checks": {
+      "semantic_matches_pinned": true,
+      "full_matches_pinned": true,
+      "semantic_matches_spec": true,
+      "full_matches_spec": true,
+      "snapshot_equals_pinned": true,
+      "source_project_tree_matches_pinned": true
+    }
+  },
+  "revisions": {
+    "benign": {
+      "kind": "unprotected_change",
+      "summary": "独立的初始工程副本：只移动未受声明保护的 R4，其他约束对象不变。",
+      "mutations": [
+        {
+          "file": "pcb/PCB1.epcb2",
+          "record_type": "COMPONENT",
+          "record_id": "5184ec1b14f26999",
+          "object": "R4",
+          "field": "x",
+          "before": 220,
+          "after": 240,
+          "why": "无关改版：把未受本 spec 保护的电阻 R4 沿 X 正向移动 20 mil（0.508 mm），模拟布局工程师正常调整去耦/限流电阻位置；J1、U1、GND 干线和 J1.1 网络均未触碰。"
+        }
+      ],
+      "changed_files_vs_initial": [
+        "pcb/PCB1.epcb2"
+      ],
+      "expected_overall_status": "PASS"
+    },
+    "damaged": {
+      "kind": "intent_violation",
+      "summary": "独立的初始工程副本：模拟一次同时破坏位置、线宽、焊盘网络意图的改版。",
+      "mutations": [
+        {
+          "file": "pcb/PCB1.epcb2",
+          "record_type": "COMPONENT",
+          "record_id": "57492103ba51e62b",
+          "object": "J1",
+          "field": "x",
+          "before": 220,
+          "after": 270,
+          "why": "破坏位置冻结：把 5V 输入连接器 J1 沿 X 正向挪动 50 mil（1.27 mm），超过 0.05 mm 冻结容差，结构/外壳开口可能对不上。"
+        },
+        {
+          "file": "pcb/PCB1.epcb2",
+          "record_type": "LINE",
+          "record_id": "synth_track_gnd_a",
+          "object": "GND 干线 A (synth_track_gnd_a)",
+          "field": "width",
+          "before": 10,
+          "after": 4,
+          "why": "破坏线宽下限：GND 干线 A 从 10 mil（0.254 mm）被削为 4 mil（0.1016 mm），低于声明下限 0.25 mm，也低于默认 E004 规则要求的 0.150 mm。"
+        },
+        {
+          "file": "pcb/PCB1.epcb2",
+          "record_type": "LINE",
+          "record_id": "synth_track_gnd_b",
+          "object": "GND 干线 B (synth_track_gnd_b)",
+          "field": "width",
+          "before": 10,
+          "after": 4,
+          "why": "破坏线宽下限：GND 干线 B 同样从 10 mil（0.254 mm）被削为 4 mil（0.1016 mm）。"
+        },
+        {
+          "file": "pcb/PCB1.epcb2",
+          "record_type": "PAD_NET",
+          "record_id": "[\"PAD_NET\",\"57492103ba51e62b\",\"1\",\"e1\"]",
+          "object": "J1.1 PAD_NET",
+          "field": "padNet",
+          "before": "VCC",
+          "after": "GND",
+          "why": "破坏供电网络意图：把 J1 的 1 号焊盘从 VCC 误改为 GND；即使其它地方看起来“更整洁”，接口供电定义已错。"
+        }
+      ],
+      "changed_files_vs_initial": [
+        "pcb/PCB1.epcb2"
+      ],
+      "expected_overall_status": "FAIL"
+    },
+    "restored": {
+      "kind": "rollback_to_pinned_design",
+      "summary": "复制 damaged 副本后，用初始工程的 PCB1.epcb2 原始字节覆盖恢复；工程文件哈希回到初始。",
+      "restored_files": [
+        "pcb/PCB1.epcb2"
+      ],
+      "changed_files_vs_initial": [],
+      "files_match_initial": true,
+      "expected_overall_status": "PASS"
+    }
+  },
+  "outcomes": {
+    "03-initial-test": {
+      "exit_code": 0,
+      "overall_status": "PASS",
+      "counts": {
+        "total": 5,
+        "pass": 5,
+        "fail": 0,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      }
+    },
+    "04-benign-regression": {
+      "exit_code": 0,
+      "overall_status": "PASS",
+      "counts": {
+        "total": 5,
+        "pass": 5,
+        "fail": 0,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      }
+    },
+    "05-damaged-regression": {
+      "exit_code": 1,
+      "overall_status": "FAIL",
+      "counts": {
+        "total": 5,
+        "pass": 1,
+        "fail": 4,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      }
+    },
+    "06-restored-regression": {
+      "exit_code": 0,
+      "overall_status": "PASS",
+      "counts": {
+        "total": 5,
+        "pass": 5,
+        "fail": 0,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      }
+    },
+    "07-restored-final-test": {
+      "exit_code": 0,
+      "overall_status": "PASS",
+      "counts": {
+        "total": 5,
+        "pass": 5,
+        "fail": 0,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      }
+    }
+  },
+  "phases": [
+    {
+      "id": "00-version",
+      "kind": "cli_version",
+      "description": "确认真实 CLI 报告的版本与当前工作树版本一致。",
+      "cli_args": [
+        "--version"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "logs/00-version.stdout.txt",
+        "bytes": 19,
+        "sha256": "8f3e61d4073ab47e29d6ccc0d52f72cedb04c9341287bd225a0d6a1a007e2124"
+      },
+      "stderr": {
+        "path": "logs/00-version.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "version_output": "eprj3-doctor 0.3.1"
+    },
+    {
+      "id": "01-spec-validate",
+      "kind": "spec_validation",
+      "description": "通过真实 CLI 校验声明式 spec 的 schema、字段、阈值与基线绑定格式。",
+      "cli_args": [
+        "spec",
+        "validate",
+        "sample/acceptance/design-tests.json"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "logs/01-spec-validate.stdout.json",
+        "bytes": 33,
+        "sha256": "9bf5d597ef1cce6c355e1727229cc29f9433e59b89ec5ce3fdd64387b7217581"
+      },
+      "stderr": {
+        "path": "logs/01-spec-validate.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "output": {
+        "ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "02-baseline-create",
+      "kind": "baseline_generation",
+      "description": "对复制后的原始工程运行 baseline create；新基线的语义快照与仓内固定 baseline/spec 绑定逐项一致。",
+      "cli_args": [
+        "baseline",
+        "create",
+        "sample/project",
+        "-o",
+        "generated/baseline.json"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "logs/02-baseline-create.stdout.txt",
+        "bytes": 174,
+        "sha256": "30e1ad1bc344c70d7c5d40899840cbe397a8e9f8d15af7730399bcdbd73827cd"
+      },
+      "stderr": {
+        "path": "logs/02-baseline-create.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "binding_checks": {
+        "semantic_matches_pinned": true,
+        "full_matches_pinned": true,
+        "semantic_matches_spec": true,
+        "full_matches_spec": true,
+        "snapshot_equals_pinned": true,
+        "source_project_tree_matches_pinned": true
+      }
+    },
+    {
+      "id": "03-initial-test",
+      "kind": "initial_test",
+      "description": "复制出的初始工程对新生成基线执行声明式 test：5 条全 PASS。",
+      "cli_args": [
+        "test",
+        "sample/project",
+        "--spec",
+        "sample/acceptance/design-tests.json",
+        "--baseline",
+        "generated/baseline.json",
+        "-f",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "logs/03-initial-test.stdout.json",
+        "bytes": 4610,
+        "sha256": "323d74e61239f3ea62df7bddd37f8ad2a9a444abd3ecbf563ffbcf886b53b6ad"
+      },
+      "stderr": {
+        "path": "logs/03-initial-test.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "overall_status": "PASS",
+      "strict": true,
+      "counts": {
+        "total": 5,
+        "pass": 5,
+        "fail": 0,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "coverage_status": "FULL",
+      "after_summary": {
+        "total_findings": 0,
+        "error": 0,
+        "warning": 0,
+        "info": 0,
+        "unknown_severity": 0,
+        "by_severity": {},
+        "by_rule": {},
+        "passed": true
+      },
+      "results": [
+        {
+          "id": "I01-J1-ANCHOR",
+          "name": "5V 输入连接器 J1 保持在基线的装配位置（位移不超过 0.05 mm）",
+          "assertion": "position_unchanged",
+          "status": "PASS",
+          "reason": "position_within_tolerance",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 5.588,
+            "y_mm": 6.096
+          },
+          "actual": {
+            "displacement_mm": 0.0,
+            "dx_mm": 0.0,
+            "dy_mm": 0.0,
+            "x_mm": 5.588,
+            "y_mm": 6.096
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 488,
+            "x_mm": 5.588,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "57492103ba51e62b"
+          }
+        },
+        {
+          "id": "I02-U1-ANCHOR",
+          "name": "NE555 主控 U1 保持在基线的装配位置（位移不超过 0.05 mm）",
+          "assertion": "position_unchanged",
+          "status": "PASS",
+          "reason": "position_within_tolerance",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 29.972,
+            "y_mm": 6.096
+          },
+          "actual": {
+            "displacement_mm": 0.0,
+            "dx_mm": 0.0,
+            "dy_mm": 0.0,
+            "x_mm": 29.972,
+            "y_mm": 6.096
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 512,
+            "x_mm": 29.972,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "a95eab486f736860"
+          }
+        },
+        {
+          "id": "I03-GND-WIDTH",
+          "name": "GND 已识别走线不得细于 0.25 mm",
+          "assertion": "track_width_min",
+          "status": "PASS",
+          "reason": "track_width_satisfied",
+          "expected": {
+            "min_width_mm": 0.25,
+            "net": "GND"
+          },
+          "actual": {
+            "min_width_mm": 0.254,
+            "track_count": 2,
+            "violations": []
+          },
+          "location": {}
+        },
+        {
+          "id": "I04-J1-VCC",
+          "name": "J1 的 1 号焊盘保持连接 VCC 供电网络",
+          "assertion": "preserve_pad_net",
+          "status": "PASS",
+          "reason": "pad_net_preserved",
+          "expected": {
+            "net": "VCC"
+          },
+          "actual": {
+            "net": "VCC"
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 488,
+            "x_mm": 5.588,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "57492103ba51e62b"
+          }
+        },
+        {
+          "id": "I05-NO-NEW-FINDINGS",
+          "name": "10 条已启用的 error/warning 检查不得出现新增 finding",
+          "assertion": "no_new_findings",
+          "status": "PASS",
+          "reason": "no_new_findings",
+          "expected": null,
+          "actual": {
+            "new_count": 0,
+            "config_changed": false,
+            "file_case_ambiguous": false,
+            "relied_rules": [
+              "E001",
+              "E002",
+              "E003",
+              "E004",
+              "E005",
+              "E006",
+              "W001",
+              "W002",
+              "W003",
+              "W004"
+            ],
+            "matching": "file_case_normalized"
+          },
+          "location": {}
+        }
+      ]
+    },
+    {
+      "id": "04-benign-regression",
+      "kind": "benign_regression",
+      "description": "未受保护的 R4 平移 20 mil 后执行 regression：5 条仍全 PASS，证明约束只作用在声明的设计意图上，不是冻结整板。",
+      "cli_args": [
+        "regression",
+        "sample/project",
+        "revisions/benign/project",
+        "--spec",
+        "sample/acceptance/design-tests.json",
+        "--baseline",
+        "generated/baseline.json",
+        "-f",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "logs/04-benign-regression.stdout.json",
+        "bytes": 4610,
+        "sha256": "323d74e61239f3ea62df7bddd37f8ad2a9a444abd3ecbf563ffbcf886b53b6ad"
+      },
+      "stderr": {
+        "path": "logs/04-benign-regression.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "revision": "benign",
+      "overall_status": "PASS",
+      "strict": true,
+      "counts": {
+        "total": 5,
+        "pass": 5,
+        "fail": 0,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "coverage_status": "FULL",
+      "after_summary": {
+        "total_findings": 0,
+        "error": 0,
+        "warning": 0,
+        "info": 0,
+        "unknown_severity": 0,
+        "by_severity": {},
+        "by_rule": {},
+        "passed": true
+      },
+      "results": [
+        {
+          "id": "I01-J1-ANCHOR",
+          "name": "5V 输入连接器 J1 保持在基线的装配位置（位移不超过 0.05 mm）",
+          "assertion": "position_unchanged",
+          "status": "PASS",
+          "reason": "position_within_tolerance",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 5.588,
+            "y_mm": 6.096
+          },
+          "actual": {
+            "displacement_mm": 0.0,
+            "dx_mm": 0.0,
+            "dy_mm": 0.0,
+            "x_mm": 5.588,
+            "y_mm": 6.096
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 488,
+            "x_mm": 5.588,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "57492103ba51e62b"
+          }
+        },
+        {
+          "id": "I02-U1-ANCHOR",
+          "name": "NE555 主控 U1 保持在基线的装配位置（位移不超过 0.05 mm）",
+          "assertion": "position_unchanged",
+          "status": "PASS",
+          "reason": "position_within_tolerance",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 29.972,
+            "y_mm": 6.096
+          },
+          "actual": {
+            "displacement_mm": 0.0,
+            "dx_mm": 0.0,
+            "dy_mm": 0.0,
+            "x_mm": 29.972,
+            "y_mm": 6.096
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 512,
+            "x_mm": 29.972,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "a95eab486f736860"
+          }
+        },
+        {
+          "id": "I03-GND-WIDTH",
+          "name": "GND 已识别走线不得细于 0.25 mm",
+          "assertion": "track_width_min",
+          "status": "PASS",
+          "reason": "track_width_satisfied",
+          "expected": {
+            "min_width_mm": 0.25,
+            "net": "GND"
+          },
+          "actual": {
+            "min_width_mm": 0.254,
+            "track_count": 2,
+            "violations": []
+          },
+          "location": {}
+        },
+        {
+          "id": "I04-J1-VCC",
+          "name": "J1 的 1 号焊盘保持连接 VCC 供电网络",
+          "assertion": "preserve_pad_net",
+          "status": "PASS",
+          "reason": "pad_net_preserved",
+          "expected": {
+            "net": "VCC"
+          },
+          "actual": {
+            "net": "VCC"
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 488,
+            "x_mm": 5.588,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "57492103ba51e62b"
+          }
+        },
+        {
+          "id": "I05-NO-NEW-FINDINGS",
+          "name": "10 条已启用的 error/warning 检查不得出现新增 finding",
+          "assertion": "no_new_findings",
+          "status": "PASS",
+          "reason": "no_new_findings",
+          "expected": null,
+          "actual": {
+            "new_count": 0,
+            "config_changed": false,
+            "file_case_ambiguous": false,
+            "relied_rules": [
+              "E001",
+              "E002",
+              "E003",
+              "E004",
+              "E005",
+              "E006",
+              "W001",
+              "W002",
+              "W003",
+              "W004"
+            ],
+            "matching": "file_case_normalized"
+          },
+          "location": {}
+        }
+      ]
+    },
+    {
+      "id": "05-damaged-regression",
+      "kind": "damaged_regression",
+      "description": "挪动 J1、把两段 GND 干线削到 4 mil、将 J1.1 从 VCC 改成 GND 后执行 regression：FAIL，1 条无关意图仍 PASS、4 条被破坏意图分别 FAIL。",
+      "cli_args": [
+        "regression",
+        "sample/project",
+        "revisions/damaged/project",
+        "--spec",
+        "sample/acceptance/design-tests.json",
+        "--baseline",
+        "generated/baseline.json",
+        "-f",
+        "json"
+      ],
+      "exit_code": 1,
+      "stdout": {
+        "path": "logs/05-damaged-regression.stdout.json",
+        "bytes": 5692,
+        "sha256": "7e83805037ae579ce6b1abe7eb5d756174a9db88e491932550e995211b4c7cee"
+      },
+      "stderr": {
+        "path": "logs/05-damaged-regression.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "revision": "damaged",
+      "overall_status": "FAIL",
+      "strict": true,
+      "counts": {
+        "total": 5,
+        "pass": 1,
+        "fail": 4,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "coverage_status": "FULL",
+      "after_summary": {
+        "total_findings": 2,
+        "error": 2,
+        "warning": 0,
+        "info": 0,
+        "unknown_severity": 0,
+        "by_severity": {
+          "error": 2
+        },
+        "by_rule": {
+          "track_width_current": 2
+        },
+        "passed": false
+      },
+      "results": [
+        {
+          "id": "I01-J1-ANCHOR",
+          "name": "5V 输入连接器 J1 保持在基线的装配位置（位移不超过 0.05 mm）",
+          "assertion": "position_unchanged",
+          "status": "FAIL",
+          "reason": "position_out_of_tolerance",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 5.588,
+            "y_mm": 6.096
+          },
+          "actual": {
+            "displacement_mm": 1.27,
+            "dx_mm": 1.27,
+            "dy_mm": 0.0,
+            "x_mm": 6.858,
+            "y_mm": 6.096
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 489,
+            "x_mm": 6.858,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "57492103ba51e62b"
+          }
+        },
+        {
+          "id": "I02-U1-ANCHOR",
+          "name": "NE555 主控 U1 保持在基线的装配位置（位移不超过 0.05 mm）",
+          "assertion": "position_unchanged",
+          "status": "PASS",
+          "reason": "position_within_tolerance",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 29.972,
+            "y_mm": 6.096
+          },
+          "actual": {
+            "displacement_mm": 0.0,
+            "dx_mm": 0.0,
+            "dy_mm": 0.0,
+            "x_mm": 29.972,
+            "y_mm": 6.096
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 514,
+            "x_mm": 29.972,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "a95eab486f736860"
+          }
+        },
+        {
+          "id": "I03-GND-WIDTH",
+          "name": "GND 已识别走线不得细于 0.25 mm",
+          "assertion": "track_width_min",
+          "status": "FAIL",
+          "reason": "track_width_below_min",
+          "expected": {
+            "min_width_mm": 0.25,
+            "net": "GND"
+          },
+          "actual": {
+            "min_width_mm": 0.1016,
+            "track_count": 2,
+            "violations": [
+              {
+                "id": "synth_track_gnd_a",
+                "width_mm": 0.1016,
+                "layer_id": 1
+              },
+              {
+                "id": "synth_track_gnd_b",
+                "width_mm": 0.1016,
+                "layer_id": 1
+              }
+            ]
+          },
+          "location": {}
+        },
+        {
+          "id": "I04-J1-VCC",
+          "name": "J1 的 1 号焊盘保持连接 VCC 供电网络",
+          "assertion": "preserve_pad_net",
+          "status": "FAIL",
+          "reason": "pad_net_changed",
+          "expected": {
+            "net": "VCC"
+          },
+          "actual": {
+            "net": "GND"
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 489,
+            "x_mm": 6.858,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "57492103ba51e62b"
+          }
+        },
+        {
+          "id": "I05-NO-NEW-FINDINGS",
+          "name": "10 条已启用的 error/warning 检查不得出现新增 finding",
+          "assertion": "no_new_findings",
+          "status": "FAIL",
+          "reason": "new_findings",
+          "expected": {
+            "no_new_in_severity": [
+              "error",
+              "warning"
+            ]
+          },
+          "actual": {
+            "new": [
+              {
+                "fid": "E004:-:synth_track_gnd_a",
+                "rule_id": "E004",
+                "severity": "error",
+                "designator": null,
+                "message": "网络 'GND' 走线线宽 0.102mm 小于要求最小线宽 0.150mm"
+              },
+              {
+                "fid": "E004:-:synth_track_gnd_b",
+                "rule_id": "E004",
+                "severity": "error",
+                "designator": null,
+                "message": "网络 'GND' 走线线宽 0.102mm 小于要求最小线宽 0.150mm"
+              }
+            ],
+            "config_changed": false,
+            "file_case_ambiguous": false,
+            "matching": "file_case_normalized"
+          },
+          "location": {}
+        }
+      ]
+    },
+    {
+      "id": "06-restored-regression",
+      "kind": "restored_regression",
+      "description": "用原始工程 PCB 文件覆盖回滚坏改版后执行 regression：5 条恢复全 PASS，工程文件哈希回到初始。",
+      "cli_args": [
+        "regression",
+        "sample/project",
+        "revisions/restored/project",
+        "--spec",
+        "sample/acceptance/design-tests.json",
+        "--baseline",
+        "generated/baseline.json",
+        "-f",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "logs/06-restored-regression.stdout.json",
+        "bytes": 4610,
+        "sha256": "323d74e61239f3ea62df7bddd37f8ad2a9a444abd3ecbf563ffbcf886b53b6ad"
+      },
+      "stderr": {
+        "path": "logs/06-restored-regression.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "revision": "restored",
+      "overall_status": "PASS",
+      "strict": true,
+      "counts": {
+        "total": 5,
+        "pass": 5,
+        "fail": 0,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "coverage_status": "FULL",
+      "after_summary": {
+        "total_findings": 0,
+        "error": 0,
+        "warning": 0,
+        "info": 0,
+        "unknown_severity": 0,
+        "by_severity": {},
+        "by_rule": {},
+        "passed": true
+      },
+      "results": [
+        {
+          "id": "I01-J1-ANCHOR",
+          "name": "5V 输入连接器 J1 保持在基线的装配位置（位移不超过 0.05 mm）",
+          "assertion": "position_unchanged",
+          "status": "PASS",
+          "reason": "position_within_tolerance",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 5.588,
+            "y_mm": 6.096
+          },
+          "actual": {
+            "displacement_mm": 0.0,
+            "dx_mm": 0.0,
+            "dy_mm": 0.0,
+            "x_mm": 5.588,
+            "y_mm": 6.096
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 488,
+            "x_mm": 5.588,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "57492103ba51e62b"
+          }
+        },
+        {
+          "id": "I02-U1-ANCHOR",
+          "name": "NE555 主控 U1 保持在基线的装配位置（位移不超过 0.05 mm）",
+          "assertion": "position_unchanged",
+          "status": "PASS",
+          "reason": "position_within_tolerance",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 29.972,
+            "y_mm": 6.096
+          },
+          "actual": {
+            "displacement_mm": 0.0,
+            "dx_mm": 0.0,
+            "dy_mm": 0.0,
+            "x_mm": 29.972,
+            "y_mm": 6.096
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 512,
+            "x_mm": 29.972,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "a95eab486f736860"
+          }
+        },
+        {
+          "id": "I03-GND-WIDTH",
+          "name": "GND 已识别走线不得细于 0.25 mm",
+          "assertion": "track_width_min",
+          "status": "PASS",
+          "reason": "track_width_satisfied",
+          "expected": {
+            "min_width_mm": 0.25,
+            "net": "GND"
+          },
+          "actual": {
+            "min_width_mm": 0.254,
+            "track_count": 2,
+            "violations": []
+          },
+          "location": {}
+        },
+        {
+          "id": "I04-J1-VCC",
+          "name": "J1 的 1 号焊盘保持连接 VCC 供电网络",
+          "assertion": "preserve_pad_net",
+          "status": "PASS",
+          "reason": "pad_net_preserved",
+          "expected": {
+            "net": "VCC"
+          },
+          "actual": {
+            "net": "VCC"
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 488,
+            "x_mm": 5.588,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "57492103ba51e62b"
+          }
+        },
+        {
+          "id": "I05-NO-NEW-FINDINGS",
+          "name": "10 条已启用的 error/warning 检查不得出现新增 finding",
+          "assertion": "no_new_findings",
+          "status": "PASS",
+          "reason": "no_new_findings",
+          "expected": null,
+          "actual": {
+            "new_count": 0,
+            "config_changed": false,
+            "file_case_ambiguous": false,
+            "relied_rules": [
+              "E001",
+              "E002",
+              "E003",
+              "E004",
+              "E005",
+              "E006",
+              "W001",
+              "W002",
+              "W003",
+              "W004"
+            ],
+            "matching": "file_case_normalized"
+          },
+          "location": {}
+        }
+      ]
+    },
+    {
+      "id": "07-restored-final-test",
+      "kind": "restored_final_test",
+      "description": "回滚后的工程作为独立目标再次执行 test：5 条全 PASS。",
+      "cli_args": [
+        "test",
+        "revisions/restored/project",
+        "--spec",
+        "sample/acceptance/design-tests.json",
+        "--baseline",
+        "generated/baseline.json",
+        "-f",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "path": "logs/07-restored-final-test.stdout.json",
+        "bytes": 4610,
+        "sha256": "323d74e61239f3ea62df7bddd37f8ad2a9a444abd3ecbf563ffbcf886b53b6ad"
+      },
+      "stderr": {
+        "path": "logs/07-restored-final-test.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "overall_status": "PASS",
+      "strict": true,
+      "counts": {
+        "total": 5,
+        "pass": 5,
+        "fail": 0,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "coverage_status": "FULL",
+      "after_summary": {
+        "total_findings": 0,
+        "error": 0,
+        "warning": 0,
+        "info": 0,
+        "unknown_severity": 0,
+        "by_severity": {},
+        "by_rule": {},
+        "passed": true
+      },
+      "results": [
+        {
+          "id": "I01-J1-ANCHOR",
+          "name": "5V 输入连接器 J1 保持在基线的装配位置（位移不超过 0.05 mm）",
+          "assertion": "position_unchanged",
+          "status": "PASS",
+          "reason": "position_within_tolerance",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 5.588,
+            "y_mm": 6.096
+          },
+          "actual": {
+            "displacement_mm": 0.0,
+            "dx_mm": 0.0,
+            "dy_mm": 0.0,
+            "x_mm": 5.588,
+            "y_mm": 6.096
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 488,
+            "x_mm": 5.588,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "57492103ba51e62b"
+          }
+        },
+        {
+          "id": "I02-U1-ANCHOR",
+          "name": "NE555 主控 U1 保持在基线的装配位置（位移不超过 0.05 mm）",
+          "assertion": "position_unchanged",
+          "status": "PASS",
+          "reason": "position_within_tolerance",
+          "expected": {
+            "max_displacement_mm": 0.05,
+            "x_mm": 29.972,
+            "y_mm": 6.096
+          },
+          "actual": {
+            "displacement_mm": 0.0,
+            "dx_mm": 0.0,
+            "dy_mm": 0.0,
+            "x_mm": 29.972,
+            "y_mm": 6.096
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 512,
+            "x_mm": 29.972,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "a95eab486f736860"
+          }
+        },
+        {
+          "id": "I03-GND-WIDTH",
+          "name": "GND 已识别走线不得细于 0.25 mm",
+          "assertion": "track_width_min",
+          "status": "PASS",
+          "reason": "track_width_satisfied",
+          "expected": {
+            "min_width_mm": 0.25,
+            "net": "GND"
+          },
+          "actual": {
+            "min_width_mm": 0.254,
+            "track_count": 2,
+            "violations": []
+          },
+          "location": {}
+        },
+        {
+          "id": "I04-J1-VCC",
+          "name": "J1 的 1 号焊盘保持连接 VCC 供电网络",
+          "assertion": "preserve_pad_net",
+          "status": "PASS",
+          "reason": "pad_net_preserved",
+          "expected": {
+            "net": "VCC"
+          },
+          "actual": {
+            "net": "VCC"
+          },
+          "location": {
+            "file": "pcb/PCB1.epcb2",
+            "line": 488,
+            "x_mm": 5.588,
+            "y_mm": 6.096,
+            "board_uuid": "2fc63e381df6ae5d",
+            "pcb": "PCB1",
+            "object_id": "57492103ba51e62b"
+          }
+        },
+        {
+          "id": "I05-NO-NEW-FINDINGS",
+          "name": "10 条已启用的 error/warning 检查不得出现新增 finding",
+          "assertion": "no_new_findings",
+          "status": "PASS",
+          "reason": "no_new_findings",
+          "expected": null,
+          "actual": {
+            "new_count": 0,
+            "config_changed": false,
+            "file_case_ambiguous": false,
+            "relied_rules": [
+              "E001",
+              "E002",
+              "E003",
+              "E004",
+              "E005",
+              "E006",
+              "W001",
+              "W002",
+              "W003",
+              "W004"
+            ],
+            "matching": "file_case_normalized"
+          },
+          "location": {}
+        }
+      ]
+    }
+  ],
+  "manifest": {
+    "path": "SHA256SUMS.json",
+    "note": "manifest 记录 evidence 下除自身外全部文件（含 summary.json 与 logs/）的 SHA256；脚本写 summary 后生成。"
+  }
+}

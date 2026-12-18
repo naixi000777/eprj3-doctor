@@ -1,0 +1,727 @@
+{
+  "schema": "eprj3-doctor.official-cli-loop-evidence/v1",
+  "createdAtUtc": "2026-12-18T11:01:08Z",
+  "status": "PASS_WITH_DISCLOSED_BOUNDARIES",
+  "runtime": "environment.json",
+  "headline": "Official JLCEDA Pro CLI v4.1.123 headless manufacturing export works after explicitly opening/waiting for PCB document. Separate public real projects provide (A) direct original-board export feasibility and (B) public-board strict Doctor gate -> official API edit -> regression detection -> official API repair -> fresh reload -> official export.",
+  "projects": {
+    "stm32Original": {
+      "name": "STM32Ruler_Demo",
+      "url": "https://github.com/klxf/STM32Ruler_Demo.eprj3",
+      "commit": "b8485fc911f9e98571d5891d1356d8e5d9f0f178",
+      "license": "No LICENSE/COPYING/NOTICE tracked; license not declared (all rights reserved default).",
+      "role": "A. Original public hardware project directly exported after explicit PCB open/wait. NOT claimed to pass Doctor strict baseline: the installed 0.3.0 exe strict manual check showed exit1 with 26 errors +25 warnings; it was not used as the closed-loop candidate."
+    },
+    "emcFixed": {
+      "name": "agent-eda-flow / case2-4layer-mcu-emc-audit / fixed_board",
+      "url": "https://github.com/linxi27667/agent-eda-flow",
+      "commit": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+      "subdir": "examples/case2-4layer-mcu-emc-audit/fixed_board",
+      "license": "MIT",
+      "role": "B. Public functional example project copy used for closed loop after our initial official-API silkscreen remediation. This is a public example board, not a hand-made commercial production release; official exported BOM reflects sparse placeholder input attributes."
+    }
+  },
+  "rootCauseEvidence": {
+    "rawSummary": "invoke/open_pcb_readiness_summary.json",
+    "finding": "After headless open, initial tabs only Start Page. Explicit DMT_EditorControl.openDocument(pcbUuid) returned tab id and waitForDocumentReady => ready, after tabs included Ruler1/PCB1. Only then getters returned non-empty File objects saved via official API."
+  },
+  "doctorStages": [
+    {
+      "stage": "original_public_copy",
+      "report": {
+        "path": "doctor/emc_original_v031.json",
+        "bytes": 16755,
+        "sha256": "f1595f0de11e0447b874344196f49b411233f1ccebfbc17f7bae34b5ebdb08d4"
+      },
+      "exitCode": 1,
+      "summary": {
+        "total_findings": 12,
+        "error": 0,
+        "warning": 12,
+        "info": 0,
+        "by_rule": {
+          "silkscreen_clearance": 12
+        },
+        "passed": true
+      },
+      "coverageStatus": "FULL",
+      "documentsParsed": 64,
+      "recordsRecognized": 1928,
+      "toolVersion": null,
+      "findings": [
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'CN1' 压到焊盘 CN1:2",
+          "designator": "CN1",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "CN1",
+            "pad_id": "73a7fc465886a9eb:e2"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'D1' 压到焊盘 D1:1",
+          "designator": "D1",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "D1",
+            "pad_id": "24b10b39e277fc10:e12"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'R1' 压到焊盘 R1:1",
+          "designator": "R1",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "R1",
+            "pad_id": "e69f8c41a872e854:e8"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'R2' 压到焊盘 R2:1",
+          "designator": "R2",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "R2",
+            "pad_id": "a8e37c30f3ab53bf:e8"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'C1' 压到焊盘 C1:1",
+          "designator": "C1",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "C1",
+            "pad_id": "0d0134fa7153702e:e15"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'C4' 压到焊盘 C4:1",
+          "designator": "C4",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "C4",
+            "pad_id": "5503a4d5c49990d5:e15"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'X1' 压到焊盘 X1:1",
+          "designator": "X1",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "X1",
+            "pad_id": "3e166d2d0e21eadc:e1"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'C2' 压到焊盘 C2:1",
+          "designator": "C2",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "C2",
+            "pad_id": "573af871527528b8:e15"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'C3' 压到焊盘 C3:1",
+          "designator": "C3",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "C3",
+            "pad_id": "0376939398a3501a:e15"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'R3' 压到焊盘 R3:1",
+          "designator": "R3",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "R3",
+            "pad_id": "657f6bd02ef69b09:e8"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'CN2' 压到焊盘 CN2:1",
+          "designator": "CN2",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "CN2",
+            "pad_id": "b093793896b20bed:e1"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'D2' 压到焊盘 D2:1",
+          "designator": "D2",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "D2",
+            "pad_id": "ede0575bfed8a2bf:e12"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "after_initial_official_api_silkscreen_cleanup",
+      "report": {
+        "path": "doctor/emc_cleaned_baseline_pass_v031.json",
+        "bytes": 9471,
+        "sha256": "9e552bb63c7da9b62b8f32c2e015531d898a719918183f38b53b5235559e35b0"
+      },
+      "exitCode": 0,
+      "summary": {
+        "total_findings": 0,
+        "error": 0,
+        "warning": 0,
+        "info": 0,
+        "by_rule": {},
+        "passed": true
+      },
+      "coverageStatus": "FULL",
+      "documentsParsed": 64,
+      "recordsRecognized": 1928,
+      "toolVersion": null
+    },
+    {
+      "stage": "after_controlled_R1_regression",
+      "report": {
+        "path": "doctor/emc_regression_fail_v031.json",
+        "bytes": 10136,
+        "sha256": "88e0c1c395800dec2db53f3e41afb8b10cffc20e5e6214e588c2eb7e84a14974"
+      },
+      "exitCode": 1,
+      "summary": {
+        "total_findings": 1,
+        "error": 0,
+        "warning": 1,
+        "info": 0,
+        "by_rule": {
+          "silkscreen_clearance": 1
+        },
+        "passed": true
+      },
+      "coverageStatus": "FULL",
+      "documentsParsed": 64,
+      "recordsRecognized": 1928,
+      "toolVersion": null,
+      "findings": [
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'R1' 压到焊盘 R1:1",
+          "designator": "R1",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "R1",
+            "pad_id": "e69f8c41a872e854:e8"
+          }
+        }
+      ]
+    },
+    {
+      "stage": "after_official_api_repair",
+      "report": {
+        "path": "doctor/emc_repaired_pass_v031.json",
+        "bytes": 9471,
+        "sha256": "9e552bb63c7da9b62b8f32c2e015531d898a719918183f38b53b5235559e35b0"
+      },
+      "exitCode": 0,
+      "summary": {
+        "total_findings": 0,
+        "error": 0,
+        "warning": 0,
+        "info": 0,
+        "by_rule": {},
+        "passed": true
+      },
+      "coverageStatus": "FULL",
+      "documentsParsed": 64,
+      "recordsRecognized": 1928,
+      "toolVersion": null
+    },
+    {
+      "stage": "original_public_copy_with_installed_0.3.0_exe",
+      "report": {
+        "path": "doctor/emc_original_v030_installed_exe.json",
+        "bytes": 16755,
+        "sha256": "f1595f0de11e0447b874344196f49b411233f1ccebfbc17f7bae34b5ebdb08d4"
+      },
+      "exitCode": 1,
+      "summary": {
+        "total_findings": 12,
+        "error": 0,
+        "warning": 12,
+        "info": 0,
+        "by_rule": {
+          "silkscreen_clearance": 12
+        },
+        "passed": true
+      },
+      "coverageStatus": "FULL",
+      "documentsParsed": 64,
+      "recordsRecognized": 1928,
+      "toolVersion": null,
+      "findings": [
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'CN1' 压到焊盘 CN1:2",
+          "designator": "CN1",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "CN1",
+            "pad_id": "73a7fc465886a9eb:e2"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'D1' 压到焊盘 D1:1",
+          "designator": "D1",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "D1",
+            "pad_id": "24b10b39e277fc10:e12"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'R1' 压到焊盘 R1:1",
+          "designator": "R1",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "R1",
+            "pad_id": "e69f8c41a872e854:e8"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'R2' 压到焊盘 R2:1",
+          "designator": "R2",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "R2",
+            "pad_id": "a8e37c30f3ab53bf:e8"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'C1' 压到焊盘 C1:1",
+          "designator": "C1",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "C1",
+            "pad_id": "0d0134fa7153702e:e15"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'C4' 压到焊盘 C4:1",
+          "designator": "C4",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "C4",
+            "pad_id": "5503a4d5c49990d5:e15"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'X1' 压到焊盘 X1:1",
+          "designator": "X1",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "X1",
+            "pad_id": "3e166d2d0e21eadc:e1"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'C2' 压到焊盘 C2:1",
+          "designator": "C2",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "C2",
+            "pad_id": "573af871527528b8:e15"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'C3' 压到焊盘 C3:1",
+          "designator": "C3",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "C3",
+            "pad_id": "0376939398a3501a:e15"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'R3' 压到焊盘 R3:1",
+          "designator": "R3",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "R3",
+            "pad_id": "657f6bd02ef69b09:e8"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'CN2' 压到焊盘 CN2:1",
+          "designator": "CN2",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "CN2",
+            "pad_id": "b093793896b20bed:e1"
+          }
+        },
+        {
+          "rule_id": "W001",
+          "severity": "warning",
+          "message": "丝印 'D2' 压到焊盘 D2:1",
+          "designator": "D2",
+          "extra": {
+            "issue": "silk_on_pad",
+            "silk_text": "D2",
+            "pad_id": "ede0575bfed8a2bf:e12"
+          }
+        }
+      ]
+    }
+  ],
+  "officialApiEdits": {
+    "relocate_designators.js": {
+      "path": "calls/relocate_designators.js",
+      "bytes": 2285,
+      "sha256": "947751bc6d40dc0e24a9b6a2dcb94dc1d2084097db76add274095557ea421dc7"
+    },
+    "inspect_pcb_primitives.js": {
+      "path": "calls/inspect_pcb_primitives.js",
+      "bytes": 2092,
+      "sha256": "2ddb3530177593eda350787ac02fff86488be9f66d55043a1f72de63bf4e044c"
+    },
+    "export_one.js": {
+      "path": "calls/export_one.js",
+      "bytes": 3181,
+      "sha256": "3a3fc902c325c9dd794d943d8cf27d9c9124a49e1006632813ffee6b628d9519"
+    },
+    "open_pcb.js": {
+      "path": "calls/open_pcb.js",
+      "bytes": 3139,
+      "sha256": "ada4ce5470764f31ec74d7d1ad247fc114c0008a2dbf1381b5f5a811eda8911f"
+    },
+    "stages": {
+      "initial_cleanup": {
+        "path": "invoke/emc_relocate_silks_invoke.json",
+        "bytes": 7225,
+        "sha256": "5e26a0203ee3c160c25511ae12af463b11714edda3938991394ed5cd91bad18d",
+        "officialCliExitCode": 0,
+        "cliElapsedMs": 813.0,
+        "outerOk": true,
+        "cliDurationMs": 145,
+        "innerSaveReturned": true,
+        "allMovesOk": true,
+        "moves": [
+          {
+            "designator": "CN1",
+            "primitiveId": "73a7fc465886a9eb5590689449c24b01",
+            "fromYMil": 1100,
+            "toYMil": 1150
+          },
+          {
+            "designator": "D1",
+            "primitiveId": "24b10b39e277fc10e18",
+            "fromYMil": 960,
+            "toYMil": 1010
+          },
+          {
+            "designator": "R1",
+            "primitiveId": "e69f8c41a872e854e16",
+            "fromYMil": 1100,
+            "toYMil": 1150
+          },
+          {
+            "designator": "R2",
+            "primitiveId": "a8e37c30f3ab53bfe16",
+            "fromYMil": 1100,
+            "toYMil": 1150
+          },
+          {
+            "designator": "C1",
+            "primitiveId": "0d0134fa7153702ee18",
+            "fromYMil": 1100,
+            "toYMil": 1150
+          },
+          {
+            "designator": "C4",
+            "primitiveId": "5503a4d5c49990d5e18",
+            "fromYMil": 775,
+            "toYMil": 820
+          },
+          {
+            "designator": "X1",
+            "primitiveId": "3e166d2d0e21eadc01f0579d7e6e12e0",
+            "fromYMil": 700,
+            "toYMil": 750
+          },
+          {
+            "designator": "C2",
+            "primitiveId": "573af871527528b8e18",
+            "fromYMil": 520,
+            "toYMil": 560
+          },
+          {
+            "designator": "C3",
+            "primitiveId": "0376939398a3501ae18",
+            "fromYMil": 520,
+            "toYMil": 560
+          },
+          {
+            "designator": "R3",
+            "primitiveId": "657f6bd02ef69b09e16",
+            "fromYMil": 960,
+            "toYMil": 1000
+          },
+          {
+            "designator": "CN2",
+            "primitiveId": "b093793896b20bed5590689449c24b01",
+            "fromYMil": 960,
+            "toYMil": 1020
+          },
+          {
+            "designator": "D2",
+            "primitiveId": "ede0575bfed8a2bfe18",
+            "fromYMil": 1160,
+            "toYMil": 1210
+          }
+        ]
+      },
+      "controlled_regression": {
+        "path": "invoke/emc_regress_r1_invoke.json",
+        "bytes": 1003,
+        "sha256": "2f2d7530aea91282add597aa444748de08794c33cf4a83cf155151a39206cf88",
+        "officialCliExitCode": 0,
+        "cliElapsedMs": 1047.0,
+        "outerOk": true,
+        "cliDurationMs": 351,
+        "innerSaveReturned": true,
+        "allMovesOk": true,
+        "moves": [
+          {
+            "designator": "R1",
+            "primitiveId": "e69f8c41a872e854e16",
+            "fromYMil": 1150,
+            "toYMil": 1100
+          }
+        ]
+      },
+      "repair": {
+        "path": "invoke/emc_repair_r1_invoke.json",
+        "bytes": 968,
+        "sha256": "a096f444248a2f029dc8831677ecc0214c37c183d0f0dbe9e21d6c571f1a7edf",
+        "officialCliExitCode": 0,
+        "cliElapsedMs": 1031.0,
+        "outerOk": true,
+        "cliDurationMs": 350,
+        "innerSaveReturned": true,
+        "allMovesOk": true,
+        "moves": [
+          {
+            "designator": "R1",
+            "primitiveId": "e69f8c41a872e854e16",
+            "fromYMil": 1100,
+            "toYMil": 1150
+          }
+        ]
+      }
+    },
+    "beforeAfterReadback": {
+      "path": "before_after_designators.json",
+      "bytes": 9317,
+      "sha256": "7389ff216081ab6ef22dcd9ebc1072b87c121ef25e0f876979e145fa9c933403"
+    },
+    "semantics": "All 12 visible top-silkscreen Designator attributes are moved only in +Y mil from component centers to clear-space anchors. U1 stays at y=700mil. Component positions, copper, schematic and BOM are not edited. Controlled regression sets only R1 designator y 1150->1100; repair restores 1150. Each stage official save returned true and all move readbacks matched.",
+    "serializationNote": "Official save rewrites/canonicalizes the PCB source (generates new document/footprint UUIDs, lowercases filename pcb1.epcb2). Therefore byte hashes differ even between two clean passing states; deterministic Doctor reports for cleaned baseline and repaired state are equal, fresh reopened API inventory confirms final persisted positions."
+  },
+  "artifacts": {
+    "stm32-original": [
+      {
+        "path": "artifacts/stm32-original/stm32ruler_gerber.zip",
+        "bytes": 254816,
+        "sha256": "a8d4aaa86e22bd0b830559fa947ff72afc92a337315464b4df65cc68e1149fb3",
+        "kind": "gerber",
+        "rawOfficialInvoke": {
+          "path": "invoke/stm32_export_gerber_invoke.json",
+          "bytes": 710,
+          "sha256": "91e06329d00a8294ad06bdda6def9b3e19351e0de23973f6158387d4fba21e05",
+          "officialCliExitCode": 0,
+          "outerOk": true,
+          "cliDurationMs": 836,
+          "innerOk": true,
+          "saved": true,
+          "getterMs": 805,
+          "saveMs": 6,
+          "apiReportedBytes": 254816,
+          "returnedTag": "[object File]",
+          "returnedMimeType": "application/zip"
+        }
+      },
+      {
+        "path": "artifacts/stm32-original/stm32ruler_bom.xlsx",
+        "bytes": 8191,
+        "sha256": "f8383474399dc9bdf19cb54f20f2ea024dfb3422303285bbef2c11160d8ac786",
+        "kind": "bom",
+        "rawOfficialInvoke": {
+          "path": "invoke/stm32_export_bom_invoke.json",
+          "bytes": 762,
+          "sha256": "4cfb755f25de012f4299974fc9b6e6b39b4d9837f08379d0952ff5695bc030aa",
+          "officialCliExitCode": 0,
+          "outerOk": true,
+          "cliDurationMs": 84,
+          "innerOk": true,
+          "saved": true,
+          "getterMs": 78,
+          "saveMs": 3,
+          "apiReportedBytes": 8191,
+          "returnedTag": "[object File]",
+          "returnedMimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8"
+        }
+      },
+      {
+        "path": "artifacts/stm32-original/stm32ruler_pnp.xlsx",
+        "bytes": 10092,
+        "sha256": "b752f819f56f8de903cea33dc7813f3ea1909b0cb97ea5acf994a7b641b8178e",
+        "kind": "pnp",
+        "rawOfficialInvoke": {
+          "path": "invoke/stm32_export_pnp_invoke.json",
+          "bytes": 758,
+          "sha256": "8200226eb29df0a4e0b4c8a960d4b6370cb502710e9d9a50923e40c77175bdc1",
+          "officialCliExitCode": 0,
+          "outerOk": true,
+          "cliDurationMs": 21,
+          "innerOk": true,
+          "saved": true,
+          "getterMs": 16,
+          "saveMs": 3,
+          "apiReportedBytes": 10092,
+          "returnedTag": "[object File]",
+          "returnedMimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8"
+        }
+      }
+    ],
+    "emc-repaired-final": [
+      {
+        "path": "artifacts/emc-repaired/emc4layer_gerber.zip",
+        "bytes": 20559,
+        "sha256": "0eddfbb0372c330e903e18f9499de3e661bd1b36c33311b2d2aede37d7485e54",
+        "kind": "gerber",
+        "rawOfficialInvoke": {
+          "path": "invoke/emc_repaired_export_gerber_invoke.json",
+          "bytes": 703,
+          "sha256": "42da55ccd3d3f34611911d282fc25820d9f4f36f32a8cf17e996d81b8a423349",
+          "officialCliExitCode": 0,
+          "outerOk": true,
+          "cliDurationMs": 475,
+          "innerOk": true,
+          "saved": true,
+          "getterMs": 469,
+          "saveMs": 3,
+          "apiReportedBytes": 20559,
+          "returnedTag": "[object File]",
+          "returnedMimeType": "application/zip"
+        }
+      },
+      {
+        "path": "artifacts/emc-repaired/emc4layer_bom.xlsx",
+        "bytes": 7013,
+        "sha256": "5129666025419537231045470328605ca4fe1bb1edb48a11417f9b1bb56d67d4",
+        "kind": "bom",
+        "rawOfficialInvoke": {
+          "path": "invoke/emc_repaired_export_bom_invoke.json",
+          "bytes": 756,
+          "sha256": "fd39c442a60b85e7a6dd3e8a062089eb642114a415974d016a6820f5c3e57de7",
+          "officialCliExitCode": 0,
+          "outerOk": true,
+          "cliDurationMs": 84,
+          "innerOk": true,
+          "saved": true,
+          "getterMs": 78,
+          "saveMs": 3,
+          "apiReportedBytes": 7013,
+          "returnedTag": "[object File]",
+          "returnedMimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8"
+        }
+      },
+      {
+        "path": "artifacts/emc-repaired/emc4layer_pnp.xlsx",
+        "bytes": 7805,
+        "sha256": "8add50d3998e8c7eae04cea60ac63f155b92616b9046e09eca03de9850deb51e",
+        "kind": "pnp",
+        "rawOfficialInvoke": {
+          "path": "invoke/emc_repaired_export_pnp_invoke.json",
+          "bytes": 751,
+          "sha256": "9782523877b13bb9bc68ad58cbaa7b6f6e5b1d55257d87fb3d079f398fd38812",
+          "officialCliExitCode": 0,
+          "outerOk": true,
+          "cliDurationMs": 23,
+          "innerOk": true,
+          "saved": true,
+          "getterMs": 13,
+          "saveMs": 4,
+          "apiReportedBytes": 7805,
+          "returnedTag": "[object File]",
+          "returnedMimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8"
+        }
+      }
+    ]
+  },
+  "artifactChecks": {
+    "path": "artifact_checks.json",
+    "bytes": 19590,
+    "sha256": "679eb1139bcd96bcd86bf724ec7f7e82f86e57699ea568bc2f1e59b6d0f30709"
+  },
+  "reproducibility": {
+    "path": "reproducibility.json",
+    "bytes": 3613,
+    "sha256": "701f9f02629ff99b7666d9c9827361d1eed12b844902bfff8afe35e40283ce7d"
+  },
+  "limitations": [
+    "Exact binary bytes are not deterministic across runs (timestamps/ZIP metadata); manifest hashes bind the archived manual run.",
+    "Official save true is not a persistence barrier; poll actual epcb2 content.",
+    "Installed venv eprj3-doctor.exe is actually 0.3.0, not the claimed 0.3.1; gates used actual repo-source 0.3.1.",
+    "EMC official BOM workbook has 7 grouped rows totaling 13 designators, but manufacturer/LCSC/value fields are blank because the source example lacks them. PnP has 13 component rows in mm. Both are genuine official exports, not production BOM signoff.",
+    "STM32Ruler had no declared license and Doctor strict baseline did not pass under installed 0.3.0; used only for original export feasibility.",
+    "Doctor PASS is limited static rule coverage, not full official DRC/DFM/electrical signoff.",
+    "The initial report of \"installed v0.3.1\" did not match this host; see environment.json. No tracked repository files were edited by the CLI runner; only new files under its assigned evidence/script/doc/test scope."
+  ]
+}

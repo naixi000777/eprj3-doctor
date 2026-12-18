@@ -1,0 +1,32 @@
+{
+  "schema": "cli-loop.environment/v1",
+  "provenance": "Observed on the manual capture host; local paths are runtime provenance, not portable assumptions.",
+  "capturedAtLocal": "2026-12-18 18:50–18:58 Asia/Shanghai (raw CLI timestamps are UTC 10:50–10:58Z)",
+  "officialClient": {
+    "executable": "D:/lceda-pro/lceda-pro.exe",
+    "helpHeader": "JLCEDA Pro 4.1.123.e61f456f",
+    "bridgeVersion": "4.1.123.e61f456f",
+    "versionMatch": true,
+    "mode": "HALF_OFFLINE",
+    "runtimeVersionViaInvoke": "4.1.123",
+    "isClient": true,
+    "isHalfOfflineMode": true
+  },
+  "serviceHandling": "lceda-pro processes were already present at first inspection (start 18:48:50 before this runner first invoked CLI). This runner never issued stop, session abort, or activate. It opened/closed only its own headless CLI sessions (--destroy true); at end all its sessions were closed while the shared bridge stayed connected:true. No lceda server was started or stopped by this runner.",
+  "doctor": {
+    "installedVenvExecutable": {
+      "path": "D:/new/eprj3-doctor-test-venv/Scripts/eprj3-doctor.exe",
+      "--versionOutput": "eprj3-doctor 0.3.0",
+      "installedDistributionVersionObserved": "0.3.0",
+      "note": "Prompt described this venv executable as v0.3.1, but actual executable/package metadata reported 0.3.0. Do not cite that exe as 0.3.1 evidence."
+    },
+    "gateImplementationUsed": {
+      "version": "0.3.1",
+      "source": "D:/new/eprj3-doctor-test/src/eprj3_doctor",
+      "howRun": "D:/new/eprj3-doctor-test-venv/Scripts/python.exe -m eprj3_doctor.cli check ... with PYTHONPATH=<repo>/src and PYTHONDONTWRITEBYTECODE=1",
+      "why": "Actual installed executable was 0.3.0; repo pyproject.toml and src/eprj3_doctor/__init__.py both declare 0.3.1.",
+      "crossCheck": "Installed 0.3.0 original-board report and repo-source 0.3.1 original-board report both had exit 1, 12 errors=0 warnings=12 W001, FULL."
+    }
+  },
+  "workspaceManual": "D:/new/eprj3-doctor-v040-work/cli-loop (private working copy; public decisions copied here). Raw Doctor reports may embed that host root_dir; no credentials/API keys are present in collected evidence."
+}

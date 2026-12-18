@@ -1,0 +1,3546 @@
+{
+  "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
+  "case_id": "stm32ruler",
+  "collected_at": "2026-12-18T11:08:52Z",
+  "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
+  "run": {
+    "ok": true,
+    "usable_by_semantics": true,
+    "attempts": [
+      {
+        "attempt": 1,
+        "open_ms": 986,
+        "invoke_ms": 10215,
+        "outer_ok": true,
+        "api_error": null,
+        "ok": true,
+        "result_state": "failed",
+        "usable": true,
+        "session_closed_destroyed": true
+      }
+    ]
+  },
+  "invoke_response": {
+    "ok": true,
+    "value": {
+      "project": {
+        "name": "/STM32Ruler_Demo",
+        "uuid": "4f26d370e60338f0dd3d5e122fc4ce57f809bd4945e772275c5d5440e16e24e0"
+      },
+      "projectReady": true,
+      "pcbCount": 1,
+      "pcbs": [
+        {
+          "uuid": "b0efb7fde3b99542",
+          "name": "Ruler1"
+        }
+      ],
+      "openedPcb": "Ruler1",
+      "tab": "b0efb7fde3b99542@4f26d370e60338f0dd3d5e122fc4ce57f809bd4945e772275c5d5440e16e24e0",
+      "docReady": true,
+      "activated": true,
+      "cfgName": "JLCPCB Capability(Two Layers Board)",
+      "cfg": {
+        "config": {
+          "Spacing": {
+            "Safe Spacing": {
+              "copperThickness1oz": {
+                "editName": "copperThickness1oz",
+                "unit": "mm",
+                "isSetDefault": true,
+                "column": [
+                  "Track",
+                  "SMD Pad",
+                  "TH Pad",
+                  "SMD Test Point",
+                  "TH Test Point",
+                  "Via",
+                  "Fill Region/Teardrop",
+                  "Copper/Plane Zone",
+                  "Slot Region",
+                  "Line",
+                  "Text/Image",
+                  "Board Outline"
+                ],
+                "row": [
+                  "Track",
+                  "SMD Pad",
+                  "TH Pad",
+                  "SMD Test Point",
+                  "TH Test Point",
+                  "Via",
+                  "Fill Region/Teardrop",
+                  "Copper/Plane Zone",
+                  "Slot Region",
+                  "Line",
+                  "Text/Image",
+                  "Board Outline",
+                  "Hole"
+                ],
+                "status": 0,
+                "tables": {
+                  "1": {
+                    "status": 1,
+                    "content": [
+                      [
+                        0.10199878
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.254,
+                        0.254,
+                        0.254,
+                        0.254,
+                        0.254,
+                        0.254,
+                        0.254,
+                        0.254
+                      ],
+                      [
+                        0.29999939999999997,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.254,
+                        0.15239999999999998
+                      ],
+                      [
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.254,
+                        0.29999939999999997,
+                        0.15239999999999998
+                      ],
+                      [
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.254,
+                        0.15239999999999998,
+                        0.15239999999999998,
+                        0.15239999999999998
+                      ],
+                      [
+                        0.29972,
+                        0.29972,
+                        0.29972,
+                        0.29972,
+                        0.29972,
+                        0.29972,
+                        0.29972,
+                        0.254,
+                        0.29972,
+                        0.29972,
+                        0.29972
+                      ],
+                      [
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.254,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966
+                      ]
+                    ]
+                  }
+                }
+              },
+              "copperThickness2oz": {
+                "editName": "copperThickness2oz",
+                "unit": "mm",
+                "isSetDefault": false,
+                "column": [
+                  "Track",
+                  "SMD Pad",
+                  "TH Pad",
+                  "SMD Test Point",
+                  "TH Test Point",
+                  "Via",
+                  "Fill Region/Teardrop",
+                  "Copper/Plane Zone",
+                  "Slot Region",
+                  "Line",
+                  "Text/Image",
+                  "Board Outline"
+                ],
+                "row": [
+                  "Track",
+                  "SMD Pad",
+                  "TH Pad",
+                  "SMD Test Point",
+                  "TH Test Point",
+                  "Via",
+                  "Fill Region/Teardrop",
+                  "Copper/Plane Zone",
+                  "Slot Region",
+                  "Line",
+                  "Text/Image",
+                  "Board Outline",
+                  "Hole"
+                ],
+                "status": 0,
+                "tables": {
+                  "1": {
+                    "status": 1,
+                    "content": [
+                      [
+                        0.20299933999999997
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.254,
+                        0.254,
+                        0.254,
+                        0.254,
+                        0.254,
+                        0.254,
+                        0.254,
+                        0.254
+                      ],
+                      [
+                        0.29999939999999997,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.254,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.254,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122,
+                        0.254,
+                        0.15200122,
+                        0.15200122,
+                        0.15200122
+                      ],
+                      [
+                        0.29999939999999997,
+                        0.29999939999999997,
+                        0.29999939999999997,
+                        0.29999939999999997,
+                        0.29999939999999997,
+                        0.29999939999999997,
+                        0.29999939999999997,
+                        0.254,
+                        0.29999939999999997,
+                        0.29999939999999997,
+                        0.29999939999999997
+                      ],
+                      [
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.254,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966,
+                        0.1759966
+                      ]
+                    ]
+                  }
+                }
+              }
+            },
+            "Other Spacing": {
+              "otherClearance": {
+                "editName": "otherClearance",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "device2device": 0,
+                  "thru2Smd": 0,
+                  "hole2Hole": 0.29999939999999997
+                }
+              }
+            },
+            "Creepage Distance": {
+              "creepage": {
+                "editName": "creepage",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "creepageDistance": 0,
+                  "ignoreLayer": true
+                }
+              }
+            }
+          },
+          "Physics": {
+            "Track": {
+              "copperThickness1oz": {
+                "editName": "copperThickness1oz",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "status": 1,
+                  "data": {
+                    "1": {
+                      "minValue": 0.127,
+                      "defaultValue": 0.254,
+                      "maxValue": 2.54
+                    }
+                  }
+                }
+              },
+              "copperThickness2oz": {
+                "editName": "copperThickness2oz",
+                "unit": "mm",
+                "isSetDefault": false,
+                "form": {
+                  "status": 1,
+                  "data": {
+                    "1": {
+                      "minValue": 0.20299933999999997,
+                      "defaultValue": 0.254,
+                      "maxValue": 2.54
+                    }
+                  }
+                }
+              }
+            },
+            "Net Length Range": {
+              "netLength": {
+                "editName": "netLength",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "netLengthMin": 0,
+                  "netLengthMax": 0
+                }
+              }
+            },
+            "Net Length Tolerance": {
+              "netLengthTolerance": {
+                "editName": "netLengthTolerance",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "netLengthTolerance": 25.4
+                }
+              }
+            },
+            "Differential Pair": {
+              "differentialPair": {
+                "editName": "differentialPair",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "strokeWidthTables": {
+                    "status": 1,
+                    "data": {
+                      "1": {
+                        "minValue": 0.127,
+                        "defaultValue": 0.254,
+                        "maxValue": 2.54
+                      }
+                    }
+                  },
+                  "diffPairSpacingTables": {
+                    "status": 1,
+                    "data": {
+                      "1": {
+                        "minValue": 0.15239999999999998,
+                        "defaultValue": 0.15239999999999998,
+                        "maxValue": null
+                      }
+                    }
+                  },
+                  "toleranceUnit": "mm",
+                  "differentailPairLenTolerMax": 0.254
+                }
+              }
+            },
+            "Blind/Buried Via": {
+              "blindVia": {
+                "editName": "blindVia",
+                "isSetDefault": true,
+                "table": []
+              }
+            },
+            "Via Size": {
+              "viaSize": {
+                "editName": "viaSize",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "viaOuterdiameterMin": 0.49999899999999997,
+                  "viaOuterdiameterMax": 10.00000032,
+                  "viaOuterdiameterDefault": 0.61000132,
+                  "viaInnerdiameterMin": 0.29999939999999997,
+                  "viaInnerdiameterMax": 6.2999975599999996,
+                  "viaInnerdiameterDefault": 0.30499812
+                }
+              }
+            },
+            "Height": {
+              "height": {
+                "editName": "height",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "maxHeight": 0
+                }
+              }
+            }
+          },
+          "Plane": {
+            "Plane Zone": {
+              "innerPlane": {
+                "editName": "innerPlane",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "status": 1,
+                  "data": {
+                    "1": {
+                      "connectMode": 0,
+                      "lineClearance": 0.254,
+                      "lineWidth": 0.254,
+                      "lineAngle": 90
+                    }
+                  }
+                }
+              }
+            },
+            "Copper Zone": {
+              "copperRegion": {
+                "editName": "copperRegion",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "singleLayerPadModel": {
+                    "status": 1,
+                    "data": {
+                      "1": {
+                        "connectMode": 0,
+                        "lineClearance": 0.254,
+                        "lineWidth": 0.254,
+                        "lineAngle": 90
+                      }
+                    }
+                  },
+                  "multiLayerPadModel": {
+                    "status": 1,
+                    "data": {
+                      "1": {
+                        "connectMode": 0,
+                        "lineClearance": 0.254,
+                        "lineWidth": 0.254,
+                        "lineAngle": 90
+                      }
+                    }
+                  },
+                  "trackConnectModel": {
+                    "status": 1,
+                    "data": {
+                      "1": {
+                        "trackConnectMode": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "Expansion": {
+            "Solder Mask Expansion": {
+              "solderMaskExpansion": {
+                "editName": "solderMaskExpansion",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "padToplayerExpansion": 0.0508,
+                  "padBottomlayerExpansion": 0.0508,
+                  "viaToplayerExpansion": -25.4,
+                  "viaBottomlayerExpansion": -25.4,
+                  "testPointToplayerExpansion": 0.0508,
+                  "testPointBottomlayerExpansion": 0.0508
+                }
+              }
+            },
+            "Paste Mask Expansion": {
+              "pasteMaskExpansion": {
+                "editName": "pasteMaskExpansion",
+                "unit": "mm",
+                "isSetDefault": true,
+                "form": {
+                  "padToplayerExpansion": 0,
+                  "padBottomlayerExpansion": 0,
+                  "testPointToplayerExpansion": -25.4,
+                  "testPointBottomlayerExpansion": -25.4
+                }
+              }
+            }
+          },
+          "Copper Analysis": {
+            "Acute Angle": [],
+            "Hole Falls on Pad": [],
+            "Bare Track Ends": [],
+            "Pad Hole Ring": [],
+            "Track Neckdown": [],
+            "Short Circuit Prompt": [],
+            "Minimum Copper Width": []
+          },
+          "Drill Hole Analysis": {
+            "No Connected Vias": [],
+            "Hole Size": [],
+            "NPTH to Copper": []
+          },
+          "Silkscreen Analysis": {
+            "Silkscreen to Pad": [],
+            "Silkscreen to Hole": [],
+            "Silkscreen Line Width": []
+          },
+          "Solder Mask Analysis": {
+            "Solder Mask Bridge": [],
+            "SMask Opening Copper": [],
+            "Pad Negative Opening": []
+          }
+        },
+        "name": "JLCPCB Capability(Two Layers Board)"
+      },
+      "cfgErr": null,
+      "allConfigNames": [
+        "JLCPCB Capability(Two Layers Board)",
+        "JLCPCB Capability(Single Layer Board)",
+        "JLCPCB Capability(Multiple Layers Board)",
+        "JLCPCB Capability(High Frequency Board)",
+        "JLCPCB Capability(Aluminum Substrate Board)",
+        "JLCPCB Capability(Copper Substrate Board)"
+      ],
+      "result": {
+        "state": "failed",
+        "totalCount": 151,
+        "failedItems": 0,
+        "violations": [
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 0,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "77df1a7c683071f8",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err0"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 39.3701,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "2ff4ee48680d4c03",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err1"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 78.7402,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "c5d8e80db6fbfe5a",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err2"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 118.1102,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "d29ee8ea9a68321b",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err3"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 157.4803,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "2115a2b186a3eba4",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err4"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 196.8504,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "225b4f80999130fd",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err5"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 236.2205,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "49ae3a209d68991a",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err6"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 275.5906,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "24dbc14668b6932c",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err7"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 314.9606,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "5663d04b850ead2a",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err8"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 354.3307,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "bee1da64ecc2a687",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err9"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 393.7008,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "644fa78e1c1bf739",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err10"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 433.07090000000005,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "8314945fa44c6bb9",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err11"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 472.4409,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "20d5440fc8961426",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err12"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 511.81100000000004,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "194db299935909dd",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err13"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 551.1811,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "7e83756e7632ef51",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err14"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 590.5512,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "e1de3a3797586063",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err15"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 629.9213,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "2ce98c6b90aa248d",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err16"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 669.2913,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "3bf07401de14cb39",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err17"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 708.6614,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "21de0101ff6f11f0",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err18"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 748.0315,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "5a24fc8b3b7bcea7",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err19"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 787.4016,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "66a582b7c1e8c76c",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err20"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 826.7717,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "84372db4d62a5e5c",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err21"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 866.1417,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "c1345f42b9ae8517",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err22"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 905.5118,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "13ca8afb235de932",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err23"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 944.8819000000001,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "e855cd5977485c71",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err24"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 984.252,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "eb143911717114f4",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err25"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1023.6220000000001,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "b9a445eba4e450b3",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err26"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1062.9921,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "722c05c0319fabe5",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err27"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1102.3622,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "636b2f59090cc260",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err28"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1141.7323,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "e2e679675618a710",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err29"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1181.1024,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "71278c4631e7d1d6",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err30"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1220.4724,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "c20c2a131d06bd86",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err31"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1259.8425,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "a40c65a5dd557ea3",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err32"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1299.2126000000003,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "3663f3d7b62f8266",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err33"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1338.5827,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "f127e43a7c01b823",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err34"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1377.9528,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "51531880053030bd",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err35"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1417.3228,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "7dc0f95afd4d32c8",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err36"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1456.6929,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "df21ae033867517c",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err37"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1496.063,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "3ed2428109e70c95",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err38"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1535.4331,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "f24940239a030bfe",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err39"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1574.8031,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "4e6f233b67479767",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err40"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1614.1732,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "879c00647973ba68",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err41"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1653.5433,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "31e8d920568a9046",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err42"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1692.9134,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "dc51100c33d8e903",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err43"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1732.2835,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "00c076fc7d9fee47",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err44"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1771.6535,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "fbf95aa8482f7572",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err45"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1811.0236,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "a9b4c37eba1ef3c6",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err46"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1850.3937,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "8ae832e9d96a7cda",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err47"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1889.7638000000002,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "d23621e8382de17b",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err48"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1929.1338999999998,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "14ecae0047ed2cfa",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err49"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 1968.5039000000002,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "5e3bc417eef390db",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err50"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2007.8739999999998,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "d855ac83d4a7af8e",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err51"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2047.2441,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "3416d296f8f01b2a",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err52"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2086.6142,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "ef888bdf00afae83",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err53"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2125.9842,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "08497ef2fecdb1dc",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err54"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2165.3543,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "5a8f6732e3930d5e",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err55"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2204.7244,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "ac419083a221167e",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err56"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2244.0945,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "cee0eca808780a56",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err57"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2283.4646,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "7a2539be8a78a74f",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err58"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2322.8346,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "8d7bc7c3d0c284cd",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err59"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2362.2047,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "14bc0f2524ffbb09",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err60"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2401.5748,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "0dbb141ad0b7c4d4",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err61"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2440.9449,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "ee9d59024f1a6101",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err62"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2480.315,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "d74c07ed77c0d41a",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err63"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2519.685,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "a2b3c6d27bdcd7e6",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err64"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2559.0551,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "6637714e39099f80",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err65"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2598.4252000000006,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "39ae3f4ed7b2fda1",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err66"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2637.7953,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "4b8e27443a99fd19",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err67"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2677.1653000000006,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "fd363540d027ac77",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err68"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2716.5354,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "edc10bb34c491675",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err69"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2755.9055,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "9ee6b8d7e4ba5c98",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err70"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2795.2756,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "e4834bcb9a226e54",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err71"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2834.6457,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "a17546c0f5b19219",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err72"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2874.0157,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "3e134b1ea68e985e",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err73"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2913.3858,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "62e193e8cbaf0f87",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err74"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2952.7559,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "14690455b7365553",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err75"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 2992.126,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "45fef6cfe2d9d873",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err76"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3031.4961,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "b3882a56aec1ac27",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err77"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3070.8661,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "7bd85f0a28a05be1",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err78"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3110.2362,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "d08e0938d00c3247",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err79"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3149.6063,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "b06a8215c4082575",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err80"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3188.9764000000005,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "bc80ccfa1c176fd3",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err81"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3228.3465,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "0b8f5b1fe5406f86",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err82"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3267.7165000000005,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "b4a8b3e4400b464a",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err83"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3307.0866,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "8501e7482c514be2",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err84"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3346.4566999999997,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "f6422017f29084db",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err85"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3385.8268,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "0506e33c78b9b455",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err86"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3425.1967999999997,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "e5def1ee41111c1e",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err87"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3464.5669,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "76cef2209402e04d",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err88"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3503.937,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "c2d206840d28d3f0",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err89"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3543.3071,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "34afb54c24428e1d",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err90"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3582.6772,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "8f0495d1206daa52",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err91"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3622.0472,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "681db47855e02e75",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err92"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3661.4173,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "0e187768e0304501",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err93"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3700.7874,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "3ff3eb1334d6c9ad",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err94"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3740.1575,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "90594c6e40e0cfb9",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err95"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3779.5276000000003,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "4574d148fa7db4bc",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err96"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3818.8976,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "28759802ae0a9d42",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err97"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3858.2677000000003,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "2f5873b1904f73ed",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err98"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3897.6378,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "3ac42815f4821384",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err99"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3937.0078999999996,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "edd40362b84b2925",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err100"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 3976.3779,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "69b8f64a18cb3bce",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err101"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4015.7479999999996,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "7d7d92e94ed9584e",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err102"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4055.1181,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "1baba06e534004e4",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err103"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4094.4882,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "fe87c251324d856b",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err104"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4133.8583,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "7c5a60cd9dbc091a",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err105"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4173.2283,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "a13dcd56acf99596",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err106"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4212.5984,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "3594233218c64101",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err107"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4251.9685,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "cfbd911310f32aad",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err108"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4291.3386,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "b64703f16a517a7e",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err109"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4330.7087,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "c8930e79e961ad64",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err110"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4370.0787,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "56ab8b33f3879b23",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err111"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4409.4488,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "ee2a2a166eab2406",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err112"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4448.8189,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "6157746a98aa0338",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err113"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4488.189,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "f9f01f5e6fb85331",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err114"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4527.559,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "69cea05bb874530f",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err115"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4566.9291,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "ccf6c329d7a278e3",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err116"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4606.2992,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "863907b55527a28e",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err117"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4645.6693,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "280bf51d3343f263",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err118"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4685.0394,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "bf5a908560c72114",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err119"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4724.4094,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "3c273cc4d9eedee7",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err120"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4763.7795,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "55399bbe2d5bc813",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err121"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4803.1496,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "0404043bbd693792",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err122"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4842.5197,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "6f9a45d64e8c8fe8",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err123"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4881.8898,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "80fb2edb8ee95482",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err124"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4921.2598,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "bd2fd2d9bdf61478",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err125"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 4960.6299,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "7822cca83a630948",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err126"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5000,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "dee16b09dc517829",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err127"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5039.3701,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "f05f8dcc0d8f6cd7",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err128"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5078.7401,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "7b292245930eba09",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err129"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5118.1102,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "3cf9f04a05e70b65",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err130"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5157.480299999999,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "f3095744ce361031",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err131"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5196.850400000001,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "93bd04f670fa2ebd",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err132"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5236.2205,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "e928319d9ac59647",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err133"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5275.5905,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "48e80f27e941215f",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err134"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5314.9606,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "fc67d879da3c67e9",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err135"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5354.3307,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "c999c39938bbb766",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err136"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5393.700799999999,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "c674e98e189e3355",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err137"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5433.070900000001,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "ea2428c54b8e9f93",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err138"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5472.4409,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "13486d24c482ec0a",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err139"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5511.811,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "564d6a3043ce0148",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err140"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5551.1811,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "34b0d8ddc5861db9",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err141"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5590.5512,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "32089c61c13f4afd",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err142"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5629.9212,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "679ed6f23542ebd3",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err143"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5669.2913,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "b4215937e5ab9846",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err144"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5708.6614,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "53fb2d27a05320d1",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err145"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5748.031499999999,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "1f877813b28a82ba",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err146"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5787.401600000001,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "43155df85fda80c0",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err147"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5826.7716,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "442ba11833d6d5a1",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err148"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5866.1417,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "9e07173ccefe4bfb",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err149"
+          },
+          {
+            "ruleName": "copperThickness1oz",
+            "errorType": "Safe Spacing",
+            "layerIds": [
+              2
+            ],
+            "position": {
+              "x": 5905.5118,
+              "y": 1181.1024
+            },
+            "obj1": "b7c0650f4a7b78d7",
+            "obj1Type": "Board Outline",
+            "obj2": "0f03dc99744bd974",
+            "obj2Type": "Line",
+            "explanation": "copperThickness1oz",
+            "minDistance": 0,
+            "clearance": 1.1800000000000002,
+            "globalIndex": "err150"
+          }
+        ],
+        "checkedAt": 1797592132247,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 1
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ]
+      },
+      "error": null
+    },
+    "logs": [],
+    "durationMs": 9573
+  },
+  "error": null
+}

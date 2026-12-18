@@ -1,0 +1,193 @@
+{
+  "schema_version": "eprj3-doctor.report/v1",
+  "project": {
+    "name": "REI-00-Phase1",
+    "format": "folder",
+    "root_dir": "<WORK_ROOT>\\cases\\rei-00-pcb-art\\project",
+    "index_file": "<WORK_ROOT>\\cases\\rei-00-pcb-art\\project\\REI-00-Phase1.eprj3",
+    "files": {
+      "sch_pages": [
+        "sch\\Schematic1\\P1.esch2"
+      ],
+      "sch_configs": [
+        "sch\\Schematic1\\Schematic1.ecfg"
+      ],
+      "sch_variants": [],
+      "pcbs": [
+        "pcb\\PCB1.epcb2"
+      ],
+      "panels": [
+        "panel\\Panel1.epan2"
+      ]
+    }
+  },
+  "summary": {
+    "total_findings": 1,
+    "error": 0,
+    "warning": 1,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "warning": 1
+    },
+    "by_rule": {
+      "bom_and_lcsc_part": 1
+    },
+    "passed": true
+  },
+  "bom": [
+    {
+      "device_title": "REI-00 Board Mark",
+      "value": "",
+      "manufacturer_part": null,
+      "lcsc_part": null,
+      "footprint_uuid": "9fb5b9edd617fac6",
+      "quantity": 1,
+      "designators": [
+        "U1"
+      ],
+      "supplier_part_source": "missing",
+      "identity_cleared": {
+        "value": false,
+        "manufacturer_part": false,
+        "supplier_part": false
+      },
+      "identity_conflicts": []
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "W002",
+      "rule_key": "bom_and_lcsc_part",
+      "rule_name": "BOM 汇总与 LCSC C 号缺失",
+      "severity": "warning",
+      "message": "器件 U1（REI-00 Board Mark）缺少有效的立创商城 LCSC C 号（当前: ''）",
+      "location": {
+        "designator": "U1",
+        "net_name": null,
+        "x_mm": 77.47,
+        "y_mm": 156.21,
+        "x_mil": 3050.0,
+        "y_mil": 6150.0,
+        "file": "sch/Schematic1/P1.esch2",
+        "line": 231
+      },
+      "extra": {
+        "device_title": "REI-00 Board Mark",
+        "supplier_part": "",
+        "supplier_part_source": "missing",
+        "identity_cleared": {
+          "value": false,
+          "manufacturer_part": false,
+          "supplier_part": false
+        },
+        "identity_conflicts": []
+      }
+    }
+  ],
+  "coverage": {
+    "schema_version": "eprj3-doctor.coverage/v1",
+    "documents_discovered": 11,
+    "documents_parsed": 11,
+    "records_encountered": 569,
+    "records_recognized": 569,
+    "unknown_record_types": {},
+    "head_parse_error_records": 0,
+    "payload_parse_error_records": 0,
+    "malformed_record_lines": 0,
+    "unsupported_native_variant_records": 0,
+    "malformed_payload_records": 0,
+    "parse_error_records": 0,
+    "deleted_records": 20,
+    "overridden_records": 0,
+    "parse_warnings_count": 0,
+    "skipped_objects_count": 0,
+    "skipped_objects": [],
+    "rules": {
+      "unconnected_net_or_pin": {
+        "rule_id": "E001",
+        "status": "na",
+        "reason": "无实际参与检查的未标记 NC 原理图引脚或需检查的 PCB 焊盘",
+        "objects_checked": 0
+      },
+      "duplicate_or_missing_designator": {
+        "rule_id": "E002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 2
+      },
+      "missing_footprint": {
+        "rule_id": "E003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 2
+      },
+      "silkscreen_clearance": {
+        "rule_id": "W001",
+        "status": "na",
+        "reason": "无丝印对象",
+        "objects_checked": 0
+      },
+      "track_width_current": {
+        "rule_id": "E004",
+        "status": "na",
+        "reason": "无 LINE/ARC 走线",
+        "objects_checked": 0
+      },
+      "bom_and_lcsc_part": {
+        "rule_id": "W002",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1
+      },
+      "sch_pcb_consistency": {
+        "rule_id": "E005",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 2
+      },
+      "board_outline_missing": {
+        "rule_id": "W003",
+        "status": "executed",
+        "reason": "已执行",
+        "objects_checked": 1
+      },
+      "clearance": {
+        "rule_id": "E006",
+        "status": "na",
+        "reason": "无同导电层（1/2/12）且已知网络的 LINE 走线候选（E006 不覆盖焊盘/ARC/VIA/无网络走线）",
+        "objects_checked": 0,
+        "scope_note": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+        "full_drc_equivalent": false
+      },
+      "annular_ring": {
+        "rule_id": "W004",
+        "status": "na",
+        "reason": "无同心圆形孔候选（需电镀圆焊盘带圆孔或直径完整的 VIA；纯 SMD 表贴不执行）",
+        "objects_checked": 0,
+        "scope_note": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
+        "full_drc_equivalent": false
+      },
+      "testpoint_coverage": {
+        "rule_id": "W005",
+        "status": "disabled",
+        "reason": "配置关闭（enabled=false）",
+        "objects_checked": 0
+      }
+    },
+    "rule_indeterminate_objects_count": 0,
+    "coverage_status": "FULL",
+    "board_association_unknown": [],
+    "effective_config": {
+      "profile": null,
+      "sources": [
+        "default",
+        "config:<REPO>\\benchmarks\\official-drc-vs-doctor\\raw\\rei-00-pcb-art\\doctor-config.json"
+      ],
+      "sha256": "71fa795f31081c3cb18263646cfd77f9b06a07a7c0ee16945bf058a31e19e224",
+      "disabled_rules": [
+        "testpoint_coverage"
+      ]
+    }
+  }
+}
