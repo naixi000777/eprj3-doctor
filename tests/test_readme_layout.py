@@ -38,7 +38,7 @@ class ReadmeLayoutTests(unittest.TestCase):
         self.assertEqual(len(blocks), 1)
         commands = [line.strip() for line in blocks[0].splitlines() if line.strip()]
         self.assertEqual(commands, [
-            "python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v0.4.0/eprj3_doctor-0.4.0-py3-none-any.whl",
+            "python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v0.4.1/eprj3_doctor-0.4.1-py3-none-any.whl",
             "eprj3-doctor demo",
         ])
         self.assertEqual(sum(line.lstrip().startswith(("pip ", "python -m pip ", "eprj3-doctor ")) for line in commands), 2)

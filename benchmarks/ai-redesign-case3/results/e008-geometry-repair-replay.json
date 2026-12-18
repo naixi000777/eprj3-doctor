@@ -669,7 +669,7 @@
     }
   ],
   "tool": {
-    "core_version": "0.4.0",
+    "core_version": "0.4.1",
     "physical_connectivity_py_sha256": "e60895e328ecc5274675685d83e462a7b610bf4b66cea6b9938f1c994265a142"
   },
   "config": {

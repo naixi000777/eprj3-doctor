@@ -6,7 +6,7 @@ from .rules import run_rules
 from .rules_config import load_rules_config
 from .validator import validate_project_sources, validate_source_file
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 __all__ = [
     "__version__",

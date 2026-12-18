@@ -1,6 +1,6 @@
 {
   "schema_version": "eprj3-doctor.declarative-evidence-manifest/v1",
-  "generated_at": "2026-12-18T16:46:31Z",
+  "generated_at": "2026-12-18T18:28:24Z",
   "algorithm": "sha256",
   "excludes": [
     "SHA256SUMS.json"
@@ -12,7 +12,7 @@
     },
     "logs/00-version.stdout.txt": {
       "bytes": 19,
-      "sha256": "4188de69547274a5ddbb5da75a824317cc4ab3948dd85bdb31e74281c1b7a967"
+      "sha256": "51266bbff422605ccaf45a3072f229c3403a40a75bdaa99838adcbd42a009f9a"
     },
     "logs/01-spec-validate.stderr.txt": {
       "bytes": 0,
@@ -72,7 +72,7 @@
     },
     "summary.json": {
       "bytes": 36929,
-      "sha256": "c738a6e92bf5ea8b6bafb54824f8e974dd2b1e0d137eeda6c9e3289913896b17"
+      "sha256": "793934cd59e3013e878eb528cd47ac1778b836386895b7c4d62eaadc71af268c"
     }
   }
 }

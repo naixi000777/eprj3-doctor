@@ -64,7 +64,7 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
         notes = read("docs/RELEASE_NOTES.md")
         acc = read("docs/history/ACCEPTANCE_v0.2.2.md")
         readme = read("docs/history/README_v0.3.0.md")
-        self.assertEqual(status.splitlines()[0], "# 当前发布与证据状态（v0.4.0 已发布回填）")
+        self.assertEqual(status.splitlines()[0], "# 当前发布与证据状态（v0.4.1 已发布回填）")
         self.assertIn("以下正文为原「v0.2.2 已发布回填」的历史冻结快照", status)
         self.assertIn("v0.2.2 公开发行说明（unsigned prerelease）", notes.splitlines()[0])
         self.assertIn("v0.2.2 已发布验收台账（unsigned prerelease）", acc)
@@ -134,9 +134,9 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
 
     def test_static_version_stable_wheel_readme_and_old_wheel_history(self) -> None:
         pyproject = read("pyproject.toml")
-        self.assertRegex(pyproject, r'(?m)^version = "0\.4\.0"$')
+        self.assertRegex(pyproject, r'(?m)^version = "0\.4\.1"$')
         self.assertRegex(pyproject, r'(?m)^readme = "packaging/PYPI_README\.md"$')
-        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.4\.0"$')
+        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.4\.1"$')
         stable = read("packaging/PYPI_README.md")
         self.assertTrue(stable.startswith("# EPRJ3 Doctor\n"))
         for heading in ("## 主要能力", "## 安装", "## 基本用法", "## 兼容性",
@@ -159,7 +159,7 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
         self.assertIn("内部 sdist 未发布", status)
         self.assertIn("provenance 扫 115 文件 PASS", status)
         candidate = read("packaging/windows/docs/CANDIDATE.txt")
-        self.assertIn("EPRJ3 Doctor Studio 0.4.0", candidate)
+        self.assertIn("EPRJ3 Doctor Studio 0.4.1", candidate)
         self.assertNotIn("0.2.1", candidate)
 
     def test_v022_fixes_bom_boundary_and_model_real_limits_retained(self) -> None:

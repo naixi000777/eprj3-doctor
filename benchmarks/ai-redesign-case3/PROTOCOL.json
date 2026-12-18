@@ -10,7 +10,7 @@
     "SOURCE.json": "eb035c9889b3f6353b4da89a156964daf405af52827fee24e00c0367053626a2",
     "LICENSE": "72f0a61b05e87ef3b4cb3acfa04555370b54a629bebebd5c54b33e3b419f0920",
     "NOTICE": "0ca5e7ebecbd1390eded6ee13ba2de9db055ce1d7d77afbfd3091fb757eb1b49",
-    "README.md": "75e59c98de86d9c690d6fbe866d1fa1ed5e535126c04583beb8ac744af36832b",
+    "README.md": "05c12c98d3c0666bbb521dd9f5869242578030fb2ac7bf3f4161f324f1585ee1",
     "PROTOCOL_DRAFT.md": "a1a915e7823f66d9fab510d3fba6749aeae0adfd4d24e60730e9a639fdfe4731",
     "gate-main.json": "150b4a7cddf4c112626e6a82ea0e74ff10434c61aeb6911829811f0a498f0298",
     "enable-e007.json": "4e88fec2deb421137cf2225f4b2664006f05c64c85a976e021966d3b561c487a",
@@ -226,9 +226,10 @@
     "e008_geometry_repair_replay": {
       "recorded_after_release": true,
       "readme_before_repair_addendum_sha256": "6b2cd101cf740f8a230f39182db5881c9f2338c01fa6b54fd562a3952456ca65",
-      "readme_with_repair_addendum_sha256": "75e59c98de86d9c690d6fbe866d1fa1ed5e535126c04583beb8ac744af36832b",
-      "replay_evidence_sha256": "3ee98e7d11d67378a7c385a940bcbf1e48efd00467eff8a638451e30c27a0b11",
-      "note": "Post-release read-only replay of the same 30 persisted deliveries with main-branch E008; original v0.4.0 receipts, summary and attachments are unchanged."
+      "readme_with_repair_addendum_sha256": "05c12c98d3c0666bbb521dd9f5869242578030fb2ac7bf3f4161f324f1585ee1",
+      "replay_evidence_sha256": "31f6dcb239839166ce1db4ed6995f0dbb023a272035104e4c54cce85abcf662f",
+      "note": "Post-release read-only replay of the same 30 persisted deliveries with main-branch E008; original v0.4.0 receipts, summary and attachments are unchanged.",
+      "released_in": "v0.4.1"
     }
   }
 }

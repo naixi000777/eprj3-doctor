@@ -1,6 +1,8 @@
-# 当前发布与证据状态（v0.4.0 已发布回填）
+# 当前发布与证据状态（v0.4.1 已发布回填）
+> **当前主产品：v0.4.1 unsigned prerelease（2026-12-19，发行回填中）。** 本版重新构建 v0.4.1 wheel、sdist、Windows x64 便携版、源码归档与校验和，安装包已包含 E008 通孔/椭圆焊盘修补；GitHub Release 身份、资产摘要、隔离安装与 CI 在发布完成后回填本页。
 
-> **主分支后续修补（2026-12-19，未重打包）：** E008 已扩展到电镀圆形通孔与轴对齐 `ELLIPSE`/`OVAL` 焊盘，修补已公开的第二次落盘漏检。对保存的 case3 30 个交付只读回放，E008 由原批每轮 8 网/0 finding、44 个不可判定对象，变为每轮 20 网完整建模、25 个不可判定对象，独立报出 3 轮 9 条断路并与 oracle 9/9 吻合，20 个守约解零新增；原批 v0.4.0 回执与附件保持冻结，新的 wheel/EXE 尚未重打。详见 [DFM_RULES.md](DFM_RULES.md) 与 [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)。
+
+> **v0.4.0 发布后的主分支修补记录（该修补现已进入 v0.4.1 重打包）：** E008 已扩展到电镀圆形通孔与轴对齐 `ELLIPSE`/`OVAL` 焊盘，修补已公开的第二次落盘漏检。对保存的 case3 30 个交付只读回放，E008 由原批每轮 8 网/0 finding、44 个不可判定对象，变为每轮 20 网完整建模、25 个不可判定对象，独立报出 3 轮 9 条断路并与 oracle 9/9 吻合，20 个守约解零新增；原批 v0.4.0 回执与附件保持冻结；v0.4.1 的构建与发行回填见上。详见 [DFM_RULES.md](DFM_RULES.md) 与 [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)。
 
 > **现行主产品：v0.4.0 unsigned prerelease（2026-12-19，Asia/Shanghai，已发布回填）。** 发布源 **`6a7ed66c1b4e9942c1cacdbc57cf7ae04f9a7fd7`**，annotated tag `v0.4.0` 对象 **`2d46d7a53ddb5f00e7079966127d6fc7d6fe76f6`**，[GitHub Release id **`488214929`**](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.4.0)，`prerelease=true`、`draft=false`。本版将 E007 `net_connectivity` 与 E008 `physical_connectivity` 随 wheel（383,675 B，SHA-256 `2b7d94c0…5d9f0`）、sdist（671,578 B，`5e5c4bf0…6f20a`）、Windows x64 ZIP（20,483,613 B，`5fb92bf2…1fe0`）、源码 ZIP（45,613,539 B，`8900d875…45d79`）、重建扩展 `.eext`（72,325 B，`d64ce67c…f1886`）与 `SHA256SUMS.txt` 交付。发布源 [CI run 50344678556](https://github.com/naixi000777/eprj3-doctor/actions/runs/50344678556) **completed/success，8/8 jobs**；最终树本地离线 **1218 discovered / 1215 passed / 0 failed / 0 errors / 3 skipped，PASS**。最终 wheel 与 Windows 包均在隔离环境实跑 `0.4.0` 的 `demo` 与 E007/E008：好板 exit0/0 finding/FULL/E007 8/E008 6+2 POUR 不可判定；未布线 exit1/8 E007+9 W001。完整资产哈希、隔离安装、TS/Python 33/33、归档与签名状态见 [v0.4.0 发行说明](release/V0.4.0_RELEASE_NOTES.md)。E008 在第二批隐藏的两次 GLM 纯断路仍被放行，已公开边界。旧 v0.3.2 及更早附件不改。
 >
