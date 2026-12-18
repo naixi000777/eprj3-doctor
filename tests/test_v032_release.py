@@ -47,6 +47,21 @@ class BundledDeclarativeSampleTests(unittest.TestCase):
         self.assertIn('"examples/declarative-acceptance/project/pcb/*.epcb2"', pyproject)
         self.assertIn('"examples/declarative-acceptance/project/sch/Schematic1/*"', pyproject)
 
+    def test_frozen_cli_backend_reinvokes_packaged_exe_without_python_flags(self) -> None:
+        from unittest.mock import patch
+        from eprj3_doctor import demo_declarative
+
+        # PyInstaller sets sys.frozen and sys.executable is eprj3-doctor.exe.
+        # "exe -X utf8 -c ..." is invalid argparse; the backend must be [exe].
+        with patch.object(demo_declarative, "REPO", None), patch.object(sys, "frozen", True, create=True), patch.object(
+            sys, "executable", r"C:\frozen\eprj3-doctor.exe"
+        ):
+            backend, argv, source_path, label = demo_declarative._make_backend(None)
+        self.assertEqual(backend, "frozen-cli")
+        self.assertEqual(argv, [r"C:\frozen\eprj3-doctor.exe"])
+        self.assertIsNone(source_path)
+        self.assertEqual(label, "eprj3-doctor.exe")
+
 
 class E006CalibrationContractTests(unittest.TestCase):
     def test_calibration_constants_are_explicit_and_exported_in_rules(self) -> None:
