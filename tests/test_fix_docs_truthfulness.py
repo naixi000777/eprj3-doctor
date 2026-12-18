@@ -212,6 +212,7 @@ class VersionTruthTests(unittest.TestCase):
                        "docs/OFFICIAL_DRC_BENCHMARK.md", "benchmarks/official-drc-vs-doctor/summary.json",
                        "docs/INTEGRATION_EASYEDA_CLI.md", "docs/MODEL_COMPATIBILITY.md",
                        "## 诚实边界与版本关系", "docs/KNOWN_LIMITATIONS.md", "docs/history/README.md",
+                       "## 真实试用与反馈", "acceptance_feedback.yml", "rule_feedback.yml", "compat_test.yml",
                        "ACCEPTANCE.md", "docs/release/V0.3.1_RELEASE_NOTES.md",
                        "7 家厂商、7 个模型、28 次真实调用核心通过", "规则执行是底层手段"):
             self.assertIn(phrase, root)

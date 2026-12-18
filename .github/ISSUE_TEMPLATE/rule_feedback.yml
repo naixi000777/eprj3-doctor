@@ -1,14 +1,14 @@
-name: 误报 / 漏报报告
-description: 真实工程上规则误报或漏报——附脱敏诊断包即可，无需公开完整工程
-title: "[规则反馈] E00x/W00x: 一句话描述"
+name: 规则或断言差异报告
+description: 真实工程上声明式断言、基线回归或规则差异——附版本、期望意图和脱敏输出
+title: "[规则反馈] E00x/W00x 或 断言ID: 一句话描述"
 labels: ["rule-feedback"]
 body:
   - type: markdown
     attributes:
       value: |
-        感谢找茬！一条真实误报/漏报比十条宣传更有价值。
-        **无需公开完整工程**：本地运行 `eprj3-doctor check <工程> --diagnostic-bundle issue.zip`，
-        预览包内清单后附 zip（默认已去除路径/工程名/网络名/位号/型号/BOM/坐标）。
+        感谢找茬！一条可复现的真实差异比泛泛好评更有价值。**无需公开完整工程**：请先复制副本，在本地运行相关 `check` / `test` / `regression`，只附脱敏输出。
+        若怀疑规则差异，可运行 `eprj3-doctor check <副本> --diagnostic-bundle issue.zip`，预览包内清单后附 zip；默认会去除路径、工程名、网络名、位号、型号、BOM、坐标，仍请自行预览后再上传。
+        若问题涉及设计意图或基线回归，请说明期望断言、实际结果、是否改变规则配置或基线摘要，以及 `PASS / FAIL / INCONCLUSIVE / ERROR` 中哪一种被误判。E006 与官方 DRC 的阈值或对象表示差异可参考仓库的公开对照报告。
   - type: input
     id: version
     attributes:
@@ -20,27 +20,29 @@ body:
     id: kind
     attributes:
       label: 类型
-      options: [误报（不该报）, 漏报（该报没报）, 解析失败/崩溃, 规则建议]
+      options: [声明式断言误判, 基线/回归不一致, 规则误报（不该报）, 规则漏报（该报没报）, 解析失败/崩溃, 规则或文档建议]
     validations:
       required: true
   - type: input
     id: rule
     attributes:
-      label: 规则编号（如 E001/W001/E006）
+      label: 规则编号、断言名或测试 ID
+      description: 规则填 E00x/W00x；声明式问题可填 position_unchanged、track_width_min 或 I01-J1-ANCHOR 等
+      placeholder: E006 / track_width_min / I01-J1-ANCHOR
     validations:
       required: true
   - type: textarea
     id: expect
     attributes:
       label: 真实设计意图 / 期望行为
-      description: 为什么这是正常设计（或为什么应该报）；可附打码截图
+      description: 为什么这是正常设计（或为什么应该报）；可附打码截图，不要上传密钥或无关私密信息
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
       label: 实际输出（脱敏）
-      description: 终端报告片段或 diagnostic-bundle 清单
+      description: 最小复现命令、退出码、终端片段或 diagnostic-bundle 清单；若与官方 DRC 对照，请注明客户端版本与设置
     validations:
       required: true
   - type: checkboxes

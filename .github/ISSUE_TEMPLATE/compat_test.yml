@@ -1,19 +1,18 @@
 name: 开源工程兼容性测试申请
-description: 限额免费体检（每周 2-3 个）——优先新格式/特殊板型/可复现误报
+description: 声明式验收与真实工程兼容性——优先新格式、特殊板型、可复现解析或规则差异
 title: "[兼容性测试] 工程类型 + 一句话"
 labels: ["compat-test"]
 body:
   - type: markdown
     attributes:
       value: |
-        限额开源兼容性测试：每周 2-3 个名额，单工程 20-40 分钟。
-        默认**您本地运行** `eprj3-doctor check <工程> --format markdown` 并贴脱敏报告；
-        确需代跑时仅接收已开源工程链接，约定删除期限，二次公开单独征得同意。
-        不承担投板签核/制板质量/设计正确性保证。
+        感谢拿真实工程试用。我们优先关注可复现的兼容性、**声明式验收**（`baseline / spec / test / regression`）与底层规则差异，不追求笼统的“体检分数”。
+        建议先复制工程到独立副本，本地运行 `eprj3-doctor check <副本> --format markdown`，以及你关心的 `spec` / `regression` 命令，附脱敏输出。
+        维护者只对公开或获授权的样本代跑；公开前会再核对脱敏内容，不为通过而改你的设计或隐藏失败。投板签核、制板质量与设计正确性仍由你的团队负责。
   - type: input
     id: url
     attributes:
-      label: 已开源工程链接（含许可证）
+      label: 已公开工程链接（含许可证）或可公开的说明
     validations:
       required: true
   - type: dropdown
@@ -27,7 +26,7 @@ body:
     id: focus
     attributes:
       label: 希望重点验证什么
-      placeholder: 新格式字段 / 特殊封装 / 疑似误报规则…
+      placeholder: 声明式断言或基线回归 / 新格式字段 / 特殊封装 / 疑似规则差异……
     validations:
       required: true
   - type: checkboxes
@@ -35,7 +34,7 @@ body:
     attributes:
       label: 边界确认
       options:
-        - label: 工程已开源或为本人所有，理解测试仅覆盖已实现规则
+        - label: 工程为公开开源、已获授权或为本人所有；理解结果只覆盖实际执行到的有限规则与断言
           required: true
-        - label: 理解默认本地运行交脱敏报告；代跑需约定删除期限
+        - label: 理解公开反馈前由自己复核敏感信息；附件与日志可能被维护者用于复现和公开脱敏复盘
           required: true

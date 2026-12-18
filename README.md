@@ -110,9 +110,19 @@ Studio v0.3.1 是本地只读工作台，CLI `eprj3-doctor studio <project>`；�
 - **证据范围：** 官方 CLI 实测限本机 Windows、客户端 `4.1.123.e61f456f`、`HALF_OFFLINE`；服务为运行前既有，冷启动未验证。公开工程来自第三方，仓库不重新分发无明确许可的工程内容；证据文件与复现脚本在仓内，运行与归档说明注明原始绝对路径及非确定性字节边界。
 - **历史与限制：** 旧 tag、Release 与附件保持冻结；旧样例许可/隐私事项（如 v0.2.1 当时 11 个旧派生目录、265 个文件）未撤回、不称已清偿，详见[已知限制](docs/KNOWN_LIMITATIONS.md)与[历史归档](docs/history/README.md)。精确发布资产与旧验收台账见[验收表](ACCEPTANCE.md)、[v0.3.1 发行说明](docs/release/V0.3.1_RELEASE_NOTES.md)和[版本状态页](docs/RELEASE_STATUS.md)。
 
+## 真实试用与反馈
+
+欢迎拿一块**可公开或已脱敏的副本**试用后报告具体体验。无需先断定是程序 bug，也不用先成为专家；最有用的是工程类型、版本、命令或断言、期望守住的设计意图、实际结果与最小输出。
+
+- [声明式验收体验反馈](https://github.com/naixi000777/eprj3-doctor/issues/new?template=acceptance_feedback.yml)：意图写不出、基线/回归费解、`INCONCLUSIVE` 不知如何处理，或报告没帮助你做决定。
+- [规则或断言差异](https://github.com/naixi000777/eprj3-doctor/issues/new?template=rule_feedback.yml)：误报、漏报、解析失败；可附脱敏诊断包。E006 与官方 DRC 的已知差异与边界请先看[基准报告](docs/OFFICIAL_DRC_BENCHMARK.md)。
+- [开源工程兼容性申请](https://github.com/naixi000777/eprj3-doctor/issues/new?template=compat_test.yml)：愿意公开的工程链接、板型、重点场景与授权边界。
+
+不要上传密钥、账号、客户私密资料或不相关路径。真实可复现的问题会优先复现、记录根因并随修复公开；star 只代表自愿认可，不与 issue、测试代跑或任何奖励交换。
+
 ## 赛事、社区与许可
 
-本项目参加嘉立创「AI 驱动硬件开发工具生态热身赛」工具生态赛道：<https://oshwhub.com/activities/ai-hardware-tool-ecosystem>。社区文章稿件与可复现素材见 [docs/community](docs/community/README.md)。
+本项目参加嘉立创「AI 驱动硬件开发工具生态热身赛」工具生态赛道：<https://oshwhub.com/activities/ai-hardware-tool-ecosystem>。社区文章稿件与可复现素材见 [docs/community](docs/community/README.md)；公开视频、源码与证据均在 GitHub，外部投稿状态以该目录实测记录为准。
 
 **#嘉立创EDA AI生态热身赛** · 自有代码 [MIT License](LICENSE)，第三方样例与声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 

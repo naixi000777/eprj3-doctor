@@ -1,0 +1,56 @@
+name: 声明式验收体验反馈
+description: 写出设计意图、基线回归或确认 INCONCLUSIVE 时卡在哪里——可复现即可，无需先写成完整缺陷
+title: "[验收体验] 场景或断言: 一句话"
+labels: ["acceptance-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里最欢迎的是**真实使用中的具体卡点**：哪条设计意图写不出来、哪次改版的结果与预期不符、哪个 `INCONCLUSIVE` 不知道怎么处理、哪份报告没帮助你做决定。
+        无需先给出完整工程或断定是软件缺陷；不要上传公司/客户的私密原理图、BOM、账号、密钥或无关路径。可复现的公开样本与脱敏片段最有帮助。
+  - type: input
+    id: version
+    attributes:
+      label: 版本与使用入口
+      placeholder: eprj3-doctor 0.3.1 / CLI、MCP、Studio 或扩展
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: 最想验收的场景
+      options: [写出可执行意图, 生成或检查基线, 改版后 regression, INCONCLUSIVE 原因与处理, 修复后复验, AI/官方编辑器集成, 文档或安装, 其他]
+    validations:
+      required: true
+  - type: textarea
+    id: intent
+    attributes:
+      label: 你原本想守住什么设计意图
+      description: 例如连接器位置、关键焊盘网络、线宽下限、不得新增 finding 或其它实际约束
+      placeholder: 我改了……；我希望……保持；我认为它不应该……
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 实际看到的结果
+      description: 可附脱敏命令、退出码、断言 ID、状态或截图；不必手写完整报告，不要贴 token
+    validations:
+      required: true
+  - type: textarea
+    id: expectation
+    attributes:
+      label: 你期望它怎样帮助决策
+      description: 哪些信息缺失或措辞让人困惑？是否曾需要临时关规则、手改输出或绕开工具？
+      placeholder: 期望即使规则都没新增，也能单独告诉我 J1 是否移动……
+    validations:
+      required: true
+  - type: checkboxes
+    id: sharing
+    attributes:
+      label: 公开范围
+      options:
+        - label: 我理解此 issue 会公开；已自行移除不便公开的工程内容与个人信息
+          required: true
+        - label: 同意把脱敏后的复现用于文档、测试或公开复盘（可选）
+          required: false
