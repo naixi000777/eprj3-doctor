@@ -581,8 +581,8 @@ class RuleIdCanonicalizationTest(unittest.TestCase):
     def test_default_mapping_is_complete_unique_and_matches_registry(self) -> None:
         default = DEFAULT_RULES_CONFIG["rules"]
         ids = [rc["id"] for rc in default.values()]
-        self.assertEqual(len(ids), 12)
-        self.assertEqual(len(set(ids)), 12)
+        self.assertEqual(len(ids), 13)
+        self.assertEqual(len(set(ids)), 13)
         self.assertEqual(list(default), list(CANONICAL_RULE_IDS))
         self.assertEqual({key: rc["id"] for key, rc in default.items()}, CANONICAL_RULE_IDS)
 

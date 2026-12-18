@@ -64,12 +64,13 @@ def _coverage(project: Path, cfg=None, *, profile=None, config_path=None):
 
 
 class GoodBoardFullTest(unittest.TestCase):
-    """① good-board FULL 且 rules 全 executed（显式开启 opt-in 的 W005/E007 后无 na/disabled）。"""
+    """① good-board FULL 且可判定规则全 executed；E008 对椭圆焊盘如实披露不可判定。"""
 
     def test_good_board_full_all_rules_executed(self) -> None:
         cfg = load_rules_config(project_dir=GOOD_BOARD)
         cfg["rules"]["testpoint_coverage"]["enabled"] = True  # 默认 opt-in 关闭，开启以验证全 executed
         cfg["rules"]["net_connectivity"]["enabled"] = True  # E007 同样 opt-in；开启后诚实暴露该半布线样板的未布线网络
+        cfg["rules"]["physical_connectivity"]["enabled"] = True  # E008 同样 opt-in；该合成夹具的椭圆焊盘应披露不可判定
         ir, cfg, rep, cov = _coverage(GOOD_BOARD, cfg)
         self.assertEqual(cov["coverage_status"], "FULL")
         self.assertEqual(cov["skipped_objects_count"], 0)
@@ -78,8 +79,17 @@ class GoodBoardFullTest(unittest.TestCase):
         self.assertEqual(cov["documents_parsed"], cov["documents_discovered"])
         self.assertTrue(cov["rules"], "rules 表不应为空")
         for key, r in cov["rules"].items():
+            if key == "physical_connectivity":
+                continue
             self.assertEqual(r["status"], "executed", msg=f"{key} 应为 executed: {r}")
             self.assertGreater(r["objects_checked"], 0, msg=f"{key} 检查对象数应 > 0")
+        e008 = cov["rules"]["physical_connectivity"]
+        self.assertEqual(e008["status"], "na")
+        self.assertEqual(e008["objects_checked"], 0)
+        self.assertEqual(e008["indeterminate_count"], 1)
+        self.assertFalse(e008["scope_complete"])
+        self.assertTrue(any(x.get("reason") == "unsupported_pad_shape"
+                            for x in e008["indeterminate_objects"]))
         # 好板只接了两条 GND 走线，仍是半布线夹具；全规则开启后 E007 应如实报出 7 个未布线多焊盘网络（GND 已有布线对象，已跳过）。
         self.assertEqual(cov["rules"]["net_connectivity"]["objects_checked"], 8)
         self.assertEqual(rep["summary"]["error"], 7)

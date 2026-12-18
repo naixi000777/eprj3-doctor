@@ -1,0 +1,25 @@
+Third-party source notice for ai-redesign-case3
+================================================
+
+The unmodified native hardware project under project/ is copied from:
+
+  Repository: https://github.com/FlipFlopszzz/esp32-weather-station
+  Revision:   8b122f9518d173171b0f599e234f325c8a0abcff
+  Upstream path: esp32-weather-station/
+  Copyright:  (c) 2026 FlipFlopszzz
+  License:    MIT
+
+The complete upstream MIT license text is copied byte-for-byte as LICENSE in
+this directory. It permits use, copying, modification, distribution and
+sublicensing subject to preserving that copyright and permission notice.
+
+The upstream project is a public open-hardware ESP32-WROOM-32E temperature /
+humidity weather station designed in EasyEDA Pro. Its native board already
+contains copper routing. The upstream repository did not ship a separate
+NOTICE file; this file is benchmark provenance/attribution, not an upstream
+file. No upstream firmware is included.
+
+Benchmark-authored files (prompt, oracle, scripts, specifications, reports)
+are test artifacts for this benchmark and do not claim to be upstream designs.
+The task uses the real components present on this board and does not invent a
+purchasable substitute part.

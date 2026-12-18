@@ -1,0 +1,7 @@
+# The native design is an official-CLI-saved derivative and must remain byte-exact.
+project/** binary -text -eol
+LICENSE binary -text -eol
+*.md text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.gitattributes text eol=lf

@@ -1043,6 +1043,16 @@ def _extract_pcb_section(
                 "center_y_mm": pcb_to_mm(via_cy),
                 "hole_diameter_mm": pcb_to_mm(via_hd),
                 "via_diameter_mm": pcb_to_mm(via_vd),
+                # 附加几何字段（不改既有字段语义）：E008 物理连通规则据此区分
+                # 可确认全贯通的 NORMAL 圆形通孔与盲/埋/范围不明的过孔。
+                "via_type": via.data.get("viaType"),
+                "via_shape": (
+                    via.data.get("viaShape")
+                    or via.data.get("shape")
+                    or via.data.get("shapeType")
+                ),
+                "layer_id": via.data.get("layerId"),
+                "unused_inner_layers": via.data.get("unusedInnerLayers"),
             }
         )
 
@@ -1207,6 +1217,35 @@ def _extract_pcb_section(
             )
         )
 
+    # 附加披露：带明确网络的非 LINE/VIA 铜类原生对象。当前解析器没有把它们
+    # 转成可计算几何；E008 必须知道这些对象存在，才能把所属网络标为未完整建模，
+    # 而不是把剩余 LINE/VIA 当完整导通图后误报断路或误判通过。
+    unmodeled_copper: list[dict[str, Any]] = []
+    # 白名单是已经进入 IR 的导体/网表记录；其余任何带明确 netName 的活跃原生
+    # 记录都可能是未建模铜类（POLY/POUR/FILL/RECT/REGION/POURED/FPC_FILL/
+    # TEARDROP/CIRCLE 或未来新类型），统一保守披露，绝不冒充完整焊盘等价图。
+    _modelled_copper_types = {"LINE", "ARC", "VIA", "PAD", "PAD_NET", "NET", "COMPONENT"}
+    for copper_atom in sec.active_atoms():
+        if copper_atom.type in _modelled_copper_types:
+            continue
+        copper_data = copper_atom.data
+        if not isinstance(copper_data, dict):
+            continue
+        raw_net = copper_data.get("netName")
+        if not isinstance(raw_net, str) or not raw_net.strip():
+            continue
+        unmodeled_copper.append(
+            {
+                "id": copper_atom.id,
+                "type": copper_atom.type,
+                "pcb_uuid": sec.uuid,
+                "file": rel_file,
+                "line": copper_atom.winner.file_line,
+                "net_name": raw_net.strip(),
+                "layer_id": copper_data.get("layerId"),
+            }
+        )
+
     pcb_info = {
         "uuid": sec.uuid,
         "title": pcb_title,
@@ -1215,6 +1254,7 @@ def _extract_pcb_section(
         "pad_count": len(pads),
         "track_count": len(tracks),
         "net_count": len(net_names),
+        "unmodeled_copper": unmodeled_copper,
     }
     return pcb_info, components, pads, tracks, outlines, silkscreens, net_names
 
@@ -1403,6 +1443,30 @@ def _build_pad_entry(
         "center_y_mm": pcb_to_mm(cy),
         "plated": bool(pad_data.get("plated", True)),
     }
+    # 附加几何字段（不改既有 width/height/layer_id 语义）：用于物理连通等有限
+    # 几何规则保守判断焊盘是否属于可精确建模的轴对齐矩形。旋转为封装实例角度
+    # 与原生 padAngle 的合成；未识别的附加结构显式保留，不由规则猜测。
+    pad_angle = _f(pad_data.get("padAngle"), 0.0)
+    component_angle = _f(local_transform[2], 0.0) if local_transform is not None else 0.0
+    special_pad = pad_data.get("specialPad")
+    if special_pad is None:
+        special_types: list[Any] = []
+    elif isinstance(special_pad, list):
+        special_types = list(special_pad)
+    else:
+        special_types = [special_pad]
+    entry.update(
+        {
+            "rotation_deg": round((pad_angle + component_angle) % 360.0, 6),
+            "pad_angle_deg": round(pad_angle % 360.0, 6),
+            "pad_offset_x_mm": pcb_to_mm(_f(pad_data.get("padOffsetX"), 0.0)),
+            "pad_offset_y_mm": pcb_to_mm(_f(pad_data.get("padOffsetY"), 0.0)),
+            "corner_radius_mm": pcb_to_mm(_f(default_pad.get("radius"), 0.0)),
+            "hole_type": hole.get("holeType") if hole else None,
+            "hole_corner_radius_mm": pcb_to_mm(_f(hole.get("cornerRadius"), 0.0)) if hole else 0.0,
+            "special_pad_types": special_types,
+        }
+    )
     if is_polygon:
         raw_path = default_pad.get("path")
         analysis = analyze_pad_path(raw_path)

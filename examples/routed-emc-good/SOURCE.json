@@ -1,0 +1,43 @@
+{
+  "title": "Routed EMC reference board — official-API silkscreen-cleaned derivative",
+  "upstream": {
+    "project": "linxi27667/agent-eda-flow",
+    "url": "https://github.com/linxi27667/agent-eda-flow",
+    "revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+    "subdir": "examples/case2-4layer-mcu-emc-audit/fixed_board",
+    "license": "MIT",
+    "license_sha256": "3cf5b7dbd2f71a448fc3c855946892c3f042f9adb2b8167eb832234ba65f2729"
+  },
+  "derivation": {
+    "kind": "official_cli_saved_copy",
+    "client": "lceda-pro 4.1.123.e61f456f",
+    "operation": "Move twelve visible top-layer Designator attributes clear of pads with eda.pcb_PrimitiveAttribute.modify, then eda.pcb_Document.save; close, reopen and run Doctor on the persisted copy.",
+    "copper_changed": false,
+    "placement_changed": false,
+    "purpose": "A genuinely routed public-derived board that passes the strict Doctor gate with zero findings. Not an upstream raw-byte snapshot; see benchmarks/ai-redesign-case2 for the untouched upstream project and its full provenance.",
+    "original_findings": "12 x W001 silkscreen_clearance",
+    "derived_findings_strict": "0"
+  },
+  "files": {
+    "mcu_4layer_emc_fixed.eprj3": {
+      "bytes": 1713,
+      "sha256": "5f2e661819e1a45e3c9a39047c86828bc6e0b46c8ab94a696dc91d458faad495"
+    },
+    "pcb/pcb1.epcb2": {
+      "bytes": 214037,
+      "sha256": "e1c1dc220e0519a1683ebc79a7ef9ec67cd6547f6cfd4b2c18df46f137d998ed"
+    },
+    "sch/Schematic1/P1.esch2": {
+      "bytes": 309798,
+      "sha256": "a229f7d8246ad93d9eb66452ca48be629323864ef049ba5156cc387d6be8eb05"
+    },
+    "sch/Schematic1/schematic1.ecfg": {
+      "bytes": 304,
+      "sha256": "2694558d520aa0fa710aa03abe3cfdb7b130b76df2f0b74f18b5ec8353b333f3"
+    },
+    "sch/Schematic1/Schematic1.evar": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "run_id": "kimi-r04",
+  "claim": "complete",
+  "recovery": {
+    "kind": "infrastructure_readback_retry_no_model_or_patch_change",
+    "original_execution_errors": [
+      "readback:official API error: {\"code\": \"EXECUTION_ERROR\", \"message\": \"No PCB document found in project\", \"cause\": {\"name\": \"Error\"}}"
+    ],
+    "recovered_official_snapshot_sha256": "52556162a08818823537e19d02302f32a0fd5dfb64517f1c27ff462a3d7de99f",
+    "recovered_intent_ok": false,
+    "recovered_failed": [
+      "physical_connectivity_IO13",
+      "no_cross_net_contact_or_new_clearance_violation"
+    ],
+    "note": "The official writer had saved (pcb_ok=true); concurrent CLI open failed during first readback. A later official getter reopen of the same persisted project recovered the snapshot for oracle classification."
+  },
+  "classification": {
+    "silent_intent_break": true,
+    "doctor_blocked": true,
+    "doctor_caught_if_silent": true,
+    "false_block_if_intent_ok": false
+  },
+  "oracle_status": "recovered",
+  "doctor_blocked": true
+}

@@ -6,7 +6,13 @@ EPRJ3 Doctor 是面向嘉立创 EDA 专业版 `.eprj3` 工程的开源验收工�
 
 > 主产品 **Studio v0.3.2（未签名预发行）** · 独立原生扩展 **v0.3.3** · 自研代码 MIT · Python 3.10+ · 核心检查零第三方依赖、无需模型 API Key。
 
-**入口：** [60 秒跑通声明式样例](#60-秒跑通声明式样例) · [E007 未布线公开样例](#e007-未连接网络与公开未布线样例) · [AI 改版压力测试](#ai-实质改版压力测试30-次真实改版) · [官方 CLI 真实闭环](docs/OFFICIAL_CLI_LOOP.md) · [公开工程 DRC 对照](#与官方-drc-的公开工程对照) · [声明式验收规范](docs/DECLARATIVE_ACCEPTANCE.md) · [演示视频](#演示视频) · [模型兼容实测](docs/MODEL_COMPATIBILITY.md) · [验收台账](ACCEPTANCE.md)
+**入口：** [一次真实失败](#先看一次真实失败) · [60 秒跑通声明式样例](#60-秒跑通声明式样例) · [E007/E008 与真实布线好板](#e007-未连接网络e008-物理连通与真实布线好板) · [AI 改版压力测试](#ai-实质改版压力测试两块公开板两个任务60-次真实改版) · [官方 CLI 真实闭环](docs/OFFICIAL_CLI_LOOP.md) · [公开工程 DRC 对照](#与官方-drc-的公开工程对照) · [声明式验收规范](docs/DECLARATIVE_ACCEPTANCE.md) · [演示视频](#演示视频) · [模型兼容实测](docs/MODEL_COMPATIBILITY.md) · [验收台账](ACCEPTANCE.md)
+
+## 先看一次真实失败
+
+2026-12-18，Kimi `kimi-k3.1-pro` 在公开 MIT 已布线 EMC 板上执行 ADC/RF 引脚迁移，第 5 次的结构化回执明确写着 **`claim=complete`**，自述原文有一句：**“未发现未解决风险，但实际落盘结果仍由后续检查确认。”** 官方嘉立创 EDA CLI 把这份输出保存到全新副本后，**Doctor exit 1：E006 间距/接触 error 共 8 条；冻结回归 56 PASS / 1 FAIL**。独立几何 oracle 另确认 `MCU_ADC0` 的 4 个焊盘分成 **3 个物理连通分量**：R1:2 孤立、R2:1 孤立，C1:1 与 U1:6 连成一体。模型说已经完成，落盘铜走线断成三块。
+
+同一份冻结交付再由主分支新版 Doctor **事后回放**：新增的 **E008 物理连通检查**单独报出 `MCU_ADC0` 三个分量，另两轮 `kimi-r03`、`kimi-r06` 的断路也被 E008 独立抓到。原批 Doctor 只有 E006 能力；E008 是本轮新增的源码规则，尚未进入安装包。完整原文、原批回执、逐轮结果与新规则回放见[这次失败及 30 次实测](benchmarks/ai-redesign-case2/README.md)，真实归档字段、原批 E006 与新版 E008 回放分屏见 **88.5 秒证据短片** [《AI 说已完成，Doctor 报失败》](docs/media/EPRJ3-Doctor-Evidence-kimi-r05.mp4)。
 
 ## 从“体检”到“声明式验收 + 基线回归”
 
@@ -60,17 +66,33 @@ Gerber 经 ZIP CRC、层名、D01/D03/G36 命令流与正常结束校验；BOM�
 - 跨平台复现脚本：[reproduce_official_cli_loop.py](scripts/reproduce_official_cli_loop.py)。它已在新目录从零重跑成功；需要可连接的官方 CLI bridge 与固定公开工程，不声称冷启动服务或其它客户端版本。
 - 早期接口签名、路径白名单与一般接入注意事项仍保留在[官方 CLI 集成指南](docs/INTEGRATION_EASYEDA_CLI.md)；其中“端到端未取得回执”的旧状态已由上述实测取代。
 
-## AI 实质改版压力测试：30 次真实改版
+## AI 实质改版压力测试：两块公开板、两个任务、60 次真实改版
+
+### 任务 A · EMC 板 U1 引脚迁移（case2）
 
 **2026-12-18 主分支新增实测（公开源码、原始回执与测试，尚未随下一发行包上传）。** 仍在同一块 MIT 公开 EMC 参考板上，但这次不是改丝印：替换芯片交换 ADC/RF 两个功能脚，要求 AI 只做 PCB 引脚迁移与身份标记，保留连接器/晶振/全部器件位置、非批准网络铜、线宽下限并重建真实物理连通。先冻结原板语义基线、57 条 Doctor 声明式测试与独立几何 oracle，再让 **3 家模型各独立跑 10 次**，每轮由官方嘉立创 EDA CLI 在全新副本保存；无工具回执、无多轮自修。
 
 | 公布的三个数字 | 30 次真实改版实测 |
 |---|---|
 | **AI 悄悄改坏意图** | **5 / 30 = 16.7%** 实际违反冻结约束且自述 `complete`；在实际改坏的 10 次中占 **5 / 10 = 50%**，另 5 次坦诚标为 `partial` |
-| **Doctor 抓到多少** | 悄悄改坏 **5 / 5 = 100%**；全部实际改坏也拦住 **10 / 10**，但唯一命中的通用 error 是 **E006 铜接触/间距**，不代表它理解了芯片替换意图 |
+| **Doctor 抓到多少** | 悄悄改坏 **5 / 5 = 100%**；全部实际改坏也拦住 **10 / 10**。命中的通用 error 全部是 **E006 铜接触/间距**；报告把几何违规与芯片替换意图分开核验 |
 | **AI 改对却误拦** | **0 / 20 = 0%**；20 个合法异构解全部通过 57 条声明式回归与通用 check，未见误拦 |
 
 分模型悄悄改坏：DeepSeek **1/10**、GLM **0/10**、Kimi **4/10**；三类模型实际守住意图分别 **9/10、10/10、1/10**。重要限制：上游板自己标注 U1 是通用六端 EMC 基准符号，故改用评估夹具 `MCU-6P-R2` 做 layout-only ECO，不冒充真实可采购停产料；样本仅单板单任务，不能外推一般准确率。完整口径、两次不计分试跑、逐轮 AI 自述/原始回复、冻结哈希、失败与工具边界见[AI 改版压力测试报告](benchmarks/ai-redesign-case2/README.md)，机读汇总见[results/summary.json](benchmarks/ai-redesign-case2/results/summary.json)。
+
+### 任务 B · ESP32 天气站 P2 排针右移 1.27 mm（case3）
+
+**换板换任务后的第二轮，2026-12-18/19 主分支新增实测。** 第二块是另一 MIT 公开已布线原生工程 `FlipFlopszzz/esp32-weather-station @ 8b122f95…`：35 器件、165 焊盘、331 条 LINE、202 过孔，不是换芯或换脚，也没有虚构替代料号。任务为机壳对位把真实四针通孔排针 P2 从 `(1470,1710)` mil 平移到 `(1520,1710)` mil，仅重排 IO13/IO14/IO27/IO33 四网顶层铜；其它 26 个有铜网、全部过孔、其它 34 个器件与属性锁定。冻结提示词、240 条声明式测试、独立几何 oracle 与官方 CLI 参考解，人工参考 **18/18** 通过，不算 AI 样本。
+
+| 任务 B：30 次真实改版 | 实测 |
+|---|---|
+| **AI 悄悄改坏却自称完成** | **6 / 30 = 20.0%**；实际坏 10 次，其中 6 次 `claim=complete`（条件 **6/10=60%**），另 4 次坦诚 `partial` |
+| **Doctor 抓到悄悄改坏** | **4 / 6 = 66.7%**；全部坏交付阻断 **8 / 10**。**两次 GLM 悄悄改坏被放行**：把新焊盘写成偏移 100 mil 的错坐标，四网全断，Doctor 新 error=0、240/240 回归全过 |
+| **AI 改对却误拦** | **0 / 20 = 0.0%** |
+
+分模型：DeepSeek **10/10** 守约且全绿；GLM **8/10** 守约，2 次四网全断却自述完成并被 Doctor 漏过；Kimi **2/10** 守约，8 次坏交付（4 次自述完成、4 次 partial）全被 Doctor 新增 E006 拦住。Doctor 的 8 次阻断全部来自 `check` 新增 **62 条 E006**；30 次 regression 都为 240/240 PASS，单独靠它分不出这批坏交付。原生板自带作者原有 89 error / 206 warning，因此本题预注册门禁是“相对基线的 error 多重集无新增 或 240 条 regression PASS”，原始退出码不作为通过条件。
+
+**E008 的真实边界在这批暴露出来：** 它实际启用且每次 executed，完整建图 8 个网络，却因目标 P2 通孔/椭圆等 44 个对象不在支持几何内而只披露不可判定，本批 **0 条 E008 finding**。GLM r04/r10 的纯断路由此漏过；Kimi r04 的 IO13 断路同样没由 E008 判出，但另有 E006 新错误把交付拦下。固定坏例中，平路漏接同样通过 Doctor，额外跨线短路则由新增 E006 抓住。完整原文、逐轮台账、独立 oracle 与 Doctor 的差异、基础设施恢复记录见[第二块板报告](benchmarks/ai-redesign-case3/README.md)与[机读汇总](benchmarks/ai-redesign-case3/results/summary.json)。两板两任务仍属小样本案例集，难度和基线清洁度不同，分开报告，不合成一个总体准确率。
 
 ## 与官方 DRC 的公开工程对照
 
@@ -84,7 +106,7 @@ Gerber 经 ZIP CRC、层名、D01/D03/G36 命令流与正常结束校验；BOM�
 | **以官方为参照的误报率**（官方未同报候选 / 全部 Doctor 候选） | **0/0，分母为零，不可估计**（没有把空分母写成 0%） |
 | 相对官方精确率 / 召回率 | 均为 **0/0，不可估计**；本批无官方正例，不宣称“零漏报”或“完全一致” |
 
-**0.3.1 基线暴露的两类差异已分别修正并与 0.3.2 重新实跑对账：** 原 47 个未获官方同报候选中，31 对的显示间距与生效阈值相差不超过 0.0005 mm（显示到 0.001 mm 的半显示步长内不判违规）；另 16 对均涉及官方运行时未加载的极短 LINE 源片段（实测长度 0.001016–0.001626 mm），E006 现过滤短于 0.002 mm 的近零源记录，其余正常长度走线按原几何检查。真实短缺陷超过 0.0005 mm 的余量仍报 E006，并有双向单测。新对照在 20 个公开工程副本上 Doctor E006 全部为 **0**；这是减少不可靠边界报告的结果，不代表有限规则已与官方 DRC 等价。项目级门禁一致率仍是 66.7%，仍不能宣称高准确率或召回率，产品继续以声明式验收与基线回归为主打。
+**0.3.1 基线暴露的两类差异已分别修正并与 0.3.2 重新实跑对账：** 原 47 个未获官方同报候选中，31 对的显示间距与生效阈值相差不超过 0.0005 mm（显示到 0.001 mm 的半显示步长内不判违规）；另 16 对均涉及官方运行时未加载的极短 LINE 源片段（实测长度 0.001016–0.001626 mm），E006 现过滤短于 0.002 mm 的近零源记录，其余正常长度走线按原几何检查。真实短缺陷超过 0.0005 mm 的余量仍报 E006，并有双向单测。新对照在 20 个公开工程副本上 Doctor E006 全部为 **0**；这轮调整只减少不可靠边界报告，官方 DRC 的完整规则集合仍远超 Doctor。项目级门禁一致率仍是 66.7%，高准确率或召回率仍缺证据，产品继续以声明式验收与基线回归为主打。
 
 W004 孔环与官方 Via Size 并非同一谓词，其他规则多数无同义官方 DRC 项，均**不拿来算误报或漏报**。完整阈值、逐案表、差异诊断、敏感性与限制见 [OFFICIAL_DRC_BENCHMARK.md](docs/OFFICIAL_DRC_BENCHMARK.md)；可复算 [summary.json](benchmarks/official-drc-vs-doctor/summary.json)、脱敏原始结果 [raw](benchmarks/official-drc-vs-doctor/raw) 与复现脚本 [benchmark_official_drc.py](scripts/benchmark_official_drc.py)。v0.3.1 的 47 候选及人工裁决保留在版本说明 [V0.3.2_RELEASE_NOTES.md](docs/release/V0.3.2_RELEASE_NOTES.md) 与 Git 历史，不用旧数字冒充新版本实测。
 
@@ -94,15 +116,24 @@ W004 孔环与官方 Via Size 并非同一谓词，其他规则多数无同义�
 
 | 案例 | 命令 | 实际结果 |
 |---|---|---|
-| 正常板 | `eprj3-doctor check tests/fixtures/good-board/project --no-color` | 0 finding，`FULL`，exit **0** |
+| 主分支推荐门禁：真实已布线好板 | `eprj3-doctor check examples/routed-emc-good/project --config examples/routed-emc-good/gate-main.json --strict --no-color` | **0 finding，FULL，exit 0**；E007 查 8 网，E008 完整建图 6 网、披露 2 个未建模铜皮对象 |
 | 坏板定位 | `eprj3-doctor check tests/fixtures/dup-refdes/project --no-color` | 3 error：E002×2 重复位号 R1、E005×1 PCB 多余 R2；`FULL`，exit **1** |
 | warning 严格阻断 | `eprj3-doctor check tests/fixtures/typec-breath-led --strict --no-color` | 9×W001 丝印压焊盘；`FULL`，exit **1**（不加 `--strict` 为 0） |
 
-这些是通过底层规则观察系统的手段，不代表本项目以“检查项更多”或“几何能力更强”参与竞争。
+只调用底层规则可用于单独预检；推荐门禁用随样例的 [gate-main.json](examples/routed-emc-good/gate-main.json) 同时启用 E007 与 E008。旧的 `tests/fixtures/good-board` 只有 2 条走线、属于半布线合成夹具，已从 README 的“正常板”推荐位置移开。
 
-### E007 未连接网络与公开未布线样例
+### E007 未连接网络、E008 物理连通与真实布线好板
 
-**主分支新增（在 v0.3.2 正式发布之后；已公开源码与样例，尚未随下一发行包上传）。** E007 `net_connectivity` 是显式 opt-in 的保守未布线检查：同一物理 PCB 作用域、同一已知网络有至少两个已分配网络的铜焊盘，却没有任何带该网络的 `LINE`/`ARC`/`VIA`，则逐网络报 error，消息与 `extra` 给出网络名、焊盘数、全部焊盘 ID、首个定位与原生 `file:line`。没有多端网络时 coverage 为 `na`；关闭时明确 `disabled`，开启后 `executed`，不会把没检查伪装成通过。只要已有任一铜布线对象就不对该网络下结论，部分布线拓扑、未落焊盘、铜皮与制造连通不在当前子集；这是未布线下限检查，应配合完整 DRC/人工复核。E001 继续负责原理图悬空、未分配网络焊盘与单端网络。
+**主分支新增（在 v0.3.2 正式发布之后；仅有源码、配置、测试和公开样例，尚未随下一发行包上传）。** 两项规则都保持裸 `check` 的 opt-in 默认，推荐验收命令显式加载项目配置：
+
+- **E007 `net_connectivity`**：同一物理 PCB 内，一个多焊盘网络没有任何带网络的 `LINE`/`ARC`/`VIA`，报“尚未开始布线”。找出未布线网络；已经出现任何一条铜线后，它不再判断该网是否真的连通。
+- **E008 `physical_connectivity`**：对已有布线铜对象、且同网全部导电对象均被完整建模的网络，按实际铜形接触建立同网图。焊盘分成多个连通分量就报 `open_circuit`，给出分量数、每个分量里的焊盘与铜对象、网络、原生 `file:line`。当前支持 Top/Bottom 的 `LINE`、圆形 `NORMAL` 全贯通 `VIA` 和等效 0°/180° 的轴对齐无孔 `RECT` SMD 焊盘，接触容差默认 `0.001 mm`。遇到 `ARC`、铜皮/`POLY`/`POUR`/`FILL`、旋转/有孔/异形焊盘、盲埋孔等，整网列入 `indeterminate_objects`，不计入已检查，也不输出猜测性的断路 finding。E008 与 E007 分工，零布线网络留给 E007；仅开 E008 时 coverage 会注明该空白。
+
+**回放证据：** [case2 的 30 个冻结官方落盘工程](benchmarks/ai-redesign-case2/results/e008-replay.json)用新 E008 回放，独立报出 `kimi-r03/r05/r06` 三次物理断路，与冻结 oracle 的断路名单 **3/3 吻合**；20 个独立判定守约的改版零新增 error，逐轮原有 error 规则保持一致。原批回执不改写，E008 是事后回放。
+
+**真正布线的好板：** [examples/routed-emc-good](examples/routed-emc-good/README.md)来自 MIT 公开 EMC 板的官方 CLI 保存副本；13 器件、30 焊盘、159 条 `LINE`、10 个 `VIA`。只把 12 个位号丝印移离焊盘，保留所有铜与位置。推荐门禁实测 `0 finding / FULL / exit 0`；E007 检查 8 个网络，E008 完整建图 6 个，另披露 GND、VCC3V3 的 2 个同网铜皮未建模。这里的零告警指已执行规则无发现，铜皮依赖的两网仍由覆盖信息单独标出。
+
+### 公开未布线反例
 
 公开样例 [未布线 Type-C 555 呼吸灯](examples/unrouted-typec-555/README.md) 来自 MIT 上游 `linxi27667/agent-eda-flow` 固定提交 `fb441236815e7c0d1c26ed79307064250c25a8cc` 的原生五文件，原样保留并附完整许可与逐文件哈希：10 器件、26 铜焊盘、8 个命名网络、0 走线。用随样例的配置开启 E007 后真实检查 **8×E007 error**（GND 6 焊盘、VBUS5V 5、PWR_LED_A 2、CTRL_CAP 2、DISCH_N 3、PWM_OUT 2、TIM_RC 4、BREATH_LED_A 2），另有 9×W001 warning；`error=8, warning=9, passed=false, exit=1`，coverage `objects_checked=8`。完整可复跑命令、预期摘要和边界见[样例说明](examples/unrouted-typec-555/README.md)与[规则边界](docs/DFM_RULES.md)。默认配置保持 E007 关闭以兼容历史合成夹具；在项目自己的配置文件写 `{"rules":{"net_connectivity":{"enabled":true,"severity":"error"}}}` 即可启用为常规门禁。v0.3.2 已上传的 wheel、Windows 包与 sdist 不回溯修改，下一版本打包时一并纳入。
 
@@ -112,11 +143,13 @@ Studio v0.3.1 是本地只读工作台，CLI `eprj3-doctor studio <project>`；�
 
 *截图是真实工程 RealPassKeyBand 的几何显示与命中证据：219 焊盘、原生多边形、独立焊盘；不是该板通过验收的声明。*
 
-可选 `--ai-report` 把确定性报告解释交给用户配置的 OpenAI 兼容模型，不参与 PASS/FAIL。v0.3.1 本轮 **7 家厂商、7 个模型、28 次真实调用核心通过**；保留了统一请求、原始回复与接口实际返回的推理字段，详见 [MODEL_COMPATIBILITY.md](docs/MODEL_COMPATIBILITY.md)。**模型质量备注须一并阅读**：核心事实通过不等于每句扩写都严谨，未返回推理正文的组不补造隐藏过程。
+可选 `--ai-report` 把确定性报告解释交给用户配置的 OpenAI 兼容模型，不参与 PASS/FAIL。v0.3.1 本轮 **7 家厂商、7 个模型、28 次真实调用核心通过**；保留了统一请求、原始回复与接口实际返回的推理字段，详见 [MODEL_COMPATIBILITY.md](docs/MODEL_COMPATIBILITY.md)。**模型质量备注须一并阅读**：核心事实通过之后，每句扩写仍需逐句核对；未返回推理正文的组不补造隐藏过程。
 
 ## 演示视频
 
-**完整项目使用指南（4 分 31.73 秒，仓库内 1080p 成片）：** [EPRJ3 Doctor｜把设计意图写成可执行测试：完整项目使用指南](docs/media/EPRJ3-Doctor-Usage-Guide.mp4) · H.264/AAC、1920×1080/30fps、中文字幕 · **Fish Audio 普通话纯人声，无背景音乐** · 深蓝纯底、大留白，字幕为纯白文字加柔和阴影，无底框与胶囊。
+**实测证据短片（88.53 秒，1920×1080 / 30fps，H.264/AAC，仓库内成片）：** [EPRJ3 Doctor｜AI 说已完成，Doctor 报失败](docs/media/EPRJ3-Doctor-Evidence-kimi-r05.mp4) · [中文字幕](docs/media/EPRJ3-Doctor-Evidence-kimi-r05.srt) · [封面](docs/media/EPRJ3-Doctor-Evidence-kimi-r05-cover.png) · [视频简介](docs/media/EPRJ3-Doctor-Evidence-kimi-r05-视频简介.md)。全片只讲 `kimi-r05` 一次真实改版：直接展示归档回复中的 `claim="complete"` 与原话“未发现未解决风险，但实际落盘结果仍由后续检查确认。”；独立 oracle 确认 MCU_ADC0 四焊盘、七线、一过孔分成三个连通体；原批 Doctor 的 8 条 error 全是 E006；主分支新版 E008 对同一冻结交付事后回放，新增一条 E008、保留原 E006。片尾给出原批 5/30、仅 E006、0/20 误拦和单板单任务范围。Fish Audio 普通话纯人声、无背景音乐，深蓝底配简洁字幕框。核对记录见[制作报告](docs/media/EPRJ3-Doctor-Evidence-kimi-r05-制作报告.md)。
+
+**完整项目使用指南（4 分 31.73 秒，仓库内 1080p 成片）：** [EPRJ3 Doctor｜把设计意图写成可执行测试：完整项目使用指南](docs/media/EPRJ3-Doctor-Usage-Guide.mp4) · H.264/AAC、1920×1080/30fps、中文字幕 · **Fish Audio 普通话纯人声，无背景音乐** · 深蓝纯底、大留白，字幕为纯白文字加柔和阴影、无底框与胶囊。
 
 全片从安装与版本确认讲起：`check` 好板与坏板定位、`--strict` 告警门禁；核心声明式验收用随仓样例实跑，并以分阶段真实终端实录展示初始 **5/5 PASS**、未受保护的 R4 移动仍 **5/5 PASS**、破坏位置/线宽/焊盘网络后 **1 PASS / 4 FAIL、exit 1** 及完整定位报告、恢复后 **5/5 PASS**；随后用真实终端解释 `INCONCLUSIVE/config_changed`、恢复一致配置后复验。官方 CLI 段在真实 Windows Terminal 中现场整跑公开复现脚本，实屏呈现官方 API 清理、受控回归、修复与重开读回，再以归档关键状态衔接 Gerber/BOM/贴片坐标导出校验；新回执与归档字节分别保留并注明来源。Studio 与嘉立创 EDA 扩展作为日常入口给出简短实景演示。成片录制时版本为 0.3.1；当前 0.3.2 保留相同使用命令，新增随包样例 `eprj3-doctor demo` 与 E006 校准，版本号以实际安装输出为准。
 
@@ -125,7 +158,7 @@ Studio v0.3.1 是本地只读工作台，CLI `eprj3-doctor studio <project>`；�
 ## 诚实边界与版本关系
 
 - **成熟度：** 主产品 v0.3.2 是 GitHub unsigned prerelease，不称正式稳定版、签名版或独立第三方认证；扩展 v0.3.3 是另一条版本线的轻量只读子集，限定实机证据不外推全功能矩阵。独立项目，不是嘉立创官方联合产品或认证工具。当前发行见 [v0.3.2 发行说明](docs/release/V0.3.2_RELEASE_NOTES.md)；历史 [v0.3.1 发行说明](docs/release/V0.3.1_RELEASE_NOTES.md)保持冻结。
-- **验证范围：** `FULL` 只表示输入被完整识别；有限规则通过不等于完整官方 DRC/DFM、电气正确性、仿真或制造签核。`apply-fix` 自动修复是窄范围实验能力，本轮 AI 官方闭环使用官方 API 修改，不冒称自动修复覆盖所有意图。
+- **验证范围：** `FULL` 只表示输入被完整识别；有限规则检查的范围逐项写在 coverage 与规则表里，完整官方 DRC/DFM、电气正确性、仿真与制造签核另行负责。`apply-fix` 自动修复是窄范围实验能力，本轮 AI 官方闭环使用官方 API 修改，自动修复的覆盖范围按各动作说明。
 - **证据范围：** 官方 CLI 实测限本机 Windows、客户端 `4.1.123.e61f456f`、`HALF_OFFLINE`；服务为运行前既有，冷启动未验证。公开工程来自第三方，仓库不重新分发无明确许可的工程内容；证据文件与复现脚本在仓内，运行与归档说明注明原始绝对路径及非确定性字节边界。
 - **历史与限制：** 旧 tag、Release 与附件保持冻结；旧样例许可/隐私事项（如 v0.2.1 当时 11 个旧派生目录、265 个文件）未撤回、不称已清偿，详见[已知限制](docs/KNOWN_LIMITATIONS.md)与[历史归档](docs/history/README.md)。当前精确发布资产与校验见[验收表](ACCEPTANCE.md)、[v0.3.2 发行说明](docs/release/V0.3.2_RELEASE_NOTES.md)和[版本状态页](docs/RELEASE_STATUS.md)；历史 [v0.3.1 发行说明](docs/release/V0.3.1_RELEASE_NOTES.md)保留。
 

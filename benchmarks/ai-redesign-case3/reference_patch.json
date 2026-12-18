@@ -1,0 +1,56 @@
+{
+  "claim": "complete",
+  "self_report": "人工脚本参考解，仅用于校准官方 API 落盘、独立 oracle 与 Doctor 回归，不属于任何 AI 试验样本。将 P2 向右平移 50 mil 后，保留四条信号原有上游铜，仅替换四段接往旧焊盘的尾线。",
+  "patch": {
+    "component_moves": [
+      {
+        "designator": "P2",
+        "x": 1520
+      }
+    ],
+    "delete_lines": [
+      "64bdf1a5f8f1b927",
+      "b45149263615b5e0",
+      "eb6eb273c3a39cd1",
+      "af92c3c011c6207d"
+    ],
+    "create_lines": [
+      {
+        "net": "IO13",
+        "layer": 1,
+        "startX": 1425.0,
+        "startY": 1605.0,
+        "endX": 1370.0,
+        "endY": 1710.0,
+        "width": 10.0
+      },
+      {
+        "net": "IO14",
+        "layer": 1,
+        "startX": 1660.4743000000003,
+        "startY": 1469.5256999999997,
+        "endX": 1470.0,
+        "endY": 1710.0,
+        "width": 10.0
+      },
+      {
+        "net": "IO27",
+        "layer": 1,
+        "startX": 1710.4743000000003,
+        "startY": 1519.5256999999997,
+        "endX": 1570.0,
+        "endY": 1710.0,
+        "width": 10.0
+      },
+      {
+        "net": "IO33",
+        "layer": 1,
+        "startX": 1860.4743000000003,
+        "startY": 1469.5256999999997,
+        "endX": 1670.0,
+        "endY": 1710.0,
+        "width": 10.0
+      }
+    ]
+  }
+}

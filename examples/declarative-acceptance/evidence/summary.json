@@ -1,6 +1,6 @@
 {
   "schema_version": "eprj3-doctor.declarative-replay/v1",
-  "generated_at": "2026-12-18T13:32:56Z",
+  "generated_at": "2026-12-18T15:58:18Z",
   "demo": {
     "kind": "deterministic-offline-revision-replay",
     "generator": "scripts/demo_declarative.py",
@@ -29,8 +29,8 @@
     "project": "project",
     "spec": "acceptance/design-tests.json",
     "pinned_baseline": "acceptance/baseline.json",
-    "spec_sha256": "f16006e276602e8c9a2035c33916134b3662999a1c4c7c6d88a936d5e3abec07",
-    "pinned_baseline_file_sha256": "2f032a03319f9e586fbd4901939a76019f4fb14d4f4b0aa5382239112f9986bc",
+    "spec_sha256": "4af492103f5f37dd537f81542eab8e2dde440c070a0f0a688e6fe6c86fa94631",
+    "pinned_baseline_file_sha256": "049e881599ed9b7c01e07f4562812ca84bdf60313a4ab8725350348746e4740e",
     "project_files_sha256": {
       "good-board.eprj3": "63937f38d5735550af5ee051d77fa0051ae22af7db7587312921a463fe94627d",
       "pcb/PCB1.epcb2": "2f421ac9366f17d634250d589dc1585e8d273a13354843b6c1460daa463dc9b7",
@@ -42,19 +42,19 @@
   },
   "baseline": {
     "pinned": {
-      "semantic_sha256": "ee0593e794504a607b364eb3d338c7185dd406fb6794e1e9349bd61a6bca3908",
-      "full_semantic_sha256": "ebf53304119a4fef431b08e4c98b62143972b774d77a469442685a998fbdfe18",
+      "semantic_sha256": "fb5b09e7bbe51322877bec8450e5f4d5a581ad9b65ebd59ddc6742a692b67606",
+      "full_semantic_sha256": "6985b341537e71d5caccc5ccff81206d60195ae19ea19ca93976ee171a4ec75d",
       "source_project_tree_sha256": "bcd6bb6f1c476a013a0fb58163416f6726f26815272092c2c9219181ff6e5044"
     },
     "regenerated": {
-      "semantic_sha256": "ee0593e794504a607b364eb3d338c7185dd406fb6794e1e9349bd61a6bca3908",
-      "full_semantic_sha256": "ebf53304119a4fef431b08e4c98b62143972b774d77a469442685a998fbdfe18",
+      "semantic_sha256": "fb5b09e7bbe51322877bec8450e5f4d5a581ad9b65ebd59ddc6742a692b67606",
+      "full_semantic_sha256": "6985b341537e71d5caccc5ccff81206d60195ae19ea19ca93976ee171a4ec75d",
       "source_project_tree_sha256": "bcd6bb6f1c476a013a0fb58163416f6726f26815272092c2c9219181ff6e5044"
     },
     "spec_binding": {
       "file": "baseline.json",
-      "sha256": "ee0593e794504a607b364eb3d338c7185dd406fb6794e1e9349bd61a6bca3908",
-      "full_sha256": "ebf53304119a4fef431b08e4c98b62143972b774d77a469442685a998fbdfe18"
+      "sha256": "fb5b09e7bbe51322877bec8450e5f4d5a581ad9b65ebd59ddc6742a692b67606",
+      "full_sha256": "6985b341537e71d5caccc5ccff81206d60195ae19ea19ca93976ee171a4ec75d"
     },
     "checks": {
       "semantic_matches_pinned": true,
@@ -270,7 +270,7 @@
       "stdout": {
         "path": "logs/02-baseline-create.stdout.txt",
         "bytes": 174,
-        "sha256": "deae2a8d96da6727aedc2ef3741029078bc41f4675507d46c8edf2045a8e5b92"
+        "sha256": "82e8db5dfb4337ce8f02fd780b6ddc50a60a9f4d4cf70e648cce279ebb0b534b"
       },
       "stderr": {
         "path": "logs/02-baseline-create.stderr.txt",

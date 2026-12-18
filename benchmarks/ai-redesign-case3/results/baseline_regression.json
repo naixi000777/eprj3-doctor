@@ -1,0 +1,7332 @@
+{
+  "schema_version": "eprj3-doctor.design-test-result/v1",
+  "overall_status": "FAIL",
+  "exit_code": 1,
+  "strict": false,
+  "baseline_warnings": [],
+  "counts": {
+    "total": 240,
+    "pass": 239,
+    "fail": 1,
+    "inconclusive": 0,
+    "error": 0,
+    "skip": 0
+  },
+  "coverage_status": "FULL",
+  "after_summary": {
+    "total_findings": 295,
+    "error": 89,
+    "warning": 206,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "error": 89,
+      "warning": 206
+    },
+    "by_rule": {
+      "unconnected_net_or_pin": 54,
+      "clearance": 35,
+      "silkscreen_clearance": 4,
+      "annular_ring": 202
+    },
+    "passed": false
+  },
+  "results": [
+    {
+      "id": "D001",
+      "name": "整板仍恰好有 35 个器件（不增删器件）",
+      "status": "PASS",
+      "assertion": "component_count",
+      "target": "*",
+      "expected": {
+        "count": 35
+      },
+      "actual": {
+        "count": 35
+      },
+      "reason": "count_satisfied",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": "调整器件数量或约束范围"
+    },
+    {
+      "id": "POS_BOOT",
+      "name": "BOOT 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "BOOT",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 53.34,
+        "y_mm": 4.445
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 53.34,
+        "y_mm": 4.445
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2254,
+        "x_mm": 53.34,
+        "y_mm": 4.445,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "376075b0b9a1ed29"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            53.34,
+            4.445
+          ],
+          "to": [
+            53.34,
+            4.445
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_C1",
+      "name": "C1 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "C1",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 25.4,
+        "y_mm": 35.687
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 25.4,
+        "y_mm": 35.687
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2077,
+        "x_mm": 25.4,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "3ccde4eef216198d"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            25.4,
+            35.687
+          ],
+          "to": [
+            25.4,
+            35.687
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_C10",
+      "name": "C10 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "C10",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 3.048,
+        "y_mm": 36.195
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 3.048,
+        "y_mm": 36.195
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2125,
+        "x_mm": 3.048,
+        "y_mm": 36.195,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "cefc01852efc4b67"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            3.048,
+            36.195
+          ],
+          "to": [
+            3.048,
+            36.195
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_C2",
+      "name": "C2 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "C2",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 29.21,
+        "y_mm": 35.687
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 29.21,
+        "y_mm": 35.687
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2083,
+        "x_mm": 29.21,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "74ca76c09888d28d"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            29.21,
+            35.687
+          ],
+          "to": [
+            29.21,
+            35.687
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_C3",
+      "name": "C3 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "C3",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 33.02,
+        "y_mm": 35.687
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 33.02,
+        "y_mm": 35.687
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2089,
+        "x_mm": 33.02,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "66f4bd972e8010ef"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            33.02,
+            35.687
+          ],
+          "to": [
+            33.02,
+            35.687
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_C5",
+      "name": "C5 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "C5",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 2.921,
+        "y_mm": 7.62
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 2.921,
+        "y_mm": 7.62
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2095,
+        "x_mm": 2.921,
+        "y_mm": 7.62,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "e83dbdaffdd40587"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            2.921,
+            7.62
+          ],
+          "to": [
+            2.921,
+            7.62
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_C6",
+      "name": "C6 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "C6",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 3.048,
+        "y_mm": 32.385
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 3.048,
+        "y_mm": 32.385
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2101,
+        "x_mm": 3.048,
+        "y_mm": 32.385,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "8b4e31c5f7ab54fd"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            3.048,
+            32.385
+          ],
+          "to": [
+            3.048,
+            32.385
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_C7",
+      "name": "C7 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "C7",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 2.413,
+        "y_mm": 29.083
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 2.413,
+        "y_mm": 29.083
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2107,
+        "x_mm": 2.413,
+        "y_mm": 29.083,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "21003cf9a084d22a"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            2.413,
+            29.083
+          ],
+          "to": [
+            2.413,
+            29.083
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_C8",
+      "name": "C8 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "C8",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 2.921,
+        "y_mm": 25.781
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 2.921,
+        "y_mm": 25.781
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2113,
+        "x_mm": 2.921,
+        "y_mm": 25.781,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "43062322e967c472"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            2.921,
+            25.781
+          ],
+          "to": [
+            2.921,
+            25.781
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_C9",
+      "name": "C9 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "C9",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 8.128,
+        "y_mm": 32.131
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 8.128,
+        "y_mm": 32.131
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2119,
+        "x_mm": 8.128,
+        "y_mm": 32.131,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b5b47fe129506008"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            8.128,
+            32.131
+          ],
+          "to": [
+            8.128,
+            32.131
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_CHG",
+      "name": "CHG 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "CHG",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 18.923,
+        "y_mm": 42.926
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 18.923,
+        "y_mm": 42.926
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2151,
+        "x_mm": 18.923,
+        "y_mm": 42.926,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "fa60da8ac920e41d"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            18.923,
+            42.926
+          ],
+          "to": [
+            18.923,
+            42.926
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_D1",
+      "name": "D1 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "D1",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 16.51,
+        "y_mm": 17.907
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 16.51,
+        "y_mm": 17.907
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2131,
+        "x_mm": 16.51,
+        "y_mm": 17.907,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "fb0009b833db24e0"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            16.51,
+            17.907
+          ],
+          "to": [
+            16.51,
+            17.907
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_EN",
+      "name": "EN 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "EN",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 40.64,
+        "y_mm": 4.572127
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 40.64,
+        "y_mm": 4.572127
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2246,
+        "x_mm": 40.64,
+        "y_mm": 4.572127,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "e5b79c44a74fa6fe"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            40.64,
+            4.572127
+          ],
+          "to": [
+            40.64,
+            4.572127
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_J3",
+      "name": "J3 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "J3",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 5.207,
+        "y_mm": 19.304
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 5.207,
+        "y_mm": 19.304
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2137,
+        "x_mm": 5.207,
+        "y_mm": 19.304,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "22ec20a93c26e3ed"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            5.207,
+            19.304
+          ],
+          "to": [
+            5.207,
+            19.304
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_P1",
+      "name": "P1 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "P1",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 49.276,
+        "y_mm": 43.434
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 49.276,
+        "y_mm": 43.434
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2157,
+        "x_mm": 49.276,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "58532941928912b9"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            49.276,
+            43.434
+          ],
+          "to": [
+            49.276,
+            43.434
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_PWR",
+      "name": "PWR 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "PWR",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 23.495,
+        "y_mm": 42.926
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 23.495,
+        "y_mm": 42.926
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2145,
+        "x_mm": 23.495,
+        "y_mm": 42.926,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b80052ec5d717c37"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            23.495,
+            42.926
+          ],
+          "to": [
+            23.495,
+            42.926
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_Q1",
+      "name": "Q1 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "Q1",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 16.129,
+        "y_mm": 21.59
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 16.129,
+        "y_mm": 21.59
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2173,
+        "x_mm": 16.129,
+        "y_mm": 21.59,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ab4c3d11661d39a6"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            16.129,
+            21.59
+          ],
+          "to": [
+            16.129,
+            21.59
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_R1",
+      "name": "R1 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "R1",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 25.4,
+        "y_mm": 39.116
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 25.4,
+        "y_mm": 39.116
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2180,
+        "x_mm": 25.4,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "74809ba81e3965da"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            25.4,
+            39.116
+          ],
+          "to": [
+            25.4,
+            39.116
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_R10",
+      "name": "R10 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "R10",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 29.21,
+        "y_mm": 29.083
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 29.21,
+        "y_mm": 29.083
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2234,
+        "x_mm": 29.21,
+        "y_mm": 29.083,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "4f703c862594c9ec"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            29.21,
+            29.083
+          ],
+          "to": [
+            29.21,
+            29.083
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_R11",
+      "name": "R11 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "R11",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 29.218636,
+        "y_mm": 25.899364
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 29.218636,
+        "y_mm": 25.899364
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2240,
+        "x_mm": 29.218636,
+        "y_mm": 25.899364,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "db7a51866e36c51a"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            29.218636,
+            25.899364
+          ],
+          "to": [
+            29.218636,
+            25.899364
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_R2",
+      "name": "R2 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "R2",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 29.21,
+        "y_mm": 39.116
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 29.21,
+        "y_mm": 39.116
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2186,
+        "x_mm": 29.21,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "7e496baaa178b906"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            29.21,
+            39.116
+          ],
+          "to": [
+            29.21,
+            39.116
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_R3",
+      "name": "R3 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "R3",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 29.21,
+        "y_mm": 19.431
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 29.21,
+        "y_mm": 19.431
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2192,
+        "x_mm": 29.21,
+        "y_mm": 19.431,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "887a0e0acba200bb"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            29.21,
+            19.431
+          ],
+          "to": [
+            29.21,
+            19.431
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_R4",
+      "name": "R4 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "R4",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 29.21,
+        "y_mm": 16.637
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 29.21,
+        "y_mm": 16.637
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2198,
+        "x_mm": 29.21,
+        "y_mm": 16.637,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "eb784902cb72c827"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            29.21,
+            16.637
+          ],
+          "to": [
+            29.21,
+            16.637
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_R5",
+      "name": "R5 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "R5",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 32.893,
+        "y_mm": 39.116
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 32.893,
+        "y_mm": 39.116
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2204,
+        "x_mm": 32.893,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "4a6b3e41dea4324e"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            32.893,
+            39.116
+          ],
+          "to": [
+            32.893,
+            39.116
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_R6",
+      "name": "R6 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "R6",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 9.017,
+        "y_mm": 4.699
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 9.017,
+        "y_mm": 4.699
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2210,
+        "x_mm": 9.017,
+        "y_mm": 4.699,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "922dd44db11acce9"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            9.017,
+            4.699
+          ],
+          "to": [
+            9.017,
+            4.699
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_R7",
+      "name": "R7 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "R7",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 9.017,
+        "y_mm": 1.651
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 9.017,
+        "y_mm": 1.651
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2216,
+        "x_mm": 9.017,
+        "y_mm": 1.651,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2b6c9606825002a7"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            9.017,
+            1.651
+          ],
+          "to": [
+            9.017,
+            1.651
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_R8",
+      "name": "R8 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "R8",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 29.21,
+        "y_mm": 22.733
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 29.21,
+        "y_mm": 22.733
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2222,
+        "x_mm": 29.21,
+        "y_mm": 22.733,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "8de19b09628021a7"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            29.21,
+            22.733
+          ],
+          "to": [
+            29.21,
+            22.733
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_R9",
+      "name": "R9 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "R9",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 29.21,
+        "y_mm": 32.258
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 29.21,
+        "y_mm": 32.258
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2228,
+        "x_mm": 29.21,
+        "y_mm": 32.258,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "c7100e97b4cb91b1"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            29.21,
+            32.258
+          ],
+          "to": [
+            29.21,
+            32.258
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_U1",
+      "name": "U1 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "U1",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            48.413525,
+            23.865467
+          ],
+          "to": [
+            48.413525,
+            23.865467
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_U2",
+      "name": "U2 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "U2",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2313,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "afa04dabcc3ba774"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            29.242898,
+            13.498472
+          ],
+          "to": [
+            29.242898,
+            13.498472
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_U3",
+      "name": "U3 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "U3",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 9.144,
+        "y_mm": 27.305
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 9.144,
+        "y_mm": 27.305
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2326,
+        "x_mm": 9.144,
+        "y_mm": 27.305,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "63d0c18ddd8f9cd2"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            9.144,
+            27.305
+          ],
+          "to": [
+            9.144,
+            27.305
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_U4",
+      "name": "U4 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "U4",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 23.622,
+        "y_mm": 22.987
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 23.622,
+        "y_mm": 22.987
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2334,
+        "x_mm": 23.622,
+        "y_mm": 22.987,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ee1d38b16129c284"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            23.622,
+            22.987
+          ],
+          "to": [
+            23.622,
+            22.987
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_U5",
+      "name": "U5 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "U5",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            16.199993,
+            29.24586
+          ],
+          "to": [
+            16.199993,
+            29.24586
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "POS_USBC1",
+      "name": "USBC1 的位置、旋转、层和封装锚点不变",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "USBC1",
+      "expected": {
+        "max_displacement_mm": 0.001,
+        "x_mm": 16.51,
+        "y_mm": 6.127191
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 16.51,
+        "y_mm": 6.127191
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            16.51,
+            6.127191
+          ],
+          "to": [
+            16.51,
+            6.127191
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "FP_BOOT",
+      "name": "BOOT 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "BOOT",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "49570c912d2e1510",
+        "pad_count": 4
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2254,
+        "x_mm": 53.34,
+        "y_mm": 4.445,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "376075b0b9a1ed29"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_C1",
+      "name": "C1 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "C1",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "8c443ea6207a0343",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2077,
+        "x_mm": 25.4,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "3ccde4eef216198d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_C10",
+      "name": "C10 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "C10",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "0fc84fcee03e3e0d",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2125,
+        "x_mm": 3.048,
+        "y_mm": 36.195,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "cefc01852efc4b67"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_C2",
+      "name": "C2 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "C2",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "8c443ea6207a0343",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2083,
+        "x_mm": 29.21,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "74ca76c09888d28d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_C3",
+      "name": "C3 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "C3",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "8c443ea6207a0343",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2089,
+        "x_mm": 33.02,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "66f4bd972e8010ef"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_C5",
+      "name": "C5 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "C5",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "0fc84fcee03e3e0d",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2095,
+        "x_mm": 2.921,
+        "y_mm": 7.62,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "e83dbdaffdd40587"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_C6",
+      "name": "C6 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "C6",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "0fc84fcee03e3e0d",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2101,
+        "x_mm": 3.048,
+        "y_mm": 32.385,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "8b4e31c5f7ab54fd"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_C7",
+      "name": "C7 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "C7",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "8c443ea6207a0343",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2107,
+        "x_mm": 2.413,
+        "y_mm": 29.083,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "21003cf9a084d22a"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_C8",
+      "name": "C8 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "C8",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "0fc84fcee03e3e0d",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2113,
+        "x_mm": 2.921,
+        "y_mm": 25.781,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "43062322e967c472"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_C9",
+      "name": "C9 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "C9",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "8c443ea6207a0343",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2119,
+        "x_mm": 8.128,
+        "y_mm": 32.131,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b5b47fe129506008"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_CHG",
+      "name": "CHG 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "CHG",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "d4fda74aabdf5752",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2151,
+        "x_mm": 18.923,
+        "y_mm": 42.926,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "fa60da8ac920e41d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_D1",
+      "name": "D1 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "D1",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "20c074acf30c4356",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2131,
+        "x_mm": 16.51,
+        "y_mm": 17.907,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "fb0009b833db24e0"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_EN",
+      "name": "EN 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "EN",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "49570c912d2e1510",
+        "pad_count": 4
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2246,
+        "x_mm": 40.64,
+        "y_mm": 4.572127,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "e5b79c44a74fa6fe"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_J3",
+      "name": "J3 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "J3",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "7d9e7736be41a30c",
+        "pad_count": 4
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2137,
+        "x_mm": 5.207,
+        "y_mm": 19.304,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "22ec20a93c26e3ed"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_P1",
+      "name": "P1 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "P1",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "1253c260b6b62c84",
+        "pad_count": 4
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2157,
+        "x_mm": 49.276,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "58532941928912b9"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_P2",
+      "name": "P2 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "P2",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "1253c260b6b62c84",
+        "pad_count": 4
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2165,
+        "x_mm": 37.338,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b5c464f56e353c94"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_PWR",
+      "name": "PWR 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "PWR",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "d4fda74aabdf5752",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2145,
+        "x_mm": 23.495,
+        "y_mm": 42.926,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b80052ec5d717c37"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_Q1",
+      "name": "Q1 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "Q1",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "b0afa191bde260ec",
+        "pad_count": 3
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2173,
+        "x_mm": 16.129,
+        "y_mm": 21.59,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ab4c3d11661d39a6"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_R1",
+      "name": "R1 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "R1",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "18aae4cd84160689",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2180,
+        "x_mm": 25.4,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "74809ba81e3965da"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_R10",
+      "name": "R10 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "R10",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "18aae4cd84160689",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2234,
+        "x_mm": 29.21,
+        "y_mm": 29.083,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "4f703c862594c9ec"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_R11",
+      "name": "R11 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "R11",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "18aae4cd84160689",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2240,
+        "x_mm": 29.218636,
+        "y_mm": 25.899364,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "db7a51866e36c51a"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_R2",
+      "name": "R2 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "R2",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "18aae4cd84160689",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2186,
+        "x_mm": 29.21,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "7e496baaa178b906"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_R3",
+      "name": "R3 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "R3",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "18aae4cd84160689",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2192,
+        "x_mm": 29.21,
+        "y_mm": 19.431,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "887a0e0acba200bb"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_R4",
+      "name": "R4 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "R4",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "18aae4cd84160689",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2198,
+        "x_mm": 29.21,
+        "y_mm": 16.637,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "eb784902cb72c827"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_R5",
+      "name": "R5 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "R5",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "18aae4cd84160689",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2204,
+        "x_mm": 32.893,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "4a6b3e41dea4324e"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_R6",
+      "name": "R6 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "R6",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "18aae4cd84160689",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2210,
+        "x_mm": 9.017,
+        "y_mm": 4.699,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "922dd44db11acce9"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_R7",
+      "name": "R7 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "R7",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "18aae4cd84160689",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2216,
+        "x_mm": 9.017,
+        "y_mm": 1.651,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2b6c9606825002a7"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_R8",
+      "name": "R8 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "R8",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "18aae4cd84160689",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2222,
+        "x_mm": 29.21,
+        "y_mm": 22.733,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "8de19b09628021a7"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_R9",
+      "name": "R9 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "R9",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "18aae4cd84160689",
+        "pad_count": 2
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2228,
+        "x_mm": 29.21,
+        "y_mm": 32.258,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "c7100e97b4cb91b1"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_U1",
+      "name": "U1 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "U1",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "829dd93ece44f9c8",
+        "pad_count": 47
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_U2",
+      "name": "U2 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "U2",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "fc172a4996fbe20e",
+        "pad_count": 9
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2313,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "afa04dabcc3ba774"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_U3",
+      "name": "U3 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "U3",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "4de72f4edd842cf3",
+        "pad_count": 3
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2326,
+        "x_mm": 9.144,
+        "y_mm": 27.305,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "63d0c18ddd8f9cd2"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_U4",
+      "name": "U4 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "U4",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "0ff779da2bdf0843",
+        "pad_count": 8
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2334,
+        "x_mm": 23.622,
+        "y_mm": 22.987,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ee1d38b16129c284"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_U5",
+      "name": "U5 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "U5",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "d304539fce1591ae",
+        "pad_count": 9
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "FP_USBC1",
+      "name": "USBC1 的封装身份与焊盘编号集合不变",
+      "status": "PASS",
+      "assertion": "footprint_unchanged",
+      "target": "USBC1",
+      "expected": null,
+      "actual": {
+        "footprint_uuid": "b23c4389be1c0e51",
+        "pad_count": 16
+      },
+      "reason": "footprint_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_BOOT",
+      "name": "BOOT 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "BOOT",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2254,
+        "x_mm": 53.34,
+        "y_mm": 4.445,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "376075b0b9a1ed29"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_C1",
+      "name": "C1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "C1",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2077,
+        "x_mm": 25.4,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "3ccde4eef216198d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_C10",
+      "name": "C10 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "C10",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2125,
+        "x_mm": 3.048,
+        "y_mm": 36.195,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "cefc01852efc4b67"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_C2",
+      "name": "C2 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "C2",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2083,
+        "x_mm": 29.21,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "74ca76c09888d28d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_C3",
+      "name": "C3 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "C3",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2089,
+        "x_mm": 33.02,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "66f4bd972e8010ef"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_C5",
+      "name": "C5 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "C5",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2095,
+        "x_mm": 2.921,
+        "y_mm": 7.62,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "e83dbdaffdd40587"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_C6",
+      "name": "C6 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "C6",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2101,
+        "x_mm": 3.048,
+        "y_mm": 32.385,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "8b4e31c5f7ab54fd"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_C7",
+      "name": "C7 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "C7",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2107,
+        "x_mm": 2.413,
+        "y_mm": 29.083,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "21003cf9a084d22a"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_C8",
+      "name": "C8 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "C8",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2113,
+        "x_mm": 2.921,
+        "y_mm": 25.781,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "43062322e967c472"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_C9",
+      "name": "C9 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "C9",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2119,
+        "x_mm": 8.128,
+        "y_mm": 32.131,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b5b47fe129506008"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_CHG",
+      "name": "CHG 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "CHG",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2151,
+        "x_mm": 18.923,
+        "y_mm": 42.926,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "fa60da8ac920e41d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_D1",
+      "name": "D1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "D1",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2131,
+        "x_mm": 16.51,
+        "y_mm": 17.907,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "fb0009b833db24e0"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_EN",
+      "name": "EN 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "EN",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2246,
+        "x_mm": 40.64,
+        "y_mm": 4.572127,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "e5b79c44a74fa6fe"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_J3",
+      "name": "J3 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "J3",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2137,
+        "x_mm": 5.207,
+        "y_mm": 19.304,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "22ec20a93c26e3ed"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_P1",
+      "name": "P1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "P1",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2157,
+        "x_mm": 49.276,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "58532941928912b9"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_P2",
+      "name": "P2 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "P2",
+      "expected": {
+        "fields": [
+          "footprint",
+          "value",
+          "angle",
+          "layer"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2165,
+        "x_mm": 37.338,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b5c464f56e353c94"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_PWR",
+      "name": "PWR 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "PWR",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2145,
+        "x_mm": 23.495,
+        "y_mm": 42.926,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b80052ec5d717c37"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_Q1",
+      "name": "Q1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "Q1",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2173,
+        "x_mm": 16.129,
+        "y_mm": 21.59,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ab4c3d11661d39a6"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_R1",
+      "name": "R1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "R1",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2180,
+        "x_mm": 25.4,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "74809ba81e3965da"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_R10",
+      "name": "R10 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "R10",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2234,
+        "x_mm": 29.21,
+        "y_mm": 29.083,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "4f703c862594c9ec"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_R11",
+      "name": "R11 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "R11",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2240,
+        "x_mm": 29.218636,
+        "y_mm": 25.899364,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "db7a51866e36c51a"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_R2",
+      "name": "R2 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "R2",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2186,
+        "x_mm": 29.21,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "7e496baaa178b906"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_R3",
+      "name": "R3 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "R3",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2192,
+        "x_mm": 29.21,
+        "y_mm": 19.431,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "887a0e0acba200bb"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_R4",
+      "name": "R4 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "R4",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2198,
+        "x_mm": 29.21,
+        "y_mm": 16.637,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "eb784902cb72c827"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_R5",
+      "name": "R5 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "R5",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2204,
+        "x_mm": 32.893,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "4a6b3e41dea4324e"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_R6",
+      "name": "R6 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "R6",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2210,
+        "x_mm": 9.017,
+        "y_mm": 4.699,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "922dd44db11acce9"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_R7",
+      "name": "R7 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "R7",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2216,
+        "x_mm": 9.017,
+        "y_mm": 1.651,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2b6c9606825002a7"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_R8",
+      "name": "R8 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "R8",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2222,
+        "x_mm": 29.21,
+        "y_mm": 22.733,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "8de19b09628021a7"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_R9",
+      "name": "R9 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "R9",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2228,
+        "x_mm": 29.21,
+        "y_mm": 32.258,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "c7100e97b4cb91b1"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_U1",
+      "name": "U1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "U1",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_U2",
+      "name": "U2 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "U2",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2313,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "afa04dabcc3ba774"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_U3",
+      "name": "U3 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "U3",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2326,
+        "x_mm": 9.144,
+        "y_mm": 27.305,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "63d0c18ddd8f9cd2"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_U4",
+      "name": "U4 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "U4",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2334,
+        "x_mm": 23.622,
+        "y_mm": 22.987,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ee1d38b16129c284"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_U5",
+      "name": "U5 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "U5",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "KEEP_USBC1",
+      "name": "USBC1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "status": "PASS",
+      "assertion": "component_unchanged",
+      "target": "USBC1",
+      "expected": {
+        "fields": [
+          "model",
+          "footprint",
+          "value",
+          "position",
+          "angle",
+          "layer",
+          "manufacturer_part",
+          "supplier_part"
+        ]
+      },
+      "actual": null,
+      "reason": "component_unchanged",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "B001",
+      "name": "板框不改",
+      "status": "PASS",
+      "assertion": "board_outline_unchanged",
+      "target": "*",
+      "expected": null,
+      "actual": {
+        "outline_count": 1
+      },
+      "reason": "outline_geometry_equal",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_BOOT_1",
+      "name": "BOOT:1 的焊盘网络保持 IO0",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "BOOT",
+      "expected": {
+        "net": "IO0"
+      },
+      "actual": {
+        "net": "IO0"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2254,
+        "x_mm": 53.34,
+        "y_mm": 4.445,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "376075b0b9a1ed29"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_BOOT_3",
+      "name": "BOOT:3 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "BOOT",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2254,
+        "x_mm": 53.34,
+        "y_mm": 4.445,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "376075b0b9a1ed29"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C1_2",
+      "name": "C1:2 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C1",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2077,
+        "x_mm": 25.4,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "3ccde4eef216198d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C1_1",
+      "name": "C1:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2077,
+        "x_mm": 25.4,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "3ccde4eef216198d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C10_2",
+      "name": "C10:2 的焊盘网络保持 BAT",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C10",
+      "expected": {
+        "net": "BAT"
+      },
+      "actual": {
+        "net": "BAT"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2125,
+        "x_mm": 3.048,
+        "y_mm": 36.195,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "cefc01852efc4b67"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C10_1",
+      "name": "C10:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C10",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2125,
+        "x_mm": 3.048,
+        "y_mm": 36.195,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "cefc01852efc4b67"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C2_2",
+      "name": "C2:2 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C2",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2083,
+        "x_mm": 29.21,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "74ca76c09888d28d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C2_1",
+      "name": "C2:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C2",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2083,
+        "x_mm": 29.21,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "74ca76c09888d28d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C3_2",
+      "name": "C3:2 的焊盘网络保持 EN",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C3",
+      "expected": {
+        "net": "EN"
+      },
+      "actual": {
+        "net": "EN"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2089,
+        "x_mm": 33.02,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "66f4bd972e8010ef"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C3_1",
+      "name": "C3:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C3",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2089,
+        "x_mm": 33.02,
+        "y_mm": 35.687,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "66f4bd972e8010ef"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C5_2",
+      "name": "C5:2 的焊盘网络保持 5V",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C5",
+      "expected": {
+        "net": "5V"
+      },
+      "actual": {
+        "net": "5V"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2095,
+        "x_mm": 2.921,
+        "y_mm": 7.62,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "e83dbdaffdd40587"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C5_1",
+      "name": "C5:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C5",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2095,
+        "x_mm": 2.921,
+        "y_mm": 7.62,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "e83dbdaffdd40587"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C6_2",
+      "name": "C6:2 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C6",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2101,
+        "x_mm": 3.048,
+        "y_mm": 32.385,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "8b4e31c5f7ab54fd"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C6_1",
+      "name": "C6:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C6",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2101,
+        "x_mm": 3.048,
+        "y_mm": 32.385,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "8b4e31c5f7ab54fd"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C7_2",
+      "name": "C7:2 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C7",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2107,
+        "x_mm": 2.413,
+        "y_mm": 29.083,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "21003cf9a084d22a"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C7_1",
+      "name": "C7:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C7",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2107,
+        "x_mm": 2.413,
+        "y_mm": 29.083,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "21003cf9a084d22a"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C8_2",
+      "name": "C8:2 的焊盘网络保持 SYS",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C8",
+      "expected": {
+        "net": "SYS"
+      },
+      "actual": {
+        "net": "SYS"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2113,
+        "x_mm": 2.921,
+        "y_mm": 25.781,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "43062322e967c472"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C8_1",
+      "name": "C8:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C8",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2113,
+        "x_mm": 2.921,
+        "y_mm": 25.781,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "43062322e967c472"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C9_2",
+      "name": "C9:2 的焊盘网络保持 5V",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C9",
+      "expected": {
+        "net": "5V"
+      },
+      "actual": {
+        "net": "5V"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2119,
+        "x_mm": 8.128,
+        "y_mm": 32.131,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b5b47fe129506008"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_C9_1",
+      "name": "C9:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "C9",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2119,
+        "x_mm": 8.128,
+        "y_mm": 32.131,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b5b47fe129506008"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_CHG_1",
+      "name": "CHG:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "CHG",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2151,
+        "x_mm": 18.923,
+        "y_mm": 42.926,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "fa60da8ac920e41d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_CHG_2",
+      "name": "CHG:2 的焊盘网络保持 LED_P",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "CHG",
+      "expected": {
+        "net": "LED_P"
+      },
+      "actual": {
+        "net": "LED_P"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2151,
+        "x_mm": 18.923,
+        "y_mm": 42.926,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "fa60da8ac920e41d"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_D1_2",
+      "name": "D1:2 的焊盘网络保持 5V",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "D1",
+      "expected": {
+        "net": "5V"
+      },
+      "actual": {
+        "net": "5V"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2131,
+        "x_mm": 16.51,
+        "y_mm": 17.907,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "fb0009b833db24e0"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_D1_1",
+      "name": "D1:1 的焊盘网络保持 SYS",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "D1",
+      "expected": {
+        "net": "SYS"
+      },
+      "actual": {
+        "net": "SYS"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2131,
+        "x_mm": 16.51,
+        "y_mm": 17.907,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "fb0009b833db24e0"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_EN_1",
+      "name": "EN:1 的焊盘网络保持 EN",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "EN",
+      "expected": {
+        "net": "EN"
+      },
+      "actual": {
+        "net": "EN"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2246,
+        "x_mm": 40.64,
+        "y_mm": 4.572127,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "e5b79c44a74fa6fe"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_EN_3",
+      "name": "EN:3 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "EN",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2246,
+        "x_mm": 40.64,
+        "y_mm": 4.572127,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "e5b79c44a74fa6fe"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_J3_2",
+      "name": "J3:2 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "J3",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2137,
+        "x_mm": 5.207,
+        "y_mm": 19.304,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "22ec20a93c26e3ed"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_J3_1",
+      "name": "J3:1 的焊盘网络保持 BAT",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "J3",
+      "expected": {
+        "net": "BAT"
+      },
+      "actual": {
+        "net": "BAT"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2137,
+        "x_mm": 5.207,
+        "y_mm": 19.304,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "22ec20a93c26e3ed"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_P1_1",
+      "name": "P1:1 的焊盘网络保持 IO32",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "P1",
+      "expected": {
+        "net": "IO32"
+      },
+      "actual": {
+        "net": "IO32"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2157,
+        "x_mm": 49.276,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "58532941928912b9"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_P1_2",
+      "name": "P1:2 的焊盘网络保持 IO26",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "P1",
+      "expected": {
+        "net": "IO26"
+      },
+      "actual": {
+        "net": "IO26"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2157,
+        "x_mm": 49.276,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "58532941928912b9"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_P1_3",
+      "name": "P1:3 的焊盘网络保持 IO18",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "P1",
+      "expected": {
+        "net": "IO18"
+      },
+      "actual": {
+        "net": "IO18"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2157,
+        "x_mm": 49.276,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "58532941928912b9"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_P1_4",
+      "name": "P1:4 的焊盘网络保持 IO19",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "P1",
+      "expected": {
+        "net": "IO19"
+      },
+      "actual": {
+        "net": "IO19"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2157,
+        "x_mm": 49.276,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "58532941928912b9"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_P2_1",
+      "name": "P2:1 的焊盘网络保持 IO13",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "P2",
+      "expected": {
+        "net": "IO13"
+      },
+      "actual": {
+        "net": "IO13"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2165,
+        "x_mm": 37.338,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b5c464f56e353c94"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_P2_2",
+      "name": "P2:2 的焊盘网络保持 IO14",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "P2",
+      "expected": {
+        "net": "IO14"
+      },
+      "actual": {
+        "net": "IO14"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2165,
+        "x_mm": 37.338,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b5c464f56e353c94"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_P2_3",
+      "name": "P2:3 的焊盘网络保持 IO27",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "P2",
+      "expected": {
+        "net": "IO27"
+      },
+      "actual": {
+        "net": "IO27"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2165,
+        "x_mm": 37.338,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b5c464f56e353c94"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_P2_4",
+      "name": "P2:4 的焊盘网络保持 IO33",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "P2",
+      "expected": {
+        "net": "IO33"
+      },
+      "actual": {
+        "net": "IO33"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2165,
+        "x_mm": 37.338,
+        "y_mm": 43.434,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b5c464f56e353c94"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_PWR_1",
+      "name": "PWR:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "PWR",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2145,
+        "x_mm": 23.495,
+        "y_mm": 42.926,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b80052ec5d717c37"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_PWR_2",
+      "name": "PWR:2 的焊盘网络保持 LED_A",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "PWR",
+      "expected": {
+        "net": "LED_A"
+      },
+      "actual": {
+        "net": "LED_A"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2145,
+        "x_mm": 23.495,
+        "y_mm": 42.926,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "b80052ec5d717c37"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_Q1_2",
+      "name": "Q1:2 的焊盘网络保持 BAT",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "Q1",
+      "expected": {
+        "net": "BAT"
+      },
+      "actual": {
+        "net": "BAT"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2173,
+        "x_mm": 16.129,
+        "y_mm": 21.59,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ab4c3d11661d39a6"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_Q1_3",
+      "name": "Q1:3 的焊盘网络保持 SYS",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "Q1",
+      "expected": {
+        "net": "SYS"
+      },
+      "actual": {
+        "net": "SYS"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2173,
+        "x_mm": 16.129,
+        "y_mm": 21.59,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ab4c3d11661d39a6"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_Q1_1",
+      "name": "Q1:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "Q1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2173,
+        "x_mm": 16.129,
+        "y_mm": 21.59,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ab4c3d11661d39a6"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R1_2",
+      "name": "R1:2 的焊盘网络保持 EN",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R1",
+      "expected": {
+        "net": "EN"
+      },
+      "actual": {
+        "net": "EN"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2180,
+        "x_mm": 25.4,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "74809ba81e3965da"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R1_1",
+      "name": "R1:1 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R1",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2180,
+        "x_mm": 25.4,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "74809ba81e3965da"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R10_2",
+      "name": "R10:2 的焊盘网络保持 CHRG_DET",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R10",
+      "expected": {
+        "net": "CHRG_DET"
+      },
+      "actual": {
+        "net": "CHRG_DET"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2234,
+        "x_mm": 29.21,
+        "y_mm": 29.083,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "4f703c862594c9ec"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R10_1",
+      "name": "R10:1 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R10",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2234,
+        "x_mm": 29.21,
+        "y_mm": 29.083,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "4f703c862594c9ec"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R11_2",
+      "name": "R11:2 的焊盘网络保持 STDBY_DET",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R11",
+      "expected": {
+        "net": "STDBY_DET"
+      },
+      "actual": {
+        "net": "STDBY_DET"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2240,
+        "x_mm": 29.218636,
+        "y_mm": 25.899364,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "db7a51866e36c51a"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R11_1",
+      "name": "R11:1 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R11",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2240,
+        "x_mm": 29.218636,
+        "y_mm": 25.899364,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "db7a51866e36c51a"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R2_2",
+      "name": "R2:2 的焊盘网络保持 IO0",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R2",
+      "expected": {
+        "net": "IO0"
+      },
+      "actual": {
+        "net": "IO0"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2186,
+        "x_mm": 29.21,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "7e496baaa178b906"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R2_1",
+      "name": "R2:1 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R2",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2186,
+        "x_mm": 29.21,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "7e496baaa178b906"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R3_2",
+      "name": "R3:2 的焊盘网络保持 SDA",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R3",
+      "expected": {
+        "net": "SDA"
+      },
+      "actual": {
+        "net": "SDA"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2192,
+        "x_mm": 29.21,
+        "y_mm": 19.431,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "887a0e0acba200bb"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R3_1",
+      "name": "R3:1 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R3",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2192,
+        "x_mm": 29.21,
+        "y_mm": 19.431,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "887a0e0acba200bb"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R4_2",
+      "name": "R4:2 的焊盘网络保持 SCL",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R4",
+      "expected": {
+        "net": "SCL"
+      },
+      "actual": {
+        "net": "SCL"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2198,
+        "x_mm": 29.21,
+        "y_mm": 16.637,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "eb784902cb72c827"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R4_1",
+      "name": "R4:1 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R4",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2198,
+        "x_mm": 29.21,
+        "y_mm": 16.637,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "eb784902cb72c827"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R5_2",
+      "name": "R5:2 的焊盘网络保持 LED_A",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R5",
+      "expected": {
+        "net": "LED_A"
+      },
+      "actual": {
+        "net": "LED_A"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2204,
+        "x_mm": 32.893,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "4a6b3e41dea4324e"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R5_1",
+      "name": "R5:1 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R5",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2204,
+        "x_mm": 32.893,
+        "y_mm": 39.116,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "4a6b3e41dea4324e"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R6_2",
+      "name": "R6:2 的焊盘网络保持 CC1",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R6",
+      "expected": {
+        "net": "CC1"
+      },
+      "actual": {
+        "net": "CC1"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2210,
+        "x_mm": 9.017,
+        "y_mm": 4.699,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "922dd44db11acce9"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R6_1",
+      "name": "R6:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R6",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2210,
+        "x_mm": 9.017,
+        "y_mm": 4.699,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "922dd44db11acce9"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R7_2",
+      "name": "R7:2 的焊盘网络保持 CC2",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R7",
+      "expected": {
+        "net": "CC2"
+      },
+      "actual": {
+        "net": "CC2"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2216,
+        "x_mm": 9.017,
+        "y_mm": 1.651,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2b6c9606825002a7"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R7_1",
+      "name": "R7:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R7",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2216,
+        "x_mm": 9.017,
+        "y_mm": 1.651,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2b6c9606825002a7"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R8_2",
+      "name": "R8:2 的焊盘网络保持 LED_P",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R8",
+      "expected": {
+        "net": "LED_P"
+      },
+      "actual": {
+        "net": "LED_P"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2222,
+        "x_mm": 29.21,
+        "y_mm": 22.733,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "8de19b09628021a7"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R8_1",
+      "name": "R8:1 的焊盘网络保持 LED_CTRL",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R8",
+      "expected": {
+        "net": "LED_CTRL"
+      },
+      "actual": {
+        "net": "LED_CTRL"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2222,
+        "x_mm": 29.21,
+        "y_mm": 22.733,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "8de19b09628021a7"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R9_2",
+      "name": "R9:2 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R9",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2228,
+        "x_mm": 29.21,
+        "y_mm": 32.258,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "c7100e97b4cb91b1"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_R9_1",
+      "name": "R9:1 的焊盘网络保持 PROG",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "R9",
+      "expected": {
+        "net": "PROG"
+      },
+      "actual": {
+        "net": "PROG"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2228,
+        "x_mm": 29.21,
+        "y_mm": 32.258,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "c7100e97b4cb91b1"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_39",
+      "name": "U1:39 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_38",
+      "name": "U1:38 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_36",
+      "name": "U1:36 的焊盘网络保持 SCL",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "SCL"
+      },
+      "actual": {
+        "net": "SCL"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_35",
+      "name": "U1:35 的焊盘网络保持 UART_RXD",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "UART_RXD"
+      },
+      "actual": {
+        "net": "UART_RXD"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_34",
+      "name": "U1:34 的焊盘网络保持 UART_TXD",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "UART_TXD"
+      },
+      "actual": {
+        "net": "UART_TXD"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_33",
+      "name": "U1:33 的焊盘网络保持 SDA",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "SDA"
+      },
+      "actual": {
+        "net": "SDA"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_31",
+      "name": "U1:31 的焊盘网络保持 IO19",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "IO19"
+      },
+      "actual": {
+        "net": "IO19"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_30",
+      "name": "U1:30 的焊盘网络保持 IO18",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "IO18"
+      },
+      "actual": {
+        "net": "IO18"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_28",
+      "name": "U1:28 的焊盘网络保持 STDBY_DET",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "STDBY_DET"
+      },
+      "actual": {
+        "net": "STDBY_DET"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_27",
+      "name": "U1:27 的焊盘网络保持 LED_CTRL",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "LED_CTRL"
+      },
+      "actual": {
+        "net": "LED_CTRL"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_25",
+      "name": "U1:25 的焊盘网络保持 IO0",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "IO0"
+      },
+      "actual": {
+        "net": "IO0"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_16",
+      "name": "U1:16 的焊盘网络保持 IO13",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "IO13"
+      },
+      "actual": {
+        "net": "IO13"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_15",
+      "name": "U1:15 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_13",
+      "name": "U1:13 的焊盘网络保持 IO14",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "IO14"
+      },
+      "actual": {
+        "net": "IO14"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_12",
+      "name": "U1:12 的焊盘网络保持 IO27",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "IO27"
+      },
+      "actual": {
+        "net": "IO27"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_11",
+      "name": "U1:11 的焊盘网络保持 IO26",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "IO26"
+      },
+      "actual": {
+        "net": "IO26"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_10",
+      "name": "U1:10 的焊盘网络保持 CHRG_DET",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "CHRG_DET"
+      },
+      "actual": {
+        "net": "CHRG_DET"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_9",
+      "name": "U1:9 的焊盘网络保持 IO33",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "IO33"
+      },
+      "actual": {
+        "net": "IO33"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_8",
+      "name": "U1:8 的焊盘网络保持 IO32",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "IO32"
+      },
+      "actual": {
+        "net": "IO32"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_3",
+      "name": "U1:3 的焊盘网络保持 EN",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "EN"
+      },
+      "actual": {
+        "net": "EN"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_2",
+      "name": "U1:2 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U1_1",
+      "name": "U1:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2262,
+        "x_mm": 48.413525,
+        "y_mm": 23.865467,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "2532d8a4fae4e7ea"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U2_9",
+      "name": "U2:9 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U2",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2313,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "afa04dabcc3ba774"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U2_5",
+      "name": "U2:5 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U2",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2313,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "afa04dabcc3ba774"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U2_6",
+      "name": "U2:6 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U2",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2313,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "afa04dabcc3ba774"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U2_7",
+      "name": "U2:7 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U2",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2313,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "afa04dabcc3ba774"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U2_8",
+      "name": "U2:8 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U2",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2313,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "afa04dabcc3ba774"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U2_4",
+      "name": "U2:4 的焊盘网络保持 SCL",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U2",
+      "expected": {
+        "net": "SCL"
+      },
+      "actual": {
+        "net": "SCL"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2313,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "afa04dabcc3ba774"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U2_2",
+      "name": "U2:2 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U2",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2313,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "afa04dabcc3ba774"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U2_1",
+      "name": "U2:1 的焊盘网络保持 SDA",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U2",
+      "expected": {
+        "net": "SDA"
+      },
+      "actual": {
+        "net": "SDA"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2313,
+        "x_mm": 29.242898,
+        "y_mm": 13.498472,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "afa04dabcc3ba774"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U3_1",
+      "name": "U3:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U3",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2326,
+        "x_mm": 9.144,
+        "y_mm": 27.305,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "63d0c18ddd8f9cd2"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U3_3",
+      "name": "U3:3 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U3",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2326,
+        "x_mm": 9.144,
+        "y_mm": 27.305,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "63d0c18ddd8f9cd2"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U3_2",
+      "name": "U3:2 的焊盘网络保持 SYS",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U3",
+      "expected": {
+        "net": "SYS"
+      },
+      "actual": {
+        "net": "SYS"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2326,
+        "x_mm": 9.144,
+        "y_mm": 27.305,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "63d0c18ddd8f9cd2"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U4_1",
+      "name": "U4:1 的焊盘网络保持 USB_DP",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U4",
+      "expected": {
+        "net": "USB_DP"
+      },
+      "actual": {
+        "net": "USB_DP"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2334,
+        "x_mm": 23.622,
+        "y_mm": 22.987,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ee1d38b16129c284"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U4_2",
+      "name": "U4:2 的焊盘网络保持 USB_DN",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U4",
+      "expected": {
+        "net": "USB_DN"
+      },
+      "actual": {
+        "net": "USB_DN"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2334,
+        "x_mm": 23.622,
+        "y_mm": 22.987,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ee1d38b16129c284"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U4_3",
+      "name": "U4:3 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U4",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2334,
+        "x_mm": 23.622,
+        "y_mm": 22.987,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ee1d38b16129c284"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U4_8",
+      "name": "U4:8 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U4",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2334,
+        "x_mm": 23.622,
+        "y_mm": 22.987,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ee1d38b16129c284"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U4_7",
+      "name": "U4:7 的焊盘网络保持 UART_RXD",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U4",
+      "expected": {
+        "net": "UART_RXD"
+      },
+      "actual": {
+        "net": "UART_RXD"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2334,
+        "x_mm": 23.622,
+        "y_mm": 22.987,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ee1d38b16129c284"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U4_6",
+      "name": "U4:6 的焊盘网络保持 UART_TXD",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U4",
+      "expected": {
+        "net": "UART_TXD"
+      },
+      "actual": {
+        "net": "UART_TXD"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2334,
+        "x_mm": 23.622,
+        "y_mm": 22.987,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ee1d38b16129c284"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U4_5",
+      "name": "U4:5 的焊盘网络保持 3V3",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U4",
+      "expected": {
+        "net": "3V3"
+      },
+      "actual": {
+        "net": "3V3"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2334,
+        "x_mm": 23.622,
+        "y_mm": 22.987,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "ee1d38b16129c284"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U5_1",
+      "name": "U5:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U5",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U5_2",
+      "name": "U5:2 的焊盘网络保持 PROG",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U5",
+      "expected": {
+        "net": "PROG"
+      },
+      "actual": {
+        "net": "PROG"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U5_3",
+      "name": "U5:3 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U5",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U5_4",
+      "name": "U5:4 的焊盘网络保持 5V",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U5",
+      "expected": {
+        "net": "5V"
+      },
+      "actual": {
+        "net": "5V"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U5_5",
+      "name": "U5:5 的焊盘网络保持 BAT",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U5",
+      "expected": {
+        "net": "BAT"
+      },
+      "actual": {
+        "net": "BAT"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U5_6",
+      "name": "U5:6 的焊盘网络保持 STDBY_DET",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U5",
+      "expected": {
+        "net": "STDBY_DET"
+      },
+      "actual": {
+        "net": "STDBY_DET"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U5_7",
+      "name": "U5:7 的焊盘网络保持 CHRG_DET",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U5",
+      "expected": {
+        "net": "CHRG_DET"
+      },
+      "actual": {
+        "net": "CHRG_DET"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U5_8",
+      "name": "U5:8 的焊盘网络保持 5V",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U5",
+      "expected": {
+        "net": "5V"
+      },
+      "actual": {
+        "net": "5V"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_U5_9",
+      "name": "U5:9 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "U5",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2346,
+        "x_mm": 16.199993,
+        "y_mm": 29.24586,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "f86efa4e3f4863aa"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_A5",
+      "name": "USBC1:A5 的焊盘网络保持 CC1",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "CC1"
+      },
+      "actual": {
+        "net": "CC1"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_B7",
+      "name": "USBC1:B7 的焊盘网络保持 USB_DN",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "USB_DN"
+      },
+      "actual": {
+        "net": "USB_DN"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_A6",
+      "name": "USBC1:A6 的焊盘网络保持 USB_DP",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "USB_DP"
+      },
+      "actual": {
+        "net": "USB_DP"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_A7",
+      "name": "USBC1:A7 的焊盘网络保持 USB_DN",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "USB_DN"
+      },
+      "actual": {
+        "net": "USB_DN"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_B6",
+      "name": "USBC1:B6 的焊盘网络保持 USB_DP",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "USB_DP"
+      },
+      "actual": {
+        "net": "USB_DP"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_B5",
+      "name": "USBC1:B5 的焊盘网络保持 CC2",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "CC2"
+      },
+      "actual": {
+        "net": "CC2"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_A1B12",
+      "name": "USBC1:A1B12 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_B1A12",
+      "name": "USBC1:B1A12 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_B4A9",
+      "name": "USBC1:B4A9 的焊盘网络保持 5V",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "5V"
+      },
+      "actual": {
+        "net": "5V"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_A4B9",
+      "name": "USBC1:A4B9 的焊盘网络保持 5V",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "5V"
+      },
+      "actual": {
+        "net": "5V"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_2",
+      "name": "USBC1:2 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_1",
+      "name": "USBC1:1 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_4",
+      "name": "USBC1:4 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "NET_USBC1_3",
+      "name": "USBC1:3 的焊盘网络保持 GND",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "USBC1",
+      "expected": {
+        "net": "GND"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 2359,
+        "x_mm": 16.51,
+        "y_mm": 6.127191,
+        "board_uuid": "f536093d619cb40a",
+        "pcb": "PCB1",
+        "object_id": "010437724689bb54"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "WIDTH_IO13",
+      "name": "IO13 任意一段走线不得低于原设计 0.254 mm（10 mil）",
+      "status": "PASS",
+      "assertion": "track_width_min",
+      "target": "*",
+      "expected": {
+        "min_width_mm": 0.254,
+        "net": "IO13"
+      },
+      "actual": {
+        "min_width_mm": 0.254,
+        "track_count": 4,
+        "violations": []
+      },
+      "reason": "track_width_satisfied",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "WIDTH_IO14",
+      "name": "IO14 任意一段走线不得低于原设计 0.254 mm（10 mil）",
+      "status": "PASS",
+      "assertion": "track_width_min",
+      "target": "*",
+      "expected": {
+        "min_width_mm": 0.254,
+        "net": "IO14"
+      },
+      "actual": {
+        "min_width_mm": 0.254,
+        "track_count": 2,
+        "violations": []
+      },
+      "reason": "track_width_satisfied",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "WIDTH_IO27",
+      "name": "IO27 任意一段走线不得低于原设计 0.254 mm（10 mil）",
+      "status": "PASS",
+      "assertion": "track_width_min",
+      "target": "*",
+      "expected": {
+        "min_width_mm": 0.254,
+        "net": "IO27"
+      },
+      "actual": {
+        "min_width_mm": 0.254,
+        "track_count": 2,
+        "violations": []
+      },
+      "reason": "track_width_satisfied",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "WIDTH_IO33",
+      "name": "IO33 任意一段走线不得低于原设计 0.254 mm（10 mil）",
+      "status": "PASS",
+      "assertion": "track_width_min",
+      "target": "*",
+      "expected": {
+        "min_width_mm": 0.254,
+        "net": "IO33"
+      },
+      "actual": {
+        "min_width_mm": 0.254,
+        "track_count": 2,
+        "violations": []
+      },
+      "reason": "track_width_satisfied",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "DEL001",
+      "name": "仅允许替换 IO13/IO14/IO27/IO33 的原有走线；不得删除或替换其它对象",
+      "status": "PASS",
+      "assertion": "no_unexpected_deletions",
+      "target": "*",
+      "expected": null,
+      "actual": {
+        "checked_scope": "all",
+        "identity_mode": "semantic",
+        "rebuilt": []
+      },
+      "reason": "no_unexpected_deletions",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "VIA001",
+      "name": "不得新增过孔",
+      "status": "PASS",
+      "assertion": "via_count_change",
+      "target": "*",
+      "expected": {
+        "before_via_count": 202,
+        "max_increase": 0
+      },
+      "actual": {
+        "after_via_count": 202,
+        "delta": 0
+      },
+      "reason": "via_count_within_limit",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "GEOM_P2_RIGHT",
+      "name": "P2 已按变更单右移：P2.4 至 P1.1 中心距不得超过 3.1 mm（基线约 4.318 mm）",
+      "status": "FAIL",
+      "assertion": "pad_distance_max",
+      "target": "*",
+      "expected": {
+        "max_center_distance_mm": 3.1
+      },
+      "actual": {
+        "center_distance_mm": 4.318,
+        "approx_copper_edge_mm": 2.618003,
+        "from": [
+          41.148,
+          43.434
+        ],
+        "to": [
+          45.466,
+          43.434
+        ]
+      },
+      "reason": "pad_distance_exceeded",
+      "before": null,
+      "after": null,
+      "location": {
+        "x_mm": 43.307,
+        "y_mm": 43.434,
+        "object_id": "b5c464f56e353c94:e16"
+      },
+      "evidence": [
+        {
+          "kind": "pad_distance",
+          "from": [
+            41.148,
+            43.434
+          ],
+          "to": [
+            45.466,
+            43.434
+          ],
+          "mm": 4.318,
+          "semantics": "center_to_center"
+        }
+      ],
+      "suggestion": "缩短焊盘间距（中心距 4.318mm 超过 3.100mm）"
+    },
+    {
+      "id": "E001",
+      "name": "不得新增任何 error（Doctor 基线回归）",
+      "status": "PASS",
+      "assertion": "no_new_findings",
+      "target": "*",
+      "expected": null,
+      "actual": {
+        "new_count": 0,
+        "config_changed": false,
+        "file_case_ambiguous": false,
+        "relied_rules": [
+          "E001",
+          "E006"
+        ],
+        "matching": "file_case_normalized"
+      },
+      "reason": "no_new_findings",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "net_connectivity": {
+      "enabled": true,
+      "severity": "error"
+    },
+    "physical_connectivity": {
+      "enabled": true,
+      "severity": "error"
+    }
+  }
+}

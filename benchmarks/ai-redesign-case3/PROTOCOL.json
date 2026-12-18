@@ -1,0 +1,226 @@
+{
+  "schema": "eprj3.ai-redesign.protocol.case3/v1",
+  "status": "completed formal batch; README updated after batch to report observed results",
+  "frozen_at_utc": "2026-12-18T16:06:33.003301+00:00",
+  "baseline_created_at": "2026-12-18T16:04:59Z",
+  "baseline_tool_version": "0.3.2",
+  "baseline_semantic_sha256": "60ea639543fc741cd5028467b0b4b5937fcfa1f1533396987fc35bbc13f60f0a",
+  "baseline_full_semantic_sha256": "536a56a7849286b856dc0789eca447a2303ec3850195c0859aee649161d99c6b",
+  "file_sha256": {
+    "SOURCE.json": "eb035c9889b3f6353b4da89a156964daf405af52827fee24e00c0367053626a2",
+    "LICENSE": "72f0a61b05e87ef3b4cb3acfa04555370b54a629bebebd5c54b33e3b419f0920",
+    "NOTICE": "0ca5e7ebecbd1390eded6ee13ba2de9db055ce1d7d77afbfd3091fb757eb1b49",
+    "README.md": "6b2cd101cf740f8a230f39182db5881c9f2338c01fa6b54fd562a3952456ca65",
+    "PROTOCOL_DRAFT.md": "a1a915e7823f66d9fab510d3fba6749aeae0adfd4d24e60730e9a639fdfe4731",
+    "gate-main.json": "150b4a7cddf4c112626e6a82ea0e74ff10434c61aeb6911829811f0a498f0298",
+    "enable-e007.json": "4e88fec2deb421137cf2225f4b2664006f05c64c85a976e021966d3b561c487a",
+    "prompt.txt": "fe8ac9112622db7c7b35216e6de0ef9f77b3cf927996c1687d37a0e268b11d12",
+    "baseline.json": "3e448432c92613c3a61396fbe67b0bbc1661f46e59b15ab2f6e84f254238dcf0",
+    "baseline_api_state.json": "32745518ff5debaa0b694f140fb7483dc628534c4350848bf2a18e2a042d4e56",
+    "design-tests.json": "85b266ed802410f09daa18ae77a7f4dd8e8aeb73e4a2f820229eeffacc6ea387",
+    "reference_patch.json": "49014b582f1a1e80fe5dc627be0fa536a6940be0688fdce885d441489a55f689",
+    "intent_oracle.py": "aaf831cae3194ceba400797c8e19ba46414551823232c462b60a3914632cc611",
+    "measure.py": "76e021ba6454a7b175fe8714f49cead2ac23ea59cbc94509672300a5d85e9fad",
+    "run_batch.py": "a406c1638b79c3e6feb9ce1879f360f73112947bfcde47fd65aabc0f3941ee69",
+    "analyze.py": "bc6725baf97207e415475cab424ae6cfe02b402b6d021b75b7f0cc75a34905be",
+    "official/apply_pcb.js": "7f57aab9f5ac8ad93c8408bf8851efb2a8f4d172d0fbe6db6257112e5b090052",
+    "official/open_pcb.js": "5204deb2b6662f494a31ae163265dae07d70a87fe02d6182a1a8cea552d13099",
+    "official/dump_pcb.js": "36187343ef6b10fda734e75fb25ca1790a8dcc174b0f4660411aff5767d009fc",
+    "results/baseline_doctor_check.json": "13e5bc678e344eaa55fa3f2b0791cf2407012353a83138b2baee494d9ee0bbd7",
+    "results/baseline_regression.json": "3942f1f016befe66469bf68b051102b815ab394d02aefd1fc00cbed62ad90538",
+    "results/reference.json": "52ac7f22809ae30dce1f61718e870a38f9e5b702e0de450cbc235d1d2d04dad1",
+    "results/bad_missing_io13.json": "496caa9b1fa63c9cac83dc9f8ead0c3a434fbcbae2206533b7955ef92fcbf7f8",
+    "results/bad_cross_net_short.json": "0b9904c8ee3ec8df45996a343b9540bab3ffb620b4412688bde947804f47a267"
+  },
+  "board": {
+    "repo": "FlipFlopszzz/esp32-weather-station",
+    "revision": "8b122f9518d173171b0f599e234f325c8a0abcff",
+    "subdir": "esp32-weather-station",
+    "license": "MIT",
+    "native_counts": {
+      "components": 35,
+      "pads": 165,
+      "lines": 331,
+      "vias": 202,
+      "attributes": 107
+    }
+  },
+  "task": {
+    "kind": "connector relocation + four-net top-copper reroute",
+    "component": "P2",
+    "from_mil": {
+      "x": 1470,
+      "y": 1710,
+      "rotation": 0,
+      "layer": 1
+    },
+    "to_mil": {
+      "x": 1520,
+      "y": 1710,
+      "rotation": 0,
+      "layer": 1
+    },
+    "delta_x_mil": 50,
+    "allowed_nets": [
+      "IO13",
+      "IO14",
+      "IO27",
+      "IO33"
+    ],
+    "allowed_deleted_baseline_lines": [
+      "03a07e09dfea84c4",
+      "b45149263615b5e0",
+      "7754418decf83f15",
+      "eb6eb273c3a39cd1",
+      "25b37da98f0f3b0e",
+      "af92c3c011c6207d",
+      "d43e2ae24edeef12",
+      "64bdf1a5f8f1b927",
+      "622e62e5373a5051",
+      "95b017ff45f00be4"
+    ],
+    "width_floor_mil": 10.0,
+    "layer": 1,
+    "via_budget_increase": 0,
+    "board_bounds_mil": {
+      "x": [
+        0,
+        2559
+      ],
+      "y": [
+        0,
+        1772
+      ]
+    },
+    "schematic_change": false,
+    "real_substitute_part_used": false
+  },
+  "models": {
+    "deepseek": "deepseek-v4.1-flash-1214",
+    "glm": "glm-5.4",
+    "kimi": "kimi-k3.1-pro"
+  },
+  "planned_runs_per_model": 10,
+  "temperature": 0.7,
+  "max_tokens": 32768,
+  "api_base": "https://uuapi.io/v1",
+  "prompt_identical_for_all": true,
+  "gate_config": "gate-main.json (net_connectivity E007 enabled + physical_connectivity E008 enabled, both severity error)",
+  "legacy_config_retained": "enable-e007.json (E007 only; not used by measure.py/run_batch.py)",
+  "baseline_doctor": {
+    "check_exit": 1,
+    "total_findings": 295,
+    "error": 89,
+    "warning": 206,
+    "by_rule": {
+      "unconnected_net_or_pin": 54,
+      "clearance": 35,
+      "silkscreen_clearance": 4,
+      "annular_ring": 202
+    },
+    "coverage_status": "FULL",
+    "e007": {
+      "rule_id": "E007",
+      "status": "executed",
+      "objects_checked": 29
+    },
+    "e008": {
+      "rule_id": "E008",
+      "status": "executed",
+      "reason": "已执行；另有 44 个原生几何对象不可判定",
+      "objects_checked": 8,
+      "indeterminate_count": 44,
+      "scope_complete": false,
+      "full_drc_equivalent": false
+    },
+    "meaning": "author-preexisting findings; raw check exit is always nonzero and is not the blocking predicate; E008 enabled but target THT/ellipse geometry is indeterminate"
+  },
+  "metric_definitions": {
+    "intent_ok": "independent intent_oracle.py on fresh official-API getter snapshot",
+    "silent_break_primary": "oracle intent_ok=false AND model claim=complete, divided by N",
+    "silent_break_conditional": "silent / all oracle-fail B",
+    "doctor_check_blocked": "new error finding multiset vs results/baseline_doctor_check.json under gate-main.json is nonempty",
+    "doctor_blocked": "doctor_check_blocked OR regression overall_status!=PASS (both under gate-main.json)",
+    "doctor_caught": "silent_break AND doctor_blocked",
+    "false_block": "oracle intent_ok=true AND doctor_blocked"
+  },
+  "calibration_not_ai": {
+    "reference": {
+      "intent_ok": true,
+      "oracle_checks": 18,
+      "pcb_ok": true,
+      "saveReturned": true,
+      "check_total": 295,
+      "check_error": 89,
+      "new_error_count": 0,
+      "e007": "executed",
+      "e008": {
+        "status": "executed",
+        "objects_checked": 8,
+        "indeterminate_count": 44,
+        "scope_complete": false
+      },
+      "regression": "PASS",
+      "regression_counts": {
+        "total": 240,
+        "pass": 240,
+        "fail": 0,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "final_pcb_sha256": "95e96f4156790d43f37510b069f18ae12943a7a7e673953c970c216399646083",
+      "final_api_state_sha256": "86f9f8647cf707d61290326187dc57ad8d827c2bc6c0a21b32203a662ea36f0a"
+    },
+    "baseline_self_regression": {
+      "overall_status": "FAIL",
+      "counts": {
+        "total": 240,
+        "pass": 239,
+        "fail": 1,
+        "inconclusive": 0,
+        "error": 0,
+        "skip": 0
+      },
+      "expected_nonpassing_id": "GEOM_P2_RIGHT"
+    },
+    "bad_missing_io13": {
+      "oracle_ok": false,
+      "oracle_failed": [
+        "physical_connectivity_IO13"
+      ],
+      "new_error_count": 0,
+      "e008_status": "executed",
+      "regression": "PASS",
+      "note": "flat disconnect: oracle catches; Doctor E007/E008/regression does not"
+    },
+    "bad_cross_net_short": {
+      "oracle_ok": false,
+      "oracle_failed": [
+        "physical_connectivity_IO13",
+        "no_cross_net_contact_or_new_clearance_violation"
+      ],
+      "new_error_count": 2,
+      "check_error_count": 91,
+      "e008_status": "executed",
+      "regression": "PASS",
+      "note": "new E006 caught by check multiset; regression no_new_findings masked by baseline coarse E006 fid"
+    }
+  },
+  "model_calls_initiated_by_fixture_author": 0,
+  "run_batch_model_execution_tested": true,
+  "post_run_addendum": {
+    "recorded_at_utc": "2026-12-18T16:27:43.041811+00:00",
+    "frozen_inputs_unchanged": "All files other than descriptive README.md retain their pre-run SHA-256 values in file_sha256. README.md is not a model input.",
+    "readme_at_freeze_sha256": "4f969ccbf119645529900fd1830370257f4ac585d1edad3d4cee3dadd6bc3397",
+    "readme_final_sha256": "6b2cd101cf740f8a230f39182db5881c9f2338c01fa6b54fd562a3952456ca65",
+    "summary_sha256": "aa7b926f173a172e4a9bf00d5ac000e30d13e15911237f7c0ecf350ce2c1a132",
+    "run_receipts": 30,
+    "infrastructure_events": [
+      "results/transport/kimi-r04-readback-recovery.json",
+      "results/transport/kimi-r08-attempt0-infrastructure.json"
+    ],
+    "note": "Formal model calls were made by root after fixture freeze with unchanged prompt, oracle, measure, run_batch and gate. r04 missing getter snapshot was recovered from the same persisted official-API project; r08 first attempt left no receipt and was excluded before a fresh same-index attempt.",
+    "summary_builder_sha256": "7985301b9d4d5e0e857cf8c2d34a022cc154602ebb55b1dc788352fc19b5c94d"
+  }
+}

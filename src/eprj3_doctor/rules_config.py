@@ -121,6 +121,16 @@ DEFAULT_RULES_CONFIG: dict[str, Any] = {
             "enabled": False,
             "severity": "error",
         },
+        "physical_connectivity": {
+            "id": "E008",
+            "name": "物理铜连通性（有限几何子图）",
+            "description": "仅检查同一 PCB 内已有 LINE/ARC/VIA 且全部同网络铜对象属于支持几何子集的多焊盘网络；按实际铜接触建图，未完整建模的网络只披露不可判定，不判通过；零布线网络归 E007",
+            # 与 E007 一致的显式 opt-in：默认关闭，历史夹具默认结果不变。
+            "enabled": False,
+            "severity": "error",
+            # 所有距离/坐标统一为 mm；铜形边界距离不超过该值即视为接触。
+            "contact_tolerance_mm": 0.001,
+        },
     }
 }
 
@@ -241,6 +251,7 @@ _NUMERIC_RULE_FIELDS = {
     "default_min_width_mm",
     "min_clearance_mm",
     "min_annular_ring_mm",
+    "contact_tolerance_mm",
 }
 _POSITIVE_NUMERIC_RULE_FIELDS = {"copper_oz", "temp_rise_c"}
 _REGEX_RULE_FIELDS = {"lcsc_pattern"}
@@ -265,6 +276,7 @@ _RULE_FIELDS: dict[str, set[str]] = {
     "annular_ring": {"min_annular_ring_mm"},
     "testpoint_coverage": {"net_patterns"},
     "net_connectivity": set(),
+    "physical_connectivity": {"contact_tolerance_mm"},
 }
 
 

@@ -1,0 +1,54 @@
+{
+  "schema": "eprj3.ai-redesign.source/v1",
+  "project": "FlipFlopszzz/esp32-weather-station",
+  "url": "https://github.com/FlipFlopszzz/esp32-weather-station",
+  "clone_url": "https://github.com/FlipFlopszzz/esp32-weather-station.git",
+  "revision": "8b122f9518d173171b0f599e234f325c8a0abcff",
+  "commit_date": "2026-10-04T13:20:09+08:00",
+  "subdir": "esp32-weather-station",
+  "license": "MIT",
+  "license_spdx": "MIT",
+  "license_file": "LICENSE",
+  "license_bytes": 1069,
+  "license_sha256": "72f0a61b05e87ef3b4cb3acfa04555370b54a629bebebd5c54b33e3b419f0920",
+  "license_url": "https://github.com/FlipFlopszzz/esp32-weather-station/blob/8b122f9518d173171b0f599e234f325c8a0abcff/LICENSE",
+  "redistribution_basis": "Root LICENSE is the upstream MIT license (Copyright (c) 2026 FlipFlopszzz), explicitly permitting redistribution and modification with notice. Project files are raw git blob bytes, not working-tree EOL normalized copies.",
+  "upstream_readme": {
+    "path": "README.md",
+    "bytes": 1597,
+    "sha256": "df9e19d810b1aebfebfa3a31798979f0463c2ee9e40d79fe255e4403a766a3d8"
+  },
+  "upstream_note": "Public native EasyEDA Pro ESP32-WROOM-32E weather station; README describes USB-C/battery, TP4056, CH340N, SHT30 and GPIO expansion headers. It is real public hardware, not a generic vendor demo. Native project already routed; this benchmark task relocates its real 4-pin P2 header 1.27 mm right.",
+  "files": {
+    "eprj3-intro.md": {
+      "bytes": 5976,
+      "sha256": "aa51d38bb0c3cc0fe8270da65b63f16a3ee905c601212724ddbd289d5e06529b",
+      "git_blob": "06957b7f5d00a13b74d83b6a25080af611f80e8c"
+    },
+    "esp32-weather-station.eprj3": {
+      "bytes": 2312,
+      "sha256": "e366414f74bfaae0f245f927558f6fc84fbd0297ac65e15dd453e18482e48906",
+      "git_blob": "347def224d430bc0237461eb1bbd7b7ec714a719"
+    },
+    "panel/Panel1.epan2": {
+      "bytes": 643,
+      "sha256": "613d8fb16b573e51e99a04dc70c638011de426947c409a4f2615b518da6049a3",
+      "git_blob": "764bb6b188416fd1ebfbd8f69f7c2aa35a4cfb04"
+    },
+    "pcb/PCB1.epcb2": {
+      "bytes": 1034788,
+      "sha256": "17f146453a8683b5d57f631f8842f8e06a5512fff61035be58d98eb541c83a97",
+      "git_blob": "75bcc3a2a4139c2d3dd133f223273882f03cb3c6"
+    },
+    "sch/Schematic1/P1.esch2": {
+      "bytes": 1176594,
+      "sha256": "8fc43e7a1524cfd9f0a47156458302872fc4c5489826d88313575a60d7733da5",
+      "git_blob": "514ddcfa36c883989807658ac5a2c8a32643b6be"
+    },
+    "sch/Schematic1/Schematic1.ecfg": {
+      "bytes": 886,
+      "sha256": "50896ec3a09d3a38c6b7bfde1795d6817b338f66ec79d567543f1a4f5f72375d",
+      "git_blob": "2e589ad05f03403ab5affb1c4331245374de08d5"
+    }
+  }
+}

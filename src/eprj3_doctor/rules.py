@@ -14,6 +14,10 @@ from typing import Any
 from .electrical_value import parse_electrical
 from .material_identity import resolve_component_identity
 from .pad_geometry import polygon_intersects_rect
+from .physical_connectivity import (
+    CONTACT_TOLERANCE_MM,
+    evaluate_physical_connectivity,
+)
 from .rules_config import load_rules_config, rule_enabled
 
 SEVERITY_RANK = {"error": 0, "warning": 1, "info": 2}
@@ -33,6 +37,7 @@ CANONICAL_RULE_IDS: dict[str, str] = {
     "annular_ring": "W004",
     "testpoint_coverage": "W005",
     "net_connectivity": "E007",
+    "physical_connectivity": "E008",
 }
 
 
@@ -382,6 +387,64 @@ def _check_net_connectivity(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Fin
                     "board_uuid": first.get("board_uuid"),
                     "pcb_uuid": first.get("pcb_uuid"),
                 },
+            )
+        )
+    return findings
+
+
+def _physical_connectivity_tolerance(cfg: dict[str, Any]) -> float:
+    raw = cfg.get("contact_tolerance_mm", CONTACT_TOLERANCE_MM)
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return CONTACT_TOLERANCE_MM
+    value = float(raw)
+    if not math.isfinite(value) or value < 0:
+        return CONTACT_TOLERANCE_MM
+    return value
+
+
+def _physical_connectivity_analysis(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, Any]:
+    return evaluate_physical_connectivity(ir, _physical_connectivity_tolerance(cfg))
+
+
+def _check_physical_connectivity(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding]:
+    """E008：已布线且完整建模的同网铜导体物理接触图（保守 opt-in 子集）。
+
+    仅对同一物理 PCB 内“≥2 铜焊盘且已有 LINE/ARC/VIA”的网络建图；零布线网络
+    留给 E007。任何同网络对象落在未建模/歧义形态（ARC、铜皮、非矩形/旋转/有孔
+    焊盘、非 NORMAL 或范围不明过孔、缺层等）时，该网络整体不判定：既不输出
+    假阳性断路，也不计入已检查/通过。详细边界见 physical_connectivity.py 与
+    coverage 的 scope_note/indeterminate_objects。
+    """
+    if not rule_enabled(cfg, default=False):
+        return []
+    analysis = _physical_connectivity_analysis(ir, cfg)
+    findings: list[Finding] = []
+    sev = str(cfg.get("severity", "error"))
+    rule_id = canonical_rule_id("physical_connectivity")
+    rule_name = str(cfg.get("name", "物理铜连通性（有限几何子图）"))
+    for item in analysis["findings"]:
+        first = item["first_pad"]
+        count = item["component_count"]
+        findings.append(
+            Finding(
+                rule_id=rule_id,
+                rule_key="physical_connectivity",
+                rule_name=rule_name,
+                severity=sev,
+                message=(
+                    f"网络 '{item['net_name']}' 已有布线铜对象，但物理铜连通图分为 "
+                    f"{count} 个连通分量（存在孤立铜岛/未接触的焊盘）；"
+                    f"按同网 LINE/VIA/支持焊盘的实际铜形接触，全部焊盘未连成一体"
+                ),
+                designator=first.get("component_designator"),
+                net_name=item["net_name"],
+                x_mm=first.get("center_x_mm"),
+                y_mm=first.get("center_y_mm"),
+                x_mil=first.get("center_x_mil"),
+                y_mil=first.get("center_y_mil"),
+                file=first.get("file"),
+                line=first.get("line"),
+                extra=item["extra"],
             )
         )
     return findings
@@ -1712,6 +1775,9 @@ def rule_indeterminate_objects(
     if rule_key == "testpoint_coverage":
         if not rule_enabled(rcfg, default=False):
             return []
+    elif rule_key == "physical_connectivity":
+        if not rule_enabled(rcfg, default=False):
+            return []
     elif not rule_enabled(rcfg):
         return []
     pcb = ir.get("pcb", {})
@@ -1771,6 +1837,8 @@ def rule_indeterminate_objects(
                     )
                 )
         return findings
+    if rule_key == "physical_connectivity":
+        return list(_physical_connectivity_analysis(ir, rcfg)["indeterminate"])
     return findings
 
 
@@ -1781,6 +1849,9 @@ def rule_objects_checked(ir: dict[str, Any], rule_key: str, rcfg: dict[str, Any]
         if not rule_enabled(rcfg, default=False):
             return 0
     elif rule_key == "net_connectivity":
+        if not rule_enabled(rcfg, default=False):
+            return 0
+    elif rule_key == "physical_connectivity":
         if not rule_enabled(rcfg, default=False):
             return 0
     elif not rule_enabled(rcfg):
@@ -1888,6 +1959,11 @@ def rule_objects_checked(ir: dict[str, Any], rule_key: str, rcfg: dict[str, Any]
         groups, _ = _net_connectivity_groups(ir)
         return sum(1 for _, net_pads in groups if len(net_pads) >= 2)
 
+    if rule_key == "physical_connectivity":
+        # 只计完整建模且真正建图的 (PCB, 网络) 候选；不完整网络另由
+        # rule_indeterminate_objects 披露，既不算已检查也不冒充通过。
+        return len(_physical_connectivity_analysis(ir, rcfg)["evaluated"])
+
     return 0
 
 
@@ -1915,6 +1991,7 @@ def run_rules(ir: dict[str, Any], rules_config: dict[str, Any] | None = None) ->
     findings.extend(_check_annular_ring(ir, rc.get("annular_ring", {})))
     findings.extend(_check_testpoint_coverage(ir, rc.get("testpoint_coverage", {})))
     findings.extend(_check_net_connectivity(ir, rc.get("net_connectivity", {})))
+    findings.extend(_check_physical_connectivity(ir, rc.get("physical_connectivity", {})))
     findings.extend(_check_parse_integrity(ir))
 
     findings.sort(

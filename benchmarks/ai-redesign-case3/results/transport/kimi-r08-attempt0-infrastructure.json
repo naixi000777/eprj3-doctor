@@ -1,0 +1,11 @@
+{
+  "schema": "eprj3.ai-redesign.case3.infrastructure-attempt/v1",
+  "run_id": "kimi-r08",
+  "attempt": 0,
+  "included_in_N": false,
+  "recorded_from": "worker stderr/log after process terminated",
+  "stage": "official_cli_apply_prepare",
+  "error_type": "official_api_execution_error",
+  "error_message": "No PCB document found in project",
+  "detail": "The worker terminated inside measure.apply_and_measure while opening a fresh project copy, before writing any run receipt. Its just-received model response was not persisted and is not recovered or scored. A fresh same-index invocation is the only scored attempt."
+}

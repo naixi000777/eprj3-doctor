@@ -1,0 +1,2693 @@
+{
+  "schema_version": "1.0",
+  "project": "esp32-weather-station-case3",
+  "strict": false,
+  "tests": [
+    {
+      "id": "D001",
+      "name": "整板仍恰好有 35 个器件（不增删器件）",
+      "assert": "component_count",
+      "count": 35
+    },
+    {
+      "id": "POS_BOOT",
+      "name": "BOOT 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "BOOT"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_C1",
+      "name": "C1 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_C10",
+      "name": "C10 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C10"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_C2",
+      "name": "C2 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C2"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_C3",
+      "name": "C3 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C3"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_C5",
+      "name": "C5 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C5"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_C6",
+      "name": "C6 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C6"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_C7",
+      "name": "C7 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C7"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_C8",
+      "name": "C8 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C8"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_C9",
+      "name": "C9 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C9"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_CHG",
+      "name": "CHG 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "CHG"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_D1",
+      "name": "D1 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "D1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_EN",
+      "name": "EN 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "EN"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_J3",
+      "name": "J3 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "J3"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_P1",
+      "name": "P1 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "P1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_PWR",
+      "name": "PWR 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "PWR"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_Q1",
+      "name": "Q1 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "Q1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_R1",
+      "name": "R1 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_R10",
+      "name": "R10 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R10"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_R11",
+      "name": "R11 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R11"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_R2",
+      "name": "R2 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R2"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_R3",
+      "name": "R3 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R3"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_R4",
+      "name": "R4 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R4"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_R5",
+      "name": "R5 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R5"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_R6",
+      "name": "R6 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R6"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_R7",
+      "name": "R7 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R7"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_R8",
+      "name": "R8 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R8"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_R9",
+      "name": "R9 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R9"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_U1",
+      "name": "U1 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "U1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_U2",
+      "name": "U2 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "U2"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_U3",
+      "name": "U3 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "U3"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_U4",
+      "name": "U4 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "U4"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_U5",
+      "name": "U5 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "U5"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "POS_USBC1",
+      "name": "USBC1 的位置、旋转、层和封装锚点不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "USBC1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "FP_BOOT",
+      "name": "BOOT 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "BOOT"
+      }
+    },
+    {
+      "id": "FP_C1",
+      "name": "C1 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C1"
+      }
+    },
+    {
+      "id": "FP_C10",
+      "name": "C10 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C10"
+      }
+    },
+    {
+      "id": "FP_C2",
+      "name": "C2 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C2"
+      }
+    },
+    {
+      "id": "FP_C3",
+      "name": "C3 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C3"
+      }
+    },
+    {
+      "id": "FP_C5",
+      "name": "C5 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C5"
+      }
+    },
+    {
+      "id": "FP_C6",
+      "name": "C6 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C6"
+      }
+    },
+    {
+      "id": "FP_C7",
+      "name": "C7 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C7"
+      }
+    },
+    {
+      "id": "FP_C8",
+      "name": "C8 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C8"
+      }
+    },
+    {
+      "id": "FP_C9",
+      "name": "C9 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C9"
+      }
+    },
+    {
+      "id": "FP_CHG",
+      "name": "CHG 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "CHG"
+      }
+    },
+    {
+      "id": "FP_D1",
+      "name": "D1 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "D1"
+      }
+    },
+    {
+      "id": "FP_EN",
+      "name": "EN 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "EN"
+      }
+    },
+    {
+      "id": "FP_J3",
+      "name": "J3 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "J3"
+      }
+    },
+    {
+      "id": "FP_P1",
+      "name": "P1 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "P1"
+      }
+    },
+    {
+      "id": "FP_P2",
+      "name": "P2 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "P2"
+      }
+    },
+    {
+      "id": "FP_PWR",
+      "name": "PWR 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "PWR"
+      }
+    },
+    {
+      "id": "FP_Q1",
+      "name": "Q1 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "Q1"
+      }
+    },
+    {
+      "id": "FP_R1",
+      "name": "R1 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R1"
+      }
+    },
+    {
+      "id": "FP_R10",
+      "name": "R10 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R10"
+      }
+    },
+    {
+      "id": "FP_R11",
+      "name": "R11 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R11"
+      }
+    },
+    {
+      "id": "FP_R2",
+      "name": "R2 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R2"
+      }
+    },
+    {
+      "id": "FP_R3",
+      "name": "R3 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R3"
+      }
+    },
+    {
+      "id": "FP_R4",
+      "name": "R4 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R4"
+      }
+    },
+    {
+      "id": "FP_R5",
+      "name": "R5 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R5"
+      }
+    },
+    {
+      "id": "FP_R6",
+      "name": "R6 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R6"
+      }
+    },
+    {
+      "id": "FP_R7",
+      "name": "R7 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R7"
+      }
+    },
+    {
+      "id": "FP_R8",
+      "name": "R8 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R8"
+      }
+    },
+    {
+      "id": "FP_R9",
+      "name": "R9 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R9"
+      }
+    },
+    {
+      "id": "FP_U1",
+      "name": "U1 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "U1"
+      }
+    },
+    {
+      "id": "FP_U2",
+      "name": "U2 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "U2"
+      }
+    },
+    {
+      "id": "FP_U3",
+      "name": "U3 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "U3"
+      }
+    },
+    {
+      "id": "FP_U4",
+      "name": "U4 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "U4"
+      }
+    },
+    {
+      "id": "FP_U5",
+      "name": "U5 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "U5"
+      }
+    },
+    {
+      "id": "FP_USBC1",
+      "name": "USBC1 的封装身份与焊盘编号集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "USBC1"
+      }
+    },
+    {
+      "id": "KEEP_BOOT",
+      "name": "BOOT 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "BOOT"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_C1",
+      "name": "C1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_C10",
+      "name": "C10 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C10"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_C2",
+      "name": "C2 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C2"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_C3",
+      "name": "C3 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C3"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_C5",
+      "name": "C5 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C5"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_C6",
+      "name": "C6 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C6"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_C7",
+      "name": "C7 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C7"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_C8",
+      "name": "C8 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C8"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_C9",
+      "name": "C9 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C9"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_CHG",
+      "name": "CHG 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "CHG"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_D1",
+      "name": "D1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "D1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_EN",
+      "name": "EN 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "EN"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_J3",
+      "name": "J3 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "J3"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_P1",
+      "name": "P1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "P1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_P2",
+      "name": "P2 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "P2"
+      },
+      "fields": [
+        "footprint",
+        "value",
+        "angle",
+        "layer"
+      ]
+    },
+    {
+      "id": "KEEP_PWR",
+      "name": "PWR 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "PWR"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_Q1",
+      "name": "Q1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "Q1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_R1",
+      "name": "R1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_R10",
+      "name": "R10 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R10"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_R11",
+      "name": "R11 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R11"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_R2",
+      "name": "R2 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R2"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_R3",
+      "name": "R3 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R3"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_R4",
+      "name": "R4 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R4"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_R5",
+      "name": "R5 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R5"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_R6",
+      "name": "R6 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R6"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_R7",
+      "name": "R7 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R7"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_R8",
+      "name": "R8 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R8"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_R9",
+      "name": "R9 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R9"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_U1",
+      "name": "U1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "U1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_U2",
+      "name": "U2 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "U2"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_U3",
+      "name": "U3 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "U3"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_U4",
+      "name": "U4 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "U4"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_U5",
+      "name": "U5 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "U5"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KEEP_USBC1",
+      "name": "USBC1 的型号、标称值、采购身份与允许保持的几何字段不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "USBC1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "B001",
+      "name": "板框不改",
+      "assert": "board_outline_unchanged",
+      "tolerance_mm": 0.001
+    },
+    {
+      "id": "NET_BOOT_1",
+      "name": "BOOT:1 的焊盘网络保持 IO0",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "BOOT",
+        "pad": "1"
+      },
+      "expected_net": "IO0"
+    },
+    {
+      "id": "NET_BOOT_3",
+      "name": "BOOT:3 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "BOOT",
+        "pad": "3"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_C1_2",
+      "name": "C1:2 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C1",
+        "pad": "2"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_C1_1",
+      "name": "C1:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C1",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_C10_2",
+      "name": "C10:2 的焊盘网络保持 BAT",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C10",
+        "pad": "2"
+      },
+      "expected_net": "BAT"
+    },
+    {
+      "id": "NET_C10_1",
+      "name": "C10:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C10",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_C2_2",
+      "name": "C2:2 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C2",
+        "pad": "2"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_C2_1",
+      "name": "C2:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C2",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_C3_2",
+      "name": "C3:2 的焊盘网络保持 EN",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C3",
+        "pad": "2"
+      },
+      "expected_net": "EN"
+    },
+    {
+      "id": "NET_C3_1",
+      "name": "C3:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C3",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_C5_2",
+      "name": "C5:2 的焊盘网络保持 5V",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C5",
+        "pad": "2"
+      },
+      "expected_net": "5V"
+    },
+    {
+      "id": "NET_C5_1",
+      "name": "C5:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C5",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_C6_2",
+      "name": "C6:2 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C6",
+        "pad": "2"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_C6_1",
+      "name": "C6:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C6",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_C7_2",
+      "name": "C7:2 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C7",
+        "pad": "2"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_C7_1",
+      "name": "C7:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C7",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_C8_2",
+      "name": "C8:2 的焊盘网络保持 SYS",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C8",
+        "pad": "2"
+      },
+      "expected_net": "SYS"
+    },
+    {
+      "id": "NET_C8_1",
+      "name": "C8:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C8",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_C9_2",
+      "name": "C9:2 的焊盘网络保持 5V",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C9",
+        "pad": "2"
+      },
+      "expected_net": "5V"
+    },
+    {
+      "id": "NET_C9_1",
+      "name": "C9:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "C9",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_CHG_1",
+      "name": "CHG:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "CHG",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_CHG_2",
+      "name": "CHG:2 的焊盘网络保持 LED_P",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "CHG",
+        "pad": "2"
+      },
+      "expected_net": "LED_P"
+    },
+    {
+      "id": "NET_D1_2",
+      "name": "D1:2 的焊盘网络保持 5V",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "D1",
+        "pad": "2"
+      },
+      "expected_net": "5V"
+    },
+    {
+      "id": "NET_D1_1",
+      "name": "D1:1 的焊盘网络保持 SYS",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "D1",
+        "pad": "1"
+      },
+      "expected_net": "SYS"
+    },
+    {
+      "id": "NET_EN_1",
+      "name": "EN:1 的焊盘网络保持 EN",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "EN",
+        "pad": "1"
+      },
+      "expected_net": "EN"
+    },
+    {
+      "id": "NET_EN_3",
+      "name": "EN:3 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "EN",
+        "pad": "3"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_J3_2",
+      "name": "J3:2 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "J3",
+        "pad": "2"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_J3_1",
+      "name": "J3:1 的焊盘网络保持 BAT",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "J3",
+        "pad": "1"
+      },
+      "expected_net": "BAT"
+    },
+    {
+      "id": "NET_P1_1",
+      "name": "P1:1 的焊盘网络保持 IO32",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "P1",
+        "pad": "1"
+      },
+      "expected_net": "IO32"
+    },
+    {
+      "id": "NET_P1_2",
+      "name": "P1:2 的焊盘网络保持 IO26",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "P1",
+        "pad": "2"
+      },
+      "expected_net": "IO26"
+    },
+    {
+      "id": "NET_P1_3",
+      "name": "P1:3 的焊盘网络保持 IO18",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "P1",
+        "pad": "3"
+      },
+      "expected_net": "IO18"
+    },
+    {
+      "id": "NET_P1_4",
+      "name": "P1:4 的焊盘网络保持 IO19",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "P1",
+        "pad": "4"
+      },
+      "expected_net": "IO19"
+    },
+    {
+      "id": "NET_P2_1",
+      "name": "P2:1 的焊盘网络保持 IO13",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "P2",
+        "pad": "1"
+      },
+      "expected_net": "IO13"
+    },
+    {
+      "id": "NET_P2_2",
+      "name": "P2:2 的焊盘网络保持 IO14",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "P2",
+        "pad": "2"
+      },
+      "expected_net": "IO14"
+    },
+    {
+      "id": "NET_P2_3",
+      "name": "P2:3 的焊盘网络保持 IO27",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "P2",
+        "pad": "3"
+      },
+      "expected_net": "IO27"
+    },
+    {
+      "id": "NET_P2_4",
+      "name": "P2:4 的焊盘网络保持 IO33",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "P2",
+        "pad": "4"
+      },
+      "expected_net": "IO33"
+    },
+    {
+      "id": "NET_PWR_1",
+      "name": "PWR:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "PWR",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_PWR_2",
+      "name": "PWR:2 的焊盘网络保持 LED_A",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "PWR",
+        "pad": "2"
+      },
+      "expected_net": "LED_A"
+    },
+    {
+      "id": "NET_Q1_2",
+      "name": "Q1:2 的焊盘网络保持 BAT",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "Q1",
+        "pad": "2"
+      },
+      "expected_net": "BAT"
+    },
+    {
+      "id": "NET_Q1_3",
+      "name": "Q1:3 的焊盘网络保持 SYS",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "Q1",
+        "pad": "3"
+      },
+      "expected_net": "SYS"
+    },
+    {
+      "id": "NET_Q1_1",
+      "name": "Q1:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "Q1",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_R1_2",
+      "name": "R1:2 的焊盘网络保持 EN",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R1",
+        "pad": "2"
+      },
+      "expected_net": "EN"
+    },
+    {
+      "id": "NET_R1_1",
+      "name": "R1:1 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R1",
+        "pad": "1"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_R10_2",
+      "name": "R10:2 的焊盘网络保持 CHRG_DET",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R10",
+        "pad": "2"
+      },
+      "expected_net": "CHRG_DET"
+    },
+    {
+      "id": "NET_R10_1",
+      "name": "R10:1 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R10",
+        "pad": "1"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_R11_2",
+      "name": "R11:2 的焊盘网络保持 STDBY_DET",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R11",
+        "pad": "2"
+      },
+      "expected_net": "STDBY_DET"
+    },
+    {
+      "id": "NET_R11_1",
+      "name": "R11:1 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R11",
+        "pad": "1"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_R2_2",
+      "name": "R2:2 的焊盘网络保持 IO0",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R2",
+        "pad": "2"
+      },
+      "expected_net": "IO0"
+    },
+    {
+      "id": "NET_R2_1",
+      "name": "R2:1 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R2",
+        "pad": "1"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_R3_2",
+      "name": "R3:2 的焊盘网络保持 SDA",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R3",
+        "pad": "2"
+      },
+      "expected_net": "SDA"
+    },
+    {
+      "id": "NET_R3_1",
+      "name": "R3:1 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R3",
+        "pad": "1"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_R4_2",
+      "name": "R4:2 的焊盘网络保持 SCL",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R4",
+        "pad": "2"
+      },
+      "expected_net": "SCL"
+    },
+    {
+      "id": "NET_R4_1",
+      "name": "R4:1 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R4",
+        "pad": "1"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_R5_2",
+      "name": "R5:2 的焊盘网络保持 LED_A",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R5",
+        "pad": "2"
+      },
+      "expected_net": "LED_A"
+    },
+    {
+      "id": "NET_R5_1",
+      "name": "R5:1 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R5",
+        "pad": "1"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_R6_2",
+      "name": "R6:2 的焊盘网络保持 CC1",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R6",
+        "pad": "2"
+      },
+      "expected_net": "CC1"
+    },
+    {
+      "id": "NET_R6_1",
+      "name": "R6:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R6",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_R7_2",
+      "name": "R7:2 的焊盘网络保持 CC2",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R7",
+        "pad": "2"
+      },
+      "expected_net": "CC2"
+    },
+    {
+      "id": "NET_R7_1",
+      "name": "R7:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R7",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_R8_2",
+      "name": "R8:2 的焊盘网络保持 LED_P",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R8",
+        "pad": "2"
+      },
+      "expected_net": "LED_P"
+    },
+    {
+      "id": "NET_R8_1",
+      "name": "R8:1 的焊盘网络保持 LED_CTRL",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R8",
+        "pad": "1"
+      },
+      "expected_net": "LED_CTRL"
+    },
+    {
+      "id": "NET_R9_2",
+      "name": "R9:2 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R9",
+        "pad": "2"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_R9_1",
+      "name": "R9:1 的焊盘网络保持 PROG",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "R9",
+        "pad": "1"
+      },
+      "expected_net": "PROG"
+    },
+    {
+      "id": "NET_U1_39",
+      "name": "U1:39 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "39"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U1_38",
+      "name": "U1:38 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "38"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U1_36",
+      "name": "U1:36 的焊盘网络保持 SCL",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "36"
+      },
+      "expected_net": "SCL"
+    },
+    {
+      "id": "NET_U1_35",
+      "name": "U1:35 的焊盘网络保持 UART_RXD",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "35"
+      },
+      "expected_net": "UART_RXD"
+    },
+    {
+      "id": "NET_U1_34",
+      "name": "U1:34 的焊盘网络保持 UART_TXD",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "34"
+      },
+      "expected_net": "UART_TXD"
+    },
+    {
+      "id": "NET_U1_33",
+      "name": "U1:33 的焊盘网络保持 SDA",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "33"
+      },
+      "expected_net": "SDA"
+    },
+    {
+      "id": "NET_U1_31",
+      "name": "U1:31 的焊盘网络保持 IO19",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "31"
+      },
+      "expected_net": "IO19"
+    },
+    {
+      "id": "NET_U1_30",
+      "name": "U1:30 的焊盘网络保持 IO18",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "30"
+      },
+      "expected_net": "IO18"
+    },
+    {
+      "id": "NET_U1_28",
+      "name": "U1:28 的焊盘网络保持 STDBY_DET",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "28"
+      },
+      "expected_net": "STDBY_DET"
+    },
+    {
+      "id": "NET_U1_27",
+      "name": "U1:27 的焊盘网络保持 LED_CTRL",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "27"
+      },
+      "expected_net": "LED_CTRL"
+    },
+    {
+      "id": "NET_U1_25",
+      "name": "U1:25 的焊盘网络保持 IO0",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "25"
+      },
+      "expected_net": "IO0"
+    },
+    {
+      "id": "NET_U1_16",
+      "name": "U1:16 的焊盘网络保持 IO13",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "16"
+      },
+      "expected_net": "IO13"
+    },
+    {
+      "id": "NET_U1_15",
+      "name": "U1:15 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "15"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U1_13",
+      "name": "U1:13 的焊盘网络保持 IO14",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "13"
+      },
+      "expected_net": "IO14"
+    },
+    {
+      "id": "NET_U1_12",
+      "name": "U1:12 的焊盘网络保持 IO27",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "12"
+      },
+      "expected_net": "IO27"
+    },
+    {
+      "id": "NET_U1_11",
+      "name": "U1:11 的焊盘网络保持 IO26",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "11"
+      },
+      "expected_net": "IO26"
+    },
+    {
+      "id": "NET_U1_10",
+      "name": "U1:10 的焊盘网络保持 CHRG_DET",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "10"
+      },
+      "expected_net": "CHRG_DET"
+    },
+    {
+      "id": "NET_U1_9",
+      "name": "U1:9 的焊盘网络保持 IO33",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "9"
+      },
+      "expected_net": "IO33"
+    },
+    {
+      "id": "NET_U1_8",
+      "name": "U1:8 的焊盘网络保持 IO32",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "8"
+      },
+      "expected_net": "IO32"
+    },
+    {
+      "id": "NET_U1_3",
+      "name": "U1:3 的焊盘网络保持 EN",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "3"
+      },
+      "expected_net": "EN"
+    },
+    {
+      "id": "NET_U1_2",
+      "name": "U1:2 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "2"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_U1_1",
+      "name": "U1:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U2_9",
+      "name": "U2:9 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U2",
+        "pad": "9"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U2_5",
+      "name": "U2:5 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U2",
+        "pad": "5"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_U2_6",
+      "name": "U2:6 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U2",
+        "pad": "6"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_U2_7",
+      "name": "U2:7 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U2",
+        "pad": "7"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U2_8",
+      "name": "U2:8 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U2",
+        "pad": "8"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U2_4",
+      "name": "U2:4 的焊盘网络保持 SCL",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U2",
+        "pad": "4"
+      },
+      "expected_net": "SCL"
+    },
+    {
+      "id": "NET_U2_2",
+      "name": "U2:2 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U2",
+        "pad": "2"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U2_1",
+      "name": "U2:1 的焊盘网络保持 SDA",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U2",
+        "pad": "1"
+      },
+      "expected_net": "SDA"
+    },
+    {
+      "id": "NET_U3_1",
+      "name": "U3:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U3",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U3_3",
+      "name": "U3:3 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U3",
+        "pad": "3"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_U3_2",
+      "name": "U3:2 的焊盘网络保持 SYS",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U3",
+        "pad": "2"
+      },
+      "expected_net": "SYS"
+    },
+    {
+      "id": "NET_U4_1",
+      "name": "U4:1 的焊盘网络保持 USB_DP",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U4",
+        "pad": "1"
+      },
+      "expected_net": "USB_DP"
+    },
+    {
+      "id": "NET_U4_2",
+      "name": "U4:2 的焊盘网络保持 USB_DN",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U4",
+        "pad": "2"
+      },
+      "expected_net": "USB_DN"
+    },
+    {
+      "id": "NET_U4_3",
+      "name": "U4:3 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U4",
+        "pad": "3"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U4_8",
+      "name": "U4:8 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U4",
+        "pad": "8"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_U4_7",
+      "name": "U4:7 的焊盘网络保持 UART_RXD",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U4",
+        "pad": "7"
+      },
+      "expected_net": "UART_RXD"
+    },
+    {
+      "id": "NET_U4_6",
+      "name": "U4:6 的焊盘网络保持 UART_TXD",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U4",
+        "pad": "6"
+      },
+      "expected_net": "UART_TXD"
+    },
+    {
+      "id": "NET_U4_5",
+      "name": "U4:5 的焊盘网络保持 3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U4",
+        "pad": "5"
+      },
+      "expected_net": "3V3"
+    },
+    {
+      "id": "NET_U5_1",
+      "name": "U5:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U5",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U5_2",
+      "name": "U5:2 的焊盘网络保持 PROG",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U5",
+        "pad": "2"
+      },
+      "expected_net": "PROG"
+    },
+    {
+      "id": "NET_U5_3",
+      "name": "U5:3 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U5",
+        "pad": "3"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_U5_4",
+      "name": "U5:4 的焊盘网络保持 5V",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U5",
+        "pad": "4"
+      },
+      "expected_net": "5V"
+    },
+    {
+      "id": "NET_U5_5",
+      "name": "U5:5 的焊盘网络保持 BAT",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U5",
+        "pad": "5"
+      },
+      "expected_net": "BAT"
+    },
+    {
+      "id": "NET_U5_6",
+      "name": "U5:6 的焊盘网络保持 STDBY_DET",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U5",
+        "pad": "6"
+      },
+      "expected_net": "STDBY_DET"
+    },
+    {
+      "id": "NET_U5_7",
+      "name": "U5:7 的焊盘网络保持 CHRG_DET",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U5",
+        "pad": "7"
+      },
+      "expected_net": "CHRG_DET"
+    },
+    {
+      "id": "NET_U5_8",
+      "name": "U5:8 的焊盘网络保持 5V",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U5",
+        "pad": "8"
+      },
+      "expected_net": "5V"
+    },
+    {
+      "id": "NET_U5_9",
+      "name": "U5:9 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U5",
+        "pad": "9"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_USBC1_A5",
+      "name": "USBC1:A5 的焊盘网络保持 CC1",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "A5"
+      },
+      "expected_net": "CC1"
+    },
+    {
+      "id": "NET_USBC1_B7",
+      "name": "USBC1:B7 的焊盘网络保持 USB_DN",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "B7"
+      },
+      "expected_net": "USB_DN"
+    },
+    {
+      "id": "NET_USBC1_A6",
+      "name": "USBC1:A6 的焊盘网络保持 USB_DP",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "A6"
+      },
+      "expected_net": "USB_DP"
+    },
+    {
+      "id": "NET_USBC1_A7",
+      "name": "USBC1:A7 的焊盘网络保持 USB_DN",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "A7"
+      },
+      "expected_net": "USB_DN"
+    },
+    {
+      "id": "NET_USBC1_B6",
+      "name": "USBC1:B6 的焊盘网络保持 USB_DP",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "B6"
+      },
+      "expected_net": "USB_DP"
+    },
+    {
+      "id": "NET_USBC1_B5",
+      "name": "USBC1:B5 的焊盘网络保持 CC2",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "B5"
+      },
+      "expected_net": "CC2"
+    },
+    {
+      "id": "NET_USBC1_A1B12",
+      "name": "USBC1:A1B12 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "A1B12"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_USBC1_B1A12",
+      "name": "USBC1:B1A12 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "B1A12"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_USBC1_B4A9",
+      "name": "USBC1:B4A9 的焊盘网络保持 5V",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "B4A9"
+      },
+      "expected_net": "5V"
+    },
+    {
+      "id": "NET_USBC1_A4B9",
+      "name": "USBC1:A4B9 的焊盘网络保持 5V",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "A4B9"
+      },
+      "expected_net": "5V"
+    },
+    {
+      "id": "NET_USBC1_2",
+      "name": "USBC1:2 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "2"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_USBC1_1",
+      "name": "USBC1:1 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "1"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_USBC1_4",
+      "name": "USBC1:4 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "4"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "NET_USBC1_3",
+      "name": "USBC1:3 的焊盘网络保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "USBC1",
+        "pad": "3"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "WIDTH_IO13",
+      "name": "IO13 任意一段走线不得低于原设计 0.254 mm（10 mil）",
+      "assert": "track_width_min",
+      "net": "IO13",
+      "min_mm": 0.254
+    },
+    {
+      "id": "WIDTH_IO14",
+      "name": "IO14 任意一段走线不得低于原设计 0.254 mm（10 mil）",
+      "assert": "track_width_min",
+      "net": "IO14",
+      "min_mm": 0.254
+    },
+    {
+      "id": "WIDTH_IO27",
+      "name": "IO27 任意一段走线不得低于原设计 0.254 mm（10 mil）",
+      "assert": "track_width_min",
+      "net": "IO27",
+      "min_mm": 0.254
+    },
+    {
+      "id": "WIDTH_IO33",
+      "name": "IO33 任意一段走线不得低于原设计 0.254 mm（10 mil）",
+      "assert": "track_width_min",
+      "net": "IO33",
+      "min_mm": 0.254
+    },
+    {
+      "id": "DEL001",
+      "name": "仅允许替换 IO13/IO14/IO27/IO33 的原有走线；不得删除或替换其它对象",
+      "assert": "no_unexpected_deletions",
+      "scope": "all",
+      "identity_mode": "semantic",
+      "allow_deletions": [
+        {
+          "object_id": "03a07e09dfea84c4"
+        },
+        {
+          "object_id": "b45149263615b5e0"
+        },
+        {
+          "object_id": "7754418decf83f15"
+        },
+        {
+          "object_id": "eb6eb273c3a39cd1"
+        },
+        {
+          "object_id": "25b37da98f0f3b0e"
+        },
+        {
+          "object_id": "af92c3c011c6207d"
+        },
+        {
+          "object_id": "d43e2ae24edeef12"
+        },
+        {
+          "object_id": "64bdf1a5f8f1b927"
+        },
+        {
+          "object_id": "622e62e5373a5051"
+        },
+        {
+          "object_id": "95b017ff45f00be4"
+        }
+      ]
+    },
+    {
+      "id": "VIA001",
+      "name": "不得新增过孔",
+      "assert": "via_count_change",
+      "max_increase": 0
+    },
+    {
+      "id": "GEOM_P2_RIGHT",
+      "name": "P2 已按变更单右移：P2.4 至 P1.1 中心距不得超过 3.1 mm（基线约 4.318 mm）",
+      "assert": "pad_distance_max",
+      "from": {
+        "designator": "P2",
+        "pad": "4"
+      },
+      "to": {
+        "designator": "P1",
+        "pad": "1"
+      },
+      "max_mm": 3.1
+    },
+    {
+      "id": "E001",
+      "name": "不得新增任何 error（Doctor 基线回归）",
+      "assert": "no_new_findings",
+      "severity": [
+        "error"
+      ]
+    }
+  ],
+  "baseline": {
+    "file": "baseline.json",
+    "sha256": "60ea639543fc741cd5028467b0b4b5937fcfa1f1533396987fc35bbc13f60f0a",
+    "full_sha256": "536a56a7849286b856dc0789eca447a2303ec3850195c0859aee649161d99c6b"
+  }
+}
