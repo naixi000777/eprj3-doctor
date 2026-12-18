@@ -175,7 +175,7 @@ loc = await M.locateComponent({ primitiveId: 'shared', x: 1, y: 1, pcbUuid: 'pcb
 check('v0.3.1 跨板R606定位仍正常', loc.ok === true && loc.actualDesignator === 'R606' && loc.actualPcbUuid === 'pcb2', loc);
 
 const total = results.length, passed = results.filter(x => x.pass).length;
-const out = { schema: 'eprj3-doctor.regression/v1', version: '0.3.3', note: 'includes legacy regression cases inherited by v0.3.3 plus v0.3.3 TS/Python alignment guards', total, passed, allPass: passed === total, results };
+const out = { schema: 'eprj3-doctor.regression/v1', version: '0.3.4', note: 'includes legacy regression cases and TS/Python alignment guards; v0.3.4 repacks the v0.3.3 runtime', total, passed, allPass: passed === total, results };
 const evidenceDir = path.join(root, 'tests', 'build', 'evidence');
 fs.mkdirSync(evidenceDir, { recursive: true });
 fs.writeFileSync(path.join(evidenceDir, 'regression-p0.json'), JSON.stringify(out, null, 2));

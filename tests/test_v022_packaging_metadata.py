@@ -50,7 +50,7 @@ MIT License。
 DEFAULT_HEADERS = {
     "Metadata-Version": "2.4",
     "Name": "eprj3-doctor",
-    "Version": "0.3.2",
+    "Version": "0.4.0",
     "Summary": "离线解析嘉立创 EDA 专业版 .eprj3 工程并输出体检报告的 CLI 工具",
     "Requires-Python": ">=3.10",
     "License": "MIT",
@@ -76,7 +76,7 @@ class PackagingMetadataSourceTests(unittest.TestCase):
             data = _toml.loads(raw)
             project = data["project"]
             self.assertEqual(project["name"], "eprj3-doctor")
-            self.assertEqual(project["version"], "0.3.2")
+            self.assertEqual(project["version"], "0.4.0")
             self.assertIsInstance(project["version"], str)
             self.assertEqual(project["readme"], "packaging/PYPI_README.md")
             self.assertEqual(project["requires-python"], ">=3.10")
@@ -90,7 +90,7 @@ class PackagingMetadataSourceTests(unittest.TestCase):
             self.assertIn("[tool.setuptools.package-data]", raw)
         else:  # pragma: no cover - Python 3.10 且未装 tomli
             self.assertEqual(vpm._read_static_project_value(REPO / "pyproject.toml", "name"), "eprj3-doctor")
-            self.assertEqual(vpm._read_static_project_value(REPO / "pyproject.toml", "version"), "0.3.2")
+            self.assertEqual(vpm._read_static_project_value(REPO / "pyproject.toml", "version"), "0.4.0")
             self.assertRegex(raw, r'(?m)^readme = "packaging/PYPI_README\.md"$')
             self.assertNotRegex(raw, r"(?ms)^dynamic\s*=")
             self.assertIn("build-backend = \"setuptools.build_meta\"", raw)
@@ -102,7 +102,7 @@ class PackagingMetadataSourceTests(unittest.TestCase):
             if isinstance(node, ast.Assign)
             and any(isinstance(target, ast.Name) and target.id == "__version__" for target in node.targets)
         ]
-        self.assertEqual(versions, ["0.3.2"])
+        self.assertEqual(versions, ["0.4.0"])
         smoke = (REPO / "scripts" / "rc3_package_smoke.py").read_text(encoding="utf-8")
         self.assertIn('"packaging/PYPI_README.md"', smoke)
         self.assertIn("target.parent.mkdir(parents=True, exist_ok=True)", smoke)
@@ -127,10 +127,11 @@ class PackagingMetadataSourceTests(unittest.TestCase):
 
     def test_candidate_and_windows_packaging_notes_use_v022_prerelease_wording(self) -> None:
         candidate = (REPO / "packaging" / "windows" / "docs" / "CANDIDATE.txt").read_text(encoding="utf-8")
-        for phrase in ("EPRJ3 Doctor Studio 0.3.2", "未签名声明式验收预发行（unsigned prerelease）",
-                       "FileVersion 0.3.2.0", "ProductVersion 0.3.2", "release-0.3.2",
-                       "对应版本标识：`v0.3.2`", "随包复核范围", "未代码签名", "NotSigned",
-                       "eprj3-doctor demo", "0.0005mm", "0.002mm"):
+        for phrase in ("EPRJ3 Doctor Studio 0.4.0", "未签名声明式验收预发行（unsigned prerelease）",
+                       "FileVersion 0.4.0.0", "ProductVersion 0.4.0", "release-0.4.0",
+                       "对应版本标识：`v0.4.0`", "随包复核范围", "未代码签名", "NotSigned",
+                       "eprj3-doctor demo", "0.0005mm", "0.002mm", "E007", "E008",
+                       "physical_connectivity", "opt-in"):
             self.assertIn(phrase, candidate)
         for stale in (*vpm.BANNED_PHRASES, "0.2.1", "尚未公开发布", "已公开发布",
                       "已通过独立验收"):
@@ -138,10 +139,10 @@ class PackagingMetadataSourceTests(unittest.TestCase):
         win_readme = (REPO / "packaging" / "windows" / "README.md").read_text(encoding="utf-8")
         build_ps1 = (REPO / "packaging" / "windows" / "build.ps1").read_text(encoding="utf-8")
         for text in (win_readme, build_ps1):
-            self.assertIn("0.3.2", text)
+            self.assertIn("0.4.0", text)
             self.assertNotIn("0.2.1", text)
-        for phrase in ("release-0.3.2", "FileVersion=<core>.0", "当前 0.3.2.0",
-                       "ProductVersion=<core>", "当前 0.3.2", "0.3.2 未签名"):
+        for phrase in ("release-0.4.0", "FileVersion=<core>.0", "当前 0.4.0.0",
+                       "ProductVersion=<core>", "当前 0.4.0", "0.4.0 未签名"):
             self.assertIn(phrase, win_readme)
         self.assertTrue(all(ord(ch) < 128 for ch in build_ps1))
 
@@ -164,16 +165,16 @@ class PackagingMetadataWheelTests(unittest.TestCase):
         write_metadata: bool = True,
     ) -> Path:
         self._seq += 1
-        wheel = self.tmp / f"eprj3_doctor-0.3.2-py3-none-any-{self._seq}.whl"
+        wheel = self.tmp / f"eprj3_doctor-0.4.0-py3-none-any-{self._seq}.whl"
         metadata = raw_metadata if raw_metadata is not None else _metadata_bytes(description, **(headers or {}))
         with zipfile.ZipFile(wheel, "w", compression=zipfile.ZIP_DEFLATED) as archive:
             archive.writestr(
-                "eprj3_doctor-0.3.2.dist-info/WHEEL",
+                "eprj3_doctor-0.4.0.dist-info/WHEEL",
                 "Wheel-Version: 1.0\nGenerator: synthetic\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
             )
             if write_metadata:
-                archive.writestr("eprj3_doctor-0.3.2.dist-info/METADATA", metadata)
-            archive.writestr("eprj3_doctor/__init__.py", '__version__ = "0.3.2"\n')
+                archive.writestr("eprj3_doctor-0.4.0.dist-info/METADATA", metadata)
+            archive.writestr("eprj3_doctor/__init__.py", '__version__ = "0.4.0"\n')
         return wheel
 
     def _run_main(self, args: list[str]) -> tuple[int, str]:
@@ -198,7 +199,7 @@ class PackagingMetadataWheelTests(unittest.TestCase):
         rc, output = self._run_main([str(wheel)])
         self.assertEqual(rc, 0, output)
         self.assertIn("[PASS]", output)
-        self.assertIn("Name=eprj3-doctor Version=0.3.2", output)
+        self.assertIn("Name=eprj3-doctor Version=0.4.0", output)
         self.assertIn("License=MIT", output)
         self.assertRegex(output, r"Description=\d+ chars")
 

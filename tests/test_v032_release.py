@@ -36,7 +36,7 @@ class BundledDeclarativeSampleTests(unittest.TestCase):
         from eprj3_doctor.cli import build_parser
         from eprj3_doctor import demo_declarative
 
-        self.assertEqual(__version__, "0.3.2")
+        self.assertEqual(__version__, "0.4.0")
         self.assertTrue(demo_declarative.SAMPLE_DIR.is_dir())
         self.assertIn("src", demo_declarative.SAMPLE_DIR.parts)
         args = build_parser().parse_args(["demo", "--evidence-dir", "out"])

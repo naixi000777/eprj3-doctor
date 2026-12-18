@@ -1,6 +1,11 @@
 # 更新日志
 
-> **最新已发布扩展为 v0.3.3（unsigned Pre-release）。** 仓库回填后的本文件记录 Release 身份与证据；已上传 `.eext` 内的 CHANGELOG 是构建时冻结的中性版本说明，不改写已发布字节。实际发行号、附件哈希、自动化重跑与真实嘉立创 EDA 客户端复验范围，见[扩展 v0.3.3 版本化证据与发布记录](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.3/README.md)。0.3.2及以下条目是历史版本记录；其中“真实客户端/22项”等数字只对应当时版本，不能直接套到后续版本。
+> **当前扩展包为 v0.3.4（GitHub unsigned Pre-release，随主产品 v0.4.0 同批重打包）。** 本文件随 `.eext` 构建时冻结，发布后的工作树再回填实际身份与自动结果。v0.3.4 的运行时判定代码与 v0.3.3 相同，更新清单版本、随包说明和回归输出元数据，并重新构建与验证。实际附件哈希与测试见[扩展 v0.3.4 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.4/README.md)；历史 v0.3.3 发布身份与真实客户端限定冒烟见[扩展 v0.3.3 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.3/README.md)。0.3.2及以下条目只对应当时版本。
+
+## 0.3.4（重打包：随主产品 0.4.0 构建，保留 v0.3.3 运行时）
+- **版本与归档**：`package.json`、`extension.json`、`package-lock.json` 根版本同步为 0.3.4，输出 `build/dist/eprj3-doctor_v0.3.4.eext`；重新运行构建、回归、菜单、iframe、变异与关键 lint。实际哈希以 v0.3.4 证据页的公开下载读回为准。
+- **功能范围**：M9 制造商首尾空白与 C10 henries/量纲及表达式空白的修复保留。没有新增编辑器检查规则；E007/E008 仅随主产品 Python 核心发布，不出现在本扩展的轻量子集内。
+- **验证边界**：自动化针对 v0.3.4 实际重建归档复跑；真实嘉立创 EDA 客户端导入、启用、原生工程检查与 C1 定位回读的限定冒烟属于 v0.3.3 原包，没有在客户端再次导入 v0.3.4。没有代码签名、扩展广场上架或第三方认证。
 
 ## 0.3.3（已发布：对齐当前 Python 核心的 M9/C10；Release `lceda-v0.3.3` id `486935481`）
 - **M9 制造商首尾空白**：制造商型号存在性与相等比较改为 trim 后精确比较；`" 0603WAF1002T5E "` 不再误报供应商/制造商不一致；全空白仍 missing，内部空白仍不归一。

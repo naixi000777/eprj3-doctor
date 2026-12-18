@@ -21,7 +21,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File packaging\windows\build.ps1 
 - `-OutDir` / `-VenvDir` / `-BuildDir` 不得位于源码仓库内；脚本拒绝盘根、仓库路径及重解析点。
 - `-PythonExe` 指定引导 venv 的 Python（缺省 `python` 或 `EPRJ3_BUILD_PYTHON`）。
 - `-BuildTag` 缺省从包 `src/eprj3_doctor/__init__.py` 的 `__version__` 动态推导为
-`release-<version>`（当前为 `release-0.3.2`），输出正常发行包名/ZIP，不再默认使用历史预集成或
+`release-<version>`（当前为 `release-0.4.0`），输出正常发行包名/ZIP，不再默认使用历史预集成或
   竞赛候选标签。只有显式传入历史标签时才保留相应阶段目录/说明行为；合法字符为字母数字和 `._-`。
 - `-SkipInstall` 复用已装好的 venv，但仍强制校验工具链版本；`-SkipZip` 只出目录不打包。
 - 首次构建需要网络安装固定版本依赖；脚本不再执行 `pip install --upgrade pip`，
@@ -65,21 +65,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File packaging\windows\build.ps1 
 
 ## 产物（`-OutDir` 下）
 
-- `EPRJ3-Doctor-Studio-Windows-x64/`（当前 0.3.2 正常发行 onedir 便携目录）
+- `EPRJ3-Doctor-Studio-Windows-x64/`（当前 0.4.0 正常发行 onedir 便携目录）
 - `EPRJ3-Doctor-Studio-Windows-x64.zip`
 - `build-summary.json`：ZIP 大小 / SHA256 / 解压大小、阶段标记、输入指纹、工具版本、
   两个 EXE 的签名/时间戳状态说明。
 - 包内 `SHA256SUMS.txt`：除自身外全部文件的 SHA256；`_internal\_build_info.json` 为本次输入清单。
-- 普通发行（含默认 `release-<version>`）仅随包当前状态的 `CANDIDATE.txt`（0.3.2 未签名 Studio 原生焊盘补丁预发行，
-  如实列明未签名/无受信证书、真实 EDA 客户端 v0.3.2 未复验、未独立验收）；历史
+- 普通发行（含默认 `release-<version>`）仅随包当前状态的 `CANDIDATE.txt`（0.4.0 未签名声明式验收预发行，
+  如实列明未签名/无受信证书、E007/E008 保守覆盖与未独立验收）；历史
   `PRE-INTEGRATION.txt` 不进入普通发行 ZIP。仅在显式遗留 `pre-integration` 标签构建时复制
   `PRE-INTEGRATION.txt` 并排除 `CANDIDATE.txt`。
 
 ## PE 版本资源与代码签名（如实披露）
 
 - 两个主 EXE 均由 `make_version_info.py` 写入版本资源：`FileVersion=<core>.0`
-（当前 0.3.2.0）；发行等价标签（`0.3.2` / `v0.3.2` / `release-0.3.2`）下
-`ProductVersion=<core>`（当前 `0.3.2`），其他显式非发行标签为
+（当前 0.4.0.0）；发行等价标签（`0.4.0` / `v0.4.0` / `release-0.4.0`）下
+`ProductVersion=<core>`（当前 `0.4.0`），其他非发行标签为
   `ProductVersion=<core>+<BuildTag>`；`ProductName=EPRJ3 Doctor Studio`、
   `CompanyName=eprj3-doctor contributors`，GUI/CLI 的 `FileDescription` 与
   `OriginalFilename` 分别标识。`build.ps1` 生成两份独立版本资源文件并通过

@@ -1,11 +1,11 @@
-EPRJ3 Doctor Studio 0.3.2 — 未签名声明式验收预发行（unsigned prerelease）
+EPRJ3 Doctor Studio 0.4.0 — 未签名声明式验收预发行（unsigned prerelease）
 ================================================================
 
 版本与状态
 ----------
-- 产品版本：0.3.2（Python 包版本与两个主 EXE 的 FileVersion 0.3.2.0 /
-  ProductVersion 0.3.2 一致）。
-- 默认发行构建标识：release-0.3.2（BuildTag 由包 __version__ 推导）。
+- 产品版本：0.4.0（Python 包版本与两个主 EXE 的 FileVersion 0.4.0.0 /
+  ProductVersion 0.4.0 一致）。
+- 默认发行构建标识：release-0.4.0（BuildTag 由包 __version__ 推导）。
 - 状态：GitHub unsigned Pre-release 发行包所附说明，本文件随包分发。
   它不是正式稳定版、签名版或独立第三方认证。
 
@@ -16,14 +16,18 @@ EPRJ3 Doctor Studio 0.3.2 — 未签名声明式验收预发行（unsigned prere
 - wheel 随包包含声明式验收样例、冻结基线和只读项目数据；安装后可直接运行
   `eprj3-doctor demo`（可指定 `--evidence-dir`）重放初始 PASS、无关改版仍 PASS、
   破坏性回归 1 PASS / 4 FAIL、恢复后 PASS，并输出原始 CLI 日志与哈希清单。
-- E006 有限线间距预检查加入半显示步长 0.0005mm 的数值舍入容差，并过滤短于
-  0.002mm 的近零 LINE 源片段；真实差异超过容差时仍会报告。
-- 可选 `--ai-report` 只解释确定性报告，不决定 PASS/FAIL，核心检查不需要模型 Key。
+- 新增 E007 `net_connectivity`：多焊盘网络完全没有带网络 LINE/ARC/VIA 时报告尚未开始布线。
+- 新增 E008 `physical_connectivity`：对已有布线且同网全部导电对象可完整建模的网络按实际铜形
+  接触建立连通图，断路报告分量数、焊盘、铜对象和源位置。零布线、ARC、铜皮、旋转/异形/
+  有孔焊盘及其它未建模对象不作猜测，coverage 单独披露不可判定范围。
+- E007、E008 默认 enabled=false（显式 opt-in），须在项目配置开启；推荐门禁同时开启两者。
+- 保留 E006 的半显示步长 0.0005mm 数值舍入容差与 0.002mm 近零 LINE 加载过滤，并保留
+  可选 `--ai-report`：模型只解释确定性报告，不决定 PASS/FAIL，核心检查无需模型 Key。
 
 来源与追溯
 ----------
-- 来源：eprj3-doctor v0.3.2 源码树（src、Windows 启动层、打包脚本与署名样例）。
-- 对应版本标识：`v0.3.2`（构建标识 `release-0.3.2`）；包内
+- 来源：eprj3-doctor v0.4.0 源码树（src、Windows 启动层、打包脚本与署名样例）。
+- 对应版本标识：`v0.4.0`（构建标识 `release-0.4.0`）；包内
   _internal/_build_info.json 记录构建时 head_commit、base_commit、
   build_tag、working_tree_dirty、dirty_files、input_fingerprint 与逐文件 SHA256 清单。
 - 若 working_tree_dirty=true、存在 dirty_files，或源码输入与 input_manifest
@@ -34,10 +38,11 @@ EPRJ3 Doctor Studio 0.3.2 — 未签名声明式验收预发行（unsigned prere
 随包复核范围与边界
 ------------------
 - Python 回归、证据校验与真实 Chrome 相关测试随仓库 CI 运行；Windows x64 onedir
-  使用锁定 CPython 3.11.9 与固定构建依赖，随包核对两个 EXE 的 0.3.2 版本资源、
+  使用锁定 CPython 3.11.9 与固定构建依赖，随包核对两个 EXE 的 0.4.0 版本资源、
   包内 SHA256SUMS.txt、_build_info.json 与 ZIP 内容。实际结果以对应提交的验证记录为准。
 - 有限规则检查是声明式测试 `no_new_findings` 等断言的执行层；检查范围以报告列出的
-  规则、断言、对象和覆盖状态为准。投板前仍应使用官方完整 DRC/DFM 并结合工艺审查。
+  规则、断言、对象和覆盖状态为准。E007 只识别零布线网络，E008 只覆盖成功建图的铜接触，
+  不检查异网短路。投板前仍应使用官方完整 DRC/DFM 并结合工艺审查。
 - 自动修复只覆盖文档列出的窄范围 safe 动作；任何设计变更仍应复核差异并保留备份。
 - 未代码签名：两个主 EXE 均为 NotSigned，无受信 RFC3161 时间戳；不把本地开发或
   mock 结果当作公开受信发行签名或独立第三方验收。
@@ -47,4 +52,4 @@ EPRJ3 Doctor Studio 0.3.2 — 未签名声明式验收预发行（unsigned prere
 核心说明
 --------
 - 核心引擎离线确定性检查，不依赖大模型；可选 AI 解读默认关闭。
-- 本说明与验证记录仅供复核 0.3.2 unsigned prerelease，不表示正式稳定版认证。
+- 本说明与验证记录仅供复核 0.4.0 unsigned prerelease，不表示正式稳定版认证。
