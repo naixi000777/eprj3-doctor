@@ -99,7 +99,7 @@ Studio v0.3.1 是本地只读工作台，CLI `eprj3-doctor studio <project>`；�
 
 **完整项目使用指南（4 分 31.73 秒，仓库内 1080p 成片）：** [EPRJ3 Doctor｜把设计意图写成可执行测试：完整项目使用指南](docs/media/EPRJ3-Doctor-Usage-Guide.mp4) · H.264/AAC、1920×1080/30fps、中文字幕 · **Fish Audio 普通话纯人声，无背景音乐** · 深蓝纯底、大留白，字幕为纯白文字加柔和阴影，无底框与胶囊。
 
-全片从安装与版本确认讲起：`check` 好板与坏板定位、`--strict` 告警门禁；核心声明式验收用随仓样例与当前 0.3.1 源码实跑，并以分阶段真实终端实录展示初始 **5/5 PASS**、未受保护的 R4 移动仍 **5/5 PASS**、破坏位置/线宽/焊盘网络后 **1 PASS / 4 FAIL、exit 1** 及完整定位报告、恢复后 **5/5 PASS**；随后用真实终端解释 `INCONCLUSIVE/config_changed`、恢复一致配置后复验，并展示 AI 经官方 CLI 对公开 EMC 功能板的清理、受控回归、修复与 Gerber/BOM/贴片坐标导出。Studio 与嘉立创 EDA 扩展作为日常入口给出简短实景演示。
+全片从安装与版本确认讲起：`check` 好板与坏板定位、`--strict` 告警门禁；核心声明式验收用随仓样例与当前 0.3.1 源码实跑，并以分阶段真实终端实录展示初始 **5/5 PASS**、未受保护的 R4 移动仍 **5/5 PASS**、破坏位置/线宽/焊盘网络后 **1 PASS / 4 FAIL、exit 1** 及完整定位报告、恢复后 **5/5 PASS**；随后用真实终端解释 `INCONCLUSIVE/config_changed`、恢复一致配置后复验。官方 CLI 段在真实 Windows Terminal 中现场整跑公开复现脚本，实屏呈现官方 API 清理、受控回归、修复与重开读回，再以归档关键状态衔接 Gerber/BOM/贴片坐标导出校验；新回执与归档字节分别保留并注明来源。Studio 与嘉立创 EDA 扩展作为日常入口给出简短实景演示。
 
 随片公开：[独立 SRT](docs/media/EPRJ3-Doctor-Usage-Guide.srt)、[视频封面](docs/media/EPRJ3-Doctor-Usage-Guide-cover.png)、[完整视频简介](docs/media/视频简介.md)、[制作与证据报告](docs/media/制作报告.md)。成片已通过全流解码与逐镜抽检；哈希、音频响度、字幕与实跑证据绑定见制作报告。配音使用用户指定的 Fish Audio 参考声线，凭据仅在合成进程运行时注入，未写入仓库、成片或日志。
 
