@@ -73,7 +73,8 @@ Gerber 经 ZIP CRC、层名、D01/D03/G36 命令流与正常结束校验；BOM�
 | 相对官方精确率 / 召回率 | **0/47 = 0%** / **0/0 分母为零，不可估计** |
 | 差异复核 | **31/47** 落在阈值 ±0.001 mm 的数值/舍入边界带；其余 **16/47 = 34.0%**（CI 22.2%–48.3%）全来自 `CUBE-10-Pro-GL3590`：16 对均至少涉及一个官方运行时 `pcb_PrimitiveLine.get` 返回 `null` 的超短 LINE 源片段，Doctor 按源码字面计算，属加载/规范化表示差异，**未确认是 Doctor 几何错报** |
 
-这不是一份适合拿去做营销的“高准确率”成绩单：粗粒度门禁一致率只约三分之二，E006 相对官方又全部未同报；因此我们**不以准确率或几何覆盖作为主打**，继续把产品定位在声明式验收与基线回归。参照误报率保留为 `47/47`，不把人工解释回写到分子分母；它衡量的是“官方同口径未同报”，不等同于已证实的绝对错误率。W004 孔环与官方 Via Size 并非同一谓词，其他规则多数无同义官方 DRC 项，均**不拿来算误报或漏报**；本批没有官方 Track↔Track 正例，无法估计召回率，更不能宣称“无漏报”或“与官方一致”。完整阈值、逐案表、差异诊断、敏感性与限制见 [OFFICIAL_DRC_BENCHMARK.md](docs/OFFICIAL_DRC_BENCHMARK.md)；可复算 [summary.json](benchmarks/official-drc-vs-doctor/summary.json)、[adjudications.json](benchmarks/official-drc-vs-doctor/adjudications.json)、脱敏原始结果 [raw](benchmarks/official-drc-vs-doctor/raw) 与复现脚本 [benchmark_official_drc.py](scripts/benchmark_official_drc.py)。
+这不是一份适合拿去做营销的“高准确率”成绩单：粗粒度门禁一致率只约三分之二，E006 相对官方又全部未同报。它说明当前 E006 **还不能当作官方 DRC 的等价替代**，也不适合作为主打能力；无论数字高低，产品优先投入的是声明式验收与基线回归。参照误报率保留为 `47/47`，不把人工解释回写到分子分母；它衡量的是“官方同口径未同报”，不等同于已证实的绝对错误率。W004 孔环与官方 Via Size 并非同一谓词，其他规则多数无同义官方 DRC 项，均**不拿来算误报或漏报**；本批没有官方 Track↔Track 正例，无法估计召回率，更不能宣称“无漏报”或“与官方一致”。完整阈值、逐案表、差异诊断、敏感性与限制见 [OFFICIAL_DRC_BENCHMARK.md](docs/OFFICIAL_DRC_BENCHMARK.md)；可复算 [summary.json](benchmarks/official-drc-vs-doctor/summary.json)、[adjudications.json](benchmarks/official-drc-vs-doctor/adjudications.json)、脱敏原始结果 [raw](benchmarks/official-drc-vs-doctor/raw) 与复现脚本 [benchmark_official_drc.py](scripts/benchmark_official_drc.py)。
+
 ## 基础规则检查仍然可用
 
 `eprj3-doctor check` 是声明式测试里 `no_new_findings` 等断言可调用的底层确定层，也可单独做有限预检。以下三条命令已在公开 v0.3.1 CLI 实跑（仓库根目录，正斜杠路径在 PowerShell 与 POSIX 通用）：
