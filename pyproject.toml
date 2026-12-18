@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eprj3-doctor"
-version = "0.3.1"
+version = "0.3.2"
 description = "面向嘉立创 EDA 专业版工程的声明式硬件验收、语义基线与改版回归工具"
 readme = "packaging/PYPI_README.md"
 license = { text = "MIT" }
@@ -18,4 +18,11 @@ eprj3-doctor = "eprj3_doctor.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-eprj3_doctor = ["studio_static/*.html", "studio_static/*.js", "studio_static/*.css", "studio_static/*.svg"]
+eprj3_doctor = [
+  "studio_static/*.html", "studio_static/*.js", "studio_static/*.css", "studio_static/*.svg",
+  "examples/declarative-acceptance/*.md",
+  "examples/declarative-acceptance/acceptance/*.json",
+  "examples/declarative-acceptance/project/*.eprj3",
+  "examples/declarative-acceptance/project/pcb/*.epcb2",
+  "examples/declarative-acceptance/project/sch/Schematic1/*",
+]

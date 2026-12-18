@@ -136,6 +136,21 @@ def build_parser() -> argparse.ArgumentParser:
         help="工艺配置档预设（与 check 同语义）",
     )
 
+    demo_cmd = subparsers.add_parser(
+        "demo",
+        help="重放随包分发的声明式验收 + 基线回归样例（离线、真实 CLI 子进程）",
+    )
+    demo_cmd.add_argument(
+        "--evidence-dir",
+        default=None,
+        help="证据输出目录；省略时源码模式写入仓内样例 evidence，安装模式写入当前目录 eprj3-doctor-demo-evidence",
+    )
+    demo_cmd.add_argument(
+        "--doctor",
+        default=None,
+        help="可选：指定另一个同版本 eprj3-doctor 可执行文件运行重放",
+    )
+
     subparsers.add_parser(
         "mcp",
         help="启动 MCP stdio 服务器，供 AI Agent 宿主调用体检 / 解析 / 校验工具",
@@ -206,6 +221,14 @@ def _dispatch(args) -> int:
     rc3_code = dispatch_rc3(args)
     if rc3_code is not None:
         return rc3_code
+
+    if args.command == "demo":
+        from .demo_declarative import main as demo_main
+        return demo_main(
+            (["--evidence-dir", args.evidence_dir] if args.evidence_dir else [])
+            + (["--doctor", args.doctor] if args.doctor else []),
+            generator="eprj3-doctor demo",
+        )
 
     if args.command == "parse":
         parsed = parse_eprj3_project(args.target)

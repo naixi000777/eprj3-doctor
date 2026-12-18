@@ -219,15 +219,27 @@ class ClearanceLineOnlyTest(unittest.TestCase):
         self.assertEqual(len(hits), 1)
         self.assertAlmostEqual(hits[0]["extra"]["distance_mm"], 0.0, places=6)
 
-    def test_degenerate_zero_length_line_handled(self) -> None:
-        # 退化线段（start==end）按点处理，不崩溃
+    def test_sliver_and_zero_length_lines_are_not_treated_as_loaded_tracks(self) -> None:
+        # 官方运行时不会加载近零长度的 LINE 源片段；E006 对这类记录静默过滤。
         ir = _ir(tracks=[
             _track("a", "NET_A", 0, 0, 0, 0, w=0.2),
             _track("b", "NET_B", 0.25, 0, 2, 0, w=0.2),
         ])
-        hits = _hits(run_rules(ir), "clearance")
+        self.assertEqual(_hits(run_rules(ir), "clearance"), [])
+
+    def test_micro_line_below_loadable_threshold_is_filtered_but_normal_line_still_checked(self) -> None:
+        micro = _ir(tracks=[
+            _track("sliver", "NET_A", 0, 0, 0.0016, 0, w=0.2),
+            _track("other", "NET_B", 0.25, 0, 2, 0.25, w=0.1),
+        ])
+        self.assertEqual(_hits(run_rules(micro), "clearance"), [])
+        borderline = _ir(tracks=[
+            _track("loadable", "NET_A", 0, 0, 0.002, 0, w=0.2),
+            _track("other", "NET_B", 0.25, 0, 2, 0.25, w=0.1),
+        ])
+        hits = _hits(run_rules(borderline), "clearance")
         self.assertEqual(len(hits), 1)
-        self.assertAlmostEqual(hits[0]["extra"]["distance_mm"], 0.05, places=5)
+        self.assertEqual(hits[0]["extra"]["pair_ids"], ["loadable", "other"])
 
     def test_different_layers_passes(self) -> None:
         ir = _ir(tracks=[
@@ -319,6 +331,31 @@ class ClearanceLineOnlyTest(unittest.TestCase):
                 thr = round(0.15 + offset, 6)
                 hits = _hits(run_rules(ir, _cfg(clearance={"min_clearance_mm": thr})), "clearance")
                 self.assertEqual(len(hits), want)
+
+    def test_half_step_rounding_tolerance_both_sides(self) -> None:
+        # 铜边间距 0.1495mm，阈值 0.150mm：差 0.0005mm 正好等于半显示步长 → 不判违规。
+        # 0.1494mm 差 0.0006mm，超过舍入分辨力 → 仍应报 E006（不是一律放宽阈值）。
+        base = _ir(tracks=[
+            _track("a", "NET_A", 0, 0, 2, 0, w=0.2),
+            _track("b", "NET_B", 0, 0.3495, 2, 0.3495, w=0.2),
+        ])
+        self.assertEqual(_hits(run_rules(base), "clearance"), [])
+        beyond = _ir(tracks=[
+            _track("a", "NET_A", 0, 0, 2, 0, w=0.2),
+            _track("b", "NET_B", 0, 0.3494, 2, 0.3494, w=0.2),
+        ])
+        hits = _hits(run_rules(beyond), "clearance")
+        self.assertEqual(len(hits), 1)
+        self.assertAlmostEqual(hits[0]["extra"]["distance_mm"], 0.1494, places=6)
+
+    def test_threshold_exact_value_from_realpasskeyband_boundary_is_suppressed(self) -> None:
+        # 来自公开工程测量的数值边界：显示距离 0.101717mm，阈值 0.10199878mm，
+        # 差 0.00028178mm < 0.0005mm 的显示舍入容差；避免把不可分辨的差当实质违规。
+        ir = _ir(tracks=[
+            _track("a", "NET_A", 0, 0, 2, 0, w=0.2),
+            _track("b", "NET_B", 0, 0.301717, 2, 0.301717, w=0.2),
+        ])
+        self.assertEqual(_hits(run_rules(ir, _cfg(clearance={"min_clearance_mm": 0.10199878})), "clearance"), [])
 
 
 class AnnularRingCircularSubsetTest(unittest.TestCase):

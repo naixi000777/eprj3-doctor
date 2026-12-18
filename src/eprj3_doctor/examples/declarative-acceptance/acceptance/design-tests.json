@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "project": "EPRJ3 Doctor 声明式验收样例：5V 输入与 NE555 呼吸灯驱动",
+  "strict": true,
+  "baseline": {
+    "file": "baseline.json",
+    "sha256": "d479d25acac7655b658116d7b547ca76f86c658264a9fc36a5ec95ad107b1ed2",
+    "full_sha256": "9259d5f89f5afcdd5771de9e57ad299bca37ee42897861c8a233546b2cb1d5be"
+  },
+  "tests": [
+    {
+      "id": "I01-J1-ANCHOR",
+      "name": "5V 输入连接器 J1 保持在基线的装配位置（位移不超过 0.05 mm）",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "J1"
+      },
+      "tolerance_mm": 0.05
+    },
+    {
+      "id": "I02-U1-ANCHOR",
+      "name": "NE555 主控 U1 保持在基线的装配位置（位移不超过 0.05 mm）",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "U1"
+      },
+      "tolerance_mm": 0.05
+    },
+    {
+      "id": "I03-GND-WIDTH",
+      "name": "GND 已识别走线不得细于 0.25 mm",
+      "assert": "track_width_min",
+      "net": "GND",
+      "min_mm": 0.25
+    },
+    {
+      "id": "I04-J1-VCC",
+      "name": "J1 的 1 号焊盘保持连接 VCC 供电网络",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "J1",
+        "pad": "1"
+      },
+      "expected_net": "VCC"
+    },
+    {
+      "id": "I05-NO-NEW-FINDINGS",
+      "name": "10 条已启用的 error/warning 检查不得出现新增 finding",
+      "assert": "no_new_findings",
+      "severity": [
+        "error",
+        "warning"
+      ],
+      "rule_ids": [
+        "E001",
+        "E002",
+        "E003",
+        "E004",
+        "E005",
+        "E006",
+        "W001",
+        "W002",
+        "W003",
+        "W004"
+      ]
+    }
+  ]
+}

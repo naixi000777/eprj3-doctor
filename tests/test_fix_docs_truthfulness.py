@@ -180,16 +180,16 @@ class VersionTruthTests(unittest.TestCase):
         self.assertIn("11 目录/265", t)
 
     def test_source_metadata_v031_published_and_history_are_synchronized(self) -> None:
-        self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.3\.1"$')
+        self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.3\.2"$')
         self.assertRegex(read("pyproject.toml"), r'(?m)^readme = "packaging/PYPI_README\.md"$')
-        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.3\.1"$')
+        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.3\.2"$')
         root = read("README.md"); acc = read("ACCEPTANCE.md")
         old_root = read("docs/history/README_v0.3.0.md")
         old_acc = read("docs/history/ACCEPTANCE_v0.2.2.md")
         status = read("docs/RELEASE_STATUS.md"); notes = read("docs/RELEASE_NOTES.md")
         ver = read("docs/final/product/VERSION_RELATIONS.md")
         candidate = read("packaging/windows/docs/CANDIDATE.txt")
-        self.assertIn("EPRJ3 Doctor Studio 0.3.1", candidate); self.assertIn("unsigned prerelease", candidate)
+        self.assertIn("EPRJ3 Doctor Studio 0.3.2", candidate); self.assertIn("unsigned prerelease", candidate)
         self.assertNotIn("0.2.1", candidate)
         for text in (root, acc, old_root, old_acc, status, notes, ver):
             self.assertNotIn("<PUBLISH_", text); self.assertNotIn("<WHEEL_SHA256>", text)

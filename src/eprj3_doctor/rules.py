@@ -1182,6 +1182,17 @@ def _rect_rect_dist(
     return math.hypot(dx, dy)
 
 
+# E006 finite geometry is a conservative pre-check.  Two source/runtime boundary
+# facts measured against JLCEDA Pro 4.1.123 must not become false alarms:
+#   * findings are reported at 0.001 mm resolution; a gap within half a display
+#     step below the threshold is unresolved rounding, not a proved violation;
+#   * near-zero source LINE fragments (the measured runtime omitted four positive
+#     slivers of 0.001016..0.001626 mm) are not loaded by the official engine.
+# Keep these as named constants and cover both sides with tests.
+E006_COMPARISON_TOLERANCE_MM = 0.0005
+E006_MIN_LOADABLE_LINE_LENGTH_MM = 0.002
+
+
 def _line_copper_segments(ir: dict[str, Any]) -> list[dict[str, Any]]:
     """收集参与 E006 预检查的 LINE 走线铜边（有限几何范围）。
 
@@ -1206,6 +1217,11 @@ def _line_copper_segments(ir: dict[str, Any]) -> list[dict[str, Any]]:
         y1 = float(trk.get("start_y_mm") or 0)
         x2 = float(trk.get("end_x_mm") or 0)
         y2 = float(trk.get("end_y_mm") or 0)
+        # E006 only: skip sliver/zero-length records that the official runtime does
+        # not expose as loadable track primitives.  Other rules keep their own
+        # existing semantics (for example track-width checks are independent).
+        if math.hypot(x2 - x1, y2 - y1) < E006_MIN_LOADABLE_LINE_LENGTH_MM:
+            continue
         radius = float(trk.get("width_mm") or 0) / 2.0
         seg = (x1, y1, x2, y2)
         bbox = (
@@ -1278,7 +1294,9 @@ def _check_clearance(ir: dict[str, Any], cfg: dict[str, Any]) -> list[Finding]:
             if bbox_gap > thr:
                 continue
             dist = max(0.0, _seg_seg_dist(*a["seg"], *b["seg"]) - a["radius"] - b["radius"])
-            if dist >= thr - 1e-9:
+            # Report only when the copper-edge shortfall exceeds the half-step
+            # rounding tolerance; equality at a displayed threshold passes.
+            if dist + 1e-12 >= thr - E006_COMPARISON_TOLERANCE_MM:
                 continue
 
             obj_a, obj_b = a["obj"], b["obj"]

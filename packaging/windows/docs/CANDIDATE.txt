@@ -1,53 +1,50 @@
-EPRJ3 Doctor Studio 0.3.1 — 未签名修复预发行（unsigned prerelease）
+EPRJ3 Doctor Studio 0.3.2 — 未签名声明式验收预发行（unsigned prerelease）
 ================================================================
 
 版本与状态
 ----------
-- 产品版本：0.3.1（Python 包版本与两个主 EXE 的 FileVersion 0.3.1.0 /
-  ProductVersion 0.3.1 一致）。
-- 默认发行构建标识：release-0.3.1（BuildTag 由包 __version__ 推导）。
-- 状态：GitHub unsigned Pre-release 修复版本的发布包所附说明；本补丁候选待维护者确认发布。本说明文件随包分发。
-  不代表已经通过独立技术验收或正式稳定版验收。
+- 产品版本：0.3.2（Python 包版本与两个主 EXE 的 FileVersion 0.3.2.0 /
+  ProductVersion 0.3.2 一致）。
+- 默认发行构建标识：release-0.3.2（BuildTag 由包 __version__ 推导）。
+- 状态：GitHub unsigned Pre-release 发行包所附说明，本文件随包分发。
+  它不是正式稳定版、签名版或独立第三方认证。
+
+本版内容
+--------
+- 产品主线为“声明式验收 + 语义基线回归”：把连接器位置、线宽、焊盘网络等设计意图写成
+  JSON 测试，以 `baseline / spec / test / regression` 给出 PASS、FAIL、INCONCLUSIVE 等状态。
+- wheel 随包包含声明式验收样例、冻结基线和只读项目数据；安装后可直接运行
+  `eprj3-doctor demo`（可指定 `--evidence-dir`）重放初始 PASS、无关改版仍 PASS、
+  破坏性回归 1 PASS / 4 FAIL、恢复后 PASS，并输出原始 CLI 日志与哈希清单。
+- E006 有限线间距预检查加入半显示步长 0.0005mm 的数值舍入容差，并过滤短于
+  0.002mm 的近零 LINE 源片段；真实差异超过容差时仍会报告。
+- 可选 `--ai-report` 只解释确定性报告，不决定 PASS/FAIL，核心检查不需要模型 Key。
 
 来源与追溯
 ----------
-- 来源：eprj3-doctor v0.3.1 源码树（src、Windows 启动层、打包脚本与署名样例）。
-- 对应版本标识：`v0.3.1`（构建标识 `release-0.3.1`）；包内
+- 来源：eprj3-doctor v0.3.2 源码树（src、Windows 启动层、打包脚本与署名样例）。
+- 对应版本标识：`v0.3.2`（构建标识 `release-0.3.2`）；包内
   _internal/_build_info.json 记录构建时 head_commit、base_commit、
   build_tag、working_tree_dirty、dirty_files、input_fingerprint 与逐文件 SHA256 清单。
 - 若 working_tree_dirty=true、存在 dirty_files，或源码输入与 input_manifest
-  不一致，则该包是含未提交修改的本地候选，不等同于最终 tag 的干净重建包。
+  不一致，则该包来自含未提交修改的本地构建；公开发行以 Git 标签对应源码重新验签为准。
 - 包外 build-summary.json 记录 ZIP SHA256/大小、签名状态和输入指纹；
   包内全部文件哈希见 SHA256SUMS.txt，可用 verify_build.py 独立复算。
 
-随包复核范围（不替代独立验收）
-------------------------------
-- 本版重点：Studio 画布与命中层消费原生 POLYGON 的 bbox_mm / polygon_points_mm /
-  circle_mm，恢复 CIRCLE path 与 linear polygon 的真实轮廓；按板/文档作用域保留
-  standalone 独立焊盘；器件外框、检查器、悬停提示、网络高亮与差异定位不再把
-  width_mm/height_mm=null 当成 0 尺寸。
-- Python unittest/真实 Chrome 回归覆盖：双板合成 fixture 的计数、像素轮廓、bbox、
-  命中、选中/悬停检查器、板切换作用域和无 JS 错误，以及打包工具链、版本资源、
-  输入清单、wheel 元数据与包哈希校验。
-- Windows x64 onedir 构建使用锁定 CPython 3.11.9 与固定构建依赖；随包核对
-  两个 EXE 的 0.3.1 版本资源、包内 SHA256SUMS.txt、_build_info.json
-  与 ZIP 内容。实际结果以对应提交的重新构建与验证记录为准。
-
-尚未完成 / 本包不作的声明
-------------------------
-- 未代码签名：本版不是签名发行，两个主 EXE 均为 NotSigned，
-  未加可信 RFC3161 时间戳；不把自签名或开发证书声称为受信发行签名。
-- 真实嘉立创 EDA 专业版客户端未复验扩展修复候选 v0.3.2；本地构建或
-  mock/回归通过不等同于真实客户端验证。
-- 未在全新、无开发环境的 Windows 10/11 虚拟机完成解压、启动、浏览器交互
-  与全路径端到端复验。
-- 未对 0.3.1 重新实测各模型厂商的 AI 兼容性矩阵；可选 AI 解读默认关闭，
-  其可用性不构成本次预发行的已验收声明。
-- 未由独立第三方完成技术验收；签名保留为未完成项，撤回流程未演练。
-- 曲线 POLYGON path（ARC/CARC/C）及未知新焊盘形状当前按
-  UNSUPPORTED_NATIVE_VARIANT fail-closed 隔离，不声称已支持。
+随包复核范围与边界
+------------------
+- Python 回归、证据校验与真实 Chrome 相关测试随仓库 CI 运行；Windows x64 onedir
+  使用锁定 CPython 3.11.9 与固定构建依赖，随包核对两个 EXE 的 0.3.2 版本资源、
+  包内 SHA256SUMS.txt、_build_info.json 与 ZIP 内容。实际结果以对应提交的验证记录为准。
+- 有限规则检查是声明式测试 `no_new_findings` 等断言的执行层；检查范围以报告列出的
+  规则、断言、对象和覆盖状态为准。投板前仍应使用官方完整 DRC/DFM 并结合工艺审查。
+- 自动修复只覆盖文档列出的窄范围 safe 动作；任何设计变更仍应复核差异并保留备份。
+- 未代码签名：两个主 EXE 均为 NotSigned，无受信 RFC3161 时间戳；不把本地开发或
+  mock 结果当作公开受信发行签名或独立第三方验收。
+- 未声称已在全新、无开发环境的 Windows 10/11 虚拟机完成所有入口的端到端复验；
+  未对本版重新测量模型供应商矩阵，AI 解读默认关闭且不参与确定性判定。
 
 核心说明
 --------
 - 核心引擎离线确定性检查，不依赖大模型；可选 AI 解读默认关闭。
-- 本说明与本地测试记录仅供复核该 0.3.1 unsigned prerelease 候选，不表示通过独立验收或正式稳定版认证。
+- 本说明与验证记录仅供复核 0.3.2 unsigned prerelease，不表示正式稳定版认证。
