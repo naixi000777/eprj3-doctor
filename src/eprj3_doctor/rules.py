@@ -410,8 +410,8 @@ def _check_physical_connectivity(ir: dict[str, Any], cfg: dict[str, Any]) -> lis
     """E008：已布线且完整建模的同网铜导体物理接触图（保守 opt-in 子集）。
 
     仅对同一物理 PCB 内“≥2 铜焊盘且已有 LINE/ARC/VIA”的网络建图；零布线网络
-    留给 E007。任何同网络对象落在未建模/歧义形态（ARC、铜皮、非矩形/旋转/有孔
-    焊盘、非 NORMAL 或范围不明过孔、缺层等）时，该网络整体不判定：既不输出
+    留给 E007。任何同网络对象落在未建模/歧义形态（ARC、铜皮、多边形/旋转、
+    槽孔或层范围不明焊盘、非 NORMAL 或范围不明过孔、缺层等）时，该网络整体不判定：既不输出
     假阳性断路，也不计入已检查/通过。详细边界见 physical_connectivity.py 与
     coverage 的 scope_note/indeterminate_objects。
     """

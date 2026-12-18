@@ -4,8 +4,13 @@ The module is deliberately independent from the benchmark oracle.  It consumes
 only Doctor's IR and builds a same-net contact graph in millimetres.
 
 Supported copper geometry (the only objects admitted to the graph):
-- copper pads: plated, normal, unrotated (0/180 deg) RECT SMD pads on a known
-  outer layer, no hole/slot, no rounded corner, no offset, no special pad;
+- copper pads: plated, normal, axis-aligned (0/180 deg) RECT pads or true
+  ELLIPSE/OVAL pads without holes on a known outer layer, plus plated round-hole
+  through-hole pads with a Multi(12) span whose outer copper is RECT or
+  ELLIPSE/OVAL.  Round plated holes spanning all layers are modelled as solid
+  outer copper for same-net contact, like the existing through-via;
+- pad copper must have no slot, rounded RECT corner, material offset beyond the
+  contact tolerance, or special-pad structure;
 - LINE tracks on layer 1 (Top) or 2 (Bottom), positive finite width;
 - circular NORMAL through-vias with a known full Top-Bottom span, positive
   finite outer diameter.  The via is modelled as a solid disk of its outer
@@ -158,6 +163,129 @@ def _segment_rect_distance(
 
 
 # ---------------------------------------------------------------------------
+# Convex support mappings for true ellipses and contact tests against them.
+#
+# RECT/RECT, line/RECT, circle/circle and circle/line retain their closed-form
+# distance paths below.  ELLIPSE/OVAL copper has no equally simple parallel
+# offset formula, so its core is tested with 2-D GJK on exact analytic support
+# points.  Line width and via radius remain core margins; contact tolerance is
+# added to the same margin.  No polygon/polyline approximation of an ellipse
+# enters the result.
+
+
+def _core_support(node: dict[str, Any], dx: float, dy: float) -> tuple[float, float]:
+    """Support point of the zero-radius convex core, for direction (dx, dy)."""
+    kind = node["kind"]
+    if kind == "line":
+        a = (node["ax"], node["ay"])
+        b = (node["bx"], node["by"])
+        return a if a[0] * dx + a[1] * dy >= b[0] * dx + b[1] * dy else b
+    if kind == "via":
+        return node["cx"], node["cy"]
+    if node.get("shape_kind") == "ellipse":
+        rx, ry = node["rx"], node["ry"]
+        den = math.hypot(rx * dx, ry * dy)
+        if den <= 1e-18:
+            return node["cx"], node["cy"]
+        return node["cx"] + rx * rx * dx / den, node["cy"] + ry * ry * dy / den
+    # Axis-aligned rectangle core.
+    return (
+        node["cx"] + (node["hw"] if dx >= 0.0 else -node["hw"]),
+        node["cy"] + (node["hh"] if dy >= 0.0 else -node["hh"]),
+    )
+
+
+def _core_radius(node: dict[str, Any]) -> float:
+    kind = node["kind"]
+    if kind == "line":
+        return node["half_width"]
+    if kind == "via":
+        return node["r"]
+    return 0.0
+
+
+def _update_simplex(
+    simplex: list[tuple[float, float]], d: tuple[float, float]
+) -> tuple[bool, tuple[float, float]]:
+    """Reduce a 2-D GJK simplex and choose the next search direction."""
+    a = simplex[-1]
+    aox, aoy = -a[0], -a[1]
+    small = 1e-24
+    if len(simplex) == 2:
+        b = simplex[0]
+        abx, aby = b[0] - a[0], b[1] - a[1]
+        if abx * aox + aby * aoy > 0.0:
+            # (AB × AO) × AB: perpendicular to AB on the side of the origin.
+            d = (aox * (abx * abx + aby * aby) - abx * (aox * abx + aoy * aby),
+                 aoy * (abx * abx + aby * aby) - aby * (aox * abx + aoy * aby))
+            if d[0] * d[0] + d[1] * d[1] <= small:
+                return True, d  # origin lies on this simplex edge
+            return False, d
+        simplex[:] = [a]
+        if aox * aox + aoy * aoy <= small:
+            return True, (0.0, 0.0)
+        return False, (aox, aoy)
+
+    # Newest A is simplex[-1], older B=simplex[1], C=simplex[0].
+    b, c = simplex[1], simplex[0]
+    abx, aby = b[0] - a[0], b[1] - a[1]
+    acx, acy = c[0] - a[0], c[1] - a[1]
+    # Perpendiculars to AB (away from C) and AC (away from B).
+    abpx = abx * (acx * abx + acy * aby) - acx * (abx * abx + aby * aby)
+    abpy = aby * (acx * abx + acy * aby) - acy * (abx * abx + aby * aby)
+    acpx = acx * (abx * acx + aby * acy) - abx * (acx * acx + acy * acy)
+    acpy = acy * (abx * acx + aby * acy) - aby * (acx * acx + acy * acy)
+    if abpx * aox + abpy * aoy > 0.0:
+        simplex[:] = [b, a]
+        if abpx * abpx + abpy * abpy <= small:
+            return True, (0.0, 0.0)
+        return False, (abpx, abpy)
+    if acpx * aox + acpy * aoy > 0.0:
+        simplex[:] = [c, a]
+        if acpx * acpx + acpy * acpy <= small:
+            return True, (0.0, 0.0)
+        return False, (acpx, acpy)
+    return True, (0.0, 0.0)
+
+
+def _convex_contact(a: dict[str, Any], b: dict[str, Any], tol: float) -> bool:
+    """Return whether two convex copper cores are within radius sum + tolerance."""
+    margin = _core_radius(a) + _core_radius(b) + tol + _FLOAT_EPS
+
+    def support(dx: float, dy: float) -> tuple[float, float]:
+        norm = math.hypot(dx, dy)
+        if norm <= 1e-18:
+            dx, dy, norm = 1.0, 0.0, 1.0
+        ax, ay = _core_support(a, dx, dy)
+        bx, by = _core_support(b, -dx, -dy)
+        return ax - bx + margin * dx / norm, ay - by + margin * dy / norm
+
+    p = support(1.0, 0.0)
+    if p[0] * p[0] + p[1] * p[1] <= 1e-24:
+        return True
+    simplex = [p]
+    d = (-p[0], -p[1])
+    for _ in range(96):
+        p = support(d[0], d[1])
+        if p[0] * d[0] + p[1] * d[1] < -1e-12:
+            return False
+        # A repeated extreme point means the support plane did not advance:
+        # the origin is outside the Minkowski difference.
+        if any(math.hypot(p[0] - q[0], p[1] - q[1]) <= 1e-11 for q in simplex):
+            return False
+        simplex.append(p)
+        hit, d = _update_simplex(simplex, d)
+        if hit:
+            return True
+        if d[0] * d[0] + d[1] * d[1] <= 1e-24:
+            return True
+    # Smooth strictly-convex shapes converge well inside this budget.  If an
+    # extreme numerical case exhausts it, err toward contact so E008 does not
+    # publish an unproven open-circuit finding.
+    return True
+
+
+# ---------------------------------------------------------------------------
 # Conservative object modelling
 
 
@@ -194,11 +322,11 @@ def _model_pad(
     if not isinstance(pad, dict):
         return None, "invalid_pad_record", "焊盘记录不是对象，无法建模。"
     shape = pad.get("shape")
-    if shape != "RECT":
+    if shape not in ("RECT", "ELLIPSE", "OVAL"):
         return (
             None,
             "unsupported_pad_shape",
-            f"焊盘形状 {shape!r} 不在轴对齐 RECT 子集内（异形/圆形/椭圆/多边形/槽孔焊盘均不猜测几何）。",
+            f"焊盘形状 {shape!r} 不在轴对齐 RECT/ELLIPSE/OVAL 子集内（多边形或未知异形不猜测几何）。",
         )
     if pad.get("pad_type") != "NORMAL":
         return (
@@ -208,21 +336,6 @@ def _model_pad(
         )
     if pad.get("plated", True) is not True:
         return None, "unsupported_pad_plating", "焊盘非电镀，不能作为同网络铜导体。"
-    hole_w = _num(pad.get("hole_width_mm", 0.0))
-    hole_h = _num(pad.get("hole_height_mm", 0.0))
-    if hole_w is None or hole_h is None or hole_w < 0 or hole_h < 0:
-        return None, "unsupported_pad_hole", "焊盘孔尺寸缺失或非法，无法确认是无孔 SMD 焊盘。"
-    if hole_w > 0 or hole_h > 0:
-        return (
-            None,
-            "unsupported_pad_hole_or_slot",
-            "有孔/槽孔焊盘的内层连接与孔壁几何不在 E008 子集内。",
-        )
-    special = pad.get("special_pad_types")
-    if special is None:
-        special = pad.get("specialPad", [])
-    if special not in (None, [], ()):
-        return None, "unsupported_pad_variant", "焊盘带 specialPad 特殊结构，无法按简单铜矩形建模。"
 
     def _optional_zero(key: str) -> float | None:
         value = pad.get(key, 0.0)
@@ -233,15 +346,49 @@ def _model_pad(
             return None
         return parsed
 
+    hole_w = _num(pad.get("hole_width_mm", 0.0))
+    hole_h = _num(pad.get("hole_height_mm", 0.0))
+    if hole_w is None or hole_h is None or hole_w < 0 or hole_h < 0:
+        return None, "unsupported_pad_hole", "焊盘孔尺寸缺失或非法，无法确认无孔或圆形通孔几何。"
+    through_hole = hole_w > 0 or hole_h > 0
+    if through_hole:
+        hole_type = pad.get("hole_type")
+        if not isinstance(hole_type, str) or hole_type.strip().upper() != "ROUND":
+            return (
+                None,
+                "unsupported_pad_hole_or_slot",
+                f"焊盘 hole_type={hole_type!r} 不是圆形 ROUND 通孔；槽孔及未知孔形不在 E008 子集内。",
+            )
+        if hole_w <= 0 or hole_h <= 0 or abs(hole_w - hole_h) > tol + _FLOAT_EPS:
+            return (
+                None,
+                "unsupported_pad_hole_or_slot",
+                "通孔宽高不是正有限且相等的圆孔，无法按圆形贯通孔建模。",
+            )
+        hole_corner = _optional_zero("hole_corner_radius_mm")
+        if hole_corner is None or abs(hole_corner) > tol + _FLOAT_EPS:
+            return (
+                None,
+                "unsupported_pad_hole_or_slot",
+                "通孔带非法或非零的孔角结构，圆形贯通模型未覆盖。",
+            )
+    if hole_w < 0 or hole_h < 0:
+        return None, "unsupported_pad_hole", "焊盘孔尺寸为负。"
+    special = pad.get("special_pad_types")
+    if special is None:
+        special = pad.get("specialPad", [])
+    if special not in (None, [], ()):
+        return None, "unsupported_pad_variant", "焊盘带 specialPad 特殊结构，无法按简单铜形建模。"
+
     corner_radius = _optional_zero("corner_radius_mm")
     offset_x = _optional_zero("pad_offset_x_mm")
     offset_y = _optional_zero("pad_offset_y_mm")
     if corner_radius is None or offset_x is None or offset_y is None:
-        return None, "unsupported_pad_variant", "焊盘圆角/偏移字段非法，无法确认严格矩形铜形。"
+        return None, "unsupported_pad_variant", "焊盘圆角/偏移字段非法，无法确认完整铜形。"
     if corner_radius > _FLOAT_EPS:
-        return None, "unsupported_pad_variant", "圆角 RECT 焊盘不等价于轴对齐矩形。"
+        return None, "unsupported_pad_variant", "带非零圆角的焊盘不在轴对齐 RECT/ELLIPSE/OVAL 铜形子集内。"
     # 原生工程有 0.000025–0.000127 mm 量级的浮点 padOffset 噪声；不超过
-    # 本规则声明的接触容差时，按居中矩形建模的误差已被容差吸收。
+    # 本规则声明的接触容差时，按居中铜形建模的误差已被容差吸收。
     if abs(offset_x) > tol + _FLOAT_EPS or abs(offset_y) > tol + _FLOAT_EPS:
         return (
             None,
@@ -265,7 +412,22 @@ def _model_pad(
 
     layer_id = _layer(pad.get("layer_id"))
     source = pad.get("source")
-    if source == "footprint_instance":
+    if through_hole:
+        if layer_id != 12:
+            return (
+                None,
+                "unsupported_pad_layer",
+                f"圆形通孔焊盘 layer_id={layer_id!r} 不是 Multi(12)，贯通范围不明确。",
+            )
+        if source == "footprint_instance":
+            comp = comp_by_id.get(str(pad.get("component_id")))
+            comp_layer = _layer((comp or {}).get("layer_id"))
+            if comp is None or comp_layer not in (1, 2):
+                return None, "unsupported_pad_layer", "封装实例的父器件缺失或层未知，无法确认通孔所在外层。"
+        elif source not in (None, "standalone"):
+            return None, "unsupported_pad_layer", f"焊盘来源 {source!r} 的通孔层映射未建模。"
+        layers = frozenset((1, 2))
+    elif source == "footprint_instance":
         comp = comp_by_id.get(str(pad.get("component_id")))
         comp_layer = _layer((comp or {}).get("layer_id"))
         if comp is None or comp_layer != 1 or layer_id != 1:
@@ -274,7 +436,7 @@ def _model_pad(
                 "unsupported_pad_layer",
                 "封装实例的父器件/焊盘层信息缺失或非已知顶层，无法确认实际导电层。",
             )
-        layer = 1
+        layers = frozenset((1,))
     elif source in (None, "standalone"):
         if layer_id not in (1, 2):
             return (
@@ -282,7 +444,7 @@ def _model_pad(
                 "unsupported_pad_layer",
                 f"独立焊盘 layer_id={layer_id!r} 不是已建模的 Top(1)/Bottom(2) 外层。",
             )
-        layer = layer_id
+        layers = frozenset((layer_id,))
     else:
         return None, "unsupported_pad_layer", f"焊盘来源 {source!r} 的层映射未建模。"
 
@@ -295,20 +457,35 @@ def _model_pad(
         or cx is None or cy is None
     ):
         return None, "invalid_pad_geometry", "焊盘宽度/高度/中心坐标缺失、非有限或不大于零。"
-    return (
-        {
-            "kind": "pad",
-            "id": str(pad.get("id")),
-            "layers": frozenset((layer,)),
-            "cx": cx,
-            "cy": cy,
-            "hw": width / 2.0,
-            "hh": height / 2.0,
-            "obj": pad,
-        },
-        None,
-        None,
-    )
+    if through_hole:
+        # A round plated hole inside the pad is omitted from same-net contact,
+        # matching the solid-disk through-via convention: a trace or another
+        # pad reaching a normal annulus crosses outer copper.  Outer geometry
+        # must nevertheless contain the complete drill circle.
+        radius = hole_w / 2.0
+        if shape == "RECT":
+            fits = radius < width / 2.0 - _FLOAT_EPS and radius < height / 2.0 - _FLOAT_EPS
+        else:
+            fits = radius < min(width, height) / 2.0 - _FLOAT_EPS
+        if not fits:
+            return None, "invalid_pad_hole_geometry", "圆形钻孔未完整落在焊盘外铜形内部。"
+
+    node: dict[str, Any] = {
+        "kind": "pad",
+        "id": str(pad.get("id")),
+        "layers": layers,
+        "cx": cx,
+        "cy": cy,
+        "obj": pad,
+    }
+    if shape == "RECT":
+        node.update({"shape_kind": "rect", "hw": width / 2.0, "hh": height / 2.0})
+    else:
+        # Native sized ELLIPSE/OVAL pads are modeled as axis-aligned elliptical
+        # copper.  Equal width/height is the circular special case used by the
+        # real through-hole headers; unequal axes need the GJK contact path.
+        node.update({"shape_kind": "ellipse", "rx": width / 2.0, "ry": height / 2.0})
+    return node, None, None
 
 
 def _model_track(
@@ -411,6 +588,8 @@ def _model_track(
 def _nodes_touch(a: dict[str, Any], b: dict[str, Any], tol: float) -> bool:
     if a["layers"].isdisjoint(b["layers"]):
         return False
+    if a.get("shape_kind") == "ellipse" or b.get("shape_kind") == "ellipse":
+        return _convex_contact(a, b, tol)
     ka, kb = a["kind"], b["kind"]
     if ka == "pad" and kb == "pad":
         dx = max(abs(a["cx"] - b["cx"]) - a["hw"] - b["hw"], 0.0)

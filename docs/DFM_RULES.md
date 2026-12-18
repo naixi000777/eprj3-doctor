@@ -33,11 +33,11 @@
 ## 0b. E008 物理铜连通性（physical_connectivity，保守已布线子集）
 
 - **候选**：同一 PCB、同一去首尾空格网络，有至少两个电镀非 HOLE 铜焊盘，并已有该网的 `LINE`/`ARC`/`VIA`。零布线多焊盘网络留给 E007，两规则不重复报。
-- **支持几何**：层 1/2 上轴对齐（旋转等效 0°/180°）、无孔、无圆角、无特殊结构且偏移不超过接触容差的 `RECT` SMD 焊盘；层 1/2 的 `LINE`，正有限线宽；`via_type=NORMAL`、圆形、贯通 Top–Bottom、范围明确的通孔，以过孔外径实心圆盘参与接触。所有坐标、线宽、半径、距离统一为 mm；铜形边界距离 ≤ `contact_tolerance_mm`（默认 0.001 mm）视为接触。
-- **图与 finding**：节点为上述同网铜对象，边为层集合相交且实际铜形接触；并查集覆盖线–线、线–孔、孔–孔、线–焊盘、孔–焊盘、焊盘–焊盘。所有焊盘未合为一个连通分量时逐网报一条 `error`（`rule_key=physical_connectivity`, `issue=open_circuit`）。`extra` 给出网络、分量数、各自焊盘 ID/位号/坐标/原生位置和代表铜对象（kind/id/file/line）、容差与 PCB 作用域；定位首个焊盘。即使全部焊盘相连，只要另有孤立同网铜岛也计为多个分量。
-- **保守不可判定**：候选网只要含有未完整建模的同网对象，整网不建图、不发 finding、不计入已检查。包括 `ARC`；铜皮/`POLY`/`POUR`/`FILL`/`REGION`/`POURED` 等其它带网铜记录；旋转、有孔/槽孔、圆角、偏移超容差、非 RECT、特殊焊盘；非圆形或盲埋/范围不明过孔；内层 LINE 或缺层记录。解析器遍历顶层活跃记录，以 `LINE/ARC/VIA/PAD/PAD_NET/NET/COMPONENT` 为已处理白名单，其余任何带非空 `netName` 的记录进入 `unmodeled_copper`，未知新铜类型同样保守披露。
+- **支持几何**：层 1/2 上轴对齐（旋转等效 0°/180°）、无孔、无圆角、无特殊结构且偏移不超过接触容差的 `RECT`、`ELLIPSE`、`OVAL` SMD 焊盘，`ELLIPSE`/`OVAL` 按轴对齐椭圆铜形参与接触；电镀、`pad_type=NORMAL`、`layer_id=Multi(12)`、圆形 `ROUND` 钻孔且孔径宽高相等、外铜为上述轴对齐 `RECT`/`ELLIPSE`/`OVAL` 的通孔焊盘，以完整外铜实心轮廓参与同网接触，孔壁不单独扣除（与既有贯通 VIA 同口径），钻孔须完整落在铜形内部且父封装层已知；层 1/2 的 `LINE`，正有限线宽；`via_type=NORMAL`、圆形、贯通 Top–Bottom、范围明确的过孔，以过孔外径实心圆盘参与接触。所有坐标、线宽、半径、距离统一为 mm；铜形边界距离 ≤ `contact_tolerance_mm`（默认 0.001 mm）视为接触。椭圆相关组合用精确解析支撑映射的二维凸接触判定，不用多边形折线近似椭圆。
+- **图与 finding**：节点为上述同网铜对象，边为层集合相交且实际铜形接触；并查集覆盖线–线、线–孔、孔–孔、线–焊盘、孔–焊盘、焊盘–焊盘。通孔焊盘同时接到 Top/Bottom 层；同网圆形通孔按外铜轮廓与这些层的线、过孔、其它焊盘求接触。所有焊盘未合为一个连通分量时逐网报一条 `error`（`rule_key=physical_connectivity`, `issue=open_circuit`）。`extra` 给出网络、分量数、各自焊盘 ID/位号/坐标/原生位置和代表铜对象（kind/id/file/line）、容差与 PCB 作用域；定位首个焊盘。即使全部焊盘相连，只要另有孤立同网铜岛也计为多个分量。
+- **保守不可判定**：候选网只要含有未完整建模的同网对象，整网不建图、不发 finding、不计入已检查。包括 `ARC`；铜皮/`POLY`/`POUR`/`FILL`/`REGION`/`POURED` 等其它带网铜记录；旋转、多边形/未知异形、槽孔或非圆孔、宽高不等的圆孔、层范围非 Multi(12) 或父层不明的有孔焊盘、圆角、偏移超容差、特殊焊盘；非圆形或盲埋/范围不明过孔；内层 LINE 或缺层记录。解析器遍历顶层活跃记录，以 `LINE/ARC/VIA/PAD/PAD_NET/NET/COMPONENT` 为已处理白名单，其余任何带非空 `netName` 的记录进入 `unmodeled_copper`，未知新铜类型同样保守披露。
 - **覆盖**：仅完整候选时 `executed`、`objects_checked` 为完整建图的 `(PCB, 网络)` 数；只有不可判定候选时 `na`，仍列出 `indeterminate_objects`、`indeterminate_count` 与 `scope_complete=false`；完整和不可判定混合时 `executed`，只计完整候选并同时披露不可判定对象。默认关闭为 `disabled`。E007 关闭时，E008 的 `scope_note` 明示零布线网络不在其范围。
-- **实测**：真实公开四层 EMC 板上完整建图 6 个信号网；`GND`、`VCC3V3` 的同网 `POUR` 进入不可判定。对冻结的 30 个 AI 落盘交付回放，E008 独立报出 3 个物理断路，与独立 oracle 名单 3/3 相同，20 个守约解无新增 finding。见 [AI 改版报告](../benchmarks/ai-redesign-case2/README.md) 和 [真正布线好板样例](../examples/routed-emc-good/README.md)。
+- **实测**：真实公开四层 EMC 板上完整建图 6 个信号网；`GND`、`VCC3V3` 的同网 `POUR` 进入不可判定。对冻结的 case2 30 个 AI 落盘交付回放，E008 独立报出 3 个物理断路，与独立 oracle 名单 3/3 相同，20 个守约解无新增 finding。对 case3 的 30 个落盘交付回放，几何修补后每轮完整建图 20 个网络并披露 25 个不可判定对象，E008 报出 3 轮 9 条断路（GLM r04/r10 各四网、Kimi r04 IO13），逐项匹配 oracle 9/9，20 个守约解零新增 E008 finding；v0.4.0 已发布包仍是修补前字节，原批 8 网/0 E008 finding 的回执不改写。见 [case2 报告](../benchmarks/ai-redesign-case2/README.md)、[case3 报告](../benchmarks/ai-redesign-case3/README.md) 和[真正布线好板样例](../examples/routed-emc-good/README.md)。
 - **边界**：E008 只判定声明支持的铜对象图；它只找同网断路，不做异网间距/短路检查（E006 另有其有限范围），也不覆盖制造孔铜、网络内部器件连接或完整 DRC。
 
 ---

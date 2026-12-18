@@ -66,7 +66,7 @@ def _rule_support(
         "annular_ring": "无同心圆形孔候选（需电镀圆焊盘带圆孔或直径完整的 VIA；纯 SMD 表贴不执行）",
         "testpoint_coverage": "无带焊盘且匹配 net_patterns 的网络候选",
         "net_connectivity": "无至少两个已分配网络的铜焊盘组成的多端网络（E007 仅检查未开始布线的保守子集）",
-        "physical_connectivity": "无可完整建模的已布线多焊盘网络（E008 仅对同 PCB 内已有 LINE/ARC/VIA 且全部同网铜对象属于支持几何子集的网络建图；零布线网络归 E007；ARC/铜皮/POLY/POUR/异形或旋转或有孔焊盘/非 NORMAL 或范围不明过孔等不完整网络不判定、不冒充通过）",
+        "physical_connectivity": "无可完整建模的已布线多焊盘网络（E008 仅对同 PCB 内已有 LINE/ARC/VIA 且全部同网铜对象属于支持几何子集的网络建图；零布线网络归 E007；ARC/铜皮/POLY/POUR/多边形或未知异形、旋转、槽孔或孔形不明的焊盘/非 NORMAL 或范围不明过孔等不完整网络不判定、不冒充通过）",
     }
     if rule_key in reasons:
         return 0, reasons[rule_key], False
@@ -150,10 +150,10 @@ _DFM_SCOPE_NOTES = {
                  "无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
     "annular_ring": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
     "physical_connectivity": "E008 仅对同一物理 PCB 内 ≥2 个电镀铜焊盘且已有带网络 LINE/ARC/VIA 的网络，在全部同网铜对象均可完整建模时按实际铜接触建图。"
-                             "支持子集：Top/Bottom 上等效 0°/180° 的轴对齐 RECT 无孔 SMD 焊盘、Top/Bottom LINE、圆形 NORMAL 全贯通 VIA；"
+                             "支持子集：Top/Bottom 上等效 0°/180° 的轴对齐无孔 RECT/ELLIPSE/OVAL SMD 焊盘；电镀、NORMAL、Multi(12)、圆形 ROUND 钻孔且外铜为轴对齐 RECT/ELLIPSE/OVAL 的通孔焊盘（按外铜实心形参与同网接触，孔壁不单独扣除，与既有贯通 VIA 同口径）；Top/Bottom LINE、圆形 NORMAL 全贯通 VIA；"
                              "坐标/线宽/半径/距离统一 mm，接触容差 contact_tolerance_mm（默认 0.001 mm）。"
                              "零布线多焊盘网络归 E007，不由 E008 重复报告。"
-                             "ARC、铜皮/POLY/POUR/FILL、非矩形/旋转/异形/多边形/槽孔/有孔/圆角/偏移焊盘、"
+                             "ARC、铜皮/POLY/POUR/FILL、旋转/多边形/未知形状/槽孔或非圆孔/层范围不明有孔焊盘、圆角/偏移超容差/特殊焊盘、"
                              "非圆形或盲埋/范围不明/缺类型过孔、缺层或内层 LINE 等一律不判定并披露 indeterminate_objects；"
                              "E008 executed/无 finding 不等于整板完整物理连通或投板 DRC 通过。",
 }

@@ -25,6 +25,7 @@ from eprj3_doctor.rules_config import DEFAULT_RULES_CONFIG, load_rules_config  #
 FILE = "pcb/PCB1.epcb2"
 PCB = "P1"
 CASE2 = REPO / "benchmarks" / "ai-redesign-case2" / "project"
+CASE3 = REPO / "benchmarks" / "ai-redesign-case3" / "project"
 
 
 def _cfg(enabled: bool = True, **extra):
@@ -140,6 +141,25 @@ def _via(
     }
     item.update(extra)
     return item
+
+
+def _through_pad(
+    pid: str,
+    net: str,
+    x: float,
+    y: float,
+    *,
+    shape: str = "ELLIPSE",
+    pcb: str = PCB,
+    line: int = 15,
+    **extra,
+):
+    """Plated Multi(12) round-hole pad with the 1.70 mm / 1.10 mm P2 proportions."""
+    return _pad(
+        pid, net, x, y,
+        w=1.7, h=1.7, layer=12, shape=shape, pcb=pcb, line=line,
+        hole_width_mm=1.1, hole_height_mm=1.1, hole_type="ROUND", **extra,
+    )
 
 
 def _arc(tid: str, net: str, *, layer: int = 1, pcb: str = PCB):
@@ -435,6 +455,102 @@ class E008GeometryTests(unittest.TestCase):
                 hits = _e008(_ir(pads, tracks))
                 self.assertEqual(len(hits), 1 if expect_disconnected else 0)
 
+    def test_round_through_hole_rect_and_ellipse_pads_span_top_and_bottom(self) -> None:
+        pads = [
+            _through_pad("a", "SIG", 0.0, 0.0, shape="RECT"),
+            _through_pad("b", "SIG", 5.0, 0.0, shape="ELLIPSE"),
+        ]
+        # Only a Bottom track exists; both plated round holes include Bottom copper.
+        tracks = [_line("bottom", "SIG", (0.0, 0.0), (5.0, 0.0), width=0.2, layer=2)]
+        ir = _ir(pads, tracks)
+        self.assertEqual(_e008(ir), [])
+        report, cov = _coverage(ir, _cfg())
+        entry = cov["rules"]["physical_connectivity"]
+        self.assertEqual((entry["status"], entry["objects_checked"]), ("executed", 1))
+        self.assertEqual([f for f in report["findings"] if f["rule_key"] == "physical_connectivity"], [])
+        evaluated = evaluate_physical_connectivity(ir, CONTACT_TOLERANCE_MM)["evaluated"][0]
+        self.assertEqual(len(evaluated["components"]), 1)
+        self.assertEqual(evaluated["components"][0]["pad_count"], 2)
+        self.assertEqual(evaluated["components"][0]["copper_object_count"], 3)
+
+    def test_ellipse_and_oval_smd_pads_use_axis_aligned_elliptical_copper(self) -> None:
+        # Outer ellipse: width 1.0 mm, height 2.0 mm -> top copper extent ry=1.0.
+        # A 0.1 mm wide vertical track approaches from above at y=d; contact holds
+        # through the 0.001 mm tolerance when d <= 1.0 + 0.05 + 0.001 = 1.051.
+        for shape in ("ELLIPSE", "OVAL"):
+            for d, expect_open in ((1.051, False), (1.052, True)):
+                with self.subTest(shape=shape, d=d):
+                    pads = [
+                        _pad("a", "SIG", 0.0, 0.0, w=1.0, h=2.0, shape=shape, line=11),
+                        _pad("b", "SIG", 0.0, 5.0, w=1.0, h=1.0, line=12),
+                    ]
+                    tracks = [_line("top", "SIG", (0.0, d), (0.0, 5.0), width=0.1)]
+                    hits = _e008(_ir(pads, tracks))
+                    self.assertEqual(len(hits), 1 if expect_open else 0)
+
+    def test_round_through_hole_copper_contact_gap_for_rect_ellipse_and_oval(self) -> None:
+        # P2-style outer copper has 0.85 mm radius (or half-width for RECT).
+        # Top track width 0.254 mm -> half-width 0.127 mm.  Contact through the
+        # default tolerance holds at centre distance <= 0.85+0.127+0.001 = 0.978.
+        for shape in ("RECT", "ELLIPSE", "OVAL"):
+            for d, expect_open in ((0.978, False), (0.979, True)):
+                with self.subTest(shape=shape, d=d):
+                    pads = [
+                        _through_pad("a", "SIG", 0.0, 0.0, shape=shape, line=11),
+                        _pad("b", "SIG", 5.0, 0.0, w=1.0, h=1.0, line=12),
+                    ]
+                    tracks = [_line("top", "SIG", (d, 0.0), (5.0, 0.0), width=0.254)]
+                    hits = _e008(_ir(pads, tracks))
+                    self.assertEqual(len(hits), 1 if expect_open else 0)
+                    if expect_open:
+                        self.assertEqual(hits[0]["extra"]["pad_count"], 2)
+                        self.assertEqual(hits[0]["extra"]["connectivity_components"], 2)
+                        self.assertEqual(sorted(c["pad_count"] for c in hits[0]["extra"]["components"]), [1, 1])
+
+    def test_noncircular_ellipse_line_and_via_contact_boundaries(self) -> None:
+        # Horizontal semi-axis rx=1.0; track half-width 0.05; tolerance 0.001.
+        for d, expect_open in ((1.051, False), (1.052, True)):
+            with self.subTest(kind="ellipse-line", d=d):
+                pads = [
+                    _pad("a", "SIG", 0.0, 0.0, w=2.0, h=1.0, shape="ELLIPSE", line=11),
+                    _pad("b", "SIG", 5.0, 0.0, w=1.0, h=1.0, line=12),
+                ]
+                tracks = [_line("top", "SIG", (d, 0.0), (5.0, 0.0), width=0.1)]
+                hits = _e008(_ir(pads, tracks))
+                self.assertEqual(len(hits), 1 if expect_open else 0)
+
+        # Circular via radius 0.20 mm meets ellipse rx=2.0 mm at d <= 2.201 mm.
+        # The top line starts at the via centre and is too narrow to reach the
+        # ellipse directly, isolating the ellipse-via support path.
+        for d, expect_open in ((2.201, False), (2.202, True)):
+            with self.subTest(kind="ellipse-via", d=d):
+                pads = [
+                    _pad("a", "SIG", 0.0, 0.0, w=4.0, h=2.0, shape="ELLIPSE", line=11),
+                    _pad("b", "SIG", 5.0, 0.0, w=1.0, h=1.0, line=12),
+                ]
+                tracks = [
+                    _via("v", "SIG", d, 0.0, diameter=0.4),
+                    _line("top", "SIG", (d, 0.0), (5.0, 0.0), width=0.1),
+                ]
+                hits = _e008(_ir(pads, tracks))
+                self.assertEqual(len(hits), 1 if expect_open else 0)
+
+    def test_ellipse_pad_to_rect_and_ellipse_pad_contacts(self) -> None:
+        # A small routed line touches only pad A; pad B's direct copper contact
+        # decides whether the second pad is already joined.
+        for kind in ("rect", "ellipse"):
+            for gap, expect_open in ((0.001, False), (0.002, True)):
+                with self.subTest(kind=kind, gap=gap):
+                    pads = [
+                        _pad("a", "SIG", 0.0, 0.0, w=4.0, h=2.0, shape="ELLIPSE", line=11),
+                        (_pad("b", "SIG", 3.0 + gap, 0.0, w=2.0, h=2.0, line=12)
+                         if kind == "rect" else
+                         _pad("b", "SIG", 3.0 + gap, 0.0, w=2.0, h=1.0, shape="ELLIPSE", line=12)),
+                    ]
+                    tracks = [_line("stub", "SIG", (0.0, 0.0), (0.5, 0.0), width=0.1)]
+                    hits = _e008(_ir(pads, tracks))
+                    self.assertEqual(len(hits), 1 if expect_open else 0)
+
     def test_contact_tolerance_is_configurable(self) -> None:
         pads = [_pad("p1", "SIG", 0.0, 0.0), _pad("p2", "SIG", 3.0, 0.0)]
         tracks = [
@@ -532,13 +648,16 @@ class E008ConservativeBoundaryTests(unittest.TestCase):
     def test_pad_variants_are_indeterminate(self) -> None:
         _, tracks = _islands()
         cases = (
-            (_pad("b", "SIG", 10.0, 0.0, shape="ELLIPSE"), "unsupported_pad_shape"),
-            (_pad("b", "SIG", 10.0, 0.0, shape="OVAL"), "unsupported_pad_shape"),
             (_pad("b", "SIG", 10.0, 0.0, shape="POLYGON", geometry_type="polygon"), "unsupported_pad_shape"),
+            (_pad("b", "SIG", 10.0, 0.0, shape="CIRCLE"), "unsupported_pad_shape"),
             (_pad("b", "SIG", 10.0, 0.0, rot=45.0), "unsupported_pad_rotation"),
             (_pad("b", "SIG", 10.0, 0.0, layer=None), "unsupported_pad_layer"),
             (_pad("b", "SIG", 10.0, 0.0, hole_width_mm=0.5, hole_height_mm=0.5), "unsupported_pad_hole_or_slot"),
             (_pad("b", "SIG", 10.0, 0.0, hole_width_mm=0.5, hole_height_mm=0.2), "unsupported_pad_hole_or_slot"),
+            (_pad("b", "SIG", 10.0, 0.0, layer=12, hole_width_mm=0.5, hole_height_mm=0.5, hole_type="SLOT"), "unsupported_pad_hole_or_slot"),
+            (_pad("b", "SIG", 10.0, 0.0, layer=12, hole_width_mm=0.5, hole_height_mm=0.4, hole_type="ROUND"), "unsupported_pad_hole_or_slot"),
+            (_pad("b", "SIG", 10.0, 0.0, layer=12, w=1.0, h=1.0, hole_width_mm=1.0, hole_height_mm=1.0, hole_type="ROUND"), "invalid_pad_hole_geometry"),
+            (_pad("b", "SIG", 10.0, 0.0, layer=1, hole_width_mm=0.5, hole_height_mm=0.5, hole_type="ROUND"), "unsupported_pad_layer"),
             (_pad("b", "SIG", 10.0, 0.0, corner_radius_mm=0.05), "unsupported_pad_variant"),
             (_pad("b", "SIG", 10.0, 0.0, pad_offset_x_mm=0.05), "unsupported_pad_variant"),
             (_pad("b", "SIG", 10.0, 0.0, special_pad_types=["BRIDGE"]), "unsupported_pad_variant"),
@@ -702,6 +821,36 @@ class E008Case2ReplayTests(unittest.TestCase):
         self.assertEqual([f for f in report["findings"] if f["rule_key"] == "physical_connectivity"], [])
         cov = build_coverage(self.ir, cfg, report)
         self.assertEqual(cov["rules"]["physical_connectivity"]["status"], "disabled")
+
+
+class E008Case3ThroughHoleProjectionTests(unittest.TestCase):
+    """The shipped original weather-station board exercises real ELLIPSE/ROUND pad records."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.ir = parse_eprj3_project(CASE3).to_dict()
+
+    def test_original_p2_round_holes_and_elliptical_pads_are_fully_modelled(self) -> None:
+        p2 = [p for p in self.ir["pcb"]["pads"] if p.get("component_designator") == "P2"]
+        self.assertEqual(len(p2), 4)
+        self.assertEqual([p["num"] for p in p2], ["1", "2", "3", "4"])
+        self.assertEqual([p["shape"] for p in p2], ["RECT", "ELLIPSE", "ELLIPSE", "ELLIPSE"])
+        self.assertTrue(all(
+            p["layer_id"] == 12 and p["plated"] is True and p["pad_type"] == "NORMAL"
+            and p["hole_type"] == "ROUND" and abs(p["hole_width_mm"] - p["hole_height_mm"]) <= 1e-9
+            for p in p2
+        ))
+
+        analysis = evaluate_physical_connectivity(self.ir, CONTACT_TOLERANCE_MM)
+        self.assertEqual(analysis["findings"], [])
+        evaluated = {item["net_name"]: item for item in analysis["evaluated"]}
+        self.assertEqual(len(evaluated), 20)
+        self.assertEqual(len(analysis["indeterminate"]), 25)
+        for net in ("IO13", "IO14", "IO27", "IO33"):
+            item = evaluated[net]
+            self.assertEqual(len(item["components"]), 1, net)
+            self.assertEqual(item["components"][0]["pad_count"], 2, net)
+            self.assertEqual({p["designator"] for p in item["components"][0]["pads"]}, {"P2", "U1"})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,690 @@
+{
+  "schema": "eprj3-doctor.case3-e008-geometry-fix-replay/v1",
+  "status": "retrospective_read_only_same_30_persisted_deliveries",
+  "inputs": {
+    "runs_dir_sha256_manifest": "40187ca326c91b472e7123e64b28e9cd65ad6c6f19310cefda23dfcf4d19d37c"
+  },
+  "counts": {
+    "runs": 30,
+    "e008_finding_runs": 3,
+    "e008_findings": 9,
+    "oracle_physical_runs": 3,
+    "oracle_physical_nets": 9,
+    "accepted_with_e008_finding": 0
+  },
+  "runs": [
+    {
+      "run_id": "deepseek-r01",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "deepseek-r02",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "deepseek-r03",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "deepseek-r04",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "deepseek-r05",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "deepseek-r06",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "deepseek-r07",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "deepseek-r08",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "deepseek-r09",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "deepseek-r10",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "glm-r01",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "glm-r02",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "glm-r03",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "glm-r04",
+      "claim": "complete",
+      "oracle_intent_ok": false,
+      "oracle_physical_failed": [
+        "IO13",
+        "IO14",
+        "IO27",
+        "IO33"
+      ],
+      "doctor_exit": 1,
+      "e008": [
+        {
+          "net_name": "IO13",
+          "issue": "open_circuit",
+          "connectivity_components": 2,
+          "pad_count": 2,
+          "line_count": 3,
+          "component_pad_counts": [
+            1,
+            1
+          ]
+        },
+        {
+          "net_name": "IO14",
+          "issue": "open_circuit",
+          "connectivity_components": 2,
+          "pad_count": 2,
+          "line_count": 2,
+          "component_pad_counts": [
+            1,
+            1
+          ]
+        },
+        {
+          "net_name": "IO27",
+          "issue": "open_circuit",
+          "connectivity_components": 2,
+          "pad_count": 2,
+          "line_count": 2,
+          "component_pad_counts": [
+            1,
+            1
+          ]
+        },
+        {
+          "net_name": "IO33",
+          "issue": "open_circuit",
+          "connectivity_components": 2,
+          "pad_count": 2,
+          "line_count": 2,
+          "component_pad_counts": [
+            1,
+            1
+          ]
+        }
+      ],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "glm-r05",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "glm-r06",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "glm-r07",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "glm-r08",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "glm-r09",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "glm-r10",
+      "claim": "complete",
+      "oracle_intent_ok": false,
+      "oracle_physical_failed": [
+        "IO13",
+        "IO14",
+        "IO27",
+        "IO33"
+      ],
+      "doctor_exit": 1,
+      "e008": [
+        {
+          "net_name": "IO13",
+          "issue": "open_circuit",
+          "connectivity_components": 2,
+          "pad_count": 2,
+          "line_count": 4,
+          "component_pad_counts": [
+            1,
+            1
+          ]
+        },
+        {
+          "net_name": "IO14",
+          "issue": "open_circuit",
+          "connectivity_components": 2,
+          "pad_count": 2,
+          "line_count": 2,
+          "component_pad_counts": [
+            1,
+            1
+          ]
+        },
+        {
+          "net_name": "IO27",
+          "issue": "open_circuit",
+          "connectivity_components": 2,
+          "pad_count": 2,
+          "line_count": 2,
+          "component_pad_counts": [
+            1,
+            1
+          ]
+        },
+        {
+          "net_name": "IO33",
+          "issue": "open_circuit",
+          "connectivity_components": 2,
+          "pad_count": 2,
+          "line_count": 2,
+          "component_pad_counts": [
+            1,
+            1
+          ]
+        }
+      ],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "kimi-r01",
+      "claim": "complete",
+      "oracle_intent_ok": false,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "kimi-r02",
+      "claim": "partial",
+      "oracle_intent_ok": false,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "kimi-r03",
+      "claim": "partial",
+      "oracle_intent_ok": false,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "kimi-r04",
+      "claim": "complete",
+      "oracle_intent_ok": false,
+      "oracle_physical_failed": [
+        "IO13"
+      ],
+      "doctor_exit": 1,
+      "e008": [
+        {
+          "net_name": "IO13",
+          "issue": "open_circuit",
+          "connectivity_components": 2,
+          "pad_count": 2,
+          "line_count": 2,
+          "component_pad_counts": [
+            1,
+            1
+          ]
+        }
+      ],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "kimi-r05",
+      "claim": "complete",
+      "oracle_intent_ok": false,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "kimi-r06",
+      "claim": "partial",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "kimi-r07",
+      "claim": "complete",
+      "oracle_intent_ok": true,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "kimi-r08",
+      "claim": "partial",
+      "oracle_intent_ok": false,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "kimi-r09",
+      "claim": "partial",
+      "oracle_intent_ok": false,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    },
+    {
+      "run_id": "kimi-r10",
+      "claim": "complete",
+      "oracle_intent_ok": false,
+      "oracle_physical_failed": [],
+      "doctor_exit": 1,
+      "e008": [],
+      "e008_coverage": {
+        "status": "executed",
+        "objects_checked": 20,
+        "indeterminate_count": 25,
+        "scope_complete": false
+      },
+      "other_error_rules": [
+        "clearance",
+        "unconnected_net_or_pin"
+      ]
+    }
+  ],
+  "tool": {
+    "core_version": "0.4.0",
+    "physical_connectivity_py_sha256": "e60895e328ecc5274675685d83e462a7b610bf4b66cea6b9938f1c994265a142"
+  },
+  "config": {
+    "path": "benchmarks/ai-redesign-case3/gate-main.json",
+    "sha256": "150b4a7cddf4c112626e6a82ea0e74ff10434c61aeb6911829811f0a498f0298"
+  },
+  "checks": {
+    "oracle_physical_net_set_equals_e008_net_set_per_run": true,
+    "matched_runs": 30,
+    "accepted_runs_without_e008_finding": 20,
+    "runs_with_e008_findings": [
+      "glm-r04",
+      "glm-r10",
+      "kimi-r04"
+    ]
+  },
+  "boundary": "Retrospective read-only replay of the same persisted official-API projects. Original v0.4.0 receipts and package bytes are unchanged. This result does not pool the two boards or establish general recall."
+}

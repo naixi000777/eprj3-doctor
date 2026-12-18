@@ -1,6 +1,8 @@
 # 第二块公开已布线板：ESP32 天气站 P2 右移与四路 GPIO 重布线
 
 > 2026-12-18/19（Asia/Shanghai）实跑。与 case2 不同的公开 MIT 原生已布线板、不同的机械对位任务；3 个模型各 10 次，共 **30 次有效回答、30 次真实模型合同解析、官方 CLI 落盘与独立复测**。本题的冻结题面、门禁和参考解见 [PROTOCOL.json](PROTOCOL.json)、[prompt.txt](prompt.txt)；机读全套结果见 [results/summary.json](results/summary.json)。
+>
+> **发布后修补补记（2026-12-19）：** 本页主表、逐轮回执与 `results/summary.json` 冻结记录 v0.4.0 原批实跑（Doctor 抓到悄悄改坏 4/6，GLM r04/r10 被放行）。主分支已修补 E008 的通孔与椭圆焊盘覆盖，对同一批落盘工程的只读回放抓到了这两次漏检及 Kimi r04 的独立断路；结果见文末[修补回放](#发布后修补回放e008-通孔与椭圆焊盘)。原批数字不回写。
 
 ## 三个数字
 
@@ -73,3 +75,23 @@ python benchmarks/ai-redesign-case3/analyze.py --runs-dir benchmarks/ai-redesign
 ```
 
 `results/runs/<模型>-rNN.json` 保存完整模型原文、`reasoning_content`（如有）、用量、响应 id、请求/返回模型名、解析后的补丁与校验问题、官方写入/重开回执、独立 oracle 对照、Doctor check 摘要/原始 error/warning、240 条回归摘要及分类；`results/summary.json` 逐条登记回执哈希、响应内容哈希和主指标可复算字段。原始响应只采用成功接收的最终内容，不补写缺失推理，传输/基础设施异常单列。`PROTOCOL.json` 固定冻结文件哈希；模型批次结果文件不冒充冻结输入，均可用上述回执独立复算。
+## 发布后修补回放：E008 通孔与椭圆焊盘
+
+**原批结果保持冻结。** v0.4.0 已上传 wheel/EXE 仍是原字节：每轮 E008 完整建模 8 个网络、44 个原生几何对象不可判定、0 条 E008 finding，GLM r04/r10 的纯断路被原批 Doctor 放行。下列数字来自主分支修补后的 Doctor 在仓库外只读回放同一批 30 个已保存工程；没有重新调用模型，没有改动或重写任何原批回执、分类或汇总。
+
+修补内容限于 P2 实际使用的铜形：电镀、圆形 `ROUND` 钻孔、`Multi(12)` 的 `RECT`/`ELLIPSE`/`OVAL` 通孔焊盘，以及轴对齐 `ELLIPSE`/`OVAL` SMD 焊盘。通孔以完整外铜轮廓参与 Top/Bottom 同网接触；槽孔、旋转、多边形等仍未建模。
+
+| 同一批 30 个落盘工程 | v0.4.0 原批 Doctor | 主分支修补后 E008 |
+|---|---:|---:|
+| E008 完整建模网络（每轮） | 8 | **20** |
+| 每轮执行的 E008 | executed | **executed** |
+| 不可判定原生几何对象（每轮） | 44 | **25** |
+| 报出物理断路的轮次 | 0 | **3** |
+| E008 断路 finding 数 | 0 | **9** |
+| 与 oracle 物理断路网络的逐轮匹配 | 0/9 | **9/9** |
+| 20 个 oracle 守约解新增 E008 finding | 0 | **0** |
+
+- **GLM r04、r10（原批自述 `complete` 且被放行）：** 各自 `IO13`、`IO14`、`IO27`、`IO33` 四网均报 `open_circuit`，每网两个连通分量、各含 1 个焊盘；P2 的通孔/椭圆焊盘与 U1 焊盘不再同体。四网断开逐项等于独立 oracle 名单。
+- **Kimi r04（原批另有 E006 阻断）：** E008 现同时独立报出 `IO13` 两个分量；其 `IO14`、`IO27`、`IO33` 未报，oracle 的物理断路名单同样只有 `IO13`。这项结果补充说明此前 E006 整体阻断之下被隐藏的纯连通缺陷，不回写原批 `doctor_check`。
+- **其余 27 轮：** 原批 error 规则不回写；修补后 E008 未在这些轮次新增 finding。20 个守约解（人工参考不计入）均为 0 误报。把修补后 E008 与原批其他规则合看，原批两次被放行的悄悄改坏均由 E008 拦到；该复算属于发布后回放，不计作原批 Doctor 成绩。
+- **机读证据：** [results/e008-geometry-repair-replay.json](results/e008-geometry-repair-replay.json) 保存逐轮 E008 网络、分量数、分量焊盘数、coverage、oracle 名单、工具源码哈希与门禁配置哈希。复算为在现有 Doctor 上用本目录 `gate-main.json` 对保存工程运行 `check --format json`，再用本报告口径汇总；未另写新的回放器或新规则。
