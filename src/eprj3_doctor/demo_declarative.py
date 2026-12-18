@@ -33,7 +33,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from . import __version__
@@ -536,7 +536,7 @@ def _make_backend(doctor: str | None) -> tuple[str, list[str], str | None, str]:
         # PyInstaller's sys.executable is the packaged console EXE itself.  The
         # Python -X/-c bootstrap used for a wheel is not a valid CLI invocation
         # there, so replay through the real bundled ``eprj3-doctor`` executable.
-        return "frozen-cli", [sys.executable], None, Path(sys.executable).name
+        return "frozen-cli", [sys.executable], None, PureWindowsPath(sys.executable).name
     return "installed-cli", [sys.executable, "-X", "utf8", "-c", CLI_ENTRY], None, "python"
 
 
