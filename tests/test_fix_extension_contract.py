@@ -187,8 +187,9 @@ class ExtensionFixContractTest(unittest.TestCase):
         eexts = sorted((EXT / "build" / "dist").glob("eprj3-doctor_v*.eext"), key=lambda p: p.stat().st_mtime)
         if not eexts or not (EXT / "dist" / "index.js").is_file() or not (EXT / "iframe" / "doctor.html").is_file():
             self.skipTest("extension not built yet; run build in extensions/lceda")
-        eext = EXT / "build" / "dist" / "eprj3-doctor_v0.3.2.eext"
-        self.assertTrue(eext.is_file(), f"expected newly built 0.3.2 package: {eext}")
+        current_version = json.loads(_read("extension.json"))["version"]
+        eext = EXT / "build" / "dist" / f"eprj3-doctor_v{current_version}.eext"
+        self.assertTrue(eext.is_file(), f"expected newly built {current_version} package: {eext}")
         with zipfile.ZipFile(eext) as archive:
             names = archive.namelist()
             self.assertNotIn("licenses/Apache-2.0-easyeda-api-sdk.txt", names)
