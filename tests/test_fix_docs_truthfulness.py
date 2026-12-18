@@ -206,7 +206,9 @@ class VersionTruthTests(unittest.TestCase):
                        "examples/declarative-acceptance", "不是 AI 生成",
                        "good-board", "dup-refdes", "typec-breath-led",
                        "docs/assets/studio-v031-realpass.png", "219",
-                       "## 演示视频", "https://www.bilibili.com/video/BV1zvUbzQELu", "#嘉立创EDA AI生态热身赛",
+                       "## 演示视频", "docs/media/EPRJ3-Doctor-Usage-Guide.mp4",
+                       "docs/media/EPRJ3-Doctor-Usage-Guide.srt", "docs/media/EPRJ3-Doctor-Usage-Guide-cover.png",
+                       "Fish Audio", "无背景音乐", "#嘉立创EDA AI生态热身赛",
                        "## 与官方 DRC 的公开工程对照", "docs/OFFICIAL_CLI_LOOP.md",
                        "66.7%", "47/47 = 100.0%", "31/47", "不可估计",
                        "docs/OFFICIAL_DRC_BENCHMARK.md", "benchmarks/official-drc-vs-doctor/summary.json",
@@ -220,11 +222,13 @@ class VersionTruthTests(unittest.TestCase):
                       "7b7150bc71a03ef7f16eb05b75328ca7609ce0caa48e0786159d419e8c6ef49a",
                       "50134801752", "50152996486", "Release 数字 ID", "SHA-256"):
             self.assertNotIn(heavy, root)
-        # 2026-12-18 平台当前公开条目是「完整项目使用指南」；README 随公开标题、时长与实际目录同步。
-        self.assertIn("EPRJ3 Doctor｜从体检到改版回归：完整项目使用指南", root)
-        self.assertIn("页面显示 260 秒", root)
-        self.assertIn("T002", root)
+        # 当前主推成片是仓内 Fish 纯人声的完整项目使用指南；README 描述独立成片，不依赖外部平台元数据。
+        self.assertIn("EPRJ3 Doctor｜把设计意图写成可执行测试：完整项目使用指南", root)
+        self.assertIn("4 分 31.73 秒", root)
+        self.assertIn("Fish Audio 普通话纯人声，无背景音乐", root)
+        self.assertIn("无底框与胶囊", root)
         self.assertIn("INCONCLUSIVE", root)
+        self.assertNotIn("EPRJ3-Doctor-Supplement", root)
         self.assertNotIn("4 分 37.57 秒", root)
         self.assertNotIn("未纳入本片录制范围", root)
         self.assertNotIn("DRC_BENCHMARK_PLACEHOLDER", root)

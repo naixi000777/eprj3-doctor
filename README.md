@@ -97,11 +97,11 @@ Studio v0.3.1 是本地只读工作台，CLI `eprj3-doctor studio <project>`；�
 
 ## 演示视频
 
-**公开使用指南：[EPRJ3 Doctor｜从体检到改版回归：完整项目使用指南（Bilibili）](https://www.bilibili.com/video/BV1zvUbzQELu)** · 页面显示 260 秒 · 1080p H.264/AAC · 中文字幕。从安装讲到体检、告警与 `--strict`、基线/设计测试/回归、Studio 与编辑器扩展。片中演示了配置与基线不一致时 `T002` 得到 `INCONCLUSIVE`、退出码 3，以及物料待核实时的 `INCONCLUSIVE`。
+**完整项目使用指南（4 分 31.73 秒，仓库内 1080p 成片）：** [EPRJ3 Doctor｜把设计意图写成可执行测试：完整项目使用指南](docs/media/EPRJ3-Doctor-Usage-Guide.mp4) · H.264/AAC、1920×1080/30fps、中文字幕 · **Fish Audio 普通话纯人声，无背景音乐** · 深蓝纯底、大留白，字幕为纯白文字加柔和阴影，无底框与胶囊。
 
-> **视频简介（与平台当前公开内容同步）：** EPRJ3 Doctor 是面向嘉立创 EDA 专业版工程的开源验收工具。它把设计规则与改版要求变成离线、可复现的确定性检查，让 PCB 改版也有清晰的验收流程。这期视频从安装讲起，按实际使用顺序走完主要入口。核心检查离线、无需模型 API Key，不替代完整官方 DRC/DFM、电气验证或打样签核。`#嘉立创EDA AI生态热身赛`
+全片从安装与版本确认讲起：`check` 好板与坏板定位、`--strict` 告警门禁；核心声明式验收用随仓样例与当前 0.3.1 源码实跑，演示初始 **5/5 PASS**、未受保护的 R4 移动仍 **5/5 PASS**、破坏位置/线宽/焊盘网络后 **1 PASS / 4 FAIL、exit 1**、恢复后 **5/5 PASS**；随后用真实终端解释 `INCONCLUSIVE/config_changed`、恢复一致配置后复验，并展示 AI 经官方 CLI 对公开 EMC 功能板的清理、受控回归、修复与 Gerber/BOM/贴片坐标导出。Studio 与嘉立创 EDA 扩展作为日常入口给出简短实景演示。
 
-**补录视频（2026-12-18，3 分 41.47 秒）：** [EPRJ3 Doctor 补录｜INCONCLUSIVE 怎么处理 × 真实 AI 官方 CLI 改板回归](docs/media/EPRJ3-Doctor-Supplement-Intent-Acceptance.mp4) · 1080p H.264/AAC、普通话旁白与中文字幕，[独立 SRT](docs/media/EPRJ3-Doctor-Supplement.srt)、[封面](docs/media/EPRJ3-Doctor-Supplement-cover.png)、[视频简介](docs/media/视频简介.md) 与[制作报告](docs/media/制作报告.md)随仓公开。补录用当前 0.3.1 源码**新录**了 `INCONCLUSIVE/config_changed` 的触发、恢复一致配置后 PASS，以及官方 CLI 同一序列的独立重跑；第二章是按**本次新回执**整理的信息图卡，不是伪造的 GUI 操作界面，也不冒称另一次自由生成的模型会话。重跑产物因生成时间戳与归档主运行字节略有差异（Gerber 20,566 B 对 20,559 B），均绑定各自回执。
+随片公开：[独立 SRT](docs/media/EPRJ3-Doctor-Usage-Guide.srt)、[视频封面](docs/media/EPRJ3-Doctor-Usage-Guide-cover.png)、[完整视频简介](docs/media/视频简介.md)、[制作与证据报告](docs/media/制作报告.md)。成片已通过全流解码与逐镜抽检；哈希、音频响度、字幕与实跑证据绑定见制作报告。配音使用用户指定的 Fish Audio 参考声线，凭据仅在合成进程运行时注入，未写入仓库、成片或日志。
 
 ## 诚实边界与版本关系
 
