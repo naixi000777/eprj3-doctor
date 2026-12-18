@@ -4,7 +4,7 @@
 
 EPRJ3 Doctor（命令 `eprj3-doctor`，本地工作台 EPRJ3 Doctor Studio）是面向嘉立创 EDA 专业版 `.eprj3` 工程的独立开源验收工具。它把项目特有的设计意图——连接器位置、关键焊盘网络、线宽、封装、非预期删除等——写成声明式 JSON 测试，以语义基线和改版回归给出确定性结论。底层有限规则也可单独检查，但产品重点是**可执行的设计意图与回归门禁**，不以规则数量或几何引擎覆盖为主打。
 
-当前主产品版本为 v0.3.1（未签名预发行）；核心运行时使用 Python 标准库，不需要模型 API Key 或联网。
+当前主产品版本为 v0.3.2（未签名预发行）；核心运行时使用 Python 标准库，不需要模型 API Key 或联网。
 
 ## 主要能力
 
@@ -21,6 +21,14 @@ EPRJ3 Doctor（命令 `eprj3-doctor`，本地工作台 EPRJ3 Doctor Studio）是
 ```console
 python -m pip install eprj3-doctor
 ```
+
+wheel 内包含声明式验收样例、规格、冻结基线与只读测试工程，安装后直接运行：
+
+```console
+eprj3-doctor demo
+```
+
+它会调用当前安装的同版本 CLI 在临时副本上重放初始 PASS、无关改版仍 PASS、破坏性回归 1 PASS / 4 FAIL、恢复后 PASS，并把原始输出与哈希清单写到当前目录的 `eprj3-doctor-demo-evidence/`；可用 `--evidence-dir` 指定位置。
 
 从源码安装并运行随仓库分发的声明式验收样例：
 

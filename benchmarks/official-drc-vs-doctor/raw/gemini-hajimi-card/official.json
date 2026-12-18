@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "gemini-hajimi-card",
-  "collected_at": "2026-12-18T11:10:05Z",
+  "collected_at": "2026-12-18T12:56:09Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,8 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 1008,
-        "invoke_ms": 8259,
+        "open_ms": 1086,
+        "invoke_ms": 9434,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -631,7 +631,7 @@
         "totalCount": 0,
         "failedItems": 0,
         "violations": [],
-        "checkedAt": 1797592204536,
+        "checkedAt": 1797598568906,
         "groups": [
           {
             "name": "Clearance Error",
@@ -670,7 +670,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 7622
+    "durationMs": 8706
   },
   "error": null
 }

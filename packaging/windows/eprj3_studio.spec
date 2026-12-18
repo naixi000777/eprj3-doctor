@@ -68,6 +68,7 @@ core_modules = ["eprj3_doctor." + p.stem for p in (SRC / "eprj3_doctor").glob("*
 datas = [
     (str(LAUNCHER / "static"), "launcher_static"),
     (str(SRC / "eprj3_doctor" / "studio_static"), "eprj3_doctor/studio_static"),
+    (str(SRC / "eprj3_doctor" / "examples"), "eprj3_doctor/examples"),
     # RC3 studio /api/review 默认快照相对路径（parents[2]）在冻结环境对应 _internal 根
     (str(REPO / "docs" / "rc3" / "evidence" / "material-snapshot" / "lcsc-resistors.json"),
      "docs/rc3/evidence/material-snapshot"),
@@ -122,6 +123,7 @@ b = Analysis(
     binaries=[],
     datas=[
         (str(SRC / "eprj3_doctor" / "studio_static"), "eprj3_doctor/studio_static"),
+        (str(SRC / "eprj3_doctor" / "examples"), "eprj3_doctor/examples"),
         (str(REPO / "docs" / "rc3" / "evidence" / "material-snapshot" / "lcsc-resistors.json"),
          "docs/rc3/evidence/material-snapshot"),
         (str(build_info_path), "."),

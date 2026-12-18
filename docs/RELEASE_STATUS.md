@@ -1,4 +1,11 @@
-# 当前发布与证据状态（v0.3.1 已发布回填）
+# 当前发布与证据状态（v0.3.2 已发布回填）
+
+> **现行主产品（2026-12-18，Asia/Shanghai）：v0.3.2 unsigned prerelease。** 发布源码 **`__SOURCE_COMMIT__`**，annotated tag `v0.3.2` 对象 `__TAG_OBJECT__`，GitHub Release id **`__RELEASE_ID__`**：[`v0.3.2`](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.2)。本版修复 E006 的 0.0005mm 半显示步长容差与短于 0.002mm 近零 LINE 未加载过滤；公开工程重跑 Doctor E006 候选由基线47降为0、官方正例0、参照误报率0/0 N/A、门禁一致率仍8/12=66.7%。wheel、sdist、Windows x64 ZIP 与源码 ZIP 的规格/哈希、复现与限制见 [v0.3.2 正式发行说明](release/V0.3.2_RELEASE_NOTES.md)。主产品与编辑器扩展版本线分别记账；扩展最新状态仍是历史 v0.3.3 unsigned prerelease，旧 tag、附件与历史数字不改。
+>
+> **以下为 v0.3.1 及更早版本的历史冻结记录，不再是当前版本口径。**
+
+### 历史记录：v0.3.1 已发布回填
+
 
 > **现行版本（2026-12-18，Asia/Shanghai）：v0.3.1 已作为 GitHub unsigned prerelease 发布。** 发布源码 **`054d81464463d61e34c6f6137f83ca15762787b5`** 已推送到 `main`；annotated tag **`v0.3.1`** 对象 **`c923aeae54c7f46369a682ec7fe10880239c2079`** 解引用到该提交。GitHub Release 数字 ID **`486897742`**：[`v0.3.1`](https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.3.1)（[API](https://api.github.com/repos/naixi000777/eprj3-doctor/releases/486897742)），标题 `EPRJ3 Doctor Studio 0.3.1 - Studio standalone pads and native POLYGON rendering (unsigned prerelease)`，**`prerelease=true`、`draft=false`、unsigned**，实际 5 个附件（4 个新构建/生成资产 + 1 个同字节复用的旧 `.eext`）。最终 wheel 隔离安装/真实 Chrome、Windows ZIP/两 EXE 版本与真实 Chrome、三路径 11/11 真实工程、`verify_build.py --zip`、provenance 与五个附件 API/重新下载对账全部通过；发布源 CI run **`50134801752`** 为 **completed/success，8/8 jobs 成功**。正式身份、精确字节数/SHA256、失败基线修复与完整限制见 [v0.3.1 正式发行说明](release/V0.3.1_RELEASE_NOTES.md)、[README](../README.md)、[ACCEPTANCE](../ACCEPTANCE.md)。两 EXE 实测 `NotSigned`/`timestamped=false`，不称正式稳定版、签名版或独立第三方认证；旧 v0.3.0 及更早 tag、附件与历史数字不改。
 

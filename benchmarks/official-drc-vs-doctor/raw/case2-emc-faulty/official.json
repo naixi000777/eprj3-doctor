@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "case2-emc-faulty",
-  "collected_at": "2026-12-18T11:17:32Z",
+  "collected_at": "2026-12-18T12:58:01Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,8 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 961,
-        "invoke_ms": 6893,
+        "open_ms": 1065,
+        "invoke_ms": 8058,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -1127,7 +1127,7 @@
             "globalIndex": "err6"
           }
         ],
-        "checkedAt": 1797592651955,
+        "checkedAt": 1797598681147,
         "groups": [
           {
             "name": "Clearance Error",
@@ -1166,7 +1166,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 6267
+    "durationMs": 7365
   },
   "error": null
 }

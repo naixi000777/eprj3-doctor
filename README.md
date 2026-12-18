@@ -4,7 +4,7 @@
 
 EPRJ3 Doctor 是面向嘉立创 EDA 专业版 `.eprj3` 工程的开源验收工具：先用**声明式设计测试**写清楚连接器位置、关键网络、封装、线宽等设计意图，再用**语义基线与改版回归**回答“这次修改守住了哪些承诺、破坏了哪一条”。规则、位号、坐标与文件定位用于给出证据，不把“AI 说修好了”或“没新增告警”当验收结论。
 
-> 主产品 **Studio v0.3.1（未签名预发行）** · 独立原生扩展 **v0.3.3** · 自研代码 MIT · Python 3.10+ · 核心检查零第三方依赖、无需模型 API Key。
+> 主产品 **Studio v0.3.2（未签名预发行）** · 独立原生扩展 **v0.3.3** · 自研代码 MIT · Python 3.10+ · 核心检查零第三方依赖、无需模型 API Key。
 
 **入口：** [60 秒跑通声明式样例](#60-秒跑通声明式样例) · [官方 CLI 真实闭环](docs/OFFICIAL_CLI_LOOP.md) · [公开工程 DRC 对照](#与官方-drc-的公开工程对照) · [声明式验收规范](docs/DECLARATIVE_ACCEPTANCE.md) · [演示视频](#演示视频) · [模型兼容实测](docs/MODEL_COMPATIBILITY.md) · [验收台账](ACCEPTANCE.md)
 
@@ -30,7 +30,7 @@ python -m pip install .
 python scripts/demo_declarative.py
 ```
 
-脚本使用 `pathlib` 与跨平台子进程调用，默认显式使用当前工作树源码中的 0.3.1，不会误用机器上其他已安装版本。它把样例复制到临时目录并真实执行 `spec validate`、`baseline create`、`test` 与 `regression`：
+脚本使用 `pathlib` 与跨平台子进程调用，默认显式使用当前工作树源码中的 0.3.2，不会误用机器上其他已安装版本。安装发行包后则直接运行 `eprj3-doctor demo`：wheel 内含同一份样例，无需克隆仓库，默认把真实 CLI 日志与哈希清单写到当前目录 `eprj3-doctor-demo-evidence/`。两种入口都把样例复制到临时目录并真实执行 `spec validate`、`baseline create`、`test` 与 `regression`：
 
 | 阶段 | 实际结果 |
 |---|---|
@@ -45,7 +45,7 @@ python scripts/demo_declarative.py
 
 **已在本机官方嘉立创 EDA 专业版 CLI `4.1.123.e61f456f`、`HALF_OFFLINE` 完成真实闭环。** 对象是 MIT 公开仓库 `agent-eda-flow` 的 `case2-4layer-mcu-emc-audit/fixed_board` 的独立副本；全部编辑由 AI 代理经官方 `invoke` 调用工程 API，Doctor 是独立只读门禁，制造文件由官方 getter 生成并落盘。
 
-| 阶段 | 实际动作 | Doctor 0.3.1 严格结果 |
+| 阶段 | 实际动作 | Doctor 严格结果（0.3.1 首测，0.3.2 回归一致） |
 |---|---|---|
 | 原始公开副本 | 改前基线 | **exit 1**：12 个 `W001` warning，`FULL`（64 文档 / 1928 记录） |
 | AI 清理丝印 | 官方 API `pcb_PrimitiveAttribute.modify` 上移 12 个位号丝印，保存并确认落盘 | **exit 0**：0 error / 0 warning / 0 info，`FULL`，10 类规则实际 executed |
@@ -62,18 +62,19 @@ Gerber 经 ZIP CRC、层名、D01/D03/G36 命令流与正常结束校验；BOM�
 
 ## 与官方 DRC 的公开工程对照
 
-**2026-12-18 实测，公开保留不利数字。** 对 13 个独立公开仓库各取一案（另列 1 个官方格式参考、6 个同仓其它设计，共 20 案），按固定 commit 与文件树哈希拉取真实原生 `.eprj3`；Doctor 用当前 0.3.1 源码，对照本机官方 `JLCEDA Pro 4.1.123.e61f456f` 的 `eda.pcb_Drc.checkDetailed({includeGroups:true})`。**逐案读取官方实际生效配置并换算阈值**（不全是默认值），只把同定义的 **E006 LINE↔LINE 间距** 与官方 `Safe Spacing` 的 **Track↔Track** 做对象级主对照。13 个独立样本中 12 个单 PCB、官方结果完整者进入主指标；多 PCB 的 `KicadConv` 保留原始数据但不混算。
+**2026-12-18 实测，Doctor 0.3.2 已修复两类边界差异。** 对 13 个独立公开仓库各取一案（另列 1 个官方格式参考、6 个同仓其它设计，共 20 案），按固定 commit 与文件树哈希拉取真实原生 `.eprj3`；Doctor 用当前 0.3.2 源码，对照本机官方 `JLCEDA Pro 4.1.123.e61f456f` 的 `eda.pcb_Drc.checkDetailed({includeGroups:true})`。**逐案读取官方实际生效配置并换算阈值**（不全是默认值），只把同定义的 **E006 LINE↔LINE 间距** 与官方 `Safe Spacing` 的 **Track↔Track** 做对象级主对照。13 个独立样本中 12 个单 PCB、官方结果完整者进入主指标；多 PCB 的 `KicadConv` 保留原始数据但不混算。
 
-| 指标（主样本 12 个可比工程） | 实测结果 |
+| 指标（主样本 12 个可比工程） | 0.3.2 实测结果 |
 |---|---|
 | **项目级门禁一致率**（任何 error 即 fail 口径） | **8/12 = 66.7%**，Wilson 95% CI **39.1%–86.2%**；双方通过 2、双方未通过 6、Doctor 通过而官方未通过 1、Doctor 未通过而官方通过 3 |
-| Doctor E006 可比候选对 | **47** |
-| 官方同口径 Track↔Track 正例 / TP / FN | **0 / 0 / 0** |
-| **以官方为参照的误报率**（官方未同报候选 / 全部 Doctor 候选） | **47/47 = 100.0%**，Wilson 95% CI **92.4%–100.0%** |
-| 相对官方精确率 / 召回率 | **0/47 = 0%** / **0/0 分母为零，不可估计** |
-| 差异复核 | **31/47** 落在阈值 ±0.001 mm 的数值/舍入边界带；其余 **16/47 = 34.0%**（CI 22.2%–48.3%）全来自 `CUBE-10-Pro-GL3590`：16 对均至少涉及一个官方运行时 `pcb_PrimitiveLine.get` 返回 `null` 的超短 LINE 源片段，Doctor 按源码字面计算，属加载/规范化表示差异，**未确认是 Doctor 几何错报** |
+| Doctor E006 可比候选对 | **0** |
+| 官方同口径 Track↔Track 正例 / TP / FP / FN | **0 / 0 / 0 / 0** |
+| **以官方为参照的误报率**（官方未同报候选 / 全部 Doctor 候选） | **0/0，分母为零，不可估计**（没有把空分母写成 0%） |
+| 相对官方精确率 / 召回率 | 均为 **0/0，不可估计**；本批无官方正例，不宣称“零漏报”或“完全一致” |
 
-这不是一份适合拿去做营销的“高准确率”成绩单：粗粒度门禁一致率只约三分之二，E006 相对官方又全部未同报。它说明当前 E006 **还不能当作官方 DRC 的等价替代**，也不适合作为主打能力；无论数字高低，产品优先投入的是声明式验收与基线回归。参照误报率保留为 `47/47`，不把人工解释回写到分子分母；它衡量的是“官方同口径未同报”，不等同于已证实的绝对错误率。W004 孔环与官方 Via Size 并非同一谓词，其他规则多数无同义官方 DRC 项，均**不拿来算误报或漏报**；本批没有官方 Track↔Track 正例，无法估计召回率，更不能宣称“无漏报”或“与官方一致”。完整阈值、逐案表、差异诊断、敏感性与限制见 [OFFICIAL_DRC_BENCHMARK.md](docs/OFFICIAL_DRC_BENCHMARK.md)；可复算 [summary.json](benchmarks/official-drc-vs-doctor/summary.json)、[adjudications.json](benchmarks/official-drc-vs-doctor/adjudications.json)、脱敏原始结果 [raw](benchmarks/official-drc-vs-doctor/raw) 与复现脚本 [benchmark_official_drc.py](scripts/benchmark_official_drc.py)。
+**0.3.1 基线暴露的两类差异已分别修正并与 0.3.2 重新实跑对账：** 原 47 个未获官方同报候选中，31 对的显示间距与生效阈值相差不超过 0.0005 mm（显示到 0.001 mm 的半显示步长内不判违规）；另 16 对均涉及官方运行时未加载的极短 LINE 源片段（实测长度 0.001016–0.001626 mm），E006 现过滤短于 0.002 mm 的近零源记录，其余正常长度走线按原几何检查。真实短缺陷超过 0.0005 mm 的余量仍报 E006，并有双向单测。新对照在 20 个公开工程副本上 Doctor E006 全部为 **0**；这是减少不可靠边界报告的结果，不代表有限规则已与官方 DRC 等价。项目级门禁一致率仍是 66.7%，仍不能宣称高准确率或召回率，产品继续以声明式验收与基线回归为主打。
+
+W004 孔环与官方 Via Size 并非同一谓词，其他规则多数无同义官方 DRC 项，均**不拿来算误报或漏报**。完整阈值、逐案表、差异诊断、敏感性与限制见 [OFFICIAL_DRC_BENCHMARK.md](docs/OFFICIAL_DRC_BENCHMARK.md)；可复算 [summary.json](benchmarks/official-drc-vs-doctor/summary.json)、脱敏原始结果 [raw](benchmarks/official-drc-vs-doctor/raw) 与复现脚本 [benchmark_official_drc.py](scripts/benchmark_official_drc.py)。v0.3.1 的 47 候选及人工裁决保留在版本说明 [V0.3.2_RELEASE_NOTES.md](docs/release/V0.3.2_RELEASE_NOTES.md) 与 Git 历史，不用旧数字冒充新版本实测。
 
 ## 基础规则检查仍然可用
 
@@ -99,16 +100,16 @@ Studio v0.3.1 是本地只读工作台，CLI `eprj3-doctor studio <project>`；�
 
 **完整项目使用指南（4 分 31.73 秒，仓库内 1080p 成片）：** [EPRJ3 Doctor｜把设计意图写成可执行测试：完整项目使用指南](docs/media/EPRJ3-Doctor-Usage-Guide.mp4) · H.264/AAC、1920×1080/30fps、中文字幕 · **Fish Audio 普通话纯人声，无背景音乐** · 深蓝纯底、大留白，字幕为纯白文字加柔和阴影，无底框与胶囊。
 
-全片从安装与版本确认讲起：`check` 好板与坏板定位、`--strict` 告警门禁；核心声明式验收用随仓样例与当前 0.3.1 源码实跑，并以分阶段真实终端实录展示初始 **5/5 PASS**、未受保护的 R4 移动仍 **5/5 PASS**、破坏位置/线宽/焊盘网络后 **1 PASS / 4 FAIL、exit 1** 及完整定位报告、恢复后 **5/5 PASS**；随后用真实终端解释 `INCONCLUSIVE/config_changed`、恢复一致配置后复验。官方 CLI 段在真实 Windows Terminal 中现场整跑公开复现脚本，实屏呈现官方 API 清理、受控回归、修复与重开读回，再以归档关键状态衔接 Gerber/BOM/贴片坐标导出校验；新回执与归档字节分别保留并注明来源。Studio 与嘉立创 EDA 扩展作为日常入口给出简短实景演示。
+全片从安装与版本确认讲起：`check` 好板与坏板定位、`--strict` 告警门禁；核心声明式验收用随仓样例实跑，并以分阶段真实终端实录展示初始 **5/5 PASS**、未受保护的 R4 移动仍 **5/5 PASS**、破坏位置/线宽/焊盘网络后 **1 PASS / 4 FAIL、exit 1** 及完整定位报告、恢复后 **5/5 PASS**；随后用真实终端解释 `INCONCLUSIVE/config_changed`、恢复一致配置后复验。官方 CLI 段在真实 Windows Terminal 中现场整跑公开复现脚本，实屏呈现官方 API 清理、受控回归、修复与重开读回，再以归档关键状态衔接 Gerber/BOM/贴片坐标导出校验；新回执与归档字节分别保留并注明来源。Studio 与嘉立创 EDA 扩展作为日常入口给出简短实景演示。成片录制时版本为 0.3.1；当前 0.3.2 保留相同使用命令，新增随包样例 `eprj3-doctor demo` 与 E006 校准，版本号以实际安装输出为准。
 
 随片公开：[独立 SRT](docs/media/EPRJ3-Doctor-Usage-Guide.srt)、[视频封面](docs/media/EPRJ3-Doctor-Usage-Guide-cover.png)、[完整视频简介](docs/media/视频简介.md)、[制作与证据报告](docs/media/制作报告.md)。成片已通过全流解码与逐镜抽检；哈希、音频响度、字幕与实跑证据绑定见制作报告。配音使用用户指定的 Fish Audio 参考声线，凭据仅在合成进程运行时注入，未写入仓库、成片或日志。
 
 ## 诚实边界与版本关系
 
-- **成熟度：** 主产品 v0.3.1 是 GitHub unsigned prerelease，不是正式稳定版、签名版或独立第三方认证；扩展 v0.3.3 是另一条版本线的轻量只读子集，限定实机证据不外推全功能矩阵。独立项目，不是嘉立创官方联合产品或认证工具。
+- **成熟度：** 主产品 v0.3.2 是 GitHub unsigned prerelease，不称正式稳定版、签名版或独立第三方认证；扩展 v0.3.3 是另一条版本线的轻量只读子集，限定实机证据不外推全功能矩阵。独立项目，不是嘉立创官方联合产品或认证工具。当前发行见 [v0.3.2 发行说明](docs/release/V0.3.2_RELEASE_NOTES.md)；历史 [v0.3.1 发行说明](docs/release/V0.3.1_RELEASE_NOTES.md)保持冻结。
 - **验证范围：** `FULL` 只表示输入被完整识别；有限规则通过不等于完整官方 DRC/DFM、电气正确性、仿真或制造签核。`apply-fix` 自动修复是窄范围实验能力，本轮 AI 官方闭环使用官方 API 修改，不冒称自动修复覆盖所有意图。
 - **证据范围：** 官方 CLI 实测限本机 Windows、客户端 `4.1.123.e61f456f`、`HALF_OFFLINE`；服务为运行前既有，冷启动未验证。公开工程来自第三方，仓库不重新分发无明确许可的工程内容；证据文件与复现脚本在仓内，运行与归档说明注明原始绝对路径及非确定性字节边界。
-- **历史与限制：** 旧 tag、Release 与附件保持冻结；旧样例许可/隐私事项（如 v0.2.1 当时 11 个旧派生目录、265 个文件）未撤回、不称已清偿，详见[已知限制](docs/KNOWN_LIMITATIONS.md)与[历史归档](docs/history/README.md)。精确发布资产与旧验收台账见[验收表](ACCEPTANCE.md)、[v0.3.1 发行说明](docs/release/V0.3.1_RELEASE_NOTES.md)和[版本状态页](docs/RELEASE_STATUS.md)。
+- **历史与限制：** 旧 tag、Release 与附件保持冻结；旧样例许可/隐私事项（如 v0.2.1 当时 11 个旧派生目录、265 个文件）未撤回、不称已清偿，详见[已知限制](docs/KNOWN_LIMITATIONS.md)与[历史归档](docs/history/README.md)。当前精确发布资产与校验见[验收表](ACCEPTANCE.md)、[v0.3.2 发行说明](docs/release/V0.3.2_RELEASE_NOTES.md)和[版本状态页](docs/RELEASE_STATUS.md)；历史 [v0.3.1 发行说明](docs/release/V0.3.1_RELEASE_NOTES.md)保留。
 
 ## 真实试用与反馈
 

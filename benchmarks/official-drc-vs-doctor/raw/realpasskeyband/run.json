@@ -1,17 +1,22 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.run/v1",
   "case_id": "realpasskeyband",
-  "fetched_at": "2026-12-18T11:08:16Z",
+  "fetched_at": "2026-12-18T12:54:24Z",
   "fetch_status": "reused_verified",
   "doctor_python_version": "3.11.9",
-  "doctor_version": "0.3.1",
-  "doctor_git_head": "78a2f7fffc0923c349319c2df0573a4fadcab0c3",
+  "doctor_version": "0.3.2",
+  "doctor_git_head": "7bcdf87f7311f360cc3d0dc7ef0828c11d4a2c83",
   "doctor_aligned_config_sha256": "8c2864b5abe708ccb39147e2905ec2a06b5680b7db542d3b10f5973166ebc854",
+  "doctor_aligned_config_path": "realpasskeyband/doctor-config.json",
+  "doctor_aligned_threshold_mm": 0.10199878,
+  "official_effective_track_track_raw": 0.10199878,
+  "official_effective_track_track_unit": "mm",
+  "official_config_name": "JLCPCB Capability(Two Layers Board)",
   "doctor_aligned": {
     "valid": true,
     "returncode": 1,
     "error": null,
-    "duration_ms": 394,
+    "duration_ms": 617,
     "stderr_head": "",
     "stdout_head": null
   },
@@ -19,7 +24,7 @@
     "valid": true,
     "returncode": 1,
     "error": null,
-    "duration_ms": 423,
+    "duration_ms": 542,
     "stderr_head": "",
     "stdout_head": null
   },
@@ -28,8 +33,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 1014,
-        "invoke_ms": 10092,
+        "open_ms": 1164,
+        "invoke_ms": 11646,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -40,10 +45,5 @@
     ],
     "usable_by_semantics": true,
     "error": null
-  },
-  "doctor_aligned_config_path": "doctor-config.json",
-  "doctor_aligned_threshold_mm": 0.10199878,
-  "official_effective_track_track_raw": 0.10199878,
-  "official_effective_track_track_unit": "mm",
-  "official_config_name": "JLCPCB Capability(Two Layers Board)"
+  }
 }

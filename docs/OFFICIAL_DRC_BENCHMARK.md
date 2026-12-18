@@ -1,29 +1,30 @@
 # EPRJ3 Doctor｜公开原生工程官方 DRC × Doctor 基准
 
-- **生成时间（UTC）**：2026-12-18T11:22:33Z
+- **生成时间（UTC）**：2026-12-18T12:59:46Z
 - **清单**：[`benchmarks/official-drc-vs-doctor/manifest.json`](../benchmarks/official-drc-vs-doctor/manifest.json)（SHA256 `8747ab27fa…`，完整值见 `summary.json`）
 - **机器可读汇总**：[`benchmarks/official-drc-vs-doctor/summary.json`](../benchmarks/official-drc-vs-doctor/summary.json)
 - **原始数据目录**：[`benchmarks/official-drc-vs-doctor/raw/`](../benchmarks/official-drc-vs-doctor/raw/)（脱敏；每案 `official.json` / `doctor.json`（单案 >5MB 时无损存为 `doctor.json.gz`） / `doctor-default.json` / `project_features.json` / `run.json` / `doctor-config.json`）
-- **测量对象**：eprj3-doctor 当前工作树 `src/`（0.3.1），嘉立创 EDA 专业版桌面客户端 4.1.123 内置 CLI，`eda.pcb_Drc.checkDetailed({includeGroups:true})`。
-- **不含模型输出**：所有指标均来自固定版本客户端/Doctor 的实测 JSON；人工裁决单独列出，不混入原始 API 结果。
+- **测量对象**：eprj3-doctor 当前工作树 `src/`（0.3.2），嘉立创 EDA 专业版桌面客户端 4.1.123 内置 CLI，`eda.pcb_Drc.checkDetailed({includeGroups:true})`。
+- **不含模型输出**：所有指标均来自固定版本客户端/Doctor 的实测 JSON；校准说明与人工复核单独列出，不混入原始 API 结果。
 
 ## 1. 一页 headline（主样本 = 独立公开仓库，每仓一案）
 
 - **样本可用性**：清单 20 案（独立仓库主样本 N=13；官方格式参考 1 案；同仓库其它设计 6 案）。主样本中单 PCB 且官方结果完整的可比工程 **12 个**；多 PCB 或失败/未就绪者在 §5 单列。其中 3 个工程官方当前配置不是默认 Two Layers（`esp32-weather-station` 表格 5 mil→0.127mm、`cube10-usb-hub` 0.09500108mm、`audio-eq` 0.3999992mm），已按各工程实际当前矩阵及单位换算逐案对齐 Doctor。
-- **项目级门禁二分类一致率**：8/12 = 66.7%（Wilson 95% CI 39.1%–86.2%）。其中双方 pass 2，双方 fail 6，Doctor pass/官方 fail 1，Doctor fail/官方 pass 3。**解释警告**：若双方都以 fail 为主，该高一致率不证明误报低或整体正确，只说明两者都是严门禁。
-- **可比对象域（仅 E006 LINE↔LINE vs 官方 Safe Spacing Track↔Track）**：纳入 12 个工程；Doctor 候选 **47** 对，官方同口径正例 **0** 对；TP=0，官方未同报 FP=47，Doctor 未同报 FN=0。
-  - 官方参照误报率（FP/Doctor 候选，主口径）：**47/47 = 100.0%（Wilson 95% CI 92.4%–100.0%）**。
-  - 精确率 vs 官方：0/47 = 0.0%（Wilson 95% CI 0.0%–7.6%）；官方正例召回率：0/0（N/A，分母 0）；漏报率：0/0（N/A，分母 0）；Jaccard 重合：0.0（union=47）。
-  - 边界带敏感性：FP 中 **31** 对的报告间距落在阈值 ±0.001mm 内；边界带外实质未同报 **16** 对（实质未同报率 16/47 = 34.0%（Wilson 95% CI 22.2%–48.3%））。人工裁决见 §4。
-  - 临时敏感性（仅作探索、非主口径）：若去掉自定义配置/超短线段争议案 `cube10-usb-hub`，E006 候选 31、官方正例 0、未同报 31、边界带内 31、边界带外 0；样本更小且为事后敏感性，不替代主数字。
+- **项目级门禁二分类一致率**：8/12 = 66.7%（Wilson 95% CI 39.1%–86.2%）。其中双方 pass 2，双方 fail 6，Doctor pass/官方 fail 1，Doctor fail/官方 pass 3。这是粗粒度门禁方向指标：双方都有较多 fail 时，一致率本身不证明逐条规则正确、误报低或制造可签核。
+- **可比对象域（仅 E006 LINE↔LINE vs 官方 Safe Spacing Track↔Track）**：纳入 12 个工程；Doctor 候选 **0** 对，官方同口径正例 **0** 对；TP=0，官方未同报 FP=0，Doctor 未同报 FN=0。
+  - **v0.3.2 校准结果：双方候选都为 0。** v0.3.1 基线在该域曾有 47 个 Doctor 未同报候选；v0.3.2 加入 0.0005mm 半显示步长容差，并过滤长度小于 0.002mm 的近零 LINE 源片段后重跑，上述 31 对舍入边界与 16 对涉及官方未加载极短 LINE 的候选均不再产生。这里没有官方正例可检验召回，不能把 0 候选解读为高准确率或与官方 DRC 等价。
+  - 官方参照误报率（FP/Doctor 候选，主口径）：**0/0（N/A，分母 0）**。
+  - 精确率 vs 官方：0/0（N/A，分母 0）；官方正例召回率：0/0（N/A，分母 0）；漏报率：0/0（N/A，分母 0）；Jaccard 重合：N/A（union=0）。
+  - 差异敏感计数：官方未同报候选 **0** 对，其中边界带内 0、边界带外 0；无候选时比例按 N/A，不把 0/0 写成 0%。v0.3.1 基线历史裁决与 v0.3.2 复核见 §4。
+  - 临时敏感性（仅作探索、非主口径）：若去掉自定义配置/超短线段争议案 `cube10-usb-hub`，E006 候选 0、官方正例 0、未同报 0、边界带内 0、边界带外 0；样本更小且为事后敏感性，不替代主数字。
 - **W004 孔环（辅助、不是误报率）**：Doctor 报过孔候选 2351 个、焊盘候选 0 个；官方 Via Size 违规 0 个；按对象 ID 重叠 0。官方 DRC 无 annular-ring 规则、官方 DFM API 在本机构建不可用（`EXECUTION_ERROR/UNSUPPORTED`），故 W004 **不计误报率**。
 
 | 分层 | 可比工程 n | 门禁 双pass/双fail/Dr.pass&Off.fail/Dr.fail&Off.pass | 门禁一致率 | Dr E006 候选 | 官方 Track↔Track | TP | FP | FN | 官方参照 FP 率 |
 |---|---:|---|---|---:|---:|---:|---:|---:|---|
-| 主样本·独立仓库 | 12 | 2/6/1/3 | 8/12 = 66.7%（Wilson 95% CI 39.1%–86.2%） | 47 | 0 | 0 | 47 | 0 | 47/47 = 100.0%（Wilson 95% CI 92.4%–100.0%） |
+| 主样本·独立仓库 | 12 | 2/6/1/3 | 8/12 = 66.7%（Wilson 95% CI 39.1%–86.2%） | 0 | 0 | 0 | 0 | 0 | 0/0（N/A，分母 0） |
 | 官方格式参考 | 1 | 0/0/1/0 | 0/1 = 0.0%（Wilson 95% CI 0.0%–79.3%） | 0 | 0 | 0 | 0 | 0 | 0/0（N/A，分母 0） |
 | 同仓库其它设计 | 6 | 0/2/4/0 | 2/6 = 33.3%（Wilson 95% CI 9.7%–70.0%） | 0 | 0 | 0 | 0 | 0 | 0/0（N/A，分母 0） |
-| 全部清单案（仅单 PCB 完整） | 19 | 2/8/6/3 | 10/19 = 52.6%（Wilson 95% CI 31.7%–72.7%） | 47 | 0 | 0 | 47 | 0 | 47/47 = 100.0%（Wilson 95% CI 92.4%–100.0%） |
+| 全部清单案（仅单 PCB 完整） | 19 | 2/8/6/3 | 10/19 = 52.6%（Wilson 95% CI 31.7%–72.7%） | 0 | 0 | 0 | 0 | 0 | 0/0（N/A，分母 0） |
 
 > 主数字只取第一行（独立公开仓库、每仓一案、单 PCB、官方结果完整）。官方 `state=failed` 是“检查完整且有违规”的状态，不是检查失败；`failedItems=0` 才表示没有规则执行失败。
 
@@ -33,9 +34,9 @@
 
 | 项目 | 实测 |
 |---|---|
-| Doctor 版本 | `0.3.1`（当前工作树 `src/`；不是旧 pip console script） |
+| Doctor 版本 | `0.3.2`（当前工作树 `src/`；不是旧 pip console script） |
 | Python | `3.11.9`（venv，`<REPO>-venv\Scripts\python.exe`） |
-| Doctor repo git HEAD | `78a2f7fffc0923c349319c2df0573a4fadcab0c3`；src dirty=`否`；src tree SHA256 `9858be2c0f0df10618e3bd6794f63f089b0ac7c856fd893b2fdaad828295af0f` |
+| Doctor repo git HEAD | `7bcdf87f7311f360cc3d0dc7ef0828c11d4a2c83`；src dirty=`M src/eprj3_doctor/examples/declarative-acceptance/README.md`；src tree SHA256 `155021e3b895ae42bfe0430ffacd238a27606041d424c78214ec48881d834822` |
 | 官方客户端 | `JLCEDA Pro 4.1.123.e61f456f`；bridge `4.1.123.e61f456f`；versionMatch=True；mode `HALF_OFFLINE` |
 | 官方 DRC API | `eda.pcb_Drc.checkDetailed({includeGroups:true})`（beta；返回 state/totalCount/failedItems/violations/groups） |
 | DFM API 探针 | `{"code": "EXECUTION_ERROR", "message": "扩展 API 不可用（extensionApi.PCB_Dfm.getDfmAvailability）：Error: 指定的主题消息在对应的画布内没有相关订阅", "cause": {"name": "SYS_ApiError", "code": "UNSUPPORTED", "extraKeys": ["details"]}}`（不可用，未把 DFM 结果冒充 DRC） |
@@ -105,15 +106,15 @@
 - **wilson_ci**：二项比例 Wilson score 95% CI，pooled items 粒度；忽略工程内聚类，是保守/朴素区间，不应当成制造公差意义上的显著性检验。
 
 - 不把不同范围差异叫误报：对官方 Safe Spacing 中焊盘/板框等违规，Doctor E006 不覆盖，既不记 FN，也不因 Doctor 未报而算漏检；对 Doctor 的 E001/E005/W004 等，官方未启用/规则不同义，不以官方为真值计误报。
-- **主误报率不是“确认 Doctor 错了”**：它定义为官方 DRC 同口径未同报比例，是参照式上界指标。人工裁决另列，尤其识别阈值边界差异；最终不夸大为制造正确率。
+- **主误报率是参照指标**：它定义为官方 DRC 同口径未同报比例；无候选时报告 N/A。v0.3.2 已按测量边界校准比较与加载过滤，仍不把有限 E006 外推为完整官方 DRC 或制造正确率。
 
-## 4. 对象级差异与人工裁决（E006 / 官方 Track↔Track）
+## 4. 对象级候选、校准与人工复核（E006 / 官方 Track↔Track）
 
 ### 4.1 主样本中 Doctor-only 候选的逐案汇总
 
 | 案 id | Doctor E006 候选 | 官方 LINE↔LINE Track 对 | TP | FP(官方未同报) | FN | 边界带内 FP ≤0.001mm | 实质未同报 | W004过孔候选 / 官方ViaSize / ID重叠 |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| `realpasskeyband` | 22 | 0 | 0 | 22 | 0 | 22 | 0 | 55 / 0 / 0 |
+| `realpasskeyband` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 55 / 0 / 0 |
 | `prompt-badge-4layer` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 380 / 0 / 0 |
 | `stm32ruler` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 18 / 0 / 0 |
 | `case1-555` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
@@ -122,28 +123,34 @@
 | `blackbox-data-logger` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 120 / 0 / 0 |
 | `gemini-hajimi-card` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
 | `rei-00-pcb-art` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
-| `esp32-weather-station` | 9 | 0 | 0 | 9 | 0 | 9 | 0 | 202 / 0 / 0 |
-| `cube10-usb-hub` | 16 | 0 | 0 | 16 | 0 | 0 | 16 | 1576 / 0 / 0 |
+| `esp32-weather-station` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 202 / 0 / 0 |
+| `cube10-usb-hub` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1576 / 0 / 0 |
 | `pcb-practice` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
 | `audio-eq` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
 
-### 4.2 人工复核/裁决记录（来自 `adjudications.json`）
+### 4.2 v0.3.2 复核与历史校准证据（来自 `adjudications.json`）
 
-主样本 E006 可比域中，自动口径的 47 对官方未同报候选全部保留在 official_reference_fp_rate 分母/分子中（47/47=100%，Wilson 95% CI 92.4%–100%）。人工复核后未确认一例纯属 Doctor 几何算错：31/47 是官方阈值边界/数值精度差异（RealPassKeyBand 22、esp32-weather-station 9），16/47 是加载/规范化表示差异（cube10-usb-hub，全部至少涉及 1 个官方运行时 pcb_PrimitiveLine.get 返回 null 的超短 LINE 源片段）。因此另披露边界带外未同报率 16/47=34.0% 作为敏感性指标，而不把 16 例直接定为 Doctor 错报或官方漏报。官方 DRC 没有 Track↔Track 正例，故召回率/漏报率 N/A。
+v0.3.2 校准后，主样本 E006 对齐阈值的 Doctor 候选为0，官方同口径正例为0，故 official_reference_fp_rate、precision、recall、miss rate 与 Jaccard 的分母均为0，按 null/N/A 报告。v0.3.1 基线曾产生47个未同报候选：31对为≤0.0005mm的显示舍入边界，16对均涉及官方运行时未加载的超短LINE；其逐案人工分析归档于 adjudications-v0.3.1.json，供校准溯源，不回写为新版实测。
 
-| 案 id | 候选对数 | 边界带内数 | 实质未同报数 | 裁决 | 复查证据/说明 |
+| 案 id | 候选对数 | 边界带内数 | 实质未同报数 | 复核分类 | 复查证据/说明 |
 |---|---:|---:|---:|---|---|
-| `realpasskeyband` | 22 | 22 | 0 | 阈值/数值边界差异（非确认错报） | Doctor 对齐配置 0.10199878mm（官方当前 Two Layers 配置同值）；22 对报告间距 0.101717–0.101999mm，距阈值最大约 0.000282mm，全部落在 ±0.001mm 边界带。官方完整结果 state=failed、failedItems=0、totalCount=1，唯一违规为 Netlist Error / Import Changes；无任何 Safe Spacing。补充探针 diagnostics/realpasskeyband_line_probe.json 显示至少抽检的候选 LINE ID 在官方运行时存在且网络名不同（如 $1N75 vs $1N86、T_TX vs T_RX），说明不是对象不存在；归为严格阈值附近的数值/官方容差口径差异，不当作确认的 Doctor 几何误报。 |
-| `esp32-weather-station` | 9 | 9 | 0 | 阈值边界/浮点舍入差异（非确认错报） | 官方当前配置名为自定义配置，原始表值 5、unit=mil，换算后 0.127mm；Doctor 逐案对齐文件 raw/esp32-weather-station/doctor-config.json 设 0.127mm。9 对 finding 的报告 distance_mm 均为 0.127、threshold_mm=0.127（报告值相等仍因未舍入实际值略小于阈值触发严格 <）；全部在 ±0.001mm 边界带内。官方完整结果 failedItems=0、仅 1 条 Netlist Error / Import Changes，无 Safe Spacing。 |
-| `cube10-usb-hub` | 16 | 0 | 16 | 加载/规范化表示差异（非确认 Doctor 几何错报；待工程跟进） | 官方当前配置为自定义配置1，Safe Spacing Track↔Track=0.09500108mm；Doctor 对齐同值。官方完整结果 state=passed、failedItems=0、totalCount=0；Doctor E006 报 16 对（部分距离 0.0，另有 0.000287/0.000615/0.069663/0.069870mm）。诊断文件 diagnostics/cube10_object_visibility.json 记录：对候选的 12 个唯一 LINE ID 逐个调用官方 pcb_PrimitiveLine.get(id)，8 个返回运行时对象、4 个返回 null（9a012ab2f9109c8c、fda561b6a7b34204、fdfb9636b892df12、ffd594e04f0eb63c）；源文件 pcb/PCB1.epcb2 第 20043、20045、28024、28025 行确有这些 LINE，长度约 0.04–0.064mil（极短微线段），Doctor 按字面几何解析；16/16 未同报对都至少涉及其中一个 null ID。因此是源文件存在但官方运行时未暴露该对象的加载/规范化差异；不排除 Doctor 应忽略极短退化段的工程改进空间，但不足以判为 Doctor 几何算错。 |
-| `case1-555` | 0 | 0 | 0 | 门禁差异：官方物理连通性 vs Doctor 静态规则（非 E006） | Doctor summary.error=0（仅 9 条 W001 warning，门禁 pass）；官方完整结果 state=failed、failedItems=0、totalCount=27：1 条 Netlist Error/Import Changes + 26 条 No Connection/SMD Pad。板为未布线模型（Doctor IR pcb_tracks=0，26 pads），物理连通性 No Connection 不是 E001“未分配网络/静态悬空”同义谓词，故算项目级门禁不一致但不计对象级误报/漏报，也不称 Doctor 整板通过。 |
-| `blackbox-data-logger` | 0 | 0 | 0 | 门禁差异：规则集/覆盖不同（非 E006） | Doctor 门禁 fail：summary.error=44，全为 E001，其中消息统计 22 条“PCB 焊盘 … 未分配网络”、22 条其它静态未连接/悬空；另有 W001×5 与 W004×120 warnings。官方完整结果 state=passed、totalCount=0、failedItems=0。官方 DRC 通过不覆盖 Doctor E001 的全部未分配/静态引脚谓词；44 条未逐条核实是否铺铜/连接器机械脚/有意 NC，故只认定门禁口径不同，不判官方漏报或 Doctor 错报。 |
-| `gemini-hajimi-card` | 0 | 0 | 0 | 门禁差异：独立焊盘/规则集不同（非 E006） | Doctor 门禁 fail：summary.error=4，均为 E001，消息为独立焊盘 H1/H2/H3/H4 未分配网络（机械/装饰独立焊盘形态，未核实是否安装孔）；官方完整结果 state=passed、totalCount=0、failedItems=0。属于 E001 保守静态告警/官方 DRC 规则集差异，不是 E006 对象级误报。 |
+| `realpasskeyband` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1 基线22对均落在0.0005mm显示舍入容差内；v0.3.2对齐阈值0.10199878mm重跑 Doctor E006=0，无待裁决候选。原始探针保留于 diagnostics/realpasskeyband_line_probe.json。 |
+| `prompt-badge-4layer` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1基线及v0.3.2重跑的Doctor E006候选均为0；无需差异裁决。 |
+| `stm32ruler` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1基线及v0.3.2重跑的Doctor E006候选均为0；无需差异裁决。 |
+| `case1-555` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1基线及v0.3.2重跑的Doctor E006候选均为0；无需差异裁决。 |
+| `esp32-music-player` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1基线及v0.3.2重跑的Doctor E006候选均为0；无需差异裁决。 |
+| `blackbox-data-logger` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1基线及v0.3.2重跑的Doctor E006候选均为0；无需差异裁决。 |
+| `gemini-hajimi-card` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1基线及v0.3.2重跑的Doctor E006候选均为0；无需差异裁决。 |
+| `rei-00-pcb-art` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1基线及v0.3.2重跑的Doctor E006候选均为0；无需差异裁决。 |
+| `esp32-weather-station` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1 基线9对为阈值0.127mm显示相等/近界差异；v0.3.2半显示步长容差生效，重跑 Doctor E006=0。 |
+| `cube10-usb-hub` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1 基线16对均至少涉及1个官方运行时返回null的超短LINE源片段；v0.3.2过滤短于0.002mm的近零LINE后重跑 Doctor E006=0。原诊断 diagnostics/cube10_object_visibility.json 保留。 |
+| `pcb-practice` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1基线及v0.3.2重跑的Doctor E006候选均为0；无需差异裁决。 |
+| `audio-eq` | 0 | 0 | 0 | 无 Doctor-only 候选（v0.3.2 校准后） | v0.3.1基线及v0.3.2重跑的Doctor E006候选均为0；无需差异裁决。 |
 
-- 自动口径 official_reference_fp_rate 始终保留 47/47；人工裁决只用于解释与敏感性，不回写 ratio 分子/分母来美化结果。
-- 主样本 12 个单 PCB 可比工程中，无任何官方 Track↔Track Safe Spacing 正例；因此 Doctor E006 在此批样本上的召回率/漏报率分母为 0（N/A），不可宣称“无漏报”。
-- cube10-usb-hub 同时有 29,356 条 Doctor error（大量 E002/E003/E004/E006）而官方 passed；其中 E004 线宽策略、E002/E003 空位号/缺封装不在官方 DRC 同义规则域，不能用官方 pass 判它们为误报，也不能用 Doctor 报错直接判整板错误。
-- 同仓库 secondary_same_repo 未纳入独立来源主指标；其 4 个 Doctor pass/官方 fail 也主要来自 Netlist Error/No Connection/Via Size 等非 E006 口径，完整原样见 raw 与逐案表。
+- 自动口径 official_reference_fp_rate 在v0.3.2为0/0 N/A；保留空分母，不用0%或100%替代不可估计。
+- 主样本12个单PCB可比工程中无任何官方Track↔Track Safe Spacing正例；召回率/漏报率仍N/A，不能宣称无漏报或完全一致。
+- 校准只移除两类已定位的未加载/分辨不清的边界报告；距离小于阈值减0.0005mm的真实短缺点仍报告，长度≥0.002mm的普通LINE照常几何检查。
+- 同仓库secondary_same_repo与官方格式参考不计独立来源主指标；W004与其它非同谓词规则不计误报率。
 
 ### 4.3 官方违规构成（说明口径边界，不计入 E006 误报/漏报）
 
@@ -167,7 +174,7 @@
 
 | 案 id | 层 | 官方 state/failedItems/total | 官方 PCB 数/Doctor PCB 文档数 | 官方配置名 / 实际阈值mm (unit) | Doctor E006（对齐/默认） | Doctor error/warn/info | 单PCB完整可比 | 排除/失败原因 |
 |---|---|---|---|---|---|---|---|---|
-| `realpasskeyband` | 主样本·独立来源 | failed / 0 / 1 | 1 / 1 | 'JLCPCB Capability(Two Layers Board)' / 0.10199878 (mm) | 22 / 60 | 137/63/0 | 是 | — |
+| `realpasskeyband` | 主样本·独立来源 | failed / 0 / 1 | 1 / 1 | 'JLCPCB Capability(Two Layers Board)' / 0.10199878 (mm) | 0 / 60 | 115/63/0 | 是 | — |
 | `prompt-badge-4layer` | 主样本·独立来源 | failed / 0 / 1 | 1 / 1 | 'JLCPCB Capability(Two Layers Board)' / 0.10199878 (mm) | 0 / 0 | 68/380/0 | 是 | — |
 | `stm32ruler` | 主样本·独立来源 | failed / 0 / 151 | 1 / 1 | 'JLCPCB Capability(Two Layers Board)' / 0.10199878 (mm) | 0 / 0 | 26/25/0 | 是 | — |
 | `case1-555` | 主样本·独立来源 | failed / 0 / 27 | 1 / 1 | 'JLCPCB Capability(Two Layers Board)' / 0.10199878 (mm) | 0 / 0 | 0/9/0 | 是 | — |
@@ -176,8 +183,8 @@
 | `blackbox-data-logger` | 主样本·独立来源 | passed / 0 / 0 | 1 / 1 | 'JLCPCB Capability(Two Layers Board)' / 0.10199878 (mm) | 0 / 0 | 44/125/0 | 是 | — |
 | `gemini-hajimi-card` | 主样本·独立来源 | passed / 0 / 0 | 1 / 1 | 'JLCPCB Capability(Two Layers Board)' / 0.10199878 (mm) | 0 / 0 | 4/0/0 | 是 | — |
 | `rei-00-pcb-art` | 主样本·独立来源 | passed / 0 / 0 | 1 / 1 | 'JLCPCB Capability(Two Layers Board)' / 0.10199878 (mm) | 0 / 0 | 0/1/0 | 是 | — |
-| `esp32-weather-station` | 主样本·独立来源 | failed / 0 / 1 | 1 / 1 | '自定义配置' / 0.127 (mil) | 9 / 35 | 63/206/0 | 是 | — |
-| `cube10-usb-hub` | 主样本·独立来源 | passed / 0 / 0 | 1 / 1 | '自定义配置1' / 0.09500108 (mm) | 16 / 10370 | 29356/2456/0 | 是 | — |
+| `esp32-weather-station` | 主样本·独立来源 | failed / 0 / 1 | 1 / 1 | '自定义配置' / 0.127 (mil) | 0 / 35 | 54/206/0 | 是 | — |
+| `cube10-usb-hub` | 主样本·独立来源 | passed / 0 / 0 | 1 / 1 | '自定义配置1' / 0.09500108 (mm) | 0 / 10259 | 29340/2456/0 | 是 | — |
 | `pcb-practice` | 主样本·独立来源 | passed / 0 / 0 | 1 / 1 | 'JLCPCB Capability(Two Layers Board)' / 0.10199878 (mm) | 0 / 0 | 0/1/0 | 是 | — |
 | `audio-eq` | 主样本·独立来源 | failed / 0 / 14 | 1 / 1 | '' / 0.39999919999999994 (mm) | 0 / 0 | 77/47/0 | 是 | — |
 | `official-eprj3-example` | 官方参考样例 | failed / 0 / 15 | 1 / 1 | 'JLCPCB Capability(Two Layers Board)' / 0.10199878 (mm) | 0 / 0 | 0/0/0 | 是 | — |
@@ -200,7 +207,6 @@
 | `annular_ring` | 2354 |
 | `board_outline_missing` | 2 |
 | `bom_and_lcsc_part` | 904 |
-| `clearance` | 47 |
 | `duplicate_or_missing_designator` | 858 |
 | `missing_footprint` | 856 |
 | `sch_pcb_consistency` | 8 |
@@ -226,8 +232,8 @@ W004 的官方相关项 `Via Size` 与 Doctor 孔环不是等价规则；`No Con
 ## 7. 已知限制与诚实披露
 
 1. **官方 DRC 不是绝对真值**：它受工程导入状态、网表变更、默认规则配置与实际加载影响。11 个先行探针案中 10 个含 Netlist Error；`state=failed` 多为这些非目标规则触发。本文严格只把官方作为参照并披露构成。
-2. **主对象域很小/官方正例为 0**：若官方 Track↔Track 正例为 0，召回率/漏报率返回 `null`（分母 0），不得写成 100%/0%。Doctor E006 是离线有限 LINE↔LINE 子集，不是官方完整 DRC；其默认阈值 0.15mm 与各项目官方当前阈值不同，所以主对比逐案按官方矩阵对齐，未对齐默认仅敏感性披露。
-3. **阈值/浮点边界**：E006 用 mil→mm 坐标计算并只在 finding 中保存到 6 位小数；与官方矩阵值的差异可能在 1e-6mm 级。边界带（±0.001mm）是敏感性分析，不用来替换主口径或隐藏未同报。自定义配置单位不同（如 5 mil）必须先换算，不能把 raw 表格数字直接当 mm。
+2. **主对象域很小/官方正例为 0**：本批官方 Track↔Track 正例为 0，v0.3.2 Doctor 候选亦为 0，所有比例分母为 0，返回 `null`/N/A，不得写成 0%或100%，也不得宣称无漏报。Doctor E006 是离线有限 LINE↔LINE 子集，不是官方完整 DRC；其默认阈值 0.15mm 与各项目官方当前阈值不同，所以主对比逐案按官方矩阵对齐，未对齐默认仅敏感性披露。
+3. **阈值与未加载记录校准**：E006 仅在铜边距离比生效阈值低超过 0.0005mm 时报告（报告分辨率 0.001mm 的半显示步长）；短于 0.002mm 的近零 LINE 源片段不参与该规则。v0.3.1 的 47 个候选边界复核保留于 `adjudications-v0.3.1.json` 与原始 diagnostics；v0.3.2 原始 Doctor JSON 显示22对边界与16对极短线的对应工程 E006 均为0。校准只减少不可靠边界报告，不提供官方正例召回证据；其它工程/版本仍需实测。自定义配置单位不同（如 5 mil）必须先换算，不把 raw 表格数字直接当 mm。
 4. **配置持久性/层数/项目自定义**：默认项目当前配置名为 Two Layers Board，但并非所有工程如此；`esp32-weather-station`、`cube10-usb-hub`、`audio-eq` 实测为自定义配置，且前两者 `copperThickness1oz.status=0`、`tables['1'].status=1` 等状态字段在默认配置中也存在；本基准保存原始配置全文并逐案对齐，不擅自 switch profile 或改工程规则。数据仅适用于 4.1.123 测量时点。
 5. **DFM API**：本机 build `PCB_Dfm.getDfmAvailability()` 返回 `EXECUTION_ERROR / UNSUPPORTED`，故 W004 无官方同类结果；不能把 Via Size 当 annular ring。
 6. **样本代表性**：公开 GitHub 原生 `.eprj3` 工程不是随机抽样，含艺术板/练习板/官方示例/AI 生成案例，不能外推到全部硬件工程或生产 DFM 准确率；独立公开仓库主样本仅 13 个（单 PCB 完整者更少），没有凑合成 fixture。

@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "kicadconv",
-  "collected_at": "2026-12-18T11:09:17Z",
+  "collected_at": "2026-12-18T12:55:24Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,8 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 1003,
-        "invoke_ms": 8621,
+        "open_ms": 1104,
+        "invoke_ms": 10465,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -650,7 +650,7 @@
             "globalIndex": "err0"
           }
         ],
-        "checkedAt": 1797592157296,
+        "checkedAt": 1797598523822,
         "groups": [
           {
             "name": "Clearance Error",
@@ -689,7 +689,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 7959
+    "durationMs": 9683
   },
   "error": null
 }

@@ -1,13 +1,13 @@
 {
-  "collected_at": "2026-12-18T11:08:00Z",
+  "collected_at": "2026-12-18T12:54:04Z",
   "doctor": {
-    "version": "0.3.1",
+    "version": "0.3.2",
     "python_version": "3.11.9",
     "python_executable": "<REPO>-venv\\Scripts\\python.exe",
-    "git_head": "78a2f7fffc0923c349319c2df0573a4fadcab0c3",
-    "src_dirty": "",
-    "source_tree_sha256": "9858be2c0f0df10618e3bd6794f63f089b0ac7c856fd893b2fdaad828295af0f",
-    "source_py_files": 28
+    "git_head": "7bcdf87f7311f360cc3d0dc7ef0828c11d4a2c83",
+    "src_dirty": "M src/eprj3_doctor/examples/declarative-acceptance/README.md",
+    "source_tree_sha256": "155021e3b895ae42bfe0430ffacd238a27606041d424c78214ec48881d834822",
+    "source_py_files": 29
   },
   "official": {
     "version_header": "JLCEDA Pro 4.1.123.e61f456f",
@@ -18,10 +18,10 @@
         "connected": true,
         "bridgeVersion": "4.1.123.e61f456f",
         "versionMatch": true,
-        "resultChannel": null
+        "resultChannel": true
       },
       "logs": [],
-      "durationMs": 30
+      "durationMs": 35
     },
     "mode": {
       "ok": true,

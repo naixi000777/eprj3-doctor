@@ -482,8 +482,13 @@ class ManifestAndCommittedEvidenceTests(unittest.TestCase):
         self.assertEqual((o["n_cases"], o["doctor_candidates"], o["official_line_track_track_pairs"],
                           o["TP"], o["FP_official_unmatched"], o["FN_official_not_reported_by_doctor"],
                           o["FP_within_boundary_band_0p001mm"], o["FP_substantive_outside_band"]),
-                         (12, 47, 0, 0, 47, 0, 31, 16))
-        self.assertEqual(o["official_reference_fp_rate"]["ci95"], bench.wilson_interval(47, 47))
+                         (12, 0, 0, 0, 0, 0, 0, 0))
+        for rate in ("official_reference_fp_rate", "precision_vs_official",
+                     "substantive_unmatched_rate_of_doctor_candidates"):
+            self.assertEqual((o[rate]["numerator"], o[rate]["denominator"]), (0, 0))
+            self.assertIsNone(o[rate]["estimate"])
+            self.assertIsNone(o[rate]["ci95"])
+        self.assertIsNone(o["jaccard_overlap"])
         self.assertIsNone(o["recall_of_official_positives"]["estimate"])
         self.assertIsNone(o["miss_rate_of_official_positives"]["estimate"])
         adj = bench.read_json(bench.DEFAULT_ADJUDICATIONS)
@@ -492,7 +497,10 @@ class ManifestAndCommittedEvidenceTests(unittest.TestCase):
         self.assertEqual(sum(r["boundary_candidates"] for r in rows), o["FP_within_boundary_band_0p001mm"])
         self.assertEqual(sum(r["substantive_candidates"] for r in rows), o["FP_substantive_outside_band"])
         cube_adj = next(r for r in rows if r["case_id"] == "cube10-usb-hub")
-        self.assertEqual((cube_adj["candidate_pairs"], cube_adj["substantive_candidates"]), (16, 16))
+        self.assertEqual((cube_adj["candidate_pairs"], cube_adj["substantive_candidates"]), (0, 0))
+        archived = bench.read_json(bench.DEFAULT_MANIFEST.parent / "adjudications-v0.3.1.json")
+        old_cube = next(r for r in archived["case_review"] if r["case_id"] == "cube10-usb-hub")
+        self.assertEqual((old_cube["candidate_pairs"], old_cube["substantive_candidates"]), (16, 16))
         vis = bench.read_json(bench.DEFAULT_MANIFEST.parent / "diagnostics" / "cube10_object_visibility.json")
         self.assertEqual(vis["official_get_summary"]["queried_unique_ids"], 12)
         self.assertEqual(vis["official_get_summary"]["returned_objects"], 8)
@@ -508,7 +516,7 @@ class ManifestAndCommittedEvidenceTests(unittest.TestCase):
 
     def test_environment_and_reports_public_safe(self):
         env = bench.read_json(bench.DEFAULT_RAW / "environment.json")
-        self.assertEqual(env["doctor"]["version"], "0.3.1")
+        self.assertEqual(env["doctor"]["version"], "0.3.2")
         self.assertEqual(env["doctor"]["python_version"], "3.11.9")
         self.assertRegex(env["doctor"]["git_head"], r"^[0-9a-f]{40}$")
         self.assertRegex(env["doctor"]["source_tree_sha256"], r"^[0-9a-f]{64}$")
@@ -530,7 +538,9 @@ class ManifestAndCommittedEvidenceTests(unittest.TestCase):
             for token in forbidden:
                 self.assertNotIn(token, text, f"{f}: leaked {token}")
         report = bench.DEFAULT_REPORT.read_text(encoding="utf-8")
-        self.assertIn("47/47 = 100.0%", report)
+        self.assertIn("0/0（N/A，分母 0）", report)
+        self.assertIn("v0.3.2 校准结果", report)
+        self.assertIn("47 个 Doctor 未同报候选", report)
         self.assertIn("8/12 = 66.7%", report)
         self.assertIn("Wilson 95% CI", report)
         self.assertIn("人工", report)

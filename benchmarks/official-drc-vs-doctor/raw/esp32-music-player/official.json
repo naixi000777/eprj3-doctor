@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "esp32-music-player",
-  "collected_at": "2026-12-18T11:09:35Z",
+  "collected_at": "2026-12-18T12:55:40Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,8 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 1098,
-        "invoke_ms": 10688,
+        "open_ms": 1086,
+        "invoke_ms": 12920,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -646,7 +646,7 @@
             "globalIndex": "err0"
           }
         ],
-        "checkedAt": 1797592174389,
+        "checkedAt": 1797598539576,
         "groups": [
           {
             "name": "Clearance Error",
@@ -685,7 +685,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 10042
+    "durationMs": 12208
   },
   "error": null
 }

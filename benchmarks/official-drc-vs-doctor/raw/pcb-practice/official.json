@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "pcb-practice",
-  "collected_at": "2026-12-18T11:16:55Z",
+  "collected_at": "2026-12-18T12:57:27Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,17 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 1784,
-        "invoke_ms": 301040,
-        "outer_ok": false,
-        "ok": false,
-        "error": "{'code': 'REQUEST_TIMEOUT', 'message': 'invoke timed out after 299750ms (budget 300000ms; gave up waiting; the code may still be running in the render, and its result will be discarded)', 'cause': {'executionState': 'UNKNOWN_OR_STILL_RUNNING', 'invocationId': '5008a306-3693-4cb5-a73b-a0fd32e6ab75'}}",
-        "session_closed_destroyed": true
-      },
-      {
-        "attempt": 2,
-        "open_ms": 976,
-        "invoke_ms": 6701,
+        "open_ms": 1079,
+        "invoke_ms": 7697,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -640,7 +631,7 @@
         "totalCount": 0,
         "failedItems": 0,
         "violations": [],
-        "checkedAt": 1797592615217,
+        "checkedAt": 1797598646572,
         "groups": [
           {
             "name": "Clearance Error",
@@ -679,7 +670,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 6108
+    "durationMs": 6999
   },
   "error": null
 }

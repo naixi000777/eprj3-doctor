@@ -64,7 +64,7 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
         notes = read("docs/RELEASE_NOTES.md")
         acc = read("docs/history/ACCEPTANCE_v0.2.2.md")
         readme = read("docs/history/README_v0.3.0.md")
-        self.assertEqual(status.splitlines()[0], "# 当前发布与证据状态（v0.3.1 已发布回填）")
+        self.assertEqual(status.splitlines()[0], "# 当前发布与证据状态（v0.3.2 已发布回填）")
         self.assertIn("以下正文为原「v0.2.2 已发布回填」的历史冻结快照", status)
         self.assertIn("v0.2.2 公开发行说明（unsigned prerelease）", notes.splitlines()[0])
         self.assertIn("v0.2.2 已发布验收台账（unsigned prerelease）", acc)

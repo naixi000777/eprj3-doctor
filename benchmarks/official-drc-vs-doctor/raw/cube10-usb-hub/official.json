@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "cube10-usb-hub",
-  "collected_at": "2026-12-18T11:11:38Z",
+  "collected_at": "2026-12-18T12:56:59Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,8 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 984,
-        "invoke_ms": 24919,
+        "open_ms": 1048,
+        "invoke_ms": 20107,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -631,7 +631,7 @@
         "totalCount": 0,
         "failedItems": 0,
         "violations": [],
-        "checkedAt": 1797592296668,
+        "checkedAt": 1797598618461,
         "groups": [
           {
             "name": "Clearance Error",
@@ -670,7 +670,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 24175
+    "durationMs": 19396
   },
   "error": null
 }

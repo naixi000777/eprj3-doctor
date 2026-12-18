@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "esp32-weather-station",
-  "collected_at": "2026-12-18T11:10:41Z",
+  "collected_at": "2026-12-18T12:56:34Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,8 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 1859,
-        "invoke_ms": 17884,
+        "open_ms": 1213,
+        "invoke_ms": 11091,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -703,7 +703,7 @@
             "globalIndex": "err0"
           }
         ],
-        "checkedAt": 1797592240170,
+        "checkedAt": 1797598593606,
         "groups": [
           {
             "name": "Clearance Error",
@@ -742,7 +742,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 16699
+    "durationMs": 10365
   },
   "error": null
 }

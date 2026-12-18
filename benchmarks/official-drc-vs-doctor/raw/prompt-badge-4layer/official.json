@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "prompt-badge-4layer",
-  "collected_at": "2026-12-18T11:08:37Z",
+  "collected_at": "2026-12-18T12:54:42Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,8 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 944,
-        "invoke_ms": 11922,
+        "open_ms": 1199,
+        "invoke_ms": 15168,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -646,7 +646,7 @@
             "globalIndex": "err0"
           }
         ],
-        "checkedAt": 1797592116844,
+        "checkedAt": 1797598481593,
         "groups": [
           {
             "name": "Clearance Error",
@@ -685,7 +685,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 11297
+    "durationMs": 14367
   },
   "error": null
 }

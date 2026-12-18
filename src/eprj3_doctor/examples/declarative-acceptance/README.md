@@ -15,7 +15,16 @@
 
 ## 一条命令重放
 
-在仓库根目录执行（Windows / POSIX 相同；只依赖 Python 与仓内文件）：
+安装发行包后，无需克隆仓库即可从当前目录运行随包样例（Windows / POSIX 相同）：
+
+```text
+eprj3-doctor demo
+eprj3-doctor demo --evidence-dir ./my-demo-evidence
+```
+
+`eprj3-doctor demo` 使用 wheel 内的样例副本与当前安装的同版本 CLI，默认把证据写到当前目录的 `eprj3-doctor-demo-evidence/`，并在结束时打印各阶段真实状态、退出码与证据路径。
+
+在源码仓库根目录也可直接执行（显式使用当前工作树源码，只依赖 Python 与仓内文件）：
 
 ```text
 python scripts/demo_declarative.py

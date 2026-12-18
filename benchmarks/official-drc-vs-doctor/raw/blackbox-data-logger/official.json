@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "blackbox-data-logger",
-  "collected_at": "2026-12-18T11:09:52Z",
+  "collected_at": "2026-12-18T12:55:57Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,8 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 1017,
-        "invoke_ms": 10155,
+        "open_ms": 1138,
+        "invoke_ms": 11961,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -631,7 +631,7 @@
         "totalCount": 0,
         "failedItems": 0,
         "violations": [],
-        "checkedAt": 1797592191331,
+        "checkedAt": 1797598556414,
         "groups": [
           {
             "name": "Clearance Error",
@@ -670,7 +670,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 9448
+    "durationMs": 11227
   },
   "error": null
 }

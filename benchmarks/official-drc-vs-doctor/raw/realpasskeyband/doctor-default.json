@@ -6680,7 +6680,7 @@
         "rule_id": "E006",
         "status": "executed",
         "reason": "已执行",
-        "objects_checked": 550,
+        "objects_checked": 546,
         "scope_note": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
         "full_drc_equivalent": false
       },

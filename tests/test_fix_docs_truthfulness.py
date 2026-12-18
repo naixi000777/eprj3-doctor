@@ -138,7 +138,7 @@ class ProjectRealTruthTests(unittest.TestCase):
 class VersionTruthTests(unittest.TestCase):
     def test_current_status_distinguishes_published_v031_v022_history(self) -> None:
         t = read("docs/RELEASE_STATUS.md")
-        self.assertEqual(t.splitlines()[0], "# 当前发布与证据状态（v0.3.1 已发布回填）")
+        self.assertEqual(t.splitlines()[0], "# 当前发布与证据状态（v0.3.2 已发布回填）")
         for phrase in ("v0.3.1 已作为 GitHub unsigned prerelease 发布",
                        "054d81464463d61e34c6f6137f83ca15762787b5",
                        "c923aeae54c7f46369a682ec7fe10880239c2079", "486897742",
@@ -210,7 +210,7 @@ class VersionTruthTests(unittest.TestCase):
                        "docs/media/EPRJ3-Doctor-Usage-Guide.srt", "docs/media/EPRJ3-Doctor-Usage-Guide-cover.png",
                        "Fish Audio", "无背景音乐", "#嘉立创EDA AI生态热身赛",
                        "## 与官方 DRC 的公开工程对照", "docs/OFFICIAL_CLI_LOOP.md",
-                       "66.7%", "47/47 = 100.0%", "31/47", "不可估计",
+                       "66.7%", "0/0，分母为零，不可估计", "0.0005 mm", "0.002 mm", "eprj3-doctor demo",
                        "docs/OFFICIAL_DRC_BENCHMARK.md", "benchmarks/official-drc-vs-doctor/summary.json",
                        "docs/INTEGRATION_EASYEDA_CLI.md", "docs/MODEL_COMPATIBILITY.md",
                        "## 诚实边界与版本关系", "docs/KNOWN_LIMITATIONS.md", "docs/history/README.md",

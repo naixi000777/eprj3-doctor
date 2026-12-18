@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "case1-555",
-  "collected_at": "2026-12-18T11:09:05Z",
+  "collected_at": "2026-12-18T12:55:11Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,8 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 970,
-        "invoke_ms": 7047,
+        "open_ms": 1123,
+        "invoke_ms": 8462,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -1036,7 +1036,7 @@
             "globalIndex": "err0"
           }
         ],
-        "checkedAt": 1797592144415,
+        "checkedAt": 1797598511107,
         "groups": [
           {
             "name": "Clearance Error",
@@ -1075,7 +1075,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 6404
+    "durationMs": 7763
   },
   "error": null
 }

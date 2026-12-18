@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "realpasskeyband",
-  "collected_at": "2026-12-18T11:08:16Z",
+  "collected_at": "2026-12-18T12:54:22Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,8 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 1014,
-        "invoke_ms": 10092,
+        "open_ms": 1164,
+        "invoke_ms": 11646,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -646,7 +646,7 @@
             "globalIndex": "err0"
           }
         ],
-        "checkedAt": 1797592096241,
+        "checkedAt": 1797598462120,
         "groups": [
           {
             "name": "Clearance Error",
@@ -685,7 +685,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 9455
+    "durationMs": 10903
   },
   "error": null
 }

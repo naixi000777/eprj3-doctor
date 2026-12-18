@@ -1,7 +1,7 @@
 {
   "schema_version": "eprj3-doctor.official-drc-benchmark.official-raw/v1",
   "case_id": "audio-eq",
-  "collected_at": "2026-12-18T11:17:09Z",
+  "collected_at": "2026-12-18T12:57:39Z",
   "api": "eda.pcb_Drc.checkDetailed({includeGroups:true})",
   "run": {
     "ok": true,
@@ -9,8 +9,8 @@
     "attempts": [
       {
         "attempt": 1,
-        "open_ms": 975,
-        "invoke_ms": 8581,
+        "open_ms": 1046,
+        "invoke_ms": 9475,
         "outer_ok": true,
         "api_error": null,
         "ok": true,
@@ -1207,7 +1207,7 @@
             "globalIndex": "err13"
           }
         ],
-        "checkedAt": 1797592629017,
+        "checkedAt": 1797598658444,
         "groups": [
           {
             "name": "Clearance Error",
@@ -1246,7 +1246,7 @@
       "error": null
     },
     "logs": [],
-    "durationMs": 7954
+    "durationMs": 8733
   },
   "error": null
 }
