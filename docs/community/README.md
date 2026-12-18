@@ -6,6 +6,11 @@
 - [oshwhub-cover.png](oshwhub-cover.png)：1150×800（23:16）、RGB PNG、343,139 字节，小于平台 1 MiB 封面限制。原创排版，依据已实跑的 T001 失败输出，不含官方 Logo。
 - [share-copy.txt](share-copy.txt)：用于合规技术分享的纯文本短文，包含赛事链接与统一话题，不承诺奖励、不交换 star 或 issue。
 
+## B站视频已公开发布（2026-12-19）
+
+- [完整项目使用指南](https://www.bilibili.com/video/BV1qMUvzeEma/)（BV `BV1qMUvzeEma`）与 [kimi-r05 实测证据短片](https://www.bilibili.com/video/BV1BMUvzeEus/)（BV `BV1BMUvzeEus`）均由项目负责人实际发布，投稿带赛事话题「嘉立创EDA AI生态热身赛」。规范地址与仓库同版成片见 [视频发布记录](../media/发布记录.md)；`OSHWHUB_ARTICLE.md` 与 `share-copy.txt` 的演示链接已指向这两条公开视频。
+- 视频发布不改变本页下方的文章投稿状态；开源硬件平台文章是否已提交/公开，仍以项目负责人的实际发布回执与后续回填为准。
+
 ## 当前外部状态与证据口径
 
 - 活动调研：官方“全民传播有礼”页为 2026-12-11 至 2027-01-15；主赛为 2026-12-03 至 2027-02-12。具体提交以主办方页面与审核为准。

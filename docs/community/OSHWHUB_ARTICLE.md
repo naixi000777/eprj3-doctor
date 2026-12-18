@@ -97,7 +97,7 @@ eprj3-doctor regression ./work/board-before ./work/board-after --spec ./work/des
 
 Doctor 是独立开源项目，不代表嘉立创官方产品、联合研发或认证；扩展 v0.3.3 与主产品 v0.3.1 是不同版本线，证据不混用。它做有限规则与设计约束的确定性验收，不替代官方完整 DRC/DFM、电气验证、仿真或投板签核。
 
-仓库与演示：<https://github.com/naixi000777/eprj3-doctor> · <https://www.bilibili.com/video/BV1zvUbzQELu>。如果你有专业版工程，建议先复制副本，从 README 的公开案例或上面的 `spec init` 开始。欢迎按仓库 issue 模板反馈真实兼容性与验收体验：误报／漏报请附版本、规则编号、期望行为和脱敏输出；适合进一步测试的开源工程可按“开源工程兼容性测试申请”提交。请勿上传不便公开的完整原理图、BOM 或私密工程。
+仓库与演示：<https://github.com/naixi000777/eprj3-doctor> · [完整项目使用指南](https://www.bilibili.com/video/BV1qMUvzeEma/) · [kimi-r05 实测证据短片](https://www.bilibili.com/video/BV1BMUvzeEus/)。如果你有专业版工程，建议先复制副本，从 README 的公开案例或上面的 `spec init` 开始。欢迎按仓库 issue 模板反馈真实兼容性与验收体验：误报／漏报请附版本、规则编号、期望行为和脱敏输出；适合进一步测试的开源工程可按“开源工程兼容性测试申请”提交。请勿上传不便公开的完整原理图、BOM 或私密工程。
 
 本项目参加嘉立创 EDA AI 生态热身赛工具生态赛道。**#嘉立创EDA AI生态热身赛**
 

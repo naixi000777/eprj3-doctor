@@ -1,5 +1,7 @@
 # EPRJ3 Doctor｜kimi-r05 实测证据短片：制作、证据与 QA 报告
 
+> **公开发布回填（2026-12-19）：** 成片已由项目负责人上传 B站并公开：<https://www.bilibili.com/video/BV1BMUvzeEus/>（BV `BV1BMUvzeEus`，投稿带赛事话题「嘉立创EDA AI生态热身赛」）。上传没有改动仓库 MP4、封面、字幕或本报告的历史制作/QA 数据；见[视频发布记录](发布记录.md)。
+
 - 制作日期：2026-12-18～2026-12-19（Asia/Shanghai）
 - 制作范围：仅在 `docs/media/` 新增本片成片、字幕、封面、视频简介与本报告；未修改 README、核心代码、安装包或旧视频；未 git commit / push。
 - 独立制作工作目录：`D:\new\eprj3-doctor-evidence-video-work`（脚本、原始 Fish WAV、逐句排程、原始抽帧、完整 QA 账本与日志均保留在此，不在仓库内）。

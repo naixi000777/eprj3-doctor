@@ -5,7 +5,8 @@ EPRJ3 Doctor 是面向嘉立创 EDA 专业版 .eprj3 工程的独立开源确定
 公开 v0.3.1 源码的受控测试样例副本里，J1 位移 0.127 mm，超过演示容差 0.050 mm，位置断言 T001 单独报 FAIL；T002 封装、T003 非预期删除、T004 不新增 error 三项仍 PASS，退出码 1。它不替代官方完整 DRC/DFM，核心检查离线、无需模型 API Key；当前为未签名预发行。
 
 项目仓库：https://github.com/naixi000777/eprj3-doctor
-演示视频：https://www.bilibili.com/video/BV1zvUbzQELu
+完整项目使用指南：https://www.bilibili.com/video/BV1qMUvzeEma/
+88 秒实测证据短片：https://www.bilibili.com/video/BV1BMUvzeEus/
 赛事链接：https://oshwhub.com/activities/ai-hardware-tool-ecosystem
 
 有专业版工程的朋友欢迎拿副本试跑，兼容性问题或规则误报/漏报请走仓库 issue 模板，附版本、规则编号和脱敏输出。真实试用反馈比泛泛的夸奖更有用。

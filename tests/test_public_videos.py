@@ -1,0 +1,73 @@
+"""Public Bilibili records: canonical URLs must stay synchronized with the repo materials."""
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+GUIDE_ID = "BV1qMUvzeEma"
+EVIDENCE_ID = "BV1BMUvzeEus"
+GUIDE_URL = f"https://www.bilibili.com/video/{GUIDE_ID}/"
+EVIDENCE_URL = f"https://www.bilibili.com/video/{EVIDENCE_ID}/"
+TOPIC = "嘉立创EDA AI生态热身赛"
+
+
+def _read(rel: str) -> str:
+    return (REPO / rel).read_text(encoding="utf-8")
+
+
+class PublicVideoRecordTests(unittest.TestCase):
+    def test_readme_exposes_both_public_videos_with_event_topic(self) -> None:
+        root = _read("README.md")
+        video_section = root[root.index("## 演示视频"):root.index("## 真实试用与反馈")]
+        self.assertIn(GUIDE_URL, video_section)
+        self.assertIn(EVIDENCE_URL, video_section)
+        self.assertIn(GUIDE_ID, video_section)
+        self.assertIn(EVIDENCE_ID, video_section)
+        self.assertIn(TOPIC, video_section)
+
+    def test_publication_ledger_binds_each_bv_to_its_repo_master(self) -> None:
+        record = _read("docs/media/发布记录.md")
+        for phrase in (GUIDE_URL, EVIDENCE_URL, GUIDE_ID, EVIDENCE_ID, TOPIC, "HTTP 200"):
+            self.assertIn(phrase, record)
+        self.assertIn(f"[EPRJ3-Doctor-Usage-Guide.mp4](EPRJ3-Doctor-Usage-Guide.mp4)", record)
+        self.assertIn(f"[EPRJ3-Doctor-Evidence-kimi-r05.mp4](EPRJ3-Doctor-Evidence-kimi-r05.mp4)", record)
+        # Tracking parameters supplied by the mobile share sheet stay out of canonical records.
+        self.assertNotIn("share_source", record)
+        self.assertNotIn("vd_source", record)
+
+    def test_intro_docs_and_production_reports_carry_the_right_link(self) -> None:
+        pairs = (
+            ("docs/media/视频简介.md", GUIDE_URL, GUIDE_ID),
+            ("docs/media/EPRJ3-Doctor-Evidence-kimi-r05-视频简介.md", EVIDENCE_URL, EVIDENCE_ID),
+            ("docs/media/制作报告.md", GUIDE_URL, GUIDE_ID),
+            ("docs/media/EPRJ3-Doctor-Evidence-kimi-r05-制作报告.md", EVIDENCE_URL, EVIDENCE_ID),
+        )
+        for rel, url, bv in pairs:
+            with self.subTest(doc=rel):
+                text = _read(rel)
+                self.assertIn(url, text)
+                self.assertIn(bv, text)
+                self.assertIn(TOPIC, text)
+        # Each intro points at its own video and not at its sibling's BV.
+        guide = _read("docs/media/视频简介.md")
+        evidence = _read("docs/media/EPRJ3-Doctor-Evidence-kimi-r05-视频简介.md")
+        self.assertNotIn(EVIDENCE_ID, guide)
+        self.assertNotIn(GUIDE_ID, evidence)
+
+    def test_community_article_and_share_copy_use_the_new_public_guides(self) -> None:
+        for rel in ("docs/community/OSHWHUB_ARTICLE.md", "docs/community/share-copy.txt"):
+            with self.subTest(doc=rel):
+                text = _read(rel)
+                self.assertIn(GUIDE_URL, text)
+                self.assertIn(EVIDENCE_URL, text)
+                self.assertIn(TOPIC, text)
+                self.assertNotIn("BV1zvUbzQELu", text)
+        community_readme = _read("docs/community/README.md")
+        self.assertIn(GUIDE_URL, community_readme)
+        self.assertIn(EVIDENCE_URL, community_readme)
+        self.assertIn("B站视频已公开发布（2026-12-19）", community_readme)
+
+
+if __name__ == "__main__":
+    unittest.main()

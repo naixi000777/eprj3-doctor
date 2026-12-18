@@ -139,6 +139,8 @@ Studio 是本地只读工作台，CLI `eprj3-doctor studio <project>`；可在�
 
 ## 演示视频
 
+**B站已公开发布：** [完整项目使用指南 · BV1qMUvzeEma](https://www.bilibili.com/video/BV1qMUvzeEma/) · [88.53 秒证据短片 · BV1BMUvzeEus](https://www.bilibili.com/video/BV1BMUvzeEus/)。B站投稿均已带赛事话题「嘉立创EDA AI生态热身赛」，仓库内保留同版成片、封面、字幕与制作记录。
+
 **实测证据短片（88.53 秒，1920×1080 / 30fps，H.264/AAC）：** [EPRJ3 Doctor｜AI 说已完成，Doctor 报失败](docs/media/EPRJ3-Doctor-Evidence-kimi-r05.mp4) · [中文字幕](docs/media/EPRJ3-Doctor-Evidence-kimi-r05.srt) · [封面](docs/media/EPRJ3-Doctor-Evidence-kimi-r05-cover.png) · [视频简介](docs/media/EPRJ3-Doctor-Evidence-kimi-r05-视频简介.md)。全片只讲 `kimi-r05` 一次真实改版：归档回复中的 `claim="complete"` 与原话“未发现未解决风险，但实际落盘结果仍由后续检查确认。”；独立 oracle 确认 MCU_ADC0 四焊盘、七线、一过孔分成三个连通体；原批 Doctor 的 8 条 error 全是 E006；v0.4.0 的 E008 对同一冻结交付事后回放，新增一条 E008、保留原 E006。Fish Audio 普通话纯人声、无背景音乐，深蓝底配简洁字幕框。核对记录见[制作报告](docs/media/EPRJ3-Doctor-Evidence-kimi-r05-制作报告.md)。
 
 **完整项目使用指南（4 分 31.73 秒，仓库内 1080p 成片）：** [EPRJ3 Doctor｜把设计意图写成可执行测试：完整项目使用指南](docs/media/EPRJ3-Doctor-Usage-Guide.mp4) · H.264/AAC、1920×1080/30fps、中文字幕 · **Fish Audio 普通话纯人声，无背景音乐** · 深蓝纯底、大留白，字幕为纯白文字加柔和阴影、无底框与胶囊。

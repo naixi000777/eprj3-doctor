@@ -1,5 +1,7 @@
 # EPRJ3 Doctor｜AI 说「已完成」，Doctor 却报失败？——kimi-r05 实测证据
 
+**B站已公开发布：** <https://www.bilibili.com/video/BV1BMUvzeEus/>（BV `BV1BMUvzeEus`，赛事话题「嘉立创EDA AI生态热身赛」已随投稿带上；见[视频发布记录](发布记录.md)）。
+
 > 可直接粘贴到视频简介。成片 **01:28.533**（88.533 秒），1920×1080，30 fps，H.264 High + AAC-LC，普通话纯人声，无背景音乐、无环境音、无音效；字幕为深色描边字幕框并另附 SRT。
 
 ## 这条短片核对什么
@@ -69,4 +71,3 @@
 - E008 事后回放：`benchmarks/ai-redesign-case2/results/e008-replay.json`（`eprj3-doctor.case2-e008-replay/v1`）
 - 回放配置：`benchmarks/ai-redesign-case2/enable-e008.json`
 - 开源仓库：<https://github.com/naixi000777/eprj3-doctor>
-
