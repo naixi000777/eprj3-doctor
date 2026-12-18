@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "project": "EPRJ3 Doctor 声明式验收样例：5V 输入与 NE555 呼吸灯驱动",
+  "strict": true,
+  "baseline": {
+    "file": "baseline.json",
+    "sha256": "fb5b09e7bbe51322877bec8450e5f4d5a581ad9b65ebd59ddc6742a692b67606",
+    "full_sha256": "6985b341537e71d5caccc5ccff81206d60195ae19ea19ca93976ee171a4ec75d"
+  },
+  "tests": [
+    {
+      "id": "J1_POSITION",
+      "name": "J1 装配位置保持基线位置，位移不超过 0.05 mm",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "J1"
+      },
+      "tolerance_mm": 0.05
+    },
+    {
+      "id": "U1_POSITION",
+      "name": "U1 装配位置保持基线位置，位移不超过 0.05 mm",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "U1"
+      },
+      "tolerance_mm": 0.05
+    },
+    {
+      "id": "GND_TRACK_WIDTH",
+      "name": "GND 网络已识别铜走线最小线宽不低于 0.25 mm",
+      "assert": "track_width_min",
+      "net": "GND",
+      "min_mm": 0.25
+    },
+    {
+      "id": "J1_PAD1_NET",
+      "name": "J1 的 1 号焊盘保持连接 VCC 网络",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "J1",
+        "pad": "1"
+      },
+      "expected_net": "VCC"
+    },
+    {
+      "id": "NO_NEW_FINDINGS",
+      "name": "相对冻结基线不得新增指定规则下的 error 或 warning finding",
+      "assert": "no_new_findings",
+      "severity": [
+        "error",
+        "warning"
+      ],
+      "rule_ids": [
+        "E001",
+        "E002",
+        "E003",
+        "E004",
+        "E005",
+        "E006",
+        "W001",
+        "W002",
+        "W003",
+        "W004"
+      ]
+    }
+  ]
+}

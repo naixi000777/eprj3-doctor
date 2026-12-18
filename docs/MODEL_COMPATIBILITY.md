@@ -1,5 +1,7 @@
 # EPRJ3 Doctor v0.3.1 模型兼容性实测
 
+> **路径区分：** 本页是历史可选解释层 `check --ai-report` 的原始实测，保留作独立证据。新的核心断言／回归路径七家实测见 [MODEL_CORE_COMPATIBILITY.md](MODEL_CORE_COMPATIBILITY.md)：模型编写候选声明式测试，`spec validate / test / regression` 实跑计分，不调用 `--ai-report`；两套结果分别计数，不合并成同一个分数。
+
 > **测试对象：当前公开 Studio v0.3.1 的可选 AI 诊断层 `check --ai-report`。** 实测日期 2026-12-18（Asia/Shanghai）。本文只报告本轮真实调用，不沿用旧 RC2/CC1 的口径来充当前版本加分；旧表仅在历史归档中保留。
 
 ## 1. 结论摘要

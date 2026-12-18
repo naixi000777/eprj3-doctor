@@ -138,7 +138,7 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
         self.assertRegex(pyproject, r'(?m)^readme = "packaging/PYPI_README\.md"$')
         self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.4\.1"$')
         stable = read("packaging/PYPI_README.md")
-        self.assertTrue(stable.startswith("# EPRJ3 Doctor\n"))
+        self.assertTrue(stable.startswith("# EPRJ3 Doctor · 改版验收与基线回归\n"))
         for heading in ("## 主要能力", "## 安装", "## 基本用法", "## 兼容性",
                         "## 安全边界与已知限制", "## 项目链接", "## 许可证"):
             self.assertIn(heading, stable)

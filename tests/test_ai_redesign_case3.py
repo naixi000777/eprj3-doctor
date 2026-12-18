@@ -121,9 +121,11 @@ class EvidenceVideoTests(unittest.TestCase):
         for suffix in (".srt", "-cover.png", "-制作报告.md", "-视频简介.md"):
             self.assertTrue((media / ("EPRJ3-Doctor-Evidence-kimi-r05" + suffix)).is_file(), suffix)
         root = (REPO / "README.md").read_text(encoding="utf-8")
-        self.assertIn("## 先看一次真实失败", root[:1800])
-        self.assertIn("未发现未解决风险，但实际落盘结果仍由后续检查确认。", root[:1800])
-        self.assertIn("EPRJ3-Doctor-Evidence-kimi-r05.mp4", root)
+        self.assertIn("https://www.bilibili.com/video/BV1BMUvzeEus/", root)
+        details = (REPO / "docs" / "README_DETAILS.md").read_text(encoding="utf-8")
+        self.assertIn("## 先看一次真实失败", details[:3000])
+        self.assertIn("未发现未解决风险，但实际落盘结果仍由后续检查确认。", details[:3000])
+        self.assertIn("EPRJ3-Doctor-Evidence-kimi-r05.mp4", details)
 
 
 if __name__ == "__main__":

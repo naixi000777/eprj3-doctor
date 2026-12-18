@@ -1,0 +1,40 @@
+{
+  "schema": "eprj3.model-core-compat.response/v1",
+  "vendor_id": "claude",
+  "vendor": "Anthropic",
+  "model_requested": "claude-sonnet-4-6",
+  "requested_at_utc": "2026-12-18T19:14:03+00:00",
+  "elapsed_s": 4.329,
+  "http_status": 200,
+  "error": null,
+  "request": {
+    "model": "claude-sonnet-4-6",
+    "temperature": 0,
+    "messages_sha256": "d0e2b72de8359c21b2794df52b2a5630cd32ffae66d22f7d8eb1d06613064055"
+  },
+  "request_sha256": "457656c014da733548a2c8390a6daa2fb6e32c72c9760c6a9f793a65428fbacc",
+  "response_body": {
+    "id": "msg_01SCCvHXvTSrG0AkNQ2SFx8tJz",
+    "object": "chat.completion",
+    "created": 1797621245,
+    "model": "claude-sonnet-4-6",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "```json\n{\"tests\":[{\"id\":\"T001\",\"name\":\"J1连接器装配位置冻结\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"J1\"},\"tolerance_mm\":0.05},{\"id\":\"T002\",\"name\":\"U1主控装配位置冻结\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"U1\"},\"tolerance_mm\":0.05},{\"id\":\"T003\",\"name\":\"GND网络最小线宽约束\",\"assert\":\"track_width_min\",\"net\":\"GND\",\"min_mm\":0.25},{\"id\":\"T004\",\"name\":\"J1第1焊盘VCC网络连接保持\",\"assert\":\"preserve_pad_net\",\"target\":{\"designator\":\"J1\",\"pad\":\"1\"},\"expected_net\":\"VCC\"},{\"id\":\"T005\",\"name\":\"关键规则无新增缺陷\",\"assert\":\"no_new_findings\",\"severity\":[\"error\",\"warning\"],\"rule_ids\":[\"E001\",\"E002\",\"E003\",\"E004\",\"E005\",\"E006\",\"W001\",\"W002\",\"W003\",\"W004\"]}]}\n```"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 5332,
+      "completion_tokens": 204,
+      "total_tokens": 5536,
+      "prompt_tokens_details": {
+        "cached_tokens": 5328
+      }
+    }
+  }
+}

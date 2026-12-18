@@ -1,0 +1,40 @@
+{
+  "schema": "eprj3.model-core-compat.response/v1",
+  "vendor_id": "kimi",
+  "vendor": "Moonshot Kimi",
+  "model_requested": "kimi-k3.1-pro",
+  "requested_at_utc": "2026-12-18T19:07:24+00:00",
+  "elapsed_s": 5.578,
+  "http_status": 200,
+  "error": null,
+  "request": {
+    "model": "kimi-k3.1-pro",
+    "temperature": 0,
+    "messages_sha256": "d0e2b72de8359c21b2794df52b2a5630cd32ffae66d22f7d8eb1d06613064055"
+  },
+  "request_sha256": "6b08b637b3d6254271950065c6f294f7a3cf0c1cb5d3561282ce1f1a3fd187f4",
+  "response_body": {
+    "id": "chatcmpl-d50450cdc3af43b6a1f39e8f",
+    "object": "chat.completion",
+    "created": 1797620850,
+    "model": "kimi-k3.1-pro",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\"tests\":[{\"id\":\"J1_POSITION\",\"name\":\"J1 装配位置保持基线位置，位移不超过 0.05 mm\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"J1\"},\"tolerance_mm\":0.05},{\"id\":\"U1_POSITION\",\"name\":\"U1 装配位置保持基线位置，位移不超过 0.05 mm\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"U1\"},\"tolerance_mm\":0.05},{\"id\":\"GND_TRACK_WIDTH\",\"name\":\"GND 网络已识别铜走线最小线宽不低于 0.25 mm\",\"assert\":\"track_width_min\",\"net\":\"GND\",\"min_mm\":0.25},{\"id\":\"J1_PAD1_NET\",\"name\":\"J1 的 1 号焊盘保持连接 VCC 网络\",\"assert\":\"preserve_pad_net\",\"target\":{\"designator\":\"J1\",\"pad\":\"1\"},\"expected_net\":\"VCC\"},{\"id\":\"NO_NEW_FINDINGS\",\"name\":\"相对冻结基线不得新增指定规则下的 error 或 warning finding\",\"assert\":\"no_new_findings\",\"severity\":[\"error\",\"warning\"],\"rule_ids\":[\"E001\",\"E002\",\"E003\",\"E004\",\"E005\",\"E006\",\"W001\",\"W002\",\"W003\",\"W004\"]}]}"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 562,
+      "completion_tokens": 273,
+      "total_tokens": 835,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  }
+}

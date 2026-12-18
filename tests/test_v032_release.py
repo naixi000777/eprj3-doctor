@@ -73,7 +73,7 @@ class E006CalibrationContractTests(unittest.TestCase):
         self.assertLess(rules.E006_COMPARISON_TOLERANCE_MM, 0.001)
 
     def test_docs_publish_calibrated_no_candidate_result_without_claiming_accuracy(self) -> None:
-        root = (REPO / "README.md").read_text(encoding="utf-8")
+        root = (REPO / "docs" / "README_DETAILS.md").read_text(encoding="utf-8")
         self.assertIn("0.0005 mm", root)
         self.assertIn("0.001016–0.001626 mm", root)
         self.assertIn("0/0，分母为零，不可估计", root)

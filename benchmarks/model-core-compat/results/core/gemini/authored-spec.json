@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "project": "EPRJ3 Doctor 声明式验收样例：5V 输入与 NE555 呼吸灯驱动",
+  "strict": true,
+  "baseline": {
+    "file": "baseline.json",
+    "sha256": "fb5b09e7bbe51322877bec8450e5f4d5a581ad9b65ebd59ddc6742a692b67606",
+    "full_sha256": "6985b341537e71d5caccc5ccff81206d60195ae19ea19ca93976ee171a4ec75d"
+  },
+  "tests": [
+    {
+      "id": "test_j1_position_unchanged",
+      "name": "5V输入连接器J1装配位置基线容差校验",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "J1"
+      },
+      "tolerance_mm": 0.05
+    },
+    {
+      "id": "test_u1_position_unchanged",
+      "name": "主控U1装配位置基线容差校验",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "U1"
+      },
+      "tolerance_mm": 0.05
+    },
+    {
+      "id": "test_gnd_track_width_min",
+      "name": "GND走线最小线宽校验",
+      "assert": "track_width_min",
+      "net": "GND",
+      "min_mm": 0.25
+    },
+    {
+      "id": "test_j1_pad1_preserve_net",
+      "name": "J1引脚1保持连接VCC网络校验",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "J1",
+        "pad": "1"
+      },
+      "expected_net": "VCC"
+    },
+    {
+      "id": "test_no_new_findings_rules",
+      "name": "指定规则新增error与warning检查",
+      "assert": "no_new_findings",
+      "severity": [
+        "error",
+        "warning"
+      ],
+      "rule_ids": [
+        "E001",
+        "E002",
+        "E003",
+        "E004",
+        "E005",
+        "E006",
+        "W001",
+        "W002",
+        "W003",
+        "W004"
+      ]
+    }
+  ]
+}

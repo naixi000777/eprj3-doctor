@@ -111,7 +111,7 @@ class PackagingMetadataSourceTests(unittest.TestCase):
         readme_path = REPO / "packaging" / "PYPI_README.md"
         self.assertTrue(readme_path.is_file())
         text = readme_path.read_text(encoding="utf-8")
-        self.assertTrue(text.startswith("# EPRJ3 Doctor\n"))
+        self.assertTrue(text.startswith("# EPRJ3 Doctor · 改版验收与基线回归\n"))
         for heading in ("## 主要能力", "## 安装", "## 基本用法", "## 兼容性",
                         "## 安全边界与已知限制", "## 项目链接", "## 许可证"):
             self.assertIn(heading, text)

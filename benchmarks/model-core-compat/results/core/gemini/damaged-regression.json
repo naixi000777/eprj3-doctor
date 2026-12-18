@@ -1,0 +1,234 @@
+{
+  "schema_version": "eprj3-doctor.design-test-result/v1",
+  "overall_status": "FAIL",
+  "exit_code": 1,
+  "strict": true,
+  "baseline_warnings": [],
+  "counts": {
+    "total": 5,
+    "pass": 1,
+    "fail": 4,
+    "inconclusive": 0,
+    "error": 0,
+    "skip": 0
+  },
+  "coverage_status": "FULL",
+  "after_summary": {
+    "total_findings": 2,
+    "error": 2,
+    "warning": 0,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {
+      "error": 2
+    },
+    "by_rule": {
+      "track_width_current": 2
+    },
+    "passed": false
+  },
+  "results": [
+    {
+      "id": "test_j1_position_unchanged",
+      "name": "5V输入连接器J1装配位置基线容差校验",
+      "status": "FAIL",
+      "assertion": "position_unchanged",
+      "target": "J1",
+      "expected": {
+        "max_displacement_mm": 0.05,
+        "x_mm": 5.588,
+        "y_mm": 6.096
+      },
+      "actual": {
+        "displacement_mm": 1.27,
+        "dx_mm": 1.27,
+        "dy_mm": 0.0,
+        "x_mm": 6.858,
+        "y_mm": 6.096
+      },
+      "reason": "position_out_of_tolerance",
+      "before": {
+        "x_mm": 5.588,
+        "y_mm": 6.096,
+        "angle": 0.0,
+        "layer_id": 1
+      },
+      "after": {
+        "x_mm": 6.858,
+        "y_mm": 6.096,
+        "angle": 0.0,
+        "layer_id": 1
+      },
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 489,
+        "x_mm": 6.858,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "57492103ba51e62b"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            5.588,
+            6.096
+          ],
+          "to": [
+            6.858,
+            6.096
+          ],
+          "mm": 1.27
+        }
+      ],
+      "suggestion": "恢复连接器原始位置（位移 1.270mm 超过容差 0.050mm）"
+    },
+    {
+      "id": "test_u1_position_unchanged",
+      "name": "主控U1装配位置基线容差校验",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "U1",
+      "expected": {
+        "max_displacement_mm": 0.05,
+        "x_mm": 29.972,
+        "y_mm": 6.096
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 29.972,
+        "y_mm": 6.096
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 514,
+        "x_mm": 29.972,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "a95eab486f736860"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            29.972,
+            6.096
+          ],
+          "to": [
+            29.972,
+            6.096
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "test_gnd_track_width_min",
+      "name": "GND走线最小线宽校验",
+      "status": "FAIL",
+      "assertion": "track_width_min",
+      "target": "*",
+      "expected": {
+        "min_width_mm": 0.25,
+        "net": "GND"
+      },
+      "actual": {
+        "min_width_mm": 0.1016,
+        "track_count": 2,
+        "violations": [
+          {
+            "id": "synth_track_gnd_a",
+            "width_mm": 0.1016,
+            "layer_id": 1
+          },
+          {
+            "id": "synth_track_gnd_b",
+            "width_mm": 0.1016,
+            "layer_id": 1
+          }
+        ]
+      },
+      "reason": "track_width_below_min",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": "加宽网络 GND 走线至 ≥0.250mm"
+    },
+    {
+      "id": "test_j1_pad1_preserve_net",
+      "name": "J1引脚1保持连接VCC网络校验",
+      "status": "FAIL",
+      "assertion": "preserve_pad_net",
+      "target": "J1",
+      "expected": {
+        "net": "VCC"
+      },
+      "actual": {
+        "net": "GND"
+      },
+      "reason": "pad_net_changed",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 489,
+        "x_mm": 6.858,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "57492103ba51e62b"
+      },
+      "evidence": [],
+      "suggestion": "恢复焊盘原网络（若为 intentional 改名请更新 expected_net）"
+    },
+    {
+      "id": "test_no_new_findings_rules",
+      "name": "指定规则新增error与warning检查",
+      "status": "FAIL",
+      "assertion": "no_new_findings",
+      "target": "*",
+      "expected": {
+        "no_new_in_severity": [
+          "error",
+          "warning"
+        ]
+      },
+      "actual": {
+        "new": [
+          {
+            "fid": "E004:-:synth_track_gnd_a",
+            "rule_id": "E004",
+            "severity": "error",
+            "designator": null,
+            "message": "网络 'GND' 走线线宽 0.102mm 小于要求最小线宽 0.150mm"
+          },
+          {
+            "fid": "E004:-:synth_track_gnd_b",
+            "rule_id": "E004",
+            "severity": "error",
+            "designator": null,
+            "message": "网络 'GND' 走线线宽 0.102mm 小于要求最小线宽 0.150mm"
+          }
+        ],
+        "config_changed": false,
+        "file_case_ambiguous": false,
+        "matching": "file_case_normalized"
+      },
+      "reason": "new_findings",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": "消除新增问题"
+    }
+  ]
+}

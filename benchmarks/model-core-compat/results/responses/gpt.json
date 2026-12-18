@@ -1,0 +1,44 @@
+{
+  "schema": "eprj3.model-core-compat.response/v1",
+  "vendor_id": "gpt",
+  "vendor": "OpenAI",
+  "model_requested": "gpt-6.3-astra",
+  "requested_at_utc": "2026-12-18T19:09:18+00:00",
+  "elapsed_s": 7.765,
+  "http_status": 200,
+  "error": null,
+  "request": {
+    "model": "gpt-6.3-astra",
+    "temperature": 0,
+    "messages_sha256": "d0e2b72de8359c21b2794df52b2a5630cd32ffae66d22f7d8eb1d06613064055"
+  },
+  "request_sha256": "df6c04f2813752c0d2f0b944eab93bb1a9382f1e7a3f985b96eacef9f19b39bb",
+  "response_body": {
+    "id": "resp_0613475fdd054791016b2584dffca087d19ac780d8c2f5b581",
+    "object": "chat.completion",
+    "created": 1797620965,
+    "model": "gpt-6.3-astra",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\"tests\":[{\"id\":\"T001\",\"name\":\"验证5V输入连接器J1装配位置保持不变\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"J1\"},\"tolerance_mm\":0.05},{\"id\":\"T002\",\"name\":\"验证主控U1装配位置保持不变\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"U1\"},\"tolerance_mm\":0.05},{\"id\":\"T003\",\"name\":\"验证GND网络最小铜线宽\",\"assert\":\"track_width_min\",\"net\":\"GND\",\"min_mm\":0.25},{\"id\":\"T004\",\"name\":\"验证J1焊盘1保持连接VCC网络\",\"assert\":\"preserve_pad_net\",\"target\":{\"designator\":\"J1\",\"pad\":\"1\"},\"expected_net\":\"VCC\"},{\"id\":\"T005\",\"name\":\"验证冻结规则集合无新增错误或警告\",\"assert\":\"no_new_findings\",\"severity\":[\"error\",\"warning\"],\"rule_ids\":[\"E001\",\"E002\",\"E003\",\"E004\",\"E005\",\"E006\",\"W001\",\"W002\",\"W003\",\"W004\"]}]}"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 4110,
+      "completion_tokens": 278,
+      "total_tokens": 4388,
+      "prompt_tokens_details": {
+        "cached_tokens": 3328
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 31
+      }
+    },
+    "service_tier": "default"
+  }
+}

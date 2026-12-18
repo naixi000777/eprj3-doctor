@@ -1,0 +1,40 @@
+{
+  "schema": "eprj3.model-core-compat.response/v1",
+  "vendor_id": "glm",
+  "vendor": "智谱 GLM",
+  "model_requested": "glm-5.4",
+  "requested_at_utc": "2026-12-18T19:07:24+00:00",
+  "elapsed_s": 2.688,
+  "http_status": 200,
+  "error": null,
+  "request": {
+    "model": "glm-5.4",
+    "temperature": 0,
+    "messages_sha256": "d0e2b72de8359c21b2794df52b2a5630cd32ffae66d22f7d8eb1d06613064055"
+  },
+  "request_sha256": "f8f0642e20dfd4ee69f991789140616776d049b3c0847831cc4595cb3e1f6699",
+  "response_body": {
+    "id": "chatcmpl-4ee970b9080b4e4bbb3fff69",
+    "object": "chat.completion",
+    "created": 1797620847,
+    "model": "glm-5.4",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\"tests\":[{\"id\":\"T1\",\"name\":\"J1装配位置保持\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"J1\"},\"tolerance_mm\":0.05},{\"id\":\"T2\",\"name\":\"U1装配位置保持\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"U1\"},\"tolerance_mm\":0.05},{\"id\":\"T3\",\"name\":\"GND最小线宽\",\"assert\":\"track_width_min\",\"net\":\"GND\",\"min_mm\":0.25},{\"id\":\"T4\",\"name\":\"J1焊盘1保持VCC\",\"assert\":\"preserve_pad_net\",\"target\":{\"designator\":\"J1\",\"pad\":\"1\"},\"expected_net\":\"VCC\"},{\"id\":\"T5\",\"name\":\"无新增违规\",\"assert\":\"no_new_findings\",\"severity\":[\"error\",\"warning\"],\"rule_ids\":[\"E001\",\"E002\",\"E003\",\"E004\",\"E005\",\"E006\",\"W001\",\"W002\",\"W003\",\"W004\"]}]}"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 518,
+      "completion_tokens": 214,
+      "total_tokens": 732,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "eprj3.model-core-compat.response/v1",
+  "vendor_id": "gemini",
+  "vendor": "Google",
+  "model_requested": "gemini-3.8-flash",
+  "requested_at_utc": "2026-12-18T19:07:27+00:00",
+  "elapsed_s": 17.593,
+  "http_status": 200,
+  "error": null,
+  "request": {
+    "model": "gemini-3.8-flash",
+    "temperature": 0,
+    "messages_sha256": "d0e2b72de8359c21b2794df52b2a5630cd32ffae66d22f7d8eb1d06613064055"
+  },
+  "request_sha256": "91c9c7550f0c9c466b449c4128958815411c5df13dc80288a8c3edc8e924e585",
+  "response_body": {
+    "id": "msg_018t0NlUDRpmBQFrUzzuD0PN",
+    "object": "chat.completion",
+    "created": 1797620864,
+    "model": "gemini-3.8-flash",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\"tests\":[{\"id\":\"test_j1_position_unchanged\",\"name\":\"5V输入连接器J1装配位置基线容差校验\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"J1\"},\"tolerance_mm\":0.05},{\"id\":\"test_u1_position_unchanged\",\"name\":\"主控U1装配位置基线容差校验\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"U1\"},\"tolerance_mm\":0.05},{\"id\":\"test_gnd_track_width_min\",\"name\":\"GND走线最小线宽校验\",\"assert\":\"track_width_min\",\"net\":\"GND\",\"min_mm\":0.25},{\"id\":\"test_j1_pad1_preserve_net\",\"name\":\"J1引脚1保持连接VCC网络校验\",\"assert\":\"preserve_pad_net\",\"target\":{\"designator\":\"J1\",\"pad\":\"1\"},\"expected_net\":\"VCC\"},{\"id\":\"test_no_new_findings_rules\",\"name\":\"指定规则新增error与warning检查\",\"assert\":\"no_new_findings\",\"severity\":[\"error\",\"warning\"],\"rule_ids\":[\"E001\",\"E002\",\"E003\",\"E004\",\"E005\",\"E006\",\"W001\",\"W002\",\"W003\",\"W004\"]}]}"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 10367,
+      "completion_tokens": 1941,
+      "total_tokens": 12308
+    }
+  }
+}

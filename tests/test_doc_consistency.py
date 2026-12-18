@@ -111,7 +111,7 @@ class DocCountConsistencyTest(unittest.TestCase):
                 self.assertEqual(int(m.group(1)), ct[key]["runs"])
 
     def test_current_docs_use_new_model_evidence_not_legacy_counts(self) -> None:
-        root = (REPO / "README.md").read_text(encoding="utf-8")
+        root = (REPO / "docs" / "README_DETAILS.md").read_text(encoding="utf-8")
         acc = (REPO / "ACCEPTANCE.md").read_text(encoding="utf-8")
         for label, text in (("README", root), ("ACCEPTANCE", acc)):
             with self.subTest(doc=label):
@@ -121,6 +121,15 @@ class DocCountConsistencyTest(unittest.TestCase):
                 for removed_note in ("第三方网关", "厂商官方认证", "换渠道", "换型"):
                     self.assertNotIn(removed_note, text, f"{label} 仍保留已删除的过程/限定说明")
         self.assertIn("7 家厂商、7 个模型、28 次真实调用核心通过", root)
+        # The concise landing page carries the new core compatibility report; historical optional-layer
+        # counts stay in the migrated detailed README and are not presented as core acceptance.
+        landing = (REPO / "README.md").read_text(encoding="utf-8")
+        for phrase in ("7 家厂商", "28 次真实调用"):
+            self.assertNotIn(phrase, landing)
+        core_report = (REPO / "docs" / "MODEL_CORE_COMPATIBILITY.md").read_text(encoding="utf-8")
+        for phrase in ("7 家厂商、7 个明确模型", "7/7", "没有调用可选 `--ai-report`",
+                       "`spec validate`", "`test`", "`regression`", "7 家/7 模型/7 次最终核心回应"):
+            self.assertIn(phrase, core_report)
         self.assertTrue(CURRENT_MODEL_DOC.is_file())
         self.assertTrue(CURRENT_MODEL_SUMMARY.is_file())
 

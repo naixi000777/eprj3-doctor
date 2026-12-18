@@ -17,14 +17,20 @@ def _read(rel: str) -> str:
 
 
 class PublicVideoRecordTests(unittest.TestCase):
-    def test_readme_exposes_both_public_videos_with_event_topic(self) -> None:
+    def test_readme_exposes_both_public_videos_in_its_fourth_block(self) -> None:
         root = _read("README.md")
-        video_section = root[root.index("## 演示视频"):root.index("## 真实试用与反馈")]
-        self.assertIn(GUIDE_URL, video_section)
-        self.assertIn(EVIDENCE_URL, video_section)
-        self.assertIn(GUIDE_ID, video_section)
-        self.assertIn(EVIDENCE_ID, video_section)
-        self.assertIn(TOPIC, video_section)
+        above = root.split("## 旧许可遗留", 1)[0]
+        video_block = above.strip().split("\n\n")[-1]
+        self.assertIn(GUIDE_URL, video_block)
+        self.assertIn(EVIDENCE_URL, video_block)
+        self.assertIn(GUIDE_ID, video_block)
+        self.assertIn(EVIDENCE_ID, video_block)
+        self.assertEqual(sum(line.count("](https://www.bilibili.com/video/") for line in video_block.splitlines()), 2)
+        # Detailed project guide moved under docs and still records the submitted event topic.
+        details = _read("docs/README_DETAILS.md")
+        self.assertIn(GUIDE_URL, details)
+        self.assertIn(EVIDENCE_URL, details)
+        self.assertIn(TOPIC, details)
 
     def test_publication_ledger_binds_each_bv_to_its_repo_master(self) -> None:
         record = _read("docs/media/发布记录.md")

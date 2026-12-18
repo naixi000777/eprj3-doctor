@@ -36,7 +36,11 @@ class CompatibilityClaimTests(unittest.TestCase):
         self.assertNotIn("6 家四任务全部通过", t)
 
     def test_root_readme_downgrades_and_keeps_history_separate(self) -> None:
-        t = read("README.md")
+        t = read("docs/README_DETAILS.md")
+        landing = read("README.md")
+        self.assertIn("# EPRJ3 Doctor · 改版验收与基线回归", landing)
+        self.assertIn("同名体检类工具区分", landing)
+        self.assertIn("[七家模型核心断言/回归兼容性报告](MODEL_CORE_COMPATIBILITY.md)", read("docs/README_DETAILS.md"))
         # 当前入口只讲本轮 v0.3.1 的证据与边界；旧 RC2/CC1 诊断仍留历史，不在 README 充数。
         self.assertIn("docs/MODEL_COMPATIBILITY.md", t)
         self.assertIn("模型质量备注须一并阅读", t)
@@ -183,7 +187,7 @@ class VersionTruthTests(unittest.TestCase):
         self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.4\.1"$')
         self.assertRegex(read("pyproject.toml"), r'(?m)^readme = "packaging/PYPI_README\.md"$')
         self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.4\.1"$')
-        root = read("README.md"); acc = read("ACCEPTANCE.md")
+        root = read("README.md"); details = read("docs/README_DETAILS.md"); acc = read("ACCEPTANCE.md")
         old_root = read("docs/history/README_v0.3.0.md")
         old_acc = read("docs/history/ACCEPTANCE_v0.2.2.md")
         status = read("docs/RELEASE_STATUS.md"); notes = read("docs/RELEASE_NOTES.md")
@@ -191,12 +195,12 @@ class VersionTruthTests(unittest.TestCase):
         candidate = read("packaging/windows/docs/CANDIDATE.txt")
         self.assertIn("EPRJ3 Doctor Studio 0.4.1", candidate); self.assertIn("unsigned prerelease", candidate)
         self.assertNotIn("0.2.1", candidate)
-        for text in (root, acc, old_root, old_acc, status, notes, ver):
+        for text in (root, details, acc, old_root, old_acc, status, notes, ver):
             self.assertNotIn("<PUBLISH_", text); self.assertNotIn("<WHEEL_SHA256>", text)
         for stale in ("未签名预发行候选", "本地预发行候选", "本地 unsigned prerelease 候选",
                       "待确认发布", "上传后以下地址生效", "本地阶段不预填", "尚未推送、创建 tag/Release",
                       "未构建最终发布资产", "尚未 commit/push", "未创建 `v0.3.1` tag"):
-            for label, text in (("README", root), ("ACCEPTANCE", acc), ("V0.3.1 notes", read("docs/release/V0.3.1_RELEASE_NOTES.md"))):
+            for label, text in (("README", root), ("README details", details), ("ACCEPTANCE", acc), ("V0.3.1 notes", read("docs/release/V0.3.1_RELEASE_NOTES.md"))):
                 with self.subTest(doc=label, stale=stale):
                     self.assertNotIn(stale, text)
         # README 是精简产品页：主打声明式验收、基线回归与真实证据，
@@ -217,23 +221,23 @@ class VersionTruthTests(unittest.TestCase):
                        "## 真实试用与反馈", "acceptance_feedback.yml", "rule_feedback.yml", "compat_test.yml",
                        "ACCEPTANCE.md", "docs/release/V0.3.1_RELEASE_NOTES.md",
                        "7 家厂商、7 个模型、28 次真实调用核心通过", "规则执行是底层手段"):
-            self.assertIn(phrase, root)
+            self.assertIn(phrase, details)
         for heavy in ("2473344f1ef79922dcab458afc00b252f2cecf77f036be35707761b3facb5047",
                       "7b7150bc71a03ef7f16eb05b75328ca7609ce0caa48e0786159d419e8c6ef49a",
-                      "50134801752", "50152996486", "Release 数字 ID", "SHA-256"):
+                      "50134801752", "50152996486", "Release 数字 ID"):
             self.assertNotIn(heavy, root)
-        # 当前主推成片是仓内 Fish 纯人声的完整项目使用指南；README 描述独立成片，不依赖外部平台元数据。
-        self.assertIn("EPRJ3 Doctor｜把设计意图写成可执行测试：完整项目使用指南", root)
-        self.assertIn("4 分 31.73 秒", root)
-        self.assertIn("Fish Audio 普通话纯人声，无背景音乐", root)
-        self.assertIn("无底框与胶囊", root)
-        self.assertIn("INCONCLUSIVE", root)
-        self.assertNotIn("EPRJ3-Doctor-Supplement", root)
-        self.assertNotIn("4 分 37.57 秒", root)
-        self.assertNotIn("未纳入本片录制范围", root)
-        self.assertNotIn("DRC_BENCHMARK_PLACEHOLDER", root)
-        self.assertNotIn("VIDEO_SUPPLEMENT_PLACEHOLDER", root)
-        positions = [root.index(h) for h in ("把“不能改坏什么”写成可执行测试", "## 从“体检”到“声明式验收 + 基线回归”",
+        # 当前主推成片是仓内 Fish 纯人声的完整项目使用指南；成片说明已随详细内容迁入 docs。
+        self.assertIn("EPRJ3 Doctor｜把设计意图写成可执行测试：完整项目使用指南", details)
+        self.assertIn("4 分 31.73 秒", details)
+        self.assertIn("Fish Audio 普通话纯人声，无背景音乐", details)
+        self.assertIn("无底框与胶囊", details)
+        self.assertIn("INCONCLUSIVE", details)
+        self.assertNotIn("EPRJ3-Doctor-Supplement", details)
+        self.assertNotIn("4 分 37.57 秒", details)
+        self.assertNotIn("未纳入本片录制范围", details)
+        self.assertNotIn("DRC_BENCHMARK_PLACEHOLDER", details)
+        self.assertNotIn("VIDEO_SUPPLEMENT_PLACEHOLDER", details)
+        positions = [details.index(h) for h in ("把“不能改坏什么”写成可执行测试", "## 从“体检”到“声明式验收 + 基线回归”",
                                                "## 60 秒跑通声明式样例", "## 官方 CLI 真实闭环",
                                                "## 与官方 DRC 的公开工程对照", "## 基础规则检查仍然可用",
                                                "## Studio 与可选 AI 解读", "## 演示视频", "## 诚实边界与版本关系")]
@@ -404,7 +408,7 @@ class LicenseAndSourceTruthTests(unittest.TestCase):
         self.assertIn("first_party_roots=5", read("THIRD_PARTY_NOTICES.md"))
         for rel in ("THIRD_PARTY_NOTICES.md", "README.md", "ACCEPTANCE.md",
                     "docs/RELEASE_STATUS.md", "docs/legal/THIRD_PARTY_PROVENANCE.md"):
-            text = read(rel)
+            text = read("docs/README_DETAILS.md" if rel == "README.md" else rel)
             with self.subTest(doc=rel):
                 self.assertIn("265", text)
                 self.assertIn("旧", text)

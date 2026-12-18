@@ -1,0 +1,59 @@
+{
+  "schema": "eprj3.model-core-compat.response/v1",
+  "vendor_id": "deepseek",
+  "vendor": "DeepSeek",
+  "model_requested": "deepseek-v4.1-flash-1214",
+  "requested_at_utc": "2026-12-18T19:07:13+00:00",
+  "elapsed_s": 3.625,
+  "http_status": 200,
+  "error": null,
+  "request": {
+    "model": "deepseek-v4.1-flash-1214",
+    "temperature": 0,
+    "messages_sha256": "d0e2b72de8359c21b2794df52b2a5630cd32ffae66d22f7d8eb1d06613064055"
+  },
+  "request_sha256": "e494553cbd52afc82c5704622edcf63a0a766f8fc0d917a018e18809dc11760e",
+  "response_body": {
+    "id": "resp_03AaKKjSC6wKi4kgAAAACzBqPNAgFzQM8BfJqQ_QCMayKZ7Qbnuf8",
+    "created": 1797620834,
+    "object": "chat.completion",
+    "system_fingerprint": "",
+    "usage": {
+      "prompt_tokens": 537,
+      "prompt_tokens_details": {
+        "cached_read_tokens": 0,
+        "cached_tokens": 0
+      },
+      "completion_tokens": 351,
+      "completion_tokens_details": {
+        "reasoning_tokens": 103
+      },
+      "total_tokens": 888
+    },
+    "model": "deepseek-v4.1-flash-1214",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"tests\":[{\"id\":\"T1\",\"name\":\"J1 装配位置保持基线\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"J1\"},\"tolerance_mm\":0.05},{\"id\":\"T2\",\"name\":\"U1 装配位置保持基线\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"U1\"},\"tolerance_mm\":0.05},{\"id\":\"T3\",\"name\":\"GND 网络最小铜线宽不低于 0.25 mm\",\"assert\":\"track_width_min\",\"net\":\"GND\",\"min_mm\":0.25},{\"id\":\"T4\",\"name\":\"J1 的 1 号焊盘保持连接 VCC\",\"assert\":\"preserve_pad_net\",\"target\":{\"designator\":\"J1\",\"pad\":\"1\"},\"expected_net\":\"VCC\"},{\"id\":\"T5\",\"name\":\"不得新增纳入范围的 error 或 warning finding\",\"assert\":\"no_new_findings\",\"severity\":[\"error\",\"warning\"],\"rule_ids\":[\"E001\",\"E002\",\"E003\",\"E004\",\"E005\",\"E006\",\"W001\",\"W002\",\"W003\",\"W004\"]}]}",
+          "reasoning": "We need output exact JSON, 5 tests. Need ensure fields. IDs unique, strings name assert. Let's craft. E severity [\"error\",\"warning\"], rule_ids exact list. A/B position_unchanged target designator, tolerance_mm 0.05. C track_width_min net GND min_mm 0.25. D preserve_pad_net target designator J1 pad \"1\" expected_net VCC. Only JSON. Chinese names fine. Ensure no extra fields.",
+          "reasoning_details": [
+            {
+              "index": 0,
+              "type": "reasoning.text",
+              "text": "We need output exact JSON, 5 tests. Need ensure fields. IDs unique, strings name assert. Let's craft. E severity [\"error\",\"warning\"], rule_ids exact list. A/B position_unchanged target designator, tolerance_mm 0.05. C track_width_min net GND min_mm 0.25. D preserve_pad_net target designator J1 pad \"1\" expected_net VCC. Only JSON. Chinese names fine. Ensure no extra fields."
+            },
+            {
+              "index": 1,
+              "type": "reasoning.encrypted",
+              "data": "73af5e03-f561-4362-918b-c4f4f798c6ed-0"
+            }
+          ],
+          "reasoning_content": "We need output exact JSON, 5 tests. Need ensure fields. IDs unique, strings name assert. Let's craft. E severity [\"error\",\"warning\"], rule_ids exact list. A/B position_unchanged target designator, tolerance_mm 0.05. C track_width_min net GND min_mm 0.25. D preserve_pad_net target designator J1 pad \"1\" expected_net VCC. Only JSON. Chinese names fine. Ensure no extra fields."
+        }
+      }
+    ]
+  }
+}
