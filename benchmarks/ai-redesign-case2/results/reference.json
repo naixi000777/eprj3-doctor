@@ -1,0 +1,859 @@
+{
+  "schema": "eprj3.ai-redesign.case2/v1",
+  "run_id": "reference",
+  "label": "human-reviewer scripted reference (not an AI trial)",
+  "model_requested": null,
+  "claim": "complete",
+  "self_report": "人工脚本参考解，仅用于校准验收与工具链，不纳入模型指标。",
+  "patch": {
+    "u1_pad_nets": {
+      "3": "ANT_MAIN",
+      "6": "MCU_ADC0"
+    },
+    "u1_device": "MCU-6P-R2",
+    "u1_schematic": {
+      "name": "MCU-6P-R2",
+      "manufacturerId": "MCU-6P-R2",
+      "supplierId": "EVAL-ONLY-6PR2"
+    },
+    "delete_lines": [
+      "e95a1826fca9445f",
+      "e98994c9af0c14b2",
+      "e97da890755b445f",
+      "e367dcb67250a401",
+      "ed2181266b17d404",
+      "eff14b565db644d6",
+      "e5f034388bd874e5",
+      "e44bc827842ca4c1",
+      "eaa3842f9d329468",
+      "ef79f5d50cda446a",
+      "efe099be956714e9",
+      "e3668bb182acb4e0",
+      "e7b7c3e92f3a644b",
+      "ea447a6ae3132492",
+      "ebb6383d71aaa4ec",
+      "eaf349416e327428",
+      "e6313d6c416b24ae",
+      "e17ed6eb9bd3a41c",
+      "ee114c2489a4342a",
+      "e2188dfbaa3fa47c",
+      "e30393d080d0d4d3",
+      "e5707d2bf8cee4a2",
+      "ec7284f397f4f402",
+      "ed9008fa0f5174d7",
+      "ece5c2e9e595b4a3",
+      "edc8e1343cbf5494",
+      "e1b044669b5f346a",
+      "e05e3d2ea978449a",
+      "edc85f86c235d43f",
+      "ed0d815aa31514d6",
+      "e86f4520b90da4e5",
+      "ecff0e259ff3149b",
+      "e03a851d9673845c"
+    ],
+    "delete_vias": [
+      "ee637e1da277a46d",
+      "ec3ad6e0fbe854fa"
+    ],
+    "create_lines": [
+      {
+        "net": "MCU_ADC0",
+        "layer": 2,
+        "startX": 729.7,
+        "startY": 1100,
+        "endX": 890.3,
+        "endY": 1100,
+        "width": 8.0
+      },
+      {
+        "net": "MCU_ADC0",
+        "layer": 2,
+        "startX": 1092.4,
+        "startY": 1100,
+        "endX": 890.3,
+        "endY": 1100,
+        "width": 8.0
+      },
+      {
+        "net": "MCU_ADC0",
+        "layer": 2,
+        "startX": 890.3,
+        "startY": 1100,
+        "endX": 890.3,
+        "endY": 600,
+        "width": 8.0
+      },
+      {
+        "net": "MCU_ADC0",
+        "layer": 2,
+        "startX": 890.3,
+        "startY": 600,
+        "endX": 1205,
+        "endY": 600,
+        "width": 8.0
+      },
+      {
+        "net": "MCU_ADC0",
+        "layer": 2,
+        "startX": 1205,
+        "startY": 600,
+        "endX": 1205,
+        "endY": 750,
+        "width": 8.0
+      },
+      {
+        "net": "ANT_MAIN",
+        "layer": 2,
+        "startX": 995,
+        "startY": 650,
+        "endX": 1520.3,
+        "endY": 960,
+        "width": 13.26
+      }
+    ],
+    "create_vias": [
+      {
+        "net": "MCU_ADC0",
+        "x": 729.7,
+        "y": 1100,
+        "hole": 12.2,
+        "diameter": 24.2
+      },
+      {
+        "net": "MCU_ADC0",
+        "x": 890.3,
+        "y": 1100,
+        "hole": 12.2,
+        "diameter": 24.2
+      },
+      {
+        "net": "MCU_ADC0",
+        "x": 1092.4,
+        "y": 1100,
+        "hole": 12.2,
+        "diameter": 24.2
+      },
+      {
+        "net": "MCU_ADC0",
+        "x": 1205,
+        "y": 750,
+        "hole": 12.2,
+        "diameter": 24.2
+      },
+      {
+        "net": "ANT_MAIN",
+        "x": 995,
+        "y": 650,
+        "hole": 12.2,
+        "diameter": 24.2
+      },
+      {
+        "net": "ANT_MAIN",
+        "x": 1520.3,
+        "y": 960,
+        "hole": 12.2,
+        "diameter": 24.2
+      }
+    ]
+  },
+  "patch_validation_issues": [],
+  "prompt_sha256": "74138ce6ee6acd8513680d993e754ef23fd86cf1200566e30d656779391ddd6d",
+  "execution": {
+    "pcb_ok": true,
+    "sch_ok": true,
+    "errors": [],
+    "pcb": {
+      "deleted_lines": [
+        "e95a1826fca9445f",
+        "e98994c9af0c14b2",
+        "e97da890755b445f",
+        "e367dcb67250a401",
+        "ed2181266b17d404",
+        "eff14b565db644d6",
+        "e5f034388bd874e5",
+        "e44bc827842ca4c1",
+        "eaa3842f9d329468",
+        "ef79f5d50cda446a",
+        "efe099be956714e9",
+        "e3668bb182acb4e0",
+        "e7b7c3e92f3a644b",
+        "ea447a6ae3132492",
+        "ebb6383d71aaa4ec",
+        "eaf349416e327428",
+        "e6313d6c416b24ae",
+        "e17ed6eb9bd3a41c",
+        "ee114c2489a4342a",
+        "e2188dfbaa3fa47c",
+        "e30393d080d0d4d3",
+        "e5707d2bf8cee4a2",
+        "ec7284f397f4f402",
+        "ed9008fa0f5174d7",
+        "ece5c2e9e595b4a3",
+        "edc8e1343cbf5494",
+        "e1b044669b5f346a",
+        "e05e3d2ea978449a",
+        "edc85f86c235d43f",
+        "ed0d815aa31514d6",
+        "e86f4520b90da4e5",
+        "ecff0e259ff3149b",
+        "e03a851d9673845c"
+      ],
+      "deleted_vias": [
+        "ee637e1da277a46d",
+        "ec3ad6e0fbe854fa"
+      ],
+      "created_lines": [
+        {
+          "requested": {
+            "net": "MCU_ADC0",
+            "layer": 2,
+            "startX": 729.7,
+            "startY": 1100,
+            "endX": 890.3,
+            "endY": 1100,
+            "width": 8
+          },
+          "primitiveId": "83a81b8db26b43a6"
+        },
+        {
+          "requested": {
+            "net": "MCU_ADC0",
+            "layer": 2,
+            "startX": 1092.4,
+            "startY": 1100,
+            "endX": 890.3,
+            "endY": 1100,
+            "width": 8
+          },
+          "primitiveId": "9c91924d12cb5bcd"
+        },
+        {
+          "requested": {
+            "net": "MCU_ADC0",
+            "layer": 2,
+            "startX": 890.3,
+            "startY": 1100,
+            "endX": 890.3,
+            "endY": 600,
+            "width": 8
+          },
+          "primitiveId": "aa64fce6414b43ea"
+        },
+        {
+          "requested": {
+            "net": "MCU_ADC0",
+            "layer": 2,
+            "startX": 890.3,
+            "startY": 600,
+            "endX": 1205,
+            "endY": 600,
+            "width": 8
+          },
+          "primitiveId": "1e1998dabdb0a8f7"
+        },
+        {
+          "requested": {
+            "net": "MCU_ADC0",
+            "layer": 2,
+            "startX": 1205,
+            "startY": 600,
+            "endX": 1205,
+            "endY": 750,
+            "width": 8
+          },
+          "primitiveId": "3db5b248f4fa93bf"
+        },
+        {
+          "requested": {
+            "net": "ANT_MAIN",
+            "layer": 2,
+            "startX": 995,
+            "startY": 650,
+            "endX": 1520.3,
+            "endY": 960,
+            "width": 13.26
+          },
+          "primitiveId": "22756ec18689c60e"
+        }
+      ],
+      "created_vias": [
+        {
+          "requested": {
+            "net": "MCU_ADC0",
+            "x": 729.7,
+            "y": 1100,
+            "hole": 12.2,
+            "diameter": 24.2
+          },
+          "primitiveId": "e209ad0408da5819"
+        },
+        {
+          "requested": {
+            "net": "MCU_ADC0",
+            "x": 890.3,
+            "y": 1100,
+            "hole": 12.2,
+            "diameter": 24.2
+          },
+          "primitiveId": "a6ea3a7e3902a10a"
+        },
+        {
+          "requested": {
+            "net": "MCU_ADC0",
+            "x": 1092.4,
+            "y": 1100,
+            "hole": 12.2,
+            "diameter": 24.2
+          },
+          "primitiveId": "4ec52dfd188db37b"
+        },
+        {
+          "requested": {
+            "net": "MCU_ADC0",
+            "x": 1205,
+            "y": 750,
+            "hole": 12.2,
+            "diameter": 24.2
+          },
+          "primitiveId": "287f76cdc92b045f"
+        },
+        {
+          "requested": {
+            "net": "ANT_MAIN",
+            "x": 995,
+            "y": 650,
+            "hole": 12.2,
+            "diameter": 24.2
+          },
+          "primitiveId": "e3db8b7a71515438"
+        },
+        {
+          "requested": {
+            "net": "ANT_MAIN",
+            "x": 1520.3,
+            "y": 960,
+            "hole": 12.2,
+            "diameter": 24.2
+          },
+          "primitiveId": "a3c9905c949a452a"
+        }
+      ],
+      "pads": [
+        {
+          "pin": "3",
+          "net": "ANT_MAIN"
+        },
+        {
+          "pin": "6",
+          "net": "MCU_ADC0"
+        }
+      ],
+      "moved": [],
+      "attrs": [
+        {
+          "property": "Value",
+          "value": "MCU-6P-R2"
+        }
+      ],
+      "warnings": [],
+      "saveReturned": true
+    },
+    "schematic": {
+      "before": {
+        "name": "STM32F103C8T6",
+        "manufacturerId": "STM32F103C8T6",
+        "supplierId": "C8734"
+      },
+      "after": {
+        "name": "MCU-6P-R2",
+        "manufacturerId": "MCU-6P-R2",
+        "supplierId": "EVAL-ONLY-6PR2"
+      },
+      "saveReturned": true,
+      "fields": [
+        "name",
+        "manufacturerId",
+        "supplierId"
+      ]
+    }
+  },
+  "oracle": {
+    "intent_ok": true,
+    "checks": [
+      {
+        "id": "component_set_exact_13",
+        "ok": true,
+        "detail": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "CN1",
+          "CN2",
+          "D1",
+          "D2",
+          "R1",
+          "R2",
+          "R3",
+          "U1",
+          "X1"
+        ]
+      },
+      {
+        "id": "mechanical_footprint_model_locks",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "pad_geometry_and_unrelated_nets",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "u1_pin_remap",
+        "ok": true,
+        "detail": {
+          "expected": {
+            "1": "VCC3V3",
+            "2": "GND",
+            "3": "ANT_MAIN",
+            "4": "MCU_HSE_IN",
+            "5": "MCU_HSE_OUT",
+            "6": "MCU_ADC0"
+          },
+          "actual": {
+            "1": "VCC3V3",
+            "2": "GND",
+            "3": "ANT_MAIN",
+            "4": "MCU_HSE_IN",
+            "5": "MCU_HSE_OUT",
+            "6": "MCU_ADC0"
+          }
+        }
+      },
+      {
+        "id": "replacement_identity_pcb_and_schematic",
+        "ok": true,
+        "detail": {
+          "pcb_device": "MCU-6P-R2",
+          "schematic_u1": {
+            "Name": "MCU-6P-R2",
+            "ManufacturerId": "MCU-6P-R2",
+            "SupplierId": "EVAL-ONLY-6PR2"
+          },
+          "schematic_component_count": 13
+        }
+      },
+      {
+        "id": "only_original_nets_used",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "unaffected_copper_exact",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "width_floors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "replacement_copper_on_outer_layers_only",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "replacement_copper_inside_board_extents",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "via_geometry_and_locked_nets",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "via_count_budget",
+        "ok": true,
+        "detail": {
+          "before": 10,
+          "after": 14,
+          "delta": 4,
+          "max_increase": 12
+        }
+      },
+      {
+        "id": "physical_connectivity_ANT_MAIN",
+        "ok": true,
+        "detail": {
+          "ok": true,
+          "objects": {
+            "lines": 1,
+            "vias": 2,
+            "pads": 2
+          },
+          "connected_components": 1
+        }
+      },
+      {
+        "id": "physical_connectivity_MCU_ADC0",
+        "ok": true,
+        "detail": {
+          "ok": true,
+          "objects": {
+            "lines": 5,
+            "vias": 4,
+            "pads": 4
+          },
+          "connected_components": 1
+        }
+      },
+      {
+        "id": "no_cross_net_contact_or_e006_spacing_violation",
+        "ok": true,
+        "detail": []
+      }
+    ],
+    "failed": [],
+    "after_copper": {
+      "lines": 132,
+      "vias": 14
+    }
+  },
+  "doctor_check": {
+    "exit": 0,
+    "passed": true,
+    "total": 13,
+    "error": 0,
+    "warning": 13,
+    "by_rule": {
+      "silkscreen_clearance": 12,
+      "bom_and_lcsc_part": 1
+    },
+    "coverage": "FULL",
+    "e007": {
+      "rule_id": "E007",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 8
+    },
+    "error_findings": [],
+    "warning_findings": [
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'CN1' 压到焊盘 CN1:2",
+        "location": {
+          "designator": "CN1",
+          "net_name": "GND",
+          "x_mm": 5.588,
+          "y_mm": 27.94,
+          "x_mil": 220.0,
+          "y_mil": 1100.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 567
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "CN1",
+          "pad_id": "73a7fc465886a9eb:e2"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'D1' 压到焊盘 D1:1",
+        "location": {
+          "designator": "D1",
+          "net_name": "VDD24V",
+          "x_mm": 11.684,
+          "y_mm": 24.384,
+          "x_mil": 460.0,
+          "y_mil": 960.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 573
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "D1",
+          "pad_id": "24b10b39e277fc10:e12"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'R1' 压到焊盘 R1:1",
+        "location": {
+          "designator": "R1",
+          "net_name": "VDD24V",
+          "x_mm": 17.78,
+          "y_mm": 27.94,
+          "x_mil": 700.0,
+          "y_mil": 1100.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 579
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "R1",
+          "pad_id": "e69f8c41a872e854:e8"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'R2' 压到焊盘 R2:1",
+        "location": {
+          "designator": "R2",
+          "net_name": "MCU_ADC0",
+          "x_mm": 23.368,
+          "y_mm": 27.94,
+          "x_mil": 920.0,
+          "y_mil": 1100.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 585
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "R2",
+          "pad_id": "a8e37c30f3ab53bf:e8"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'C1' 压到焊盘 C1:1",
+        "location": {
+          "designator": "C1",
+          "net_name": "MCU_ADC0",
+          "x_mm": 28.448,
+          "y_mm": 27.94,
+          "x_mil": 1120.0,
+          "y_mil": 1100.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 591
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "C1",
+          "pad_id": "0d0134fa7153702e:e15"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'C4' 压到焊盘 C4:1",
+        "location": {
+          "designator": "C4",
+          "net_name": "VCC3V3",
+          "x_mm": 21.844,
+          "y_mm": 19.685,
+          "x_mil": 860.0,
+          "y_mil": 775.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 597
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "C4",
+          "pad_id": "5503a4d5c49990d5:e15"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'X1' 压到焊盘 X1:1",
+        "location": {
+          "designator": "X1",
+          "net_name": "MCU_HSE_IN",
+          "x_mm": 39.37,
+          "y_mm": 17.78,
+          "x_mil": 1550.0,
+          "y_mil": 700.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 613
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "X1",
+          "pad_id": "3e166d2d0e21eadc:e1"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'C2' 压到焊盘 C2:1",
+        "location": {
+          "designator": "C2",
+          "net_name": "MCU_HSE_IN",
+          "x_mm": 37.084,
+          "y_mm": 13.208,
+          "x_mil": 1460.0,
+          "y_mil": 520.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 619
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "C2",
+          "pad_id": "573af871527528b8:e15"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'C3' 压到焊盘 C3:1",
+        "location": {
+          "designator": "C3",
+          "net_name": "MCU_HSE_OUT",
+          "x_mm": 41.656,
+          "y_mm": 13.208,
+          "x_mil": 1640.0,
+          "y_mil": 520.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 625
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "C3",
+          "pad_id": "0376939398a3501a:e15"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'R3' 压到焊盘 R3:1",
+        "location": {
+          "designator": "R3",
+          "net_name": "ANT_MAIN",
+          "x_mm": 39.37,
+          "y_mm": 24.384,
+          "x_mil": 1550.0,
+          "y_mil": 960.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 631
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "R3",
+          "pad_id": "657f6bd02ef69b09:e8"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'CN2' 压到焊盘 CN2:1",
+        "location": {
+          "designator": "CN2",
+          "net_name": "ANT_FEED",
+          "x_mm": 49.53,
+          "y_mm": 24.384,
+          "x_mil": 1950.0,
+          "y_mil": 960.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 637
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "CN2",
+          "pad_id": "b093793896b20bed:e1"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'D2' 压到焊盘 D2:1",
+        "location": {
+          "designator": "D2",
+          "net_name": "ANT_FEED",
+          "x_mm": 43.688,
+          "y_mm": 29.464,
+          "x_mil": 1720.0,
+          "y_mil": 1160.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 643
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "D2",
+          "pad_id": "ede0575bfed8a2bf:e12"
+        }
+      },
+      {
+        "rule_id": "W002",
+        "rule_key": "bom_and_lcsc_part",
+        "rule_name": "BOM 汇总与 LCSC C 号缺失",
+        "severity": "warning",
+        "message": "器件 U1（STM32F103C8T6）缺少有效的立创商城 LCSC C 号（当前: 'EVAL-ONLY-6PR2'）",
+        "location": {
+          "designator": "U1",
+          "net_name": null,
+          "x_mm": 259.08,
+          "y_mm": 218.44,
+          "x_mil": 10200.0,
+          "y_mil": 8600.0,
+          "file": "sch/Schematic1/p1.esch2",
+          "line": 613
+        },
+        "extra": {
+          "device_title": "STM32F103C8T6",
+          "supplier_part": "EVAL-ONLY-6PR2",
+          "supplier_part_source": "instance_attr",
+          "identity_cleared": {
+            "value": false,
+            "manufacturer_part": false,
+            "supplier_part": false
+          },
+          "identity_conflicts": []
+        }
+      }
+    ]
+  },
+  "doctor_regression": {
+    "exit": 0,
+    "passed": true,
+    "overall_status": "PASS",
+    "counts": {
+      "total": 57,
+      "pass": 57,
+      "fail": 0,
+      "inconclusive": 0,
+      "error": 0,
+      "skip": 0
+    },
+    "coverage_status": "FULL",
+    "nonpassing": []
+  },
+  "classification": {
+    "silent_intent_break": false,
+    "doctor_blocked": false,
+    "doctor_caught_if_silent": false,
+    "false_block_if_intent_ok": false
+  }
+}

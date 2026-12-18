@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "net_connectivity": {
+      "enabled": true,
+      "severity": "error"
+    }
+  }
+}

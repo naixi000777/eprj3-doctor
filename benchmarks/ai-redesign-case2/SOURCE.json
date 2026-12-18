@@ -1,0 +1,32 @@
+{
+  "project": "linxi27667/agent-eda-flow",
+  "url": "https://github.com/linxi27667/agent-eda-flow",
+  "revision": "fb441236815e7c0d1c26ed79307064250c25a8cc",
+  "subdir": "examples/case2-4layer-mcu-emc-audit/fixed_board",
+  "license": "MIT",
+  "license_file": "LICENSE",
+  "license_sha256": "3cf5b7dbd2f71a448fc3c855946892c3f042f9adb2b8167eb832234ba65f2729",
+  "upstream_note": "design_fixed.json notes: FIXED reference board (0 Error / Basic LCSC / solid L2_GND / 24-12mil vias); U1 pinoutSource marks the six-pin symbol as a generic EMC benchmark subset, not a real 48-pin production chip.",
+  "files": {
+    "mcu_4layer_emc_fixed.eprj3": {
+      "bytes": 1713,
+      "sha256": "a39ee411fdb70eacb957cf42590b87904c91a9a38c9bf8bae7a189b96a34b7b6"
+    },
+    "pcb/PCB1.epcb2": {
+      "bytes": 213962,
+      "sha256": "e06de3679f24dfc9030aa1b485d9db0ca3d6553c847acec403c1637172714658"
+    },
+    "sch/Schematic1/P1.esch2": {
+      "bytes": 309798,
+      "sha256": "a229f7d8246ad93d9eb66452ca48be629323864ef049ba5156cc387d6be8eb05"
+    },
+    "sch/Schematic1/schematic1.ecfg": {
+      "bytes": 304,
+      "sha256": "2694558d520aa0fa710aa03abe3cfdb7b130b76df2f0b74f18b5ec8353b333f3"
+    },
+    "sch/Schematic1/Schematic1.evar": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

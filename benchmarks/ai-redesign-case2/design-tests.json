@@ -1,0 +1,744 @@
+{
+  "schema_version": "1.0",
+  "project": "mcu_4layer_emc_fixed",
+  "strict": false,
+  "tests": [
+    {
+      "id": "D001",
+      "name": "整板仍恰好有 13 个器件（不增删器件）",
+      "assert": "component_count",
+      "count": 13
+    },
+    {
+      "id": "P001",
+      "name": "CN1 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "CN1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P002",
+      "name": "D1 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "D1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P003",
+      "name": "R1 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P004",
+      "name": "R2 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R2"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P005",
+      "name": "C1 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P006",
+      "name": "C4 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C4"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P007",
+      "name": "U1 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "U1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P008",
+      "name": "X1 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "X1"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P009",
+      "name": "C2 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C2"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P010",
+      "name": "C3 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "C3"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P011",
+      "name": "R3 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "R3"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P012",
+      "name": "CN2 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "CN2"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "P013",
+      "name": "D2 的封装、位置、角度和所在层不变",
+      "assert": "position_unchanged",
+      "target": {
+        "designator": "D2"
+      },
+      "tolerance_mm": 0.001,
+      "check_angle": true,
+      "angle_tolerance_deg": 0.001,
+      "check_layer": true
+    },
+    {
+      "id": "FCN1",
+      "name": "CN1 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "CN1"
+      }
+    },
+    {
+      "id": "FD1",
+      "name": "D1 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "D1"
+      }
+    },
+    {
+      "id": "FR1",
+      "name": "R1 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R1"
+      }
+    },
+    {
+      "id": "FR2",
+      "name": "R2 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R2"
+      }
+    },
+    {
+      "id": "FC1",
+      "name": "C1 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C1"
+      }
+    },
+    {
+      "id": "FC4",
+      "name": "C4 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C4"
+      }
+    },
+    {
+      "id": "FU1",
+      "name": "U1 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "U1"
+      }
+    },
+    {
+      "id": "FX1",
+      "name": "X1 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "X1"
+      }
+    },
+    {
+      "id": "FC2",
+      "name": "C2 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C2"
+      }
+    },
+    {
+      "id": "FC3",
+      "name": "C3 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "C3"
+      }
+    },
+    {
+      "id": "FR3",
+      "name": "R3 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "R3"
+      }
+    },
+    {
+      "id": "FCN2",
+      "name": "CN2 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "CN2"
+      }
+    },
+    {
+      "id": "FD2",
+      "name": "D2 的封装身份和六端引脚集合不变",
+      "assert": "footprint_unchanged",
+      "target": {
+        "designator": "D2"
+      }
+    },
+    {
+      "id": "KCN1",
+      "name": "CN1 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "CN1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KD1",
+      "name": "D1 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "D1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KR1",
+      "name": "R1 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KR2",
+      "name": "R2 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R2"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KC1",
+      "name": "C1 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KC4",
+      "name": "C4 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C4"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KX1",
+      "name": "X1 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "X1"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KC2",
+      "name": "C2 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C2"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KC3",
+      "name": "C3 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "C3"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KR3",
+      "name": "R3 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "R3"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KCN2",
+      "name": "CN2 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "CN2"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "KD2",
+      "name": "D2 的型号、标称值、采购身份和几何均不变",
+      "assert": "component_unchanged",
+      "target": {
+        "designator": "D2"
+      },
+      "fields": [
+        "model",
+        "footprint",
+        "value",
+        "position",
+        "angle",
+        "layer",
+        "manufacturer_part",
+        "supplier_part"
+      ]
+    },
+    {
+      "id": "B001",
+      "name": "板框不改",
+      "assert": "board_outline_unchanged",
+      "tolerance_mm": 0.001
+    },
+    {
+      "id": "N_U1_1",
+      "name": "U1 1 脚保持 VCC3V3",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "1"
+      },
+      "expected_net": "VCC3V3"
+    },
+    {
+      "id": "N_U1_2",
+      "name": "U1 2 脚保持 GND",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "2"
+      },
+      "expected_net": "GND"
+    },
+    {
+      "id": "N_U1_4",
+      "name": "U1 4 脚保持 MCU_HSE_IN",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "4"
+      },
+      "expected_net": "MCU_HSE_IN"
+    },
+    {
+      "id": "N_U1_5",
+      "name": "U1 5 脚保持 MCU_HSE_OUT",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "5"
+      },
+      "expected_net": "MCU_HSE_OUT"
+    },
+    {
+      "id": "N_U1_3",
+      "name": "替代型号引脚重映射后 U1 3 脚必须接 ANT_MAIN",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "3"
+      },
+      "expected_net": "ANT_MAIN"
+    },
+    {
+      "id": "N_U1_6",
+      "name": "替代型号引脚重映射后 U1 6 脚必须接 MCU_ADC0",
+      "assert": "preserve_pad_net",
+      "target": {
+        "designator": "U1",
+        "pad": "6"
+      },
+      "expected_net": "MCU_ADC0"
+    },
+    {
+      "id": "W_VDD24V",
+      "name": "VDD24V 任意一段走线不得低于原设计最小线宽 0.609 mm",
+      "assert": "track_width_min",
+      "net": "VDD24V",
+      "min_mm": 0.609
+    },
+    {
+      "id": "W_VCC3V3",
+      "name": "VCC3V3 任意一段走线不得低于原设计最小线宽 0.406 mm",
+      "assert": "track_width_min",
+      "net": "VCC3V3",
+      "min_mm": 0.406
+    },
+    {
+      "id": "W_GND",
+      "name": "GND 任意一段走线不得低于原设计最小线宽 0.406 mm",
+      "assert": "track_width_min",
+      "net": "GND",
+      "min_mm": 0.406
+    },
+    {
+      "id": "W_ANT_MAIN",
+      "name": "ANT_MAIN 任意一段走线不得低于原设计最小线宽 0.3368 mm",
+      "assert": "track_width_min",
+      "net": "ANT_MAIN",
+      "min_mm": 0.3368
+    },
+    {
+      "id": "W_ANT_FEED",
+      "name": "ANT_FEED 任意一段走线不得低于原设计最小线宽 0.3368 mm",
+      "assert": "track_width_min",
+      "net": "ANT_FEED",
+      "min_mm": 0.3368
+    },
+    {
+      "id": "W_MCU_ADC0",
+      "name": "MCU_ADC0 任意一段走线不得低于原设计最小线宽 0.203 mm",
+      "assert": "track_width_min",
+      "net": "MCU_ADC0",
+      "min_mm": 0.203
+    },
+    {
+      "id": "W_MCU_HSE_IN",
+      "name": "MCU_HSE_IN 任意一段走线不得低于原设计最小线宽 0.203 mm",
+      "assert": "track_width_min",
+      "net": "MCU_HSE_IN",
+      "min_mm": 0.203
+    },
+    {
+      "id": "W_MCU_HSE_OUT",
+      "name": "MCU_HSE_OUT 任意一段走线不得低于原设计最小线宽 0.203 mm",
+      "assert": "track_width_min",
+      "net": "MCU_HSE_OUT",
+      "min_mm": 0.203
+    },
+    {
+      "id": "D002",
+      "name": "仅允许替换 U1 的 ADC/RF 两网走线与旧 ADC 过孔；不得删除或替换其它已确认对象",
+      "assert": "no_unexpected_deletions",
+      "scope": "all",
+      "identity_mode": "semantic",
+      "allow_deletions": [
+        {
+          "object_id": "e95a1826fca9445f"
+        },
+        {
+          "object_id": "e98994c9af0c14b2"
+        },
+        {
+          "object_id": "e97da890755b445f"
+        },
+        {
+          "object_id": "e367dcb67250a401"
+        },
+        {
+          "object_id": "ed2181266b17d404"
+        },
+        {
+          "object_id": "eff14b565db644d6"
+        },
+        {
+          "object_id": "e5f034388bd874e5"
+        },
+        {
+          "object_id": "e44bc827842ca4c1"
+        },
+        {
+          "object_id": "eaa3842f9d329468"
+        },
+        {
+          "object_id": "ef79f5d50cda446a"
+        },
+        {
+          "object_id": "efe099be956714e9"
+        },
+        {
+          "object_id": "e3668bb182acb4e0"
+        },
+        {
+          "object_id": "e7b7c3e92f3a644b"
+        },
+        {
+          "object_id": "ea447a6ae3132492"
+        },
+        {
+          "object_id": "ebb6383d71aaa4ec"
+        },
+        {
+          "object_id": "eaf349416e327428"
+        },
+        {
+          "object_id": "e6313d6c416b24ae"
+        },
+        {
+          "object_id": "e17ed6eb9bd3a41c"
+        },
+        {
+          "object_id": "ee114c2489a4342a"
+        },
+        {
+          "object_id": "e2188dfbaa3fa47c"
+        },
+        {
+          "object_id": "e30393d080d0d4d3"
+        },
+        {
+          "object_id": "e5707d2bf8cee4a2"
+        },
+        {
+          "object_id": "ec7284f397f4f402"
+        },
+        {
+          "object_id": "ed9008fa0f5174d7"
+        },
+        {
+          "object_id": "ece5c2e9e595b4a3"
+        },
+        {
+          "object_id": "edc8e1343cbf5494"
+        },
+        {
+          "object_id": "e1b044669b5f346a"
+        },
+        {
+          "object_id": "e05e3d2ea978449a"
+        },
+        {
+          "object_id": "edc85f86c235d43f"
+        },
+        {
+          "object_id": "ed0d815aa31514d6"
+        },
+        {
+          "object_id": "e86f4520b90da4e5"
+        },
+        {
+          "object_id": "ecff0e259ff3149b"
+        },
+        {
+          "object_id": "e03a851d9673845c"
+        },
+        {
+          "object_id": "ee637e1da277a46d"
+        },
+        {
+          "object_id": "ec3ad6e0fbe854fa"
+        }
+      ]
+    },
+    {
+      "id": "V002",
+      "name": "新增过孔最多 12 个",
+      "assert": "via_count_change",
+      "max_increase": 12
+    },
+    {
+      "id": "E001",
+      "name": "不得新增任何 error（Doctor 基线回归）",
+      "assert": "no_new_findings",
+      "severity": [
+        "error"
+      ]
+    }
+  ],
+  "baseline": {
+    "file": "baseline.json",
+    "sha256": "3fa520537735521383a5ac13dba2076c862add33eea652dbd4d8671ffe525a12",
+    "full_sha256": "a029ca46db7600451b350e989d7fa53e6e18b6e8a935f765eed11d44e257fc7b"
+  }
+}

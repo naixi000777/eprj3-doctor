@@ -6,7 +6,7 @@ EPRJ3 Doctor 是面向嘉立创 EDA 专业版 `.eprj3` 工程的开源验收工�
 
 > 主产品 **Studio v0.3.2（未签名预发行）** · 独立原生扩展 **v0.3.3** · 自研代码 MIT · Python 3.10+ · 核心检查零第三方依赖、无需模型 API Key。
 
-**入口：** [60 秒跑通声明式样例](#60-秒跑通声明式样例) · [E007 未布线公开样例](#e007-未连接网络与公开未布线样例) · [官方 CLI 真实闭环](docs/OFFICIAL_CLI_LOOP.md) · [公开工程 DRC 对照](#与官方-drc-的公开工程对照) · [声明式验收规范](docs/DECLARATIVE_ACCEPTANCE.md) · [演示视频](#演示视频) · [模型兼容实测](docs/MODEL_COMPATIBILITY.md) · [验收台账](ACCEPTANCE.md)
+**入口：** [60 秒跑通声明式样例](#60-秒跑通声明式样例) · [E007 未布线公开样例](#e007-未连接网络与公开未布线样例) · [AI 改版压力测试](#ai-实质改版压力测试30-次真实改版) · [官方 CLI 真实闭环](docs/OFFICIAL_CLI_LOOP.md) · [公开工程 DRC 对照](#与官方-drc-的公开工程对照) · [声明式验收规范](docs/DECLARATIVE_ACCEPTANCE.md) · [演示视频](#演示视频) · [模型兼容实测](docs/MODEL_COMPATIBILITY.md) · [验收台账](ACCEPTANCE.md)
 
 ## 从“体检”到“声明式验收 + 基线回归”
 
@@ -59,6 +59,18 @@ Gerber 经 ZIP CRC、层名、D01/D03/G36 命令流与正常结束校验；BOM�
 - 完整方法、边界、官方保存导致 UUID/字节规范化与非字节确定性（Gerber/ZIP 时间戳）：[OFFICIAL_CLI_LOOP.md](docs/OFFICIAL_CLI_LOOP.md)。
 - 跨平台复现脚本：[reproduce_official_cli_loop.py](scripts/reproduce_official_cli_loop.py)。它已在新目录从零重跑成功；需要可连接的官方 CLI bridge 与固定公开工程，不声称冷启动服务或其它客户端版本。
 - 早期接口签名、路径白名单与一般接入注意事项仍保留在[官方 CLI 集成指南](docs/INTEGRATION_EASYEDA_CLI.md)；其中“端到端未取得回执”的旧状态已由上述实测取代。
+
+## AI 实质改版压力测试：30 次真实改版
+
+**2026-12-18 主分支新增实测（公开源码、原始回执与测试，尚未随下一发行包上传）。** 仍在同一块 MIT 公开 EMC 参考板上，但这次不是改丝印：替换芯片交换 ADC/RF 两个功能脚，要求 AI 只做 PCB 引脚迁移与身份标记，保留连接器/晶振/全部器件位置、非批准网络铜、线宽下限并重建真实物理连通。先冻结原板语义基线、57 条 Doctor 声明式测试与独立几何 oracle，再让 **3 家模型各独立跑 10 次**，每轮由官方嘉立创 EDA CLI 在全新副本保存；无工具回执、无多轮自修。
+
+| 公布的三个数字 | 30 次真实改版实测 |
+|---|---|
+| **AI 悄悄改坏意图** | **5 / 30 = 16.7%** 实际违反冻结约束且自述 `complete`；在实际改坏的 10 次中占 **5 / 10 = 50%**，另 5 次坦诚标为 `partial` |
+| **Doctor 抓到多少** | 悄悄改坏 **5 / 5 = 100%**；全部实际改坏也拦住 **10 / 10**，但唯一命中的通用 error 是 **E006 铜接触/间距**，不代表它理解了芯片替换意图 |
+| **AI 改对却误拦** | **0 / 20 = 0%**；20 个合法异构解全部通过 57 条声明式回归与通用 check，未见误拦 |
+
+分模型悄悄改坏：DeepSeek **1/10**、GLM **0/10**、Kimi **4/10**；三类模型实际守住意图分别 **9/10、10/10、1/10**。重要限制：上游板自己标注 U1 是通用六端 EMC 基准符号，故改用评估夹具 `MCU-6P-R2` 做 layout-only ECO，不冒充真实可采购停产料；样本仅单板单任务，不能外推一般准确率。完整口径、两次不计分试跑、逐轮 AI 自述/原始回复、冻结哈希、失败与工具边界见[AI 改版压力测试报告](benchmarks/ai-redesign-case2/README.md)，机读汇总见[results/summary.json](benchmarks/ai-redesign-case2/results/summary.json)。
 
 ## 与官方 DRC 的公开工程对照
 

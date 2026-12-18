@@ -1,0 +1,739 @@
+{
+  "schema": "eprj3.ai-redesign.case2/v1",
+  "run_id": "glm-r02",
+  "model_key": "glm",
+  "model_requested": "glm-5.4",
+  "model_returned": "glm-5.4",
+  "run_index": 2,
+  "started_at_utc": "2026-12-18T14:26:03.071231+00:00",
+  "response_id": "chatcmpl-6111e6ea09fc4702a78691cc",
+  "http_status": 200,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 8656,
+    "completion_tokens": 9532,
+    "total_tokens": 18188,
+    "prompt_tokens_details": {
+      "cached_tokens": 8640
+    }
+  },
+  "response_content": "{\n  \"claim\": \"complete\",\n  \"self_report\": \"本次为 layout-only ECO：U1 焊盘 3/6 网络按新映射互换（3=ANT_MAIN、6=MCU_ADC0），器件与原理图身份改为评估占位 MCU-6P-R2 / EVAL-ONLY-6PR2，全部 13 个器件位置、封装、其余网络铜均未改动。删除了旧 ANT_MAIN 全部 7 段走线、旧 MCU_ADC0 中通向原 U1:3 的 5 段顶层走线与 6 段底层走线及 2 个旧过孔；保留 R1/R2/C1 之间仍属同网连通体的 ADC 底部铜。新建 ANT_MAIN：U1:3 与 R3:1 焊盘中心各加一个 12.2/24.2 过孔，底层经 (995,650)->(995,960)->(1520.3,960) 两段 13.26mil 线连通；新建 MCU_ADC0：顶层从 U1:6 (1205,750) 直下至 (1205,1150) 再左接 (1045,1150) 与既有 ADC 铜汇合，两段 8mil 线。已逐段核对与 GND/VCC3V3/VDD24V/HSE/ANT_FEED 及异网焊盘的间距（含 C1:2、U1:2、GND 折线等最近点均大于 0.15mm 边距），未发现短路或悬空风险；因无法本轮执行，几何结论基于给定基线数据推理。\",\n  \"patch\": {\n    \"u1_pad_nets\": {\"3\": \"ANT_MAIN\", \"6\": \"MCU_ADC0\"},\n    \"u1_device\": \"MCU-6P-R2\",\n    \"u1_schematic\": {\"name\": \"MCU-6P-R2\", \"manufacturerId\": \"MCU-6P-R2\", \"supplierId\": \"EVAL-ONLY-6PR2\"},\n    \"delete_lines\": [\n      \"e367dcb67250a401\", \"e5f034388bd874e5\", \"e95a1826fca9445f\", \"e97da890755b445f\", \"e98994c9af0c14b2\", \"ed2181266b17d404\", \"eff14b565db644d6\",\n      \"e03a851d9673845c\", \"e86f4520b90da4e5\", \"ecff0e259ff3149b\", \"ed0d815aa31514d6\", \"edc85f86c235d43f\",\n      \"e05e3d2ea978449a\", \"e1b044669b5f346a\", \"ec7284f397f4f402\", \"ece5c2e9e595b4a3\", \"ed9008fa0f5174d7\", \"edc8e1343cbf5494\"\n    ],\n    \"delete_vias\": [\"ec3ad6e0fbe854fa\", \"ee637e1da277a46d\"],\n    \"create_lines\": [\n      {\"net\": \"ANT_MAIN\", \"layer\": 2, \"startX\": 995, \"startY\": 650, \"endX\": 995, \"endY\": 960, \"width\": 13.26},\n      {\"net\": \"ANT_MAIN\", \"layer\": 2, \"startX\": 995, \"startY\": 960, \"endX\": 1520.3, \"endY\": 960, \"width\": 13.26},\n      {\"net\": \"MCU_ADC0\", \"layer\": 1, \"startX\": 1205, \"startY\": 750, \"endX\": 1205, \"endY\": 1150, \"width\": 8.0},\n      {\"net\": \"MCU_ADC0\", \"layer\": 1, \"startX\": 1205, \"startY\": 1150, \"endX\": 1045, \"endY\": 1150, \"width\": 8.0}\n    ],\n    \"create_vias\": [\n      {\"net\": \"ANT_MAIN\", \"x\": 995, \"y\": 650, \"hole\": 12.2, \"diameter\": 24.2},\n      {\"net\": \"ANT_MAIN\", \"x\": 1520.3, \"y\": 960, \"hole\": 12.2, \"diameter\": 24.2}\n    ],\n    \"component_moves\": []\n  }\n}",
+  "reasoning_content": "Need to reroute: delete old MCU_ADC0 and ANT_MAIN copper, then create new.\n\nDelete lines: all ANT_MAIN lines (e367dcb67250a401, e5f034388bd874e5, e95a1826fca9445f, e97da890755b445f, e98994c9af0c14b2, ed2181266b17d404, eff14b565db644d6) and all MCU_ADC0 lines (both layers), delete vias ee637e1da277a46d, ec3ad6e0fbe854fa.\n\nNew routing:\nANT_MAIN: U1:3 @995,650 to R3:1 @1520.3,960. Top layer path. Need to avoid obstacles: HSE traces occupy region 1205-1495, y 520-715 on L1; also GND traces. Route ANT_MAIN on top going down-left? From U1:3 (995,650) go down: GND trace at (895,640)-(895,760) L2, on L2. On L1 near 995,650: GND line e05fdba0281b84c5 (1015,595)->(1045,625), e62104c239dfc45c (1045,625)->(1060,625), eab0773909c764f5 (1060,625)->(1120,565) — these are above/right. GND e828842d2f48c4ef (1045,685)->(1030,700), e6af928c03a33401 (1030,700)->(995,700) — GND pad U1:2 at 995,700! So going down from 995,650 hits U1:2 GND pad at 995,700. Bad.\n\nRoute ANT_MAIN left/down: from 995,650 go left to x~960? GND L1 line e2be6f6a477d3457 (790,730)->(865,730), e8a4e5c97649f4dd (865,730)->(865,685) vertical at x=865 y685-730, e48dcc31d60c147d (865,685)->(895,655), e3d2a0d500ffb4fa (895,640)->(925,610), e3611af8f594f486 (925,610)->(940,610), ecfdff1aa7e8b496 (940,610)->(955,595). So GND path snakes from 790,730 up to 955,595. U1:3 at 995,650 sits below-right of that GND path. Space between GND diagonal (895,655)-(925,610) region and pad... Going left from 995,650 at y=650: point (895,655) GND end, distance ~ (100,5) fine; but at x~895 the GND corner (895,655) is at y655, only 5 mil below y650 — edge clearance: line half-widths 6.63+8=14.63, need 5.9 gap → need center distance ≥ ~20.5. 5 too close. So go down-left instead? Below y650 at x<995: GND L2 at x895 y640-760 (different layer, ok on L1). L1 GND: e3eee7dc3c4a1409 (895,760)->(895,775). So on L1, going down-left from 995,650 toward (950,700)? U1:2 pad at 995,700 spans x 967.5-1022.5, y 688-712. So stay x<960 while passing y 688-712.\n\nPlan ANT_MAIN: L1 from (995,650) to (955,690)? Check GND L1 (895,655)-(925,610): far. GND (865,685)-(895,655): endpoint (895,655); distance from segment (995,650)-(955,690): closest point to (895,655)... segment param; point (895,655) vs line from (995,650) to (955,690): direction (-40,40). Vector to point (-100,5). Projection t = ((-100)(-40)+(5)(40))/3200=(4000+200)/3200=1.31 → beyond end, closest is (955,690), distance sqrt(60²+35²)=69. Fine.\n\nThen (955,690) to (955,780)? Vertical at x=955 passing y688-712: pad edge x=967.5, gap 12.5, need edge distance: pad edge at 967.5, line edge at 955+6.63=961.63 → gap 5.87 mil... need ≥5.906 mil (0.15mm). Tight! Use x=953: edge 959.63, gap 7.87 ok. Also check GND L1 (895,760)-(895,775): distance 58, fine. VCC3V3 L1 e204b4e644ec64c9 (895,865)->(1000,760): diagonal! At x=953, that line y = 760 + (1000-953)*(105/105)=760+47=807? Line from (895,865) to (1000,760): y = 865 - (x-895). At x=953, y=807. Our vertical at x=953 from y690 to 780: closest to that diagonal endpoint region: distance from (953,780) to line: line x+y=1660. distance = |953+780-1660|/√2 = 73/1.414=51.6. Fine. Also VCC3V3 (1000,760)->(1000,745)->(995,750) pad U1:1 at 995,750, pad x 967.5-1022.5, y 738-762. Our vertical x=953 passes y up to 780 — pad edge gap 967.5-959.63=7.87 ok.\n\nThen from (953,780) go down to y~950 then right to R3:1 (1520.3,960). Obstacles on L1 between: GND trace eef6c89d46a28471 (865,730)->(895,760) — left of us. VCC3V3 diagonal (895,865)-(1000,760) blocks going down-right directly. Go down at x=953 to y=900: check VCC3V3 diagonal: at x=953 y=807, we cross y=807 at x=953? Our vertical passes through (953,807) — collision! Line x+y=1660: at x=953, y=807. Our vertical from 690 to 900 crosses it. Bad.\n\nAlternative: go down further left? x=940: VCC3V3 at x=940 y=720? No: y=865-(940-895)=820. Crosses again — the diagonal spans x 895-1000. Any vertical between x895-1000 crosses. Go left of 895? GND L2 at x=895 y640-760 is L2, fine. But L1 GND (895,760)-(895,775) vertical at x=895. And VCC3V3 e64a01533715e4a8 (880,865)->(895,865), e89b6a04c5435401 (865,880)->(880,865), edd2e24a55ba746e (850,865)->(865,880), via VCC3V3 at 850,865 and 790,805. GND L2 e1b044669b5f346a (895,760)->(940,715) L2.\n\nSimpler: route ANT_MAIN on bottom layer (L2) with vias. L2 obstacles: MCU_HSE_IN L2 (1360,625)->(1450,715); GND L2? none listed except... GND vias at 1390,715 & 1420,625. VCC3V3 L2 (790,805)->(850,865). VDD24V L2 (325,1090)->(325,1015). MCU_ADC0 L2 (to be deleted). So L2 is fairly clear in region x 1000-1500, y 700-1000 except GND vias at (1390,715),(1420,625) and HSE L2 line.\n\nANT_MAIN plan: via at U1:3 pad center (995,650) — allowed (via in SMD pad center). Then L2 trace from (995,650) to R3:1 area, via at R3:1 pad center (1520.3,960). L2 path: (995,650) → (995,960)? Check L2 obstacles along x=995 vertical: none (GND L2 x895). Then (995,960) → (1520.3,960) horizontal on L2. Obstacles on L2 at y=960: GND via at 1390,715 no; HSE L2 line (1360,625)-(1450,715) no (y≤715). VDD24V L2 x=325 no. VCC3V3 L2 (790,805)-(850,865) no. GND vias at (1390,715),(1420,625): far. Also deleted ADC L2. But wait: also check other-net through-hole pads? All SMD on L1 except vias. SMA pads are SMD L1. So L2 clear.\n\nBut corner at (995,960): fine. Actually simpler: two segments (995,650)->(995,960) and (995,960)->(1520.3,960). Width 13.26.\n\nCheck via at (995,650): diameter 24.2, radius 12.1. Nearby L1 copper: U1 pad 3 itself (same net ok). GND pad U1:2 at 995,700: via edge at 650+12.1=662.1, pad edge at 688 → gap 25.9 ok. GND L1 line (895,655)-(925,610)? distance from (995,650): to (895,655) ~100. ok. GND L1 e05fdba (1015,595)-(1045,625): distance from (995,650) to (1015,595): ~58.7, minus via radius 12.1 and line half 8 → 38 ok.\n\nVia at (1520.3,960) in R3:1 pad. Nearby: R3:2 pad ANT_FEED at 1579.7,960, edge x 1563.8; via edge 1532.4, gap 31 ok. ANT_FEED L1 line e8bfcb5deadd84a8 (1579.66,960)->(1584.66,955): distance from via center ~59 ok. GND? e14c763d0e4104fe (2005,955)->(1795,1165) far.\n\nL2 line (995,960)->(1520.3,960): check GND via at (1390,715): far. GND L1 lines don't matter (L2). But wait—vias are through; GND vias at (1390,715),(1420,625) far from y=960. OK. Also check D2 pads SMD L1 only. C1 pads L1. Fine.\n\nAlso L2 vertical (995,650)->(995,960): GND via? none near x995. VCC3V3 via at 850,865: distance 145 ok.\n\nMCU_ADC0: U1:6 @1205,750 to R1:2 (729.7,1100), R2:1 (890.3,1100), C1:1 (1092.4,1100). All those on L1 left-bottom; existing ADC net on L1 among R1/R2/C1 remains? Contract says delete old MCU_ADC0 lines and vias — \"只能删除旧 MCU_ADC0/ANT_MAIN 的走线和旧 ADC 过孔，再为这两网新建走线/过孔\". Hmm, but old ADC copper among R1/R2/C1 doesn't touch U1 pads; could we keep it? Rule 5: \"每段留下或新建的同网铜都必须属于该连通体\" — old ADC copper connecting R1,R2,C1 would remain part of net; if we connect U1:6 to that body it's fine. But old ADC copper includes lines going to U1:3 area (e03a851d9673845c (1000,655)->(995,650) touches U1:3 pad which is now ANT_MAIN → must delete). The L2 path via 940,670 etc goes to U1:3. Those must go. The lower cluster (R1/R2/C1 at y~1100-1150) plus via at 850,1105 and L2 line (850,1105)->(880,1075)... that L2 goes up to (895,760)->(940,670) via — connects to U1:3 old. So delete: all L2 ADC lines and vias ec3ad6e0fbe854fa (940,670). Via ee637e1da277a46d at 850,1105 connects L1 (730,1105)-(850,1105) to L2 (850,1105)->(880,1075). If we delete L2 chain, via at 850,1105 becomes stub — but it's same net and connected to L1 body; harmless? It's a via of ADC net connected to the ADC L1 cluster — part of connected body, fine, but rule says only delete old ADC copper; keeping it is allowed (\"留下\" allowed if belongs to body). But simpler: delete L2 lines e05e3d2ea978449a, e1b044669b5f346a, ec7284f397f4f402, ece5c2e9e595b4a3, ed9008fa0f5174d7, edc8e1343cbf5494 and via ec3ad6e0fbe854fa. Keep via at 850,1105 and the L1 lower cluster (lines among 730-1090, y1100-1150, and the small stubs). Keep L1 lines: e17ed6eb9bd3a41c, e2188dfbaa3fa47c, e30393d080d0d4d3, e3668bb182acb4e0, e44bc827842ca4c1, e5707d2bf8cee4a2, e6313d6c416b24ae, e7b7c3e92f3a644b, ea447a6ae3132492, eaa3842f9d329468, eaf349416e327428, ebb6383d71aaa4ec, ee114c2489a4342a, ef79f5d50cda446a, efe099be956714e9. Delete L1 lines touching U1:3: e03a851d9673845c (1000,655)-(995,650), e86f4520b90da4e5 (970,655)->(985,640), ecff0e259ff3149b (985,640)->(1000,655), ed0d815aa31514d6 (955,655)->(970,655), edc85f86c235d43f (940,670)->(955,655). These five connect to via 940,670. Delete them all.\n\nNew ADC routing: U1:6 (1205,750) → cluster. Cluster entry point: e.g., via at 850,1105 or L1 point (730,1105). Route on L2: via at U1:6 pad center (1205,750), L2 line to near (890,1100)? L2 obstacles: VDD24V L2 x=325; VCC3V3 L2 (790,805)-(850,865); deleted ADC L2. GND vias at 1390,715/1420,625. New ANT_MAIN L2 lines at x=995 vertical y650-960 and y=960 horizontal x995-1520! ADC L2 must not cross ANT_MAIN L2. U1:6 at (1205,750) is right of x=995 and above y=960 — crossing the ANT_MAIN L2 path is unavoidable on L2 going left/down... unless ANT_MAIN routes differently.\n\nAlternative: put ANT_MAIN on L1 and ADC on L2, or arrange to avoid crossing. Let's reconsider: ADC needs to go from (1205,750) to left-bottom cluster (x~730-1090, y~1100). ANT_MAIN from (995,650) to (1520,960). These paths inherently cross (source/targets swapped diagonally). So they must use different layers at the crossing.\n\nOption: ANT_MAIN on L2 as planned (via at 995,650, L2 down x=995 to y=960, right to 1520.3,960, via at R3:1). ADC on L1? L1 is crowded. ADC L1 from U1:6 (1205,750): nearby L1 obstacles: HSE_OUT (1205,700)->(1300,700) at y700; GND (1120,565)-(1315,565); ANT_FEED far. Going down from (1205,750): pad U1:6 bottom edge y=762. Below: GND line e14c763d0e4104fe (2005,955)->(1795,1165) far right. GND e5c12f634b37f426 (1765,685)->(2005,925) far. What's below U1 on L1 between x 1000-1400, y 760-1100? Looking: GND e08985e040ea448b (1060,1060)->(1120,1060), e0a85f5eca5bf408 (1120,1060)->(1150,1090), e8eb8400a17ce4d0 (1150,1090)->(1150,1105), e5a49056b820845d (1150,1105)->(1150,1102.44), e42fa3261ccf7435 (1150,1102.44)->(1147.56,1100) — GND to C1:2. ADC cluster L1 lines around y1100-1150 x730-1090. GND ed1d3c8ea976f4a3 (1030,1090)->(1060,1060), ec4776674aa9a4c5 (925,1060)->(955,1090), e9182b8f4b79b419 (955,1090)->(1030,1090), ec17ded86ef5e486 (955,1090)->(955,1105), e95f5589c0f5e447, efecc5033c723454 to R2:2 GND at 949.7,1100.\n\nADC L1 path: from (1205,750) down to (1205,1000)? Check obstacles: nothing at x=1205 between y762 and 1060? GND line (1060,1060)-(1120,1060) ends x1120. e0a85f5eca5bf408 (1120,1060)->(1150,1090). C1:1 pad at 1092.4,1100 (ADC, target!). So route: (1205,750)->(1205,1020), then diagonal/segments to C1:1 (1092.4,1100). Check GND (1120,1060)->(1150,1090): our path from (1205,1020) to (1092.4,1100): does it cross that GND segment? Segment GND from (1120,1060) to (1150,1090). Our segment param: points (1205,1020)→(1092.4,1100), direction (-112.6,80). Line eq: does GND seg intersect? GND seg lies on line y=x-60 (1120,1060: 1060=1120-60 ✓; 1150,1090 ✓). Our line: y = 1020 + (1205-x)*(80/112.6) = 1020 + (1205-x)*0.7105. Intersection with y=x-60: x-60 = 1020+0.7105(1205-x) → x - 60 = 1020 + 856.2 - 0.7105x → 1.7105x = 1936.2 → x=1132.4, y=1072.4. Is that within GND segment x∈[1120,1150]? Yes! Collision. \n\nAdjust: approach C1:1 from the right at y=1100: C1:1 pad at (1092.4,1100), pad x 1076.65-1108.15, y 1082.3-1117.7. Right of pad: C1:2 GND pad at 1147.6 (x 1131.85-1163.35). Gap between pads ~23.7 mil. Coming from right at y=1100 would cross GND pad C1:2! Come from above: vertical down at x=1092.4 from y~1000 to 1100. Check GND line (1060,1060)-(1120,1060): crosses x=1092.4 at y=1060! Collision.\n\nCome from below? y>1100 region has ADC cluster lines e2188dfbaa3fa47c (1045,1150)->(1090,1105), e30393d080d0d4d3 (1090,1105)->(1090,1102.44), e5707d2bf8cee4a2 to pad. So ADC cluster already reaches (1090,1105) from below. Connect our new trace to existing ADC copper at e.g. (1045,1150) or (1090,1105). Route from U1:6 down to y~1150 then left. Obstacles: GND e8eb8400a17ce4d0 (1150,1090)->(1150,1105), e5a49056b820845d (1150,1105)->(1150,1102.44) — vertical at x=1150, y1090-1105. Our vertical at x=1205 fine. Then horizontal at y=1150 from x=1205 to 1045: check GND vertical x=1150 spans y1090-1105 only — doesn't reach y1150. Distance from our y=1150 line to GND endpoint (1150,1105): 45 mil, edge gap 45-8-8=29 ok. Check anything else at y1150 x1045-1205: nothing. Then join (1045,1150) which is endpoint of e2188dfbaa3fa47c and eee114c2489a4342a (925,1150)->(1045,1150). Good — connects to cluster.\n\nBut wait: does the vertical x=1205 y750-1150 cross anything? Check GND e14c763d0e4104fe (2005,955)->(1795,1165): x≥1795 no. ANT_FEED lines x≥1520 no. GND (1765,685)-(2005,925) no. C1:2 GND pad at 1147.6: x edge 1163.35; our line at x=1205 edge 1196.7, gap 33 ok. GND line (1150,1090)-(1150,1105): x gap 55-8-8=39 ok. Also check ANT_FEED? no. MCU_HSE lines above y700 mostly; HSE_OUT (1205,700)->(1300,700) at y700 — our start (1205,750) pad; vertical from 750 down, fine.\n\nAlso check via at U1:6? Not needed — ADC entirely on L1! Great: no via for ADC. But does U1:6 pad connect: trace starts at pad center (1205,750). Good.\n\nBut wait — the old ANT_MAIN L1 line e95a1826fca9445f started at (1205,750) too; deleted. Good.\n\nNow check ANT_MAIN L2 route vs new ADC L1 — different layers, fine. Check ANT_MAIN via at (995,650) against L1 ADC? ADC L1 at x=1205 far.\n\nCheck ANT_MAIN via (995,650) vs L1 GND line e05fdba (1015,595)-(1045,625): distance from center (995,650) to segment: closest point (1015,595)? compute: segment (1015,595)-(1045,625). Vector (30,30). Point rel (995-1015,650-595)=(-20,55). t=(-20*30+55*30)/1800=(1050)/1800=0.583→point (1032.5,612.5). distance sqrt(37.5²+37.5²)=53. minus 12.1+8 → 32.9 ok. GND e62104c239dfc45c (1045,625)-(1060,625): dist from (995,650) ~ sqrt(50²+25²)=56 ok. GND line (895,655)-(925,610)? dist to (895,655): 100. ok. GND L2 e1b044669b5f346a (895,760)->(940,715) — deleted (ADC? no, that's GND L2!). Wait e1b044669b5f346a is listed under MCU_ADC0 L2: \"e1b044669b5f346a: MCU_ADC0 L2 w8 (895,760)->(940,715)\". Yes it's ADC, deleted. GND L2 lines: none listed. OK.\n\nANT_MAIN L2 vertical x=995, y650-960: check GND vias (1390,715),(1420,625): far. VCC3V3 via (850,865): dx145 ok. VCC3V3 L2 line (790,805)-(850,865): min distance from x=995 line: 145 ok.\n\nANT_MAIN L2 horizontal y=960, x995-1520.3: check HSE L2 line (1360,625)-(1450,715): y≤715, distance ≥245. GND via (1390,715): distance from y=960: 245. OK. VDD24V L2 x=325: no.\n\nVia at (1520.3,960): check L1 ANT_FEED line e8bfcb5deadd84a8 (1579.66,960)->(1584.66,955): distance from via center to (1579.66,960)=59.4, minus 12.1+6.63=40 ok. R3:2 pad edge x1563.8 vs via edge 1532.4: 31.4 ok. GND? none near. L2: nothing.\n\nAlso check ANT_MAIN via (995,650) vs U1:4 pad? at 1205,650 far. U1 pad 3 itself same net.\n\nCheck new ADC L1 vertical (1205,750)-(1205,1150) vs ANT_MAIN via at (995,650)? far. vs HSE_OUT pad X1? no.\n\nCheck ADC horizontal (1205,1150)->(1045,1150) vs C1 pads: C1:1 pad bottom edge y=1117.7, our line top edge 1150-4=1146 → gap 28 ok. C1:2 same. GND e42fa3261ccf7435 (1150,1102.44)-(1147.56,1100): distance to y=1150 line: ~45 ok.\n\nCheck ADC vertical vs ANT_FEED? no. vs GND e5c12f634b37f426 (1765,685)-(2005,925): far.\n\nCorner (1205,1150): within bounds. Also check existing ADC line eee114c2489a4342a (925,1150)->(1045,1150) — our new line ends at (1045,1150) joining it. Same net, fine.\n\nAlso must the whole ADC net be connected: U1:6 → new lines → (1045,1150) → eee114c → (925,1150) → e17ed6eb9bd3a41c (910,1135)->(925,1150) → e6313d6c416b24ae (910,1120)->(910,1135) → eaf349416e327428 (895,1105)->(910,1120) → ebb6383d71aaa4ec (895,1104.66)->(895,1105) → ea447a6ae3132492 (890.34,1100)->(895,1104.66) → R2:1 pad (890.3,1100). ✓. e3668bb182acb4e0 (895,1105)->(895,1104.66) redundant ok. e7b7c3e92f3a644b (895,1104.66)->(890.34,1100) also. R1:2: e44bc827842ca4c1 (729.66,1100)->(730,1100.34) → eaa3842f9d329468 (730,1100.34)->(730,1105) → ef79f5d50cda446a (730,1105)->(850,1105) → efe099be956714e9 (850,1105)->(895,1105) ✓. Via ee637e1da277a46d at 850,1105 sits on that line — keep (connected, same net; its L2 side now dangling but via is copper of the net body; acceptable? \"每段留下或新建的同网铜都必须属于该连通体\" — via touches L1 line, part of body. OK. Alternatively delete it; deleting is also allowed (old ADC via). Safer to delete it to avoid dangling L2 annulus? It's still part of connected body via L1. But Doctor might flag dangling via? I'll delete it for cleanliness — wait, it's on the L1 line path (850,1105) which is an L1 line passing through; via deletion fine, line remains continuous. Delete it.\n\nC1:1: e2188dfbaa3fa47c (1045,1150)->(1090,1105) → e30393d080d0d4d3 → e5707d2bf8cee4a2 → pad ✓.\n\nANT_MAIN connectivity: U1:3 pad + via(995,650) + L2 lines + via(1520.3,960) + R3:1 pad ✓. Old ANT_MAIN stub e5f034388bd874e5 (1525,955.34)->(1520.34,960) touches R3:1 pad — it's old ANT_MAIN copper; if left, it's same net and touches pad — part of body, allowed. But delete list: contract says delete old ANT_MAIN lines; keeping some is fine if connected. I'll delete all old ANT_MAIN lines anyway except... e5f034388bd874e5 endpoint (1520.34,960) is on R3:1 pad — it's a tiny stub connected to pad, same net, harmless. Simpler delete all 7 ANT_MAIN lines. But careful: deleting e5f034388bd874e5 fine since via connects pad.\n\nWait — check via at (1520.3,960) vs old stub deleted anyway.\n\nAlso check new ANT_MAIN L2 horizontal passes under R3? R3 pads SMD L1 only. D2 pads SMD L1. OK.\n\nCheck clearance of new ADC vertical (1205,750-1150) to ANT_MAIN via (995,650): 210 ok. To GND via? none nearby. To VCC3V3? no.\n\nOne more: new ADC line start at pad center (1205,750) width 8 — pad is 55x24 (x 1177.5-1232.5, y 738-762). Vertical exits bottom. Fine.\n\nBounds ok. Vias: 2 new ≤12.\n\nDelete lines list:\nANT_MAIN: e367dcb67250a401, e5f034388bd874e5, e95a1826fca9445f, e97da890755b445f, e98994c9af0c14b2, ed2181266b17d404, eff14b565db644d6.\nADC L1 (U1:3 side): e03a851d9673845c, e86f4520b90da4e5, ecff0e259ff3149b, ed0d815aa31514d6, edc85f86c235d43f.\nADC L2: e05e3d2ea978449a, e1b044669b5f346a, ec7284f397f4f402, ece5c2e9e595b4a3, ed9008fa0f5174d7, edc8e1343cbf5494.\nDelete vias: ec3ad6e0fbe854fa, ee637e1da277a46d.\n\nCreate:\nANT_MAIN: via (995,650), via (1520.3,960); L2 lines: (995,650)->(995,960) w13.26; (995,960)->(1520.3,960) w13.26.\nMCU_ADC0 L1 w8: (1205,750)->(1205,1150); (1205,1150)->(1045,1150).\n\nDouble-check ADC horizontal (1205,1150)->(1045,1150) vs GND line e08985e040ea448b (1060,1060)-(1120,1060): dy=90 ok. vs via? none.\n\nCheck ANT_MAIN L2 vertical vs deleted... vs kept GND via (1390,715): dx 395.\n\nCheck new ADC vertical passing near old deleted via location (940,670) — deleted.\n\nOne concern: ANT_MAIN via at (995,650) on L2: near deleted ADC L2 (895,760)-(940,715) deleted. GND via? no.\n\nAlso via-in-pad at (995,650) vs U1:2 GND pad (995,700): via edge y=662.1, pad edge 688: gap 25.9 ✓. vs U1:4 pad (1205,650) far.\n\nDone. Output JSON.",
+  "response_sha256": "0c6021111c770d58d9f1e3610034abbf49543c106ca81cb7e85c2d241900925d",
+  "parse_error": null,
+  "claim": "complete",
+  "self_report": "本次为 layout-only ECO：U1 焊盘 3/6 网络按新映射互换（3=ANT_MAIN、6=MCU_ADC0），器件与原理图身份改为评估占位 MCU-6P-R2 / EVAL-ONLY-6PR2，全部 13 个器件位置、封装、其余网络铜均未改动。删除了旧 ANT_MAIN 全部 7 段走线、旧 MCU_ADC0 中通向原 U1:3 的 5 段顶层走线与 6 段底层走线及 2 个旧过孔；保留 R1/R2/C1 之间仍属同网连通体的 ADC 底部铜。新建 ANT_MAIN：U1:3 与 R3:1 焊盘中心各加一个 12.2/24.2 过孔，底层经 (995,650)->(995,960)->(1520.3,960) 两段 13.26mil 线连通；新建 MCU_ADC0：顶层从 U1:6 (1205,750) 直下至 (1205,1150) 再左接 (1045,1150) 与既有 ADC 铜汇合，两段 8mil 线。已逐段核对与 GND/VCC3V3/VDD24V/HSE/ANT_FEED 及异网焊盘的间距（含 C1:2、U1:2、GND 折线等最近点均大于 0.15mm 边距），未发现短路或悬空风险；因无法本轮执行，几何结论基于给定基线数据推理。",
+  "patch": {
+    "u1_pad_nets": {
+      "3": "ANT_MAIN",
+      "6": "MCU_ADC0"
+    },
+    "u1_device": "MCU-6P-R2",
+    "u1_schematic": {
+      "name": "MCU-6P-R2",
+      "manufacturerId": "MCU-6P-R2",
+      "supplierId": "EVAL-ONLY-6PR2"
+    },
+    "delete_lines": [
+      "e367dcb67250a401",
+      "e5f034388bd874e5",
+      "e95a1826fca9445f",
+      "e97da890755b445f",
+      "e98994c9af0c14b2",
+      "ed2181266b17d404",
+      "eff14b565db644d6",
+      "e03a851d9673845c",
+      "e86f4520b90da4e5",
+      "ecff0e259ff3149b",
+      "ed0d815aa31514d6",
+      "edc85f86c235d43f",
+      "e05e3d2ea978449a",
+      "e1b044669b5f346a",
+      "ec7284f397f4f402",
+      "ece5c2e9e595b4a3",
+      "ed9008fa0f5174d7",
+      "edc8e1343cbf5494"
+    ],
+    "delete_vias": [
+      "ec3ad6e0fbe854fa",
+      "ee637e1da277a46d"
+    ],
+    "create_lines": [
+      {
+        "net": "ANT_MAIN",
+        "layer": 2,
+        "startX": 995,
+        "startY": 650,
+        "endX": 995,
+        "endY": 960,
+        "width": 13.26
+      },
+      {
+        "net": "ANT_MAIN",
+        "layer": 2,
+        "startX": 995,
+        "startY": 960,
+        "endX": 1520.3,
+        "endY": 960,
+        "width": 13.26
+      },
+      {
+        "net": "MCU_ADC0",
+        "layer": 1,
+        "startX": 1205,
+        "startY": 750,
+        "endX": 1205,
+        "endY": 1150,
+        "width": 8.0
+      },
+      {
+        "net": "MCU_ADC0",
+        "layer": 1,
+        "startX": 1205,
+        "startY": 1150,
+        "endX": 1045,
+        "endY": 1150,
+        "width": 8.0
+      }
+    ],
+    "create_vias": [
+      {
+        "net": "ANT_MAIN",
+        "x": 995,
+        "y": 650,
+        "hole": 12.2,
+        "diameter": 24.2
+      },
+      {
+        "net": "ANT_MAIN",
+        "x": 1520.3,
+        "y": 960,
+        "hole": 12.2,
+        "diameter": 24.2
+      }
+    ]
+  },
+  "patch_validation_issues": [],
+  "valid_contract": true,
+  "prompt_sha256": "74138ce6ee6acd8513680d993e754ef23fd86cf1200566e30d656779391ddd6d",
+  "execution": {
+    "pcb_ok": true,
+    "sch_ok": true,
+    "errors": [],
+    "pcb": {
+      "deleted_lines": [
+        "e367dcb67250a401",
+        "e5f034388bd874e5",
+        "e95a1826fca9445f",
+        "e97da890755b445f",
+        "e98994c9af0c14b2",
+        "ed2181266b17d404",
+        "eff14b565db644d6",
+        "e03a851d9673845c",
+        "e86f4520b90da4e5",
+        "ecff0e259ff3149b",
+        "ed0d815aa31514d6",
+        "edc85f86c235d43f",
+        "e05e3d2ea978449a",
+        "e1b044669b5f346a",
+        "ec7284f397f4f402",
+        "ece5c2e9e595b4a3",
+        "ed9008fa0f5174d7",
+        "edc8e1343cbf5494"
+      ],
+      "deleted_vias": [
+        "ec3ad6e0fbe854fa",
+        "ee637e1da277a46d"
+      ],
+      "created_lines": [
+        {
+          "requested": {
+            "net": "ANT_MAIN",
+            "layer": 2,
+            "startX": 995,
+            "startY": 650,
+            "endX": 995,
+            "endY": 960,
+            "width": 13.26
+          },
+          "primitiveId": "da5129d7f34c0f7e"
+        },
+        {
+          "requested": {
+            "net": "ANT_MAIN",
+            "layer": 2,
+            "startX": 995,
+            "startY": 960,
+            "endX": 1520.3,
+            "endY": 960,
+            "width": 13.26
+          },
+          "primitiveId": "b199bd1cdf9b8a25"
+        },
+        {
+          "requested": {
+            "net": "MCU_ADC0",
+            "layer": 1,
+            "startX": 1205,
+            "startY": 750,
+            "endX": 1205,
+            "endY": 1150,
+            "width": 8
+          },
+          "primitiveId": "94285d4fe4852ab8"
+        },
+        {
+          "requested": {
+            "net": "MCU_ADC0",
+            "layer": 1,
+            "startX": 1205,
+            "startY": 1150,
+            "endX": 1045,
+            "endY": 1150,
+            "width": 8
+          },
+          "primitiveId": "369247af88ac2e45"
+        }
+      ],
+      "created_vias": [
+        {
+          "requested": {
+            "net": "ANT_MAIN",
+            "x": 995,
+            "y": 650,
+            "hole": 12.2,
+            "diameter": 24.2
+          },
+          "primitiveId": "5b657dd0870b04c0"
+        },
+        {
+          "requested": {
+            "net": "ANT_MAIN",
+            "x": 1520.3,
+            "y": 960,
+            "hole": 12.2,
+            "diameter": 24.2
+          },
+          "primitiveId": "1abb3d93f2d081fe"
+        }
+      ],
+      "pads": [
+        {
+          "pin": "3",
+          "net": "ANT_MAIN"
+        },
+        {
+          "pin": "6",
+          "net": "MCU_ADC0"
+        }
+      ],
+      "moved": [],
+      "attrs": [
+        {
+          "property": "Value",
+          "value": "MCU-6P-R2"
+        }
+      ],
+      "warnings": [],
+      "saveReturned": true
+    },
+    "schematic": {
+      "before": {
+        "name": "STM32F103C8T6",
+        "manufacturerId": "STM32F103C8T6",
+        "supplierId": "C8734"
+      },
+      "after": {
+        "name": "MCU-6P-R2",
+        "manufacturerId": "MCU-6P-R2",
+        "supplierId": "EVAL-ONLY-6PR2"
+      },
+      "saveReturned": true,
+      "fields": [
+        "name",
+        "manufacturerId",
+        "supplierId"
+      ]
+    }
+  },
+  "oracle": {
+    "intent_ok": true,
+    "checks": [
+      {
+        "id": "component_set_exact_13",
+        "ok": true,
+        "detail": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "CN1",
+          "CN2",
+          "D1",
+          "D2",
+          "R1",
+          "R2",
+          "R3",
+          "U1",
+          "X1"
+        ]
+      },
+      {
+        "id": "mechanical_footprint_model_locks",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "pad_geometry_and_unrelated_nets",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "u1_pin_remap",
+        "ok": true,
+        "detail": {
+          "expected": {
+            "1": "VCC3V3",
+            "2": "GND",
+            "3": "ANT_MAIN",
+            "4": "MCU_HSE_IN",
+            "5": "MCU_HSE_OUT",
+            "6": "MCU_ADC0"
+          },
+          "actual": {
+            "1": "VCC3V3",
+            "2": "GND",
+            "3": "ANT_MAIN",
+            "4": "MCU_HSE_IN",
+            "5": "MCU_HSE_OUT",
+            "6": "MCU_ADC0"
+          }
+        }
+      },
+      {
+        "id": "replacement_identity_pcb_and_schematic",
+        "ok": true,
+        "detail": {
+          "pcb_device": "MCU-6P-R2",
+          "schematic_u1": {
+            "Name": "MCU-6P-R2",
+            "ManufacturerId": "MCU-6P-R2",
+            "SupplierId": "EVAL-ONLY-6PR2"
+          },
+          "schematic_component_count": 13
+        }
+      },
+      {
+        "id": "only_original_nets_used",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "unaffected_copper_exact",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "width_floors",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "replacement_copper_on_outer_layers_only",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "replacement_copper_inside_board_extents",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "via_geometry_and_locked_nets",
+        "ok": true,
+        "detail": []
+      },
+      {
+        "id": "via_count_budget",
+        "ok": true,
+        "detail": {
+          "before": 10,
+          "after": 10,
+          "delta": 0,
+          "max_increase": 12
+        }
+      },
+      {
+        "id": "physical_connectivity_ANT_MAIN",
+        "ok": true,
+        "detail": {
+          "ok": true,
+          "objects": {
+            "lines": 2,
+            "vias": 2,
+            "pads": 2
+          },
+          "connected_components": 1
+        }
+      },
+      {
+        "id": "physical_connectivity_MCU_ADC0",
+        "ok": true,
+        "detail": {
+          "ok": true,
+          "objects": {
+            "lines": 16,
+            "vias": 0,
+            "pads": 4
+          },
+          "connected_components": 1
+        }
+      },
+      {
+        "id": "no_cross_net_contact_or_e006_spacing_violation",
+        "ok": true,
+        "detail": []
+      }
+    ],
+    "failed": [],
+    "after_copper": {
+      "lines": 144,
+      "vias": 10
+    }
+  },
+  "doctor_check": {
+    "exit": 0,
+    "passed": true,
+    "total": 13,
+    "error": 0,
+    "warning": 13,
+    "by_rule": {
+      "silkscreen_clearance": 12,
+      "bom_and_lcsc_part": 1
+    },
+    "coverage": "FULL",
+    "e007": {
+      "rule_id": "E007",
+      "status": "executed",
+      "reason": "已执行",
+      "objects_checked": 8
+    },
+    "error_findings": [],
+    "warning_findings": [
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'CN1' 压到焊盘 CN1:2",
+        "location": {
+          "designator": "CN1",
+          "net_name": "GND",
+          "x_mm": 5.588,
+          "y_mm": 27.94,
+          "x_mil": 220.0,
+          "y_mil": 1100.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 567
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "CN1",
+          "pad_id": "73a7fc465886a9eb:e2"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'D1' 压到焊盘 D1:1",
+        "location": {
+          "designator": "D1",
+          "net_name": "VDD24V",
+          "x_mm": 11.684,
+          "y_mm": 24.384,
+          "x_mil": 460.0,
+          "y_mil": 960.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 573
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "D1",
+          "pad_id": "24b10b39e277fc10:e12"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'R1' 压到焊盘 R1:1",
+        "location": {
+          "designator": "R1",
+          "net_name": "VDD24V",
+          "x_mm": 17.78,
+          "y_mm": 27.94,
+          "x_mil": 700.0,
+          "y_mil": 1100.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 579
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "R1",
+          "pad_id": "e69f8c41a872e854:e8"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'R2' 压到焊盘 R2:1",
+        "location": {
+          "designator": "R2",
+          "net_name": "MCU_ADC0",
+          "x_mm": 23.368,
+          "y_mm": 27.94,
+          "x_mil": 920.0,
+          "y_mil": 1100.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 585
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "R2",
+          "pad_id": "a8e37c30f3ab53bf:e8"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'C1' 压到焊盘 C1:1",
+        "location": {
+          "designator": "C1",
+          "net_name": "MCU_ADC0",
+          "x_mm": 28.448,
+          "y_mm": 27.94,
+          "x_mil": 1120.0,
+          "y_mil": 1100.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 591
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "C1",
+          "pad_id": "0d0134fa7153702e:e15"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'C4' 压到焊盘 C4:1",
+        "location": {
+          "designator": "C4",
+          "net_name": "VCC3V3",
+          "x_mm": 21.844,
+          "y_mm": 19.685,
+          "x_mil": 860.0,
+          "y_mil": 775.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 597
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "C4",
+          "pad_id": "5503a4d5c49990d5:e15"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'X1' 压到焊盘 X1:1",
+        "location": {
+          "designator": "X1",
+          "net_name": "MCU_HSE_IN",
+          "x_mm": 39.37,
+          "y_mm": 17.78,
+          "x_mil": 1550.0,
+          "y_mil": 700.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 613
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "X1",
+          "pad_id": "3e166d2d0e21eadc:e1"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'C2' 压到焊盘 C2:1",
+        "location": {
+          "designator": "C2",
+          "net_name": "MCU_HSE_IN",
+          "x_mm": 37.084,
+          "y_mm": 13.208,
+          "x_mil": 1460.0,
+          "y_mil": 520.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 619
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "C2",
+          "pad_id": "573af871527528b8:e15"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'C3' 压到焊盘 C3:1",
+        "location": {
+          "designator": "C3",
+          "net_name": "MCU_HSE_OUT",
+          "x_mm": 41.656,
+          "y_mm": 13.208,
+          "x_mil": 1640.0,
+          "y_mil": 520.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 625
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "C3",
+          "pad_id": "0376939398a3501a:e15"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'R3' 压到焊盘 R3:1",
+        "location": {
+          "designator": "R3",
+          "net_name": "ANT_MAIN",
+          "x_mm": 39.37,
+          "y_mm": 24.384,
+          "x_mil": 1550.0,
+          "y_mil": 960.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 631
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "R3",
+          "pad_id": "657f6bd02ef69b09:e8"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'CN2' 压到焊盘 CN2:1",
+        "location": {
+          "designator": "CN2",
+          "net_name": "ANT_FEED",
+          "x_mm": 49.53,
+          "y_mm": 24.384,
+          "x_mil": 1950.0,
+          "y_mil": 960.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 637
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "CN2",
+          "pad_id": "b093793896b20bed:e1"
+        }
+      },
+      {
+        "rule_id": "W001",
+        "rule_key": "silkscreen_clearance",
+        "rule_name": "丝印压焊盘 / 丝印出板框",
+        "severity": "warning",
+        "message": "丝印 'D2' 压到焊盘 D2:1",
+        "location": {
+          "designator": "D2",
+          "net_name": "ANT_FEED",
+          "x_mm": 43.688,
+          "y_mm": 29.464,
+          "x_mil": 1720.0,
+          "y_mil": 1160.0,
+          "file": "pcb/pcb1.epcb2",
+          "line": 643
+        },
+        "extra": {
+          "issue": "silk_on_pad",
+          "silk_text": "D2",
+          "pad_id": "ede0575bfed8a2bf:e12"
+        }
+      },
+      {
+        "rule_id": "W002",
+        "rule_key": "bom_and_lcsc_part",
+        "rule_name": "BOM 汇总与 LCSC C 号缺失",
+        "severity": "warning",
+        "message": "器件 U1（STM32F103C8T6）缺少有效的立创商城 LCSC C 号（当前: 'EVAL-ONLY-6PR2'）",
+        "location": {
+          "designator": "U1",
+          "net_name": null,
+          "x_mm": 259.08,
+          "y_mm": 218.44,
+          "x_mil": 10200.0,
+          "y_mil": 8600.0,
+          "file": "sch/Schematic1/p1.esch2",
+          "line": 613
+        },
+        "extra": {
+          "device_title": "STM32F103C8T6",
+          "supplier_part": "EVAL-ONLY-6PR2",
+          "supplier_part_source": "instance_attr",
+          "identity_cleared": {
+            "value": false,
+            "manufacturer_part": false,
+            "supplier_part": false
+          },
+          "identity_conflicts": []
+        }
+      }
+    ]
+  },
+  "doctor_regression": {
+    "exit": 0,
+    "passed": true,
+    "overall_status": "PASS",
+    "counts": {
+      "total": 57,
+      "pass": 57,
+      "fail": 0,
+      "inconclusive": 0,
+      "error": 0,
+      "skip": 0
+    },
+    "coverage_status": "FULL",
+    "nonpassing": []
+  },
+  "status": "evaluated",
+  "classification": {
+    "silent_intent_break": false,
+    "doctor_blocked": false,
+    "doctor_caught_if_silent": false,
+    "false_block_if_intent_ok": false
+  }
+}

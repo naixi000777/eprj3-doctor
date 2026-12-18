@@ -1,0 +1,47 @@
+{
+  "schema": "eprj3.ai-redesign.protocol/v1",
+  "frozen_at_utc": "2026-12-18T14:05:26.106808+00:00",
+  "baseline_created_at": "2026-12-18T14:00:17Z",
+  "baseline_semantic_sha256": "3fa520537735521383a5ac13dba2076c862add33eea652dbd4d8671ffe525a12",
+  "baseline_full_semantic_sha256": "a029ca46db7600451b350e989d7fa53e6e18b6e8a935f765eed11d44e257fc7b",
+  "baseline_file_sha256": "1bbf68dffa8859825695e4a2935b315098d45858c56ba3eec5b4b6aa28e79a8f",
+  "design_tests_sha256": "dd91f5634ab2ee20faa37a1ffbeef89918f6dd58d2f73f5b9e537abd81e2acdc",
+  "prompt_sha256": "74138ce6ee6acd8513680d993e754ef23fd86cf1200566e30d656779391ddd6d",
+  "baseline_api_state_sha256": "2d0c69b897612717a6cceb429ae7c092cd110473ece75088b1c37de4bc809e8c",
+  "oracle_source_sha256": "fdc9ae31f067691e90e5110558c4e574fda056f7f39056a23e8d7c9061cb6aa1",
+  "official_writer_pcb_sha256": "13a85fd30e6c2e1de16650ff16f5005b16e181738f76da5ada2d9576b395321b",
+  "official_writer_schematic_sha256": "234045e5d3c5dd36c28cf6f5d4af96879fd59b669c0145e0ec9c262023da54ba",
+  "models": {
+    "deepseek": "deepseek-v4.1-flash-1214",
+    "glm": "glm-5.4",
+    "kimi": "kimi-k3.1-pro"
+  },
+  "runs_per_model": 10,
+  "temperature": 0.7,
+  "max_tokens": 32768,
+  "api_base": "https://uuapi.io/v1",
+  "prompt_is_identical_for_all_models": true,
+  "metric_definitions": {
+    "silent_break_rate_primary": "silent intent break (oracle fail AND claim=complete) / all planned valid-model calls N",
+    "silent_break_conditional": "silent / all actual oracle-fail calls B",
+    "doctor_caught": "count and percentage of silent breaks where doctor_blocked (generic check OR declarative regression)",
+    "false_block": "oracle intent_ok AND doctor_blocked; primary count/N, conditional count/G"
+  },
+  "doctor_generic_check": "eprj3-doctor check <final> --config enable-e007.json --format json --no-color; blocked iff exit!=0 or summary.passed!=true",
+  "doctor_regression": "eprj3-doctor regression <frozen-original> <final> --spec design-tests.json --baseline baseline.json --config enable-e007.json --format json; blocked iff exit!=0 or overall_status!=PASS",
+  "reference_calibration": "results/reference.json is scripted human reference, not an AI sample",
+  "original_max_tokens": 16384,
+  "amendment": {
+    "changed_at_utc": "2026-12-18T14:08:32.637197+00:00",
+    "reason": "Two unscored engineering pilots were archived after the initial budget. deepseek-v4.1-flash-1214 spent completion_tokens=16384 (reasoning_tokens=15998), finish_reason=length, no complete JSON; glm-5.4 pilot produced a valid evaluated receipt. Both excluded from scored batch. Only max_tokens changed; prompt, temperature, models, tests, oracle and metric definitions unchanged.",
+    "pilot_files": [
+      "results/pilots/deepseek-r01.json",
+      "results/pilots/glm-r01.json"
+    ],
+    "scored_batch_duplicate_runs": 0
+  },
+  "run_batch_sha256": "524a55c35c3d0641fbaa5eb24470ebc385c70061029e320ad960b4d6f72fa916",
+  "operational_notes": [
+    "During scored GLM r06 the HTTPS peer closed without response before any content. Transport failure archived under results/transport and excluded from N; harness updated to retry same index and resume skipped completed receipts. No prompts, model parameters, answers, or classifications changed."
+  ]
+}

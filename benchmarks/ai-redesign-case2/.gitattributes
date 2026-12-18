@@ -1,0 +1,10 @@
+# Upstream native design and copied license are evidence bytes: never normalize them.
+project/** binary -text -eol
+LICENSE binary -text -eol
+# Our own text evidence is canonical LF so SHA-256 receipts are cross-platform.
+*.md text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.gitattributes text eol=lf
