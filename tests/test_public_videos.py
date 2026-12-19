@@ -19,7 +19,7 @@ def _read(rel: str) -> str:
 class PublicVideoRecordTests(unittest.TestCase):
     def test_readme_exposes_both_public_videos_in_its_fourth_block(self) -> None:
         root = _read("README.md")
-        above = root.split("## 旧许可遗留", 1)[0]
+        above = root.split("## MCP 启动", 1)[0]
         video_block = above.strip().split("\n\n")[-1]
         self.assertIn(GUIDE_URL, video_block)
         self.assertIn(EVIDENCE_URL, video_block)

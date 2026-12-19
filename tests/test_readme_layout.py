@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import struct
 import unittest
@@ -69,7 +70,7 @@ class ReadmeLayoutTests(unittest.TestCase):
 
     def test_compliance_section_is_below_fold_and_gives_recomputable_facts(self) -> None:
         h2s = [line for line in self.lines if line.startswith("## ")]
-        self.assertEqual(h2s, ["## 旧许可遗留：可核验的合规说明"])
+        self.assertEqual(h2s, ["## MCP 启动", "## 旧许可遗留：可核验的合规说明"])
         section = self.text.split("## 旧许可遗留：可核验的合规说明", 1)[1]
         for fact in (
             "easyeda/eprj3-format @ 211ebee8cb269a7c7b05950e4f9f1d443b293859",
@@ -83,6 +84,21 @@ class ReadmeLayoutTests(unittest.TestCase):
         ):
             with self.subTest(fact=fact):
                 self.assertIn(fact, section)
+
+    def test_mcp_startup_is_short_below_fold_with_valid_host_json(self) -> None:
+        section = self.text.split("## MCP 启动\n", 1)[1].split("\n## 旧许可遗留", 1)[0].strip()
+        lines = section.splitlines()
+        self.assertEqual(len(lines), 5, lines)  # command sentence + one fenced one-line JSON + docs link
+        self.assertIn("`eprj3-doctor mcp`", lines[0])
+        self.assertIn("stdio", lines[0])
+        self.assertEqual(lines[1], "```json")
+        self.assertEqual(lines[3], "```")
+        payload = lines[2]
+        self.assertEqual(json.loads(payload), {
+            "mcpServers": {"eprj3-doctor": {"command": "eprj3-doctor", "args": ["mcp"]}},
+        })
+        self.assertIn("[docs/MCP.md](docs/MCP.md)", lines[4])
+        self.assertTrue((REPO / "docs/MCP.md").is_file())
 
     def test_remaining_material_lives_in_docs_with_working_relative_links(self) -> None:
         details = (REPO / "docs/README_DETAILS.md").read_text(encoding="utf-8")
