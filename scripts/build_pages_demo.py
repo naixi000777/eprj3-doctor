@@ -442,7 +442,7 @@ def main() -> int:
 
     manifest = {
         "schema": "eprj3-doctor.pages-showcase/v1",
-        "tool_version": "0.4.1",
+        "tool_version": "0.4.2",
         "canvas_sha256": canvas_sha,
         "cases": [
             {"id": c1["id"], "file": "data/case1-declarative.json", "bytes": s1},

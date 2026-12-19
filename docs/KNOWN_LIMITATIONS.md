@@ -45,8 +45,8 @@
 - API key 仅环境变量；归档/日志/示例零密钥（每次运行扫描断言）。
 
 ## 7. 发行、客户端与证据口径
-- **未签名预发行：** 主产品 v0.4.1 与独立扩展 v0.3.4 均为 GitHub unsigned prerelease；Windows 两 EXE 为 `NotSigned`、无受信时间戳。不是正式稳定版、签名版或独立第三方认证，未完成独立干净 Windows 10/11 VM 端到端验收。
-- **独立扩展的有限实机范围：** v0.3.3 在本机嘉立创 EDA 专业版 V4.1.123 的一个已有原生工程上完成导入启用、单板只读检查与一次 C1 定位回读；v0.3.4 为版本化重打包，主分支新增“导入离线 Doctor JSON 报告并定位画布”能力（已通过 Playwright 无头 Chromium 21/21 回归，尚待真实 EDA 客户端实机复验），不能外推到其他版本、多板、全菜单、扩展广场上架或主产品核心认证。见 [v0.3.3 证据](../extensions/lceda/docs/evidence-v0.3.3/README.md)。
+- **未签名预发行：** 主产品 v0.4.2 与独立扩展 v0.3.5 均为 GitHub unsigned prerelease；Windows 两 EXE 为 `NotSigned`、无受信时间戳。不是正式稳定版、签名版或独立第三方认证，未完成独立干净 Windows 10/11 VM 端到端验收。
+- **独立扩展的有限实机范围：** v0.3.5 已在本机嘉立创 EDA 专业版 V4.1.123 上完成 `.eext` 导入启用、离线 `regression`/`check` JSON 报告读取（原生 `#32770` 文件框）、`J1` 器件选中回读与 `E004` `(520, 760) mil` 纯坐标 `2000%` 缩放定位核验，见 [v0.3.5 证据](../extensions/lceda/docs/evidence-v0.3.5/README.md)；历史 v0.3.3 单板冒烟见 [v0.3.3 证据](../extensions/lceda/docs/evidence-v0.3.3/README.md)。仍不能外推到其他 EDA 版本、多板跨切矩阵、独立干净 VM 或主产品核心认证。
 - **官方 CLI 闭环已有实测，但仍限范围：** 早期合成样例空返/超时的根因已定位为 headless 后 PCB 文档尚未就绪；显式 `openDocument` + `waitForDocumentReady` 后，实际闭环与三类制造导出已跑通并独立重跑，见 [OFFICIAL_CLI_LOOP.md](OFFICIAL_CLI_LOOP.md)。仍限本机 Windows、`4.1.123.e61f456f`、`HALF_OFFLINE`、已可用 bridge；不称冷启动验证、官方联合、上游采用或可投产签核。官方保存会规范化工程字节，Gerber/ZIP 含时间戳，不将跨运行哈希不同当失败；EMC 示例的 BOM 字段稀疏。
 - **Project REAL：** 属于内部研究展示，依赖未公开的运行过程与材料，**不可全量复现**，正式最终 JSON 待产出；不把它当作独立第三方结果、完整统计或当前模型兼容证据。机器人/Agent 的改动、误报、返工与未采纳结果均保留相应边界。
 - **自动修复范围：** `apply-fix` 仅覆盖已文档化的窄范围 safe 动作，输出副本或强制备份，改后仍需复检与人工核对；它不是通用自动改板，也不保证消除全部问题。

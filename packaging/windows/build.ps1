@@ -3,7 +3,7 @@
 # metadata outside the source checkout, PE version resources, optional real
 # Authenticode signing, package SHA256 verification and external build summary.
 #
-# Usage (default -BuildTag is release-<package __version__>, e.g. release-0.4.1):
+# Usage (default -BuildTag is release-<package __version__>, e.g. release-0.4.2):
 #   powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1 `
 #       -OutDir <LAB_DIR>\dist -VenvDir <LAB_DIR>\.venv -BuildDir <LAB_DIR>\build
 # Defaults live under %TEMP%\eprj3-doctor-build\windows and never inside repo.

@@ -21,6 +21,8 @@ export interface LocateResult {
 	selectedIds?: string[];
 }
 
+const LOCATE_SCALE_RATIO = 20;
+
 /** 选中并定位到器件。先核对工程/目标板/器件身份，回读实际 PCB UUID 与位号。 */
 export async function locateComponent(t: LocateTarget): Promise<LocateResult> {
 	try {
@@ -62,7 +64,7 @@ export async function locateComponent(t: LocateTarget): Promise<LocateResult> {
 		// 选择接口返回成功但选中集不含目标 → 不得显示定位成功（v0.3.1）
 		if (!selOk || !selectedIds?.includes(t.primitiveId))
 			return { ok: false, reason: 'select_failed', actualPcbUuid: doc?.uuid, actualDesignator, selectedIds };
-		await eda.dmt_EditorControl.zoomTo(t.x, t.y, 300, doc?.tabId ?? t.tabId);
+		await eda.dmt_EditorControl.zoomTo(t.x, t.y, LOCATE_SCALE_RATIO, doc?.tabId ?? t.tabId);
 		await eda.dmt_EditorControl.generateIndicatorMarkers(
 			[{ type: 'circle' as unknown as EDMT_IndicatorMarkerType, x: t.x, y: t.y, r: 60 }],
 			{ r: 255, g: 80, b: 80, alpha: 1 },
@@ -130,7 +132,7 @@ export async function locateExternalTarget(t: ExternalLocateTarget): Promise<Ext
 						const selectedIds = await eda.pcb_SelectControl.getAllSelectedPrimitives_PrimitiveId().catch(() => [] as string[]);
 						if (!selOk || !selectedIds?.includes(primitiveId))
 							return { ok: false, reason: 'locate_failed', actualPcbUuid: doc.uuid, actualDesignator: des };
-						await eda.dmt_EditorControl.zoomTo(x, y, 300, tabId);
+						await eda.dmt_EditorControl.zoomTo(x, y, LOCATE_SCALE_RATIO, tabId);
 						await eda.dmt_EditorControl.generateIndicatorMarkers(
 							[{ type: 'circle' as unknown as EDMT_IndicatorMarkerType, x, y, r: 60 }],
 							{ r: 255, g: 80, b: 80, alpha: 1 },
@@ -147,7 +149,7 @@ export async function locateExternalTarget(t: ExternalLocateTarget): Promise<Ext
 		if (typeof t.xMm === 'number' && Number.isFinite(t.xMm) && typeof t.yMm === 'number' && Number.isFinite(t.yMm)) {
 			const xMil = t.xMm / 0.0254;
 			const yMil = t.yMm / 0.0254;
-			await eda.dmt_EditorControl.zoomTo(xMil, yMil, 300, tabId);
+			await eda.dmt_EditorControl.zoomTo(xMil, yMil, LOCATE_SCALE_RATIO, tabId);
 			await eda.dmt_EditorControl.generateIndicatorMarkers(
 				[{ type: 'circle' as unknown as EDMT_IndicatorMarkerType, x: xMil, y: yMil, r: 60 }],
 				{ r: 255, g: 80, b: 80, alpha: 1 },

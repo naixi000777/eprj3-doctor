@@ -1,11 +1,11 @@
-EPRJ3 Doctor Studio 0.4.1 — 未签名声明式验收预发行（unsigned prerelease）
+EPRJ3 Doctor Studio 0.4.2 — 未签名声明式验收预发行（unsigned prerelease）
 ================================================================
 
 版本与状态
 ----------
-- 产品版本：0.4.1（Python 包版本与两个主 EXE 的 FileVersion 0.4.1.0 /
-  ProductVersion 0.4.1 一致）。
-- 默认发行构建标识：release-0.4.1（BuildTag 由包 __version__ 推导）。
+- 产品版本：0.4.2（Python 包版本与两个主 EXE 的 FileVersion 0.4.2.0 /
+  ProductVersion 0.4.2 一致）。
+- 默认发行构建标识：release-0.4.2（BuildTag 由包 __version__ 推导）。
 - 状态：GitHub unsigned Pre-release 发行包所附说明，本文件随包分发。
   它不是正式稳定版、签名版或独立第三方认证。
 
@@ -28,8 +28,8 @@ EPRJ3 Doctor Studio 0.4.1 — 未签名声明式验收预发行（unsigned prere
 
 来源与追溯
 ----------
-- 来源：eprj3-doctor v0.4.1 源码树（src、Windows 启动层、打包脚本与署名样例）。
-- 对应版本标识：`v0.4.1`（构建标识 `release-0.4.1`）；包内
+- 来源：eprj3-doctor v0.4.2 源码树（src、Windows 启动层、打包脚本与署名样例）。
+- 对应版本标识：`v0.4.2`（构建标识 `release-0.4.2`）；包内
   _internal/_build_info.json 记录构建时 head_commit、base_commit、
   build_tag、working_tree_dirty、dirty_files、input_fingerprint 与逐文件 SHA256 清单。
 - 若 working_tree_dirty=true、存在 dirty_files，或源码输入与 input_manifest
@@ -40,7 +40,7 @@ EPRJ3 Doctor Studio 0.4.1 — 未签名声明式验收预发行（unsigned prere
 随包复核范围与边界
 ------------------
 - Python 回归、证据校验与真实 Chrome 相关测试随仓库 CI 运行；Windows x64 onedir
-  使用锁定 CPython 3.11.9 与固定构建依赖，随包核对两个 EXE 的 0.4.1 版本资源、
+  使用锁定 CPython 3.11.9 与固定构建依赖，随包核对两个 EXE 的 0.4.2 版本资源、
   包内 SHA256SUMS.txt、_build_info.json 与 ZIP 内容。实际结果以对应提交的验证记录为准。
 - 有限规则检查是声明式测试 `no_new_findings` 等断言的执行层；检查范围以报告列出的
   规则、断言、对象和覆盖状态为准。E007 只识别零布线网络，E008 只覆盖成功建图的铜接触，
@@ -54,4 +54,4 @@ EPRJ3 Doctor Studio 0.4.1 — 未签名声明式验收预发行（unsigned prere
 核心说明
 --------
 - 核心引擎离线确定性检查，不依赖大模型；可选 AI 解读默认关闭。
-- 本说明与验证记录仅供复核 0.4.1 unsigned prerelease，不表示正式稳定版认证。
+- 本说明与验证记录仅供复核 0.4.2 unsigned prerelease，不表示正式稳定版认证。

@@ -142,7 +142,7 @@ class ProjectRealTruthTests(unittest.TestCase):
 class VersionTruthTests(unittest.TestCase):
     def test_current_status_distinguishes_published_v031_v022_history(self) -> None:
         t = read("docs/RELEASE_STATUS.md")
-        self.assertEqual(t.splitlines()[0], "# 当前发布与证据状态（v0.4.1 已发布回填）")
+        self.assertEqual(t.splitlines()[0], "# 当前发布与证据状态（v0.4.2 已发布回填）")
         for phrase in ("v0.3.1 已作为 GitHub unsigned prerelease 发布",
                        "054d81464463d61e34c6f6137f83ca15762787b5",
                        "c923aeae54c7f46369a682ec7fe10880239c2079", "486897742",
@@ -184,16 +184,16 @@ class VersionTruthTests(unittest.TestCase):
         self.assertIn("11 目录/265", t)
 
     def test_source_metadata_v031_published_and_history_are_synchronized(self) -> None:
-        self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.4\.1"$')
+        self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.4\.2"$')
         self.assertRegex(read("pyproject.toml"), r'(?m)^readme = "packaging/PYPI_README\.md"$')
-        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.4\.1"$')
+        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.4\.2"$')
         root = read("README.md"); details = read("docs/README_DETAILS.md"); acc = read("docs/history/ACCEPTANCE_v0.4.1_release_ledger.md")
         old_root = read("docs/history/README_v0.3.0.md")
         old_acc = read("docs/history/ACCEPTANCE_v0.2.2.md")
         status = read("docs/RELEASE_STATUS.md"); notes = read("docs/RELEASE_NOTES.md")
         ver = read("docs/final/product/VERSION_RELATIONS.md")
         candidate = read("packaging/windows/docs/CANDIDATE.txt")
-        self.assertIn("EPRJ3 Doctor Studio 0.4.1", candidate); self.assertIn("unsigned prerelease", candidate)
+        self.assertIn("EPRJ3 Doctor Studio 0.4.2", candidate); self.assertIn("unsigned prerelease", candidate)
         self.assertNotIn("0.2.1", candidate)
         for text in (root, details, acc, old_root, old_acc, status, notes, ver):
             self.assertNotIn("<PUBLISH_", text); self.assertNotIn("<WHEEL_SHA256>", text)

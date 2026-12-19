@@ -1,6 +1,13 @@
 # 更新日志
 
-> **当前扩展包为 v0.3.4（GitHub unsigned Pre-release，随主产品 v0.4.0 同批重打包）。** 本文件随 `.eext` 构建时冻结，发布后的工作树再回填实际身份与自动结果。v0.3.4 的运行时判定代码与 v0.3.3 相同，更新清单版本、随包说明和回归输出元数据，并重新构建与验证。实际附件哈希与测试见[扩展 v0.3.4 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.4/README.md)；历史 v0.3.3 发布身份与真实客户端限定冒烟见[扩展 v0.3.3 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.3/README.md)。0.3.2及以下条目只对应当时版本。
+> **当前扩展包为 v0.3.5（GitHub unsigned Pre-release，随主产品 v0.4.2 发行）。** 本版新增「导入离线 Doctor JSON 报告 + 画布一键定位」桥接、适配真实 `eprj3-doctor.design-test-result/v1` 报告字段、校准 V4.1.123 定位缩放视野（`scaleRatio=20`），并在本机嘉立创EDA专业版 V4.1.123 完成实机导入、报告解析、器件选中定位与坐标缩放定位核验。见[扩展 v0.3.5 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)。历史 v0.3.4/v0.3.3 证据保留不动。
+
+## 0.3.5（离线报告画布定位桥接 + 实机缩放视野校准）
+- **离线 Doctor JSON 报告导入**：面板右上角新增「导入离线报告 (JSON)」，支持直接读取 `eprj3-doctor check/test/regression -f json` 生成的本地 JSON 报告（纯视图操作，不修改工程设计）。
+- **真实报告 schema 适配**：兼容 `eprj3-doctor.design-test-result/v1` 的字符串 `target`（如 `"J1"` / `"U1"` / `"*"`）、`assertion` 字段、中文 `name` 描述与 `expected.net`，避免回归断言丢位号或标签。
+- **双路径画布定位**：有匹配唯一位号时走器件选中 + 缩放 + 红圈指示标记并回读确认；无匹配位号但含 `x_mm`/`y_mm` 时自动按 `mm / 0.0254` 换算为 mil 缩放定位并绘制指示标记。
+- **V4.1.123 缩放视野校准**：将 `locateComponent` 与 `locateExternalTarget` 中原本导致 V4.1.123 放大至 `30000%` 贴像素的 `scaleRatio=300` 校准为 `LOCATE_SCALE_RATIO = 20`，完整呈现目标器件、红圈与周边参考对象。
+- **实机验证**：已在本机嘉立创EDA专业版 V4.1.123 完成 `.eext` 导入启用、原生 `#32770` 文件框读取 JSON、`J1` 选中回读（`selectedIds=["57492103ba51e62b"]`）、`E004` `(520, 760) mil` 坐标缩放与清除标记核验。未做代码签名、其他 EDA 版本矩阵或第三方认证。
 
 ## 0.3.4（重打包：随主产品 0.4.0 构建，保留 v0.3.3 运行时）
 - **版本与归档**：`package.json`、`extension.json`、`package-lock.json` 根版本同步为 0.3.4，输出 `build/dist/eprj3-doctor_v0.3.4.eext`；重新运行构建、回归、菜单、iframe、变异与关键 lint。实际哈希以 v0.3.4 证据页的公开下载读回为准。

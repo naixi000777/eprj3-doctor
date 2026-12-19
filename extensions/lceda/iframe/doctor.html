@@ -137,7 +137,7 @@ footer:empty{display:none}
     uuid: "e62f251f370f48f4a53bb9bd72e0f0b8",
     displayName: "EPRJ3 Doctor \xB7 \u5DE5\u7A0B\u4F53\u68C0\u4E0E\u9A8C\u6536",
     description: "\u7B2C\u4E09\u65B9\u5F00\u6E90\u5DE5\u7A0B\u4F53\u68C0\u5DE5\u5177\uFF1A\u5728\u5609\u7ACB\u521BEDA\u4E13\u4E1A\u7248\u5185\u8BFB\u53D6\u5F53\u524D\u5DE5\u7A0B\u4E0E\u5668\u4EF6\uFF0C\u6267\u884C\u786E\u5B9A\u6027\u68C0\u67E5\uFF0C\u70B9\u51FB\u95EE\u9898\u5B9A\u4F4D\u5668\u4EF6\uFF0C\u5BA1\u67E5\u91C7\u8D2D\u7269\u6599\u8EAB\u4EFD\u4E00\u81F4\u6027\u3002\u4E0D\u4FEE\u6539\u5DE5\u7A0B\u3002",
-    version: "0.3.4",
+    version: "0.3.5",
     publisher: "naixi000777",
     engines: {
       eda: ">=3.2.0"
@@ -1139,6 +1139,7 @@ footer:empty{display:none}
   }
 
   // src/doctor/locate.ts
+  var LOCATE_SCALE_RATIO = 20;
   async function locateComponent(t) {
     try {
       if (t.projectUuid) {
@@ -1170,7 +1171,7 @@ footer:empty{display:none}
       const selectedIds = await eda.pcb_SelectControl.getAllSelectedPrimitives_PrimitiveId().catch(() => []);
       if (!selOk || !selectedIds?.includes(t.primitiveId))
         return { ok: false, reason: "select_failed", actualPcbUuid: doc?.uuid, actualDesignator, selectedIds };
-      await eda.dmt_EditorControl.zoomTo(t.x, t.y, 300, doc?.tabId ?? t.tabId);
+      await eda.dmt_EditorControl.zoomTo(t.x, t.y, LOCATE_SCALE_RATIO, doc?.tabId ?? t.tabId);
       await eda.dmt_EditorControl.generateIndicatorMarkers(
         [{ type: "circle", x: t.x, y: t.y, r: 60 }],
         { r: 255, g: 80, b: 80, alpha: 1 },
@@ -1213,7 +1214,7 @@ footer:empty{display:none}
               const selectedIds = await eda.pcb_SelectControl.getAllSelectedPrimitives_PrimitiveId().catch(() => []);
               if (!selOk || !selectedIds?.includes(primitiveId))
                 return { ok: false, reason: "locate_failed", actualPcbUuid: doc.uuid, actualDesignator: des };
-              await eda.dmt_EditorControl.zoomTo(x, y, 300, tabId);
+              await eda.dmt_EditorControl.zoomTo(x, y, LOCATE_SCALE_RATIO, tabId);
               await eda.dmt_EditorControl.generateIndicatorMarkers(
                 [{ type: "circle", x, y, r: 60 }],
                 { r: 255, g: 80, b: 80, alpha: 1 },
@@ -1229,7 +1230,7 @@ footer:empty{display:none}
       if (typeof t.xMm === "number" && Number.isFinite(t.xMm) && typeof t.yMm === "number" && Number.isFinite(t.yMm)) {
         const xMil = t.xMm / 0.0254;
         const yMil = t.yMm / 0.0254;
-        await eda.dmt_EditorControl.zoomTo(xMil, yMil, 300, tabId);
+        await eda.dmt_EditorControl.zoomTo(xMil, yMil, LOCATE_SCALE_RATIO, tabId);
         await eda.dmt_EditorControl.generateIndicatorMarkers(
           [{ type: "circle", x: xMil, y: yMil, r: 60 }],
           { r: 255, g: 80, b: 80, alpha: 1 },

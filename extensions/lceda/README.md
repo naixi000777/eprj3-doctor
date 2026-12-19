@@ -5,7 +5,8 @@
 
 ## 当前发布与版本记录
 
-- **当前扩展包：v0.3.4（GitHub unsigned Pre-release，随主产品 v0.4.0 同批重打包）**。`package.json`、`extension.json`、`package-lock.json` 根版本均为 **0.3.4**。本版重打包并重新运行构建与自动测试；运行时判定代码与已发布的 v0.3.3 相同，M9/C10 修复原样保留。它提供编辑器内轻量只读检查，E007/E008 属于主产品 Python 核心；本包已上传字节、SHA-256 与自动测试结果见[扩展 v0.3.4 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.4/README.md)。
+- **当前扩展包：v0.3.5（GitHub unsigned Pre-release，随主产品 v0.4.2 发行）**。`package.json`、`extension.json`、`package-lock.json` 根版本均为 **0.3.5**。在保留 M9/C10 修复与编辑器内轻量只读检查基础上，新增 **「导入离线报告 (JSON)」+ 画布双路径定位桥接**（支持 `check`/`test`/`regression` JSON，适配真实 `design-test-result/v1` 字符串 `target` 与中文 `name`，并校准 V4.1.123 `zoomTo` 缩放视野）。实机证据与附件哈希见[扩展 v0.3.5 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)。
+- **历史 v0.3.4 附件**：随主产品 v0.4.0 重打包（保留 v0.3.3 运行时），证据见[扩展 v0.3.4 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.4/README.md)。
 - **v0.3.3 历史附件**：发行入口 [`lceda-v0.3.3`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3)（Release id `486935481`，annotated tag 对象 `8d21e9e9…` → 发布源 `a3ae0494…`）。附件 `eprj3-doctor_v0.3.3.eext`：70,781 B，SHA256 `f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316`，保持原字节。
 - 本 README 与 `CHANGELOG.md` 随当前 `.eext` 在构建时冻结；发布后的工作树文档再回填实际 Release 身份。**Release API 读回、公开下载物哈希、自动化复跑、真实客户端范围与原始证据，以[版本化发布与证据记录](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.4/README.md)为准**。v0.3.4 的自动结果只对应本次重建包；真实 EDA 客户端限定冒烟是 v0.3.3 原包的历史证据，未对 v0.3.4 新执行。
 - 早期 Release 里的 **v0.3.2** `eprj3-doctor_v0.3.2.eext`（69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`）保持原字节，不含 v0.3.3 的 M9/C10 修复。

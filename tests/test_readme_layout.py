@@ -40,7 +40,7 @@ class ReadmeLayoutTests(unittest.TestCase):
             "EPRJ3 Doctor 的主线是“改版验收与基线回归”",
             "ACCEPTANCE.md",
             "docs/README_DETAILS.md",
-            "python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v0.4.1/eprj3_doctor-0.4.1-py3-none-any.whl",
+            "python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v0.4.2/eprj3_doctor-0.4.2-py3-none-any.whl",
             "eprj3-doctor demo",
             "![EPRJ3 Doctor：改前 5/5 PASS，改坏 1 PASS/4 FAIL，修好后 5/5 PASS](" + PNG_REL + ")",
             GUIDE_URL,

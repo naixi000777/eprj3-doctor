@@ -1,0 +1,80 @@
+{
+  "schema": "eprj3-doctor.lceda-extension-real-client-smoke/v2",
+  "evidenceKind": "Structured record of real Windows desktop automation and official lceda-pro CLI readback on JLCEDA Pro V4.1.123",
+  "dateLocal": "2026-12-19",
+  "timeZone": "Asia/Shanghai",
+  "artifact": {
+    "file": "eprj3-doctor_v0.3.5.eext",
+    "bytes": 77150,
+    "sha256": "81aefb976608dc3311806ea305ace025146218db2080dd8e92f31768e4cb3804"
+  },
+  "client": {
+    "name": "嘉立创EDA(专业版)",
+    "observedVersion": "V4.1.123.e61f456f",
+    "platform": "Windows desktop, interactive session"
+  },
+  "project": {
+    "fixture": "examples/declarative-acceptance/project (isolated copy with _apply_damaging_revision)",
+    "displayedProjectName": "good-board",
+    "openedDocument": "PCB1",
+    "pcbUuid": "d9c5b34c145e606b"
+  },
+  "checks": [
+    {
+      "step": "install_and_enable",
+      "method": "GUI 高级 -> 扩展管理器 -> 导入 (#32770 file picker)",
+      "readback": {
+        "version": "0.3.5",
+        "fileSize": 77150,
+        "isEnable": true
+      },
+      "screenshot": "screenshots/01-installed-v035.png"
+    },
+    {
+      "step": "import_regression_json",
+      "method": "iframe <input type=file> -> native #32770 file picker -> file.text()",
+      "observed": "Panel badge v0.3.5; displays FAIL I01-J1-ANCHOR [J1], PASS I02-U1-ANCHOR [U1], FAIL I03-GND-WIDTH [GND], FAIL I04-J1-VCC [J1]",
+      "screenshot": "screenshots/02-imported-regression-v035.png"
+    },
+    {
+      "step": "locate_component_j1",
+      "method": "Click 画布定位 on I01-J1-ANCHOR",
+      "observed": {
+        "panelConfirmation": "已定位器件 J1（板 d9c5b34c145e606b）",
+        "zoomShown": "2000%",
+        "propertyPane": {
+          "selectedCount": 1,
+          "designator": "J1",
+          "xMil": 270,
+          "yMil": 240
+        },
+        "cliReadback": {
+          "selectedIds": ["57492103ba51e62b"],
+          "designators": ["J1"]
+        }
+      },
+      "screenshot": "screenshots/03-locate-j1-readback-v035.png"
+    },
+    {
+      "step": "locate_coordinate_e004",
+      "method": "Import check-e008-report.json and click 画布定位 on E004-1 (13.208 mm, 19.304 mm)",
+      "observed": {
+        "panelConfirmation": "已缩放至坐标 (520, 760) mil（板 d9c5b34c145e606b）",
+        "zoomShown": "2000%",
+        "cliReadbackAfterClear": {
+          "selectedIds": [],
+          "designators": []
+        }
+      },
+      "screenshot": "screenshots/04-locate-coord-mil-v035.png"
+    }
+  ],
+  "fixesValidatedOnRealClient": [
+    "Parsed string target ('J1'/'U1'/'*'), assertion, Chinese name, and expected.net from real eprj3-doctor.design-test-result/v1 JSON.",
+    "Calibrated zoomTo scaleRatio from 300 (30000% zoomed into pad pixels on V4.1.123) to LOCATE_SCALE_RATIO = 20 (2000% showing surrounding parts)."
+  ],
+  "notDemonstrated": [
+    "No second EDA client version, independent clean VM, signed build, or multi-board cross-switch matrix.",
+    "Native editor checks remain the lightweight subset; full E007/E008 rules run in the Python CLI/Studio core."
+  ]
+}

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eprj3-doctor"
-version = "0.4.1"
+version = "0.4.2"
 description = "EPRJ3 Doctor · 改版验收与基线回归 — 面向嘉立创 EDA 专业版工程的声明式硬件验收、语义基线与改版回归工具"
 readme = "packaging/PYPI_README.md"
 license = { text = "MIT" }
