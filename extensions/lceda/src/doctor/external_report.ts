@@ -86,12 +86,20 @@ function parseDesignTestsReport(obj: Record<string, unknown>): ExternalReportVie
 		else
 			info += 1;
 
-		const target = (r.target && typeof r.target === 'object') ? (r.target as Record<string, unknown>) : {};
+		const targetObj = (r.target && typeof r.target === 'object') ? (r.target as Record<string, unknown>) : {};
+		const targetStr = nonEmptyStr(r.target);
+		const expectedObj = (r.expected && typeof r.expected === 'object') ? (r.expected as Record<string, unknown>) : {};
 		const location = (r.location && typeof r.location === 'object') ? (r.location as Record<string, unknown>) : {};
 		const actual = (r.actual && typeof r.actual === 'object') ? (r.actual as Record<string, unknown>) : {};
 
-		const designator = nonEmptyStr(target.designator) ?? nonEmptyStr(location.designator) ?? nonEmptyStr(actual.designator);
-		const netName = nonEmptyStr(target.net) ?? nonEmptyStr(location.net_name) ?? nonEmptyStr(location.net) ?? nonEmptyStr(r.net);
+		const assertName = nonEmptyStr(r.assertion) ?? nonEmptyStr(r.assert);
+		const nonDesignatorAsserts = new Set(['board_outline_unchanged', 'track_width_min', 'via_count_change', 'net_track_length_max', 'pad_distance_max']);
+		const targetAsDesignator = (targetStr && targetStr !== '*' && !targetStr.includes(' ') && (!assertName || !nonDesignatorAsserts.has(assertName)))
+			? targetStr
+			: undefined;
+
+		const designator = nonEmptyStr(targetObj.designator) ?? targetAsDesignator ?? nonEmptyStr(location.designator) ?? nonEmptyStr(actual.designator);
+		const netName = nonEmptyStr(targetObj.net) ?? nonEmptyStr(location.net_name) ?? nonEmptyStr(location.net) ?? nonEmptyStr(expectedObj.net) ?? nonEmptyStr(r.net);
 		const xMm = finiteNum(location.x_mm) ?? finiteNum(actual.x_mm);
 		const yMm = finiteNum(location.y_mm) ?? finiteNum(actual.y_mm);
 
@@ -107,7 +115,6 @@ function parseDesignTestsReport(obj: Record<string, unknown>): ExternalReportVie
 			detailParts.push(`实际: ${act}`);
 
 		const id = nonEmptyStr(r.id) ?? `T${items.length + 1}`;
-		const assertName = nonEmptyStr(r.assert);
 		items.push({
 			id,
 			title: nonEmptyStr(r.name) ?? assertName ?? id,
@@ -117,7 +124,7 @@ function parseDesignTestsReport(obj: Record<string, unknown>): ExternalReportVie
 			netName,
 			xMm,
 			yMm,
-			message: nonEmptyStr(r.message) ?? reason ?? `${assertName ?? '断言'}：${status}`,
+			message: nonEmptyStr(r.message) ?? nonEmptyStr(r.name) ?? reason ?? `${assertName ?? '断言'}：${status}`,
 			detail: detailParts.length ? detailParts.join(' · ') : undefined,
 			suggestion: nonEmptyStr(r.suggestion),
 		});

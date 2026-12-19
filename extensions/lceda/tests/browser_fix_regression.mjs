@@ -368,13 +368,15 @@ try {
 		await page.goto(pathToFileURL(panelArtifact).href, { waitUntil: 'load' });
 		await page.waitForSelector('#importFile', { state: 'attached', timeout: 10000 });
 
-		// 7a) 导入 regression JSON 并点击 J1 定位
+		// 7a) 导入真实 design-test-result/v1 regression JSON（字符串 target、assertion 字段、中文 name）并点击 J1 定位
 		const regPayload = JSON.stringify({
+			schema_version: 'eprj3-doctor.design-test-result/v1',
 			overall_status: 'FAIL',
-			counts: { pass: 1, fail: 1, total: 2 },
+			counts: { pass: 1, fail: 2, total: 3 },
 			results: [
-				{ id: 'T001', name: 'J1 位置不变', assert: 'position_unchanged', status: 'FAIL', reason: 'position_out_of_tolerance', target: { designator: 'J1' }, message: 'J1 偏移 1.27 mm' },
-				{ id: 'T002', name: 'U1 位置不变', assert: 'position_unchanged', status: 'PASS', target: { designator: 'U1' }, message: '通过' },
+				{ id: 'I01-J1-ANCHOR', name: '5V 输入连接器 J1 保持在基线的装配位置', assertion: 'position_unchanged', status: 'FAIL', reason: 'position_out_of_tolerance', target: 'J1', expected: { max_displacement_mm: 0.05 }, actual: { displacement_mm: 1.27, x_mm: 6.858, y_mm: 6.096 }, location: { x_mm: 6.858, y_mm: 6.096 } },
+				{ id: 'I02-U1-ANCHOR', name: 'NE555 主控 U1 保持在基线的装配位置', assertion: 'position_unchanged', status: 'PASS', target: 'U1', location: { x_mm: 29.972, y_mm: 6.096 } },
+				{ id: 'I03-GND-WIDTH', name: 'GND 已识别走线不得细于 0.25 mm', assertion: 'track_width_min', status: 'FAIL', reason: 'track_width_below_min', target: '*', expected: { min_width_mm: 0.25, net: 'GND' }, location: {} },
 			],
 		});
 		await page.setInputFiles('#importFile', { name: 'reg.json', mimeType: 'application/json', buffer: Buffer.from(regPayload, 'utf-8') });
@@ -384,7 +386,10 @@ try {
 		await page.waitForSelector('#locateMsg .oknote', { timeout: 5000 });
 		const callsA = await page.evaluate(() => window.__extCalls);
 		const locTextA = await page.textContent('#locateMsg');
-		check('外部报告导入 regression JSON：展示 FAIL/J1 并成功选中缩放定位', extText.includes('FAIL') && extText.includes('J1')
+		check('外部报告导入 regression JSON：展示 FAIL/[J1]/中文name/[GND] 并成功选中缩放定位', extText.includes('FAIL')
+		&& extText.includes('[J1]')
+		&& extText.includes('5V 输入连接器 J1 保持在基线的装配位置')
+		&& extText.includes('[GND]')
 		&& callsA.some(c => c.op === 'select' && c.ids[0] === 'j1id')
 		&& callsA.some(c => c.op === 'zoomTo' && c.x === 500 && c.y === 600)
 		&& callsA.some(c => c.op === 'marker' && c.count === 1)

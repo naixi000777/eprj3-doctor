@@ -695,11 +695,16 @@ footer:empty{display:none}
         warn += 1;
       else
         info += 1;
-      const target = r.target && typeof r.target === "object" ? r.target : {};
+      const targetObj = r.target && typeof r.target === "object" ? r.target : {};
+      const targetStr = nonEmptyStr(r.target);
+      const expectedObj = r.expected && typeof r.expected === "object" ? r.expected : {};
       const location = r.location && typeof r.location === "object" ? r.location : {};
       const actual = r.actual && typeof r.actual === "object" ? r.actual : {};
-      const designator = nonEmptyStr(target.designator) ?? nonEmptyStr(location.designator) ?? nonEmptyStr(actual.designator);
-      const netName = nonEmptyStr(target.net) ?? nonEmptyStr(location.net_name) ?? nonEmptyStr(location.net) ?? nonEmptyStr(r.net);
+      const assertName = nonEmptyStr(r.assertion) ?? nonEmptyStr(r.assert);
+      const nonDesignatorAsserts = /* @__PURE__ */ new Set(["board_outline_unchanged", "track_width_min", "via_count_change", "net_track_length_max", "pad_distance_max"]);
+      const targetAsDesignator = targetStr && targetStr !== "*" && !targetStr.includes(" ") && (!assertName || !nonDesignatorAsserts.has(assertName)) ? targetStr : void 0;
+      const designator = nonEmptyStr(targetObj.designator) ?? targetAsDesignator ?? nonEmptyStr(location.designator) ?? nonEmptyStr(actual.designator);
+      const netName = nonEmptyStr(targetObj.net) ?? nonEmptyStr(location.net_name) ?? nonEmptyStr(location.net) ?? nonEmptyStr(expectedObj.net) ?? nonEmptyStr(r.net);
       const xMm = finiteNum(location.x_mm) ?? finiteNum(actual.x_mm);
       const yMm = finiteNum(location.y_mm) ?? finiteNum(actual.y_mm);
       const exp = compactValue(r.expected);
@@ -713,7 +718,6 @@ footer:empty{display:none}
       if (act !== void 0)
         detailParts.push(`\u5B9E\u9645: ${act}`);
       const id = nonEmptyStr(r.id) ?? `T${items.length + 1}`;
-      const assertName = nonEmptyStr(r.assert);
       items.push({
         id,
         title: nonEmptyStr(r.name) ?? assertName ?? id,
@@ -723,7 +727,7 @@ footer:empty{display:none}
         netName,
         xMm,
         yMm,
-        message: nonEmptyStr(r.message) ?? reason ?? `${assertName ?? "\u65AD\u8A00"}\uFF1A${status}`,
+        message: nonEmptyStr(r.message) ?? nonEmptyStr(r.name) ?? reason ?? `${assertName ?? "\u65AD\u8A00"}\uFF1A${status}`,
         detail: detailParts.length ? detailParts.join(" \xB7 ") : void 0,
         suggestion: nonEmptyStr(r.suggestion)
       });
