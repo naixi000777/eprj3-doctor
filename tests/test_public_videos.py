@@ -26,6 +26,8 @@ class PublicVideoRecordTests(unittest.TestCase):
         self.assertIn(GUIDE_ID, video_block)
         self.assertIn(EVIDENCE_ID, video_block)
         self.assertEqual(sum(line.count("](https://www.bilibili.com/video/") for line in video_block.splitlines()), 2)
+        # Official submission rule: the exact contest topic stays literally in root README.md.
+        self.assertEqual(root.rstrip().splitlines()[-1], "#" + TOPIC)
         # Detailed project guide moved under docs and still records the submitted event topic.
         details = _read("docs/README_DETAILS.md")
         self.assertIn(GUIDE_URL, details)

@@ -112,7 +112,7 @@ class DocCountConsistencyTest(unittest.TestCase):
 
     def test_current_docs_use_new_model_evidence_not_legacy_counts(self) -> None:
         root = (REPO / "docs" / "README_DETAILS.md").read_text(encoding="utf-8")
-        acc = (REPO / "ACCEPTANCE.md").read_text(encoding="utf-8")
+        acc = (REPO / "docs/history/ACCEPTANCE_v0.4.1_release_ledger.md").read_text(encoding="utf-8")
         for label, text in (("README", root), ("ACCEPTANCE", acc)):
             with self.subTest(doc=label):
                 self.assertIn("docs/MODEL_COMPATIBILITY.md", text)

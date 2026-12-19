@@ -97,7 +97,7 @@ class ProjectRealTruthTests(unittest.TestCase):
     def test_key_entrances_unify_internal_research_and_pending_json(self) -> None:
         for rel in ("ACCEPTANCE.md", "docs/KNOWN_LIMITATIONS.md", "docs/project-real/README.md", "docs/final/product/ACCEPTANCE_TABLE.md"):
             with self.subTest(doc=rel):
-                t = read(rel)
+                t = read("docs/history/ACCEPTANCE_v0.4.1_release_ledger.md" if rel == "ACCEPTANCE.md" else rel)
                 self.assertRegex(t, r"内部研究")
                 self.assertRegex(t, r"不(可|能)全量复现|不可全量复现|不可由第三方.*复现")
                 self.assertIn("正式最终 JSON", t)
@@ -187,7 +187,7 @@ class VersionTruthTests(unittest.TestCase):
         self.assertRegex(read("pyproject.toml"), r'(?m)^version = "0\.4\.1"$')
         self.assertRegex(read("pyproject.toml"), r'(?m)^readme = "packaging/PYPI_README\.md"$')
         self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.4\.1"$')
-        root = read("README.md"); details = read("docs/README_DETAILS.md"); acc = read("ACCEPTANCE.md")
+        root = read("README.md"); details = read("docs/README_DETAILS.md"); acc = read("docs/history/ACCEPTANCE_v0.4.1_release_ledger.md")
         old_root = read("docs/history/README_v0.3.0.md")
         old_acc = read("docs/history/ACCEPTANCE_v0.2.2.md")
         status = read("docs/RELEASE_STATUS.md"); notes = read("docs/RELEASE_NOTES.md")
@@ -408,7 +408,7 @@ class LicenseAndSourceTruthTests(unittest.TestCase):
         self.assertIn("first_party_roots=5", read("THIRD_PARTY_NOTICES.md"))
         for rel in ("THIRD_PARTY_NOTICES.md", "README.md", "ACCEPTANCE.md",
                     "docs/RELEASE_STATUS.md", "docs/legal/THIRD_PARTY_PROVENANCE.md"):
-            text = read("docs/README_DETAILS.md" if rel == "README.md" else rel)
+            text = read({"README.md": "docs/README_DETAILS.md", "ACCEPTANCE.md": "docs/history/ACCEPTANCE_v0.4.1_release_ledger.md"}.get(rel, rel))
             with self.subTest(doc=rel):
                 self.assertIn("265", text)
                 self.assertIn("旧", text)

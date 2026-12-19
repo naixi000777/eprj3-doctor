@@ -102,7 +102,7 @@ class E006CalibrationContractTests(unittest.TestCase):
         self.assertNotIn("__SOURCE_COMMIT__", notes)
         self.assertNotIn("__VERIFICATION_PLACEHOLDER__", notes)
         status = (REPO / "docs" / "RELEASE_STATUS.md").read_text(encoding="utf-8")
-        acceptance = (REPO / "ACCEPTANCE.md").read_text(encoding="utf-8")
+        acceptance = (REPO / "docs/history/ACCEPTANCE_v0.4.1_release_ledger.md").read_text(encoding="utf-8")
         for text in (status, acceptance):
             self.assertNotIn("__RELEASE_ID__", text)
             self.assertIn("487905954", text)

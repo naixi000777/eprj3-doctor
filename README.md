@@ -22,3 +22,5 @@ eprj3-doctor demo
 ## 旧许可遗留：可核验的合规说明
 
 旧风险有明确范围：上游 `easyeda/eprj3-format @ 211ebee8cb269a7c7b05950e4f9f1d443b293859` 未声明许可证，旧 v0.2.1 树曾含 11 个旧派生目录、265 个文件；历史 `rc3` 标签仍保留 14 张未明确许可的旗舰 PNG，旧 v0.2.0/v0.2.1 的 tag、Release 附件与 Git 历史没有撤回或重写，这些历史风险至今未清偿。对**当前树和新发行物**，仓库把整改做成可重算的证据：`evidence/license_fixture_audit.json` 逐文件锁定 **12 个明确 MIT 的样例根、5 个项目原创根**；`evidence/license_legacy_blocklist.json` 固定了 13 个无许可旧文件的 SHA-256 与来源指纹，当前树命中同字节、同源改写或未登记内容都会令门禁失败；`scripts/verify_provenance.py --all-tree` 对当前工作树实跑为 `unresolved=0 / violations=0 / PASS`，`--release-zips` 对 v0.4.1 的 wheel 49、sdist 141、源码 1630、Windows ZIP 1232、扩展 eext 16 个文件逐一扫描通过。当前 v0.3.4 扩展内嵌 Apache-2.0 全文（10,882 B，SHA-256 `4822eb00…6222e4`）与修改说明；旧历史许可、个人隐私边界和未关闭事项逐项见[第三方来源记录](docs/legal/THIRD_PARTY_PROVENANCE.md)、[许可审计](docs/legal/THIRD_PARTY_LICENSES.md)与[已知限制](docs/KNOWN_LIMITATIONS.md)。以上证明的是当前树/新附件的来源台账与扫描结果，旧历史归档的法律状态保持原样。
+
+#嘉立创EDA AI生态热身赛
