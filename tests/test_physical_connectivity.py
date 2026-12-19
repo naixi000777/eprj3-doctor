@@ -551,6 +551,68 @@ class E008GeometryTests(unittest.TestCase):
                     hits = _e008(_ir(pads, tracks))
                     self.assertEqual(len(hits), 1 if expect_open else 0)
 
+    def test_rotated_90_and_270_rect_and_ellipse_pad_contact_boundaries(self) -> None:
+        # Unrotated width=0.5 mm (hx=0.25), height=2.0 mm (hy=1.0).
+        # Rotating 90° or 270° swaps extents so horizontal semi-extent becomes 1.0 mm.
+        # With a 0.1 mm wide horizontal track (half-width 0.05) and tol=0.001,
+        # contact holds at centre x <= 1.0 + 0.05 + 0.001 = 1.051.
+        for shape in ("RECT", "ELLIPSE"):
+            for rot in (90.0, 270.0):
+                for d, expect_open in ((1.051, False), (1.052, True)):
+                    with self.subTest(shape=shape, rot=rot, d=d):
+                        pads = [
+                            _pad("a", "SIG", 0.0, 0.0, w=0.5, h=2.0, shape=shape, rot=rot, line=11),
+                            _pad("b", "SIG", 5.0, 0.0, w=1.0, h=1.0, line=12),
+                        ]
+                        tracks = [_line("top", "SIG", (d, 0.0), (5.0, 0.0), width=0.1)]
+                        hits = _e008(_ir(pads, tracks))
+                        self.assertEqual(len(hits), 1 if expect_open else 0)
+
+    def test_rotated_45_deg_rect_pad_ccw_contact_boundary(self) -> None:
+        # Pad 4.0 x 0.4 mm centered at (0,0), rotated +45° CCW -> long axis points
+        # toward (+cos45, +sin45), tip edge at (√2, √2) ≈ (1.4142, 1.4142).
+        # With line width 0.1 mm (half-width 0.05 mm), (1.44, 1.44) is within
+        # 0.0365 mm of the tip and touches; (1.44, -1.44) is far away and does not.
+        pad_a = _pad("a", "SIG", 0.0, 0.0, w=4.0, h=0.4, shape="RECT", rot=45.0, line=11)
+        pad_b = _pad("b", "SIG", 5.0, 0.0, w=1.0, h=1.0, line=12)
+        connected_ir = _ir([pad_a, pad_b], [_line("l1", "SIG", (1.44, 1.44), (5.0, 0.0), width=0.1)])
+        disconnected_ir = _ir([pad_a, pad_b], [_line("l1", "SIG", (1.44, -1.44), (5.0, 0.0), width=0.1)])
+        self.assertEqual(_e008(connected_ir), [])
+        hits = _e008(disconnected_ir)
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["extra"]["connectivity_components"], 2)
+
+    def test_multilayer_inner_copper_chain_through_vias_and_th_pad(self) -> None:
+        pads = [
+            _pad("p1", "SIG", 0.0, 0.0, layer=1, line=11),
+            _through_pad("p2", "SIG", 10.0, 0.0, shape="ELLIPSE", line=12),
+        ]
+        tracks = [
+            _line("top", "SIG", (0.0, 0.0), (2.0, 0.0), layer=1, width=0.2),
+            _via("v1", "SIG", 2.0, 0.0, diameter=0.6),
+            _line("in1", "SIG", (2.0, 0.0), (6.0, 0.0), layer=15, width=0.2),
+            _via("v2", "SIG", 6.0, 0.0, diameter=0.6),
+            _line("in2", "SIG", (6.0, 0.0), (10.0, 0.0), layer=16, width=0.2),
+        ]
+        ir = _ir(pads, tracks)
+        self.assertEqual(_e008(ir), [])
+        _, cov = _coverage(ir, _cfg())
+        entry = cov["rules"]["physical_connectivity"]
+        self.assertEqual((entry["status"], entry["objects_checked"]), ("executed", 1))
+
+    def test_multilayer_different_inner_layers_without_via_is_open_circuit(self) -> None:
+        pads = [
+            _through_pad("p1", "SIG", 0.0, 0.0, shape="RECT", line=11),
+            _through_pad("p2", "SIG", 10.0, 0.0, shape="RECT", line=12),
+        ]
+        tracks = [
+            _line("in1", "SIG", (0.0, 0.0), (6.0, 0.0), layer=15, width=0.2),
+            _line("in2", "SIG", (4.0, 0.0), (10.0, 0.0), layer=16, width=0.2),
+        ]
+        hits = _e008(_ir(pads, tracks))
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["extra"]["connectivity_components"], 2)
+
     def test_contact_tolerance_is_configurable(self) -> None:
         pads = [_pad("p1", "SIG", 0.0, 0.0), _pad("p2", "SIG", 3.0, 0.0)]
         tracks = [
@@ -650,7 +712,8 @@ class E008ConservativeBoundaryTests(unittest.TestCase):
         cases = (
             (_pad("b", "SIG", 10.0, 0.0, shape="POLYGON", geometry_type="polygon"), "unsupported_pad_shape"),
             (_pad("b", "SIG", 10.0, 0.0, shape="CIRCLE"), "unsupported_pad_shape"),
-            (_pad("b", "SIG", 10.0, 0.0, rot=45.0), "unsupported_pad_rotation"),
+            (_pad("b", "SIG", 10.0, 0.0, rot=None), "unsupported_pad_rotation"),
+            (_pad("b", "SIG", 10.0, 0.0, rot=float("nan")), "unsupported_pad_rotation"),
             (_pad("b", "SIG", 10.0, 0.0, layer=None), "unsupported_pad_layer"),
             (_pad("b", "SIG", 10.0, 0.0, hole_width_mm=0.5, hole_height_mm=0.5), "unsupported_pad_hole_or_slot"),
             (_pad("b", "SIG", 10.0, 0.0, hole_width_mm=0.5, hole_height_mm=0.2), "unsupported_pad_hole_or_slot"),
@@ -687,7 +750,7 @@ class E008ConservativeBoundaryTests(unittest.TestCase):
         tracks = [_line("la", "SIG", (0.0, 0.0), (2.0, 0.0), layer=1), _line("lb", "SIG", (10.0, 0.0), (8.0, 0.0))]
         self._assert_indeterminate(_ir(pads, tracks + [_line("lc", "SIG", (4.0, 0.0), (5.0, 0.0), layer=None)]), "unsupported_line_layer", object_type="LINE")
         self._assert_indeterminate(_ir(pads, tracks + [_line("lc", "SIG", (4.0, 0.0), (5.0, 0.0), width=0.0)]), "invalid_line_geometry", object_type="LINE")
-        self._assert_indeterminate(_ir(pads, tracks + [_line("lc", "SIG", (4.0, 0.0), (5.0, 0.0), layer=15)]), "unsupported_line_layer", object_type="LINE")
+        self._assert_indeterminate(_ir(pads, tracks + [_line("lc", "SIG", (4.0, 0.0), (5.0, 0.0), layer=11)]), "unsupported_line_layer", object_type="LINE")
 
     def test_other_net_unsupported_objects_do_not_block_target_net(self) -> None:
         pads, tracks = _islands("SIG")
@@ -844,13 +907,16 @@ class E008Case3ThroughHoleProjectionTests(unittest.TestCase):
         analysis = evaluate_physical_connectivity(self.ir, CONTACT_TOLERANCE_MM)
         self.assertEqual(analysis["findings"], [])
         evaluated = {item["net_name"]: item for item in analysis["evaluated"]}
-        self.assertEqual(len(evaluated), 20)
-        self.assertEqual(len(analysis["indeterminate"]), 25)
+        self.assertEqual(len(evaluated), 26)
+        self.assertEqual(len(analysis["indeterminate"]), 11)
         for net in ("IO13", "IO14", "IO27", "IO33"):
             item = evaluated[net]
             self.assertEqual(len(item["components"]), 1, net)
             self.assertEqual(item["components"][0]["pad_count"], 2, net)
             self.assertEqual({p["designator"] for p in item["components"][0]["pads"]}, {"P2", "U1"})
+        for net in ("3V3", "BAT", "LED_A", "LED_P", "SCL", "SDA"):
+            self.assertIn(net, evaluated, net)
+            self.assertEqual(len(evaluated[net]["components"]), 1, net)
 
 
 if __name__ == "__main__":

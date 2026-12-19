@@ -4,23 +4,27 @@ The module is deliberately independent from the benchmark oracle.  It consumes
 only Doctor's IR and builds a same-net contact graph in millimetres.
 
 Supported copper geometry (the only objects admitted to the graph):
-- copper pads: plated, normal, axis-aligned (0/180 deg) RECT pads or true
-  ELLIPSE/OVAL pads without holes on a known outer layer, plus plated round-hole
-  through-hole pads with a Multi(12) span whose outer copper is RECT or
-  ELLIPSE/OVAL.  Round plated holes spanning all layers are modelled as solid
-  outer copper for same-net contact, like the existing through-via;
+- copper pads: plated, normal RECT, ELLIPSE or OVAL pads at any finite rotation
+  angle (CCW world convention matching project_parser) without holes on a known
+  outer layer, plus plated round-hole through-hole pads with a Multi(12) span
+  whose outer copper is RECT, ELLIPSE or OVAL at any finite rotation angle.
+  Round plated holes spanning all layers are modelled as solid outer copper for
+  same-net contact across Top/Bottom and Inner1..Inner32, like the existing
+  through-via;
 - pad copper must have no slot, rounded RECT corner, material offset beyond the
   contact tolerance, or special-pad structure;
-- LINE tracks on layer 1 (Top) or 2 (Bottom), positive finite width;
-- circular NORMAL through-vias with a known full Top-Bottom span, positive
+- LINE tracks on Top (1), Bottom (2), or Inner1..Inner32 (15..46) copper layers,
+  positive finite width;
+- circular NORMAL through-vias with a known full Multi(12) span, positive
   finite outer diameter.  The via is modelled as a solid disk of its outer
-  diameter for contact purposes (the drill hole is not subtracted).
+  diameter for contact purposes across Top/Bottom and Inner1..Inner32 (the
+  drill hole is not subtracted).
 
-Everything else on a candidate net (ARC, copper pours/POLY/FILL, unusual pads,
-blind/buried/unknown-span vias, missing layers, unknown numeric fields) makes
-the *whole net* indeterminate: no open-circuit finding is emitted for that net
-and it is not counted as checked.  Unrouted multi-pad nets belong to E007 and
-are excluded here.
+Everything else on a candidate net (ARC, copper pours/POLY/FILL, POLYGON or
+other unusual pads, blind/buried/unknown-span vias, missing or non-copper
+layers, unknown/non-finite numeric fields) makes the *whole net* indeterminate:
+no open-circuit finding is emitted for that net and it is not counted as
+checked.  Unrouted multi-pad nets belong to E007 and are excluded here.
 """
 
 from __future__ import annotations
@@ -30,6 +34,8 @@ from collections import defaultdict
 from typing import Any
 
 CONTACT_TOLERANCE_MM = 0.001
+INNER_COPPER_LAYER_IDS = frozenset(range(15, 47))  # EasyEDA Pro Inner1..Inner32
+ALL_COPPER_LAYER_IDS = frozenset((1, 2, *range(15, 47)))
 _FLOAT_EPS = 1e-9
 
 
@@ -182,6 +188,26 @@ def _core_support(node: dict[str, Any], dx: float, dy: float) -> tuple[float, fl
         return a if a[0] * dx + a[1] * dy >= b[0] * dx + b[1] * dy else b
     if kind == "via":
         return node["cx"], node["cy"]
+    if node.get("rotated"):
+        cos_a = node["cos_rot"]
+        sin_a = node["sin_rot"]
+        # Rotate world query direction by -rot into the pad's local frame.
+        ldx = dx * cos_a + dy * sin_a
+        ldy = -dx * sin_a + dy * cos_a
+        if node.get("shape_kind") == "ellipse":
+            rx, ry = node["rx"], node["ry"]
+            den = math.hypot(rx * ldx, ry * ldy)
+            if den <= 1e-18:
+                return node["cx"], node["cy"]
+            lx, ly = rx * rx * ldx / den, ry * ry * ldy / den
+        else:
+            lx = node["hw"] if ldx >= 0.0 else -node["hw"]
+            ly = node["hh"] if ldy >= 0.0 else -node["hh"]
+        # Rotate local support point by +rot (CCW) back to world coordinates.
+        return (
+            node["cx"] + lx * cos_a - ly * sin_a,
+            node["cy"] + lx * sin_a + ly * cos_a,
+        )
     if node.get("shape_kind") == "ellipse":
         rx, ry = node["rx"], node["ry"]
         den = math.hypot(rx * dx, ry * dy)
@@ -398,17 +424,12 @@ def _model_pad(
 
     rotation_raw = pad.get("rotation_deg", pad.get("rotation", 0.0))
     if rotation_raw is None:
-        return None, "unsupported_pad_rotation", "焊盘旋转未知，无法确认轴对齐铜形。"
+        return None, "unsupported_pad_rotation", "焊盘旋转未知，无法确认铜形朝向。"
     rotation = _num(rotation_raw)
     if rotation is None:
         return None, "unsupported_pad_rotation", "焊盘旋转字段非有限数值。"
     rem = rotation % 360.0
-    if min(abs(rem), abs(rem - 360.0), abs(rem - 180.0)) > 1e-6:
-        return (
-            None,
-            "unsupported_pad_rotation",
-            f"焊盘旋转 {rotation:g}° 非等效 0°/180° 轴对齐，E008 不旋转变换焊盘。",
-        )
+    rotated = min(abs(rem), abs(rem - 360.0), abs(rem - 180.0)) > 1e-6
 
     layer_id = _layer(pad.get("layer_id"))
     source = pad.get("source")
@@ -426,7 +447,7 @@ def _model_pad(
                 return None, "unsupported_pad_layer", "封装实例的父器件缺失或层未知，无法确认通孔所在外层。"
         elif source not in (None, "standalone"):
             return None, "unsupported_pad_layer", f"焊盘来源 {source!r} 的通孔层映射未建模。"
-        layers = frozenset((1, 2))
+        layers = ALL_COPPER_LAYER_IDS
     elif source == "footprint_instance":
         comp = comp_by_id.get(str(pad.get("component_id")))
         comp_layer = _layer((comp or {}).get("layer_id"))
@@ -476,14 +497,21 @@ def _model_pad(
         "layers": layers,
         "cx": cx,
         "cy": cy,
+        "rotated": rotated,
         "obj": pad,
     }
+    if rotated:
+        rot_rad = math.radians(rem)
+        node.update({
+            "rot_rad": rot_rad,
+            "cos_rot": math.cos(rot_rad),
+            "sin_rot": math.sin(rot_rad),
+        })
     if shape == "RECT":
         node.update({"shape_kind": "rect", "hw": width / 2.0, "hh": height / 2.0})
     else:
-        # Native sized ELLIPSE/OVAL pads are modeled as axis-aligned elliptical
-        # copper.  Equal width/height is the circular special case used by the
-        # real through-hole headers; unequal axes need the GJK contact path.
+        # Native sized ELLIPSE/OVAL pads are modeled as elliptical copper (with
+        # exact analytic rotation via GJK support mapping when rotated).
         node.update({"shape_kind": "ellipse", "rx": width / 2.0, "ry": height / 2.0})
     return node, None, None
 
@@ -539,7 +567,7 @@ def _model_track(
             {
                 "kind": "via",
                 "id": str(trk.get("id")),
-                "layers": frozenset((1, 2)),
+                "layers": ALL_COPPER_LAYER_IDS,
                 "cx": cx,
                 "cy": cy,
                 "r": diameter / 2.0,
@@ -550,11 +578,11 @@ def _model_track(
         )
     if kind == "LINE":
         layer_id = _layer(trk.get("layer_id"))
-        if layer_id not in (1, 2):
+        if layer_id not in ALL_COPPER_LAYER_IDS:
             return (
                 None,
                 "unsupported_line_layer",
-                f"LINE layer_id={layer_id!r} 不是已建模的 Top(1)/Bottom(2) 外层。",
+                f"LINE layer_id={layer_id!r} 不是已建模的铜层 Top(1)/Bottom(2)/Inner1-32(15-46)。",
             )
         width = _num(trk.get("width_mm"))
         ax = _num(trk.get("start_x_mm"))
@@ -588,7 +616,12 @@ def _model_track(
 def _nodes_touch(a: dict[str, Any], b: dict[str, Any], tol: float) -> bool:
     if a["layers"].isdisjoint(b["layers"]):
         return False
-    if a.get("shape_kind") == "ellipse" or b.get("shape_kind") == "ellipse":
+    if (
+        a.get("rotated")
+        or b.get("rotated")
+        or a.get("shape_kind") == "ellipse"
+        or b.get("shape_kind") == "ellipse"
+    ):
         return _convex_contact(a, b, tol)
     ka, kb = a["kind"], b["kind"]
     if ka == "pad" and kb == "pad":
