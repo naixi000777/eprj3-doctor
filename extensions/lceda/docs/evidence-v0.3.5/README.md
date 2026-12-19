@@ -1,6 +1,6 @@
 # 扩展 v0.3.5 证据（离线报告导入 + 双路径定位 + V4.1.123 实机核验）
 
-本目录记录 **`eprj3-doctor_v0.3.5.eext`**（`77,150` B，SHA-256 `81aefb976608dc3311806ea305ace025146218db2080dd8e92f31768e4cb3804`）在真实 **嘉立创EDA(专业版) V4.1.123.e61f456f** 上的导入、离线 Doctor JSON 报告读取、器件选中定位与坐标缩放定位验证。
+本目录记录 **`eprj3-doctor_v0.3.5.eext`**（`77,150` B，SHA-256 `81aefb976608dc3311806ea305ace025146218db2080dd8e92f31768e4cb3804`，GitHub Release [`lceda-v0.3.5`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.5) id `489172991`）在真实 **嘉立创EDA(专业版) V4.1.123.e61f456f** 上的导入、离线 Doctor JSON 报告读取、器件选中定位与坐标缩放定位验证。
 
 ## 自动化验证汇总
 
