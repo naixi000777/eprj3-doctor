@@ -341,6 +341,12 @@ def _net_connectivity_groups(ir: dict[str, Any]) -> tuple[list[tuple[tuple[tuple
         raw_net = trk.get("net_name")
         if isinstance(raw_net, str) and raw_net.strip():
             routed.add((_scope_key_of(trk), raw_net.strip()))
+    for pour in ir.get("pcb", {}).get("pours", []) or []:
+        if not isinstance(pour, dict):
+            continue
+        raw_net = pour.get("net_name")
+        if isinstance(raw_net, str) and raw_net.strip():
+            routed.add((_scope_key_of(pour), raw_net.strip()))
     return sorted(pads_by_net.items(), key=lambda item: item[0]), routed
 
 
@@ -434,7 +440,7 @@ def _check_physical_connectivity(ir: dict[str, Any], cfg: dict[str, Any]) -> lis
                 message=(
                     f"网络 '{item['net_name']}' 已有布线铜对象，但物理铜连通图分为 "
                     f"{count} 个连通分量（存在孤立铜岛/未接触的焊盘）；"
-                    f"按同网 LINE/VIA/支持焊盘的实际铜形接触，全部焊盘未连成一体"
+                    f"按同网 LINE/ARC/VIA/POUR(已覆铜)/支持焊盘的实际铜形接触，全部焊盘未连成一体"
                 ),
                 designator=first.get("component_designator"),
                 net_name=item["net_name"],

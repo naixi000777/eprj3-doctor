@@ -162,7 +162,7 @@ def _through_pad(
     )
 
 
-def _arc(tid: str, net: str, *, layer: int = 1, pcb: str = PCB):
+def _arc(tid: str, net: str, *, layer: int = 1, pcb: str = PCB, arc_type: str | None = None):
     return {
         "id": tid,
         "type": "ARC",
@@ -172,6 +172,7 @@ def _arc(tid: str, net: str, *, layer: int = 1, pcb: str = PCB):
         "file": FILE,
         "line": 40,
         "layer_id": layer,
+        "arc_type": arc_type,
         "start_x_mm": 0.0,
         "start_y_mm": 0.0,
         "end_x_mm": 1.0,
@@ -664,9 +665,11 @@ class E008ConservativeBoundaryTests(unittest.TestCase):
 
     def test_arc_same_net_is_indeterminate_not_open_or_pass(self) -> None:
         pads, tracks = _islands()
-        ir = _ir(pads, tracks + [_arc("arc1", "SIG")])
-        entry = self._assert_indeterminate(ir, "unsupported_copper_arc", object_type="ARC")
-        self.assertIn("ARC", entry["scope_note"])
+        for arc_type in (None, "CENT"):
+            with self.subTest(arc_type=arc_type):
+                ir = _ir(pads, tracks + [_arc("arc1", "SIG", arc_type=arc_type)])
+                entry = self._assert_indeterminate(ir, "unsupported_arc_type", object_type="ARC")
+                self.assertIn("ARC", entry["scope_note"])
 
     def test_pour_poly_fill_and_unknown_named_copper_are_indeterminate(self) -> None:
         pads, tracks = _islands()
@@ -908,7 +911,8 @@ class E008Case3ThroughHoleProjectionTests(unittest.TestCase):
         self.assertEqual(analysis["findings"], [])
         evaluated = {item["net_name"]: item for item in analysis["evaluated"]}
         self.assertEqual(len(evaluated), 26)
-        self.assertEqual(len(analysis["indeterminate"]), 11)
+        self.assertEqual(len(analysis["indeterminate"]), 9)
+        self.assertEqual([x for x in analysis["indeterminate"] if x["object_type"] == "POUR"], [])
         for net in ("IO13", "IO14", "IO27", "IO33"):
             item = evaluated[net]
             self.assertEqual(len(item["components"]), 1, net)

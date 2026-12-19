@@ -15,16 +15,24 @@ Supported copper geometry (the only objects admitted to the graph):
   contact tolerance, or special-pad structure;
 - LINE tracks on Top (1), Bottom (2), or Inner1..Inner32 (15..46) copper layers,
   positive finite width;
+- circular-arc DOT tracks (``arc_type="DOT"``) on Top/Bottom/Inner1..Inner32
+  copper layers, positive finite width and valid non-zero sweep
+  (``0 < |angle| < 360``);
+- SOLID copper pours (``POUR``) backed by explicit solid-fill poured geometry
+  (``POURED`` with ``fill=True, strokeWidth=0``) on Top/Bottom/Inner1..Inner32,
+  evaluated with the even-odd rule across outer boundary + inner holes and
+  distinct ``pourFill`` islands;
 - circular NORMAL through-vias with a known full Multi(12) span, positive
   finite outer diameter.  The via is modelled as a solid disk of its outer
   diameter for contact purposes across Top/Bottom and Inner1..Inner32 (the
   drill hole is not subtracted).
 
-Everything else on a candidate net (ARC, copper pours/POLY/FILL, POLYGON or
-other unusual pads, blind/buried/unknown-span vias, missing or non-copper
-layers, unknown/non-finite numeric fields) makes the *whole net* indeterminate:
-no open-circuit finding is emitted for that net and it is not counted as
-checked.  Unrouted multi-pad nets belong to E007 and are excluded here.
+Everything else on a candidate net (CENT/unknown ARC, unpoured POUR without
+POURED, non-SOLID or stroked/grid POUR, POLY/FILL, POLYGON or other unusual
+pads, blind/buried/unknown-span vias, missing or non-copper layers,
+unknown/non-finite numeric fields) makes the *whole net* indeterminate: no
+open-circuit finding is emitted for that net and it is not counted as checked.
+Unrouted multi-pad nets belong to E007 and are excluded here.
 """
 
 from __future__ import annotations
@@ -223,7 +231,7 @@ def _core_support(node: dict[str, Any], dx: float, dy: float) -> tuple[float, fl
 
 def _core_radius(node: dict[str, Any]) -> float:
     kind = node["kind"]
-    if kind == "line":
+    if kind in ("line", "arc"):
         return node["half_width"]
     if kind == "via":
         return node["r"]
@@ -309,6 +317,655 @@ def _convex_contact(a: dict[str, Any], b: dict[str, Any], tol: float) -> bool:
     # extreme numerical case exhausts it, err toward contact so E008 does not
     # publish an unproven open-circuit finding.
     return True
+
+
+# ---------------------------------------------------------------------------
+# Circular-arc (DOT) and poured-copper (POUR/POURED) exact planar geometry
+
+
+def _boxes_disjoint(
+    a: tuple[float, float, float, float], b: tuple[float, float, float, float]
+) -> bool:
+    return a[2] < b[0] or b[2] < a[0] or a[3] < b[1] or b[3] < a[1]
+
+
+def _expand_bbox(
+    bbox: tuple[float, float, float, float], margin: float
+) -> tuple[float, float, float, float]:
+    return bbox[0] - margin, bbox[1] - margin, bbox[2] + margin, bbox[3] + margin
+
+
+def _angle_on_arc(phi: float, start_angle: float, sweep: float, eps: float = 1e-12) -> bool:
+    two_pi = 2.0 * math.pi
+    if sweep > 0.0:
+        d = (phi - start_angle) % two_pi
+        return d <= sweep + eps or d >= two_pi - eps
+    d = (start_angle - phi) % two_pi
+    return d <= -sweep + eps or d >= two_pi - eps
+
+
+def _reconstruct_dot_arc(
+    sx: float, sy: float, ex: float, ey: float, angle_deg: float
+) -> dict[str, Any] | None:
+    if not all(math.isfinite(v) for v in (sx, sy, ex, ey, angle_deg)):
+        return None
+    if abs(angle_deg) <= 1e-9 or abs(angle_deg) >= 360.0 - 1e-9:
+        return None
+    dx = ex - sx
+    dy = ey - sy
+    chord = math.hypot(dx, dy)
+    if chord <= 1e-9:
+        return None
+    theta = math.radians(angle_deg)
+    half = theta / 2.0
+    sin_h = math.sin(half)
+    if abs(sin_h) <= 1e-12:
+        return None
+    h = (chord / 2.0) * (math.cos(half) / sin_h)
+    cx = (sx + ex) / 2.0 + h * (-dy / chord)
+    cy = (sy + ey) / 2.0 + h * (dx / chord)
+    r = chord / (2.0 * abs(sin_h))
+    if not (math.isfinite(cx) and math.isfinite(cy) and math.isfinite(r) and r > 0.0):
+        return None
+    start_angle = math.atan2(sy - cy, sx - cx)
+    xs = [sx, ex]
+    ys = [sy, ey]
+    for card in (0.0, math.pi / 2.0, math.pi, -math.pi / 2.0):
+        if _angle_on_arc(card, start_angle, theta):
+            xs.append(cx + r * math.cos(card))
+            ys.append(cy + r * math.sin(card))
+    return {
+        "sx": sx,
+        "sy": sy,
+        "ex": ex,
+        "ey": ey,
+        "cx": cx,
+        "cy": cy,
+        "r": r,
+        "start_angle": start_angle,
+        "sweep": theta,
+        "bbox": (min(xs), min(ys), max(xs), max(ys)),
+    }
+
+
+def _split_arc_y_monotone(arc: dict[str, Any]) -> list[dict[str, Any]]:
+    cx, cy, r = arc["cx"], arc["cy"], arc["r"]
+    start_angle, sweep = arc["start_angle"], arc["sweep"]
+    abs_sweep = abs(sweep)
+    two_pi = 2.0 * math.pi
+    deltas: list[float] = [0.0, abs_sweep]
+    for target in (math.pi / 2.0, -math.pi / 2.0):
+        d = (target - start_angle) % two_pi if sweep > 0.0 else (start_angle - target) % two_pi
+        if 1e-9 < d < abs_sweep - 1e-9:
+            deltas.append(d)
+    deltas.sort()
+    sign = 1.0 if sweep > 0.0 else -1.0
+    pieces: list[dict[str, Any]] = []
+    for idx in range(len(deltas) - 1):
+        d0, d1 = deltas[idx], deltas[idx + 1]
+        if d1 - d0 <= 1e-12:
+            continue
+        a0 = start_angle + sign * d0
+        a1 = start_angle + sign * d1
+        amid = start_angle + sign * ((d0 + d1) / 2.0)
+        pieces.append(
+            {
+                "sx": cx + r * math.cos(a0),
+                "sy": cy + r * math.sin(a0),
+                "ex": cx + r * math.cos(a1),
+                "ey": cy + r * math.sin(a1),
+                "cx": cx,
+                "cy": cy,
+                "r": r,
+                "right_side": math.cos(amid) >= 0.0,
+            }
+        )
+    return pieces
+
+
+def _point_arc_distance(px: float, py: float, arc: dict[str, Any]) -> float:
+    cx, cy, r = arc["cx"], arc["cy"], arc["r"]
+    d = math.hypot(px - cx, py - cy)
+    if d <= 1e-15:
+        return r
+    phi = math.atan2(py - cy, px - cx)
+    if _angle_on_arc(phi, arc["start_angle"], arc["sweep"]):
+        return abs(d - r)
+    return min(math.hypot(px - arc["sx"], py - arc["sy"]), math.hypot(px - arc["ex"], py - arc["ey"]))
+
+
+def _segment_arc_distance(
+    ax: float, ay: float, bx: float, by: float, arc: dict[str, Any]
+) -> float:
+    cx, cy, r = arc["cx"], arc["cy"], arc["r"]
+    dx, dy = bx - ax, by - ay
+    fx, fy = ax - cx, ay - cy
+    a_coef = dx * dx + dy * dy
+    if a_coef <= 1e-18:
+        return _point_arc_distance(ax, ay, arc)
+    b_coef = 2.0 * (fx * dx + fy * dy)
+    c_coef = fx * fx + fy * fy - r * r
+    disc = b_coef * b_coef - 4.0 * a_coef * c_coef
+    if disc >= -1e-12:
+        sq = math.sqrt(max(0.0, disc))
+        for t in ((-b_coef - sq) / (2.0 * a_coef), (-b_coef + sq) / (2.0 * a_coef)):
+            if -1e-12 <= t <= 1.0 + 1e-12:
+                tc = max(0.0, min(1.0, t))
+                ix, iy = ax + tc * dx, ay + tc * dy
+                if _angle_on_arc(math.atan2(iy - cy, ix - cx), arc["start_angle"], arc["sweep"]):
+                    return 0.0
+    t_foot = max(0.0, min(1.0, ((cx - ax) * dx + (cy - ay) * dy) / a_coef))
+    pcx, pcy = ax + t_foot * dx, ay + t_foot * dy
+    return min(
+        _point_arc_distance(ax, ay, arc),
+        _point_arc_distance(bx, by, arc),
+        _point_arc_distance(pcx, pcy, arc),
+        _point_segment_distance(arc["sx"], arc["sy"], ax, ay, bx, by),
+        _point_segment_distance(arc["ex"], arc["ey"], ax, ay, bx, by),
+    )
+
+
+def _arc_arc_distance(a: dict[str, Any], b: dict[str, Any]) -> float:
+    c1x, c1y, r1 = a["cx"], a["cy"], a["r"]
+    c2x, c2y, r2 = b["cx"], b["cy"], b["r"]
+    dx, dy = c2x - c1x, c2y - c1y
+    d = math.hypot(dx, dy)
+    if d <= 1e-12:
+        a_end = a["start_angle"] + a["sweep"]
+        b_end = b["start_angle"] + b["sweep"]
+        if (
+            _angle_on_arc(a["start_angle"], b["start_angle"], b["sweep"])
+            or _angle_on_arc(a_end, b["start_angle"], b["sweep"])
+            or _angle_on_arc(b["start_angle"], a["start_angle"], a["sweep"])
+            or _angle_on_arc(b_end, a["start_angle"], a["sweep"])
+        ):
+            return abs(r1 - r2)
+    else:
+        if abs(r1 - r2) - 1e-12 <= d <= r1 + r2 + 1e-12:
+            a_len = (r1 * r1 - r2 * r2 + d * d) / (2.0 * d)
+            h_sq = r1 * r1 - a_len * a_len
+            if h_sq >= -1e-12:
+                h = math.sqrt(max(0.0, h_sq))
+                ux, uy = dx / d, dy / d
+                px, py = c1x + a_len * ux, c1y + a_len * uy
+                for sign in (1.0, -1.0):
+                    ix, iy = px + sign * h * (-uy), py + sign * h * ux
+                    if (
+                        _angle_on_arc(math.atan2(iy - c1y, ix - c1x), a["start_angle"], a["sweep"])
+                        and _angle_on_arc(math.atan2(iy - c2y, ix - c2x), b["start_angle"], b["sweep"])
+                    ):
+                        return 0.0
+    best = min(
+        _point_arc_distance(a["sx"], a["sy"], b),
+        _point_arc_distance(a["ex"], a["ey"], b),
+        _point_arc_distance(b["sx"], b["sy"], a),
+        _point_arc_distance(b["ex"], b["ey"], a),
+    )
+    if d > 1e-12:
+        ux, uy = dx / d, dy / d
+        for s1 in (1.0, -1.0):
+            p1x, p1y = c1x + s1 * r1 * ux, c1y + s1 * r1 * uy
+            if not _angle_on_arc(math.atan2(p1y - c1y, p1x - c1x), a["start_angle"], a["sweep"]):
+                continue
+            for s2 in (1.0, -1.0):
+                p2x, p2y = c2x + s2 * r2 * ux, c2y + s2 * r2 * uy
+                if _angle_on_arc(math.atan2(p2y - c2y, p2x - c2x), b["start_angle"], b["sweep"]):
+                    best = min(best, math.hypot(p1x - p2x, p1y - p2y))
+    return best
+
+
+def _transform_point_to_local(
+    px: float, py: float, node: dict[str, Any]
+) -> tuple[float, float]:
+    dx = px - node["cx"]
+    dy = py - node["cy"]
+    if not node.get("rotated"):
+        return dx, dy
+    cos_a = node["cos_rot"]
+    sin_a = node["sin_rot"]
+    return dx * cos_a + dy * sin_a, -dx * sin_a + dy * cos_a
+
+
+def _transform_arc_to_local(arc: dict[str, Any], node: dict[str, Any]) -> dict[str, Any]:
+    cx, cy = _transform_point_to_local(arc["cx"], arc["cy"], node)
+    sx, sy = _transform_point_to_local(arc["sx"], arc["sy"], node)
+    ex, ey = _transform_point_to_local(arc["ex"], arc["ey"], node)
+    start_angle = arc["start_angle"] - (node["rot_rad"] if node.get("rotated") else 0.0)
+    return {
+        "sx": sx,
+        "sy": sy,
+        "ex": ex,
+        "ey": ey,
+        "cx": cx,
+        "cy": cy,
+        "r": arc["r"],
+        "start_angle": start_angle,
+        "sweep": arc["sweep"],
+    }
+
+
+def _point_ellipse_distance(px: float, py: float, rx: float, ry: float) -> float:
+    ax, ay = abs(px), abs(py)
+    if (ax / rx) ** 2 + (ay / ry) ** 2 <= 1.0 + 1e-12:
+        return 0.0
+    if abs(rx - ry) <= 1e-12:
+        return max(0.0, math.hypot(ax, ay) - rx)
+    if ax <= 1e-15:
+        return max(0.0, ay - ry)
+    if ay <= 1e-15:
+        return max(0.0, ax - rx)
+    rx2, ry2 = rx * rx, ry * ry
+    t_lo = -min(rx2, ry2) + 1e-15
+    t_hi = max(rx * ax, ry * ay)
+    t = max(t_lo * 0.5, 0.0)
+    for _ in range(40):
+        f = (rx * ax / (t + rx2)) ** 2 + (ry * ay / (t + ry2)) ** 2 - 1.0
+        if abs(f) <= 1e-13:
+            break
+        if f > 0.0:
+            t_lo = t
+        else:
+            t_hi = t
+        df = -2.0 * ((rx * ax) ** 2 / (t + rx2) ** 3 + (ry * ay) ** 2 / (t + ry2) ** 3)
+        if abs(df) <= 1e-24:
+            t = 0.5 * (t_lo + t_hi)
+            continue
+        t_next = t - f / df
+        if t_next <= t_lo or t_next >= t_hi:
+            t = 0.5 * (t_lo + t_hi)
+        else:
+            t = t_next
+    ex = rx2 * ax / (t + rx2)
+    ey = ry2 * ay / (t + ry2)
+    return math.hypot(ax - ex, ay - ey)
+
+
+def _arc_rect_distance(arc: dict[str, Any], pad: dict[str, Any]) -> float:
+    local = _transform_arc_to_local(arc, pad)
+    hw, hh = pad["hw"], pad["hh"]
+    if (abs(local["sx"]) <= hw + 1e-12 and abs(local["sy"]) <= hh + 1e-12) or (
+        abs(local["ex"]) <= hw + 1e-12 and abs(local["ey"]) <= hh + 1e-12
+    ):
+        return 0.0
+    corners = ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh))
+    return min(
+        _segment_arc_distance(
+            corners[i][0], corners[i][1], corners[(i + 1) % 4][0], corners[(i + 1) % 4][1], local
+        )
+        for i in range(4)
+    )
+
+
+def _arc_ellipse_distance(arc: dict[str, Any], pad: dict[str, Any]) -> float:
+    local = _transform_arc_to_local(arc, pad)
+    rx, ry = pad["rx"], pad["ry"]
+    if abs(rx - ry) <= 1e-12:
+        return max(0.0, _point_arc_distance(0.0, 0.0, local) - rx)
+    if (local["sx"] / rx) ** 2 + (local["sy"] / ry) ** 2 <= 1.0 + 1e-12 or (
+        local["ex"] / rx
+    ) ** 2 + (local["ey"] / ry) ** 2 <= 1.0 + 1e-12:
+        return 0.0
+    cx, cy, r = local["cx"], local["cy"], local["r"]
+    a0, sweep = local["start_angle"], local["sweep"]
+
+    def pt(u: float) -> tuple[float, float]:
+        ang = a0 + u * sweep
+        return cx + r * math.cos(ang), cy + r * math.sin(ang)
+
+    def g_val(u: float) -> float:
+        x, y = pt(u)
+        return (x / rx) ** 2 + (y / ry) ** 2 - 1.0
+
+    def d_val(u: float) -> float:
+        x, y = pt(u)
+        return _point_ellipse_distance(x, y, rx, ry)
+
+    n_samples = max(36, int(math.ceil(abs(sweep) / math.radians(3.0))))
+    us = [k / n_samples for k in range(n_samples + 1)]
+    gs = [g_val(u) for u in us]
+    if min(gs) <= 1e-12:
+        return 0.0
+    ds = [d_val(u) for u in us]
+    best = min(ds)
+
+    brackets: set[tuple[float, float]] = set()
+    for k in range(1, n_samples):
+        if gs[k] <= gs[k - 1] and gs[k] <= gs[k + 1]:
+            brackets.add((us[k - 1], us[k + 1]))
+        if ds[k] <= ds[k - 1] and ds[k] <= ds[k + 1]:
+            brackets.add((us[k - 1], us[k + 1]))
+    top_g = sorted(range(1, n_samples), key=lambda k: gs[k])[:4]
+    for k in top_g:
+        brackets.add((us[k - 1], us[k + 1]))
+
+    inv_phi = (math.sqrt(5.0) - 1.0) / 2.0
+    for lo0, hi0 in brackets:
+        lo, hi = lo0, hi0
+        c_u = hi - inv_phi * (hi - lo)
+        d_u = lo + inv_phi * (hi - lo)
+        fc, fd = g_val(c_u), g_val(d_u)
+        for _ in range(42):
+            if fc < fd:
+                hi, d_u, fd = d_u, c_u, fc
+                c_u = hi - inv_phi * (hi - lo)
+                fc = g_val(c_u)
+            else:
+                lo, c_u, fc = c_u, d_u, fd
+                d_u = lo + inv_phi * (hi - lo)
+                fd = g_val(d_u)
+        if min(fc, fd, g_val(0.5 * (lo + hi))) <= 1e-12:
+            return 0.0
+
+        lo, hi = lo0, hi0
+        c_u = hi - inv_phi * (hi - lo)
+        d_u = lo + inv_phi * (hi - lo)
+        fc, fd = d_val(c_u), d_val(d_u)
+        for _ in range(42):
+            if fc < fd:
+                hi, d_u, fd = d_u, c_u, fc
+                c_u = hi - inv_phi * (hi - lo)
+                fc = d_val(c_u)
+            else:
+                lo, c_u, fc = c_u, d_u, fd
+                d_u = lo + inv_phi * (hi - lo)
+                fd = d_val(d_u)
+        best = min(best, fc, fd, d_val(0.5 * (lo + hi)))
+    return best
+
+
+def _arc_pad_distance(arc: dict[str, Any], pad: dict[str, Any]) -> float:
+    if pad.get("shape_kind") == "ellipse":
+        return _arc_ellipse_distance(arc, pad)
+    return _arc_rect_distance(arc, pad)
+
+
+def _parse_poured_subpath_to_ring(subpath_mm: Any) -> dict[str, Any] | None:
+    if not isinstance(subpath_mm, list) or not subpath_mm:
+        return None
+    segments: list[tuple[float, float, float, float, tuple[float, float, float, float]]] = []
+    arcs: list[dict[str, Any]] = []
+    if subpath_mm[0] == "CIRCLE":
+        if len(subpath_mm) != 4:
+            return None
+        cx = _num(subpath_mm[1])
+        cy = _num(subpath_mm[2])
+        r = _num(subpath_mm[3])
+        if cx is None or cy is None or r is None or r <= 0.0:
+            return None
+        a1 = _reconstruct_dot_arc(cx + r, cy, cx - r, cy, 180.0)
+        a2 = _reconstruct_dot_arc(cx - r, cy, cx + r, cy, 180.0)
+        if a1 is None or a2 is None:
+            return None
+        arcs.extend((a1, a2))
+        first_point = (cx + r, cy)
+        ring_bbox = (cx - r, cy - r, cx + r, cy + r)
+    else:
+        if len(subpath_mm) < 2:
+            return None
+        x0 = _num(subpath_mm[0])
+        y0 = _num(subpath_mm[1])
+        if x0 is None or y0 is None:
+            return None
+        first_point = (x0, y0)
+        cur_x, cur_y = x0, y0
+        i = 2
+        while i < len(subpath_mm):
+            tok = subpath_mm[i]
+            if tok == "L":
+                i += 1
+                count = 0
+                while i < len(subpath_mm) and not isinstance(subpath_mm[i], str):
+                    if i + 1 >= len(subpath_mm):
+                        return None
+                    nx = _num(subpath_mm[i])
+                    ny = _num(subpath_mm[i + 1])
+                    if nx is None or ny is None:
+                        return None
+                    if math.hypot(nx - cur_x, ny - cur_y) > 1e-12:
+                        segments.append(
+                            (cur_x, cur_y, nx, ny, (min(cur_x, nx), min(cur_y, ny), max(cur_x, nx), max(cur_y, ny)))
+                        )
+                    cur_x, cur_y = nx, ny
+                    i += 2
+                    count += 1
+                if count == 0:
+                    return None
+            elif tok == "ARC":
+                if i + 3 >= len(subpath_mm):
+                    return None
+                ang = _num(subpath_mm[i + 1])
+                ex = _num(subpath_mm[i + 2])
+                ey = _num(subpath_mm[i + 3])
+                if ang is None or ex is None or ey is None:
+                    return None
+                arc = _reconstruct_dot_arc(cur_x, cur_y, ex, ey, ang)
+                if arc is None:
+                    return None
+                arcs.append(arc)
+                cur_x, cur_y = ex, ey
+                i += 4
+            else:
+                return None
+        if math.hypot(cur_x - x0, cur_y - y0) > 1e-9:
+            segments.append(
+                (cur_x, cur_y, x0, y0, (min(cur_x, x0), min(cur_y, y0), max(cur_x, x0), max(cur_y, y0)))
+            )
+        if not arcs and len(segments) < 3:
+            return None
+        xs = [s[0] for s in segments] + [s[2] for s in segments]
+        ys = [s[1] for s in segments] + [s[3] for s in segments]
+        for a in arcs:
+            ab = a["bbox"]
+            xs.extend((ab[0], ab[2]))
+            ys.extend((ab[1], ab[3]))
+        if not xs or not ys:
+            return None
+        ring_bbox = (min(xs), min(ys), max(xs), max(ys))
+        if ring_bbox[2] - ring_bbox[0] <= 1e-12 or ring_bbox[3] - ring_bbox[1] <= 1e-12:
+            return None
+
+    y_monotone_arcs: list[dict[str, Any]] = []
+    for a in arcs:
+        y_monotone_arcs.extend(_split_arc_y_monotone(a))
+    return {
+        "bbox": ring_bbox,
+        "first_point": first_point,
+        "segments": segments,
+        "arcs": arcs,
+        "y_monotone_arcs": y_monotone_arcs,
+    }
+
+
+def _point_in_ring(px: float, py: float, ring: dict[str, Any]) -> bool:
+    rxmin, rymin, rxmax, rymax = ring["bbox"]
+    if py < rymin - 1e-12 or py > rymax + 1e-12 or px > rxmax + 1e-12:
+        return False
+    crossings = 0
+    for ax, ay, bx, by, _ in ring["segments"]:
+        if (ay > py) != (by > py):
+            x_int = ax + (py - ay) * (bx - ax) / (by - ay)
+            if x_int > px:
+                crossings += 1
+    for ma in ring["y_monotone_arcs"]:
+        sy, ey = ma["sy"], ma["ey"]
+        if (sy > py) != (ey > py):
+            dy = py - ma["cy"]
+            dx = math.sqrt(max(0.0, ma["r"] * ma["r"] - dy * dy))
+            x_int = ma["cx"] + dx if ma["right_side"] else ma["cx"] - dx
+            if x_int > px:
+                crossings += 1
+    return (crossings % 2) == 1
+
+
+def _point_in_pour(px: float, py: float, pour: dict[str, Any]) -> bool:
+    pxmin, pymin, pxmax, pymax = pour["bbox"]
+    if px < pxmin - 1e-12 or px > pxmax + 1e-12 or py < pymin - 1e-12 or py > pymax + 1e-12:
+        return False
+    inside = False
+    for ring in pour["rings"]:
+        if _point_in_ring(px, py, ring):
+            inside = not inside
+    return inside
+
+
+def _node_bbox(node: dict[str, Any]) -> tuple[float, float, float, float]:
+    cached = node.get("_bbox")
+    if cached is not None:
+        return cached
+    kind = node["kind"]
+    if kind == "pour":
+        bb = node["bbox"]
+    elif kind == "arc":
+        bb = node["bbox"]
+    elif kind == "via":
+        cx, cy, r = node["cx"], node["cy"], node["r"]
+        bb = (cx - r, cy - r, cx + r, cy + r)
+    elif kind == "line":
+        hw = node["half_width"]
+        bb = (
+            min(node["ax"], node["bx"]) - hw,
+            min(node["ay"], node["by"]) - hw,
+            max(node["ax"], node["bx"]) + hw,
+            max(node["ay"], node["by"]) + hw,
+        )
+    else:  # pad
+        cx, cy = node["cx"], node["cy"]
+        if node.get("shape_kind") == "ellipse":
+            ext = max(node["rx"], node["ry"]) if node.get("rotated") else None
+            hx = ext if ext is not None else node["rx"]
+            hy = ext if ext is not None else node["ry"]
+        else:
+            if node.get("rotated"):
+                ext = math.hypot(node["hw"], node["hh"])
+                hx, hy = ext, ext
+            else:
+                hx, hy = node["hw"], node["hh"]
+        bb = (cx - hx, cy - hy, cx + hx, cy + hy)
+    node["_bbox"] = bb
+    return bb
+
+
+def _point_touches_pad(px: float, py: float, pad: dict[str, Any], tol: float) -> bool:
+    lx, ly = _transform_point_to_local(px, py, pad)
+    if pad.get("shape_kind") == "ellipse":
+        return _point_ellipse_distance(lx, ly, pad["rx"], pad["ry"]) <= tol + _FLOAT_EPS
+    dx = max(abs(lx) - pad["hw"], 0.0)
+    dy = max(abs(ly) - pad["hh"], 0.0)
+    return math.hypot(dx, dy) <= tol + _FLOAT_EPS
+
+
+def _segment_touches_pad(
+    ax: float, ay: float, bx: float, by: float, pad: dict[str, Any], tol: float
+) -> bool:
+    if not pad.get("rotated") and pad.get("shape_kind") != "ellipse":
+        return _segment_rect_distance(ax, ay, bx, by, pad) <= tol + _FLOAT_EPS
+    return _convex_contact(
+        {"kind": "line", "ax": ax, "ay": ay, "bx": bx, "by": by, "half_width": 0.0},
+        pad,
+        tol,
+    )
+
+
+def _pour_touches_node(pour: dict[str, Any], other: dict[str, Any], tol: float) -> bool:
+    ob = _expand_bbox(_node_bbox(other), tol + _FLOAT_EPS)
+    if _boxes_disjoint(pour["bbox"], ob):
+        return False
+    okind = other["kind"]
+    other_r = _core_radius(other)
+    margin = other_r + tol + _FLOAT_EPS
+
+    # 1. Witness point of `other` inside `pour`
+    if okind in ("pad", "via"):
+        if _point_in_pour(other["cx"], other["cy"], pour):
+            return True
+    elif okind == "line":
+        if _point_in_pour(other["ax"], other["ay"], pour) or _point_in_pour(other["bx"], other["by"], pour):
+            return True
+    elif okind == "arc":
+        if _point_in_pour(other["sx"], other["sy"], pour) or _point_in_pour(other["ex"], other["ey"], pour):
+            return True
+    elif okind == "pour":
+        for r in other["rings"]:
+            if _point_in_pour(r["first_point"][0], r["first_point"][1], pour):
+                return True
+        for r in pour["rings"]:
+            if _point_in_pour(r["first_point"][0], r["first_point"][1], other):
+                return True
+
+    # 2. Boundary of `pour` vs `other`
+    for ring in pour["rings"]:
+        if _boxes_disjoint(ring["bbox"], ob):
+            continue
+        for ax, ay, bx, by, sbbox in ring["segments"]:
+            if _boxes_disjoint(sbbox, ob):
+                continue
+            if okind == "via":
+                if _point_segment_distance(other["cx"], other["cy"], ax, ay, bx, by) <= margin:
+                    return True
+            elif okind == "line":
+                if _segment_segment_distance(ax, ay, bx, by, other["ax"], other["ay"], other["bx"], other["by"]) <= margin:
+                    return True
+            elif okind == "arc":
+                if _segment_arc_distance(ax, ay, bx, by, other) <= margin:
+                    return True
+            elif okind == "pad":
+                if _segment_touches_pad(ax, ay, bx, by, other, tol):
+                    return True
+            elif okind == "pour":
+                sb_exp = _expand_bbox(sbbox, tol + _FLOAT_EPS)
+                for oring in other["rings"]:
+                    if _boxes_disjoint(oring["bbox"], sb_exp):
+                        continue
+                    for oax, oay, obx, oby, osb in oring["segments"]:
+                        if not _boxes_disjoint(osb, sb_exp):
+                            if _segment_segment_distance(ax, ay, bx, by, oax, oay, obx, oby) <= margin:
+                                return True
+                    for oarc in oring["arcs"]:
+                        if not _boxes_disjoint(oarc["bbox"], sb_exp):
+                            if _segment_arc_distance(ax, ay, bx, by, oarc) <= margin:
+                                return True
+
+        for r_arc in ring["arcs"]:
+            if _boxes_disjoint(r_arc["bbox"], ob):
+                continue
+            if okind == "via":
+                if _point_arc_distance(other["cx"], other["cy"], r_arc) <= margin:
+                    return True
+            elif okind == "line":
+                if _segment_arc_distance(other["ax"], other["ay"], other["bx"], other["by"], r_arc) <= margin:
+                    return True
+            elif okind == "arc":
+                if _arc_arc_distance(r_arc, other) <= margin:
+                    return True
+            elif okind == "pad":
+                if _arc_pad_distance(r_arc, other) <= margin:
+                    return True
+            elif okind == "pour":
+                ab_exp = _expand_bbox(r_arc["bbox"], tol + _FLOAT_EPS)
+                for oring in other["rings"]:
+                    if _boxes_disjoint(oring["bbox"], ab_exp):
+                        continue
+                    for oax, oay, obx, oby, osb in oring["segments"]:
+                        if not _boxes_disjoint(osb, ab_exp):
+                            if _segment_arc_distance(oax, oay, obx, oby, r_arc) <= margin:
+                                return True
+                    for oarc in oring["arcs"]:
+                        if not _boxes_disjoint(oarc["bbox"], ab_exp):
+                            if _arc_arc_distance(r_arc, oarc) <= margin:
+                                return True
+
+    # 3. Tiny pour island completely inside a pad or via
+    if okind == "via":
+        for ring in pour["rings"]:
+            fx, fy = ring["first_point"]
+            if math.hypot(fx - other["cx"], fy - other["cy"]) <= other["r"] + tol + _FLOAT_EPS:
+                return True
+    elif okind == "pad":
+        for ring in pour["rings"]:
+            fx, fy = ring["first_point"]
+            if _point_touches_pad(fx, fy, other, tol):
+                return True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -521,10 +1178,61 @@ def _model_track(
 ) -> tuple[dict[str, Any] | None, str | None, str | None]:
     kind = trk.get("type")
     if kind == "ARC":
+        layer_id = _layer(trk.get("layer_id"))
+        if layer_id not in ALL_COPPER_LAYER_IDS:
+            return (
+                None,
+                "unsupported_arc_layer",
+                f"ARC layer_id={layer_id!r} 不是已建模的铜层 Top(1)/Bottom(2)/Inner1-32(15-46)。",
+            )
+        arc_type = trk.get("arc_type")
+        if not isinstance(arc_type, str) or arc_type.strip().upper() != "DOT":
+            return (
+                None,
+                "unsupported_arc_type",
+                f"ARC arc_type={arc_type!r} 不是已建模的两点圆弧 DOT（CENT 或未知类型保守不判定）。",
+            )
+        width = _num(trk.get("width_mm"))
+        sx = _num(trk.get("start_x_mm"))
+        sy = _num(trk.get("start_y_mm"))
+        ex = _num(trk.get("end_x_mm"))
+        ey = _num(trk.get("end_y_mm"))
+        angle = _num(trk.get("angle"))
+        if (
+            width is None
+            or width <= 0
+            or sx is None
+            or sy is None
+            or ex is None
+            or ey is None
+            or angle is None
+        ):
+            return None, "invalid_arc_geometry", "ARC 线宽、端点坐标或圆弧角缺失、非有限或线宽不大于零。"
+        arc_geom = _reconstruct_dot_arc(sx, sy, ex, ey, angle)
+        if arc_geom is None:
+            return None, "invalid_arc_geometry", "ARC 几何退化（angle 为 0/±360 或起终点重合），无法重建圆弧。"
+        half_w = width / 2.0
         return (
+            {
+                "kind": "arc",
+                "id": str(trk.get("id")),
+                "layers": frozenset((layer_id,)),
+                "layer": layer_id,
+                "half_width": half_w,
+                "obj": trk,
+                "sx": arc_geom["sx"],
+                "sy": arc_geom["sy"],
+                "ex": arc_geom["ex"],
+                "ey": arc_geom["ey"],
+                "cx": arc_geom["cx"],
+                "cy": arc_geom["cy"],
+                "r": arc_geom["r"],
+                "start_angle": arc_geom["start_angle"],
+                "sweep": arc_geom["sweep"],
+                "bbox": _expand_bbox(arc_geom["bbox"], half_w),
+            },
             None,
-            "unsupported_copper_arc",
-            "ARC 圆弧走线几何未建模；同网络存在 ARC 时 E008 不作直线近似。",
+            None,
         )
     if kind == "VIA":
         via_type = trk.get("via_type")
@@ -613,9 +1321,112 @@ def _model_track(
     return None, "unsupported_copper_type", f"未知铜对象类型 {kind!r}。"
 
 
+def _model_pour(
+    pour: dict[str, Any],
+) -> tuple[list[dict[str, Any]] | None, str | None, str | None]:
+    if not isinstance(pour, dict):
+        return None, "invalid_pour_record", "POUR 记录不是对象，无法建模。"
+    layer_id = _layer(pour.get("layer_id"))
+    if layer_id not in ALL_COPPER_LAYER_IDS:
+        return (
+            None,
+            "unsupported_pour_layer",
+            f"POUR layer_id={layer_id!r} 不是已建模的铜层 Top(1)/Bottom(2)/Inner1-32(15-46)。",
+        )
+    pour_type = pour.get("pour_type")
+    if not isinstance(pour_type, str) or pour_type.strip().upper() != "SOLID":
+        return (
+            None,
+            "unsupported_pour_type",
+            f"POUR pour_type={pour_type!r} 不是实心覆铜 SOLID（网格/线填充保守不判定）。",
+        )
+    if pour.get("has_poured") is not True:
+        return None, "unpoured_copper_pour", "POUR 缺少已计算的 POURED 铜皮结果，无法确认实际避让与挖空。"
+    fills = pour.get("fills")
+    if not isinstance(fills, list) or not fills:
+        return None, "empty_poured_fill", "POURED 不含任何有效 pourFill 铜区。"
+
+    pour_id = str(pour.get("id"))
+    nodes: list[dict[str, Any]] = []
+    for idx, f_item in enumerate(fills):
+        if not isinstance(f_item, dict) or f_item.get("valid") is False:
+            return None, "invalid_poured_geometry", "POURED 包含畸形或含未支持指令的 pourFill 路径。"
+        if f_item.get("fill") is not True:
+            return None, "unsupported_poured_fill_variant", "POURED 包含非实心填充（fill!=True）的描边铜区。"
+        sw = _num(f_item.get("stroke_width_raw", f_item.get("stroke_width_mm", 0.0)))
+        if sw is None or abs(sw) > 1e-12:
+            return None, "unsupported_poured_fill_variant", "POURED 包含非零 strokeWidth 描边铜区，保守不判定。"
+        paths_mm = f_item.get("paths_mm")
+        if not isinstance(paths_mm, list) or not paths_mm:
+            return None, "invalid_poured_geometry", "POURED pourFill 缺少 paths_mm 子路径。"
+        rings: list[dict[str, Any]] = []
+        for sp in paths_mm:
+            ring = _parse_poured_subpath_to_ring(sp)
+            if ring is None:
+                return None, "invalid_poured_geometry", "POURED 子路径包含非法或未支持几何指令。"
+            rings.append(ring)
+        fill_bbox = (
+            min(r["bbox"][0] for r in rings),
+            min(r["bbox"][1] for r in rings),
+            max(r["bbox"][2] for r in rings),
+            max(r["bbox"][3] for r in rings),
+        )
+        node_id = f"{pour_id}#fill{idx}" if len(fills) > 1 else pour_id
+        nodes.append(
+            {
+                "kind": "pour",
+                "id": node_id,
+                "pour_id": pour_id,
+                "fill_index": idx,
+                "layers": frozenset((layer_id,)),
+                "layer": layer_id,
+                "rings": rings,
+                "bbox": fill_bbox,
+                "obj": pour,
+            }
+        )
+
+    outline = pour.get("outline_bbox_mm")
+    if isinstance(outline, list) and len(outline) == 4:
+        nums = [_num(v) for v in outline]
+        if all(v is not None for v in nums):
+            ox1, oy1, ox2, oy2 = nums  # type: ignore[misc]
+            margin = max(_num(pour.get("width_mm")) or 0.0, 0.5) + _FLOAT_EPS
+            for n in nodes:
+                fx1, fy1, fx2, fy2 = n["bbox"]
+                if fx1 < ox1 - margin or fx2 > ox2 + margin or fy1 < oy1 - margin or fy2 > oy2 + margin:
+                    return (
+                        None,
+                        "pour_bounds_unit_mismatch",
+                        "POURED 铜皮外接框超出父 POUR 边框范围（疑似单位口径不一致），保守不判定。",
+                    )
+    return nodes, None, None
+
+
 def _nodes_touch(a: dict[str, Any], b: dict[str, Any], tol: float) -> bool:
     if a["layers"].isdisjoint(b["layers"]):
         return False
+    if _boxes_disjoint(_expand_bbox(_node_bbox(a), tol + _FLOAT_EPS), _node_bbox(b)):
+        return False
+    ka, kb = a["kind"], b["kind"]
+    if ka == "pour":
+        return _pour_touches_node(a, b, tol)
+    if kb == "pour":
+        return _pour_touches_node(b, a, tol)
+    if ka == "arc" and kb == "arc":
+        return _arc_arc_distance(a, b) <= a["half_width"] + b["half_width"] + tol + _FLOAT_EPS
+    if ka == "arc" and kb == "line":
+        return _segment_arc_distance(b["ax"], b["ay"], b["bx"], b["by"], a) <= a["half_width"] + b["half_width"] + tol + _FLOAT_EPS
+    if ka == "line" and kb == "arc":
+        return _nodes_touch(b, a, tol)
+    if ka == "arc" and kb == "via":
+        return _point_arc_distance(b["cx"], b["cy"], a) <= a["half_width"] + b["r"] + tol + _FLOAT_EPS
+    if ka == "via" and kb == "arc":
+        return _nodes_touch(b, a, tol)
+    if ka == "arc" and kb == "pad":
+        return _arc_pad_distance(a, b) <= a["half_width"] + tol + _FLOAT_EPS
+    if ka == "pad" and kb == "arc":
+        return _nodes_touch(b, a, tol)
     if (
         a.get("rotated")
         or b.get("rotated")
@@ -778,6 +1589,16 @@ def evaluate_physical_connectivity(
             routed_keys.add(key)
             tracks_by_key[key].append(trk)
 
+    pours_by_key: dict[tuple[tuple[str, str], str], list[dict[str, Any]]] = defaultdict(list)
+    for pour in pcb.get("pours", []) or []:
+        if not isinstance(pour, dict):
+            continue
+        net_name = _net(pour.get("net_name"))
+        if net_name:
+            key = (_scope_key_of(pour), net_name)
+            routed_keys.add(key)
+            pours_by_key[key].append(pour)
+
     unmodeled = _unmodeled_copper_by_key(pcb)
     comp_by_id = {
         str(comp.get("id")): comp
@@ -835,6 +1656,14 @@ def evaluate_physical_connectivity(
                     scope_key,
                 )
             )
+        for pour in pours_by_key.get(key, []):
+            pour_nodes, reason, detail = _model_pour(pour)
+            if pour_nodes is None:
+                problems.append(
+                    _indeterminate("POUR", pour, net_name, reason or "unsupported_pour", detail or "", scope_key)
+                )
+            else:
+                nodes.extend(pour_nodes)
         if problems:
             indeterminate.extend(problems)
             indeterminate_candidate_nets += 1
@@ -854,7 +1683,10 @@ def evaluate_physical_connectivity(
 
         first_pad = net_pads[0]
         line_count = sum(1 for n in nodes if n["kind"] == "line")
+        arc_count = sum(1 for n in nodes if n["kind"] == "arc")
         via_count = sum(1 for n in nodes if n["kind"] == "via")
+        pour_count = sum(1 for n in nodes if n["kind"] == "pour")
+        routed_count = line_count + arc_count + via_count + pour_count
         findings.append(
             {
                 "net_name": net_name,
@@ -863,8 +1695,10 @@ def evaluate_physical_connectivity(
                 "components": components,
                 "pad_count": len(net_pads),
                 "line_count": line_count,
+                "arc_count": arc_count,
                 "via_count": via_count,
-                "routed_object_count": line_count + via_count,
+                "pour_count": pour_count,
+                "routed_object_count": routed_count,
                 "tolerance_mm": tol,
                 "extra": {
                     "issue": "open_circuit",
@@ -874,8 +1708,10 @@ def evaluate_physical_connectivity(
                     "component_count": len(components),
                     "pad_count": len(net_pads),
                     "line_count": line_count,
+                    "arc_count": arc_count,
                     "via_count": via_count,
-                    "routed_object_count": line_count + via_count,
+                    "pour_count": pour_count,
+                    "routed_object_count": routed_count,
                     "components": components,
                     "tolerance_mm": tol,
                     "scope": "pcb",

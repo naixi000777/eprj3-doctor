@@ -11,7 +11,7 @@ from typing import Any
 
 from .log_parser import DocumentSection, parse_log_file
 from .pad_geometry import analyze_pad_path
-from .units import pcb_to_mil, pcb_to_mm, safe_float, sch_to_mil, sch_to_mm
+from .units import pcb_to_mil, pcb_to_mm, poured_to_mm, safe_float, sch_to_mil, sch_to_mm
 
 
 # 单次解析期间收集的 warning 级降级记录（畸形数值字段、碎片板框合并等）。
@@ -228,6 +228,7 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
     pcb_tracks: list[dict[str, Any]] = []
     pcb_outlines: list[dict[str, Any]] = []
     pcb_silkscreens: list[dict[str, Any]] = []
+    pcb_pours: list[dict[str, Any]] = []
     pcb_nets_map: dict[str, dict[str, Any]] = {}
 
     # 1. 解析所有原理图文件（含模拟原理图与普通原理图）
@@ -294,7 +295,7 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
                 line=sec.header.file_line if sec.header else None,
                 object_id=sec.uuid or None,
             )
-            pcb_info, comps, pads, tracks, outlines, silks, net_names = _extract_pcb_section(
+            pcb_info, comps, pads, tracks, outlines, silks, pours, net_names = _extract_pcb_section(
                 sec, fpath, project_dir, footprints_by_uuid
             )
             pcb_docs.append(pcb_info)
@@ -303,6 +304,7 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
             pcb_tracks.extend(tracks)
             pcb_outlines.extend(outlines)
             pcb_silkscreens.extend(silks)
+            pcb_pours.extend(pours)
             for net_name in net_names:
                 entry = pcb_nets_map.setdefault(
                     net_name,
@@ -379,7 +381,7 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
 
     # 几何/统计对象统一携带文档与（已确认的）板作用域，供规则按板/文档隔离。
     pcb_doc_by_uuid = {d.get("uuid"): d for d in pcb_docs}
-    for item in [*pcb_pads, *pcb_tracks, *pcb_outlines, *pcb_silkscreens]:
+    for item in [*pcb_pads, *pcb_tracks, *pcb_outlines, *pcb_silkscreens, *pcb_pours]:
         doc = pcb_doc_by_uuid.get(item.get("pcb_uuid")) or {}
         item["board_uuid"] = doc.get("board_uuid")
         item["raw_board_uuid"] = doc.get("raw_board_uuid")
@@ -528,6 +530,7 @@ def parse_eprj3_project(project_path: str | Path) -> ParsedProject:
             "tracks": pcb_tracks,
             "board_outlines": pcb_outlines,
             "silkscreens": pcb_silkscreens,
+            "pours": pcb_pours,
         },
         "devices": {
             uid: {
@@ -999,6 +1002,8 @@ def _extract_pcb_section(
         arc_sy = _f(arc.data.get("startY"), 0.0)
         arc_ex = _f(arc.data.get("endX"), 0.0)
         arc_ey = _f(arc.data.get("endY"), 0.0)
+        raw_angle = arc.data.get("angle")
+        arc_angle = _f(raw_angle, 0.0) if raw_angle is not None and _is_number(raw_angle) else None
         tracks.append(
             {
                 "id": arc.id,
@@ -1009,11 +1014,16 @@ def _extract_pcb_section(
                 "line": arc.winner.file_line,
                 "net_name": net_name,
                 "layer_id": arc.data.get("layerId"),
+                "arc_type": arc.data.get("arcType"),
+                "start_x_mil": pcb_to_mil(arc_sx),
+                "start_y_mil": pcb_to_mil(arc_sy),
+                "end_x_mil": pcb_to_mil(arc_ex),
+                "end_y_mil": pcb_to_mil(arc_ey),
                 "start_x_mm": pcb_to_mm(arc_sx),
                 "start_y_mm": pcb_to_mm(arc_sy),
                 "end_x_mm": pcb_to_mm(arc_ex),
                 "end_y_mm": pcb_to_mm(arc_ey),
-                "angle": arc.data.get("angle") or 0,
+                "angle": arc_angle,
                 "width_mil": pcb_to_mil(width),
                 "width_mm": pcb_to_mm(width),
             }
@@ -1217,16 +1227,110 @@ def _extract_pcb_section(
             )
         )
 
-    # 附加披露：带明确网络的非 LINE/VIA 铜类原生对象。当前解析器没有把它们
-    # 转成可计算几何；E008 必须知道这些对象存在，才能把所属网络标为未完整建模，
-    # 而不是把剩余 LINE/VIA 当完整导通图后误报断路或误判通过。
+    # 提取已覆铜的 POUR + POURED（POUR 仅是边框定义，POURED 才是扣除避让/挖空后的实际铜皮）。
+    # 无对应活跃 POURED 的 POUR（未覆铜或仅内电层定义）不进入 pours，仍留在 unmodeled_copper
+    # 供 E008 保守披露为 indeterminate；孤立/残留的 POURED 记录忽略。
+    poured_by_pour_id: dict[str, Any] = {}
+    for poured_atom in sec.active_atoms("POURED"):
+        if not isinstance(poured_atom.data, dict):
+            continue
+        try:
+            key_arr = json.loads(poured_atom.id)
+        except (TypeError, ValueError):
+            continue
+        if (
+            isinstance(key_arr, list)
+            and len(key_arr) == 2
+            and key_arr[0] == "POURED"
+            and isinstance(key_arr[1], str)
+            and key_arr[1]
+        ):
+            poured_by_pour_id[key_arr[1]] = poured_atom
+
+    pours: list[dict[str, Any]] = []
+    poured_ids_handled: set[str] = set()
+    for pour in sec.active_atoms("POUR"):
+        if not isinstance(pour.data, dict):
+            continue
+        _PARSE_CONTEXT.update(line=pour.winner.file_line, object_id=pour.id)
+        raw_net = pour.data.get("netName")
+        net_name = raw_net.strip() if isinstance(raw_net, str) and raw_net.strip() else None
+        if net_name:
+            net_names.add(net_name)
+        poured_atom = poured_by_pour_id.get(pour.id)
+        if poured_atom is None:
+            continue
+        poured_ids_handled.add(pour.id)
+        pt_raw = pour.data.get("pourType")
+        pour_type = (
+            pt_raw.get("pourType")
+            if isinstance(pt_raw, dict)
+            else (pt_raw if isinstance(pt_raw, str) else None)
+        )
+        fills_ir: list[dict[str, Any]] = []
+        raw_fills = poured_atom.data.get("pourFill")
+        if isinstance(raw_fills, list):
+            for f_item in raw_fills:
+                if not isinstance(f_item, dict):
+                    fills_ir.append({"valid": False, "error": "fill_item_not_dict"})
+                    continue
+                raw_paths = f_item.get("path")
+                converted_paths: list[list[Any]] = []
+                all_ok = isinstance(raw_paths, list) and len(raw_paths) > 0
+                first_err: str | None = None if all_ok else "empty_or_invalid_path_list"
+                if all_ok:
+                    for sp in raw_paths:
+                        conv, err = _convert_poured_subpath_to_mm(sp)
+                        if conv is None:
+                            all_ok = False
+                            first_err = err
+                            break
+                        converted_paths.append(conv)
+                fills_ir.append(
+                    {
+                        "id": f_item.get("id"),
+                        "fill": f_item.get("fill"),
+                        "stroke_width_raw": f_item.get("strokeWidth"),
+                        "paths_mm": converted_paths if all_ok else [],
+                        "valid": all_ok,
+                        "error": first_err,
+                    }
+                )
+        pours.append(
+            {
+                "id": pour.id,
+                "type": "POUR",
+                "pcb": pcb_title,
+                "pcb_uuid": sec.uuid,
+                "file": rel_file,
+                "line": pour.winner.file_line,
+                "net_name": net_name,
+                "layer_id": pour.data.get("layerId"),
+                "name": pour.data.get("name"),
+                "order": pour.data.get("order"),
+                "width_mil": pcb_to_mil(_f(pour.data.get("width"), 0.0)),
+                "width_mm": pcb_to_mm(_f(pour.data.get("width"), 0.0)),
+                "pour_type": pour_type,
+                "keep_island": pour.data.get("keepIsland"),
+                "outline_bbox_mm": _pour_outline_bbox_mm(pour.data.get("path")),
+                "has_poured": True,
+                "poured_id": poured_atom.id,
+                "poured_line": poured_atom.winner.file_line,
+                "poured_unit_mil": 10.0,
+                "fills": fills_ir,
+            }
+        )
+
+    # 附加披露：带明确网络的非 LINE/VIA/ARC/已建模POUR 铜类原生对象。
     unmodeled_copper: list[dict[str, Any]] = []
     # 白名单是已经进入 IR 的导体/网表记录；其余任何带明确 netName 的活跃原生
-    # 记录都可能是未建模铜类（POLY/POUR/FILL/RECT/REGION/POURED/FPC_FILL/
+    # 记录都可能是未建模铜类（POLY/未覆铜POUR/FILL/RECT/REGION/FPC_FILL/
     # TEARDROP/CIRCLE 或未来新类型），统一保守披露，绝不冒充完整焊盘等价图。
-    _modelled_copper_types = {"LINE", "ARC", "VIA", "PAD", "PAD_NET", "NET", "COMPONENT"}
+    _modelled_copper_types = {"LINE", "ARC", "VIA", "PAD", "PAD_NET", "NET", "COMPONENT", "POURED"}
     for copper_atom in sec.active_atoms():
         if copper_atom.type in _modelled_copper_types:
+            continue
+        if copper_atom.type == "POUR" and copper_atom.id in poured_ids_handled:
             continue
         copper_data = copper_atom.data
         if not isinstance(copper_data, dict):
@@ -1253,10 +1357,173 @@ def _extract_pcb_section(
         "component_count": len(components),
         "pad_count": len(pads),
         "track_count": len(tracks),
+        "pour_count": len(pours),
         "net_count": len(net_names),
         "unmodeled_copper": unmodeled_copper,
     }
-    return pcb_info, components, pads, tracks, outlines, silkscreens, net_names
+    return pcb_info, components, pads, tracks, outlines, silkscreens, pours, net_names
+
+
+def _strict_finite_num(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    f = float(value)
+    return f if math.isfinite(f) else None
+
+
+def _convert_poured_subpath_to_mm(subpath: Any) -> tuple[list[Any] | None, str | None]:
+    """将 POURED.pourFill.path 单条子路径从 10-mil 内部单位校验并换算为 mm。"""
+    if not isinstance(subpath, list) or not subpath:
+        return None, "empty_or_non_list_subpath"
+    if subpath[0] == "CIRCLE":
+        if len(subpath) != 4:
+            return None, "malformed_circle_subpath"
+        cx = _strict_finite_num(subpath[1])
+        cy = _strict_finite_num(subpath[2])
+        r = _strict_finite_num(subpath[3])
+        if cx is None or cy is None or r is None or r <= 0:
+            return None, "invalid_circle_geometry"
+        return ["CIRCLE", poured_to_mm(cx), poured_to_mm(cy), poured_to_mm(r)], None
+
+    if len(subpath) < 2:
+        return None, "subpath_missing_start"
+    x0 = _strict_finite_num(subpath[0])
+    y0 = _strict_finite_num(subpath[1])
+    if x0 is None or y0 is None:
+        return None, f"unsupported_or_malformed_token:{subpath[0]!r}"
+    out: list[Any] = [poured_to_mm(x0), poured_to_mm(y0)]
+    i = 2
+    saw_cmd = False
+    while i < len(subpath):
+        tok = subpath[i]
+        if not isinstance(tok, str):
+            return None, f"expected_command_at_{i}"
+        if tok == "L":
+            saw_cmd = True
+            out.append("L")
+            i += 1
+            count = 0
+            while i < len(subpath) and not isinstance(subpath[i], str):
+                if i + 1 >= len(subpath):
+                    return None, "odd_L_coordinate_count"
+                nx = _strict_finite_num(subpath[i])
+                ny = _strict_finite_num(subpath[i + 1])
+                if nx is None or ny is None:
+                    return None, "invalid_L_coordinate"
+                out.extend((poured_to_mm(nx), poured_to_mm(ny)))
+                i += 2
+                count += 1
+            if count == 0:
+                return None, "empty_L_segment"
+        elif tok == "ARC":
+            saw_cmd = True
+            if i + 3 >= len(subpath):
+                return None, "truncated_ARC_segment"
+            ang = _strict_finite_num(subpath[i + 1])
+            ex = _strict_finite_num(subpath[i + 2])
+            ey = _strict_finite_num(subpath[i + 3])
+            if ang is None or ex is None or ey is None:
+                return None, "invalid_ARC_parameter"
+            out.extend(("ARC", ang, poured_to_mm(ex), poured_to_mm(ey)))
+            i += 4
+        else:
+            return None, f"unsupported_or_malformed_token:{tok!r}"
+    if not saw_cmd:
+        return None, "subpath_without_commands"
+    return out, None
+
+
+def _pour_outline_bbox_mm(raw_path: Any) -> list[float] | None:
+    """计算 TPcbPour.path（1 mil）外轮廓的保守 mm 外接矩形，供单位一致性校验。"""
+    if not isinstance(raw_path, list) or not raw_path:
+        return None
+    sub = raw_path[0] if isinstance(raw_path[0], list) else raw_path
+    if not isinstance(sub, list) or not sub:
+        return None
+    if sub[0] == "CIRCLE" and len(sub) == 4:
+        cx = _strict_finite_num(sub[1])
+        cy = _strict_finite_num(sub[2])
+        r = _strict_finite_num(sub[3])
+        if cx is None or cy is None or r is None or r <= 0:
+            return None
+        return [pcb_to_mm(cx - r), pcb_to_mm(cy - r), pcb_to_mm(cx + r), pcb_to_mm(cy + r)]
+    if sub[0] == "R" and len(sub) >= 5:
+        x = _strict_finite_num(sub[1])
+        y = _strict_finite_num(sub[2])
+        w = _strict_finite_num(sub[3])
+        h = _strict_finite_num(sub[4])
+        rot = _strict_finite_num(sub[5]) if len(sub) >= 6 else 0.0
+        if x is None or y is None or w is None or h is None or rot is None:
+            return None
+        corners = [(x, y), (x + w, y), (x + w, y - h), (x, y - h)]
+        if abs(rot % 360.0) > 1e-6:
+            rad = math.radians(rot)
+            ca, sa = math.cos(rad), math.sin(rad)
+            corners = [
+                (x + (px - x) * ca - (py - y) * sa, y + (px - x) * sa + (py - y) * ca)
+                for px, py in corners
+            ]
+        xs = [c[0] for c in corners]
+        ys = [c[1] for c in corners]
+        return [pcb_to_mm(min(xs)), pcb_to_mm(min(ys)), pcb_to_mm(max(xs)), pcb_to_mm(max(ys))]
+
+    if len(sub) < 2:
+        return None
+    cx0 = _strict_finite_num(sub[0])
+    cy0 = _strict_finite_num(sub[1])
+    if cx0 is None or cy0 is None:
+        return None
+    xs = [cx0]
+    ys = [cy0]
+    i = 2
+    while i < len(sub):
+        tok = sub[i]
+        if tok == "L":
+            i += 1
+            while i + 1 < len(sub) and not isinstance(sub[i], str):
+                nx = _strict_finite_num(sub[i])
+                ny = _strict_finite_num(sub[i + 1])
+                if nx is None or ny is None:
+                    return None
+                cx0, cy0 = nx, ny
+                xs.append(cx0)
+                ys.append(cy0)
+                i += 2
+        elif tok == "ARC" and i + 3 < len(sub):
+            ang = _strict_finite_num(sub[i + 1])
+            ex = _strict_finite_num(sub[i + 2])
+            ey = _strict_finite_num(sub[i + 3])
+            if ang is None or ex is None or ey is None:
+                return None
+            dx, dy = ex - cx0, ey - cy0
+            chord = math.hypot(dx, dy)
+            theta = math.radians(ang)
+            if chord > 1e-9 and abs(ang) > 1e-9 and abs(ang) < 360.0 - 1e-9:
+                half = theta / 2.0
+                sin_h = math.sin(half)
+                if abs(sin_h) > 1e-12:
+                    h = (chord / 2.0) * (math.cos(half) / sin_h)
+                    acx = (cx0 + ex) / 2.0 + h * (-dy / chord)
+                    acy = (cy0 + ey) / 2.0 + h * (dx / chord)
+                    r = chord / (2.0 * abs(sin_h))
+                    a0 = math.atan2(cy0 - acy, cx0 - acx)
+                    for card in (0.0, math.pi / 2.0, math.pi, -math.pi / 2.0):
+                        if theta > 0:
+                            d = (card - a0) % (2.0 * math.pi)
+                            on = d <= theta + 1e-9 or d >= 2.0 * math.pi - 1e-9
+                        else:
+                            d = (a0 - card) % (2.0 * math.pi)
+                            on = d <= -theta + 1e-9 or d >= 2.0 * math.pi - 1e-9
+                        if on:
+                            xs.append(acx + r * math.cos(card))
+                            ys.append(acy + r * math.sin(card))
+            cx0, cy0 = ex, ey
+            xs.append(cx0)
+            ys.append(cy0)
+            i += 4
+        else:
+            return None
+    return [pcb_to_mm(min(xs)), pcb_to_mm(min(ys)), pcb_to_mm(max(xs)), pcb_to_mm(max(ys))]
 
 
 def _parse_pcb_path_bbox(path: Any) -> tuple[float, float, float, float] | None:

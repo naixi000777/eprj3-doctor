@@ -55,7 +55,7 @@ class PagesShowcaseTests(unittest.TestCase):
 
         c3 = json.loads((DATA / "case3-esp32-e008.json").read_text(encoding="utf-8"))
         self.assertEqual(c3["e008"]["evaluated_count"], 26)
-        self.assertEqual(c3["e008"]["indeterminate_count"], 11)
+        self.assertEqual(c3["e008"]["indeterminate_count"], 9)
         self.assertEqual(c3["e008"]["findings_count"], 0)
 
     def test_no_raw_project_files_or_local_user_paths(self) -> None:

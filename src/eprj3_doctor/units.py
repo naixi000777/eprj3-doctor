@@ -18,6 +18,8 @@ from typing import Any
 MIL_TO_MM = 0.0254
 SCH_UNIT_IN_MIL = 10.0
 SCH_UNIT_TO_MM = SCH_UNIT_IN_MIL * MIL_TO_MM  # 0.254 mm
+POURED_UNIT_IN_MIL = 10.0
+POURED_UNIT_TO_MM = POURED_UNIT_IN_MIL * MIL_TO_MM  # 0.254 mm
 
 
 def safe_float(value: Any, default: float = 0.0, *, warn: list | None = None) -> float:
@@ -76,3 +78,8 @@ def pcb_to_mil(value: float | int) -> float:
 def pcb_to_mm(value: float | int) -> float:
     """将 PCB 坐标/长度（mil）换算为 mm。"""
     return round(safe_float(value) * MIL_TO_MM, 6)
+
+
+def poured_to_mm(value: float | int) -> float:
+    """将 POURED.pourFill.path 内部坐标（10 mil）换算为 mm。"""
+    return round(safe_float(value) * POURED_UNIT_TO_MM, 6)

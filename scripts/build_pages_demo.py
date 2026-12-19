@@ -395,8 +395,8 @@ def build_case3_esp32_e008() -> dict[str, Any]:
     return {
         "id": "case3-esp32-e008",
         "title": "ESP32 天气站真板（E008 旋转焊盘 + 26 网建模）",
-        "subtitle": "35 器件、165 焊盘、331 走线、202 过孔的公开原生工程。升级支持任意角度旋转焊盘与 Inner1–32 内层铜线后，E008 完整建模从 20 网跃升至 26 网，不可判定从 25 降至 11。",
-        "source_note": "工程来自 MIT 公开 benchmarks/ai-redesign-case3/project（FlipFlopszzz/esp32-weather-station）。未建模的 POLYGON/槽孔/POUR 仍保守披露，绝不猜结论。",
+        "subtitle": "35 器件、165 焊盘、331 走线、202 过孔的公开原生工程。当前支持任意角度旋转焊盘、Inner1–32 内层铜线、DOT 圆弧与已覆铜 SOLID POUR/POURED，E008 完整建模 26 网，不可判定降至 9（其余为 POLYGON/槽孔焊盘）。",
+        "source_note": "工程来自 MIT 公开 benchmarks/ai-redesign-case3/project（FlipFlopszzz/esp32-weather-station）。未建模的 POLYGON/槽孔焊盘仍保守披露，绝不猜结论。",
         "before_ir": _slim_ir(ir),
         "e008": {
             "evaluated_count": len(analysis["evaluated"]),
