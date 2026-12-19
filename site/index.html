@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPRJ3 Doctor · 在线交互展台（改版验收与基线回归）</title>
+<link rel="stylesheet" href="./showcase.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">
+    <span class="logo-dot"></span>
+    <span class="brand-name">EPRJ3 Doctor</span>
+    <span class="brand-tag">在线交互展台</span>
+    <span class="track-pill">工具生态赛道</span>
+  </div>
+  <nav id="case-tabs" aria-label="演示场景">
+    <button type="button" class="case-tab active" data-case="case1">1. 声明式改版回归</button>
+    <button type="button" class="case-tab" data-case="case2">2. EMC 真板与 E008 断路</button>
+    <button type="button" class="case-tab" data-case="case3">3. ESP32 真板 26 网建模</button>
+    <button type="button" class="case-tab" data-case="local">4. 本地报告 JSON 查看器</button>
+  </nav>
+  <div class="top-links">
+    <a href="https://github.com/naixi000777/eprj3-doctor" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.bilibili.com/video/BV1qMUvzeEma/" target="_blank" rel="noopener">B站视频</a>
+    <a href="https://github.com/naixi000777/eprj3-doctor/blob/main/ACCEPTANCE.md" target="_blank" rel="noopener">验收表</a>
+  </div>
+</header>
+
+<main id="workspace">
+  <aside id="sidebar">
+    <div id="case-header">
+      <h1 id="case-title">正在加载场景…</h1>
+      <p id="case-subtitle"></p>
+    </div>
+
+    <section id="stage-section" class="panel" hidden>
+      <div class="panel-title">切换阶段</div>
+      <div id="stage-list"></div>
+    </section>
+
+    <section id="metrics-section" class="panel">
+      <div class="panel-title">当前判定与指标</div>
+      <div id="metrics-box"></div>
+    </section>
+
+    <section id="items-section" class="panel">
+      <div class="panel-title" id="items-title">断言 / 发现列表</div>
+      <div id="items-list"></div>
+    </section>
+
+    <section id="archive-section" class="panel" hidden>
+      <div class="panel-title">归档真实 AI 压测摘要（kimi-r05）</div>
+      <div id="archive-box"></div>
+    </section>
+
+    <section id="layers-section" class="panel">
+      <div class="panel-title">图层与叠加</div>
+      <div class="overlay-row">
+        <label class="toggle"><input type="checkbox" id="chk-overlay"> 差异叠加（虚线 = 基线）</label>
+        <label class="toggle"><input type="checkbox" id="chk-labels" checked> 位号</label>
+      </div>
+      <div id="layer-list"></div>
+    </section>
+  </aside>
+
+  <section id="canvas-stage">
+    <div id="canvas-toolbar">
+      <span id="stage-banner" class="banner-text">就绪</span>
+      <span class="spacer"></span>
+      <button type="button" class="tool-btn" id="btn-fit">适配视图 (F)</button>
+      <button type="button" class="tool-btn" id="btn-zoom-in">放大</button>
+      <button type="button" class="tool-btn" id="btn-zoom-out">缩小</button>
+      <button type="button" class="tool-btn" id="btn-clear-focus">清除高亮</button>
+    </div>
+    <div id="canvas-wrap">
+      <canvas id="pcb-canvas" aria-label="交互式 PCB 渲染画布"></canvas>
+      <div id="cv-tip" hidden></div>
+    </div>
+
+    <div id="local-viewer" hidden>
+      <div class="drop-card" id="drop-zone">
+        <h2>本地报告 JSON 查看器（100% 浏览器本地解析，不上传）</h2>
+        <p>拖入或选择由 <code>eprj3-doctor check/test/regression --format json</code> 生成的报告文件，立即查看统计与逐项明细。</p>
+        <input type="file" id="local-file" accept=".json,application/json" hidden>
+        <button type="button" class="primary-btn" id="btn-pick-file">选择 JSON 报告文件</button>
+      </div>
+      <div id="local-error" class="err-banner" hidden></div>
+      <div id="local-result" hidden></div>
+    </div>
+  </section>
+</main>
+
+<footer id="footer">
+  <span id="source-note">零安装 · 纯标准 ES Module · 直接复用 studio_static/canvas.js 渲染真实工程数据。</span>
+  <span class="spacer"></span>
+  <span>#嘉立创EDA AI生态热身赛 · 仅作可视化演示，不替代官方 DRC 或制造签核</span>
+</footer>
+
+<script type="module" src="./showcase.js"></script>
+</body>
+</html>
