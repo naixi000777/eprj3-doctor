@@ -18,7 +18,7 @@ eprj3-doctor demo
 
 ![EPRJ3 Doctor：改前 5/5 PASS，改坏 1 PASS/4 FAIL，修好后 5/5 PASS](docs/assets/readme-pass-fail-pass.png)
 
-**视频：** [73 秒 v0.4.2 实机闭环（B站 · BV1A2UjzdE5v，审核中）](https://www.bilibili.com/video/BV1A2UjzdE5v/) · [完整项目使用指南（B站 · BV1qMUvzeEma）](https://www.bilibili.com/video/BV1qMUvzeEma/) · [88 秒证据短片：AI 说已完成，Doctor 报失败（B站 · BV1BMUvzeEus）](https://www.bilibili.com/video/BV1BMUvzeEus/)
+**视频：** [73 秒 v0.4.2 实机闭环（B站 · BV1A2UjzdE5v）](https://www.bilibili.com/video/BV1A2UjzdE5v/) · [完整项目使用指南（B站 · BV1qMUvzeEma）](https://www.bilibili.com/video/BV1qMUvzeEma/) · [88 秒证据短片：AI 说已完成，Doctor 报失败（B站 · BV1BMUvzeEus）](https://www.bilibili.com/video/BV1BMUvzeEus/)
 
 ## 为什么不是通用 Linter 或纯 Diff？
 

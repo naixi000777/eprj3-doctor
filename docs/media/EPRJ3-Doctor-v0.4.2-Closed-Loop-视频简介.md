@@ -1,6 +1,6 @@
 # EPRJ3 Doctor v0.4.2 × 嘉立创EDA扩展 v0.3.5｜离线断言直连 PCB 画布定位
 
-**B站投稿记录（2026-12-19）：** <https://www.bilibili.com/video/BV1A2UjzdE5v/>（BV `BV1A2UjzdE5v`，投稿时上传与 360P/480P/720P/1080P 转码已完成，稿件审核进行中；已挂载赛事话题「嘉立创EDA AI生态热身赛」，见[视频发布记录](发布记录.md)）。
+**B站已公开发布：** <https://www.bilibili.com/video/BV1A2UjzdE5v/>（BV `BV1A2UjzdE5v`，实测 HTTP 200 公开可播；已挂载赛事话题「嘉立创EDA AI生态热身赛」，见[视频发布记录](发布记录.md)）。
 
 > 可直接粘贴到 B站／OSHWHub。成片 **01:13.000**，1920×1080，30 fps，H.264 High + AAC-LC 48 kHz 立体声，普通话纯人声，无背景音乐、音效或第二人声。
 
