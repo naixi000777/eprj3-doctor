@@ -1,5 +1,6 @@
 // FIX-20/21/38 真实浏览器回归：Chromium 加载实际发布 iframe/doctor.html（内联编译产物）。
 // 菜单→iframe：先在 Node 中执行真实 dist/index.js 生成交接报告，再把同一报告注入浏览器存储。
+import { Buffer } from 'node:buffer';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -114,8 +115,14 @@ async function openPanel(browser, cfg, storage) {
 						currentPcb = pendingUuid;
 					return true;
 				},
-				zoomTo: async () => ({}),
-				generateIndicatorMarkers: async () => true,
+				zoomTo: async (x, y, z, tabId) => {
+					calls.push({ op: 'zoomTo', x, y, z, tabId });
+					return {};
+				},
+				generateIndicatorMarkers: async (markers) => {
+					calls.push({ op: 'marker', count: Array.isArray(markers) ? markers.length : 0 });
+					return true;
+				},
 				removeIndicatorMarkers: async () => true,
 			},
 			pcb_PrimitiveComponent: {
@@ -130,9 +137,16 @@ async function openPanel(browser, cfg, storage) {
 				},
 			},
 			pcb_SelectControl: {
-				getAllSelectedPrimitives_PrimitiveId: async () => config.selected || [],
-				doSelectPrimitives: async () => true,
-				clearSelected: async () => true,
+				getAllSelectedPrimitives_PrimitiveId: async () => window.__selectedIds || config.selected || [],
+				doSelectPrimitives: async (ids) => {
+					calls.push({ op: 'select', ids });
+					window.__selectedIds = Array.isArray(ids) ? ids : [ids];
+					return true;
+				},
+				clearSelected: async () => {
+					window.__selectedIds = [];
+					return true;
+				},
 			},
 			sys_Storage: {
 				getExtensionUserConfig: async key => store.get(key),
@@ -290,6 +304,126 @@ try {
 		&& coveredPresent && missingPresent
 		&& cov.includes('MATERIAL') && cov.includes('扩展自有'), { coverage: cov, coveredPresent, missingPresent });
 		check('FIX-38 覆盖披露：正常当前 PCB 仍绿色通过且无脚本错误', state.badgeClass.includes('yes') && state.badgeText === '通过' && pageErrors.length === 0, { badgeClass: state.badgeClass, badgeText: state.badgeText, pageErrors });
+	}
+
+	// 7) 离线 Doctor 报告导入：声明式 regression JSON 导入与位号画布定位。
+	{
+		const context = await browser.newContext();
+		const page = await context.newPage();
+		const pageErrors = [];
+		page.on('pageerror', e => pageErrors.push(String(e)));
+		await page.addInitScript(() => {
+			const calls = [];
+			window.__extCalls = calls;
+			window.__selectedIds = [];
+			const j1 = {
+				getState_PrimitiveId: () => 'j1id',
+				getState_Designator: () => 'J1',
+				getState_Name: () => 'CONN',
+				getState_Manufacturer: () => 'M',
+				getState_ManufacturerId: () => 'MPN1',
+				getState_Supplier: () => 'LCSC',
+				getState_SupplierId: () => 'C1234',
+				getState_Footprint: () => ({ uuid: 'fp1', name: 'HDR' }),
+				getState_X: () => 500,
+				getState_Y: () => 600,
+				getState_Layer: () => 1,
+				getState_AddIntoBom: () => true,
+				getState_Pads: () => [{}, {}],
+				getState_OtherProperty: () => ({ Value: '' }),
+			};
+			window.eda = {
+				dmt_Project: { getCurrentProjectInfo: async () => ({ uuid: 'proj1', friendlyName: '测试', name: 'p' }) },
+				dmt_Board: { getCurrentBoardInfo: async () => ({ name: 'Board1', pcb: { uuid: 'pcb1' }, schematic: { uuid: 'sch1' } }), getAllBoardsInfo: async () => [] },
+				dmt_SelectControl: { getCurrentDocumentInfo: async () => ({ documentType: 3, uuid: 'pcb1', tabId: 'tab-pcb1' }) },
+				dmt_EditorControl: {
+					openDocument: async () => 'tab-pcb1',
+					waitForDocumentReady: async () => true,
+					zoomTo: async (x, y) => {
+						calls.push({ op: 'zoomTo', x, y });
+						return {};
+					},
+					generateIndicatorMarkers: async (m) => {
+						calls.push({ op: 'marker', count: m.length });
+						return true;
+					},
+					removeIndicatorMarkers: async () => true,
+				},
+				pcb_PrimitiveComponent: { getAll: async () => [j1], get: async () => [j1] },
+				pcb_SelectControl: {
+					doSelectPrimitives: async (ids) => {
+						calls.push({ op: 'select', ids });
+						window.__selectedIds = ids;
+						return true;
+					},
+					getAllSelectedPrimitives_PrimitiveId: async () => window.__selectedIds,
+					clearSelected: async () => true,
+				},
+				sys_Storage: { getExtensionUserConfig: async () => undefined, setExtensionUserConfig: async () => true, deleteExtensionUserConfig: async () => true },
+				sys_Message: { showToastMessage: () => {} },
+				sys_Dialog: { showInformationMessage: () => {} },
+				sys_Log: { add: () => {} },
+			};
+		});
+		await page.goto(pathToFileURL(panelArtifact).href, { waitUntil: 'load' });
+		await page.waitForSelector('#importFile', { state: 'attached', timeout: 10000 });
+
+		// 7a) 导入 regression JSON 并点击 J1 定位
+		const regPayload = JSON.stringify({
+			overall_status: 'FAIL',
+			counts: { pass: 1, fail: 1, total: 2 },
+			results: [
+				{ id: 'T001', name: 'J1 位置不变', assert: 'position_unchanged', status: 'FAIL', reason: 'position_out_of_tolerance', target: { designator: 'J1' }, message: 'J1 偏移 1.27 mm' },
+				{ id: 'T002', name: 'U1 位置不变', assert: 'position_unchanged', status: 'PASS', target: { designator: 'U1' }, message: '通过' },
+			],
+		});
+		await page.setInputFiles('#importFile', { name: 'reg.json', mimeType: 'application/json', buffer: Buffer.from(regPayload, 'utf-8') });
+		await page.waitForSelector('#externalSection:not([hidden]) .ext-locate', { timeout: 5000 });
+		const extText = await page.textContent('#externalSection');
+		await page.click('#externalSection .ext-locate');
+		await page.waitForSelector('#locateMsg .oknote', { timeout: 5000 });
+		const callsA = await page.evaluate(() => window.__extCalls);
+		const locTextA = await page.textContent('#locateMsg');
+		check('外部报告导入 regression JSON：展示 FAIL/J1 并成功选中缩放定位', extText.includes('FAIL') && extText.includes('J1')
+		&& callsA.some(c => c.op === 'select' && c.ids[0] === 'j1id')
+		&& callsA.some(c => c.op === 'zoomTo' && c.x === 500 && c.y === 600)
+		&& callsA.some(c => c.op === 'marker' && c.count === 1)
+		&& locTextA.includes('已定位器件 J1'), { extText, callsA, locTextA });
+
+		// 7b) 导入含毫米坐标的 check E008 JSON（无匹配位号走坐标缩放）
+		await page.evaluate(() => {
+			window.__extCalls.length = 0;
+		});
+		const chkPayload = JSON.stringify({
+			summary: { passed: false, error: 1, warning: 0, info: 0 },
+			findings: [
+				{
+					rule_id: 'E008',
+					rule_name: '物理铜连通性',
+					severity: 'error',
+					message: 'MCU_ADC0 分为 2 个连通分量',
+					location: { net_name: 'MCU_ADC0', x_mm: 25.4, y_mm: 12.7 },
+					extra: { components: [{ pads: [{ designator: 'R1', pad_num: '2' }] }, { pads: [{ designator: 'U1', pad_num: '6' }] }] },
+				},
+			],
+		});
+		await page.setInputFiles('#importFile', { name: 'check.json', mimeType: 'application/json', buffer: Buffer.from(chkPayload, 'utf-8') });
+		await page.waitForSelector('#externalSection .ext-locate', { timeout: 5000 });
+		const extTextB = await page.textContent('#externalSection');
+		await page.click('#externalSection .ext-locate');
+		await page.waitForFunction(() => window.__extCalls.some(c => c.op === 'zoomTo'), null, { timeout: 5000 });
+		const callsB = await page.evaluate(() => window.__extCalls);
+		const z = callsB.find(c => c.op === 'zoomTo');
+		check('外部报告导入 E008 check JSON：展示断路分量并按毫米坐标换算定位', extTextB.includes('MCU_ADC0') && extTextB.includes('分量1(R1:2)')
+		&& z && Math.abs(z.x - 1000) < 0.1 && Math.abs(z.y - 500) < 0.1
+		&& callsB.some(c => c.op === 'marker'), { extTextB, callsB });
+
+		// 7c) 导入损坏 JSON 显式报错且不显示通过徽标
+		await page.setInputFiles('#importFile', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{bad', 'utf-8') });
+		await page.waitForSelector('#externalSection .ext-err', { timeout: 5000 });
+		const extErr = await page.textContent('#externalSection');
+		check('外部报告导入损坏 JSON：显式报错且无通过徽标/无脚本错误', extErr.includes('JSON 解析失败') && !extErr.includes('PASS') && pageErrors.length === 0, { extErr, pageErrors });
+		await context.close();
 	}
 }
 finally {

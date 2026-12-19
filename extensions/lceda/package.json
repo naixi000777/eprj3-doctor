@@ -33,7 +33,7 @@
 		"test:browser": "node tests/browser_fix_regression.mjs",
 		"test:mutation": "node tests/mutation_check.mjs",
 		"test": "npm run test:legacy && npm run test:fix && npm run test:browser && npm run test:mutation",
-		"lint:key": "eslint src/index.ts src/panel-entry.ts src/doctor/checks.ts src/doctor/collect.ts src/doctor/types.ts src/doctor/inspect.ts src/doctor/handoff.ts src/doctor/panel.ts build/packaged.ts scripts/build-panel.mjs scripts/prepare-licenses.mjs tests/fix_harness.mjs tests/run_fix_regression.mjs tests/browser_fix_regression.mjs tests/mutation_check.mjs",
+		"lint:key": "eslint src/index.ts src/panel-entry.ts src/doctor/checks.ts src/doctor/collect.ts src/doctor/types.ts src/doctor/inspect.ts src/doctor/handoff.ts src/doctor/panel.ts src/doctor/external_report.ts src/doctor/locate.ts build/packaged.ts scripts/build-panel.mjs scripts/prepare-licenses.mjs tests/fix_harness.mjs tests/run_fix_regression.mjs tests/browser_fix_regression.mjs tests/mutation_check.mjs",
 		"verify": "npm run build && npm test && npm run lint:key"
 	},
 	"devDependencies": {

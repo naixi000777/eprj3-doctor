@@ -79,6 +79,13 @@ details.coverage summary{cursor:pointer;font-weight:600;font-size:12px}
 footer{margin-top:12px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px}
 footer:empty{display:none}
 .note{font-size:12px;color:var(--muted);margin:4px 0}
+.ext-panel{background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.ext-panel .ext-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ext-panel .ext-head b{font-size:13px}
+.ext-panel .ext-item{border-top:1px solid var(--border);padding:8px 0}
+.ext-panel .ext-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.ext-panel .ext-meta{font-size:11px;color:var(--muted);margin-top:3px;word-break:break-all}
+.ext-panel .ext-err{color:var(--error);font-weight:600}
 </style>
 </head>
 <body>
@@ -88,12 +95,15 @@ footer:empty{display:none}
     <span class="badge third">第三方开源 · 非官方</span>
     <span class="badge" id="ver"></span>
     <span class="spacer"></span>
+    <button id="importBtn" title="导入 Python CLI 生成的 check/test/regression JSON 报告，在画布中逐项定位">导入离线报告 (JSON)</button>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
     <button id="themeBtn" title="切换主题">主题</button>
     <button id="clearBtn">清除标记</button>
     <button id="reloadBtn">刷新</button>
   </header>
 
   <div id="locateMsg"></div>
+  <section id="externalSection" class="ext-panel" hidden></section>
   <div class="summary" id="summary"></div>
   <div class="toolbar">
     <div class="modes" id="modes">
@@ -640,6 +650,183 @@ footer:empty{display:none}
     };
   }
 
+  // src/doctor/external_report.ts
+  function finiteNum(v) {
+    return typeof v === "number" && Number.isFinite(v) ? v : void 0;
+  }
+  function nonEmptyStr(v) {
+    if (typeof v !== "string")
+      return void 0;
+    const s = v.trim();
+    return s || void 0;
+  }
+  function compactValue(v) {
+    if (v === void 0 || v === null)
+      return void 0;
+    if (typeof v === "string")
+      return v;
+    if (typeof v === "number" || typeof v === "boolean")
+      return String(v);
+    try {
+      const s = JSON.stringify(v);
+      return s.length > 220 ? `${s.slice(0, 217)}...` : s;
+    } catch {
+      return void 0;
+    }
+  }
+  function parseDesignTestsReport(obj) {
+    const rawResults = obj.results;
+    const items = [];
+    let pass = 0;
+    let fail = 0;
+    let warn = 0;
+    let info = 0;
+    for (const raw of rawResults) {
+      if (!raw || typeof raw !== "object")
+        continue;
+      const r = raw;
+      const statusRaw = String(r.status ?? "INCONCLUSIVE").toUpperCase();
+      const status = ["PASS", "FAIL", "INCONCLUSIVE", "ERROR", "SKIP"].includes(statusRaw) ? statusRaw : "INCONCLUSIVE";
+      if (status === "PASS")
+        pass += 1;
+      else if (status === "FAIL" || status === "ERROR")
+        fail += 1;
+      else if (status === "INCONCLUSIVE")
+        warn += 1;
+      else
+        info += 1;
+      const target = r.target && typeof r.target === "object" ? r.target : {};
+      const location = r.location && typeof r.location === "object" ? r.location : {};
+      const actual = r.actual && typeof r.actual === "object" ? r.actual : {};
+      const designator = nonEmptyStr(target.designator) ?? nonEmptyStr(location.designator) ?? nonEmptyStr(actual.designator);
+      const netName = nonEmptyStr(target.net) ?? nonEmptyStr(location.net_name) ?? nonEmptyStr(location.net) ?? nonEmptyStr(r.net);
+      const xMm = finiteNum(location.x_mm) ?? finiteNum(actual.x_mm);
+      const yMm = finiteNum(location.y_mm) ?? finiteNum(actual.y_mm);
+      const exp = compactValue(r.expected);
+      const act = compactValue(r.actual);
+      const reason = nonEmptyStr(r.reason);
+      const detailParts = [];
+      if (reason)
+        detailParts.push(`\u539F\u56E0: ${reason}`);
+      if (exp !== void 0)
+        detailParts.push(`\u671F\u671B: ${exp}`);
+      if (act !== void 0)
+        detailParts.push(`\u5B9E\u9645: ${act}`);
+      const id = nonEmptyStr(r.id) ?? `T${items.length + 1}`;
+      const assertName = nonEmptyStr(r.assert);
+      items.push({
+        id,
+        title: nonEmptyStr(r.name) ?? assertName ?? id,
+        status,
+        ruleOrAssert: assertName,
+        designator,
+        netName,
+        xMm,
+        yMm,
+        message: nonEmptyStr(r.message) ?? reason ?? `${assertName ?? "\u65AD\u8A00"}\uFF1A${status}`,
+        detail: detailParts.length ? detailParts.join(" \xB7 ") : void 0,
+        suggestion: nonEmptyStr(r.suggestion)
+      });
+    }
+    const rawOverall = String(obj.overall_status ?? "").toUpperCase();
+    const overallStatus = rawOverall === "PASS" ? "PASS" : rawOverall === "FAIL" ? "FAIL" : rawOverall === "ERROR" ? "ERROR" : rawOverall === "INCONCLUSIVE" ? "INCONCLUSIVE" : fail > 0 ? "FAIL" : warn > 0 ? "INCONCLUSIVE" : "PASS";
+    return {
+      kind: "design_tests",
+      kindLabel: "\u58F0\u660E\u5F0F\u9A8C\u6536 / \u56DE\u5F52\u62A5\u544A",
+      overallStatus,
+      summaryText: `\u5171 ${items.length} \u6761 \xB7 PASS ${pass} / FAIL ${fail} / INCONCL. ${warn}`,
+      counts: { pass, fail, warn, info, total: items.length },
+      items
+    };
+  }
+  function parseCheckReport(obj) {
+    const rawFindings = obj.findings;
+    const summary = obj.summary && typeof obj.summary === "object" ? obj.summary : {};
+    const items = [];
+    let fail = 0;
+    let warn = 0;
+    let info = 0;
+    for (const raw of rawFindings) {
+      if (!raw || typeof raw !== "object")
+        continue;
+      const f = raw;
+      const sevRaw = String(f.severity ?? "info").toLowerCase();
+      const status = sevRaw === "error" ? "FAIL" : sevRaw === "warning" ? "warning" : "info";
+      if (status === "FAIL")
+        fail += 1;
+      else if (status === "warning")
+        warn += 1;
+      else
+        info += 1;
+      const loc = f.location && typeof f.location === "object" ? f.location : {};
+      const extra = f.extra && typeof f.extra === "object" ? f.extra : {};
+      const ruleId = nonEmptyStr(f.rule_id) ?? "FINDING";
+      const designator = nonEmptyStr(loc.designator);
+      const netName = nonEmptyStr(loc.net_name);
+      const xMm = finiteNum(loc.x_mm);
+      const yMm = finiteNum(loc.y_mm);
+      let detail;
+      if (ruleId === "E008" && Array.isArray(extra.components)) {
+        const compSummaries = extra.components.map((c, idx) => {
+          if (!c || typeof c !== "object")
+            return `#${idx + 1}`;
+          const co = c;
+          const pads = Array.isArray(co.pads) ? co.pads.map((p) => {
+            if (!p || typeof p !== "object")
+              return "?";
+            const po = p;
+            const des = nonEmptyStr(po.designator) ?? "?";
+            const num = po.pad_num !== void 0 && po.pad_num !== null ? String(po.pad_num) : "?";
+            return `${des}:${num}`;
+          }) : [];
+          return pads.length ? `\u5206\u91CF${idx + 1}(${pads.join(", ")})` : `\u5206\u91CF${idx + 1}(\u5B64\u7ACB\u94DC)`;
+        });
+        detail = `\u65AD\u8DEF ${extra.components.length} \u4E2A\u8FDE\u901A\u5206\u91CF\uFF1A${compSummaries.join(" | ")}`;
+      } else if (nonEmptyStr(loc.file)) {
+        detail = `${loc.file}${loc.line !== void 0 ? `:${loc.line}` : ""}`;
+      }
+      items.push({
+        id: `${ruleId}-${items.length + 1}`,
+        title: nonEmptyStr(f.rule_name) ?? ruleId,
+        status,
+        ruleOrAssert: ruleId,
+        designator,
+        netName,
+        xMm,
+        yMm,
+        message: nonEmptyStr(f.message) ?? `${ruleId} finding`,
+        detail,
+        suggestion: nonEmptyStr(f.suggestion)
+      });
+    }
+    const passedFlag = summary.passed === true;
+    const overallStatus = fail > 0 ? "FAIL" : passedFlag ? "PASS" : warn > 0 ? "INCONCLUSIVE" : "PASS";
+    return {
+      kind: "check",
+      kindLabel: "\u79BB\u7EBF\u4F53\u68C0\u62A5\u544A (check)",
+      overallStatus,
+      summaryText: `\u5171 ${items.length} \u6761 \xB7 \u9519\u8BEF ${fail} / \u8B66\u544A ${warn} / \u63D0\u793A ${info}`,
+      counts: { pass: passedFlag && items.length === 0 ? 1 : 0, fail, warn, info, total: items.length },
+      items
+    };
+  }
+  function parseExternalDoctorReport(rawText) {
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (e) {
+      return { ok: false, error: `JSON \u89E3\u6790\u5931\u8D25\uFF1A${e instanceof Error ? e.message : String(e)}` };
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return { ok: false, error: "\u62A5\u544A\u6839\u8282\u70B9\u5FC5\u987B\u662F JSON \u5BF9\u8C61\u3002" };
+    const obj = parsed;
+    if (Array.isArray(obj.results) && ("overall_status" in obj || "counts" in obj))
+      return { ok: true, view: parseDesignTestsReport(obj) };
+    if (Array.isArray(obj.findings) && obj.summary && typeof obj.summary === "object")
+      return { ok: true, view: parseCheckReport(obj) };
+    return { ok: false, error: "\u672A\u8BC6\u522B\u7684\u62A5\u544A\u683C\u5F0F\uFF1A\u9700\u8981\u5305\u542B results + overall_status/counts\uFF08test/regression\uFF09\u6216 findings + summary\uFF08check\uFF09\u3002" };
+  }
+
   // src/doctor/handoff.ts
   var REPORT_HANDOFF_KEY = "eprj3Doctor.pendingReport";
   var REPORT_HANDOFF_SCHEMA = "eprj3-doctor.panel-handoff/v1";
@@ -959,7 +1146,8 @@ footer:empty{display:none}
       let doc = await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(() => void 0);
       if (t.pcbUuid && doc?.uuid !== t.pcbUuid) {
         const tab = await eda.dmt_EditorControl.openDocument(t.pcbUuid).catch(() => void 0);
-        if (!tab) return { ok: false, reason: "open_board_failed", actualPcbUuid: doc?.uuid };
+        if (!tab)
+          return { ok: false, reason: "open_board_failed", actualPcbUuid: doc?.uuid };
         await eda.dmt_EditorControl.waitForDocumentReady(tab).catch(() => false);
         doc = await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(() => void 0);
         if (doc?.uuid !== t.pcbUuid) {
@@ -968,14 +1156,16 @@ footer:empty{display:none}
       }
       const got = await eda.pcb_PrimitiveComponent.get([t.primitiveId]).catch(() => void 0);
       const comp = Array.isArray(got) ? got[0] : got;
-      if (!comp) return { ok: false, reason: "object_not_found", actualPcbUuid: doc?.uuid };
+      if (!comp)
+        return { ok: false, reason: "object_not_found", actualPcbUuid: doc?.uuid };
       const actualDesignator = String(comp.getState_Designator() ?? "").trim();
       if ((t.designator ?? "") !== actualDesignator) {
         return { ok: false, reason: "identity_mismatch", actualPcbUuid: doc?.uuid, actualDesignator };
       }
       const selOk = await eda.pcb_SelectControl.doSelectPrimitives([t.primitiveId]);
       const selectedIds = await eda.pcb_SelectControl.getAllSelectedPrimitives_PrimitiveId().catch(() => []);
-      if (!selOk || !selectedIds?.includes(t.primitiveId)) return { ok: false, reason: "select_failed", actualPcbUuid: doc?.uuid, actualDesignator, selectedIds };
+      if (!selOk || !selectedIds?.includes(t.primitiveId))
+        return { ok: false, reason: "select_failed", actualPcbUuid: doc?.uuid, actualDesignator, selectedIds };
       await eda.dmt_EditorControl.zoomTo(t.x, t.y, 300, doc?.tabId ?? t.tabId);
       await eda.dmt_EditorControl.generateIndicatorMarkers(
         [{ type: "circle", x: t.x, y: t.y, r: 60 }],
@@ -996,6 +1186,60 @@ footer:empty{display:none}
     } catch {
     }
   }
+  async function locateExternalTarget(t) {
+    try {
+      const doc = await eda.dmt_SelectControl.getCurrentDocumentInfo().catch(() => void 0);
+      if (!doc || doc.documentType !== 3)
+        return { ok: false, reason: "no_pcb" };
+      const tabId = doc.tabId ?? t.tabId;
+      const des = typeof t.designator === "string" ? t.designator.trim() : "";
+      if (des) {
+        const all = await eda.pcb_PrimitiveComponent.getAll().catch(() => void 0);
+        if (Array.isArray(all)) {
+          const matches = all.filter((c) => String(c.getState_Designator() ?? "").trim() === des);
+          if (matches.length > 1)
+            return { ok: false, reason: "ambiguous_designator", actualPcbUuid: doc.uuid };
+          if (matches.length === 1) {
+            const comp = matches[0];
+            const primitiveId = String(comp.getState_PrimitiveId() ?? "");
+            const x = Number(comp.getState_X());
+            const y = Number(comp.getState_Y());
+            if (primitiveId && Number.isFinite(x) && Number.isFinite(y)) {
+              const selOk = await eda.pcb_SelectControl.doSelectPrimitives([primitiveId]);
+              const selectedIds = await eda.pcb_SelectControl.getAllSelectedPrimitives_PrimitiveId().catch(() => []);
+              if (!selOk || !selectedIds?.includes(primitiveId))
+                return { ok: false, reason: "locate_failed", actualPcbUuid: doc.uuid, actualDesignator: des };
+              await eda.dmt_EditorControl.zoomTo(x, y, 300, tabId);
+              await eda.dmt_EditorControl.generateIndicatorMarkers(
+                [{ type: "circle", x, y, r: 60 }],
+                { r: 255, g: 80, b: 80, alpha: 1 },
+                3,
+                false,
+                tabId
+              );
+              return { ok: true, mode: "component", actualPcbUuid: doc.uuid, actualDesignator: des, xMil: x, yMil: y };
+            }
+          }
+        }
+      }
+      if (typeof t.xMm === "number" && Number.isFinite(t.xMm) && typeof t.yMm === "number" && Number.isFinite(t.yMm)) {
+        const xMil = t.xMm / 0.0254;
+        const yMil = t.yMm / 0.0254;
+        await eda.dmt_EditorControl.zoomTo(xMil, yMil, 300, tabId);
+        await eda.dmt_EditorControl.generateIndicatorMarkers(
+          [{ type: "circle", x: xMil, y: yMil, r: 60 }],
+          { r: 255, g: 80, b: 80, alpha: 1 },
+          3,
+          false,
+          tabId
+        );
+        return { ok: true, mode: "coordinate", actualPcbUuid: doc.uuid, xMil, yMil };
+      }
+      return { ok: false, reason: "target_not_found", actualPcbUuid: doc.uuid };
+    } catch {
+      return { ok: false, reason: "locate_failed" };
+    }
+  }
 
   // src/panel-entry.ts
   var VERSION2 = extension_default.version;
@@ -1004,6 +1248,9 @@ footer:empty{display:none}
   var filter = "all";
   var query = "";
   var fatalMsg = "";
+  var externalView = null;
+  var externalError = "";
+  var externalFileName = "";
   var crossBoardBlocked = /* @__PURE__ */ new Set();
   function esc(s) {
     if (s === void 0 || s === null || s === "")
@@ -1150,7 +1397,101 @@ footer:empty{display:none}
       });
     });
   }
+  function extChipClass(status) {
+    if (status === "FAIL" || status === "ERROR")
+      return "error";
+    if (status === "warning" || status === "INCONCLUSIVE")
+      return "warning";
+    return "info";
+  }
+  function renderExternal() {
+    const box = el("externalSection");
+    if (!externalView && !externalError) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    if (externalError) {
+      box.innerHTML = `<div class="ext-head"><b>\u79BB\u7EBF\u62A5\u544A\u5BFC\u5165\u5931\u8D25</b><span class="spacer"></span><button id="extCloseBtn">\u5173\u95ED</button></div><div class="ext-err">${esc(externalError)}</div>`;
+      el("extCloseBtn").addEventListener("click", () => {
+        externalView = null;
+        externalError = "";
+        externalFileName = "";
+        renderExternal();
+      });
+      return;
+    }
+    const v = externalView;
+    const badgeClass = v.overallStatus === "PASS" ? "yes" : v.overallStatus === "FAIL" || v.overallStatus === "ERROR" ? "no" : "warn";
+    const itemsHtml = v.items.length ? v.items.map((item) => {
+      const canLocate = Boolean(item.designator || item.xMm !== void 0 && item.yMm !== void 0);
+      const desAttr = item.designator ? esc(item.designator) : "";
+      const xAttr = item.xMm !== void 0 ? String(item.xMm) : "";
+      const yAttr = item.yMm !== void 0 ? String(item.yMm) : "";
+      const locBtn = canLocate ? `<button class="ext-locate" data-ext-des="${desAttr}" data-ext-x="${xAttr}" data-ext-y="${yAttr}">\u753B\u5E03\u5B9A\u4F4D</button>` : "";
+      const targetTag = item.designator ? `<span class="boardtag">[${esc(item.designator)}]</span>` : item.netName ? `<span class="boardtag">[${esc(item.netName)}]</span>` : "";
+      const chipStyle = item.status === "PASS" ? "background:rgba(22,163,74,.15);color:var(--ok)" : "";
+      return `<div class="ext-item"><div class="ext-row"><span class="chip ${extChipClass(item.status)}" style="${chipStyle}">${esc(item.status)}</span><b>${esc(item.id)}</b>${targetTag}<span class="msg">${esc(item.message)}</span>${locBtn}</div>${item.detail ? `<div class="ext-meta">${esc(item.detail)}</div>` : ""}${item.suggestion ? `<div class="ext-meta">\u5EFA\u8BAE\uFF1A${esc(item.suggestion)}</div>` : ""}</div>`;
+    }).join("") : '<div class="note">\u8BE5\u62A5\u544A\u672A\u5305\u542B\u4EFB\u4F55\u53D1\u73B0\u9879\u6216\u65AD\u8A00\u6761\u76EE\u3002</div>';
+    box.innerHTML = `<div class="ext-head"><b>${esc(v.kindLabel)}</b><span class="badge">${esc(externalFileName || "\u672C\u5730 JSON")}</span><span class="pass ${badgeClass}">${esc(v.overallStatus)}</span><span class="note">${esc(v.summaryText)}</span><span class="spacer"></span><button id="extCloseBtn">\u5173\u95ED\u5BFC\u5165\u89C6\u56FE</button></div>${itemsHtml}`;
+    el("extCloseBtn").addEventListener("click", () => {
+      externalView = null;
+      externalError = "";
+      externalFileName = "";
+      renderExternal();
+    });
+    box.querySelectorAll(".ext-locate").forEach((node) => {
+      node.addEventListener("click", () => {
+        const des = node.getAttribute("data-ext-des") || void 0;
+        const rawX = node.getAttribute("data-ext-x") || "";
+        const rawY = node.getAttribute("data-ext-y") || "";
+        const xMm = rawX !== "" ? Number(rawX) : void 0;
+        const yMm = rawY !== "" ? Number(rawY) : void 0;
+        void locateExternalTarget({ designator: des, xMm, yMm, tabId: report?.document?.tabId }).then((r) => {
+          if (!r.ok) {
+            const reasonMap = {
+              no_pcb: "\u5F53\u524D\u672A\u6253\u5F00 PCB \u6587\u6863\uFF0C\u8BF7\u5148\u5207\u5230 PCB \u753B\u5E03\u540E\u518D\u5B9A\u4F4D\u3002",
+              ambiguous_designator: `\u5F53\u524D\u677F\u5B58\u5728\u591A\u4E2A\u540C\u540D\u4F4D\u53F7 ${des ?? ""}\uFF0C\u5DF2\u62D2\u7EDD\u76F2\u9009\u3002`,
+              target_not_found: "\u5F53\u524D\u677F\u672A\u627E\u5230\u5339\u914D\u7684\u4F4D\u53F7\u6216\u6709\u6548\u5750\u6807\u3002"
+            };
+            el("locateMsg").innerHTML = `<div class="note errnote">\u26A0 ${esc(reasonMap[r.reason ?? ""] ?? "\u753B\u5E03\u5B9A\u4F4D\u5931\u8D25\u3002")}</div>`;
+            return;
+          }
+          const desc = r.mode === "component" ? `\u5DF2\u5B9A\u4F4D\u5668\u4EF6 ${esc(r.actualDesignator)}\uFF08\u677F ${esc(r.actualPcbUuid)}\uFF09` : `\u5DF2\u7F29\u653E\u81F3\u5750\u6807 (${Math.round(r.xMil ?? 0)}, ${Math.round(r.yMil ?? 0)}) mil\uFF08\u677F ${esc(r.actualPcbUuid)}\uFF09`;
+          el("locateMsg").innerHTML = `<div class="note oknote">${desc}</div>`;
+        });
+      });
+    });
+  }
   function bind() {
+    el("importBtn").addEventListener("click", () => {
+      el("importFile").click();
+    });
+    el("importFile").addEventListener("change", (e) => {
+      const input = e.target;
+      const file = input.files?.[0];
+      if (!file)
+        return;
+      externalFileName = file.name;
+      void file.text().then((raw) => {
+        const res = parseExternalDoctorReport(raw);
+        if (!res.ok) {
+          externalView = null;
+          externalError = res.error;
+        } else {
+          externalError = "";
+          externalView = res.view;
+        }
+        renderExternal();
+      }).catch((err) => {
+        externalView = null;
+        externalError = `\u8BFB\u53D6\u6587\u4EF6\u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}`;
+        renderExternal();
+      }).finally(() => {
+        input.value = "";
+      });
+    });
     el("search").addEventListener("input", (e) => {
       query = e.target.value.trim();
       renderList();

@@ -79,6 +79,13 @@ details.coverage summary{cursor:pointer;font-weight:600;font-size:12px}
 footer{margin-top:12px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px}
 footer:empty{display:none}
 .note{font-size:12px;color:var(--muted);margin:4px 0}
+.ext-panel{background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.ext-panel .ext-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ext-panel .ext-head b{font-size:13px}
+.ext-panel .ext-item{border-top:1px solid var(--border);padding:8px 0}
+.ext-panel .ext-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.ext-panel .ext-meta{font-size:11px;color:var(--muted);margin-top:3px;word-break:break-all}
+.ext-panel .ext-err{color:var(--error);font-weight:600}
 </style>
 </head>
 <body>
@@ -88,12 +95,15 @@ footer:empty{display:none}
     <span class="badge third">第三方开源 · 非官方</span>
     <span class="badge" id="ver"></span>
     <span class="spacer"></span>
+    <button id="importBtn" title="导入 Python CLI 生成的 check/test/regression JSON 报告，在画布中逐项定位">导入离线报告 (JSON)</button>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
     <button id="themeBtn" title="切换主题">主题</button>
     <button id="clearBtn">清除标记</button>
     <button id="reloadBtn">刷新</button>
   </header>
 
   <div id="locateMsg"></div>
+  <section id="externalSection" class="ext-panel" hidden></section>
   <div class="summary" id="summary"></div>
   <div class="toolbar">
     <div class="modes" id="modes">

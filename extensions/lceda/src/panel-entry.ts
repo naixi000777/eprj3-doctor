@@ -5,12 +5,14 @@
  * P0-2：定位绑定工程+PCB+器件身份并回读核验；不可靠跨板禁用非当前板定位并提示。
  * P1：覆盖范围按实际模式生成。
  */
+import type { ExternalReportView } from './doctor/external_report';
 import type { CheckMode, CheckReport, Finding } from './doctor/types';
 import extensionConfig from '../extension.json' with { type: 'json' };
 import { EXTENSION_RULE_IDS, PYTHON_RULE_IDS, PYTHON_RULES_COVERED, RULES_NOT_RUN } from './doctor/checks';
+import { parseExternalDoctorReport } from './doctor/external_report';
 import { takeReportHandoff } from './doctor/handoff';
 import { inspectMode } from './doctor/inspect';
-import { clearLocate, locateComponent } from './doctor/locate';
+import { clearLocate, locateComponent, locateExternalTarget } from './doctor/locate';
 
 const VERSION = extensionConfig.version;
 let mode: CheckMode = 'pcb';
@@ -18,6 +20,9 @@ let report: CheckReport | null = null;
 let filter = 'all';
 let query = '';
 let fatalMsg = '';
+let externalView: ExternalReportView | null = null;
+let externalError = '';
+let externalFileName = '';
 const crossBoardBlocked = new Set<string>();
 
 function esc(s: unknown): string {
@@ -193,7 +198,112 @@ function bindLocate(): void {
 	});
 }
 
+function extChipClass(status: string): string {
+	if (status === 'FAIL' || status === 'ERROR')
+		return 'error';
+	if (status === 'warning' || status === 'INCONCLUSIVE')
+		return 'warning';
+	return 'info';
+}
+
+function renderExternal(): void {
+	const box = el('externalSection');
+	if (!externalView && !externalError) {
+		box.hidden = true;
+		box.innerHTML = '';
+		return;
+	}
+	box.hidden = false;
+	if (externalError) {
+		box.innerHTML = `<div class="ext-head"><b>离线报告导入失败</b><span class="spacer"></span><button id="extCloseBtn">关闭</button></div><div class="ext-err">${esc(externalError)}</div>`;
+		el('extCloseBtn').addEventListener('click', () => {
+			externalView = null;
+			externalError = '';
+			externalFileName = '';
+			renderExternal();
+		});
+		return;
+	}
+	const v = externalView as ExternalReportView;
+	const badgeClass = v.overallStatus === 'PASS' ? 'yes' : (v.overallStatus === 'FAIL' || v.overallStatus === 'ERROR' ? 'no' : 'warn');
+	const itemsHtml = v.items.length
+		? v.items.map((item) => {
+				const canLocate = Boolean(item.designator || (item.xMm !== undefined && item.yMm !== undefined));
+				const desAttr = item.designator ? esc(item.designator) : '';
+				const xAttr = item.xMm !== undefined ? String(item.xMm) : '';
+				const yAttr = item.yMm !== undefined ? String(item.yMm) : '';
+				const locBtn = canLocate
+					? `<button class="ext-locate" data-ext-des="${desAttr}" data-ext-x="${xAttr}" data-ext-y="${yAttr}">画布定位</button>`
+					: '';
+				const targetTag = item.designator ? `<span class="boardtag">[${esc(item.designator)}]</span>` : (item.netName ? `<span class="boardtag">[${esc(item.netName)}]</span>` : '');
+				const chipStyle = item.status === 'PASS' ? 'background:rgba(22,163,74,.15);color:var(--ok)' : '';
+				return `<div class="ext-item"><div class="ext-row"><span class="chip ${extChipClass(item.status)}" style="${chipStyle}">${esc(item.status)}</span><b>${esc(item.id)}</b>${targetTag}<span class="msg">${esc(item.message)}</span>${locBtn}</div>`
+					+ `${item.detail ? `<div class="ext-meta">${esc(item.detail)}</div>` : ''}`
+					+ `${item.suggestion ? `<div class="ext-meta">建议：${esc(item.suggestion)}</div>` : ''}</div>`;
+			}).join('')
+		: '<div class="note">该报告未包含任何发现项或断言条目。</div>';
+	box.innerHTML = `<div class="ext-head"><b>${esc(v.kindLabel)}</b><span class="badge">${esc(externalFileName || '本地 JSON')}</span><span class="pass ${badgeClass}">${esc(v.overallStatus)}</span><span class="note">${esc(v.summaryText)}</span><span class="spacer"></span><button id="extCloseBtn">关闭导入视图</button></div>${itemsHtml}`;
+	el('extCloseBtn').addEventListener('click', () => {
+		externalView = null;
+		externalError = '';
+		externalFileName = '';
+		renderExternal();
+	});
+	box.querySelectorAll('.ext-locate').forEach((node) => {
+		node.addEventListener('click', () => {
+			const des = node.getAttribute('data-ext-des') || undefined;
+			const rawX = node.getAttribute('data-ext-x') || '';
+			const rawY = node.getAttribute('data-ext-y') || '';
+			const xMm = rawX !== '' ? Number(rawX) : undefined;
+			const yMm = rawY !== '' ? Number(rawY) : undefined;
+			void locateExternalTarget({ designator: des, xMm, yMm, tabId: report?.document?.tabId }).then((r) => {
+				if (!r.ok) {
+					const reasonMap: Record<string, string> = {
+						no_pcb: '当前未打开 PCB 文档，请先切到 PCB 画布后再定位。',
+						ambiguous_designator: `当前板存在多个同名位号 ${des ?? ''}，已拒绝盲选。`,
+						target_not_found: '当前板未找到匹配的位号或有效坐标。',
+					};
+					el('locateMsg').innerHTML = `<div class="note errnote">⚠ ${esc(reasonMap[r.reason ?? ''] ?? '画布定位失败。')}</div>`;
+					return;
+				}
+				const desc = r.mode === 'component'
+					? `已定位器件 ${esc(r.actualDesignator)}（板 ${esc(r.actualPcbUuid)}）`
+					: `已缩放至坐标 (${Math.round(r.xMil ?? 0)}, ${Math.round(r.yMil ?? 0)}) mil（板 ${esc(r.actualPcbUuid)}）`;
+				el('locateMsg').innerHTML = `<div class="note oknote">${desc}</div>`;
+			});
+		});
+	});
+}
+
 function bind(): void {
+	el('importBtn').addEventListener('click', () => {
+		(el('importFile') as HTMLInputElement).click();
+	});
+	el('importFile').addEventListener('change', (e) => {
+		const input = e.target as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file)
+			return;
+		externalFileName = file.name;
+		void file.text().then((raw) => {
+			const res = parseExternalDoctorReport(raw);
+			if (!res.ok) {
+				externalView = null;
+				externalError = res.error;
+			}
+			else {
+				externalError = '';
+				externalView = res.view;
+			}
+			renderExternal();
+		}).catch((err) => {
+			externalView = null;
+			externalError = `读取文件失败：${err instanceof Error ? err.message : String(err)}`;
+			renderExternal();
+		}).finally(() => {
+			input.value = '';
+		});
+	});
 	el('search').addEventListener('input', (e) => {
 		query = (e.target as HTMLInputElement).value.trim();
 		renderList();
