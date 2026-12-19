@@ -54,7 +54,7 @@ class AcceptanceReviewTableTests(unittest.TestCase):
         requirements = {
             "G01": ("python scripts/demo_declarative.py", "PASS 5/5 exit0", "1 PASS / 4 FAIL"),
             "G02": ("dup-refdes", "typec-breath-led", "gate-main.json", "exit1", "exit0"),
-            "G03": ("tests.test_physical_connectivity", "Ran 31 tests", "3 轮 3 断路", "3 轮 9 断路", "oracle 9/9"),
+            "G03": ("tests.test_physical_connectivity", "Ran 35 tests", "3 轮 3 断路", "3 轮 9 断路", "oracle 9/9"),
             "G04": ("tests.test_official_cli_loop_evidence", "Ran 6 tests", "20,559 B", "7,013 B", "7,805 B"),
             "G05": ("tests.test_ai_redesign_benchmark", "Ran 13 tests", "4/6", "8/10", "0/20"),
             "G06": ("run_compat.py evaluate", "core_pass=True", "core_compatibility_pass=7", "5/5 PASS"),

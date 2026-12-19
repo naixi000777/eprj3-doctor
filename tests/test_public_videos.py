@@ -19,13 +19,15 @@ def _read(rel: str) -> str:
 class PublicVideoRecordTests(unittest.TestCase):
     def test_readme_exposes_both_public_videos_in_its_fourth_block(self) -> None:
         root = _read("README.md")
-        above = root.split("## MCP 启动", 1)[0]
-        video_block = above.strip().split("\n\n")[-1]
+        above = root.split("## 为什么不是通用 Linter 或纯 Diff？", 1)[0]
+        video_lines = [ln for ln in above.splitlines() if ln.startswith("**视频：**")]
+        self.assertEqual(len(video_lines), 1)
+        video_block = video_lines[0]
         self.assertIn(GUIDE_URL, video_block)
         self.assertIn(EVIDENCE_URL, video_block)
         self.assertIn(GUIDE_ID, video_block)
         self.assertIn(EVIDENCE_ID, video_block)
-        self.assertEqual(sum(line.count("](https://www.bilibili.com/video/") for line in video_block.splitlines()), 2)
+        self.assertEqual(video_block.count("](https://www.bilibili.com/video/"), 2)
         # Official submission rule: the exact contest topic stays literally in root README.md.
         self.assertEqual(root.rstrip().splitlines()[-1], "#" + TOPIC)
         # Detailed project guide moved under docs and still records the submitted event topic.
