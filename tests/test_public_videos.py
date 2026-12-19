@@ -7,8 +7,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 GUIDE_ID = "BV1qMUvzeEma"
 EVIDENCE_ID = "BV1BMUvzeEus"
+CLOSED_LOOP_ID = "BV1A2UjzdE5v"
 GUIDE_URL = f"https://www.bilibili.com/video/{GUIDE_ID}/"
 EVIDENCE_URL = f"https://www.bilibili.com/video/{EVIDENCE_ID}/"
+CLOSED_LOOP_URL = f"https://www.bilibili.com/video/{CLOSED_LOOP_ID}/"
 TOPIC = "嘉立创EDA AI生态热身赛"
 
 
@@ -25,9 +27,11 @@ class PublicVideoRecordTests(unittest.TestCase):
         video_block = video_lines[0]
         self.assertIn(GUIDE_URL, video_block)
         self.assertIn(EVIDENCE_URL, video_block)
+        self.assertIn(CLOSED_LOOP_URL, video_block)
         self.assertIn(GUIDE_ID, video_block)
         self.assertIn(EVIDENCE_ID, video_block)
-        self.assertEqual(video_block.count("](https://www.bilibili.com/video/"), 2)
+        self.assertIn(CLOSED_LOOP_ID, video_block)
+        self.assertEqual(video_block.count("](https://www.bilibili.com/video/"), 3)
         # Official submission rule: the exact contest topic stays literally in root README.md.
         self.assertEqual(root.rstrip().splitlines()[-1], "#" + TOPIC)
         # Detailed project guide moved under docs and still records the submitted event topic.
@@ -38,10 +42,11 @@ class PublicVideoRecordTests(unittest.TestCase):
 
     def test_publication_ledger_binds_each_bv_to_its_repo_master(self) -> None:
         record = _read("docs/media/发布记录.md")
-        for phrase in (GUIDE_URL, EVIDENCE_URL, GUIDE_ID, EVIDENCE_ID, TOPIC, "HTTP 200"):
+        for phrase in (GUIDE_URL, EVIDENCE_URL, CLOSED_LOOP_URL, GUIDE_ID, EVIDENCE_ID, CLOSED_LOOP_ID, TOPIC, "HTTP 200"):
             self.assertIn(phrase, record)
         self.assertIn(f"[EPRJ3-Doctor-Usage-Guide.mp4](EPRJ3-Doctor-Usage-Guide.mp4)", record)
         self.assertIn(f"[EPRJ3-Doctor-Evidence-kimi-r05.mp4](EPRJ3-Doctor-Evidence-kimi-r05.mp4)", record)
+        self.assertIn(f"[EPRJ3-Doctor-v0.4.2-Closed-Loop.mp4](EPRJ3-Doctor-v0.4.2-Closed-Loop.mp4)", record)
         # Tracking parameters supplied by the mobile share sheet stay out of canonical records.
         self.assertNotIn("share_source", record)
         self.assertNotIn("vd_source", record)
@@ -52,6 +57,8 @@ class PublicVideoRecordTests(unittest.TestCase):
             ("docs/media/EPRJ3-Doctor-Evidence-kimi-r05-视频简介.md", EVIDENCE_URL, EVIDENCE_ID),
             ("docs/media/制作报告.md", GUIDE_URL, GUIDE_ID),
             ("docs/media/EPRJ3-Doctor-Evidence-kimi-r05-制作报告.md", EVIDENCE_URL, EVIDENCE_ID),
+            ("docs/media/EPRJ3-Doctor-v0.4.2-Closed-Loop-视频简介.md", CLOSED_LOOP_URL, CLOSED_LOOP_ID),
+            ("docs/media/EPRJ3-Doctor-v0.4.2-Closed-Loop-制作报告.md", CLOSED_LOOP_URL, CLOSED_LOOP_ID),
         )
         for rel, url, bv in pairs:
             with self.subTest(doc=rel):
