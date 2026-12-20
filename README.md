@@ -66,7 +66,7 @@ eprj3-doctor demo
 
 ## 诚实边界与开源合规
 
-- **版本与规则边界**：主产品 `v0.4.1` 与独立扩展 `v0.3.4` 均为 GitHub unsigned prerelease（未签名预发行）；核心引擎离线、只读、零第三方依赖，不替代官方完整 DRC/DFM 或制造签核，详情见 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)。
+- **版本与规则边界**：主产品 `v0.4.2` 与独立扩展 `v0.3.5` 均为 GitHub unsigned prerelease（未签名预发行）；核心引擎离线、只读、零第三方依赖，不替代官方完整 DRC/DFM 或制造签核，详情见 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)。
 - **当前树与新发行物来源门禁**：`scripts/verify_provenance.py --all-tree` 实测 `unresolved=0 / violations=0 / PASS`（12 个明确 MIT 样例根 + 5 个原创根；扩展包内嵌 Apache-2.0 全文）。
 - **旧历史归档披露**：早期 `v0.2.0`/`v0.2.1`/`rc3` 历史标签、附件与 Git 历史未撤回或重写，相关历史许可风险未宣称已清偿；完整来源台账见 [docs/legal/THIRD_PARTY_PROVENANCE.md](docs/legal/THIRD_PARTY_PROVENANCE.md)、[docs/legal/THIRD_PARTY_LICENSES.md](docs/legal/THIRD_PARTY_LICENSES.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - **社区试用与反馈**：欢迎拿脱敏 `.eprj3` 副本实测并提交 [声明式验收反馈](https://github.com/naixi000777/eprj3-doctor/issues/new?template=acceptance_feedback.yml) · [规则/断言差异](https://github.com/naixi000777/eprj3-doctor/issues/new?template=rule_feedback.yml) · [开源工程兼容申请](https://github.com/naixi000777/eprj3-doctor/issues/new?template=compat_test.yml)。详细历史说明与制作报告见 [docs/README_DETAILS.md](docs/README_DETAILS.md)。
