@@ -1,6 +1,10 @@
 # 更新日志
 
-> **当前扩展包为 v0.3.5（GitHub unsigned Pre-release，随主产品 v0.4.2 发行）。** 本版新增「导入离线 Doctor JSON 报告 + 画布一键定位」桥接、适配真实 `eprj3-doctor.design-test-result/v1` 报告字段、校准 V4.1.123 定位缩放视野（`scaleRatio=20`），并在本机嘉立创EDA专业版 V4.1.123 完成实机导入、报告解析、器件选中定位与坐标缩放定位核验。见[扩展 v0.3.5 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)。历史 v0.3.4/v0.3.3 证据保留不动。
+> **当前扩展包为 v0.3.6（随主产品 v0.4.2 发行）。** 本版在 v0.3.5 基础上补充了面向嘉立创EDA扩展广场的 `README.md` 功能演示动图（`./images/demo-flow.gif`）与实机截图（`./images/demo-*.png`），并完善了核心能力与使用步骤说明。
+
+## 0.3.6 (2026-12-21)
+- **扩展广场 README 演示素材**：在 `extensions/lceda/images/` 新增 `demo-flow.gif`（3 步闭环演示动图）与 `demo-import-regression.png`、`demo-locate-j1.png`、`demo-locate-coord.png`（基于 V4.1.123 实机脱敏截图），并在 `README.md` 顶部补充功能演示与使用步骤。
+- **版本同步**：同步 `extension.json`、`package.json`、`package-lock.json` 与契约测试至 `0.3.6`，运行时功能与 v0.3.5 一致。
 
 ## 0.3.5（离线报告画布定位桥接 + 实机缩放视野校准）
 - **离线 Doctor JSON 报告导入**：面板右上角新增「导入离线报告 (JSON)」，支持直接读取 `eprj3-doctor check/test/regression -f json` 生成的本地 JSON 报告（纯视图操作，不修改工程设计）。

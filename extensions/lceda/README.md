@@ -3,9 +3,28 @@
 > 第三方开源工具（MIT），**不是嘉立创官方产品**。
 > #嘉立创EDA AI生态热身赛 · 工具生态赛道
 
+## 功能演示
+
+![EPRJ3 Doctor 扩展功能演示动图](./images/demo-flow.gif)
+
+### 1. 导入离线 Doctor JSON 报告，识别 E008 回归与告警
+![导入离线报告识别回归](./images/demo-import-regression.png)
+
+### 2. 点击问题项，一键缩放并选中 PCB 目标器件
+![点击问题项定位器件 J1](./images/demo-locate-j1.png)
+
+### 3. 坐标定位与状态回读确认
+![坐标定位与状态回读](./images/demo-locate-coord.png)
+
+## 核心能力与使用步骤
+
+1. **工程体检（只读）**：在面板中点击「开始体检」，读取当前打开工程的器件与属性，执行确定性轻量检查（物料身份一致性、制造商型号空白、容值/阻值/感值量纲等）。
+2. **导入离线报告**：点击「导入离线报告 (JSON)」，直接加载由 Python CLI（`eprj3-doctor check/test/regression -f json`）生成的 `eprj3-doctor.design-test-result/v1` 报告。
+3. **画布一键定位**：点击报告或体检结果中的任意问题项，自动缩放至目标器件（如 `J1`）或坐标位置并绘制红圈指示标记，支持一键清除标记；所有操作均为纯视图操作，不修改工程设计。
+
 ## 当前发布与版本记录
 
-- **当前扩展包：v0.3.5（GitHub unsigned Pre-release，随主产品 v0.4.2 发行）**。`package.json`、`extension.json`、`package-lock.json` 根版本均为 **0.3.5**。在保留 M9/C10 修复与编辑器内轻量只读检查基础上，新增 **「导入离线报告 (JSON)」+ 画布双路径定位桥接**（支持 `check`/`test`/`regression` JSON，适配真实 `design-test-result/v1` 字符串 `target` 与中文 `name`，并校准 V4.1.123 `zoomTo` 缩放视野）。实机证据与附件哈希见[扩展 v0.3.5 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)。
+- **当前扩展包：v0.3.6（随主产品 v0.4.2 发行）**。`package.json`、`extension.json`、`package-lock.json` 根版本均为 **0.3.6**。在 v0.3.5「导入离线报告 (JSON)」+ 画布双路径定位桥接与 V4.1.123 缩放视野校准基础上，补充扩展广场 `README.md` 功能演示动图与实机截图。实机证据与附件哈希见[扩展 v0.3.5 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)。
 - **历史 v0.3.4 附件**：随主产品 v0.4.0 重打包（保留 v0.3.3 运行时），证据见[扩展 v0.3.4 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.4/README.md)。
 - **v0.3.3 历史附件**：发行入口 [`lceda-v0.3.3`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3)（Release id `486935481`，annotated tag 对象 `8d21e9e9…` → 发布源 `a3ae0494…`）。附件 `eprj3-doctor_v0.3.3.eext`：70,781 B，SHA256 `f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316`，保持原字节。
 - 本 README 与 `CHANGELOG.md` 随当前 `.eext` 在构建时冻结；发布后的工作树文档再回填实际 Release 身份。**Release API 读回、公开下载物哈希、自动化复跑、真实客户端范围与原始证据，以[版本化发布与证据记录](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.4/README.md)为准**。v0.3.4 的自动结果只对应本次重建包；真实 EDA 客户端限定冒烟是 v0.3.3 原包的历史证据，未对 v0.3.4 新执行。
