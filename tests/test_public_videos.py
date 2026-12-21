@@ -11,6 +11,7 @@ CLOSED_LOOP_ID = "BV1A2UjzdE5v"
 GUIDE_URL = f"https://www.bilibili.com/video/{GUIDE_ID}/"
 EVIDENCE_URL = f"https://www.bilibili.com/video/{EVIDENCE_ID}/"
 CLOSED_LOOP_URL = f"https://www.bilibili.com/video/{CLOSED_LOOP_ID}/"
+OSHWHUB_ARTICLE_URL = "https://oshwhub.com/article/article_dkmsyjuh"
 TOPIC = "嘉立创EDA AI生态热身赛"
 
 
@@ -84,6 +85,19 @@ class PublicVideoRecordTests(unittest.TestCase):
         self.assertIn(GUIDE_URL, community_readme)
         self.assertIn(EVIDENCE_URL, community_readme)
         self.assertIn("B站视频已公开发布（2026-12-19）", community_readme)
+
+    def test_oshwhub_article_url_and_markdown_links_are_clean(self) -> None:
+        for rel in ("README.md", "docs/media/发布记录.md", "docs/community/README.md", "docs/community/share-copy.txt"):
+            with self.subTest(doc=rel):
+                text = _read(rel)
+                self.assertIn(OSHWHUB_ARTICLE_URL, text)
+                self.assertNotIn("jlc_vid", text)
+        article = _read("docs/community/OSHWHUB_ARTICLE.md")
+        self.assertIn(CLOSED_LOOP_URL, article)
+        self.assertIn("https://github.com/naixi000777/eprj3-doctor", article)
+        self.assertIn("https://naixi000777.github.io/eprj3-doctor/", article)
+        self.assertNotIn("<https://", article)
+        self.assertNotIn("jlc_vid", article)
 
 
 if __name__ == "__main__":
