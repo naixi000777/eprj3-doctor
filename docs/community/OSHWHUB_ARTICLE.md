@@ -72,7 +72,7 @@ eprj3-doctor test ./work/board-before --spec ./work/design-tests.json --baseline
 
 - **60 次真实 AI 落盘改版压测**：我们在两块公开 MIT 板上各做 30 次真实模型官方落盘改版压测。case2 拦住悄悄改坏 `5/5`、误拦 `0/20`；case3 如实公开 `v0.4.0` 放行两次 GLM 纯断路的漏检，修补 E008 后回放匹配独立 oracle `9/9`、守约 20 零误拦。
 - **E008 有限几何升级**：当前 `v0.4.2` 与 `main` 分支已支持任意角度旋转 `RECT/ELLIPSE/OVAL` 焊盘、`Multi(12)` 圆形通孔、`Inner1–32` 内层铜线、`DOT ARC` 圆弧走线与已覆铜 `SOLID POUR/POURED`（实铜奇偶规则 + 孤岛分裂检出）；ESP32 天气站真板完整建模 **26 网**，不可判定对象降至 **9 个**（剩余为 `POLYGON`/槽孔焊盘，绝不猜测）。
-- **7 家模型核心兼容与 MCP**：DeepSeek / 智谱 GLM / Kimi / MiniMax / OpenAI / Google / Anthropic 同任务卡核心路径实测 **7/7 通过**；支持 `eprj3-doctor mcp` 启动 13 个只读工具的 stdio MCP 服务。
+- **9 家模型核心兼容与 MCP**：DeepSeek / 智谱 GLM / Kimi / MiniMax / OpenAI / Google / Anthropic / 阿里通义 Qwen / 蚂蚁百灵 Ling 同任务卡核心路径实测 **9/9 通过**；支持 `eprj3-doctor mcp` 启动 13 个只读工具的 stdio MCP 服务。
 
 ## 真实嘉立创 EDA 客户端闭环：官方 CLI 导出 + 原生扩展 v0.3.5 画布定位
 

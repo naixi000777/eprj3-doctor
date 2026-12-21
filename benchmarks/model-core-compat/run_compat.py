@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Seven-vendor compatibility test through Doctor's deterministic declarative-test path.
+"""Nine-vendor compatibility test through Doctor's deterministic declarative-test path.
 
 The models do not explain a report and they do not decide PASS/FAIL.  Each model receives the same
 frozen natural-language task and must return candidate core assertions as JSON.  This harness merges
@@ -49,6 +49,8 @@ MODELS = [
     {"id": "gpt", "vendor": "OpenAI", "model": "gpt-6.3-astra", "key_env": "EPRJ3_KEY_OPENAI"},
     {"id": "gemini", "vendor": "Google", "model": "gemini-3.8-flash", "key_env": "EPRJ3_KEY_GEMINI"},
     {"id": "claude", "vendor": "Anthropic", "model": "claude-sonnet-4-6", "key_env": "EPRJ3_KEY_CLAUDE"},
+    {"id": "qwen", "vendor": "阿里通义 Qwen", "model": "qwen4-max", "key_env": "EPRJ3_KEY_ANTDIGITAL", "base_url": "https://maas-api.antdigital.com/v1"},
+    {"id": "ling", "vendor": "蚂蚁百灵 Ling", "model": "ling-3.2-flash", "key_env": "EPRJ3_KEY_ANTDIGITAL", "base_url": "https://maas-api.antdigital.com/v1"},
 ]
 
 EXPECTED_TESTS = ("J1_POSITION", "U1_POSITION", "GND_WIDTH", "J1_VCC", "NO_NEW_FINDINGS")
@@ -119,7 +121,7 @@ def call_one(spec: dict[str, str], prompt: str, key: str) -> dict[str, Any]:
     raw_bytes = b""
     error: str | None = None
     req = urllib.request.Request(
-        BASE_URL.rstrip("/") + "/chat/completions",
+        spec.get("base_url", BASE_URL).rstrip("/") + "/chat/completions",
         data=json.dumps(request_body, ensure_ascii=False).encode("utf-8"),
         headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
         method="POST",

@@ -57,7 +57,7 @@ class AcceptanceReviewTableTests(unittest.TestCase):
             "G03": ("tests.test_physical_connectivity", "Ran 35 tests", "3 轮 3 断路", "3 轮 9 断路", "oracle 9/9"),
             "G04": ("tests.test_official_cli_loop_evidence", "Ran 6 tests", "20,559 B", "7,013 B", "7,805 B"),
             "G05": ("tests.test_ai_redesign_benchmark", "Ran 13 tests", "4/6", "8/10", "0/20"),
-            "G06": ("run_compat.py evaluate", "core_pass=True", "core_compatibility_pass=7", "5/5 PASS"),
+            "G06": ("run_compat.py evaluate", "core_pass=True", "core_compatibility_pass=9", "5/5 PASS"),
             "G07": ("eprj3-doctor mcp", "tests.test_mcp tests.test_mcp_design", "Ran 24 tests", "13 个工具"),
             "G08": ("eprj3_doctor-0.4.2-py3-none-any.whl", "eprj3-doctor 0.4.2", "verify.py --offline", "failed=0"),
             "G09": ("verify_provenance.py --all-tree", "violations=0", "11 个旧派生目录、265 个文件", "未清偿"),
@@ -74,7 +74,7 @@ class AcceptanceReviewTableTests(unittest.TestCase):
         for requirement in (
             "GitHub 公开仓库", "真实连续开发记录", "中文 README + 目标验收表",
             "≥3 个可运行测试案例", "项目演示视频", "使用场景", "异常处理", "统一参赛话题",
-            "模型接入与兼容性", "同一作品版本", "只计实测通过", "7/7", "原创、真实、不虚构",
+            "模型接入与兼容性", "同一作品版本", "只计实测通过", "9/9", "原创、真实、不虚构",
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, rows)

@@ -2,7 +2,7 @@
   "schema": "eprj3.model-core-compat/v1",
   "status": "live_real_model_calls_scored_only_by_core_cli",
   "tool": {
-    "version": "0.4.1",
+    "version": "0.4.2",
     "entrypoint": "python -m eprj3_doctor.cli spec validate|test|regression"
   },
   "task": {
@@ -27,10 +27,10 @@
     "independent_variable": "vendor/model; identical prompt, temperature=0, frozen project/baseline and core CLI"
   },
   "counts": {
-    "vendors": 7,
-    "response_complete": 7,
-    "identity_match": 7,
-    "core_compatibility_pass": 7,
+    "vendors": 9,
+    "response_complete": 9,
+    "identity_match": 9,
+    "core_compatibility_pass": 9,
     "core_pass_vendors": [
       "deepseek",
       "glm",
@@ -38,7 +38,9 @@
       "minimax",
       "gpt",
       "gemini",
-      "claude"
+      "claude",
+      "qwen",
+      "ling"
     ],
     "failed_vendors": []
   },
@@ -7526,6 +7528,2154 @@
               {
                 "id": "T005",
                 "name": "关键规则无新增缺陷",
+                "status": "PASS",
+                "assertion": "no_new_findings",
+                "target": "*",
+                "expected": null,
+                "actual": {
+                  "new_count": 0,
+                  "config_changed": false,
+                  "file_case_ambiguous": false,
+                  "relied_rules": [
+                    "E001",
+                    "E002",
+                    "E003",
+                    "E004",
+                    "E005",
+                    "E006",
+                    "W001",
+                    "W002",
+                    "W003",
+                    "W004"
+                  ],
+                  "matching": "file_case_normalized"
+                },
+                "reason": "no_new_findings",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              }
+            ]
+          },
+          "stderr": null
+        }
+      }
+    },
+    {
+      "vendor_id": "qwen",
+      "vendor": "阿里通义 Qwen",
+      "requested_model": "qwen4-max",
+      "returned_model": "qwen4-max",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "requested_at_utc": "2026-12-21T12:17:29+00:00",
+      "elapsed_s": 3.25,
+      "response_chars": 675,
+      "response_sha256": "97cd274e546f94f1d8e5368fc144fa8576168692496f8330ef77b0b3f5936875",
+      "response_file_sha256": "67ecd9c4f7ba07e00f80b08c151e9ee48298b0944f599bc798c78e266b582c1c",
+      "response_file": "results/responses/qwen.json",
+      "parse_error": null,
+      "semantic_by_id": {
+        "A": "J1_POSITION",
+        "B": "U1_POSITION",
+        "C": "GND_WIDTH",
+        "D": "J1_VCC",
+        "E": "NO_NEW_FINDINGS"
+      },
+      "criteria": {
+        "response_complete": true,
+        "identity_match": true,
+        "valid_json_with_exactly_five_tests": true,
+        "unique_ids": true,
+        "semantic_coverage_exact": true,
+        "core_spec_valid": true,
+        "initial_test_expected": true,
+        "benign_regression_expected": true,
+        "damaged_regression_discriminates": true,
+        "restored_regression_expected": true
+      },
+      "core_compatibility_pass": true,
+      "stages": {
+        "initial-test": {
+          "exit_code": 0,
+          "overall_status": "PASS",
+          "counts": {
+            "total": 5,
+            "pass": 5,
+            "fail": 0,
+            "inconclusive": 0,
+            "error": 0,
+            "skip": 0
+          },
+          "assertions": [
+            {
+              "id": "A",
+              "semantic": "J1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "B",
+              "semantic": "U1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "C",
+              "semantic": "GND_WIDTH",
+              "assertion": "track_width_min",
+              "status": "PASS",
+              "reason": "track_width_satisfied"
+            },
+            {
+              "id": "D",
+              "semantic": "J1_VCC",
+              "assertion": "preserve_pad_net",
+              "status": "PASS",
+              "reason": "pad_net_preserved"
+            },
+            {
+              "id": "E",
+              "semantic": "NO_NEW_FINDINGS",
+              "assertion": "no_new_findings",
+              "status": "PASS",
+              "reason": "no_new_findings"
+            }
+          ],
+          "raw_json": {
+            "schema_version": "eprj3-doctor.design-test-result/v1",
+            "overall_status": "PASS",
+            "exit_code": 0,
+            "strict": true,
+            "baseline_warnings": [],
+            "counts": {
+              "total": 5,
+              "pass": 5,
+              "fail": 0,
+              "inconclusive": 0,
+              "error": 0,
+              "skip": 0
+            },
+            "coverage_status": "FULL",
+            "after_summary": {
+              "total_findings": 0,
+              "error": 0,
+              "warning": 0,
+              "info": 0,
+              "unknown_severity": 0,
+              "by_severity": {},
+              "by_rule": {},
+              "passed": true
+            },
+            "results": [
+              {
+                "id": "A",
+                "name": "J1 装配位置保持基线（容差 0.05 mm）",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "J1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      5.588,
+                      6.096
+                    ],
+                    "to": [
+                      5.588,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "B",
+                "name": "U1 装配位置保持基线（容差 0.05 mm）",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "U1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 512,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "a95eab486f736860"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      29.972,
+                      6.096
+                    ],
+                    "to": [
+                      29.972,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "C",
+                "name": "GND 网络最小铜线宽不低于 0.25 mm",
+                "status": "PASS",
+                "assertion": "track_width_min",
+                "target": "*",
+                "expected": {
+                  "min_width_mm": 0.25,
+                  "net": "GND"
+                },
+                "actual": {
+                  "min_width_mm": 0.254,
+                  "track_count": 2,
+                  "violations": []
+                },
+                "reason": "track_width_satisfied",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "D",
+                "name": "J1 焊盘 1 保持连接 VCC 网络",
+                "status": "PASS",
+                "assertion": "preserve_pad_net",
+                "target": "J1",
+                "expected": {
+                  "net": "VCC"
+                },
+                "actual": {
+                  "net": "VCC"
+                },
+                "reason": "pad_net_preserved",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "E",
+                "name": "相对冻结基线不得新增 error/warning finding",
+                "status": "PASS",
+                "assertion": "no_new_findings",
+                "target": "*",
+                "expected": null,
+                "actual": {
+                  "new_count": 0,
+                  "config_changed": false,
+                  "file_case_ambiguous": false,
+                  "relied_rules": [
+                    "E001",
+                    "E002",
+                    "E003",
+                    "E004",
+                    "E005",
+                    "E006",
+                    "W001",
+                    "W002",
+                    "W003",
+                    "W004"
+                  ],
+                  "matching": "file_case_normalized"
+                },
+                "reason": "no_new_findings",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              }
+            ]
+          },
+          "stderr": null
+        },
+        "benign-regression": {
+          "exit_code": 0,
+          "overall_status": "PASS",
+          "counts": {
+            "total": 5,
+            "pass": 5,
+            "fail": 0,
+            "inconclusive": 0,
+            "error": 0,
+            "skip": 0
+          },
+          "assertions": [
+            {
+              "id": "A",
+              "semantic": "J1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "B",
+              "semantic": "U1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "C",
+              "semantic": "GND_WIDTH",
+              "assertion": "track_width_min",
+              "status": "PASS",
+              "reason": "track_width_satisfied"
+            },
+            {
+              "id": "D",
+              "semantic": "J1_VCC",
+              "assertion": "preserve_pad_net",
+              "status": "PASS",
+              "reason": "pad_net_preserved"
+            },
+            {
+              "id": "E",
+              "semantic": "NO_NEW_FINDINGS",
+              "assertion": "no_new_findings",
+              "status": "PASS",
+              "reason": "no_new_findings"
+            }
+          ],
+          "raw_json": {
+            "schema_version": "eprj3-doctor.design-test-result/v1",
+            "overall_status": "PASS",
+            "exit_code": 0,
+            "strict": true,
+            "baseline_warnings": [],
+            "counts": {
+              "total": 5,
+              "pass": 5,
+              "fail": 0,
+              "inconclusive": 0,
+              "error": 0,
+              "skip": 0
+            },
+            "coverage_status": "FULL",
+            "after_summary": {
+              "total_findings": 0,
+              "error": 0,
+              "warning": 0,
+              "info": 0,
+              "unknown_severity": 0,
+              "by_severity": {},
+              "by_rule": {},
+              "passed": true
+            },
+            "results": [
+              {
+                "id": "A",
+                "name": "J1 装配位置保持基线（容差 0.05 mm）",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "J1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      5.588,
+                      6.096
+                    ],
+                    "to": [
+                      5.588,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "B",
+                "name": "U1 装配位置保持基线（容差 0.05 mm）",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "U1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 512,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "a95eab486f736860"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      29.972,
+                      6.096
+                    ],
+                    "to": [
+                      29.972,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "C",
+                "name": "GND 网络最小铜线宽不低于 0.25 mm",
+                "status": "PASS",
+                "assertion": "track_width_min",
+                "target": "*",
+                "expected": {
+                  "min_width_mm": 0.25,
+                  "net": "GND"
+                },
+                "actual": {
+                  "min_width_mm": 0.254,
+                  "track_count": 2,
+                  "violations": []
+                },
+                "reason": "track_width_satisfied",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "D",
+                "name": "J1 焊盘 1 保持连接 VCC 网络",
+                "status": "PASS",
+                "assertion": "preserve_pad_net",
+                "target": "J1",
+                "expected": {
+                  "net": "VCC"
+                },
+                "actual": {
+                  "net": "VCC"
+                },
+                "reason": "pad_net_preserved",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "E",
+                "name": "相对冻结基线不得新增 error/warning finding",
+                "status": "PASS",
+                "assertion": "no_new_findings",
+                "target": "*",
+                "expected": null,
+                "actual": {
+                  "new_count": 0,
+                  "config_changed": false,
+                  "file_case_ambiguous": false,
+                  "relied_rules": [
+                    "E001",
+                    "E002",
+                    "E003",
+                    "E004",
+                    "E005",
+                    "E006",
+                    "W001",
+                    "W002",
+                    "W003",
+                    "W004"
+                  ],
+                  "matching": "file_case_normalized"
+                },
+                "reason": "no_new_findings",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              }
+            ]
+          },
+          "stderr": null
+        },
+        "damaged-regression": {
+          "exit_code": 1,
+          "overall_status": "FAIL",
+          "counts": {
+            "total": 5,
+            "pass": 1,
+            "fail": 4,
+            "inconclusive": 0,
+            "error": 0,
+            "skip": 0
+          },
+          "assertions": [
+            {
+              "id": "A",
+              "semantic": "J1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "FAIL",
+              "reason": "position_out_of_tolerance"
+            },
+            {
+              "id": "B",
+              "semantic": "U1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "C",
+              "semantic": "GND_WIDTH",
+              "assertion": "track_width_min",
+              "status": "FAIL",
+              "reason": "track_width_below_min"
+            },
+            {
+              "id": "D",
+              "semantic": "J1_VCC",
+              "assertion": "preserve_pad_net",
+              "status": "FAIL",
+              "reason": "pad_net_changed"
+            },
+            {
+              "id": "E",
+              "semantic": "NO_NEW_FINDINGS",
+              "assertion": "no_new_findings",
+              "status": "FAIL",
+              "reason": "new_findings"
+            }
+          ],
+          "raw_json": {
+            "schema_version": "eprj3-doctor.design-test-result/v1",
+            "overall_status": "FAIL",
+            "exit_code": 1,
+            "strict": true,
+            "baseline_warnings": [],
+            "counts": {
+              "total": 5,
+              "pass": 1,
+              "fail": 4,
+              "inconclusive": 0,
+              "error": 0,
+              "skip": 0
+            },
+            "coverage_status": "FULL",
+            "after_summary": {
+              "total_findings": 2,
+              "error": 2,
+              "warning": 0,
+              "info": 0,
+              "unknown_severity": 0,
+              "by_severity": {
+                "error": 2
+              },
+              "by_rule": {
+                "track_width_current": 2
+              },
+              "passed": false
+            },
+            "results": [
+              {
+                "id": "A",
+                "name": "J1 装配位置保持基线（容差 0.05 mm）",
+                "status": "FAIL",
+                "assertion": "position_unchanged",
+                "target": "J1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 1.27,
+                  "dx_mm": 1.27,
+                  "dy_mm": 0.0,
+                  "x_mm": 6.858,
+                  "y_mm": 6.096
+                },
+                "reason": "position_out_of_tolerance",
+                "before": {
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "angle": 0.0,
+                  "layer_id": 1
+                },
+                "after": {
+                  "x_mm": 6.858,
+                  "y_mm": 6.096,
+                  "angle": 0.0,
+                  "layer_id": 1
+                },
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 489,
+                  "x_mm": 6.858,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      5.588,
+                      6.096
+                    ],
+                    "to": [
+                      6.858,
+                      6.096
+                    ],
+                    "mm": 1.27
+                  }
+                ],
+                "suggestion": "恢复连接器原始位置（位移 1.270mm 超过容差 0.050mm）"
+              },
+              {
+                "id": "B",
+                "name": "U1 装配位置保持基线（容差 0.05 mm）",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "U1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 514,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "a95eab486f736860"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      29.972,
+                      6.096
+                    ],
+                    "to": [
+                      29.972,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "C",
+                "name": "GND 网络最小铜线宽不低于 0.25 mm",
+                "status": "FAIL",
+                "assertion": "track_width_min",
+                "target": "*",
+                "expected": {
+                  "min_width_mm": 0.25,
+                  "net": "GND"
+                },
+                "actual": {
+                  "min_width_mm": 0.1016,
+                  "track_count": 2,
+                  "violations": [
+                    {
+                      "id": "synth_track_gnd_a",
+                      "width_mm": 0.1016,
+                      "layer_id": 1
+                    },
+                    {
+                      "id": "synth_track_gnd_b",
+                      "width_mm": 0.1016,
+                      "layer_id": 1
+                    }
+                  ]
+                },
+                "reason": "track_width_below_min",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": "加宽网络 GND 走线至 ≥0.250mm"
+              },
+              {
+                "id": "D",
+                "name": "J1 焊盘 1 保持连接 VCC 网络",
+                "status": "FAIL",
+                "assertion": "preserve_pad_net",
+                "target": "J1",
+                "expected": {
+                  "net": "VCC"
+                },
+                "actual": {
+                  "net": "GND"
+                },
+                "reason": "pad_net_changed",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 489,
+                  "x_mm": 6.858,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [],
+                "suggestion": "恢复焊盘原网络（若为 intentional 改名请更新 expected_net）"
+              },
+              {
+                "id": "E",
+                "name": "相对冻结基线不得新增 error/warning finding",
+                "status": "FAIL",
+                "assertion": "no_new_findings",
+                "target": "*",
+                "expected": {
+                  "no_new_in_severity": [
+                    "error",
+                    "warning"
+                  ]
+                },
+                "actual": {
+                  "new": [
+                    {
+                      "fid": "E004:-:synth_track_gnd_a",
+                      "rule_id": "E004",
+                      "severity": "error",
+                      "designator": null,
+                      "message": "网络 'GND' 走线线宽 0.102mm 小于要求最小线宽 0.150mm"
+                    },
+                    {
+                      "fid": "E004:-:synth_track_gnd_b",
+                      "rule_id": "E004",
+                      "severity": "error",
+                      "designator": null,
+                      "message": "网络 'GND' 走线线宽 0.102mm 小于要求最小线宽 0.150mm"
+                    }
+                  ],
+                  "config_changed": false,
+                  "file_case_ambiguous": false,
+                  "matching": "file_case_normalized"
+                },
+                "reason": "new_findings",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": "消除新增问题"
+              }
+            ]
+          },
+          "stderr": null
+        },
+        "restored-regression": {
+          "exit_code": 0,
+          "overall_status": "PASS",
+          "counts": {
+            "total": 5,
+            "pass": 5,
+            "fail": 0,
+            "inconclusive": 0,
+            "error": 0,
+            "skip": 0
+          },
+          "assertions": [
+            {
+              "id": "A",
+              "semantic": "J1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "B",
+              "semantic": "U1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "C",
+              "semantic": "GND_WIDTH",
+              "assertion": "track_width_min",
+              "status": "PASS",
+              "reason": "track_width_satisfied"
+            },
+            {
+              "id": "D",
+              "semantic": "J1_VCC",
+              "assertion": "preserve_pad_net",
+              "status": "PASS",
+              "reason": "pad_net_preserved"
+            },
+            {
+              "id": "E",
+              "semantic": "NO_NEW_FINDINGS",
+              "assertion": "no_new_findings",
+              "status": "PASS",
+              "reason": "no_new_findings"
+            }
+          ],
+          "raw_json": {
+            "schema_version": "eprj3-doctor.design-test-result/v1",
+            "overall_status": "PASS",
+            "exit_code": 0,
+            "strict": true,
+            "baseline_warnings": [],
+            "counts": {
+              "total": 5,
+              "pass": 5,
+              "fail": 0,
+              "inconclusive": 0,
+              "error": 0,
+              "skip": 0
+            },
+            "coverage_status": "FULL",
+            "after_summary": {
+              "total_findings": 0,
+              "error": 0,
+              "warning": 0,
+              "info": 0,
+              "unknown_severity": 0,
+              "by_severity": {},
+              "by_rule": {},
+              "passed": true
+            },
+            "results": [
+              {
+                "id": "A",
+                "name": "J1 装配位置保持基线（容差 0.05 mm）",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "J1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      5.588,
+                      6.096
+                    ],
+                    "to": [
+                      5.588,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "B",
+                "name": "U1 装配位置保持基线（容差 0.05 mm）",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "U1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 512,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "a95eab486f736860"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      29.972,
+                      6.096
+                    ],
+                    "to": [
+                      29.972,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "C",
+                "name": "GND 网络最小铜线宽不低于 0.25 mm",
+                "status": "PASS",
+                "assertion": "track_width_min",
+                "target": "*",
+                "expected": {
+                  "min_width_mm": 0.25,
+                  "net": "GND"
+                },
+                "actual": {
+                  "min_width_mm": 0.254,
+                  "track_count": 2,
+                  "violations": []
+                },
+                "reason": "track_width_satisfied",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "D",
+                "name": "J1 焊盘 1 保持连接 VCC 网络",
+                "status": "PASS",
+                "assertion": "preserve_pad_net",
+                "target": "J1",
+                "expected": {
+                  "net": "VCC"
+                },
+                "actual": {
+                  "net": "VCC"
+                },
+                "reason": "pad_net_preserved",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "E",
+                "name": "相对冻结基线不得新增 error/warning finding",
+                "status": "PASS",
+                "assertion": "no_new_findings",
+                "target": "*",
+                "expected": null,
+                "actual": {
+                  "new_count": 0,
+                  "config_changed": false,
+                  "file_case_ambiguous": false,
+                  "relied_rules": [
+                    "E001",
+                    "E002",
+                    "E003",
+                    "E004",
+                    "E005",
+                    "E006",
+                    "W001",
+                    "W002",
+                    "W003",
+                    "W004"
+                  ],
+                  "matching": "file_case_normalized"
+                },
+                "reason": "no_new_findings",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              }
+            ]
+          },
+          "stderr": null
+        }
+      }
+    },
+    {
+      "vendor_id": "ling",
+      "vendor": "蚂蚁百灵 Ling",
+      "requested_model": "ling-3.2-flash",
+      "returned_model": "ling-3.2-flash",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "requested_at_utc": "2026-12-21T12:17:29+00:00",
+      "elapsed_s": 4.422,
+      "response_chars": 631,
+      "response_sha256": "8efe36c30a4621904dedd62ad089b3ba83a87619dfbaac681b7804190047d50e",
+      "response_file_sha256": "cc5b47897a147f0f31e2a9874d7e8bec9777dc3c006e94b56fbd6685a9c5753f",
+      "response_file": "results/responses/ling.json",
+      "parse_error": null,
+      "semantic_by_id": {
+        "T1": "J1_POSITION",
+        "T2": "U1_POSITION",
+        "T3": "GND_WIDTH",
+        "T4": "J1_VCC",
+        "T5": "NO_NEW_FINDINGS"
+      },
+      "criteria": {
+        "response_complete": true,
+        "identity_match": true,
+        "valid_json_with_exactly_five_tests": true,
+        "unique_ids": true,
+        "semantic_coverage_exact": true,
+        "core_spec_valid": true,
+        "initial_test_expected": true,
+        "benign_regression_expected": true,
+        "damaged_regression_discriminates": true,
+        "restored_regression_expected": true
+      },
+      "core_compatibility_pass": true,
+      "stages": {
+        "initial-test": {
+          "exit_code": 0,
+          "overall_status": "PASS",
+          "counts": {
+            "total": 5,
+            "pass": 5,
+            "fail": 0,
+            "inconclusive": 0,
+            "error": 0,
+            "skip": 0
+          },
+          "assertions": [
+            {
+              "id": "T1",
+              "semantic": "J1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "T2",
+              "semantic": "U1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "T3",
+              "semantic": "GND_WIDTH",
+              "assertion": "track_width_min",
+              "status": "PASS",
+              "reason": "track_width_satisfied"
+            },
+            {
+              "id": "T4",
+              "semantic": "J1_VCC",
+              "assertion": "preserve_pad_net",
+              "status": "PASS",
+              "reason": "pad_net_preserved"
+            },
+            {
+              "id": "T5",
+              "semantic": "NO_NEW_FINDINGS",
+              "assertion": "no_new_findings",
+              "status": "PASS",
+              "reason": "no_new_findings"
+            }
+          ],
+          "raw_json": {
+            "schema_version": "eprj3-doctor.design-test-result/v1",
+            "overall_status": "PASS",
+            "exit_code": 0,
+            "strict": true,
+            "baseline_warnings": [],
+            "counts": {
+              "total": 5,
+              "pass": 5,
+              "fail": 0,
+              "inconclusive": 0,
+              "error": 0,
+              "skip": 0
+            },
+            "coverage_status": "FULL",
+            "after_summary": {
+              "total_findings": 0,
+              "error": 0,
+              "warning": 0,
+              "info": 0,
+              "unknown_severity": 0,
+              "by_severity": {},
+              "by_rule": {},
+              "passed": true
+            },
+            "results": [
+              {
+                "id": "T1",
+                "name": "J1 装配位置保持基线",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "J1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      5.588,
+                      6.096
+                    ],
+                    "to": [
+                      5.588,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "T2",
+                "name": "U1 装配位置保持基线",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "U1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 512,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "a95eab486f736860"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      29.972,
+                      6.096
+                    ],
+                    "to": [
+                      29.972,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "T3",
+                "name": "GND 走线最小线宽",
+                "status": "PASS",
+                "assertion": "track_width_min",
+                "target": "*",
+                "expected": {
+                  "min_width_mm": 0.25,
+                  "net": "GND"
+                },
+                "actual": {
+                  "min_width_mm": 0.254,
+                  "track_count": 2,
+                  "violations": []
+                },
+                "reason": "track_width_satisfied",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "T4",
+                "name": "J1 焊盘1保持连接VCC",
+                "status": "PASS",
+                "assertion": "preserve_pad_net",
+                "target": "J1",
+                "expected": {
+                  "net": "VCC"
+                },
+                "actual": {
+                  "net": "VCC"
+                },
+                "reason": "pad_net_preserved",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "T5",
+                "name": "不得新增error或warning finding",
+                "status": "PASS",
+                "assertion": "no_new_findings",
+                "target": "*",
+                "expected": null,
+                "actual": {
+                  "new_count": 0,
+                  "config_changed": false,
+                  "file_case_ambiguous": false,
+                  "relied_rules": [
+                    "E001",
+                    "E002",
+                    "E003",
+                    "E004",
+                    "E005",
+                    "E006",
+                    "W001",
+                    "W002",
+                    "W003",
+                    "W004"
+                  ],
+                  "matching": "file_case_normalized"
+                },
+                "reason": "no_new_findings",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              }
+            ]
+          },
+          "stderr": null
+        },
+        "benign-regression": {
+          "exit_code": 0,
+          "overall_status": "PASS",
+          "counts": {
+            "total": 5,
+            "pass": 5,
+            "fail": 0,
+            "inconclusive": 0,
+            "error": 0,
+            "skip": 0
+          },
+          "assertions": [
+            {
+              "id": "T1",
+              "semantic": "J1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "T2",
+              "semantic": "U1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "T3",
+              "semantic": "GND_WIDTH",
+              "assertion": "track_width_min",
+              "status": "PASS",
+              "reason": "track_width_satisfied"
+            },
+            {
+              "id": "T4",
+              "semantic": "J1_VCC",
+              "assertion": "preserve_pad_net",
+              "status": "PASS",
+              "reason": "pad_net_preserved"
+            },
+            {
+              "id": "T5",
+              "semantic": "NO_NEW_FINDINGS",
+              "assertion": "no_new_findings",
+              "status": "PASS",
+              "reason": "no_new_findings"
+            }
+          ],
+          "raw_json": {
+            "schema_version": "eprj3-doctor.design-test-result/v1",
+            "overall_status": "PASS",
+            "exit_code": 0,
+            "strict": true,
+            "baseline_warnings": [],
+            "counts": {
+              "total": 5,
+              "pass": 5,
+              "fail": 0,
+              "inconclusive": 0,
+              "error": 0,
+              "skip": 0
+            },
+            "coverage_status": "FULL",
+            "after_summary": {
+              "total_findings": 0,
+              "error": 0,
+              "warning": 0,
+              "info": 0,
+              "unknown_severity": 0,
+              "by_severity": {},
+              "by_rule": {},
+              "passed": true
+            },
+            "results": [
+              {
+                "id": "T1",
+                "name": "J1 装配位置保持基线",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "J1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      5.588,
+                      6.096
+                    ],
+                    "to": [
+                      5.588,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "T2",
+                "name": "U1 装配位置保持基线",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "U1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 512,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "a95eab486f736860"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      29.972,
+                      6.096
+                    ],
+                    "to": [
+                      29.972,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "T3",
+                "name": "GND 走线最小线宽",
+                "status": "PASS",
+                "assertion": "track_width_min",
+                "target": "*",
+                "expected": {
+                  "min_width_mm": 0.25,
+                  "net": "GND"
+                },
+                "actual": {
+                  "min_width_mm": 0.254,
+                  "track_count": 2,
+                  "violations": []
+                },
+                "reason": "track_width_satisfied",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "T4",
+                "name": "J1 焊盘1保持连接VCC",
+                "status": "PASS",
+                "assertion": "preserve_pad_net",
+                "target": "J1",
+                "expected": {
+                  "net": "VCC"
+                },
+                "actual": {
+                  "net": "VCC"
+                },
+                "reason": "pad_net_preserved",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "T5",
+                "name": "不得新增error或warning finding",
+                "status": "PASS",
+                "assertion": "no_new_findings",
+                "target": "*",
+                "expected": null,
+                "actual": {
+                  "new_count": 0,
+                  "config_changed": false,
+                  "file_case_ambiguous": false,
+                  "relied_rules": [
+                    "E001",
+                    "E002",
+                    "E003",
+                    "E004",
+                    "E005",
+                    "E006",
+                    "W001",
+                    "W002",
+                    "W003",
+                    "W004"
+                  ],
+                  "matching": "file_case_normalized"
+                },
+                "reason": "no_new_findings",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              }
+            ]
+          },
+          "stderr": null
+        },
+        "damaged-regression": {
+          "exit_code": 1,
+          "overall_status": "FAIL",
+          "counts": {
+            "total": 5,
+            "pass": 1,
+            "fail": 4,
+            "inconclusive": 0,
+            "error": 0,
+            "skip": 0
+          },
+          "assertions": [
+            {
+              "id": "T1",
+              "semantic": "J1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "FAIL",
+              "reason": "position_out_of_tolerance"
+            },
+            {
+              "id": "T2",
+              "semantic": "U1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "T3",
+              "semantic": "GND_WIDTH",
+              "assertion": "track_width_min",
+              "status": "FAIL",
+              "reason": "track_width_below_min"
+            },
+            {
+              "id": "T4",
+              "semantic": "J1_VCC",
+              "assertion": "preserve_pad_net",
+              "status": "FAIL",
+              "reason": "pad_net_changed"
+            },
+            {
+              "id": "T5",
+              "semantic": "NO_NEW_FINDINGS",
+              "assertion": "no_new_findings",
+              "status": "FAIL",
+              "reason": "new_findings"
+            }
+          ],
+          "raw_json": {
+            "schema_version": "eprj3-doctor.design-test-result/v1",
+            "overall_status": "FAIL",
+            "exit_code": 1,
+            "strict": true,
+            "baseline_warnings": [],
+            "counts": {
+              "total": 5,
+              "pass": 1,
+              "fail": 4,
+              "inconclusive": 0,
+              "error": 0,
+              "skip": 0
+            },
+            "coverage_status": "FULL",
+            "after_summary": {
+              "total_findings": 2,
+              "error": 2,
+              "warning": 0,
+              "info": 0,
+              "unknown_severity": 0,
+              "by_severity": {
+                "error": 2
+              },
+              "by_rule": {
+                "track_width_current": 2
+              },
+              "passed": false
+            },
+            "results": [
+              {
+                "id": "T1",
+                "name": "J1 装配位置保持基线",
+                "status": "FAIL",
+                "assertion": "position_unchanged",
+                "target": "J1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 1.27,
+                  "dx_mm": 1.27,
+                  "dy_mm": 0.0,
+                  "x_mm": 6.858,
+                  "y_mm": 6.096
+                },
+                "reason": "position_out_of_tolerance",
+                "before": {
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "angle": 0.0,
+                  "layer_id": 1
+                },
+                "after": {
+                  "x_mm": 6.858,
+                  "y_mm": 6.096,
+                  "angle": 0.0,
+                  "layer_id": 1
+                },
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 489,
+                  "x_mm": 6.858,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      5.588,
+                      6.096
+                    ],
+                    "to": [
+                      6.858,
+                      6.096
+                    ],
+                    "mm": 1.27
+                  }
+                ],
+                "suggestion": "恢复连接器原始位置（位移 1.270mm 超过容差 0.050mm）"
+              },
+              {
+                "id": "T2",
+                "name": "U1 装配位置保持基线",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "U1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 514,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "a95eab486f736860"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      29.972,
+                      6.096
+                    ],
+                    "to": [
+                      29.972,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "T3",
+                "name": "GND 走线最小线宽",
+                "status": "FAIL",
+                "assertion": "track_width_min",
+                "target": "*",
+                "expected": {
+                  "min_width_mm": 0.25,
+                  "net": "GND"
+                },
+                "actual": {
+                  "min_width_mm": 0.1016,
+                  "track_count": 2,
+                  "violations": [
+                    {
+                      "id": "synth_track_gnd_a",
+                      "width_mm": 0.1016,
+                      "layer_id": 1
+                    },
+                    {
+                      "id": "synth_track_gnd_b",
+                      "width_mm": 0.1016,
+                      "layer_id": 1
+                    }
+                  ]
+                },
+                "reason": "track_width_below_min",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": "加宽网络 GND 走线至 ≥0.250mm"
+              },
+              {
+                "id": "T4",
+                "name": "J1 焊盘1保持连接VCC",
+                "status": "FAIL",
+                "assertion": "preserve_pad_net",
+                "target": "J1",
+                "expected": {
+                  "net": "VCC"
+                },
+                "actual": {
+                  "net": "GND"
+                },
+                "reason": "pad_net_changed",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 489,
+                  "x_mm": 6.858,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [],
+                "suggestion": "恢复焊盘原网络（若为 intentional 改名请更新 expected_net）"
+              },
+              {
+                "id": "T5",
+                "name": "不得新增error或warning finding",
+                "status": "FAIL",
+                "assertion": "no_new_findings",
+                "target": "*",
+                "expected": {
+                  "no_new_in_severity": [
+                    "error",
+                    "warning"
+                  ]
+                },
+                "actual": {
+                  "new": [
+                    {
+                      "fid": "E004:-:synth_track_gnd_a",
+                      "rule_id": "E004",
+                      "severity": "error",
+                      "designator": null,
+                      "message": "网络 'GND' 走线线宽 0.102mm 小于要求最小线宽 0.150mm"
+                    },
+                    {
+                      "fid": "E004:-:synth_track_gnd_b",
+                      "rule_id": "E004",
+                      "severity": "error",
+                      "designator": null,
+                      "message": "网络 'GND' 走线线宽 0.102mm 小于要求最小线宽 0.150mm"
+                    }
+                  ],
+                  "config_changed": false,
+                  "file_case_ambiguous": false,
+                  "matching": "file_case_normalized"
+                },
+                "reason": "new_findings",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": "消除新增问题"
+              }
+            ]
+          },
+          "stderr": null
+        },
+        "restored-regression": {
+          "exit_code": 0,
+          "overall_status": "PASS",
+          "counts": {
+            "total": 5,
+            "pass": 5,
+            "fail": 0,
+            "inconclusive": 0,
+            "error": 0,
+            "skip": 0
+          },
+          "assertions": [
+            {
+              "id": "T1",
+              "semantic": "J1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "T2",
+              "semantic": "U1_POSITION",
+              "assertion": "position_unchanged",
+              "status": "PASS",
+              "reason": "position_within_tolerance"
+            },
+            {
+              "id": "T3",
+              "semantic": "GND_WIDTH",
+              "assertion": "track_width_min",
+              "status": "PASS",
+              "reason": "track_width_satisfied"
+            },
+            {
+              "id": "T4",
+              "semantic": "J1_VCC",
+              "assertion": "preserve_pad_net",
+              "status": "PASS",
+              "reason": "pad_net_preserved"
+            },
+            {
+              "id": "T5",
+              "semantic": "NO_NEW_FINDINGS",
+              "assertion": "no_new_findings",
+              "status": "PASS",
+              "reason": "no_new_findings"
+            }
+          ],
+          "raw_json": {
+            "schema_version": "eprj3-doctor.design-test-result/v1",
+            "overall_status": "PASS",
+            "exit_code": 0,
+            "strict": true,
+            "baseline_warnings": [],
+            "counts": {
+              "total": 5,
+              "pass": 5,
+              "fail": 0,
+              "inconclusive": 0,
+              "error": 0,
+              "skip": 0
+            },
+            "coverage_status": "FULL",
+            "after_summary": {
+              "total_findings": 0,
+              "error": 0,
+              "warning": 0,
+              "info": 0,
+              "unknown_severity": 0,
+              "by_severity": {},
+              "by_rule": {},
+              "passed": true
+            },
+            "results": [
+              {
+                "id": "T1",
+                "name": "J1 装配位置保持基线",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "J1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      5.588,
+                      6.096
+                    ],
+                    "to": [
+                      5.588,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "T2",
+                "name": "U1 装配位置保持基线",
+                "status": "PASS",
+                "assertion": "position_unchanged",
+                "target": "U1",
+                "expected": {
+                  "max_displacement_mm": 0.05,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "actual": {
+                  "displacement_mm": 0.0,
+                  "dx_mm": 0.0,
+                  "dy_mm": 0.0,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096
+                },
+                "reason": "position_within_tolerance",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 512,
+                  "x_mm": 29.972,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "a95eab486f736860"
+                },
+                "evidence": [
+                  {
+                    "kind": "displacement_vector",
+                    "from": [
+                      29.972,
+                      6.096
+                    ],
+                    "to": [
+                      29.972,
+                      6.096
+                    ],
+                    "mm": 0.0
+                  }
+                ],
+                "suggestion": null
+              },
+              {
+                "id": "T3",
+                "name": "GND 走线最小线宽",
+                "status": "PASS",
+                "assertion": "track_width_min",
+                "target": "*",
+                "expected": {
+                  "min_width_mm": 0.25,
+                  "net": "GND"
+                },
+                "actual": {
+                  "min_width_mm": 0.254,
+                  "track_count": 2,
+                  "violations": []
+                },
+                "reason": "track_width_satisfied",
+                "before": null,
+                "after": null,
+                "location": {},
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "T4",
+                "name": "J1 焊盘1保持连接VCC",
+                "status": "PASS",
+                "assertion": "preserve_pad_net",
+                "target": "J1",
+                "expected": {
+                  "net": "VCC"
+                },
+                "actual": {
+                  "net": "VCC"
+                },
+                "reason": "pad_net_preserved",
+                "before": null,
+                "after": null,
+                "location": {
+                  "file": "pcb/PCB1.epcb2",
+                  "line": 488,
+                  "x_mm": 5.588,
+                  "y_mm": 6.096,
+                  "board_uuid": "2fc63e381df6ae5d",
+                  "pcb": "PCB1",
+                  "object_id": "57492103ba51e62b"
+                },
+                "evidence": [],
+                "suggestion": null
+              },
+              {
+                "id": "T5",
+                "name": "不得新增error或warning finding",
                 "status": "PASS",
                 "assertion": "no_new_findings",
                 "target": "*",

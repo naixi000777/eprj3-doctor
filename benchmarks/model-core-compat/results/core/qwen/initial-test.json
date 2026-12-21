@@ -1,0 +1,201 @@
+{
+  "schema_version": "eprj3-doctor.design-test-result/v1",
+  "overall_status": "PASS",
+  "exit_code": 0,
+  "strict": true,
+  "baseline_warnings": [],
+  "counts": {
+    "total": 5,
+    "pass": 5,
+    "fail": 0,
+    "inconclusive": 0,
+    "error": 0,
+    "skip": 0
+  },
+  "coverage_status": "FULL",
+  "after_summary": {
+    "total_findings": 0,
+    "error": 0,
+    "warning": 0,
+    "info": 0,
+    "unknown_severity": 0,
+    "by_severity": {},
+    "by_rule": {},
+    "passed": true
+  },
+  "results": [
+    {
+      "id": "A",
+      "name": "J1 装配位置保持基线（容差 0.05 mm）",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "J1",
+      "expected": {
+        "max_displacement_mm": 0.05,
+        "x_mm": 5.588,
+        "y_mm": 6.096
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 5.588,
+        "y_mm": 6.096
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 488,
+        "x_mm": 5.588,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "57492103ba51e62b"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            5.588,
+            6.096
+          ],
+          "to": [
+            5.588,
+            6.096
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "B",
+      "name": "U1 装配位置保持基线（容差 0.05 mm）",
+      "status": "PASS",
+      "assertion": "position_unchanged",
+      "target": "U1",
+      "expected": {
+        "max_displacement_mm": 0.05,
+        "x_mm": 29.972,
+        "y_mm": 6.096
+      },
+      "actual": {
+        "displacement_mm": 0.0,
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "x_mm": 29.972,
+        "y_mm": 6.096
+      },
+      "reason": "position_within_tolerance",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 512,
+        "x_mm": 29.972,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "a95eab486f736860"
+      },
+      "evidence": [
+        {
+          "kind": "displacement_vector",
+          "from": [
+            29.972,
+            6.096
+          ],
+          "to": [
+            29.972,
+            6.096
+          ],
+          "mm": 0.0
+        }
+      ],
+      "suggestion": null
+    },
+    {
+      "id": "C",
+      "name": "GND 网络最小铜线宽不低于 0.25 mm",
+      "status": "PASS",
+      "assertion": "track_width_min",
+      "target": "*",
+      "expected": {
+        "min_width_mm": 0.25,
+        "net": "GND"
+      },
+      "actual": {
+        "min_width_mm": 0.254,
+        "track_count": 2,
+        "violations": []
+      },
+      "reason": "track_width_satisfied",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "D",
+      "name": "J1 焊盘 1 保持连接 VCC 网络",
+      "status": "PASS",
+      "assertion": "preserve_pad_net",
+      "target": "J1",
+      "expected": {
+        "net": "VCC"
+      },
+      "actual": {
+        "net": "VCC"
+      },
+      "reason": "pad_net_preserved",
+      "before": null,
+      "after": null,
+      "location": {
+        "file": "pcb/PCB1.epcb2",
+        "line": 488,
+        "x_mm": 5.588,
+        "y_mm": 6.096,
+        "board_uuid": "2fc63e381df6ae5d",
+        "pcb": "PCB1",
+        "object_id": "57492103ba51e62b"
+      },
+      "evidence": [],
+      "suggestion": null
+    },
+    {
+      "id": "E",
+      "name": "相对冻结基线不得新增 error/warning finding",
+      "status": "PASS",
+      "assertion": "no_new_findings",
+      "target": "*",
+      "expected": null,
+      "actual": {
+        "new_count": 0,
+        "config_changed": false,
+        "file_case_ambiguous": false,
+        "relied_rules": [
+          "E001",
+          "E002",
+          "E003",
+          "E004",
+          "E005",
+          "E006",
+          "W001",
+          "W002",
+          "W003",
+          "W004"
+        ],
+        "matching": "file_case_normalized"
+      },
+      "reason": "no_new_findings",
+      "before": null,
+      "after": null,
+      "location": {},
+      "evidence": [],
+      "suggestion": null
+    }
+  ]
+}

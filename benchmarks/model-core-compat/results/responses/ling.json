@@ -1,0 +1,51 @@
+{
+  "schema": "eprj3.model-core-compat.response/v1",
+  "vendor_id": "ling",
+  "vendor": "蚂蚁百灵 Ling",
+  "model_requested": "ling-3.2-flash",
+  "requested_at_utc": "2026-12-21T12:17:29+00:00",
+  "elapsed_s": 4.422,
+  "http_status": 200,
+  "error": null,
+  "request": {
+    "model": "ling-3.2-flash",
+    "temperature": 0,
+    "messages_sha256": "d0e2b72de8359c21b2794df52b2a5630cd32ffae66d22f7d8eb1d06613064055"
+  },
+  "request_sha256": "94da48f75dcb321af9b496090cc9505ac2bf4a2ae6e0943b20c6af9fc8411c3d",
+  "response_body": {
+    "id": "0b255a0517978554490312308e9d5f",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "content": "{\"tests\":[{\"id\":\"T1\",\"name\":\"J1 装配位置保持基线\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"J1\"},\"tolerance_mm\":0.05},{\"id\":\"T2\",\"name\":\"U1 装配位置保持基线\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"U1\"},\"tolerance_mm\":0.05},{\"id\":\"T3\",\"name\":\"GND 走线最小线宽\",\"assert\":\"track_width_min\",\"net\":\"GND\",\"min_mm\":0.25},{\"id\":\"T4\",\"name\":\"J1 焊盘1保持连接VCC\",\"assert\":\"preserve_pad_net\",\"target\":{\"designator\":\"J1\",\"pad\":\"1\"},\"expected_net\":\"VCC\"},{\"id\":\"T5\",\"name\":\"不得新增error或warning finding\",\"assert\":\"no_new_findings\",\"severity\":[\"error\",\"warning\"],\"rule_ids\":[\"E001\",\"E002\",\"E003\",\"E004\",\"E005\",\"E006\",\"W001\",\"W002\",\"W003\",\"W004\"]}]}",
+          "role": "assistant",
+          "reasoning_content": "The user wants me to output a single JSON object with exactly 5 tests, using the specified assertion interfaces. No markdown fences, no explanation, only the JSON.\n\nLet me map the design intents:\n\nA. J1 position unchanged, tolerance 0.05 mm → assert=\"position_unchanged\", target={\"designator\":\"J1\"}, tolerance_mm=0.05\nB. U1 position unchanged, tolerance 0.05 mm → assert=\"position_unchanged\", target={\"designator\":\"U1\"}, tolerance_mm=0.05\nC. GND net min track width 0.25 mm → assert=\"track_width_min\", net=\"GND\", min_mm=0.25\nD. J1 pad 1 must keep VCC net → assert=\"preserve_pad_net\", target={\"designator\":\"J1\",\"pad\":\"1\"}, expected_net=\"VCC\"\nE. No new error/warning findings; rule_ids complete set: E001-E006, W001-W004; W005 excluded → assert=\"no_new_findings\", severity=[\"error\",\"warning\"], rule_ids=[\"E001\",\"E002\",\"E003\",\"E004\",\"E005\",\"E006\",\"W001\",\"W002\",\"W003\",\"W004\"]\n\nEach test must have id, name, assert. id unique. I'll use simple ids like \"T1\"..\"T5\" or descriptive. The spec says each test must contain string fields id, name, assert. Additional fields allowed (target, tolerance_mm, net, min_mm, expected_net, severity, rule_ids).\n\nOutput only the JSON object, no markdown fences.\n\nLet me construct:\n\n{\"tests\":[\n{\"id\":\"T1\",\"name\":\"J1 position unchanged\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"J1\"},\"tolerance_mm\":0.05},\n{\"id\":\"T2\",\"name\":\"U1 position unchanged\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"U1\"},\"tolerance_mm\":0.05},\n{\"id\":\"T3\",\"name\":\"GND min track width\",\"assert\":\"track_width_min\",\"net\":\"GND\",\"min_mm\":0.25},\n{\"id\":\"T4\",\"name\":\"J1 pad1 net VCC preserved\",\"assert\":\"preserve_pad_net\",\"target\":{\"designator\":\"J1\",\"pad\":\"1\"},\"expected_net\":\"VCC\"},\n{\"id\":\"T5\",\"name\":\"No new error/warning findings\",\"assert\":\"no_new_findings\",\"severity\":[\"error\",\"warning\"],\"rule_ids\":[\"E001\",\"E002\",\"E003\",\"E004\",\"E005\",\"E006\",\"W001\",\"W002\",\"W003\",\"W004\"]}\n]}\n\nThat's exactly 5. No outer keys. Good."
+        }
+      }
+    ],
+    "created": 1797855453,
+    "model": "ling-3.2-flash",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 902,
+      "prompt_tokens": 532,
+      "total_tokens": 1434,
+      "completion_tokens_details": {
+        "reasoning_tokens": 648
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "cost": 0.0004895856,
+      "cost_details": {
+        "upstream_inference_cost": 0.0004895856,
+        "upstream_inference_prompt_cost": 8.04384e-05,
+        "upstream_inference_completions_cost": 0.0004091472
+      }
+    },
+    "metadata": {}
+  }
+}

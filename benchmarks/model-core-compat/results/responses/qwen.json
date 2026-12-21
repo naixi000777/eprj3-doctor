@@ -1,0 +1,46 @@
+{
+  "schema": "eprj3.model-core-compat.response/v1",
+  "vendor_id": "qwen",
+  "vendor": "阿里通义 Qwen",
+  "model_requested": "qwen4-max",
+  "requested_at_utc": "2026-12-21T12:17:29+00:00",
+  "elapsed_s": 3.25,
+  "http_status": 200,
+  "error": null,
+  "request": {
+    "model": "qwen4-max",
+    "temperature": 0,
+    "messages_sha256": "d0e2b72de8359c21b2794df52b2a5630cd32ffae66d22f7d8eb1d06613064055"
+  },
+  "request_sha256": "1737da8ae86fef33b061f9c51446e3fcfde833602f16d3e3a220db680cde305f",
+  "response_body": {
+    "id": "chatcmpl-4f2edc96-4944-9c2d-a8dc-55e3ab867381",
+    "object": "chat.completion",
+    "created": 1797855449,
+    "model": "qwen4-max",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "reasoning_content": "Simple JSON output.",
+          "content": "{\"tests\":[{\"id\":\"A\",\"name\":\"J1 装配位置保持基线（容差 0.05 mm）\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"J1\"},\"tolerance_mm\":0.05},{\"id\":\"B\",\"name\":\"U1 装配位置保持基线（容差 0.05 mm）\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"U1\"},\"tolerance_mm\":0.05},{\"id\":\"C\",\"name\":\"GND 网络最小铜线宽不低于 0.25 mm\",\"assert\":\"track_width_min\",\"net\":\"GND\",\"min_mm\":0.25},{\"id\":\"D\",\"name\":\"J1 焊盘 1 保持连接 VCC 网络\",\"assert\":\"preserve_pad_net\",\"target\":{\"designator\":\"J1\",\"pad\":\"1\"},\"expected_net\":\"VCC\"},{\"id\":\"E\",\"name\":\"相对冻结基线不得新增 error/warning finding\",\"assert\":\"no_new_findings\",\"severity\":[\"error\",\"warning\"],\"rule_ids\":[\"E001\",\"E002\",\"E003\",\"E004\",\"E005\",\"E006\",\"W001\",\"W002\",\"W003\",\"W004\"]}]}"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 559,
+      "total_tokens": 838,
+      "completion_tokens": 279,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 559
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 4
+      }
+    }
+  }
+}

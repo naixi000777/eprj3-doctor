@@ -121,15 +121,15 @@ class DocCountConsistencyTest(unittest.TestCase):
                 for removed_note in ("第三方网关", "厂商官方认证", "换渠道", "换型"):
                     self.assertNotIn(removed_note, text, f"{label} 仍保留已删除的过程/限定说明")
         self.assertIn("7 家厂商、7 个模型、28 次真实调用核心通过", root)
-        # The landing page may reference the core 7/7 compatibility report, never legacy optional-layer call counts.
+        # The landing page may reference the core 9/9 compatibility report, never legacy optional-layer call counts.
         landing = (REPO / "README.md").read_text(encoding="utf-8")
         self.assertNotIn("28 次真实调用", landing)
-        if "7/7" in landing:
+        if "9/9" in landing:
             self.assertIn("docs/MODEL_CORE_COMPATIBILITY.md", landing)
             self.assertIn("不调用可选 `--ai-report`", landing)
         core_report = (REPO / "docs" / "MODEL_CORE_COMPATIBILITY.md").read_text(encoding="utf-8")
-        for phrase in ("7 家厂商、7 个明确模型", "7/7", "没有调用可选 `--ai-report`",
-                       "`spec validate`", "`test`", "`regression`", "7 家/7 模型/7 次最终核心回应"):
+        for phrase in ("9 家厂商、9 个明确模型", "9/9", "没有调用可选 `--ai-report`",
+                       "`spec validate`", "`test`", "`regression`", "9 家/9 模型/9 次最终核心回应"):
             self.assertIn(phrase, core_report)
         self.assertTrue(CURRENT_MODEL_DOC.is_file())
         self.assertTrue(CURRENT_MODEL_SUMMARY.is_file())
