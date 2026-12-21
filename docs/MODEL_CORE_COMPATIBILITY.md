@@ -1,6 +1,6 @@
-# 九家模型核心断言／回归兼容性实测
+# 十家模型核心断言／回归兼容性实测
 
-**结论：9 家厂商、9 个明确模型，最终 9/9 的回应均由 EPRJ3 Doctor v0.4.2 核心 CLI 实跑通过。** 模型编写候选声明式测试，Doctor 的 `spec validate`、`test` 与 `regression` 做全部判定；本测试没有调用可选 `--ai-report`，模型的自然语言解释不参与任何 PASS/FAIL。
+**结论：10 家厂商、10 个明确模型，最终 10/10 的回应均由 EPRJ3 Doctor v0.4.2 核心 CLI 实跑通过。** 模型编写候选声明式测试，Doctor 的 `spec validate`、`test` 与 `regression` 做全部判定；本测试没有调用可选 `--ai-report`，模型的自然语言解释不参与任何 PASS/FAIL。
 
 ## 1. 这次兼容性与旧「AI 解读」实测的区别
 
@@ -17,8 +17,8 @@
 - **冻结提示词：** [prompt.txt](../benchmarks/model-core-compat/prompt.txt)，SHA-256 `ec1eddf1725c170003918c969a9a8e4782f274cfdb021f8f8d0f33974ce4a6bb`。模型只看到一个自然语言验收任务和断言接口，返回 `{"tests":[...]}`，不接收预期答案、不执行工具、不查看仓库。
 - **冻结基线：** [examples/declarative-acceptance](../examples/declarative-acceptance/README.md) 的公开合成板副本、只读工程与 `baseline.json`。基线 SHA-256 `049e881599ed9b7c01e07f4562812ca84bdf60313a4ab8725350348746e4740e`；规格模板 SHA-256 `4af492103f5f37dd537f81542eab8e2dde440c070a0f0a688e6fe6c86fa94631`。
 - **冻结改版：** 同一初始副本派生出 `initial`、`benign`（只移未受保护的 R4 +20 mil）、`damaged`（J1 位移、两段 GND 削细、J1.1 改网）、`restored`（恢复原始工程副本）。变异函数来自核心随包 demo，不调用模型。
-- **统一调用条件：** 前 7 家经 OpenAI 兼容端点 `https://uuapi.io/v1/chat/completions` 采集并冻结原回执；新增阿里通义 Qwen 与蚂蚁百灵 Ling 经 OpenAI 兼容端点 `https://maas-api.antdigital.com/v1/chat/completions` 采集。全部 9 家单条 user message 均为同一冻结提示词，`temperature=0`，不带工具、不带报告、不发送 `max_tokens`；每家最终一份 HTTP 200、`finish_reason=stop` 的真实回应归档。早期选型/限流探测不计入，最终回执覆盖前次同名临时文件。
-- **核心包装：** 评分器只取候选 `tests`，注入冻结的 `schema_version/project/strict/baseline` 绑定，随后以工作树 v0.4.2 的真实命令 `python -m eprj3_doctor.cli ...` 对全部 9 家统一执行。候选 ID、name 可自由命名；评分按 `assert` 与字段语义映射到五个意图，不要求与参考稿同名。
+- **统一调用条件：** 前 7 家经 OpenAI 兼容端点 `https://uuapi.io/v1/chat/completions` 采集并冻结原回执；阿里通义 Qwen 与蚂蚁百灵 Ling 经 OpenAI 兼容端点 `https://maas-api.antdigital.com/v1/chat/completions` 采集；字节豆包 Doubao 经火山方舟 OpenAI 兼容端点 `https://ark.cn-beijing.volces.com/api/v3/chat/completions` 采集。全部 10 家单条 user message 均为同一冻结提示词，`temperature=0`，不带工具、不带报告、不发送 `max_tokens`；每家最终一份 HTTP 200、`finish_reason=stop` 的真实回应归档。早期选型/限流探测不计入，最终回执覆盖前次同名临时文件。
+- **核心包装：** 评分器只取候选 `tests`，注入冻结的 `schema_version/project/strict/baseline` 绑定，随后以工作树 v0.4.2 的真实命令 `python -m eprj3_doctor.cli ...` 对全部 10 家统一执行。候选 ID、name 可自由命名；评分按 `assert` 与字段语义映射到五个意图，不要求与参考稿同名。
 
 每个模型必须命中以下五项且无额外／重复测试：
 
@@ -32,7 +32,7 @@
 
 **核心兼容 PASS 的十项条件：** 回应完整、返回模型身份一致、合法 JSON 恰好五条、ID 唯一、五项语义精确覆盖、`core_spec_valid`、初始 `test` 预期、无关 `benign` 回归预期、`damaged` 回归精确区分、`restored` 回归预期。任何模型输出只按这些确定条件计分，没有人工主观评分。
 
-## 3. 九家最终实测
+## 3. 十家最终实测
 
 | 厂商 | 请求模型 = 返回模型 | 最终回应字符 | 调用耗时* | 核心结果 |
 |---|---|---:|---:|---|
@@ -45,10 +45,11 @@
 | Anthropic | `claude-sonnet-4-6` | 639 | 4.329 s | **通过** |
 | 阿里通义 Qwen | `qwen4-max` | 675 | 3.25 s | **通过** |
 | 蚂蚁百灵 Ling | `ling-3.2-flash` | 631 | 4.422 s | **通过** |
+| 字节豆包 Doubao | `doubao-seed-2-2-turbo-261215` | 636 | 3.688 s | **通过** |
 
 \* 最终有效回执内部计时的模型 HTTP 调用耗时，不是评测总耗时；不同厂商请求的完成时刻、返回文本长度已原样记录。OpenAI、Anthropic 使用当前凭据组实际返回 HTTP 200 的列表内模型；具体名称以表内与原始回执为准。网关是第三方 OpenAI 兼容通道，本报告描述的是“该厂商模型经此通道”的兼容性，不把它改写成各厂商官方直连认证。
 
-### 3.1 所有九家的核心输出
+### 3.1 所有十家的核心输出
 
 | 厂商 | 规格校验 | 初始 `test` | 只移 R4 的 `regression` | 破坏性 `regression` | 恢复后 `regression` | 核心兼容 |
 |---|---|---|---|---|---|---:|
@@ -61,6 +62,7 @@
 | Anthropic | `ok=true` | PASS, exit0, 5/5 | PASS, exit0, 5/5 | **FAIL, exit1, 1 PASS / 4 FAIL** | PASS, exit0, 5/5 | **通过** |
 | 阿里通义 Qwen | `ok=true` | PASS, exit0, 5/5 | PASS, exit0, 5/5 | **FAIL, exit1, 1 PASS / 4 FAIL** | PASS, exit0, 5/5 | **通过** |
 | 蚂蚁百灵 Ling | `ok=true` | PASS, exit0, 5/5 | PASS, exit0, 5/5 | **FAIL, exit1, 1 PASS / 4 FAIL** | PASS, exit0, 5/5 | **通过** |
+| 字节豆包 Doubao | `ok=true` | PASS, exit0, 5/5 | PASS, exit0, 5/5 | **FAIL, exit1, 1 PASS / 4 FAIL** | PASS, exit0, 5/5 | **通过** |
 
 统一的破坏性回归不是“整板泛红”：七家的 U1 位置断言全部保持 **PASS**，被实际破坏的四项分别以 `position_out_of_tolerance`（J1 位移 1.27 mm > 容差 0.05 mm）、`track_width_below_min`（GND 最小 0.1016 mm < 0.25 mm）、`pad_net_changed`（J1.1 由 VCC 变 GND）、`new_findings`（新增 E004）判 **FAIL**。这证明模型给出的测试确实进入核心断言执行与改版回归，且只拦被声明的破坏。
 
@@ -82,4 +84,4 @@ python benchmarks/model-core-compat/run_compat.py evaluate
 
 ## 5. 结论范围
 
-这是九家各一个模型、一次冻结任务、每个候选五条断言、同一组四阶段核心实跑的小型协议兼容性测试，不是模型能力排名。任务已经把断言接口和意图写清楚，九家全部通过说明它们能按此协议生成可由核心解析、验证并执行的声明式验收规格；高分存在任务上限，不推出模型会正确处理任意板级设计意图，也不把模型回应当作验收结论。旧可读 `--ai-report` 的 7 家/7 模型/28 次调用继续是独立的历史可选层证据，与本报告 9 家/9 模型/9 次最终核心回应分别计数。
+这是十家各一个模型、一次冻结任务、每个候选五条断言、同一组四阶段核心实跑的小型协议兼容性测试，不是模型能力排名。任务已经把断言接口和意图写清楚，十家全部通过说明它们能按此协议生成可由核心解析、验证并执行的声明式验收规格；高分存在任务上限，不推出模型会正确处理任意板级设计意图，也不把模型回应当作验收结论。旧可读 `--ai-report` 的 7 家/7 模型/28 次调用继续是独立的历史可选层证据，与本报告 10 家/10 模型/10 次最终核心回应分别计数。

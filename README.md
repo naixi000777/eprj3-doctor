@@ -9,7 +9,7 @@
 
 **AI 说“已完成”，体检也没新增告警，连接器却已经偏了 1.27 mm。** 与以通用规则扫描给整板打分的同名体检类工具区分，EPRJ3 Doctor 的主线是“改版验收与基线回归”：把项目特有的设计意图写成可执行断言，以冻结语义基线逐条判断每次改版守住或破坏了什么。
 
-**快捷入口：** [在线交互展台（免安装）](https://naixi000777.github.io/eprj3-doctor/) · [目标验收表 (`ACCEPTANCE.md`)](ACCEPTANCE.md) · [完整技术说明](docs/README_DETAILS.md) · [MCP 接入](docs/MCP.md) · [9 家模型核心兼容](docs/MODEL_CORE_COMPATIBILITY.md) · [已知限制](docs/KNOWN_LIMITATIONS.md) · [OSHWHub 参赛文章](https://oshwhub.com/article/article_dkmsyjuh)
+**快捷入口：** [在线交互展台（免安装）](https://naixi000777.github.io/eprj3-doctor/) · [目标验收表 (`ACCEPTANCE.md`)](ACCEPTANCE.md) · [完整技术说明](docs/README_DETAILS.md) · [MCP 接入](docs/MCP.md) · [10 家模型核心兼容](docs/MODEL_CORE_COMPATIBILITY.md) · [已知限制](docs/KNOWN_LIMITATIONS.md) · [OSHWHub 参赛文章](https://oshwhub.com/article/article_dkmsyjuh)
 
 ```sh
 python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v0.4.2/eprj3_doctor-0.4.2-py3-none-any.whl
@@ -37,7 +37,7 @@ eprj3-doctor demo
 | **E007/E008 物理铜连通引擎** | E007 零布线检查；E008 建模 **Top/Bottom/Inner1–32 铜层 LINE、DOT 圆弧 ARC、已覆铜实心 SOLID POUR/POURED、全贯通 NORMAL VIA、电镀圆形 Multi(12) 通孔及任意角度旋转 RECT/ELLIPSE/OVAL 焊盘**（真实 ESP32 天气站板建模 **26 网**，不可判定由 25 降至 **9**） | [src/eprj3_doctor/physical_connectivity.py](src/eprj3_doctor/physical_connectivity.py) · [在线展台场景 3](https://naixi000777.github.io/eprj3-doctor/) |
 | **官方 CLI 闭环 & 制造导出** | 本机 `JLCEDA Pro 4.1.123` 跑通：改板 → 检出 → 受控回归 → 修复重开读回 → 导出 Gerber/BOM/PnP（CRC/OOXML 验真） | [docs/OFFICIAL_CLI_LOOP.md](docs/OFFICIAL_CLI_LOOP.md) |
 | **60 次真实 AI 落盘改版压测** | 两块公开 MIT 板各 N=30：case2 悄悄改坏拦住 **5/5**、误拦 **0/20**；case3 如实公开 v0.4.0 两次 GLM 漏检，v0.4.1 修补 E008 后回放匹配 oracle **9/9** | [case2 报告](benchmarks/ai-redesign-case2/README.md) · [case3 报告](benchmarks/ai-redesign-case3/README.md) |
-| **多模型核心路径兼容性** | DeepSeek / 智谱 GLM / Kimi / MiniMax / OpenAI / Google / Anthropic / 阿里通义 Qwen / 蚂蚁百灵 Ling **9/9 核心通过**（直接绑定 `spec validate / test / regression`，不调用可选 `--ai-report`） | [docs/MODEL_CORE_COMPATIBILITY.md](docs/MODEL_CORE_COMPATIBILITY.md) |
+| **多模型核心路径兼容性** | DeepSeek / 智谱 GLM / Kimi / MiniMax / OpenAI / Google / Anthropic / 阿里通义 Qwen / 蚂蚁百灵 Ling / 字节豆包 Doubao **10/10 核心通过**（直接绑定 `spec validate / test / regression`，不调用可选 `--ai-report`） | [docs/MODEL_CORE_COMPATIBILITY.md](docs/MODEL_CORE_COMPATIBILITY.md) |
 | **零安装展台 & EDA 原生扩展** | GitHub Pages 离线交互展台（复用 `canvas.js`）；`.eext` **v0.3.5** 支持编辑器内只读检查及**导入离线 Doctor JSON 报告并在 PCB 画布一键定位**（已在真实 `JLCEDA Pro V4.1.123` 实机核验） | [在线展台](https://naixi000777.github.io/eprj3-doctor/) · [extensions/lceda](extensions/lceda/README.md) · [v0.3.5 实机证据](extensions/lceda/docs/evidence-v0.3.5/README.md) |
 
 ## 可运行测试案例与预期结果

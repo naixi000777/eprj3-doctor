@@ -1,0 +1,47 @@
+{
+  "schema": "eprj3.model-core-compat.response/v1",
+  "vendor_id": "doubao",
+  "vendor": "字节豆包 Doubao",
+  "model_requested": "doubao-seed-2-2-turbo-261215",
+  "requested_at_utc": "2026-12-21T12:36:46+00:00",
+  "elapsed_s": 3.688,
+  "http_status": 200,
+  "error": null,
+  "request": {
+    "model": "doubao-seed-2-2-turbo-261215",
+    "temperature": 0,
+    "messages_sha256": "d0e2b72de8359c21b2794df52b2a5630cd32ffae66d22f7d8eb1d06613064055"
+  },
+  "request_sha256": "2bf9914c8057ddb2849dce4a895e37ae99e1f74dd8a81205e00d2a9e9424340a",
+  "response_body": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": "{\"tests\":[{\"id\":\"A\",\"name\":\"5V输入连接器J1装配位置保持\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"J1\"},\"tolerance_mm\":0.05},{\"id\":\"B\",\"name\":\"主控U1装配位置保持\",\"assert\":\"position_unchanged\",\"target\":{\"designator\":\"U1\"},\"tolerance_mm\":0.05},{\"id\":\"C\",\"name\":\"GND网络最小铜线宽满足要求\",\"assert\":\"track_width_min\",\"net\":\"GND\",\"min_mm\":0.25},{\"id\":\"D\",\"name\":\"J1的1号焊盘保持连接VCC网络\",\"assert\":\"preserve_pad_net\",\"target\":{\"designator\":\"J1\",\"pad\":\"1\"},\"expected_net\":\"VCC\"},{\"id\":\"E\",\"name\":\"不得新增error或warning finding\",\"assert\":\"no_new_findings\",\"severity\":[\"error\",\"warning\"],\"rule_ids\":[\"E001\",\"E002\",\"E003\",\"E004\",\"E005\",\"E006\",\"W001\",\"W002\",\"W003\",\"W004\"]}]}",
+          "reasoning_content": "We need need output only JSON. I'll use the five required fields, leave out extra content, allow Chinese names, and make sure the JSON is valid.\n",
+          "encrypted_content": "djEY9UGRDD7jnKP54sqdzISbWitUwDu6grdfeZLUnC7QTn6bpKgvruFe4O0B1EoQP9+2/qbrvb6y0EJj73dCGZvmHubMEJZWTilAq8Zt+D85KkUYu9nqBJVFa4FdmoMl8yCt+aTAFKO7JZT41k7Vf8rBv8VostdK719Jj7fDxi2gvE23ycJKADzqxAGtYIlOl7OFeTlwdiOEEPlU+7SX5jQjyb2hNPxumAVBE3ut5Ijwud3IMOw=",
+          "role": "assistant"
+        }
+      }
+    ],
+    "created": 1797856609,
+    "id": "02179785660556915fbdadcab519d4036db755cb38dce6872d1df",
+    "model": "doubao-seed-2-2-turbo-261215",
+    "service_tier": "default",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 282,
+      "prompt_tokens": 591,
+      "total_tokens": 873,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 32
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nine-vendor compatibility test through Doctor's deterministic declarative-test path.
+"""Ten-vendor compatibility test through Doctor's deterministic declarative-test path.
 
 The models do not explain a report and they do not decide PASS/FAIL.  Each model receives the same
 frozen natural-language task and must return candidate core assertions as JSON.  This harness merges
@@ -51,6 +51,7 @@ MODELS = [
     {"id": "claude", "vendor": "Anthropic", "model": "claude-sonnet-4-6", "key_env": "EPRJ3_KEY_CLAUDE"},
     {"id": "qwen", "vendor": "阿里通义 Qwen", "model": "qwen4-max", "key_env": "EPRJ3_KEY_ANTDIGITAL", "base_url": "https://maas-api.antdigital.com/v1"},
     {"id": "ling", "vendor": "蚂蚁百灵 Ling", "model": "ling-3.2-flash", "key_env": "EPRJ3_KEY_ANTDIGITAL", "base_url": "https://maas-api.antdigital.com/v1"},
+    {"id": "doubao", "vendor": "字节豆包 Doubao", "model": "doubao-seed-2-2-turbo-261215", "key_env": "EPRJ3_KEY_VOLCENGINE", "base_url": "https://ark.cn-beijing.volces.com/api/v3"},
 ]
 
 EXPECTED_TESTS = ("J1_POSITION", "U1_POSITION", "GND_WIDTH", "J1_VCC", "NO_NEW_FINDINGS")

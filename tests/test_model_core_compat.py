@@ -30,13 +30,13 @@ class ModelCoreCompatibilityEvidenceTests(unittest.TestCase):
 
     def test_real_responses_cover_seven_distinct_vendors_and_seven_models(self) -> None:
         planned = {m["id"]: m for m in run_compat.MODELS}
-        self.assertEqual(len(planned), 9)
+        self.assertEqual(len(planned), 10)
         self.assertEqual(set(self.rows), set(planned))
-        self.assertEqual(len({r["requested_model"] for r in self.rows.values()}), 9)
-        self.assertEqual(len({r["vendor"] for r in self.rows.values()}), 9)
+        self.assertEqual(len({r["requested_model"] for r in self.rows.values()}), 10)
+        self.assertEqual(len({r["vendor"] for r in self.rows.values()}), 10)
         self.assertEqual(self.summary["counts"], {
-            "vendors": 9, "response_complete": 9, "identity_match": 9, "core_compatibility_pass": 9,
-            "core_pass_vendors": ["deepseek", "glm", "kimi", "minimax", "gpt", "gemini", "claude", "qwen", "ling"], "failed_vendors": [],
+            "vendors": 10, "response_complete": 10, "identity_match": 10, "core_compatibility_pass": 10,
+            "core_pass_vendors": ["deepseek", "glm", "kimi", "minimax", "gpt", "gemini", "claude", "qwen", "ling", "doubao"], "failed_vendors": [],
         })
 
     def test_receipts_are_real_complete_and_hash_bound(self) -> None:
@@ -61,7 +61,7 @@ class ModelCoreCompatibilityEvidenceTests(unittest.TestCase):
                 self.assertEqual(len(content), row["response_chars"])
                 self.assertEqual(run_compat.sha(content), row["response_sha256"])
                 self.assertIsNotNone(run_compat.parse_candidate(content)[0])
-                self.assertNotRegex(raw.decode("utf-8"), r"sk-[A-Za-z0-9_-]{16,}")
+                self.assertNotRegex(raw.decode("utf-8"), r"(?:sk|ark)-[A-Za-z0-9_-]{16,}")
 
     def test_each_candidate_maps_to_exact_five_core_assertions(self) -> None:
         for mid, row in self.rows.items():
@@ -115,9 +115,9 @@ class ModelCoreCompatibilityEvidenceTests(unittest.TestCase):
         for rel, digest in listed.items():
             self.assertEqual(_sha((RESULTS / rel).read_bytes()), digest, rel)
         report = (REPO / "docs" / "MODEL_CORE_COMPATIBILITY.md").read_text(encoding="utf-8")
-        for phrase in ("9 家厂商、9 个明确模型，最终 9/9", "没有调用可选 `--ai-report`", "初始 `test`",
+        for phrase in ("10 家厂商、10 个明确模型，最终 10/10", "没有调用可选 `--ai-report`", "初始 `test`",
                        "破坏性 `regression`", "恢复后 `regression`", "results/responses", "results/core",
-                       "不是模型能力排名", "9 家/9 模型/9 次最终核心回应"):
+                       "不是模型能力排名", "10 家/10 模型/10 次最终核心回应"):
             self.assertIn(phrase, report)
         for vendor in self.rows.values():
             self.assertIn(vendor["requested_model"], report)
