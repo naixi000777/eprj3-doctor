@@ -24,7 +24,7 @@
 
 ## 当前发布与版本记录
 
-- **当前扩展包：v0.3.6（随主产品 v0.4.2 发行）**。`package.json`、`extension.json`、`package-lock.json` 根版本均为 **0.3.6**。在 v0.3.5「导入离线报告 (JSON)」+ 画布双路径定位桥接与 V4.1.123 缩放视野校准基础上，补充扩展广场 `README.md` 功能演示动图与实机截图。实机证据与附件哈希见[扩展 v0.3.5 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)。
+- **当前扩展包：v0.3.7（随主产品 v0.4.2 发行）**。`package.json`、`extension.json`、`package-lock.json` 根版本均为 **0.3.7**。在 v0.3.5「导入离线报告 (JSON)」+ 画布双路径定位桥接与 V4.1.123 缩放视野校准、v0.3.6 补充扩展广场演示动图与实机截图基础上，本版将 `images/banner.jpg` 调整为纯浅色背景以适配扩展广场标题显示。实机证据与附件哈希见[扩展 v0.3.5 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)。
 - **历史 v0.3.4 附件**：随主产品 v0.4.0 重打包（保留 v0.3.3 运行时），证据见[扩展 v0.3.4 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.4/README.md)。
 - **v0.3.3 历史附件**：发行入口 [`lceda-v0.3.3`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3)（Release id `486935481`，annotated tag 对象 `8d21e9e9…` → 发布源 `a3ae0494…`）。附件 `eprj3-doctor_v0.3.3.eext`：70,781 B，SHA256 `f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316`，保持原字节。
 - 本 README 与 `CHANGELOG.md` 随当前 `.eext` 在构建时冻结；发布后的工作树文档再回填实际 Release 身份。**Release API 读回、公开下载物哈希、自动化复跑、真实客户端范围与原始证据，以[版本化发布与证据记录](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.4/README.md)为准**。v0.3.4 的自动结果只对应本次重建包；真实 EDA 客户端限定冒烟是 v0.3.3 原包的历史证据，未对 v0.3.4 新执行。

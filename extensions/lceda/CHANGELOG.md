@@ -1,6 +1,10 @@
 # 更新日志
 
-> **当前扩展包为 v0.3.6（随主产品 v0.4.2 发行）。** 本版在 v0.3.5 基础上补充了面向嘉立创EDA扩展广场的 `README.md` 功能演示动图（`./images/demo-flow.gif`）与实机截图（`./images/demo-*.png`），并完善了核心能力与使用步骤说明。
+> **当前扩展包为 v0.3.7（随主产品 v0.4.2 发行）。** 本版将 `images/banner.jpg` 调整为纯浅色背景（`1280×540`，`#F4F8FC`），解决扩展广场详情页与扩展名显示冲突问题。
+
+## 0.3.7 (2026-12-21)
+- **Banner 背景适配**：修改 `scripts/make_assets.py` 中的 `make_banner()` 并重新生成 `images/banner.jpg`（`1280×540` 纯浅色 `#F4F8FC`），移除深色网格、logo 与文字，避免与扩展广场扩展名显示冲突。
+- **版本同步**：同步 `extension.json`、`package.json`、`package-lock.json`、`README.md` 与契约测试至 `0.3.7`，运行时功能与 v0.3.5/v0.3.6 一致。
 
 ## 0.3.6 (2026-12-21)
 - **扩展广场 README 演示素材**：在 `extensions/lceda/images/` 新增 `demo-flow.gif`（3 步闭环演示动图）与 `demo-import-regression.png`、`demo-locate-j1.png`、`demo-locate-coord.png`（基于 V4.1.123 实机脱敏截图），并在 `README.md` 顶部补充功能演示与使用步骤。

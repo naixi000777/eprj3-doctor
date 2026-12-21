@@ -61,23 +61,9 @@ def make_logo(size: int = 512) -> None:
 
 
 def make_banner(w: int = 1280, h: int = 540) -> None:
-    img = Image.new("RGB", (w, h))
-    d = ImageDraw.Draw(img)
-    for y in range(h):
-        t = y / max(1, h - 1)
-        c = tuple(int(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * t) for i in range(3))
-        d.line([(0, y), (w, y)], fill=c)
-    # 网格电路纹理
-    for x in range(0, w, 64):
-        d.line([(x, 0), (x, h)], fill=(255, 255, 255, 8), width=1)
-    for y in range(0, h, 64):
-        d.line([(0, y), (w, y)], fill=(255, 255, 255, 8), width=1)
-    logo = Image.open(IMAGES / "logo.png").resize((360, 360))
-    img.paste(logo, (80, 90))
-    d.text((500, 180), "EPRJ3 Doctor", fill=WHITE)
-    d.text((500, 230), "工程体检与验收 · 嘉立创EDA专业版原生扩展", fill=ACCENT)
-    d.text((500, 280), "检查 → 发现 → 定位 → 证据", fill=(180, 200, 220))
-    img.save(IMAGES / "banner.jpg", "JPEG", quality=90)
+    """生成纯浅色背景 banner，避免与扩展广场深色扩展名显示冲突。"""
+    img = Image.new("RGB", (w, h), (244, 248, 252))
+    img.save(IMAGES / "banner.jpg", "JPEG", quality=95)
     print("banner:", IMAGES / "banner.jpg")
 
 
