@@ -309,7 +309,7 @@ def render_design_test_html(
 {f'<h2>失败 / 未知详情</h2>{detail_cards}' if detail_cards else ''}
 {f'<h2>PCB 简图与失败定位</h2>{svg_html}' if svg_html else ''}
 <footer>
-本报告由 EPRJ3 Doctor Studio RC3 确定性引擎生成，模型输出不参与 PASS/FAIL 判定。<br>
+本报告由 EPRJ3 Doctor Studio v{_e(__version__)} 确定性引擎生成，判定结果与模型输出无关。<br>
 机器可读结果见嵌入 JSON（&lt;script type="application/json"&gt;）。#嘉立创EDA AI生态热身赛
 </footer>
 <script type="application/json" id="eprj3-result">{json_embed}</script>
@@ -390,15 +390,15 @@ def render_inspection_html(
 <div class="stat"><div class="n">{coverage.get('documents_parsed', 0)}/{coverage.get('documents_discovered', 0)}</div><div class="l">文档解析</div></div>
 <div class="stat"><div class="n">{executed}/{len(rules)}</div><div class="l">规则执行</div></div>
 </div>
-<p class="note">「已执行」仅表示规则跑过，不等于体检通过；禁用/不适用项不计为通过。体检结论以上方问题明细为准。</p>
+<p class="note">规则状态反映实际执行情况（禁用/不适用项不计为通过），体检结论以上方问题明细为准。</p>
 <table><tr><th>规则</th><th>名称</th><th>执行状态</th></tr>{rule_rows}</table>
 {svg_html}
 <h2>设计测试</h2>
 <div class="card"><div class="card-head"><span class="badge" style="color:#8b949e;border-color:#8b949e">未运行 · NOT RUN</span></div>
 <div class="reason">no_spec_provided</div>
-<div class="loc">未提供测试规格（--spec）。本报告仅覆盖工程体检；设计测试需另行提供规格后运行，不在此伪造 PASS/ERROR。</div></div>
+<div class="loc">未提供测试规格（--spec）。本报告仅包含工程体检结果；如需设计测试，请通过 --spec 指定规格文件后运行。</div></div>
 <footer>
-本报告由 EPRJ3 Doctor Studio RC3 确定性引擎生成，模型输出不参与判定。<br>
+本报告由 EPRJ3 Doctor Studio v{_e(__version__)} 确定性引擎生成，判定结果与模型输出无关。<br>
 机器可读结果见嵌入 JSON（&lt;script type="application/json" id="eprj3-result"&gt;）。#嘉立创EDA AI生态热身赛
 </footer>
 <script type="application/json" id="eprj3-result">{json_embed}</script>

@@ -19,7 +19,7 @@
 | [`eprj3-doctor_v0.3.4.eext`](https://github.com/naixi000777/eprj3-doctor/releases/download/lceda-v0.3.4/eprj3-doctor_v0.3.4.eext) | **72,325** | `d64ce67c33f044f480a6985153eda421dc5292d7bb31ef48eecf58a3108f1886` | id `902121684`，`sha256:d64ce67c…8f1886` |
 | [`SHA256SUMS.txt`](https://github.com/naixi000777/eprj3-doctor/releases/download/lceda-v0.3.4/SHA256SUMS.txt) | **91** | `5dd583789ea69925a03863129adf8b0b09c350880de31fa086958749144807b9` | id `902121685`，`sha256:5dd58378…07b9` |
 
-主产品 v0.4.0 Release（id `488214929`）的六个附件中也包含同一 `.eext` 字节（asset id `902120633`）。本版 `.eext` 与扩展校验和已经通过代理从公开 Release 重新下载，逐字节等于本地最终上传文件；API `state=uploaded`、大小和 `digest` 同样匹配。主产品六个附件的逐项核对范围见 [v0.4.0 发行说明](../../../docs/release/V0.4.0_RELEASE_NOTES.md)。ZIP 含时间戳，其它时间重建会得到不同归档哈希；发布身份以上述实际上传字节为准。
+主产品 v0.4.0 Release（id `488214929`）的六个附件中也包含同一 `.eext` 字节（asset id `902120633`）。本版 `.eext` 与扩展校验和已经通过代理从公开 Release 重新下载，逐字节等于本地最终上传文件；API `state=uploaded`、大小和 `digest` 同样匹配。主产品六个附件的逐项核对范围见 [v0.4.0 发行说明](../../../../docs/release/V0.4.0_RELEASE_NOTES.md)。ZIP 含时间戳，其它时间重建会得到不同归档哈希；发布身份以上述实际上传字节为准。
 
 ### 实际附件内嵌成员
 

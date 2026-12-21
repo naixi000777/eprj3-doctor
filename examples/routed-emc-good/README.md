@@ -24,12 +24,12 @@ python -m eprj3_doctor.cli check examples/routed-emc-good/project --config examp
 - **E007 `net_connectivity`**：多焊盘网络完全没有布线铜对象时报告“尚未开始布线”。
 - **E008 `physical_connectivity`**：对已完整建模、已有布线铜对象的网络，构建同网铜导电图；焊盘之间实际分成多个连通分量时报告断路。
 
-裸 `check` 保留 opt-in，避免把尚未布完的工程中间态默认拦下；**推荐门禁命令必须带配置**。E008 对圆弧、铜皮、特殊焊盘/过孔等未完整建模对象保持保守，明确披露覆盖范围，不把未判定当作通过，也不宣称完整电气签核。该规则与门禁配置属于主分支源码，尚未进入任何既有 wheel、EXE 或扩展发行包。
+裸 `check` 保留 opt-in，避免把尚未布完的工程中间态默认拦下；**推荐门禁命令必须带配置**。E008 对未完整建模的铜对象标注为 `indeterminate`，不替代完整电气签核。E007/E008 已随 `v0.4.0+` wheel 与 Windows 便携版发行（默认 opt-in，需通过配置启用）。
 
-本次主分支实测：上述命令 **exit 0、0 error / 0 warning / 0 info、coverage `FULL`**。E007 `executed`，检查 **8** 个多焊盘网络；E008 `executed`，完整建模并检查 **6** 个网络、零断路发现，另对 `GND` 与 `VCC3V3` 的 2 个同网 `POUR` 对象如实披露为不可判定（`indeterminate_count=2, scope_complete=false`）。因此“零 finding”只表示已检查规则无发现；不是把依赖铜皮的两网冒充为已完整验证，也不是完整 DRC 签核。
+实测结果：上述命令 **exit 0、0 error / 0 warning / 0 info、coverage `FULL`**。E007 `executed`，检查 **8** 个多焊盘网络；E008 `executed`，完整建模并检查 **6** 个网络、零断路发现，另对 `GND` 与 `VCC3V3` 的 2 个同网 `POUR` 对象标注为不可判定（`indeterminate_count=2, scope_complete=false`）。
 
 ## 证据范围
 
-- 这是“确实已布线且在严格门禁下零 finding”的**好板**样例，不是任何特定产品的生产签核或完全 DRC 等价认证。
+- 本样例演示“已布线且在推荐门禁下零 finding”的参考板，投板前仍需配合官方完整 DRC/DFM 与制造签核。
 - 上游注明六端主控是通用 EMC 基准子集；本样例不把它冒称真实 48 脚量产器件。
 - 上游许可见 [LICENSE](LICENSE)，完整派生来源见 [SOURCE.json](SOURCE.json)。

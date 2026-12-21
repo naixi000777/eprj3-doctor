@@ -1009,7 +1009,7 @@ def _model_pad(
         return (
             None,
             "unsupported_pad_shape",
-            f"焊盘形状 {shape!r} 不在轴对齐 RECT/ELLIPSE/OVAL 子集内（多边形或未知异形不猜测几何）。",
+            f"焊盘形状 {shape!r} 不在支持的 RECT/ELLIPSE/OVAL 子集内（多边形或未知异形记为不可判定）。",
         )
     if pad.get("pad_type") != "NORMAL":
         return (
@@ -1069,7 +1069,7 @@ def _model_pad(
     if corner_radius is None or offset_x is None or offset_y is None:
         return None, "unsupported_pad_variant", "焊盘圆角/偏移字段非法，无法确认完整铜形。"
     if corner_radius > _FLOAT_EPS:
-        return None, "unsupported_pad_variant", "带非零圆角的焊盘不在轴对齐 RECT/ELLIPSE/OVAL 铜形子集内。"
+        return None, "unsupported_pad_variant", "带非零圆角的焊盘不在支持的 RECT/ELLIPSE/OVAL 铜形子集内。"
     # 原生工程有 0.000025–0.000127 mm 量级的浮点 padOffset 噪声；不超过
     # 本规则声明的接触容差时，按居中铜形建模的误差已被容差吸收。
     if abs(offset_x) > tol + _FLOAT_EPS or abs(offset_y) > tol + _FLOAT_EPS:

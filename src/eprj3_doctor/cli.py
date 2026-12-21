@@ -59,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
     val_cmd.add_argument("--no-schema", action="store_true", help="跳过 JSON Schema 字段检查")
     val_cmd.add_argument("--quiet", action="store_true", help="忽略 info 级信息")
 
-    chk_cmd = subparsers.add_parser("check", help="对 .eprj3 工程执行 8 项离线体检并输出报告")
+    chk_cmd = subparsers.add_parser("check", help="对 .eprj3 工程执行离线体检（13 项规则，含 3 项 opt-in）并输出报告")
     chk_cmd.add_argument("target", help=".eprj3 工程目录或 .eprj3 索引文件路径")
     chk_cmd.add_argument(
         "-f",
@@ -153,7 +153,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers.add_parser(
         "mcp",
-        help="启动 MCP stdio 服务器，供 AI Agent 宿主调用体检 / 解析 / 校验工具",
+        help="启动 MCP stdio 服务器（13 个只读工具），供 AI Agent 宿主调用",
     )
 
     subparsers.add_parser(
@@ -199,7 +199,7 @@ def _format_input_error(exc: Exception, args) -> str:
         lines.append(f"  目标：{target}")
     lines.append(f"  详情：{msg}")
     lines.append(f"  建议：{action}")
-    lines.append("  （退出码 1；未输出体检/测试报告，不构成 PASS。）")
+    lines.append("  （退出码 1；未能完成检查。）")
     return "\n".join(lines)
 
 

@@ -15,7 +15,7 @@
 
 ## 2. 先纠正版本与路径前提
 
-- 指定 venv 的 `D:\new\eprj3-doctor-test-venv\Scripts\eprj3-doctor.exe --version` 实测输出 **`eprj3-doctor 0.3.0`**，其发行元数据也是 `0.3.0`；它不是 0.3.1 可执行文件的证据。
+- 指定 venv 的 `<VENV_DIR>\Scripts\eprj3-doctor.exe --version` 实测输出 **`eprj3-doctor 0.3.0`**，其发行元数据也是 `0.3.0`；它不是 0.3.1 可执行文件的证据。
 - 仓库 `pyproject.toml` 和 `src/eprj3_doctor/__init__.py` 声明 **0.3.1**。本文的严格门禁使用该 venv 的 Python 加载仓库 `src` 下实际 0.3.1 源码（`PYTHONDONTWRITEBYTECODE=1`，不写仓库）。安装的可执行文件 0.3.0 对 EMC 原始副本也给出同样的 `exit=1, 12×W001, FULL`，其原始报告保留为对照；0.3.0 不与 0.3.1 混称。详见 [environment.json](../evidence/official-cli-loop/environment.json)。
 - 首次检查时已有 `lceda-pro` 进程与服务，bridge 已连接且版本匹配。本次只 `doctor`、`mode query`、`session list`、`open`、`invoke`、`session close --destroy true`；从未调用 `stop`、`session abort`、`activate`，未启动/停止共享服务，未触碰他人自建会话。**冷启动服务本身不是本次实测范围**；本次证明的是在可用官方 bridge 上，全程无需手工 GUI 的 headless 流程。
 

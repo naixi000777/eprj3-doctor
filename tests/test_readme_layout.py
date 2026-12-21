@@ -36,8 +36,8 @@ class ReadmeLayoutTests(unittest.TestCase):
             "工具生态赛道",
             PAGES_URL,
             "AI 说“已完成”，体检也没新增告警，连接器却已经偏了 1.27 mm。",
-            "与以通用规则扫描给整板打分的同名体检类工具区分",
-            "EPRJ3 Doctor 的主线是“改版验收与基线回归”",
+            "区别于通用规则打分的体检类工具",
+            "EPRJ3 Doctor 聚焦“改版验收与基线回归”",
             "ACCEPTANCE.md",
             "docs/README_DETAILS.md",
             "python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v0.4.2/eprj3_doctor-0.4.2-py3-none-any.whl",
@@ -64,7 +64,7 @@ class ReadmeLayoutTests(unittest.TestCase):
             "## 核心能力与可核验实证",
             "## 可运行测试案例与预期结果",
             "## MCP 启动",
-            "## 诚实边界与开源合规",
+            "## 适用范围与开源合规",
         ])
         cases = self.text.split("## 可运行测试案例与预期结果", 1)[1].split("## MCP 启动", 1)[0]
         for token in (
@@ -72,7 +72,8 @@ class ReadmeLayoutTests(unittest.TestCase):
             "dup-refdes",
             "typec-breath-led",
             "routed-emc-good",
-            "unrouted-typec-555",
+            "unrouted-typec-555/project",
+            "net-connectivity.json",
             "exit 0",
             "exit 1",
         ):
@@ -80,7 +81,7 @@ class ReadmeLayoutTests(unittest.TestCase):
                 self.assertIn(token, cases)
 
     def test_compliance_section_is_concise_and_honest(self) -> None:
-        section = self.text.split("## 诚实边界与开源合规", 1)[1]
+        section = self.text.split("## 适用范围与开源合规", 1)[1]
         for fact in (
             "unsigned prerelease",
             "scripts/verify_provenance.py --all-tree",
@@ -90,7 +91,7 @@ class ReadmeLayoutTests(unittest.TestCase):
             "v0.2.0",
             "v0.2.1",
             "rc3",
-            "未宣称已清偿",
+            "不视作历史已清偿",
             "docs/legal/THIRD_PARTY_PROVENANCE.md",
             "docs/legal/THIRD_PARTY_LICENSES.md",
             "docs/KNOWN_LIMITATIONS.md",
@@ -102,7 +103,7 @@ class ReadmeLayoutTests(unittest.TestCase):
         self.assertEqual(self.lines[-1], "#嘉立创EDA AI生态热身赛")
 
     def test_mcp_startup_has_valid_host_json(self) -> None:
-        section = self.text.split("## MCP 启动\n", 1)[1].split("\n## 诚实边界与开源合规", 1)[0].strip()
+        section = self.text.split("## MCP 启动\n", 1)[1].split("\n## 适用范围与开源合规", 1)[0].strip()
         self.assertIn("`eprj3-doctor mcp`", section)
         self.assertIn("stdio", section)
         m = re.search(r"```json\n(.*?)\n```", section, re.S)

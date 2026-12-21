@@ -1,5 +1,7 @@
 # 常见问题（FAQ）
 
+> **当前版本入口：** 主产品已更新至 **v0.4.2**，最新说明见 [README](../../../README.md)、[ACCEPTANCE](../../../ACCEPTANCE.md) 与 [v0.4.2 发行说明](../../release/V0.4.2_RELEASE_NOTES.md)；下文保留 `v0.2.2` 历史记录。
+
 #嘉立创EDA AI生态热身赛
 
 > **当前口径：** **v0.2.2 已作为 unsigned prerelease 发布**（最终源码提交 `c27e1f0cbb15877b12d82a85b1dda69f6331e876`、tag 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28`、Release id `486751144`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2>；两 EXE 实测 `NotSigned`/`timestamped=false`，签名不作为目标/成果），见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.2 公开发行说明](../../RELEASE_NOTES.md)。实际验证：发布源干净树离线 1093/1088/skip5、official-validator 3/3、合计 1096/1091/5，12 fixtures PASS、证据 238、provenance 1116/unresolved0；独立干净克隆 offline 1093/1086/skip7、official3/3、证据/provenance PASS；新增专项92；发布源 run `50111087730` 8/8 jobs 成功（回填提交 CI 由 lead 推送后核验，不预称已绿）。v0.2.2 当前树按机器台账/门禁迁移：1116 扫描 unresolved=0、12 个明确 MIT approved roots（原 typec-breath-led、mit-example＋10 个由 mit-example 原创性再派生的新样例，各 NOTICE/SPDX/哈希，新字节/新 ID，非旧数据改名）＋5 first-party roots，旧 292 旧文件/52 闭环副本不再当前树；最终发行物 provenance 全 PASS；证据隐私 7/7 撤回、238 清单/27 archive 文件。历史 v0.2.1/v0.2.0 已发布事实仅历史：v0.2.1 旧树 11 目录/265 文件等旧风险、旧 wheel 内嵌草案、旧 raw、旧 tags/附件/Git 历史/rc3 PNG 未撤回、不称旧历史清偿或法律放行。模型全版本未重测、非官方认证；REAL 最终 JSON 待产出；FIX40 视频简介未改；真实 EDA 客户端 v0.3.2 未复验、独立干净 Windows VM 未最终验收；可选 BOM 归一未实施、继续保守拆行。具体答案旧数字按历史读。

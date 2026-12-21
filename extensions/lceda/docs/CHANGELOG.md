@@ -1,6 +1,8 @@
 # EPRJ3 Doctor · 扩展版本史
 
-> **最新已发布扩展为0.3.3（GitHub unsigned Pre-release，tag `lceda-v0.3.3`，Release id `486935481`）。** 当前证据以扩展根 [CHANGELOG.md](../CHANGELOG.md)、[v0.3.3已发布包与实机证据](evidence-v0.3.3/README.md)和[v0.3.2历史冻结包证据](evidence-v0.3.2/README.md)为准；两者不可混写。主产品版本线仍为v0.3.1。
+> **最新入口：** 已发布 Release 为 **`lceda-v0.3.5`**（源码 `v0.3.7`），主产品为 `v0.4.2`，请优先查看 [扩展 README](../README.md)、[CHANGELOG](../CHANGELOG.md) 与 [evidence-v0.3.5](evidence-v0.3.5/README.md)；下文保留历史记录。
+
+> **历史快照（v0.3.3）：** GitHub unsigned Pre-release，tag `lceda-v0.3.3`，Release id `486935481`。历史证据以 [v0.3.3 已发布包与实机证据](evidence-v0.3.3/README.md)和[v0.3.2 历史冻结包证据](evidence-v0.3.2/README.md)为准；两者不可混写。
 
 > 本页的 0.1.0–0.2.3 记录写于当时，其中 `docs/evidence/...` 链接指向已不在公开工作树分发的内部原始记录，不能作为当前公开可核验证据；当前请使用上面的自动化证据目录。
 
@@ -132,5 +134,3 @@
 | 0.2.1 | 2026-12-17 02:05 | 57207 B | TS/Python 双端一致性修正（FIX-1~7，33/33）+ 面板迭代 |
 | 0.2.2 | 2026-12-17 02:06 | 57260 B | 面板渲染稳定性修正 |
 | 0.2.3 | 2026-12-17 02:08 | 57136 B | 内联面板定型 + V4.1.123 端到端验证 + 元数据定稿 |
-
-> 待办（上架前，须在扩展根执行，超出 docs/ 写范围）：① 用本蓝本替换根 `CHANGELOG.md`（现为 SDK 模板日志）；② 根 `LICENSE` 改为 MIT（现为 Apache-2.0，与 license 字段不一致）；③ 根 `README.md` 更新至 v0.2.3 全功能；④ `extension.json.images` 增加 `banner` 声明；⑤ 统一 package.json 版本至 0.2.3。详见 `MARKETPLACE_LISTING.md` §13 缺口清单。

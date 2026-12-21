@@ -7,7 +7,7 @@ EPRJ3 Doctor Studio 0.4.2 — 未签名声明式验收预发行（unsigned prere
   ProductVersion 0.4.2 一致）。
 - 默认发行构建标识：release-0.4.2（BuildTag 由包 __version__ 推导）。
 - 状态：GitHub unsigned Pre-release 发行包所附说明，本文件随包分发。
-  它不是正式稳定版、签名版或独立第三方认证。
+  属于未代码签名的预发行版本，不替代官方完整 DRC 或制造签核。
 
 本版内容
 --------
@@ -18,10 +18,11 @@ EPRJ3 Doctor Studio 0.4.2 — 未签名声明式验收预发行（unsigned prere
   破坏性回归 1 PASS / 4 FAIL、恢复后 PASS，并输出原始 CLI 日志与哈希清单。
 - 新增 E007 `net_connectivity`：多焊盘网络完全没有带网络 LINE/ARC/VIA 时报告尚未开始布线。
 - E008 `physical_connectivity`：对已有布线且同网全部导电对象可完整建模的网络按实际铜形
-  接触建立连通图，断路报告分量数、焊盘、铜对象和源位置。0.4.1 修补已公开的两次漏检：
-  支持电镀、圆形 ROUND 钻孔、Multi(12) 的 RECT/ELLIPSE/OVAL 通孔焊盘，以及轴对齐
-  ELLIPSE/OVAL 无孔 SMD 焊盘；圆形通孔以外铜实心轮廓参与 Top/Bottom 同网接触。
-  零布线、ARC、铜皮、旋转/多边形/槽孔及其它未建模对象不作猜测，coverage 单独披露。
+  接触建立连通图，断路报告分量数、焊盘、铜对象和源位置。0.4.2 支持 Top/Bottom/Inner1–32
+  铜层 LINE、圆形 NORMAL 全贯通 VIA、电镀圆形 ROUND 钻孔 Multi(12) 通孔焊盘，以及支持任意
+  有限旋转角的 RECT/ELLIPSE/OVAL SMD 与通孔焊盘；圆形通孔以外铜实心轮廓参与各铜层同网接触。
+  main 分支进一步支持 DOT 圆弧 ARC 与已覆铜 SOLID POUR/POURED。零布线、POLYGON/槽孔及
+  其它未建模对象在 coverage 中单独披露为 indeterminate，不输出推测性告警。
 - E007、E008 默认 enabled=false（显式 opt-in），须在项目配置开启；推荐门禁同时开启两者。
 - 保留 E006 的半显示步长 0.0005mm 数值舍入容差与 0.002mm 近零 LINE 加载过滤，并保留
   可选 `--ai-report`：模型只解释确定性报告，不决定 PASS/FAIL，核心检查无需模型 Key。

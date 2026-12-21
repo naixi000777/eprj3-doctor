@@ -39,8 +39,8 @@ class CompatibilityClaimTests(unittest.TestCase):
         t = read("docs/README_DETAILS.md")
         landing = read("README.md")
         self.assertIn("# EPRJ3 Doctor · 改版验收与基线回归", landing)
-        self.assertIn("同名体检类工具区分", landing)
-        self.assertIn("[七家模型核心断言/回归兼容性报告](MODEL_CORE_COMPATIBILITY.md)", read("docs/README_DETAILS.md"))
+        self.assertIn("区别于通用规则打分的体检类工具", landing)
+        self.assertIn("[十家模型核心断言/回归兼容性报告](MODEL_CORE_COMPATIBILITY.md)", read("docs/README_DETAILS.md"))
         # 当前入口只讲本轮 v0.3.1 的证据与边界；旧 RC2/CC1 诊断仍留历史，不在 README 充数。
         self.assertIn("docs/MODEL_COMPATIBILITY.md", t)
         self.assertIn("模型质量备注须一并阅读", t)

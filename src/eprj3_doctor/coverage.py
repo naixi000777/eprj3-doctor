@@ -146,8 +146,7 @@ def _build_rules_status(ir: dict[str, Any], cfg: dict[str, Any]) -> dict[str, di
 
 # 有限几何子集规则的显式不覆盖声明（随覆盖诊断进入 CLI/报告/MCP，防止把子集通过描述成完整 DFM 通过）。
 _DFM_SCOPE_NOTES = {
-    "clearance": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不覆盖。"
-                 "无 E006 finding 不等于完整 DRC 通过（Project REAL T02：官方 DRC 检出 R8_1↔J2_4 焊盘间距 2.1mil<6mil，离线 E006 未覆盖）。",
+    "clearance": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不在覆盖范围内，不替代完整官方 DRC。",
     "annular_ring": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
     "physical_connectivity": "E008 仅对同一物理 PCB 内 ≥2 个电镀铜焊盘且已有带网络 LINE/ARC/VIA/已覆铜 POUR 的网络，在全部同网铜对象均可完整建模时按实际铜接触建图。"
                              "支持子集：Top/Bottom 上任意有限旋转角的无孔 RECT/ELLIPSE/OVAL SMD 焊盘；电镀、NORMAL、Multi(12)、圆形 ROUND 钻孔且外铜为任意有限旋转角 RECT/ELLIPSE/OVAL 的通孔焊盘（按外铜实心形贯通 Top/Bottom 及 Inner1–32 参与同网接触，孔壁不单独扣除，与既有贯通 VIA 同口径）；Top(1)/Bottom(2)/Inner1–32(15–46) 铜层 LINE、两点圆弧 DOT ARC、实心 SOLID POUR（带实心填充 POURED 结果，按奇偶规则与独立 pourFill 铜岛建图）、圆形 NORMAL 全贯通 VIA；"

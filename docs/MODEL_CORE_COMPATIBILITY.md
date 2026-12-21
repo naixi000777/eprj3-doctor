@@ -9,11 +9,11 @@
 | 运行路径 | `check --ai-report`，可选解释层 | `spec validate` → `test` → `regression`，核心验收 |
 | 模型输出用途 | 解释已有报告，必须人工核对扩写 | 产出五条可执行声明，交给确定性引擎 |
 | PASS 依据 | 调用成功 + 静态报告事实 + 人工质量备注 | 原始输出经 schema／语义核对后，实际核心结果逐阶段匹配预期 |
-| 是否计入本报告 | 独立历史证据，不混入 | 七家各一个最终有效回应，逐条可复算 |
+| 是否计入本报告 | 独立历史证据，不混入 | 十家各一个最终有效回应，逐条可复算 |
 
 ## 2. 冻结任务与核心判定
 
-- **模型自变量：** 七家各选网关当前可用、最终返回身份与请求一致的模型；其余输入完全相同。
+- **模型自变量：** 十家各选对应通道当前可用、最终返回身份与请求一致的模型；其余输入完全相同。
 - **冻结提示词：** [prompt.txt](../benchmarks/model-core-compat/prompt.txt)，SHA-256 `ec1eddf1725c170003918c969a9a8e4782f274cfdb021f8f8d0f33974ce4a6bb`。模型只看到一个自然语言验收任务和断言接口，返回 `{"tests":[...]}`，不接收预期答案、不执行工具、不查看仓库。
 - **冻结基线：** [examples/declarative-acceptance](../examples/declarative-acceptance/README.md) 的公开合成板副本、只读工程与 `baseline.json`。基线 SHA-256 `049e881599ed9b7c01e07f4562812ca84bdf60313a4ab8725350348746e4740e`；规格模板 SHA-256 `4af492103f5f37dd537f81542eab8e2dde440c070a0f0a688e6fe6c86fa94631`。
 - **冻结改版：** 同一初始副本派生出 `initial`、`benign`（只移未受保护的 R4 +20 mil）、`damaged`（J1 位移、两段 GND 削细、J1.1 改网）、`restored`（恢复原始工程副本）。变异函数来自核心随包 demo，不调用模型。
@@ -47,7 +47,7 @@
 | 蚂蚁百灵 Ling | `ling-3.2-flash` | 631 | 4.422 s | **通过** |
 | 字节豆包 Doubao | `doubao-seed-2-2-turbo-261215` | 636 | 3.688 s | **通过** |
 
-\* 最终有效回执内部计时的模型 HTTP 调用耗时，不是评测总耗时；不同厂商请求的完成时刻、返回文本长度已原样记录。OpenAI、Anthropic 使用当前凭据组实际返回 HTTP 200 的列表内模型；具体名称以表内与原始回执为准。网关是第三方 OpenAI 兼容通道，本报告描述的是“该厂商模型经此通道”的兼容性，不把它改写成各厂商官方直连认证。
+\* 最终有效回执内部计时的模型 HTTP 调用耗时，不是评测总耗时；不同厂商请求的完成时刻、返回文本长度已原样记录。OpenAI、Anthropic 使用当前凭据组实际返回 HTTP 200 的列表内模型；具体名称以表内与原始回执为准。上述端点均为第三方 OpenAI 兼容通道，本报告描述的是“各厂商模型经对应通道”的兼容性，而非厂商官方直连认证。
 
 ### 3.1 所有十家的核心输出
 
@@ -64,12 +64,12 @@
 | 蚂蚁百灵 Ling | `ok=true` | PASS, exit0, 5/5 | PASS, exit0, 5/5 | **FAIL, exit1, 1 PASS / 4 FAIL** | PASS, exit0, 5/5 | **通过** |
 | 字节豆包 Doubao | `ok=true` | PASS, exit0, 5/5 | PASS, exit0, 5/5 | **FAIL, exit1, 1 PASS / 4 FAIL** | PASS, exit0, 5/5 | **通过** |
 
-统一的破坏性回归不是“整板泛红”：七家的 U1 位置断言全部保持 **PASS**，被实际破坏的四项分别以 `position_out_of_tolerance`（J1 位移 1.27 mm > 容差 0.05 mm）、`track_width_below_min`（GND 最小 0.1016 mm < 0.25 mm）、`pad_net_changed`（J1.1 由 VCC 变 GND）、`new_findings`（新增 E004）判 **FAIL**。这证明模型给出的测试确实进入核心断言执行与改版回归，且只拦被声明的破坏。
+统一的破坏性回归不是“整板泛红”：十家的 U1 位置断言全部保持 **PASS**，被实际破坏的四项分别以 `position_out_of_tolerance`（J1 位移 1.27 mm > 容差 0.05 mm）、`track_width_below_min`（GND 最小 0.1016 mm < 0.25 mm）、`pad_net_changed`（J1.1 由 VCC 变 GND）、`new_findings`（新增 E004）判 **FAIL**。这证明模型给出的测试确实进入核心断言执行与改版回归，且只拦被声明的破坏。
 
 ## 4. 机器可读证据与复算
 
-- [results/summary.json](../benchmarks/model-core-compat/results/summary.json)：七家请求/返回身份、原始回应字符数与哈希、语义映射、十项条件和四阶段完整核心 JSON。
-- [results/responses](../benchmarks/model-core-compat/results/responses)：七份真实 HTTP 回执，保留请求体哈希、时间、耗时、状态、完整响应体；无凭据值。凭据只在运行时进入进程环境；记录器对密钥值做替换。最终收入只有各厂商成功的 200/stop 回应。
+- [results/summary.json](../benchmarks/model-core-compat/results/summary.json)：十家请求/返回身份、原始回应字符数与哈希、语义映射、十项条件和四阶段完整核心 JSON。
+- [results/responses](../benchmarks/model-core-compat/results/responses)：十份真实 HTTP 回执，保留请求体哈希、时间、耗时、状态、完整响应体；无凭据值。凭据只在运行时进入进程环境；记录器对密钥值做替换。最终收入只有各厂商成功的 200/stop 回应。
 - [results/core](../benchmarks/model-core-compat/results/core)：每家模型被包装后的规格 `authored-spec.json`、`spec-validate.json` 和四阶段原始核心 JSON 输出，可直接核对 PASS/FAIL、exit code、reason、对象与定位。
 - [results/SHA256SUMS.txt](../benchmarks/model-core-compat/results/SHA256SUMS.txt)：锁定回执、核心原始输出与 summary 的文件哈希。
 - [run_compat.py](../benchmarks/model-core-compat/run_compat.py)：冻结任务、调用、规范化与核心计分实现。`collect` 只从 `EPRJ3_KEY_*` 环境变量读取凭据；`evaluate` 不联网。

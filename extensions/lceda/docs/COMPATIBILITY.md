@@ -1,5 +1,7 @@
 # 扩展与当前 Python 核心的兼容性（版本化）
 
+> **最新入口：** 已发布 Release 为 **`lceda-v0.3.5`**（源码 `v0.3.7`），主产品为 `v0.4.2`，请优先查看 [扩展 README](../README.md)、[CHANGELOG](../CHANGELOG.md) 与 [evidence-v0.3.5](evidence-v0.3.5/README.md)；下文保留 `v0.3.3` 对照记录。
+
 ## 当前状态
 
 | 对象 | 版本 | TS/Python一致性 | 说明 |

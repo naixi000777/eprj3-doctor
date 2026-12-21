@@ -10,6 +10,6 @@ OSHWHub 参赛文章：https://oshwhub.com/article/article_dkmsyjuh
 88 秒实测证据短片：https://www.bilibili.com/video/BV1BMUvzeEus/
 赛事链接：https://oshwhub.com/activities/ai-hardware-tool-ecosystem
 
-有专业版工程的朋友欢迎拿副本试跑，兼容性问题或规则误报/漏报请走仓库 issue 模板，附版本、规则编号和脱敏输出。真实试用反馈比泛泛的夸奖更有用。
+欢迎附带版本号、规则编号与脱敏输出，帮助持续改进兼容性。
 
 #嘉立创EDA AI生态热身赛

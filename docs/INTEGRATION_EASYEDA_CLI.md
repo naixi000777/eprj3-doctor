@@ -1,6 +1,6 @@
 # 把 EPRJ3 Doctor 嵌入官方 easyeda-cli-skill 工作流
 
-> **定位：独立接入指南，不是官方联合产品，也未向上游提交或获采用。** 分工是「AI 用官方 CLI 生成/修改设计，Doctor 独立验收，官方 API 只导出已过门禁的版本」。截至 2026-12-18，本文命令与 API 签名已对当前 Doctor v0.3.1 和本机嘉立创 EDA 专业版 `4.1.123.e61f456f` 核对。**端到端闭环随后已真实跑通**：见 [官方 CLI 实跑与公开证据](OFFICIAL_CLI_LOOP.md) 与仓内 [manifest](../evidence/official-cli-loop/manifest.json)。本文保留一般接入说明；第 5 节脚本是最初参考实现，实际成功版本与排障事实以实跑证据为准。
+> **定位：社区独立接入指南。** 将 EPRJ3 Doctor 作为只读验收门禁嵌入 `easyeda-cli-skill` 工作流（「AI 用官方 CLI 生成/修改设计 → Doctor 验收 → 官方 API 只导出已过门禁的版本」）。本文最初基于 Doctor v0.3.1 与本机嘉立创 EDA 专业版 `4.1.123.e61f456f` 核对；**端到端闭环已跑通**，见 [官方 CLI 实跑与公开证据](OFFICIAL_CLI_LOOP.md) 与 [manifest](../evidence/official-cli-loop/manifest.json)。第 5 节脚本为参考实现，实跑结果以证据目录为准。
 
 参考的官方技能：[easyeda/easyeda-cli-skill](https://github.com/easyeda/easyeda-cli-skill)，本次查阅基线 `0bbcd31e0903db6b4ca2db35129d8a68fea27bb0`。该技能明确要求以已安装客户端的 `--help`、`doc api`、`doc format` 为准；版本不同时先重新查询，不要照抄本文参数。
 
@@ -47,7 +47,7 @@ lceda-pro mode query
 
 实测分别返回 `connected:true`、`bridgeVersion:4.1.123.e61f456f`、`versionMatch:true` 和 `mode:HALF_OFFLINE`。这只能证明本机这次探测的状态，不是其他客户端版本或模式的兼容承诺。
 
-还要准备已安装的 Doctor v0.3.1（见 [README 的 30 秒安装](../README.md#30-秒安装)）和一个可写的独立工作目录。以下约定变量：
+还要准备已安装的 Doctor v0.4.2（见 [README 安装说明](../README.md)）和一个可写的独立工作目录。以下约定变量：
 
 - `PROJECT`：工程索引的**磁盘绝对路径**，例如 `D:/work/board/MyBoard.eprj3`；Doctor 也接受其所在文件夹。
 - `RUN_DIR`：本次运行门禁报告、导出清单和哈希的独立目录。
@@ -207,4 +207,4 @@ eprj3-doctor check "<PROJECT>" --strict --format json --json-out "<RUN_DIR>/gate
 - 在本机真实 EDA 中，把仓库 `good-board` 合成样例复制到独立工作目录后，以官方 CLI `open --path ... --headless true` 成功建立了新的自建会话；第一次 `invoke --ext-uuid eda` 调用已取得 API 对象，但 `getGerberFile` 返回空文件，脚本按设计抛出错误、**没有导出任何文件**。
 - 随后的非抛出诊断调用在 180 秒预算内超时，未产生 Gerber/BOM/贴片文件。该会话已用官方 CLI `session close --session ... --destroy true` 关闭，未触碰用户已有会话。超时不证明其他真实工程必然失败，也不能算导出通过。
 - 根因后来经实际运行证实：headless `open` 成功只建立会话，初始标签页是 Start Page，PCB 尚未加载；显式 `openDocument` + `waitForDocumentReady` 后，同一类官方 getter 返回真实非空 `File`。此外，`save()` 返回真不等于磁盘已同步，必须核对实际工程文件；Gerber/ZIP 含生成时间，不能把跨运行字节哈希不同当失败。最终修正版导出代码、完整四阶段 Doctor 退出码 `1→0→1→0`、三类导出内容核验、原始回执与独立重跑结果见 [OFFICIAL_CLI_LOOP.md](OFFICIAL_CLI_LOOP.md) 与 [evidence/official-cli-loop](../evidence/official-cli-loop/manifest.json)。合成 `good-board` 的空返没有被包装成成功；成功证据来自固定公开真实工程。
-- 未修改或提交 `easyeda-cli-skill` 上游，未获其官方背书，不做对其他 EDA 版本、在线模式或所有工程的保证。扩展 v0.3.3 是编辑器内独立只读入口，与本参考导出流程亦须分开验收。
+- 未修改或提交 `easyeda-cli-skill` 上游，未获其官方背书，不做对其他 EDA 版本、在线模式或所有工程的保证。扩展 v0.3.5 是编辑器内独立只读入口（支持导入离线报告定位），与本参考导出流程分开验收。

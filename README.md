@@ -7,7 +7,7 @@
 ![Track](https://img.shields.io/badge/赛道-工具生态赛道-orange)
 [![在线交互展台](https://img.shields.io/badge/在线展台-GitHub%20Pages-0ea5e9)](https://naixi000777.github.io/eprj3-doctor/)
 
-**AI 说“已完成”，体检也没新增告警，连接器却已经偏了 1.27 mm。** 与以通用规则扫描给整板打分的同名体检类工具区分，EPRJ3 Doctor 的主线是“改版验收与基线回归”：把项目特有的设计意图写成可执行断言，以冻结语义基线逐条判断每次改版守住或破坏了什么。
+**AI 说“已完成”，体检也没新增告警，连接器却已经偏了 1.27 mm。** EPRJ3 Doctor 聚焦“改版验收与基线回归”：区别于通用规则打分的体检类工具，它将项目特有的设计意图写成可执行断言，以冻结语义基线逐条判断每次改版守住或破坏了什么。
 
 **快捷入口：** [在线交互展台（免安装）](https://naixi000777.github.io/eprj3-doctor/) · [目标验收表 (`ACCEPTANCE.md`)](ACCEPTANCE.md) · [完整技术说明](docs/README_DETAILS.md) · [MCP 接入](docs/MCP.md) · [10 家模型核心兼容](docs/MODEL_CORE_COMPATIBILITY.md) · [已知限制](docs/KNOWN_LIMITATIONS.md) · [OSHWHub 参赛文章](https://oshwhub.com/article/article_dkmsyjuh)
 
@@ -34,11 +34,11 @@ eprj3-doctor demo
 | 能力模块 | 关键实测指标 | 证据与入口 |
 |---|---|---|
 | **声明式硬件验收 + 语义基线** | 18 种严格 Schema 断言 + 四态 Verified Fix（拦截删器件/关规则/换配置假修复）；随包 demo **5/5 → 1/4 → 5/5** | [docs/DESIGN_TEST_SPEC.md](docs/DESIGN_TEST_SPEC.md) · [examples/declarative-acceptance](examples/declarative-acceptance/README.md) |
-| **E007/E008 物理铜连通引擎** | E007 零布线检查；E008 建模 **Top/Bottom/Inner1–32 铜层 LINE、DOT 圆弧 ARC、已覆铜实心 SOLID POUR/POURED、全贯通 NORMAL VIA、电镀圆形 Multi(12) 通孔及任意角度旋转 RECT/ELLIPSE/OVAL 焊盘**（真实 ESP32 天气站板建模 **26 网**，不可判定由 25 降至 **9**） | [src/eprj3_doctor/physical_connectivity.py](src/eprj3_doctor/physical_connectivity.py) · [在线展台场景 3](https://naixi000777.github.io/eprj3-doctor/) |
+| **E007/E008 物理铜连通引擎** | E007 零布线检查；E008 在 `v0.4.2` 支持 **Top/Bottom/Inner1–32 铜层 LINE、全贯通 NORMAL VIA、电镀圆形 Multi(12) 通孔及任意角度旋转 RECT/ELLIPSE/OVAL 焊盘**（ESP32 天气站板建模 **26 网**、不可判定 11 对象）；`main` 分支进一步支持 **DOT 圆弧 ARC 与已覆铜 SOLID POUR/POURED**（不可判定降至 **9 对象**） | [src/eprj3_doctor/physical_connectivity.py](src/eprj3_doctor/physical_connectivity.py) · [在线展台场景 3](https://naixi000777.github.io/eprj3-doctor/) |
 | **官方 CLI 闭环 & 制造导出** | 本机 `JLCEDA Pro 4.1.123` 跑通：改板 → 检出 → 受控回归 → 修复重开读回 → 导出 Gerber/BOM/PnP（CRC/OOXML 验真） | [docs/OFFICIAL_CLI_LOOP.md](docs/OFFICIAL_CLI_LOOP.md) |
 | **60 次真实 AI 落盘改版压测** | 两块公开 MIT 板各 N=30：case2 悄悄改坏拦住 **5/5**、误拦 **0/20**；case3 如实公开 v0.4.0 两次 GLM 漏检，v0.4.1 修补 E008 后回放匹配 oracle **9/9** | [case2 报告](benchmarks/ai-redesign-case2/README.md) · [case3 报告](benchmarks/ai-redesign-case3/README.md) |
 | **多模型核心路径兼容性** | DeepSeek / 智谱 GLM / Kimi / MiniMax / OpenAI / Google / Anthropic / 阿里通义 Qwen / 蚂蚁百灵 Ling / 字节豆包 Doubao **10/10 核心通过**（直接绑定 `spec validate / test / regression`，不调用可选 `--ai-report`） | [docs/MODEL_CORE_COMPATIBILITY.md](docs/MODEL_CORE_COMPATIBILITY.md) |
-| **零安装展台 & EDA 原生扩展** | GitHub Pages 离线交互展台（复用 `canvas.js`）；`.eext` **v0.3.5** 支持编辑器内只读检查及**导入离线 Doctor JSON 报告并在 PCB 画布一键定位**（已在真实 `JLCEDA Pro V4.1.123` 实机核验） | [在线展台](https://naixi000777.github.io/eprj3-doctor/) · [extensions/lceda](extensions/lceda/README.md) · [v0.3.5 实机证据](extensions/lceda/docs/evidence-v0.3.5/README.md) |
+| **零安装展台 & EDA 原生扩展** | GitHub Pages 离线交互展台（复用 `canvas.js`）；`.eext` 已发布 Release **`v0.3.5`** 支持编辑器内只读检查及**导入离线 Doctor JSON 报告并在 PCB 画布一键定位**（已在真实 `JLCEDA Pro V4.1.123` 实机核验；扩展源码已同步至 `v0.3.7` 适配扩展广场演示与浅色 Banner） | [在线展台](https://naixi000777.github.io/eprj3-doctor/) · [extensions/lceda](extensions/lceda/README.md) · [v0.3.5 实机证据](extensions/lceda/docs/evidence-v0.3.5/README.md) |
 
 ## 可运行测试案例与预期结果
 
@@ -49,8 +49,8 @@ eprj3-doctor demo
 | 1. 声明式改版回归（随包 demo） | `eprj3-doctor demo` | 总 **exit 0**；内含初始 `5/5 PASS`、只移 R4 `5/5 PASS`、破坏改版 `1 PASS / 4 FAIL (exit 1)`、恢复后 `5/5 PASS` |
 | 2. 位号重复/多余坏板 | `eprj3-doctor check tests/fixtures/dup-refdes/project --no-color` | **exit 1**；检出 3 个 error（`E002×2` 重复 R1、`E005×1` 多余 R2），覆盖率 `FULL` |
 | 3. 丝印压焊盘严格阻断 | `eprj3-doctor check tests/fixtures/typec-breath-led --strict --no-color` | **exit 1**；0 error / **9×W001 warning**（严格模式阻断） |
-| 4. 真实已布线 EMC 好板 | `eprj3-doctor check examples/routed-emc-good/project --config examples/routed-emc-good/gate-main.json --strict --no-color` | **exit 0**；0 finding、`FULL`，E007 查 8 网，E008 建模 6 网并诚实披露 2 个 `POUR` |
-| 5. 未布线多焊盘反例（E007） | `eprj3-doctor check examples/unrouted-typec-555 --config examples/unrouted-typec-555/gate-e007.json --no-color` | **exit 1**；检出 **8×E007 error** + 9×W001 warning |
+| 4. 真实已布线 EMC 好板 | `eprj3-doctor check examples/routed-emc-good/project --config examples/routed-emc-good/gate-main.json --strict --no-color` | **exit 0**；0 finding、`FULL`，E007 查 8 网，E008 建模 6 网并标注 2 个未建模 `POUR`（`indeterminate`） |
+| 5. 未布线多焊盘反例（E007） | `eprj3-doctor check examples/unrouted-typec-555/project --config examples/unrouted-typec-555/net-connectivity.json --no-color` | **exit 1**；检出 **8×E007 error** + 9×W001 warning |
 
 完整 9 条立项目标与复现命令见 **[ACCEPTANCE.md](ACCEPTANCE.md)**；离线一键总门禁：`python -X utf8 scripts/verify.py --offline`。
 
@@ -64,11 +64,11 @@ eprj3-doctor demo
 
 工具列表、其他宿主入口与排障见 [docs/MCP.md](docs/MCP.md)。
 
-## 诚实边界与开源合规
+## 适用范围与开源合规
 
-- **版本与规则边界**：主产品 `v0.4.2` 与独立扩展 `v0.3.5` 均为 GitHub unsigned prerelease（未签名预发行）；核心引擎离线、只读、零第三方依赖，不替代官方完整 DRC/DFM 或制造签核，详情见 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)。
+- **版本与规则边界**：主程序 `v0.4.2` 与已发布扩展 `v0.3.5` 均为 GitHub unsigned prerelease（未代码签名）；核心引擎离线、只读、零第三方依赖，投板前需配合官方完整 DRC/DFM 与制造签核，详情见 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)。
 - **当前树与新发行物来源门禁**：`scripts/verify_provenance.py --all-tree` 实测 `unresolved=0 / violations=0 / PASS`（12 个明确 MIT 样例根 + 5 个原创根；扩展包内嵌 Apache-2.0 全文）。
-- **旧历史归档披露**：早期 `v0.2.0`/`v0.2.1`/`rc3` 历史标签、附件与 Git 历史未撤回或重写，相关历史许可风险未宣称已清偿；完整来源台账见 [docs/legal/THIRD_PARTY_PROVENANCE.md](docs/legal/THIRD_PARTY_PROVENANCE.md)、[docs/legal/THIRD_PARTY_LICENSES.md](docs/legal/THIRD_PARTY_LICENSES.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- **早期历史归档说明**：`v0.2.0`/`v0.2.1`/`rc3` 等早期历史标签、附件与 Git 历史保持原貌未重写或撤回，不视作历史已清偿；完整来源台账见 [docs/legal/THIRD_PARTY_PROVENANCE.md](docs/legal/THIRD_PARTY_PROVENANCE.md)、[docs/legal/THIRD_PARTY_LICENSES.md](docs/legal/THIRD_PARTY_LICENSES.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - **社区试用与反馈**：欢迎拿脱敏 `.eprj3` 副本实测并提交 [声明式验收反馈](https://github.com/naixi000777/eprj3-doctor/issues/new?template=acceptance_feedback.yml) · [规则/断言差异](https://github.com/naixi000777/eprj3-doctor/issues/new?template=rule_feedback.yml) · [开源工程兼容申请](https://github.com/naixi000777/eprj3-doctor/issues/new?template=compat_test.yml)。详细历史说明与制作报告见 [docs/README_DETAILS.md](docs/README_DETAILS.md)。
 
 #嘉立创EDA AI生态热身赛

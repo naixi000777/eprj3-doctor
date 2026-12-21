@@ -69,7 +69,7 @@ claude mcp add eprj3-doctor -- eprj3-doctor mcp
 
 `env` 可省略：只有 `validate_project` 需要 Node.js 与官方 format-skill 校验脚本
 （环境变量指向脚本文件或仓库目录均可，也自动探测同级 `easyeda-format-skill`）；
-其余 5 个工具纯 Python 离线运行，无网络、无 Node 依赖。
+其余 12 个工具纯 Python 离线运行，无网络、无 Node 依赖。
 
 ---
 
@@ -89,7 +89,7 @@ claude mcp add eprj3-doctor -- eprj3-doctor mcp
    - manual：禁止自动执行。弹窗向用户展示 expected_effect 与
      params.guidance，由用户决策后再执行。
 3. 验：每轮修改后调 verify_fix(before_path=备份, after_path=当前工程)。
-   目标 zeroed=true（或给定 scope 时 scoped_zeroed=true）；
+   目标 verdict 为 PASS（或按范围允许 PASS_WITH_REMAINING）；
    remaining 非空则继续下一轮；new 非空说明修复引入新问题，必须回滚或修正。
 4. 汇报：向用户输出 resolved/remaining/new 计数与剩余问题清单，
    不得在未归零时宣称“已修复”。
@@ -97,7 +97,9 @@ claude mcp add eprj3-doctor -- eprj3-doctor mcp
 
 ---
 
-## 3. 六工具契约表
+## 3. 核心六工具契约表（另含 7 个设计测试工具，共 13 个）
+
+完整 13 个工具（基础 6 个 + 设计测试 7 个：`inspect_baseline` / `validate_test_spec` / `run_design_tests` / `compare_designs` / `explain_test_failure` / `analyze_impact` / `review_component`）说明与协议细节见 [MCP.md](MCP.md)。
 
 | 工具 | 必填参数 | 可选参数 | 返回（text 内 JSON） | isError 判定 |
 |---|---|---|---|---|
@@ -106,7 +108,7 @@ claude mcp add eprj3-doctor -- eprj3-doctor mcp
 | `validate_project` | `project_path` | `lenient`（默认 true） | 官方 validate-source.js 校验报告 | `ok==false`；缺 Node/脚本时返回安装提示 |
 | `list_rules` | — | — | 默认规则配置 JSON | 恒 `false` |
 | `suggest_fixes` | `project_path` | `rule_ids: string[]` | `{actions:[...], summary}` | 恒 `false`（无问题时空列表；异常除外） |
-| `verify_fix` | `before_path`、`after_path` | `scope:{rule_ids[],designators[]}` | `{resolved, remaining, new, before_summary, after_summary, zeroed, scoped_zeroed}` | 未归零（给 `scope` 时按 `scoped_zeroed`） |
+| `verify_fix` | `before_path`、`after_path` | `scope:{rule_ids[],designators[]}`、`allowed_changes` | 四态 `verdict`（`PASS / PASS_WITH_REMAINING / FAIL / INCONCLUSIVE`）+ `resolved / remaining / new` + `semantic_changes / unexpected_changes / deleted_objects` | `verdict == FAIL` |
 
 所有 `inputSchema` 均为 `type=object` + `additionalProperties:false`。
 `suggest_fixes` / `verify_fix` 内部固定使用**默认规则配置**重新 parse + run_rules；

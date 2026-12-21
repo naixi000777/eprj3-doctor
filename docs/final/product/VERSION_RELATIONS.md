@@ -1,5 +1,7 @@
 # 版本关系与发布命名（v0.2.2 已发布 unsigned prerelease；历史 v0.2.1/v0.2.0）
 
+> **当前版本入口：** 主产品已更新至 **v0.4.2**，最新说明见 [README](../../../README.md)、[ACCEPTANCE](../../../ACCEPTANCE.md) 与 [v0.4.2 发行说明](../../release/V0.4.2_RELEASE_NOTES.md)；下文保留 `v0.2.2` 历史记录。
+
 > **当前口径：** **v0.2.2 已作为 GitHub unsigned prerelease（未签名 Pre-release）公开发行。** 最终发布源码提交 `c27e1f0cbb15877b12d82a85b1dda69f6331e876` 已推送；annotated tag `v0.2.2` 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28` 解引用该提交并已推送；Release id `486751144`、<https://github.com/naixi000777/eprj3-doctor/releases/tag/v0.2.2>、`prerelease=true`、`draft=false`，实际 5 个资产；标题 `EPRJ3 Doctor Studio 0.2.2 - baseline trust, pin precision and provenance cleanup (unsigned prerelease)`。两 EXE 实测 `NotSigned`/`timestamped=false`，签名不作为本轮目标/成果，不称已签名/正式稳定版。现行状态见[发布与证据状态](../../RELEASE_STATUS.md)，正式说明见 [v0.2.2 公开发行说明](../../RELEASE_NOTES.md)；历史 v0.2.1/v0.2.0 见 [v0.2.1 历史说明](../../release/V0.2.1_RELEASE_NOTES.md)与 [v0.2.0 历史说明](../../release/V0.2.0_RELEASE_NOTES.md)。
 
 ## 1. 当前已发布身份与组件版本

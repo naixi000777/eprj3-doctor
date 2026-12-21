@@ -5,7 +5,7 @@
 #   2. 修改下方 env.PROJECT_PATH 为你的工程目录（相对仓库根目录，默认 "."）
 #   3. push / PR 自动触发；或在 Actions 页手动 Run workflow（input 可覆盖路径）
 # 报告 report.json / report.md 无论成败都上传为 artifact "eprj3-report"。
-# 体检器版本固定为 doctor_ref（当前 HEAD 6908e4a）；发布后建议改为 tag（如 v0.1.0）。
+# 体检器版本固定为 doctor_ref（当前 HEAD 6908e4a）；发布后建议改为 tag（如 v0.4.2）。
 # ============================================================================
 name: eprj3-check
 
@@ -27,7 +27,7 @@ on:
       doctor_ref:
         description: "eprj3-doctor 版本（SHA / tag / branch）"
         type: string
-        # 固定当前 HEAD 6908e4a；发布时改为 tag（如 v0.1.0）
+        # 固定当前 HEAD 6908e4a；发布时改为 tag（如 v0.4.2）
         default: 6908e4a45b7a35b33d329459eb52df0781acf639
 
 permissions:

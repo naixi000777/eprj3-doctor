@@ -13,7 +13,7 @@
 | **W004** 孔环不足 | `annular_ring` | warning | 启用 | `min_annular_ring_mm = 0.15` | **仅同心圆形孔** |
 | **W005** 测试点覆盖统计建议 | `testpoint_coverage` | **info** | **关闭（opt-in）** | `net_patterns` 电源轨 | 统计建议清单 |
 
-> **神圣不变量**：`tests/fixtures/good-board` 与 v0.2.1 当前 MIT 派生样例 `tests/fixtures/mit-example` 在 `jlcpcb-standard` 档保持 **0 findings**（`mit-example` 来自 MIT `typec-breath-led`，Notice 与逐文件哈希见 [fixture NOTICE](../tests/fixtures/mit-example/NOTICE.md)）。旧无明确许可的 `tests/fixtures/eprj3-example` 已从当前源码树删除，不再作为当前测试样例；其他历史派生夹具的许可边界仍未全部确认，见[来源事实](legal/THIRD_PARTY_PROVENANCE.md) §2.2。
+> **神圣不变量**：`tests/fixtures/good-board` 与 `tests/fixtures/mit-example` 在 `jlcpcb-standard` 档保持 **0 findings**（`mit-example` 来自 MIT `typec-breath-led`，Notice 与逐文件哈希见 [fixture NOTICE](../tests/fixtures/mit-example/NOTICE.md)）。旧无明确许可的 `tests/fixtures/eprj3-example` 已从当前源码树删除；当前树全部受管样例均已通过 `scripts/verify_provenance.py --all-tree` 门禁，详见[来源事实](legal/THIRD_PARTY_PROVENANCE.md)。
 > 实测标定：好板仅 2 条**同网 GND** 走线（无异网 LINE 对，E006 天然不触发）；唯一圆形通孔焊盘
 > 外径 1.524mm、孔 0.9144mm → 环 **0.3048mm**，远高于 W004 默认阈值。
 
@@ -32,10 +32,10 @@
 
 ## 0b. E008 物理铜连通性（physical_connectivity，保守已布线子集）
 
-- **候选**：同一 PCB、同一去首尾空格网络，有至少两个电镀非 HOLE 铜焊盘，并已有该网的 `LINE`/`ARC`/`VIA`。零布线多焊盘网络留给 E007，两规则不重复报。
-- **支持几何**：层 1/2 上轴对齐（旋转等效 0°/180°）、无孔、无圆角、无特殊结构且偏移不超过接触容差的 `RECT`、`ELLIPSE`、`OVAL` SMD 焊盘，`ELLIPSE`/`OVAL` 按轴对齐椭圆铜形参与接触；电镀、`pad_type=NORMAL`、`layer_id=Multi(12)`、圆形 `ROUND` 钻孔且孔径宽高相等、外铜为上述轴对齐 `RECT`/`ELLIPSE`/`OVAL` 的通孔焊盘，以完整外铜实心轮廓参与同网接触，孔壁不单独扣除（与既有贯通 VIA 同口径），钻孔须完整落在铜形内部且父封装层已知；层 1/2 的 `LINE`，正有限线宽；`via_type=NORMAL`、圆形、贯通 Top–Bottom、范围明确的过孔，以过孔外径实心圆盘参与接触。所有坐标、线宽、半径、距离统一为 mm；铜形边界距离 ≤ `contact_tolerance_mm`（默认 0.001 mm）视为接触。椭圆相关组合用精确解析支撑映射的二维凸接触判定，不用多边形折线近似椭圆。
-- **图与 finding**：节点为上述同网铜对象，边为层集合相交且实际铜形接触；并查集覆盖线–线、线–孔、孔–孔、线–焊盘、孔–焊盘、焊盘–焊盘。通孔焊盘同时接到 Top/Bottom 层；同网圆形通孔按外铜轮廓与这些层的线、过孔、其它焊盘求接触。所有焊盘未合为一个连通分量时逐网报一条 `error`（`rule_key=physical_connectivity`, `issue=open_circuit`）。`extra` 给出网络、分量数、各自焊盘 ID/位号/坐标/原生位置和代表铜对象（kind/id/file/line）、容差与 PCB 作用域；定位首个焊盘。即使全部焊盘相连，只要另有孤立同网铜岛也计为多个分量。
-- **保守不可判定**：候选网只要含有未完整建模的同网对象，整网不建图、不发 finding、不计入已检查。包括 `ARC`；铜皮/`POLY`/`POUR`/`FILL`/`REGION`/`POURED` 等其它带网铜记录；旋转、多边形/未知异形、槽孔或非圆孔、宽高不等的圆孔、层范围非 Multi(12) 或父层不明的有孔焊盘、圆角、偏移超容差、特殊焊盘；非圆形或盲埋/范围不明过孔；内层 LINE 或缺层记录。解析器遍历顶层活跃记录，以 `LINE/ARC/VIA/PAD/PAD_NET/NET/COMPONENT` 为已处理白名单，其余任何带非空 `netName` 的记录进入 `unmodeled_copper`，未知新铜类型同样保守披露。
+- **候选**：同一 PCB、同一去首尾空格网络，有至少两个电镀非 HOLE 铜焊盘，并已有该网的 `LINE`/`ARC`/`VIA`/已覆铜 `POUR`。零布线多焊盘网络留给 E007，两规则不重复报。
+- **支持几何**：Top(1)/Bottom(2) 上任意有限旋转角（逆时针世界系）、无孔、无圆角、无特殊结构且偏移不超过接触容差的 `RECT`、`ELLIPSE`、`OVAL` SMD 焊盘；电镀、`pad_type=NORMAL`、`layer_id=Multi(12)`、圆形 `ROUND` 钻孔且孔径宽高相等、外铜为任意有限旋转角 `RECT`/`ELLIPSE`/`OVAL` 的通孔焊盘，以完整外铜实心轮廓贯通 Top/Bottom 及 Inner1–32 参与同网接触（孔壁不单独扣除，与既有贯通 VIA 同口径），钻孔须完整落在铜形内部且父封装层已知；Top(1)/Bottom(2)/Inner1–32(15–46) 铜层的 `LINE`，正有限线宽；`via_type=NORMAL`、圆形、贯通、范围明确的过孔，以过孔外径实心圆盘参与接触；`main` 分支进一步支持两点圆弧 `DOT` `ARC` 与带实心填充 `POURED` 结果的 `SOLID` `POUR`（按奇偶规则与独立 `pourFill` 铜岛建图）。所有坐标、线宽、半径、距离统一为 mm；铜形边界距离 ≤ `contact_tolerance_mm`（默认 0.001 mm）视为接触。椭圆相关组合用精确解析支撑映射的二维凸接触判定，不用多边形折线近似椭圆。
+- **图与 finding**：节点为上述同网铜对象，边为层集合相交且实际铜形接触；并查集覆盖线/弧–线/弧、线/弧–孔、孔–孔、线/弧–焊盘、孔–焊盘、焊盘–焊盘及已覆铜 `POUR` 铜岛接触。通孔焊盘同时接到 Top/Bottom 与 Inner1–32 层；同网圆形通孔按外铜轮廓与这些层的线、过孔、其它焊盘求接触。所有焊盘未合为一个连通分量时逐网报一条 `error`（`rule_key=physical_connectivity`, `issue=open_circuit`）。`extra` 给出网络、分量数、各自焊盘 ID/位号/坐标/原生位置和代表铜对象（kind/id/file/line）、容差与 PCB 作用域；定位首个焊盘。即使全部焊盘相连，只要另有孤立同网铜岛也计为多个分量。
+- **保守不可判定**：候选网只要含有未完整建模的同网对象，整网不建图、不发 finding、不计入已检查。包括 `CENT`/未知 `ARC`；未覆铜 `POUR`（无 `POURED`）、非实心/描边网格覆铜、`POURED` 单位或边界不匹配；`POLY`/`FILL`/`REGION` 等其它带网铜记录；`POLYGON`/未知异形、缺失或非有限旋转角、槽孔或非圆孔、宽高不等的圆孔、层范围非 Multi(12) 或父层不明的有孔焊盘、圆角、偏移超容差、特殊焊盘；非圆形或盲埋/范围不明过孔；非铜层或缺层记录。解析器遍历顶层活跃记录，以 `LINE/ARC/VIA/PAD/PAD_NET/NET/COMPONENT/POUR/POURED` 为已处理白名单，其余任何带非空 `netName` 的记录进入 `unmodeled_copper`，未知新铜类型同样保守披露。
 - **覆盖**：仅完整候选时 `executed`、`objects_checked` 为完整建图的 `(PCB, 网络)` 数；只有不可判定候选时 `na`，仍列出 `indeterminate_objects`、`indeterminate_count` 与 `scope_complete=false`；完整和不可判定混合时 `executed`，只计完整候选并同时披露不可判定对象。默认关闭为 `disabled`。E007 关闭时，E008 的 `scope_note` 明示零布线网络不在其范围。
 - **实测**：真实公开四层 EMC 板上完整建图 6 个信号网；`GND`、`VCC3V3` 的同网 `POUR` 进入不可判定。对冻结的 case2 30 个 AI 落盘交付回放，E008 独立报出 3 个物理断路，与独立 oracle 名单 3/3 相同，20 个守约解无新增 finding。对 case3 的 30 个落盘交付回放，几何修补后每轮完整建图 20 个网络并披露 25 个不可判定对象，E008 报出 3 轮 9 条断路（GLM r04/r10 各四网、Kimi r04 IO13），逐项匹配 oracle 9/9，20 个守约解零新增 E008 finding；v0.4.1 安装包已重新构建并包含该几何修补；v0.4.0 原包仍是修补前字节，其 8 网/44 不可判定对象/0 E008 finding 的回执不改写。见 [case2 报告](../benchmarks/ai-redesign-case2/README.md)、[case3 报告](../benchmarks/ai-redesign-case3/README.md) 和[真正布线好板样例](../examples/routed-emc-good/README.md)。
 - **边界**：E008 只判定声明支持的铜对象图；它只找同网断路，不做异网间距/短路检查（E006 另有其有限范围），也不覆盖制造孔铜、网络内部器件连接或完整 DRC。
@@ -138,8 +138,8 @@
 
 1. **E006 仅 LINE↔LINE**：**ARC 走线、矩形焊盘、铺铜/铜皮、槽孔、拼板实例**一律不覆盖；
    pad–pad、pad–track、VIA 间距不在子集内。
-2. **铺铜 / 铜皮（copper pour / region）不在 IR 内**：解析器未产出铺铜几何。
-3. **仅 Top/Bottom 导电层**：内层（多层板 inner layer）不在 IR 的 1/2/12 模型内，E006 不覆盖内层间距。
+2. **铺铜 / 铜皮（copper pour / region）**：E006 不覆盖铺铜间距；E008（`main` 分支）仅对带实心填充 `POURED` 的 `SOLID` `POUR` 建模，未覆铜或非实心铺铜记为 `indeterminate`。
+3. **E006 仅 Top/Bottom 导电层**：E006 仅检查 Top/Bottom（1/2）及 Multi（12）层 `LINE↔LINE` 间距，不覆盖内层间距；E008 支持 `Inner1–32`（15–46）内层铜线。
 4. **丝印(3/4)、板框(11) 等非导电层**不参与 E006（丝印压焊盘由 W001 负责）。
 5. **未分配网络导体**由 E001 负责，E006 归 unknown 不判异网。
 6. **W004 仅同心圆形孔**：偏心/槽孔/非圆/无铜孔跳过（见 §2）；椭圆/异形焊盘不覆盖。
@@ -160,7 +160,7 @@
 - W004：无同心圆形孔电镀焊盘/过孔（仅槽孔/非圆/NPTH/无孔）→ 空。
 - W005：无匹配 `net_patterns` 且有焊盘的网络 → 空。
 
-「规则未适用原因」在 **report 侧由 lead 的 coverage 模块统一处理**（`objects_checked` / `na_reason`）；
+「规则未适用原因」在 **report 侧由 coverage 模块统一处理**（`objects_checked` / `na_reason`）；
 本模块只保证无对象时静默，并在本文档说明各规则的 NA 条件。`run_rules` 报告结构不因本组规则改变。
 
 ---
@@ -179,7 +179,7 @@
 | 配置档 | good-board / mit-example 结论 |
 |---|---|
 | `jlcpcb-standard` | **0 findings**（error 0 / warning 0 / info 0） |
-| `jlcpcb-precision` | 1 **info**（W005：GND 未识别到显式测试点），error 0 / warning 0，`passed=true` |
+| `jlcpcb-precision` | 1 **info**（W005：VCC 未识别到显式测试点），error 0 / warning 0，`passed=true` |
 | `prototype-relaxed` | **0 findings** |
 
 ---
@@ -205,7 +205,7 @@
 
 ## 8. 测试与 fixture
 
-- `tests/test_dfm_rules.py`：**52 项测试**，覆盖：
+- `tests/test_dfm_rules.py`：**55 项测试**，覆盖：
   - E006 LINE↔LINE 正例/反例（同网放行、unknown 不判异网、交叉/平行/共线/退化、层集合含 12=Multi 跨层、
 ARC/焊盘/VIA 不覆盖、bbox 预剪枝、阈值可配置、**阈值 ±0.001/±0.010mm 五档边界**、0.0005mm 半显示步长双侧、极短 LINE 过滤与 0.002mm 可用边界、NA 静默）；
   - W004 同心圆形孔子集正例/反例（NPTH/HOLE/无孔/槽孔/非圆跳过、VIA、负环、阈值可配置、

@@ -12,7 +12,7 @@ body:
     id: version
     attributes:
       label: 版本与使用入口
-      placeholder: eprj3-doctor 0.3.1 / CLI、MCP、Studio 或扩展
+      placeholder: eprj3-doctor 0.4.2 / CLI、MCP、Studio 或扩展
     validations:
       required: true
   - type: dropdown

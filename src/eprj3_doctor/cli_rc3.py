@@ -49,7 +49,7 @@ def register_rc3_subcommands(subparsers) -> None:
     te.add_argument("-c", "--config")
     te.add_argument("--strict", action="store_true")
     te.add_argument("-f", "--format", choices=("text", "json"), default="text")
-    te.add_argument("--html-out", help="额外导出单文件 HTML 验收报告（评委免安装查看）")
+    te.add_argument("--html-out", help="额外导出独立单文件 HTML 验收报告（浏览器直接打开）")
     te.add_argument("--expect-sha256", help="CI 独立指定的预期基线语义摘要（覆盖 spec 绑定，防配套文件同时被换）")
     te.add_argument("--expect-full-sha256", help="CI 独立指定的预期基线完整语义摘要（覆盖 effective_identity/pcb_uuid，抗合法基线替换）")
 

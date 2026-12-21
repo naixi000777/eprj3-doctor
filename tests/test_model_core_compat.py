@@ -1,4 +1,4 @@
-"""Seven real vendor responses must be scored by Doctor's deterministic assertions/regression path."""
+"""Ten real vendor responses must be scored by Doctor's deterministic assertions/regression path."""
 from __future__ import annotations
 
 import hashlib
@@ -28,7 +28,7 @@ class ModelCoreCompatibilityEvidenceTests(unittest.TestCase):
         cls.summary = json.loads((RESULTS / "summary.json").read_text(encoding="utf-8"))
         cls.rows = {r["vendor_id"]: r for r in cls.summary["vendors"]}
 
-    def test_real_responses_cover_seven_distinct_vendors_and_seven_models(self) -> None:
+    def test_real_responses_cover_ten_distinct_vendors_and_ten_models(self) -> None:
         planned = {m["id"]: m for m in run_compat.MODELS}
         self.assertEqual(len(planned), 10)
         self.assertEqual(set(self.rows), set(planned))

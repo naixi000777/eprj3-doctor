@@ -119,7 +119,7 @@ claude mcp add eprj3-doctor -- eprj3-doctor mcp
 | `suggest_fixes` | `project_path`（必填，string）；`rule_ids`（可选，string[]）；`profile`（可选，工艺档） | `{actions:[...], summary}`；动作含 action_id/rule_id/severity/risk_level(safe/manual)/action/target/params/expected_effect/precondition/verify_hint | 恒为 false（无问题时 actions 为空） |
 | `verify_fix` | `before_path`/`after_path`（必填，string）；`scope`（可选 {rule_ids,designators,match_mode:any\|all}）；`allowed_changes`（可选语义 Diff 白名单） | 四态 verdict（PASS/PASS_WITH_REMAINING/FAIL/INCONCLUSIVE）+ resolved/remaining/new + semantic_changes/unexpected_changes/deleted_objects 等结构化验收 | `verdict == FAIL` |
 
-RC3 七个设计测试工具的完整参数与 `outputSchema` 以 `tools/list` 实时返回为准（含 `expected_baseline_full_sha256` 外部完整信任锚、`resource_root` 相对资源解析根）；断言参数详见 [docs/rc3/DESIGN_TEST_SPEC.md](rc3/DESIGN_TEST_SPEC.md)。
+RC3 七个设计测试工具的完整参数与 `outputSchema` 以 `tools/list` 实时返回为准（含 `expected_baseline_full_sha256` 外部完整信任锚、`resource_root` 相对资源解析根）；断言参数详见 [docs/DESIGN_TEST_SPEC.md](DESIGN_TEST_SPEC.md)。
 
 参数与协议错误的边界：
 
@@ -130,7 +130,7 @@ RC3 七个设计测试工具的完整参数与 `outputSchema` 以 `tools/list` �
 
 ## 实测示例会话
 
-以下为历史RC/CC1时点真实跑通的会话节选（好板fixture、包版本0.1.0；`serverInfo.version`随包版本动态读取）。**它只说明协议形状，不是v0.2.1或v0.2.2的验证结果**；v0.2.2已作为unsigned prerelease发布、当前发布树许可已按台账迁移（旧`eprj3-example`工程名/输出仅历史归档，不表示旧样例仍随当前树分发）；当前代码输出以真实运行为准；旧历史风险未撤回，见[第三方声明](../THIRD_PARTY_NOTICES.md)。
+以下节选演示 MCP 协议交互格式（早期样本输出，用于说明请求/响应结构；`serverInfo.version` 动态返回当前安装版本，例如 `0.4.2`）。
 
 请求（stdin 逐行发送）：
 

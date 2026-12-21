@@ -1,5 +1,7 @@
 # EPRJ3 Doctor 原生扩展（版本化状态）
 
+> **当前版本入口：** 主产品已更新至 **v0.4.2**，扩展已发布 Release **`lceda-v0.3.5`**（源码 `v0.3.7`），请优先查看 [README](../../../README.md)、[ACCEPTANCE](../../../ACCEPTANCE.md)、[扩展 README](../../../extensions/lceda/README.md) 与 [v0.3.5 证据](../../../extensions/lceda/docs/evidence-v0.3.5/README.md)；下文保留 `v0.3.3` 历史快照。
+
 > 第三方开源工具（MIT），非嘉立创官方产品。编辑器扩展与主产品/Studio版本线独立：**扩展最新已发布 v0.3.3；主产品/Studio仍为 v0.3.1**。
 
 ## 已发布扩展与历史包分开看

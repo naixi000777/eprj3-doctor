@@ -1,5 +1,7 @@
 # 评委三分钟体验指南（CC1 历史冻结版操作说明）
 
+> **当前版本入口：** 主产品已更新至 **v0.4.2**，最新说明见 [README](../../../README.md)、[ACCEPTANCE](../../../ACCEPTANCE.md) 与 [v0.4.2 发行说明](../../release/V0.4.2_RELEASE_NOTES.md)；下文保留 `v0.2.2/CC1` 历史记录。
+
 #嘉立创EDA AI生态热身赛
 
 > **状态：** **v0.2.2 已作为 unsigned prerelease 公开发行**（最终发布源码提交 `c27e1f0cbb15877b12d82a85b1dda69f6331e876`、annotated tag 对象 `ed3dfad021dda8a7a6e8f45088023c6ac42dde28`、Release id `486751144`；两 EXE 实测 NotSigned/timestamped=false，签名不作为目标/成果；回填提交 CI 由 lead 推送后核验），见[发布与证据状态](../../RELEASE_STATUS.md)与 [v0.2.2 公开说明](../../RELEASE_NOTES.md)。发布源干净树实际 full exit0：离线1093/1088/skip5、official-validator 3/3、合计1096/1091/5；12 fixtures PASS、证据238、provenance1116/unresolved0；独立干净克隆 offline1093/1086/skip7、official3/3、证据/provenance PASS；新专项92；Chrome 13/13+diff8/8；扩展源码未改，npm verify通过；发布源 GitHub Actions run `50111087730` 8/8 jobs成功（回填提交 CI 由 lead 推送后核验）。当前树许可台账/门禁1116扫描/unresolved=0、12 MIT approved roots、5 first-party（旧292/52不复当前树），最终发行物 provenance 全 PASS；隐私7/7撤回、238/27；旧 v0.2.1/v0.2.0 旧树残余/旧 raw/旧 tags/附件/Git历史/rc3 PNG 未撤回、不称旧历史清偿。模型全版本未重测、REAL最终JSON待产出、真实EDA客户端/干净VM/FIX40等未完成；可选 BOM 归一未实施、继续保守拆行；不称全部/独立验收完成。本页命令/逐案例数字保留 CC1 历史口径。
@@ -10,7 +12,7 @@
 
 ## 3 分钟动手（历史 CC1 命令；当前修复线以新测试为准）
 
-需要 Python 3.10+ 可取得旧 CC1 源码；下列记录基于冻结 CC1。当前 main 的修复改动后，是否同输出由新测试实际结果确认；本次文档代理未重跑该演示。
+需要 Python 3.10+ 可取得旧 CC1 源码；下列记录基于冻结 CC1。当前 main 的修复改动后，是否同输出由新测试实际结果确认。
 
 ```powershell
 git clone https://github.com/naixi000777/eprj3-doctor.git
