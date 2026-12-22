@@ -1,6 +1,6 @@
 # 扩展安装指南（当前入口）
 
-> **最新入口：** 已发布 Release 为 **`lceda-v0.3.5`**（源码 `v0.3.7`），请优先查看 [扩展 README](../README.md)、[CHANGELOG](../CHANGELOG.md) 与 [evidence-v0.3.5](evidence-v0.3.5/README.md)；下文保留 `v0.3.3` 历史说明。
+> **最新入口：** 扩展 **`v0.3.7`** 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（GitHub Release 归档为 **`lceda-v0.3.5`**），请优先查看 [扩展 README](../README.md)、[CHANGELOG](../CHANGELOG.md) 与 [evidence-v0.3.5](evidence-v0.3.5/README.md)；下文保留 `v0.3.3` 历史说明。
 
 最新公开发行是扩展 **v0.3.3**，GitHub unsigned Pre-release [`lceda-v0.3.3`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3)，Release id `486935481`。实际附件 `eprj3-doctor_v0.3.3.eext`：**70,781 B，SHA256 `f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316`**；公开重新下载与导入预检的字节哈希一致。
 

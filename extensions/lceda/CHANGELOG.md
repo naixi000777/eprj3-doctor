@@ -1,10 +1,12 @@
 # 更新日志
 
-> **源码版本为 v0.3.7（已发布 Release 为 `lceda-v0.3.5`，随主产品 v0.4.2 配套）。** 各版均未做代码签名、其他 EDA 版本矩阵或独立第三方认证；自动测试基于受控适配器，实机验证限本机 Windows 嘉立创EDA专业版 V4.1.123（v0.3.4 未重做实机冒烟，沿用 v0.3.3 原包）。
+> **扩展 `v0.3.7` 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（GitHub Release 归档为 `lceda-v0.3.5`，随主产品 v0.4.2 配套）。** 各版均未做代码签名、其他 EDA 版本矩阵或独立第三方认证；自动测试基于受控适配器，实机验证限本机 Windows 嘉立创EDA专业版 V4.1.123（v0.3.4 未重做实机冒烟，沿用 v0.3.3 原包）。
+
+## Unreleased (main)
+- **规则覆盖披露对齐（12 → 13，待下次扩展广场更新同步）**：`PYTHON_RULE_IDS` 与 `RULES_NOT_RUN` 补列 `E008`（`physical_connectivity`），同步更新 `docs/KNOWN_LIMITATIONS.md`、契约/浏览器回归测试并重编 `iframe/doctor.html`。
 
 ## 0.3.7 (2026-12-21)
 - **Banner 背景适配**：修改 `scripts/make_assets.py` 中的 `make_banner()` 并重新生成 `images/banner.jpg`（`1280×540` 纯浅色 `#F4F8FC`），移除深色网格、logo 与文字，避免与扩展广场扩展名显示冲突。
-- **规则覆盖披露对齐（12 → 13）**：`PYTHON_RULE_IDS` 与 `RULES_NOT_RUN` 补列 `E008`（`physical_connectivity`），同步更新 `docs/KNOWN_LIMITATIONS.md`、契约/浏览器回归测试并重编 `iframe/doctor.html` 与 `v0.3.7` 扩展包。
 - **版本同步**：同步 `extension.json`、`package.json`、`package-lock.json`、`README.md` 与契约测试至 `0.3.7`，运行时功能与 v0.3.5/v0.3.6 一致。
 
 ## 0.3.6 (2026-12-21)

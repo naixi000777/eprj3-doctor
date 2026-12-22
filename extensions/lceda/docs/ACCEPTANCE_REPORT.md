@@ -1,6 +1,6 @@
 # 扩展验收报告（历史说明）
 
-> **最新入口：** 已发布 Release 为 **`lceda-v0.3.5`**（源码 `v0.3.7`），请优先查看 [扩展 README](../README.md)、[CHANGELOG](../CHANGELOG.md) 与 [evidence-v0.3.5](evidence-v0.3.5/README.md)；下文保留 `v0.2.3/v0.3.3` 历史说明。
+> **最新入口：** 扩展 **`v0.3.7`** 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（GitHub Release 归档为 **`lceda-v0.3.5`**），请优先查看 [扩展 README](../README.md)、[CHANGELOG](../CHANGELOG.md) 与 [evidence-v0.3.5](evidence-v0.3.5/README.md)；下文保留 `v0.2.3/v0.3.3` 历史说明。
 
 本文件原为 **v0.2.3** 的12项验收报告；v0.3.0、v0.3.1、v0.3.2及v0.3.3已改变采集、报告交接或判定路径，因此不能再作为当前验收依据。原文保存在 Git 历史 `e397c12^`。
 

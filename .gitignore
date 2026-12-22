@@ -32,3 +32,6 @@ docs/rc3/evidence/*/control/
 docs/rc3/evidence/*/control-copy-A/
 docs/rc3/evidence/*/fixed-project/
 docs/rc3/evidence/p0-rectification/*/projects/
+
+# 扩展 compare.py 临时对照输出（不随公开树分发）
+extensions/lceda/docs/evidence/consistency-result.*
