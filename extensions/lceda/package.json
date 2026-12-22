@@ -5,7 +5,7 @@
 	"description": "EPRJ3 Doctor · 工程体检与验收 —— 嘉立创EDA专业版原生扩展（基于 easyeda-api-sdk 模板）",
 	"author": "naixi000777",
 	"license": "MIT",
-	"homepage": "https://pro.lceda.cn/",
+	"homepage": "https://github.com/naixi000777/eprj3-doctor",
 	"bin": {
 		"create-easyeda-api-sdk": "./build/create.js"
 	},

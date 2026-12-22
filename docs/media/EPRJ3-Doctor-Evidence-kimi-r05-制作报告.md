@@ -4,7 +4,7 @@
 
 - 制作日期：2026-12-18～2026-12-19（Asia/Shanghai）
 - 制作范围：仅在 `docs/media/` 新增本片成片、字幕、封面、视频简介与本报告；未修改 README、核心代码、安装包或旧视频；未 git commit / push。
-- 独立制作工作目录：`D:\new\eprj3-doctor-evidence-video-work`（脚本、原始 Fish WAV、逐句排程、原始抽帧、完整 QA 账本与日志均保留在此，不在仓库内）。
+- 独立制作工作目录：`<WORK_DIR>\eprj3-doctor-evidence-video-work`（脚本、原始 Fish WAV、逐句排程、原始抽帧、完整 QA 账本与日志均保留在此，不在仓库内）。
 - 交付状态：**最终 MP4、独立 SRT、1920×1080 封面 PNG、可直接粘贴的视频简介、本报告均已完成并落盘。** 主分支最终发布 commit 尚待仓库集成绑定，见 §5。
 
 ## 1. 最终交付物、哈希与实测规格
@@ -128,13 +128,13 @@
 
 ### 4.3 独立实时重跑对账
 
-除阅读归档外，在临时工作目录独立对原批保存的 `D:\new\eprj3-doctor-ai-revision\runs\kimi-r05\project` 执行：
+除阅读归档外，在临时工作目录独立对原批保存的 `<WORK_DIR>\eprj3-doctor-ai-revision\runs\kimi-r05\project` 执行：
 
 ```text
-python -X utf8 -m eprj3_doctor.cli check D:\new\eprj3-doctor-ai-revision\runs\kimi-r05\project --config benchmarks/ai-redesign-case2/enable-e008.json --strict --format json --no-color
+python -X utf8 -m eprj3_doctor.cli check <WORK_DIR>\eprj3-doctor-ai-revision\runs\kimi-r05\project --config benchmarks/ai-redesign-case2/enable-e008.json --strict --format json --no-color
 ```
 
-工作目录为共享工作树 `D:\new\eprj3-doctor-test`，`PYTHONPATH` 指向当时 `src`，`PYTHONDONTWRITEBYTECODE=1`。实际 **退出码 1，stdout 35,137 B，stderr 0 B，≈0.34 s**；原始 stdout 完整保留在工作区 `raw/e008_r05_cli_stdout.json`，SHA-256 **`b61b6138c3cf30f1a8af317cecdf1df278b60e2d2657760d6158a6a2e79abeba`**；stderr 为空（SHA-256 `e3b0c442…b855`）。解析结果 `summary` 与归档回放逐字段一致；实时 stdout 的 E008 `rule_id/rule_key/message/location/extra` 与归档回放相等；8 条 E006 的归档回放字段与原批归档逐项相等；E008 coverage 与归档回放相等。`extract_evidence.py` 每次生成 `evidence.json` 都重新断言上述对账。该原始 stdout 是真实运行证据而不是本片拍到的屏幕；成片仍明确为字段渲染。
+工作目录为共享工作树 `<REPO_ROOT>`，`PYTHONPATH` 指向当时 `src`，`PYTHONDONTWRITEBYTECODE=1`。实际 **退出码 1，stdout 35,137 B，stderr 0 B，≈0.34 s**；原始 stdout 完整保留在工作区 `raw/e008_r05_cli_stdout.json`，SHA-256 **`b61b6138c3cf30f1a8af317cecdf1df278b60e2d2657760d6158a6a2e79abeba`**；stderr 为空（SHA-256 `e3b0c442…b855`）。解析结果 `summary` 与归档回放逐字段一致；实时 stdout 的 E008 `rule_id/rule_key/message/location/extra` 与归档回放相等；8 条 E006 的归档回放字段与原批归档逐项相等；E008 coverage 与归档回放相等。`extract_evidence.py` 每次生成 `evidence.json` 都重新断言上述对账。该原始 stdout 是真实运行证据而不是本片拍到的屏幕；成片仍明确为字段渲染。
 
 ### 4.4 覆盖与限制
 
@@ -169,9 +169,9 @@ python -X utf8 -m eprj3_doctor.cli check D:\new\eprj3-doctor-ai-revision\runs\ki
 
 ### 6.1 实际服务、配置与凭据处理
 
-- 引擎：**Fish Audio HTTP TTS `POST https://api.fish.audio/v1/tts`**（非 Edge、非其它 TTS、非本地模拟声）。协议沿用并适配旧项目已验证脚本 `D:\new\eprj3-doctor-usage-guide-fish-v4\tools\tts_generate_fish.py`。
+- 引擎：**Fish Audio HTTP TTS `POST https://api.fish.audio/v1/tts`**（非 Edge、非其它 TTS、非本地模拟声）。协议沿用并适配旧项目已验证脚本 `<WORK_DIR>\eprj3-doctor-usage-guide-fish-v4\tools\tts_generate_fish.py`。
 - 请求头：`model: s3-pro`，`Content-Type: application/json`，`Authorization: Bearer <runtime credential>`；请求体：`reference_id=da3756ab2fb34af68072e1de3d80778c`（本次用户指定语音模型 ID）、`format=wav`、`sample_rate=44100`、`language=zh-CN`、`normalize=true`、`prosody.speed=1.12`。
-- 凭据只在运行时由临时 runtime-only 文件读入进程环境并立即删除文件，由 `tts_generate_fish.py` 从 `FISH_API_KEY` 取用；脚本错误信息脱敏、不打印请求头、不把凭据写入 WAV/元数据/账本/报告，退出 `finally` 清理进程内环境。制作结束再次确认 `D:\new\eprj3-doctor-evidence-video-work\fish_runtime_only.txt` 不存在；对工作区脚本、JSON、日志和 `docs/media` 的密钥字面量扫描命中 **0**。本报告不记录任何密钥值。
+- 凭据只在运行时由临时 runtime-only 文件读入进程环境并立即删除文件，由 `tts_generate_fish.py` 从 `FISH_API_KEY` 取用；脚本错误信息脱敏、不打印请求头、不把凭据写入 WAV/元数据/账本/报告，退出 `finally` 清理进程内环境。制作结束再次确认 `<WORK_DIR>\eprj3-doctor-evidence-video-work\fish_runtime_only.txt` 不存在；对工作区脚本、JSON、日志和 `docs/media` 的密钥字面量扫描命中 **0**。本报告不记录任何密钥值。
 - **实际结果**：最终入片的 **19/19 条 WAV** 均为 Fish HTTP **200**、`Content-Type: audio/wav`、`pcm_s16le`、单声道、44,100 Hz，FFmpeg 全解码通过。最终短稿合成包含真实 HTTP 200 与传输重试；服务偶发 `SSLError / ChunkedEncodingError / ConnectionError` 的请求经退避重试，最终只有 HTTP 200 且完整解码的 WAV 进入排程。最终短稿新合成 14 句：`h1、a1、a2、o1、o2、o3、d1、d2、d3、r0、r3、r4、b1、b2`；另 5 句 `cq、c3、b3、z1、z2` 的文本和合成配置与首轮完全相同，复用首轮已 HTTP 200 且逐字节哈希核验的 WAV。没有用其它 TTS 顶替，没有把失败响应留作素材。
 - 最终脚本签名 `edit/fish/<id>.sig` 与 `narration_source.json` 的文本、模型、语音 ID、速度、格式逐句重算一致；WAV 哈希与 `logs/fish_synthesis.json` 逐句一致；`plan_and_master.py` 在排程时再次断言。
 
@@ -253,7 +253,7 @@ python -X utf8 -m eprj3_doctor.cli check D:\new\eprj3-doctor-ai-revision\runs\ki
 
 ## 9. 可重生成脚本、账本与校验入口
 
-工作目录 `D:\new\eprj3-doctor-evidence-video-work`：
+工作目录 `<WORK_DIR>\eprj3-doctor-evidence-video-work`：
 
 | 文件 | 作用 |
 |---|---|

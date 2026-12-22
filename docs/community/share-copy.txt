@@ -1,8 +1,9 @@
 没新增 error，J1 却偏了 1.27 mm？AI 改完 PCB，规则检查没冒出新错误，不代表你要求保留的位置和封装还在。
 
-EPRJ3 Doctor 是面向嘉立创 EDA 专业版 .eprj3 工程的独立开源确定性验收工具（v0.4.2 + 扩展 lceda-v0.3.5，均为未签名预发行）。它把“J1 位置不变、封装不变、不允许非预期删除器件”等设计意图写成可执行测试，再用冻结基线做改版回归；核心检查离线、零第三方依赖、无需模型 API Key，不替代官方完整 DRC/DFM。
+EPRJ3 Doctor 是面向嘉立创 EDA 专业版 .eprj3 工程的独立开源确定性验收工具（主程序 v0.4.2；扩展 v0.3.7 已上架嘉立创 EDA 扩展广场）。它把“J1 位置不变、封装不变、不允许非预期删除器件”等设计意图写成可执行测试，再用冻结基线做改版回归；核心检查离线、零第三方依赖、无需模型 API Key，不替代官方完整 DRC/DFM。
 
 在线免安装展台：https://naixi000777.github.io/eprj3-doctor/
+嘉立创 EDA 扩展广场（v0.3.7）：https://jlc-ext.com/item/naixi000777/eprj3-doctor
 GitHub 开源仓库：https://github.com/naixi000777/eprj3-doctor
 OSHWHub 参赛文章：https://oshwhub.com/article/article_dkmsyjuh
 73 秒 v0.4.2 × 扩展 v0.3.5 实机闭环：https://www.bilibili.com/video/BV1A2UjzdE5v/

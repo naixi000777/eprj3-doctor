@@ -13,7 +13,7 @@
 ## 开源硬件平台文章已公开发布（2026-12-21）
 
 - **公开文章地址**：[AI 改完板，除了 DRC，还该验收什么？](https://oshwhub.com/article/article_dkmsyjuh)（作者 `奈汐`，2026-12-21 10:27:11 过审公开，规范链接已去除分享追踪参数）。
-- **版本与链接说明**：当前线上初版正文对应 `v0.3.1` 稿件，且平台 HTML 过滤器移除了尖括号写法的 `<https://github.com/...>` 链接；本仓 [OSHWHUB_ARTICLE.md](OSHWHUB_ARTICLE.md) 已同步升级至 `v0.4.2` + 扩展 `v0.3.5` + `main` 分支 E008 能力，并全部改用标准 Markdown `[标题](URL)` 写法，供后续线上编辑更新使用。
+- **版本与链接说明**：当前线上初版正文对应 `v0.3.1` 稿件，且平台 HTML 过滤器移除了尖括号写法的 `<https://github.com/...>` 链接；本仓 [OSHWHUB_ARTICLE.md](OSHWHUB_ARTICLE.md) 已同步升级至 `v0.4.2` + 扩展广场 `v0.3.7`（[https://jlc-ext.com/item/naixi000777/eprj3-doctor](https://jlc-ext.com/item/naixi000777/eprj3-doctor)）+ `main` 分支 E008 能力 + 10 家模型核心兼容，并全部改用标准 Markdown `[标题](URL)` 写法。
 
 ## 活动信息与素材说明
 

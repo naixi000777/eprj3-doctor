@@ -130,12 +130,12 @@ RC3 七个设计测试工具的完整参数与 `outputSchema` 以 `tools/list` �
 
 ## 实测示例会话
 
-以下节选演示 MCP 协议交互格式（早期样本输出，用于说明请求/响应结构；`serverInfo.version` 动态返回当前安装版本，例如 `0.4.2`）。
+以下节选演示 MCP 协议交互格式（基于 `v0.4.2` 对 `tests/fixtures/good-board/project` 的实际输出）：
 
 请求（stdin 逐行发送）：
 
 ```json
-{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "doc-demo", "version": "0.0.0"}}}
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "doc-demo", "version": "0.4.2"}}}
 {"jsonrpc": "2.0", "method": "notifications/initialized"}
 {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "check_project", "arguments": {"project_path": "<仓库根>/tests/fixtures/good-board/project"}}}
 ```
@@ -143,8 +143,8 @@ RC3 七个设计测试工具的完整参数与 `outputSchema` 以 `tools/list` �
 响应（stdout 逐行返回；`notifications/initialized` 无响应）：
 
 ```json
-{"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "eprj3-doctor", "version": "0.1.0"}}}
-{"jsonrpc": "2.0", "id": 2, "result": {"content": [{"type": "text", "text": "{\"schema_version\": \"eprj3-doctor.report/v1\", \"project\": {\"name\": \"eprj3-example\", \"format\": \"folder\", ...（报告全文，单行 1688 字符，此处节选）"}], "isError": false}}
+{"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "eprj3-doctor", "version": "0.4.2"}}}
+{"jsonrpc": "2.0", "id": 2, "result": {"content": [{"type": "text", "text": "{\"schema_version\": \"eprj3-doctor.report/v1\", \"project\": {\"name\": \"mit-derived-good-board\", \"format\": \"folder\", ...（报告全文，此处节选）"}], "isError": false}}
 ```
 
 第二行 `text` 字段解码后的报告节选（实测值）：
@@ -152,10 +152,10 @@ RC3 七个设计测试工具的完整参数与 `outputSchema` 以 `tools/list` �
 ```json
 {
   "schema_version": "eprj3-doctor.report/v1",
-  "project": {"name": "eprj3-example", "format": "folder"},
-  "summary": {"total_findings": 0, "error": 0, "warning": 0, "info": 0, "by_rule": {}, "passed": true},
+  "project": {"name": "mit-derived-good-board", "format": "folder"},
+  "summary": {"total_findings": 0, "error": 0, "warning": 0, "info": 0, "unknown_severity": 0, "by_severity": {}, "by_rule": {}, "passed": true},
   "bom": [
-    {"device_title": "CR0201-FW-4701GLF", "value": "4.7kΩ", "lcsc_part": "C2107912", "footprint_uuid": "5b9c0c9f42a20be8", "quantity": 6, "designators": ["R1", "R2", "R5", "R6", "R3", "R4"]}
+    {"device_title": "CAP", "value": "100nF", "manufacturer_part": "CC0603KRX7R9BB104", "lcsc_part": "C14663", "footprint_uuid": "f11fd053052c204d", "quantity": 1, "designators": ["C3"]}
   ],
   "findings": []
 }

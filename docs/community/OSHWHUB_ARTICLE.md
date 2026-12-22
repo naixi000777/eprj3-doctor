@@ -14,7 +14,7 @@ AI 改完板，告警没新增就代表验收通过吗？EPRJ3 Doctor 把连接�
 封面已就绪（原创排版，不含官方 Logo）：
 - oshwhub-cover.png（1150×800，PNG RGB，343139 字节）
 - oshwhub-cover.jpg（1150×800，JPEG RGB，238022 字节）
-均严格 23:16、小于 1 MiB。正文已同步升级至 v0.4.2 + 扩展 v0.3.5 + main 分支 E008 DOT ARC / SOLID POUR/POURED，
+均严格 23:16、小于 1 MiB。正文已同步升级至 v0.4.2 + 扩展广场 v0.3.7（https://jlc-ext.com/item/naixi000777/eprj3-doctor）+ main 分支 E008 DOT ARC / SOLID POUR/POURED，
 且全部外链均采用标准 Markdown `[标题](URL)` 写法（避免尖括号 `<URL>` 被平台 HTML 过滤器移除）。
 -->
 
@@ -30,8 +30,9 @@ AI 改完板，告警没新增就代表验收通过吗？EPRJ3 Doctor 把连接�
 
 ## 一分钟零门槛体验：在线展台 + v0.4.2 一键复现
 
-EPRJ3 Doctor 是面向嘉立创 EDA 专业版 `.eprj3` 文件夹工程的第三方 MIT 开源工具（零第三方运行时依赖，Python 3.10+），当前主产品 `v0.4.2`、独立扩展 `lceda-v0.3.5`（均为 GitHub `unsigned prerelease`）。
+EPRJ3 Doctor 是面向嘉立创 EDA 专业版 `.eprj3` 文件夹工程的第三方 MIT 开源工具（零第三方运行时依赖，Python 3.10+），当前主产品 `v0.4.2`（GitHub `unsigned prerelease`），独立扩展 **`v0.3.7`** 已正式上架 [嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（GitHub Release 离线归档为 `lceda-v0.3.5`）。
 
+- **嘉立创 EDA 扩展广场一键安装**：直接前往 [嘉立创 EDA 扩展广场（EPRJ3 Doctor v0.3.7）](https://jlc-ext.com/item/naixi000777/eprj3-doctor) 或在专业版扩展管理器中搜索安装。
 - **免安装在线交互展台**：直接打开 [在线交互展台（GitHub Pages，免安装）](https://naixi000777.github.io/eprj3-doctor/)，即可在浏览器切换声明式改版回归、EMC 真板与 E008 物理断路、ESP32 天气站真板与 26 网建模三个交互场景，查看真实断言面板与 PCB 画布联动。
 - **本地两行命令实跑**：
 
@@ -74,7 +75,7 @@ eprj3-doctor test ./work/board-before --spec ./work/design-tests.json --baseline
 - **E008 有限几何升级**：当前 `v0.4.2` 与 `main` 分支已支持任意角度旋转 `RECT/ELLIPSE/OVAL` 焊盘、`Multi(12)` 圆形通孔、`Inner1–32` 内层铜线、`DOT ARC` 圆弧走线与已覆铜 `SOLID POUR/POURED`（实铜奇偶规则 + 孤岛分裂检出）；ESP32 天气站真板完整建模 **26 网**，不可判定对象降至 **9 个**（剩余为 `POLYGON`/槽孔焊盘，记为 `indeterminate`）。
 - **10 家模型核心兼容与 MCP**：DeepSeek / 智谱 GLM / Kimi / MiniMax / OpenAI / Google / Anthropic / 阿里通义 Qwen / 蚂蚁百灵 Ling / 字节豆包 Doubao 同任务卡核心路径实测 **10/10 通过**；支持 `eprj3-doctor mcp` 启动 13 个只读工具的 stdio MCP 服务。
 
-## 真实嘉立创 EDA 客户端闭环：官方 CLI 导出 + 原生扩展 v0.3.5 画布定位
+## 真实嘉立创 EDA 客户端闭环：官方 CLI 导出 + 扩展广场 v0.3.7 画布定位
 
 1. **官方 CLI 改板与制造导出闭环**：在官方嘉立创 EDA 专业版 CLI `4.1.123.e61f456f`（`HALF_OFFLINE`）上，对 MIT 公开示例板副本完成“AI 移动 12 处压焊盘丝印 → Doctor exit 0 → 刻意把 R1 移回焊盘中心触发 W001 exit 1 → 修复重开读回 exit 0 → 导出 Gerber ZIP（20,559 字节）/ BOM / PnP 并逐项核验”。
 
@@ -85,13 +86,14 @@ eprj3-doctor test ./work/board-before --spec ./work/design-tests.json --baseline
 | 受控回归 | 官方 API 刻意把 R1 位号移回焊盘中心 | **exit 1**；1 条 W001，定位“丝印 R1 压到焊盘 R1:1” |
 | 修复与导出 | R1 移回清晰位置，重开从磁盘读回，再调用官方制造 getter | **exit 0**；0 finding，`FULL`，随后导出成功 |
 
-2. **原生扩展 `lceda-v0.3.5` 实机画布定位**：在真实 **嘉立创 EDA 专业版 V4.1.123** 中导入 `eprj3-doctor_v0.3.5.eext`（77,150 字节，已提交扩展广场审核），可直接在面板导入离线 Doctor JSON 报告：点击 `I01-J1-ANCHOR` 自动选中画布中的 **J1** 并以 **2000%** 居中（属性栏回读选中数量 1、位号 J1），点击 `E004` 纯坐标 `(520, 760) mil` 也能直接缩放定位。
+2. **原生扩展 `v0.3.7` 实机画布定位**：扩展 **`v0.3.7`** 已正式上架 [嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（可在专业版扩展管理器直接搜索安装；GitHub Release 同步提供 `eprj3-doctor_v0.3.5.eext` 离线包，77,150 字节）。在真实 **嘉立创 EDA 专业版 V4.1.123** 中导入启用后，可直接在面板导入离线 Doctor JSON 报告：点击 `I01-J1-ANCHOR` 自动选中画布中的 **J1** 并以 **2000%** 居中（属性栏回读选中数量 1、位号 J1），点击 `E004` 纯坐标 `(520, 760) mil` 也能直接缩放定位。
 
 ## 适用边界、仓库与演示入口
 
-EPRJ3 Doctor 是社区 MIT 开源项目（主程序 `v0.4.2` 与已发布扩展 `v0.3.5` 为 GitHub `unsigned prerelease`，未进行代码签名），专注于离线设计约束与有限几何回归，投板前请配合嘉立创官方完整 DRC/DFM 与工艺签核。
+EPRJ3 Doctor 是社区 MIT 开源项目（主程序 `v0.4.2` 为 GitHub `unsigned prerelease`，未进行代码签名；扩展 `v0.3.7` 已正式上架 [嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)），专注于离线设计约束与有限几何回归，投板前请配合嘉立创官方完整 DRC/DFM 与工艺签核。
 
 - 开源仓库：[GitHub 开源仓库](https://github.com/naixi000777/eprj3-doctor)
+- 扩展广场安装：[嘉立创 EDA 扩展广场（v0.3.7）](https://jlc-ext.com/item/naixi000777/eprj3-doctor)
 - 免安装体验：[在线交互展台（免安装）](https://naixi000777.github.io/eprj3-doctor/)
 - 实机闭环视频：[73 秒 v0.4.2 × 扩展 v0.3.5 实机闭环（BV1A2UjzdE5v）](https://www.bilibili.com/video/BV1A2UjzdE5v/)
 - 完整使用指南：[完整项目使用指南（BV1qMUvzeEma）](https://www.bilibili.com/video/BV1qMUvzeEma/)
