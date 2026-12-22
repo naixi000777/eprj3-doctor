@@ -24,7 +24,7 @@
 
 ## 当前发布与版本记录
 
-- **源码版本：v0.3.7**（`package.json`、`extension.json`、`package-lock.json` 根版本均为 **0.3.7**）；**已发布 GitHub Release：`lceda-v0.3.5`**（随主产品 v0.4.2 配套，已提交扩展广场审核，附件 `eprj3-doctor_v0.3.5.eext` `77,150 B` / SHA-256 `81aefb976608dc3311806ea305ace025146218db2080dd8e92f31768e4cb3804`）。v0.3.5 新增「导入离线报告 (JSON)」+ 画布双路径定位桥接与 V4.1.123 缩放视野校准；v0.3.6 补充扩展广场演示动图与实机截图；v0.3.7 将 `images/banner.jpg` 调整为纯浅色背景以适配扩展广场标题显示（运行时功能与 v0.3.5 一致）。实机证据与附件哈希见[扩展 v0.3.5 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)。
+- **源码版本：v0.3.7**（`package.json`、`extension.json`、`package-lock.json` 根版本均为 **0.3.7**）；**已发布 GitHub Release：`lceda-v0.3.5`**（随主产品 v0.4.2 配套，附件 `eprj3-doctor_v0.3.5.eext` `77,150 B` / SHA-256 `81aefb976608dc3311806ea305ace025146218db2080dd8e92f31768e4cb3804`）。v0.3.5 新增「导入离线报告 (JSON)」+ 画布双路径定位桥接与 V4.1.123 缩放视野校准；v0.3.6 补充扩展广场演示动图与实机截图；v0.3.7 将 `images/banner.jpg` 调整为纯浅色背景以适配扩展广场标题显示（运行时功能与 v0.3.5 一致）。实机证据与附件哈希见[扩展 v0.3.5 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)。
 - **历史 v0.3.4 附件**：随主产品 v0.4.0 重打包（保留 v0.3.3 运行时），证据见[扩展 v0.3.4 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.4/README.md)。
 - **v0.3.3 历史附件**：发行入口 [`lceda-v0.3.3`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3)（Release id `486935481`，annotated tag 对象 `8d21e9e9…` → 发布源 `a3ae0494…`）。附件 `eprj3-doctor_v0.3.3.eext`：70,781 B，SHA256 `f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316`，保持原字节。
 - **v0.3.2 历史附件**：`eprj3-doctor_v0.3.2.eext`（69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`）保持原字节，不含 v0.3.3 的 M9/C10 修复。
@@ -65,6 +65,6 @@ python tests\compare.py                # 33/33，exit 0
 ## 适用范围与验证边界
 
 - **轻量只读检查层**：扩展在编辑器内提供位号缺失/板内重复、封装信息、BOM C 号缺失、三种冻结快照电阻的采购身份提示、导入离线 Doctor JSON 报告及画布视图定位。它不修改设计；完整规则、E007/E008、18 种声明式断言与基线信任锚由 Python 核心提供，不替代官方 DRC、仿真或打样认证。
-- **验证范围**：实机验证基于本机 Windows 嘉立创 EDA 专业版 V4.1.123；自动菜单、Chrome iframe 和变异回归使用受控适配器，不代表全版本/多板矩阵或代码签名认证。v0.3.5 已提交扩展广场审核，具体上架状态以平台实际审核结果为准。详见 [COMPATIBILITY.md](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/COMPATIBILITY.md)、[KNOWN_LIMITATIONS.md](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/KNOWN_LIMITATIONS.md)。
+- **验证范围**：实机验证基于本机 Windows 嘉立创 EDA 专业版 V4.1.123；自动菜单、Chrome iframe 和变异回归使用受控适配器，不代表全版本/多板矩阵或代码签名认证。已提交扩展广场审核（当前源码已就绪 v0.3.7），具体上架状态以平台实际审核结果为准。详见 [COMPATIBILITY.md](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/COMPATIBILITY.md)、[KNOWN_LIMITATIONS.md](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/KNOWN_LIMITATIONS.md)。
 
 自研扩展 MIT；模板许可及第三方来源见 [THIRD_PARTY_NOTICES.md](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/THIRD_PARTY_NOTICES.md)（包内同名字段随归档提供）与包内 `LICENSES/Apache-2.0.txt`。

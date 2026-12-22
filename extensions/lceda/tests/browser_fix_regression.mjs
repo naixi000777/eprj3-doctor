@@ -287,20 +287,20 @@ try {
 		check('iframe 工程超时：无脚本错误', pageErrors.length === 0, pageErrors);
 	}
 
-	// 6) 覆盖披露：仅覆盖轻量子集，明确 E004/E007/W004/W005，未覆盖 9 + 轻量已实现 3 = Python 12。
+	// 6) 覆盖披露：仅覆盖轻量子集，明确 E004/E007/E008/W004/W005，未覆盖 10 + 轻量已实现 3 = Python 13。
 	{
 		const cfg = { currentPcb: 'pcb1', boardComponents: { pcb1: [CLEAN_R2] } };
 		const { state, pageErrors } = await openPanel(browser, cfg, { [MODE_KEY]: 'pcb' });
 		const cov = state.coverageText;
 		const pythonCovered = ['E002', 'E003', 'W002'];
-		const pythonMissing = ['E001-SCH', 'E004', 'E005', 'E006', 'E007', 'W001', 'W003', 'W004', 'W005'];
+		const pythonMissing = ['E001-SCH', 'E004', 'E005', 'E006', 'E007', 'E008', 'W001', 'W003', 'W004', 'W005'];
 		const coveredPresent = pythonCovered.every(id => cov.includes(id));
 		const missingPresent = pythonMissing.every(id => cov.includes(id));
-		check('FIX-38 覆盖披露：明确仅轻量子集与 12 条/已实现 3/未覆盖 9 对齐', cov.includes('Python 12 条规则类别')
+		check('FIX-38 覆盖披露：明确仅轻量子集与 13 条/已实现 3/未覆盖 10 对齐', cov.includes('Python 13 条规则类别')
 		&& cov.includes('仅覆盖轻量子集')
 		&& cov.includes('本次实际运行 4 项')
 		&& cov.includes('本次运行 3 项')
-		&& cov.includes('未覆盖 9 项')
+		&& cov.includes('未覆盖 10 项')
 		&& coveredPresent && missingPresent
 		&& cov.includes('MATERIAL') && cov.includes('扩展自有'), { coverage: cov, coveredPresent, missingPresent });
 		check('FIX-38 覆盖披露：正常当前 PCB 仍绿色通过且无脚本错误', state.badgeClass.includes('yes') && state.badgeText === '通过' && pageErrors.length === 0, { badgeClass: state.badgeClass, badgeText: state.badgeText, pageErrors });

@@ -119,8 +119,8 @@ class ExtensionFixContractTest(unittest.TestCase):
         all_ids = _ts_array(checks, "PYTHON_RULE_IDS")
         covered = _ts_array(checks, "PYTHON_RULES_COVERED")
         extension_only = _ts_array(checks, "EXTENSION_RULE_IDS")
-        self.assertEqual(all_ids, ["E001", "E002", "E003", "E004", "E005", "E006", "W001", "W002", "W003", "W004", "W005", "E007"])
-        self.assertEqual(len(all_ids), 12)
+        self.assertEqual(all_ids, ["E001", "E002", "E003", "E004", "E005", "E006", "W001", "W002", "W003", "W004", "W005", "E007", "E008"])
+        self.assertEqual(len(all_ids), 13)
         self.assertEqual(covered, ["E002", "W002", "E003"])
         self.assertEqual(extension_only, ["MATERIAL"])
         self.assertTrue(set(covered) <= set(all_ids))
@@ -130,19 +130,19 @@ class ExtensionFixContractTest(unittest.TestCase):
         not_run_ids = re.findall(r"ruleId:\s*'([^']+)'", not_run_block.group(1))
         normalized = {rid.split("-", 1)[0] for rid in not_run_ids}
         expected_missing = set(all_ids) - set(covered)
-        self.assertEqual(len(not_run_ids), 9)
+        self.assertEqual(len(not_run_ids), 10)
         self.assertEqual(normalized, expected_missing)
-        self.assertTrue({"E004", "W004", "W005"} <= normalized)
-        self.assertEqual(len(covered) + len(not_run_ids), 12)
+        self.assertTrue({"E004", "E007", "E008", "W004", "W005"} <= normalized)
+        self.assertEqual(len(covered) + len(not_run_ids), 13)
         panel = _read("src/panel-entry.ts")
         for token in ("仅覆盖轻量子集", "PYTHON_RULE_IDS.length", "PYTHON_RULES_COVERED.join", "未覆盖 ${RULES_NOT_RUN.length} 项"):
             self.assertIn(token, panel)
         self.assertIn("INCONCLUSIVE", panel)
         self.assertIn("检查未完整完成或未通过", panel)
         limitations = _read("docs/KNOWN_LIMITATIONS.md")
-        for rid in ("E004", "W004", "W005"):
+        for rid in ("E004", "E007", "E008", "W004", "W005"):
             self.assertIn(rid, limitations)
-        self.assertIn("12 个规则类别", limitations)
+        self.assertIn("13 个规则类别", limitations)
 
     def test_apache_full_text_is_embedded_in_packaged_eext(self) -> None:
         license_rel = "LICENSES/Apache-2.0.txt"
