@@ -134,9 +134,9 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
 
     def test_static_version_stable_wheel_readme_and_old_wheel_history(self) -> None:
         pyproject = read("pyproject.toml")
-        self.assertRegex(pyproject, r'(?m)^version = "0\.4\.2"$')
+        self.assertRegex(pyproject, r'(?m)^version = "1\.0\.0"$')
         self.assertRegex(pyproject, r'(?m)^readme = "packaging/PYPI_README\.md"$')
-        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "0\.4\.2"$')
+        self.assertRegex(read("src/eprj3_doctor/__init__.py"), r'(?m)^__version__ = "1\.0\.0"$')
         stable = read("packaging/PYPI_README.md")
         self.assertTrue(stable.startswith("# EPRJ3 Doctor · 改版验收与基线回归\n"))
         for heading in ("## 主要能力", "## 安装", "## 基本用法", "## 兼容性",
@@ -159,7 +159,7 @@ class V022PublishedReleaseDocsTests(unittest.TestCase):
         self.assertIn("内部 sdist 未发布", status)
         self.assertIn("provenance 扫 115 文件 PASS", status)
         candidate = read("packaging/windows/docs/CANDIDATE.txt")
-        self.assertIn("EPRJ3 Doctor Studio 0.4.2", candidate)
+        self.assertIn("EPRJ3 Doctor Studio 1.0.0", candidate)
         self.assertNotIn("0.2.1", candidate)
 
     def test_v022_fixes_bom_boundary_and_model_real_limits_retained(self) -> None:

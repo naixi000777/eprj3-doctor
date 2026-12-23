@@ -40,7 +40,7 @@ class ReadmeLayoutTests(unittest.TestCase):
             "EPRJ3 Doctor 聚焦“改版验收与基线回归”",
             "ACCEPTANCE.md",
             "docs/README_DETAILS.md",
-            "python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v0.4.2/eprj3_doctor-0.4.2-py3-none-any.whl",
+            "python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v1.0.0/eprj3_doctor-1.0.0-py3-none-any.whl",
             "eprj3-doctor demo",
             "![EPRJ3 Doctor：改前 5/5 PASS，改坏 1 PASS/4 FAIL，修好后 5/5 PASS](" + PNG_REL + ")",
             GUIDE_URL,
@@ -83,7 +83,7 @@ class ReadmeLayoutTests(unittest.TestCase):
     def test_compliance_section_is_concise_and_honest(self) -> None:
         section = self.text.split("## 适用范围与开源合规", 1)[1]
         for fact in (
-            "unsigned prerelease",
+            "NotSigned",
             "scripts/verify_provenance.py --all-tree",
             "unresolved=0 / violations=0 / PASS",
             "12 个明确 MIT 样例根 + 5 个原创根",

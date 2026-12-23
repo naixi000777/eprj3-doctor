@@ -4,13 +4,13 @@
 
 EPRJ3 Doctor（命令 `eprj3-doctor`，本地工作台 EPRJ3 Doctor Studio）是面向嘉立创 EDA 专业版 `.eprj3` 工程的独立开源验收工具。它把项目特有的设计意图——连接器位置、关键焊盘网络、线宽、封装、非预期删除等——写成声明式 JSON 测试，以语义基线和改版回归给出确定性结论。底层有限规则也可单独检查，但产品重点是**可执行的设计意图与回归门禁**，不以规则数量或几何引擎覆盖为主打。
 
-当前主产品版本为 v0.4.2（未签名预发行）；核心运行时使用 Python 标准库，不需要模型 API Key 或联网。
+当前主产品版本为 v1.0.0（开源正式版）；核心运行时使用 Python 标准库，不需要模型 API Key 或联网。
 
 ## 主要能力
 
 - **声明式硬件设计测试**：`test` 按 JSON 规格执行 18 种确定性断言，覆盖器件存在/数量/标称值、属性、封装、位置、板框、焊盘网络、指定网络线宽与长度、过孔变化、非预期删除、新增 finding、跨文档一致性、采购身份与受管物料快照等。`spec init` 只给起点，按真实意图编辑并评审。
 - **基线、改版回归与明确的不确定性**：`baseline create` 冻结对象身份、位置、网络、走线、板框、finding 指纹与有效配置；`regression` 对改版前后逐条执行测试。结果为 `PASS / FAIL / INCONCLUSIVE / ERROR / SKIP`：输入不足、规则未执行、配置改变不会冒充通过，`--strict` 可供 CI 硬门禁。
-- **底层离线规则与定位**：`check` 在快照上执行有限确定性检查，支持 text、json、markdown，以及 `jlcpcb-standard`、`jlcpcb-precision`、`prototype-relaxed` 预设。结果给规则、位号、坐标、文件与行号；它是 `no_new_findings` 等断言的执行层。0.4.2 随包提供 E007 `net_connectivity` 与 E008 `physical_connectivity`，覆盖未布线识别和可完整建模铜形的物理断路（含任意角度旋转焊盘与 Inner1–32 内层铜线），均为显式 opt-in；超出当前几何子集的对象标注为 `indeterminate`。配套嘉立创EDA专业版扩展 v0.3.5 支持导入离线 Doctor JSON 报告并在画布一键定位。
+- **底层离线规则与定位**：`check` 在快照上执行有限确定性检查，支持 text、json、markdown，以及 `jlcpcb-standard`、`jlcpcb-precision`、`prototype-relaxed` 预设。结果给规则、位号、坐标、文件与行号；它是 `no_new_findings` 等断言的执行层。1.0.0 随包提供 E007 `net_connectivity` 与 E008 `physical_connectivity`，覆盖未布线识别和可完整建模铜形的物理断路（含 Top/Bottom/Inner1–32 铜层 LINE、DOT 圆弧 ARC、已覆铜 SOLID POUR/POURED、全贯通 VIA、电镀圆形通孔及任意角度旋转焊盘），均为显式 opt-in；超出当前几何子集的对象标注为 `indeterminate`。配套嘉立创 EDA 专业版扩展已上架扩展广场（v0.3.7），支持导入离线 Doctor JSON 报告并在画布一键定位。
 - **受约束的修复实验与多种入口**：`apply-fix` 仅执行窄范围 `safe` 动作，强制副本或就地备份并可复验；项目的 CLI、MCP stdio 与本地 Studio 工作台可查看工程、约束、失败定位和报告。Studio 是本地工具，不应直接暴露公网。
 - **可选 AI 解读，不参与判定**：`check --ai-report` 可把已生成的静态报告交给用户配置的 OpenAI 兼容服务解释；核心检查和测试不依赖模型，模型输出不改写 PASS/FAIL。
 

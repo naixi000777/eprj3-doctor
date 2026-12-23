@@ -47,7 +47,7 @@ lceda-pro mode query
 
 实测分别返回 `connected:true`、`bridgeVersion:4.1.123.e61f456f`、`versionMatch:true` 和 `mode:HALF_OFFLINE`。这只能证明本机这次探测的状态，不是其他客户端版本或模式的兼容承诺。
 
-还要准备已安装的 Doctor v0.4.2（见 [README 安装说明](../README.md)）和一个可写的独立工作目录。以下约定变量：
+还要准备已安装的 Doctor v1.0.0（见 [README 安装说明](../README.md)）和一个可写的独立工作目录。以下约定变量：
 
 - `PROJECT`：工程索引的**磁盘绝对路径**，例如 `D:/work/board/MyBoard.eprj3`；Doctor 也接受其所在文件夹。
 - `RUN_DIR`：本次运行门禁报告、导出清单和哈希的独立目录。

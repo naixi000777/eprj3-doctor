@@ -5,7 +5,7 @@
 #   2. 修改下方 env.PROJECT_PATH 为你的工程目录（相对仓库根目录，默认 "."）
 #   3. push / PR 自动触发；或在 Actions 页手动 Run workflow（input 可覆盖路径）
 # 报告 report.json / report.md 无论成败都上传为 artifact "eprj3-report"。
-# 体检器版本固定为 doctor_ref（当前 HEAD 6908e4a）；发布后建议改为 tag（如 v0.4.2）。
+# 体检器版本固定为 doctor_ref（当前 HEAD）；发布后建议改为 tag（如 v1.0.0）。
 # ============================================================================
 name: eprj3-check
 
@@ -27,8 +27,8 @@ on:
       doctor_ref:
         description: "eprj3-doctor 版本（SHA / tag / branch）"
         type: string
-        # 固定当前 HEAD 6908e4a；发布时改为 tag（如 v0.4.2）
-        default: 6908e4a45b7a35b33d329459eb52df0781acf639
+        # 固定当前 tag（如 v1.0.0）
+        default: v1.0.0
 
 permissions:
   contents: read
@@ -51,8 +51,8 @@ jobs:
 
       - name: Install eprj3-doctor (pinned)
         env:
-          # push / PR 无 inputs，回落到固定 SHA；dispatch 可传 doctor_ref 覆盖
-          DOCTOR_REF: ${{ github.event.inputs.doctor_ref || '6908e4a45b7a35b33d329459eb52df0781acf639' }}
+          # push / PR 无 inputs，回落到固定 tag；dispatch 可传 doctor_ref 覆盖
+          DOCTOR_REF: ${{ github.event.inputs.doctor_ref || 'v1.0.0' }}
         run: pip install "git+https://github.com/naixi000777/eprj3-doctor.git@${DOCTOR_REF}"
 
       - name: Run project check

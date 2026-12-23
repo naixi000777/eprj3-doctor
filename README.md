@@ -13,7 +13,7 @@
 **快捷入口：** [在线交互展台（免安装）](https://naixi000777.github.io/eprj3-doctor/) · [嘉立创EDA扩展广场 (v0.3.7)](https://jlc-ext.com/item/naixi000777/eprj3-doctor) · [目标验收表 (`ACCEPTANCE.md`)](ACCEPTANCE.md) · [完整技术说明](docs/README_DETAILS.md) · [MCP 接入](docs/MCP.md) · [10 家模型核心兼容](docs/MODEL_CORE_COMPATIBILITY.md) · [已知限制](docs/KNOWN_LIMITATIONS.md) · [OSHWHub 参赛文章](https://oshwhub.com/article/article_dkmsyjuh)
 
 ```sh
-python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v0.4.2/eprj3_doctor-0.4.2-py3-none-any.whl
+python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v1.0.0/eprj3_doctor-1.0.0-py3-none-any.whl
 eprj3-doctor demo
 ```
 
@@ -35,7 +35,7 @@ eprj3-doctor demo
 | 能力模块 | 关键实测指标 | 证据与入口 |
 |---|---|---|
 | **声明式硬件验收 + 语义基线** | 18 种严格 Schema 断言 + 四态 Verified Fix（拦截删器件/关规则/换配置假修复）；随包 demo **5/5 → 1/4 → 5/5** | [docs/DESIGN_TEST_SPEC.md](docs/DESIGN_TEST_SPEC.md) · [examples/declarative-acceptance](examples/declarative-acceptance/README.md) |
-| **E007/E008 物理铜连通引擎** | E007 零布线检查；E008 在 `v0.4.2` 支持 **Top/Bottom/Inner1–32 铜层 LINE、全贯通 NORMAL VIA、电镀圆形 Multi(12) 通孔及任意角度旋转 RECT/ELLIPSE/OVAL 焊盘**（ESP32 天气站板建模 **26 网**、不可判定 11 对象）；`main` 分支进一步支持 **DOT 圆弧 ARC 与已覆铜 SOLID POUR/POURED**（不可判定降至 **9 对象**） | [src/eprj3_doctor/physical_connectivity.py](src/eprj3_doctor/physical_connectivity.py) · [在线展台场景 3](https://naixi000777.github.io/eprj3-doctor/) |
+| **E007/E008 物理铜连通引擎** | E007 零布线检查；E008 在 `v1.0.0` 支持 **Top/Bottom/Inner1–32 铜层 LINE、DOT 圆弧 ARC、已覆铜 SOLID POUR/POURED、全贯通 NORMAL VIA、电镀圆形 Multi(12) 通孔及任意角度旋转 RECT/ELLIPSE/OVAL 焊盘**（ESP32 天气站板建模 **26 网**、不可判定降至 **9 对象**） | [src/eprj3_doctor/physical_connectivity.py](src/eprj3_doctor/physical_connectivity.py) · [在线展台场景 3](https://naixi000777.github.io/eprj3-doctor/) |
 | **官方 CLI 闭环 & 制造导出** | 本机 `JLCEDA Pro 4.1.123` 跑通：改板 → 检出 → 受控回归 → 修复重开读回 → 导出 Gerber/BOM/PnP（CRC/OOXML 验真） | [docs/OFFICIAL_CLI_LOOP.md](docs/OFFICIAL_CLI_LOOP.md) |
 | **60 次真实 AI 落盘改版压测** | 两块公开 MIT 板各 N=30：case2 悄悄改坏拦住 **5/5**、误拦 **0/20**；case3 如实公开 v0.4.0 两次 GLM 漏检，v0.4.1 修补 E008 后回放匹配 oracle **9/9** | [case2 报告](benchmarks/ai-redesign-case2/README.md) · [case3 报告](benchmarks/ai-redesign-case3/README.md) |
 | **多模型核心路径兼容性** | DeepSeek / 智谱 GLM / Kimi / MiniMax / OpenAI / Google / Anthropic / 阿里通义 Qwen / 蚂蚁百灵 Ling / 字节豆包 Doubao **10/10 核心通过**（直接绑定 `spec validate / test / regression`，不调用可选 `--ai-report`） | [docs/MODEL_CORE_COMPATIBILITY.md](docs/MODEL_CORE_COMPATIBILITY.md) |
@@ -43,7 +43,7 @@ eprj3-doctor demo
 
 ## 可运行测试案例与预期结果
 
-安装 `v0.4.2` wheel 或克隆仓库并执行 `python -m pip install .` 后，在仓库根目录运行（全部案例零第三方运行时依赖）：
+安装 `v1.0.0` wheel 或克隆仓库并执行 `python -m pip install .` 后，在仓库根目录运行（全部案例零第三方运行时依赖）：
 
 | 测试案例 | 运行命令 | 预期退出码与结果 |
 |---|---|---|
@@ -67,7 +67,7 @@ eprj3-doctor demo
 
 ## 适用范围与开源合规
 
-- **版本与规则边界**：主程序 `v0.4.2`（GitHub unsigned prerelease，未代码签名）与扩展 `v0.3.7`（已上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)，GitHub Release 归档为 `lceda-v0.3.5`）均为社区开源版本；核心引擎离线、只读、零第三方依赖，投板前需配合官方完整 DRC/DFM 与制造签核，详情见 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)。
+- **版本与规则边界**：主程序 `v1.0.0`（社区 MIT 开源正式版，Windows 便携包 EXE 未代码签名 / `NotSigned`）与扩展 `v0.3.7`（已上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)，GitHub Release 归档为 `lceda-v0.3.5`）均为社区开源版本；核心引擎离线、只读、零第三方依赖，投板前需配合官方完整 DRC/DFM 与制造签核，详情见 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)。
 - **当前树与新发行物来源门禁**：`scripts/verify_provenance.py --all-tree` 实测 `unresolved=0 / violations=0 / PASS`（12 个明确 MIT 样例根 + 5 个原创根；扩展包内嵌 Apache-2.0 全文）。
 - **早期历史归档说明**：`v0.2.0`/`v0.2.1`/`rc3` 等早期历史标签、附件与 Git 历史保持原貌未重写或撤回，不视作历史已清偿；完整来源台账见 [docs/legal/THIRD_PARTY_PROVENANCE.md](docs/legal/THIRD_PARTY_PROVENANCE.md)、[docs/legal/THIRD_PARTY_LICENSES.md](docs/legal/THIRD_PARTY_LICENSES.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - **社区试用与反馈**：欢迎拿脱敏 `.eprj3` 副本实测并提交 [声明式验收反馈](https://github.com/naixi000777/eprj3-doctor/issues/new?template=acceptance_feedback.yml) · [规则/断言差异](https://github.com/naixi000777/eprj3-doctor/issues/new?template=rule_feedback.yml) · [开源工程兼容申请](https://github.com/naixi000777/eprj3-doctor/issues/new?template=compat_test.yml)。详细历史说明与制作报告见 [docs/README_DETAILS.md](docs/README_DETAILS.md)。

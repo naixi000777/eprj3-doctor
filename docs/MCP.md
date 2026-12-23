@@ -130,12 +130,12 @@ RC3 七个设计测试工具的完整参数与 `outputSchema` 以 `tools/list` �
 
 ## 实测示例会话
 
-以下节选演示 MCP 协议交互格式（基于 `v0.4.2` 对 `tests/fixtures/good-board/project` 的实际输出）：
+以下节选演示 MCP 协议交互格式（基于 `v1.0.0` 同源 MCP 服务对 `tests/fixtures/good-board/project` 的实际输出）：
 
 请求（stdin 逐行发送）：
 
 ```json
-{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "doc-demo", "version": "0.4.2"}}}
+{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "doc-demo", "version": "1.0.0"}}}
 {"jsonrpc": "2.0", "method": "notifications/initialized"}
 {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "check_project", "arguments": {"project_path": "<仓库根>/tests/fixtures/good-board/project"}}}
 ```
@@ -143,7 +143,7 @@ RC3 七个设计测试工具的完整参数与 `outputSchema` 以 `tools/list` �
 响应（stdout 逐行返回；`notifications/initialized` 无响应）：
 
 ```json
-{"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "eprj3-doctor", "version": "0.4.2"}}}
+{"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2024-11-05", "capabilities": {"tools": {}}, "serverInfo": {"name": "eprj3-doctor", "version": "1.0.0"}}}
 {"jsonrpc": "2.0", "id": 2, "result": {"content": [{"type": "text", "text": "{\"schema_version\": \"eprj3-doctor.report/v1\", \"project\": {\"name\": \"mit-derived-good-board\", \"format\": \"folder\", ...（报告全文，此处节选）"}], "isError": false}}
 ```
 

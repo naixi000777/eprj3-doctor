@@ -2,7 +2,7 @@
   "schema": "eprj3.model-core-compat/v1",
   "status": "live_real_model_calls_scored_only_by_core_cli",
   "tool": {
-    "version": "0.4.2",
+    "version": "1.0.0",
     "entrypoint": "python -m eprj3_doctor.cli spec validate|test|regression"
   },
   "task": {

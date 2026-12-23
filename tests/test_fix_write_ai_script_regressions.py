@@ -678,8 +678,8 @@ class PackagingHardeningTest(unittest.TestCase):
         # and not a time-bound publication state.
         for required in (
             f"EPRJ3 Doctor Studio {CORE_VERSION}",
-            "未签名声明式验收预发行（unsigned prerelease）",
-            "GitHub unsigned Pre-release 发行包",
+            "未代码签名正式发行（unsigned release）",
+            "GitHub 正式发行包（未代码签名）",
             "本文件随包分发",
             f"release-{CORE_VERSION}",
             "head_commit",
@@ -694,7 +694,7 @@ class PackagingHardeningTest(unittest.TestCase):
             "0.002mm",
             "全新、无开发环境的 Windows 10/11 虚拟机",
             "未对本版重新测量模型供应商矩阵",
-            "不表示正式稳定版认证",
+            "不表示代码签名认证或独立第三方验收",
         ):
             self.assertIn(required, candidate)
         for stale_or_false in (

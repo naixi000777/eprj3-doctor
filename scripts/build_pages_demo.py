@@ -20,6 +20,7 @@ SRC = REPO / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+from eprj3_doctor import __version__  # noqa: E402
 from eprj3_doctor.baseline import create_baseline  # noqa: E402
 from eprj3_doctor.coverage import build_coverage  # noqa: E402
 from eprj3_doctor.demo_declarative import (  # noqa: E402
@@ -442,7 +443,7 @@ def main() -> int:
 
     manifest = {
         "schema": "eprj3-doctor.pages-showcase/v1",
-        "tool_version": "0.4.2",
+        "tool_version": __version__,
         "canvas_sha256": canvas_sha,
         "cases": [
             {"id": c1["id"], "file": "data/case1-declarative.json", "bytes": s1},
