@@ -1,6 +1,6 @@
 # 更新日志
 
-> **扩展 `v0.3.7` 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（GitHub Release 归档为 `lceda-v0.3.5`，随主产品 v0.4.2 配套）。** 各版均未做代码签名、其他 EDA 版本矩阵或独立第三方认证；自动测试基于受控适配器，实机验证限本机 Windows 嘉立创EDA专业版 V4.1.123（v0.3.4 未重做实机冒烟，沿用 v0.3.3 原包）。
+> **扩展 `v0.3.7` 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)，当前配套主产品 `v1.0.0` 正式版（GitHub Release 归档为 `lceda-v0.3.5`，当时随历史版本 `v0.4.2` 配套）。** 各版均未做代码签名、其他 EDA 版本矩阵或独立第三方认证；自动测试基于受控适配器，实机验证限本机 Windows 嘉立创EDA专业版 V4.1.123（v0.3.4 未重做实机冒烟，沿用 v0.3.3 原包）。
 
 ## Unreleased (main)
 - **规则覆盖披露对齐（12 → 13，待下次扩展广场更新同步）**：`PYTHON_RULE_IDS` 与 `RULES_NOT_RUN` 补列 `E008`（`physical_connectivity`），同步更新 `docs/KNOWN_LIMITATIONS.md`、契约/浏览器回归测试并重编 `iframe/doctor.html`。

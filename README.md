@@ -8,9 +8,11 @@
 [![在线交互展台](https://img.shields.io/badge/在线展台-GitHub%20Pages-0ea5e9)](https://naixi000777.github.io/eprj3-doctor/)
 [![嘉立创EDA扩展广场](https://img.shields.io/badge/扩展广场-v0.3.7%20已上架-16a34a)](https://jlc-ext.com/item/naixi000777/eprj3-doctor)
 
+> **唯一官方仓库与分发入口**：GitHub [naixi000777/eprj3-doctor](https://github.com/naixi000777/eprj3-doctor) · 嘉立创 EDA 扩展广场 [EPRJ3 Doctor v0.3.7](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（与其他同名项目无关）。
+
 **AI 说“已完成”，体检也没新增告警，连接器却已经偏了 1.27 mm。** EPRJ3 Doctor 聚焦“改版验收与基线回归”：区别于通用规则打分的体检类工具，它将项目特有的设计意图写成可执行断言，以冻结语义基线逐条判断每次改版守住或破坏了什么。
 
-**快捷入口：** [在线交互展台（免安装）](https://naixi000777.github.io/eprj3-doctor/) · [嘉立创EDA扩展广场 (v0.3.7)](https://jlc-ext.com/item/naixi000777/eprj3-doctor) · [目标验收表 (`ACCEPTANCE.md`)](ACCEPTANCE.md) · [完整技术说明](docs/README_DETAILS.md) · [MCP 接入](docs/MCP.md) · [10 家模型核心兼容](docs/MODEL_CORE_COMPATIBILITY.md) · [已知限制](docs/KNOWN_LIMITATIONS.md) · [OSHWHub 参赛文章](https://oshwhub.com/article/article_dkmsyjuh)
+**快捷入口：** [在线交互展台（免安装）](https://naixi000777.github.io/eprj3-doctor/) · [嘉立创EDA扩展广场 (v0.3.7)](https://jlc-ext.com/item/naixi000777/eprj3-doctor) · [评委 3 分钟指南](docs/JUDGES_GUIDE.md) · [目标验收表 (`ACCEPTANCE.md`)](ACCEPTANCE.md) · [完整技术说明](docs/README_DETAILS.md) · [MCP 接入](docs/MCP.md) · [10 家模型核心兼容](docs/MODEL_CORE_COMPATIBILITY.md) · [已知限制](docs/KNOWN_LIMITATIONS.md) · [OSHWHub 参赛文章](https://oshwhub.com/article/article_dkmsyjuh)
 
 ```sh
 python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v1.0.0/eprj3_doctor-1.0.0-py3-none-any.whl

@@ -1,6 +1,6 @@
 # EPRJ3 Doctor Studio RC3 — 评委指南
 
-> **历史版本评委指南（RC3）｜当前评审指南见 [CC1 评委三分钟指南](../final/judges/JUDGES_3MIN.md)。** 本页的 537、376 项测试及当时模型口径均为 RC3/RC2 历史数字，不代表 CC1；CC1 当前为 686 项测试、13 个只读 MCP 工具、7 家模型厂商参测/6 家四任务全过/28 份回答、`competition-rc1` 预发行。
+> **历史归档（RC3，仅追溯）｜不作为当前评审指南。** 当前正式版为 **v1.0.0**，请直接阅读 [v1.0.0 评委快速阅读指南](../JUDGES_GUIDE.md)、[根 README](../../README.md) 与 [目标验收表](../../ACCEPTANCE.md)。
 
 #嘉立创EDA AI生态热身赛
 
