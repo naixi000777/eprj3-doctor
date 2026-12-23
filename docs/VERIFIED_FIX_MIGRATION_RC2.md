@@ -1,6 +1,6 @@
 # Verified Fix 验收语义迁移说明（RC1 → RC2，P0-1）
 
-> **历史归档（RC2，仅追溯）｜不作为当前验收口径。** 该迁移已进入后续版本。当前正式版为 **v1.0.0**（1,262 发现 / 1,259 通过、13 条规则、18 种断言、13 个只读 MCP 工具、10/10 模型核心兼容），请以 [根 README](../README.md)、[v1.0.0 评委指南](JUDGES_GUIDE.md) 与 [目标验收表](../ACCEPTANCE.md) 为准。
+> **历史归档（RC2，仅追溯）｜不作为当前验收口径。** 该迁移已进入后续版本。当前正式版为 **v1.0.0**（1,263 项离线测试、failed=0 / errors=0、13 条规则、18 种断言、13 个只读 MCP 工具、10/10 模型核心兼容），请以 [根 README](../README.md)、[v1.0.0 评委指南](JUDGES_GUIDE.md) 与 [目标验收表](../ACCEPTANCE.md) 为准。
 
 > 适用版本：RC2（rc2-dev 分支）。冻结基线 rc1=0aef1b5 行为保留为历史证据；本说明描述 RC2 的**有意行为变更**与兼容边界。
 > 驱动来源：第六轮评审 GPT-6.3A 对 6669b1f 的独立实测（`tests/fixtures/sch-pcb-mismatch/project`，before==after）。

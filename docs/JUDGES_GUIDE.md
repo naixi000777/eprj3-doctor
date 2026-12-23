@@ -36,7 +36,7 @@ eprj3-doctor demo
 | 4. 真实已布线 EMC 好板 | `eprj3-doctor check examples/routed-emc-good/project --config examples/routed-emc-good/gate-main.json --strict --no-color` | **exit 0**（0 finding，E007 查 8 网，E008 建模 6 网） |
 | 5. 未布线多焊盘反例 | `eprj3-doctor check examples/unrouted-typec-555/project --config examples/unrouted-typec-555/net-connectivity.json --no-color` | **exit 1**（`8×E007 error` + `9×W001 warning`） |
 
-一键全量离线门禁（1,262 发现 / 1,259 通过 / 0 失败 / 0 错误 / 3 环境跳过）：
+一键全量离线门禁（参考值：1,263 发现 / 1,260 通过 / 0 失败 / 0 错误 / 3 跳过；跳过数随环境变化，如 Windows 无符号链接权限或未安装 playwright 等可选依赖时约 7 项，以 `failed=0 / errors=0` 且 `Offline verification: PASS` 为判据）：
 
 ```powershell
 python -X utf8 scripts/verify.py --offline
