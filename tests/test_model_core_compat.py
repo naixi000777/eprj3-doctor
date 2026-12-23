@@ -103,7 +103,7 @@ class ModelCoreCompatibilityEvidenceTests(unittest.TestCase):
     def test_frozen_task_report_and_manifest_are_consistent(self) -> None:
         prompt = (BENCH / "prompt.txt").read_bytes()
         self.assertEqual(self.summary["task"]["prompt_sha256"], _sha(prompt))
-        self.assertEqual(self.summary["tool"]["version"], "0.4.2")
+        self.assertEqual(self.summary["tool"]["version"], "1.0.0")
         self.assertNotIn("--ai-report", (BENCH / "run_compat.py").read_text(encoding="utf-8").replace("no optional AI interpretation", ""))
         lines = (RESULTS / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
         actual = sorted(p.relative_to(RESULTS).as_posix() for p in RESULTS.rglob("*") if p.is_file() and p.name != "SHA256SUMS.txt")
