@@ -68,6 +68,13 @@ class PagesShowcaseTests(unittest.TestCase):
             text = p.read_text(encoding="utf-8")
             self.assertIsNone(path_re.search(text), f"发现未脱敏本地路径: {p}")
 
+    def test_mobile_responsive_layout_guards(self) -> None:
+        html = (SITE / "index.html").read_text(encoding="utf-8")
+        css = (SITE / "showcase.css").read_text(encoding="utf-8")
+        self.assertIn("width=device-width", html)
+        for token in ("[hidden]", "@media (max-width: 900px)", "aspect-ratio", "touch-action: none"):
+            self.assertIn(token, css, f"site/showcase.css 缺少移动端响应式规则: {token}")
+
 
 if __name__ == "__main__":
     unittest.main()

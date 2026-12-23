@@ -13,11 +13,15 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
   padding: 0;
   height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
   background: var(--bg);
   color: var(--text);
   font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
@@ -34,8 +38,9 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 16px;
-  height: 50px;
+  padding: 6px 16px;
+  min-height: 50px;
+  height: auto;
   background: var(--panel);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
@@ -71,7 +76,10 @@ body {
   display: flex;
   gap: 6px;
   margin-left: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .case-tab {
@@ -350,6 +358,7 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
   cursor: grab;
 }
 #pcb-canvas:active { cursor: grabbing; }
@@ -416,4 +425,177 @@ body {
   color: var(--muted);
   font-size: 11px;
   flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  html, body {
+    height: auto;
+    min-height: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  #topbar {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    gap: 6px 10px;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .top-links {
+    margin-left: auto;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  #case-tabs {
+    order: 3;
+    width: 100%;
+    flex: 0 0 100%;
+    margin-left: 0;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .case-tab {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  #workspace {
+    flex-direction: column;
+    flex: none;
+    min-height: auto;
+  }
+
+  #canvas-stage {
+    order: 1;
+    width: 100%;
+    flex: none;
+  }
+
+  #canvas-toolbar {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  #canvas-toolbar .banner-text {
+    flex: 1 1 100%;
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  #canvas-toolbar .spacer {
+    display: none;
+  }
+
+  #canvas-toolbar .tool-btn {
+    flex: 1 1 auto;
+    min-height: 32px;
+    padding: 5px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  #canvas-wrap {
+    flex: none;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    min-height: 240px;
+    max-height: 52vh;
+    max-height: min(52dvh, 460px);
+  }
+
+  #local-viewer {
+    position: static;
+    inset: auto;
+    padding: 14px 12px;
+    overflow-y: visible;
+  }
+
+  .drop-card {
+    padding: 20px 14px;
+  }
+
+  .drop-card h2 {
+    font-size: 16px;
+  }
+
+  #sidebar {
+    order: 2;
+    width: 100%;
+    max-width: none;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    overflow-y: visible;
+    padding: 12px;
+  }
+
+  #items-list {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .item-head {
+    flex-wrap: wrap;
+  }
+
+  #footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 12px;
+    line-height: 1.45;
+  }
+
+  #footer .spacer {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .brand-tag,
+  .track-pill {
+    display: none;
+  }
+
+  .top-links {
+    gap: 8px;
+  }
+
+  .top-links a {
+    font-size: 11px;
+  }
+
+  .metric .val {
+    font-size: 15px;
+  }
+
+  .stage-btn {
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  #canvas-wrap {
+    aspect-ratio: 16 / 9;
+    min-height: 200px;
+    max-height: 60vh;
+    max-height: 60dvh;
+  }
 }

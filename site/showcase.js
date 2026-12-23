@@ -26,6 +26,10 @@ const state = {
 };
 
 let cv = null;
+let lastCanvasSize = { w: 0, h: 0 };
+let resizeRaf = 0;
+
+const fitMargin = () => (window.innerWidth <= 600 ? 34 : window.innerWidth <= 900 ? 36 : 44);
 
 async function loadCase(key, file) {
   if (!state.data[key]) {
@@ -40,7 +44,19 @@ function fitToScene(sc) {
   if (!sc || !cv) return;
   cv.setScene(sc);
   cv.resize();
-  cv.fit(sc.bounds, 44);
+  if (cv.cssW < 2 || cv.cssH < 2) {
+    requestAnimationFrame(() => {
+      if (!cv || state.activeCase === 'local') return;
+      cv.resize();
+      if (cv.cssW >= 2 && cv.cssH >= 2) {
+        cv.fit(sc.bounds, fitMargin());
+        lastCanvasSize = { w: cv.cssW, h: cv.cssH };
+      }
+    });
+    return;
+  }
+  cv.fit(sc.bounds, fitMargin());
+  lastCanvasSize = { w: cv.cssW, h: cv.cssH };
 }
 
 function draw() {
@@ -87,13 +103,22 @@ function focusByDesignatorOrNet(des, netName, sc) {
   state.opts.selectionIds.clear();
   state.opts.netName = null;
   if (!sc) return;
+  if (window.innerWidth <= 900) {
+    const stageEl = $('canvas-stage');
+    if (stageEl) {
+      const rect = stageEl.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom < 80) {
+        stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }
   if (des) {
-    const comp = (sc.components || []).find(c => c.designator === des);
+    const comp = (sc.comps || []).find(c => c.designator === des);
     if (comp) {
-      state.opts.selectionIds.add(comp.id);
-      const b = comp._bbox || { x0: comp.x_mm - 2, y0: comp.y_mm - 2, x1: comp.x_mm + 2, y1: comp.y_mm + 2 };
+      state.opts.selectionIds.add('c:' + comp.id);
+      const b = sc.compItemById?.get(comp.id)?.bbox || { x0: comp.x_mm - 2, y0: comp.y_mm - 2, x1: comp.x_mm + 2, y1: comp.y_mm + 2 };
       cv.setScene(sc);
-      cv.fit({ x0: b.x0 - 4, y0: b.y0 - 4, x1: b.x1 + 4, y1: b.y1 + 4 }, 44);
+      cv.fit({ x0: b.x0 - 4, y0: b.y0 - 4, x1: b.x1 + 4, y1: b.y1 + 4 }, fitMargin());
       return;
     }
   }
@@ -107,15 +132,16 @@ function buildOverlayForDiff(beforeSc, afterSc) {
   if (!beforeSc || !afterSc || !$('chk-overlay').checked) return {};
   const ghosts = [];
   const arrows = [];
-  const bMap = new Map((beforeSc.components || []).map(c => [c.designator, c]));
-  for (const ac of afterSc.components || []) {
+  const bMap = new Map((beforeSc.comps || []).map(c => [c.designator, c]));
+  for (const ac of afterSc.comps || []) {
     const bc = bMap.get(ac.designator);
-    if (!bc || !bc._bbox) continue;
+    const bcBbox = bc && beforeSc.compItemById?.get(bc.id)?.bbox;
+    if (!bc || !bcBbox) continue;
     const dx = (ac.x_mm ?? 0) - (bc.x_mm ?? 0);
     const dy = (ac.y_mm ?? 0) - (bc.y_mm ?? 0);
     if (Math.hypot(dx, dy) > 0.01) {
-      ghosts.push({ bbox: bc._bbox, label: bc.designator });
-      arrows.push({ x0: bc.x_mm, y0: bc.y_mm, x1: ac.x_mm, y1: ac.y_mm, color: '#ef4444' });
+      ghosts.push({ bbox: bcBbox, label: bc.designator });
+      arrows.push({ from: [bc.x_mm, bc.y_mm], to: [ac.x_mm, ac.y_mm], color: '#ef4444' });
     }
   }
   return { ghosts, arrows };
@@ -401,7 +427,10 @@ function init() {
   cv.onViewChange = () => draw();
   cv.tooltipFor = hit => {
     if (!hit) return '';
-    if (hit.kind === 'comp') return `${hit.obj.designator || '?'}\n${hit.obj.footprint_title || ''}\n${hit.obj.value || ''}`.trim();
+    if (hit.kind === 'component') {
+      const c = hit.obj?.comp || hit.obj;
+      return `${c.designator || '?'}\n${c.footprint_title || ''}\n${c.value || ''}`.trim();
+    }
     if (hit.kind === 'pad') return `焊盘 ${hit.obj.component_designator || ''}:${hit.obj.num ?? '?'}\n网络: ${hit.obj.net_name || '(无)'}`;
     if (hit.kind === 'track') return `${hit.obj.type} 网络: ${hit.obj.net_name || '(无)'}\n层: ${hit.obj.layer_id}`;
     return '';
@@ -428,7 +457,22 @@ function init() {
     state.opts.settings.labels = e.target.checked;
     draw();
   });
-  window.addEventListener('resize', () => draw());
+  const handleViewportResize = () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      if (!cv) return;
+      cv.resize();
+      if (state.activeCase === 'local') return;
+      const dw = Math.abs(cv.cssW - lastCanvasSize.w);
+      const dh = Math.abs(cv.cssH - lastCanvasSize.h);
+      if (dw > 16 || dh > 48) {
+        fitToScene(state.afterScene || state.beforeScene);
+      }
+    });
+  };
+  window.addEventListener('resize', handleViewportResize);
+  window.addEventListener('orientationchange', handleViewportResize);
   window.addEventListener('keydown', e => {
     if (e.key === 'f' || e.key === 'F') fitToScene(state.afterScene || state.beforeScene);
     if (e.key === 'Escape') clearFocus();
