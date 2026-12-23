@@ -1,6 +1,6 @@
 # EPRJ3 Doctor · 扩展版本史
 
-> **最新入口：** 扩展 **`v0.3.7`** 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（GitHub Release 归档为 **`lceda-v0.3.5`**），主产品为 `v0.4.2`，请优先查看 [扩展 README](../README.md)、[CHANGELOG](../CHANGELOG.md) 与 [evidence-v0.3.5](evidence-v0.3.5/README.md)；下文保留历史记录。
+> **最新入口：** 扩展 **`v0.3.7`** 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（GitHub Release 归档为 **`lceda-v0.3.5`**），主产品为 `v1.0.0`，请优先查看 [扩展 README](../README.md)、[CHANGELOG](../CHANGELOG.md) 与 [evidence-v0.3.5](evidence-v0.3.5/README.md)；下文保留历史记录。
 
 > **历史快照（v0.3.3）：** GitHub unsigned Pre-release，tag `lceda-v0.3.3`，Release id `486935481`。历史证据以 [v0.3.3 已发布包与实机证据](evidence-v0.3.3/README.md)和[v0.3.2 历史冻结包证据](evidence-v0.3.2/README.md)为准；两者不可混写。
 

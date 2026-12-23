@@ -1,6 +1,6 @@
 # 十家模型核心断言／回归兼容性实测
 
-**结论：10 家厂商、10 个明确模型，最终 10/10 的回应均由 EPRJ3 Doctor v0.4.2 核心 CLI 实跑通过。** 模型编写候选声明式测试，Doctor 的 `spec validate`、`test` 与 `regression` 做全部判定；本测试没有调用可选 `--ai-report`，模型的自然语言解释不参与任何 PASS/FAIL。
+**结论：10 家厂商、10 个明确模型，最终 10/10 的回应均由 EPRJ3 Doctor 核心 CLI 实跑通过（原批实测于 v0.4.2，原始 10 份模型回执保持冻结，已由 `v1.0.0` 核心 CLI 复验 10/10 通过）。** 模型编写候选声明式测试，Doctor 的 `spec validate`、`test` 与 `regression` 做全部判定；本测试没有调用可选 `--ai-report`，模型的自然语言解释不参与任何 PASS/FAIL。
 
 ## 1. 这次兼容性与旧「AI 解读」实测的区别
 
@@ -18,7 +18,7 @@
 - **冻结基线：** [examples/declarative-acceptance](../examples/declarative-acceptance/README.md) 的公开合成板副本、只读工程与 `baseline.json`。基线 SHA-256 `049e881599ed9b7c01e07f4562812ca84bdf60313a4ab8725350348746e4740e`；规格模板 SHA-256 `4af492103f5f37dd537f81542eab8e2dde440c070a0f0a688e6fe6c86fa94631`。
 - **冻结改版：** 同一初始副本派生出 `initial`、`benign`（只移未受保护的 R4 +20 mil）、`damaged`（J1 位移、两段 GND 削细、J1.1 改网）、`restored`（恢复原始工程副本）。变异函数来自核心随包 demo，不调用模型。
 - **统一调用条件：** 前 7 家经 OpenAI 兼容端点 `https://uuapi.io/v1/chat/completions` 采集并冻结原回执；阿里通义 Qwen 与蚂蚁百灵 Ling 经 OpenAI 兼容端点 `https://maas-api.antdigital.com/v1/chat/completions` 采集；字节豆包 Doubao 经火山方舟 OpenAI 兼容端点 `https://ark.cn-beijing.volces.com/api/v3/chat/completions` 采集。全部 10 家单条 user message 均为同一冻结提示词，`temperature=0`，不带工具、不带报告、不发送 `max_tokens`；每家最终一份 HTTP 200、`finish_reason=stop` 的真实回应归档。早期选型/限流探测不计入，最终回执覆盖前次同名临时文件。
-- **核心包装：** 评分器只取候选 `tests`，注入冻结的 `schema_version/project/strict/baseline` 绑定，随后以工作树 v0.4.2 的真实命令 `python -m eprj3_doctor.cli ...` 对全部 10 家统一执行。候选 ID、name 可自由命名；评分按 `assert` 与字段语义映射到五个意图，不要求与参考稿同名。
+- **核心包装：** 评分器只取候选 `tests`，注入冻结的 `schema_version/project/strict/baseline` 绑定，随后以工作树 `v1.0.0` 的真实命令 `python -m eprj3_doctor.cli ...` 对全部 10 家统一执行。候选 ID、name 可自由命名；评分按 `assert` 与字段语义映射到五个意图，不要求与参考稿同名。
 
 每个模型必须命中以下五项且无额外／重复测试：
 

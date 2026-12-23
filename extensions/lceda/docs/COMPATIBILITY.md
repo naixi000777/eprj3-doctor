@@ -1,6 +1,6 @@
 # 扩展与当前 Python 核心的兼容性（版本化）
 
-> **最新入口：** 扩展 **`v0.3.7`** 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（GitHub Release 归档为 **`lceda-v0.3.5`**），主产品为 `v0.4.2`，请优先查看 [扩展 README](../README.md)、[CHANGELOG](../CHANGELOG.md) 与 [evidence-v0.3.5](evidence-v0.3.5/README.md)；下文保留 `v0.3.3` 对照记录。
+> **最新入口：** 扩展 **`v0.3.7`** 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（GitHub Release 归档为 **`lceda-v0.3.5`**），主产品为 `v1.0.0`，请优先查看 [扩展 README](../README.md)、[CHANGELOG](../CHANGELOG.md) 与 [evidence-v0.3.5](evidence-v0.3.5/README.md)；下文保留 `v0.3.3` 对照记录。
 
 ## 当前状态
 
