@@ -8,7 +8,7 @@
 
 ## B站视频已公开发布（2026-12-19）
 
-- [73 秒 v0.4.2 × 扩展 v0.3.5 实机闭环](https://www.bilibili.com/video/BV1A2UjzdE5v/)（BV `BV1A2UjzdE5v`）、[完整项目使用指南](https://www.bilibili.com/video/BV1qMUvzeEma/)（BV `BV1qMUvzeEma`）与 [kimi-r05 实测证据短片](https://www.bilibili.com/video/BV1BMUvzeEus/)（BV `BV1BMUvzeEus`）均由项目负责人实际发布，投稿带赛事话题「嘉立创EDA AI生态热身赛」。规范地址与仓库同版成片见 [视频发布记录](../media/发布记录.md)；`OSHWHUB_ARTICLE.md` 与 `share-copy.txt` 的演示链接已指向这三支公开视频。
+- [82 秒 v1.0.0 评委速览](https://www.bilibili.com/video/BV1xNUXz8E4h/)（BV `BV1xNUXz8E4h`）、[73 秒 v0.4.2 × 扩展 v0.3.5 实机闭环](https://www.bilibili.com/video/BV1A2UjzdE5v/)（BV `BV1A2UjzdE5v`）、[完整项目使用指南](https://www.bilibili.com/video/BV1qMUvzeEma/)（BV `BV1qMUvzeEma`）与 [kimi-r05 实测证据短片](https://www.bilibili.com/video/BV1BMUvzeEus/)（BV `BV1BMUvzeEus`）均由项目负责人实际发布，投稿带赛事话题「嘉立创EDA AI生态热身赛」。规范地址与仓库同版成片见 [视频发布记录](../media/发布记录.md)；`OSHWHUB_ARTICLE.md` 与 `share-copy.txt` 的演示链接已指向这四支公开视频。
 
 ## 开源硬件平台文章已公开发布（2026-12-21）
 

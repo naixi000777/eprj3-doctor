@@ -6,6 +6,7 @@ EPRJ3 Doctor 是面向嘉立创 EDA 专业版 .eprj3 工程的独立开源确定
 嘉立创 EDA 扩展广场（v0.3.7）：https://jlc-ext.com/item/naixi000777/eprj3-doctor
 GitHub 开源仓库：https://github.com/naixi000777/eprj3-doctor
 OSHWHub 参赛文章：https://oshwhub.com/article/article_dkmsyjuh
+82 秒 v1.0.0 评委速览：https://www.bilibili.com/video/BV1xNUXz8E4h/
 73 秒 v0.4.2 × 扩展 v0.3.5 实机闭环：https://www.bilibili.com/video/BV1A2UjzdE5v/
 完整项目使用指南：https://www.bilibili.com/video/BV1qMUvzeEma/
 88 秒实测证据短片：https://www.bilibili.com/video/BV1BMUvzeEus/

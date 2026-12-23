@@ -95,6 +95,7 @@ EPRJ3 Doctor 是社区 MIT 开源项目（主程序 `v1.0.0` 为社区 MIT 开�
 - 开源仓库：[GitHub 开源仓库](https://github.com/naixi000777/eprj3-doctor)
 - 扩展广场安装：[嘉立创 EDA 扩展广场（v0.3.7）](https://jlc-ext.com/item/naixi000777/eprj3-doctor)
 - 免安装体验：[在线交互展台（免安装）](https://naixi000777.github.io/eprj3-doctor/)
+- 评委速览视频：[82 秒 v1.0.0 正式版评委速览（BV1xNUXz8E4h）](https://www.bilibili.com/video/BV1xNUXz8E4h/)
 - 实机闭环视频：[73 秒 v0.4.2 × 扩展 v0.3.5 实机闭环（BV1A2UjzdE5v）](https://www.bilibili.com/video/BV1A2UjzdE5v/)
 - 完整使用指南：[完整项目使用指南（BV1qMUvzeEma）](https://www.bilibili.com/video/BV1qMUvzeEma/)
 - 真实压测证据：[88 秒 kimi-r05 实测证据短片（BV1BMUvzeEus）](https://www.bilibili.com/video/BV1BMUvzeEus/)
