@@ -44,7 +44,7 @@ python -X utf8 scripts/verify.py --offline
 
 ---
 
-## 3. `v1.0.0` 核心实测指标与证据索引
+## 3. `v1.1.0` 核心实测指标与证据索引
 
 | 维度 | 实测指标 | 权威文档 |
 |---|---|---|
@@ -56,7 +56,7 @@ python -X utf8 scripts/verify.py --offline
 | **官方 CLI 闭环** | 本机 `JLCEDA Pro 4.1.123` 跑通改板 → 门禁 → 修复重开 → 导出 Gerber/BOM/PnP | [OFFICIAL_CLI_LOOP.md](OFFICIAL_CLI_LOOP.md) |
 | **原生 EDA 扩展** | 扩展广场 **`v0.3.7`** 已上架；`v1.1.0` Release 提供 **`v0.4.0`**，支持 `eprj3-doctor bridge --demo` 本地直连与离线 JSON 画布定位 | [extensions/lceda/README.md](../extensions/lceda/README.md) |
 | **立项目标总验收** | 9 条立项目标逐条对应可复现命令与证据 | [ACCEPTANCE.md](../ACCEPTANCE.md) |
-| **正式版发行说明** | `v1.0.0` 五件发行资产与哈希核验 | [V1.0.0_RELEASE_NOTES.md](release/V1.0.0_RELEASE_NOTES.md) · [RELEASE_STATUS.md](RELEASE_STATUS.md) |
+| **正式版发行说明** | `v1.1.0` 六件发行资产与哈希核验 | [V1.1.0_RELEASE_NOTES.md](release/V1.1.0_RELEASE_NOTES.md) · [RELEASE_STATUS.md](RELEASE_STATUS.md) |
 
 ---
 

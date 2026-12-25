@@ -14,10 +14,10 @@
 
 ## 安装并运行
 
-要求 Python 3.10+。安装 v1.0.0 发行 wheel，随后运行随包样例：
+要求 Python 3.10+。安装 v1.1.0 发行 wheel，随后运行随包样例：
 
 ```sh
-python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v1.0.0/eprj3_doctor-1.0.0-py3-none-any.whl
+python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v1.1.0/eprj3_doctor-1.1.0-py3-none-any.whl
 eprj3-doctor demo
 ```
 
@@ -108,7 +108,7 @@ Gerber 经 ZIP CRC、层名、D01/D03/G36 命令流与正常结束校验；BOM�
 
 ## 基础规则检查仍然可用
 
-`eprj3-doctor check` 是声明式测试里 `no_new_findings` 等断言可调用的底层确定层，也可单独做有限预检。以下三条命令已在 v1.0.0 CLI 实跑（仓库根目录，正斜杠路径在 PowerShell 与 POSIX 通用）：
+`eprj3-doctor check` 是声明式测试里 `no_new_findings` 等断言可调用的底层确定层，也可单独做有限预检。以下三条命令已在 v1.1.0 CLI 实跑（仓库根目录，正斜杠路径在 PowerShell 与 POSIX 通用）：
 
 | 案例 | 命令 | 实际结果 |
 |---|---|---|
@@ -120,7 +120,7 @@ Gerber 经 ZIP CRC、层名、D01/D03/G36 命令流与正常结束校验；BOM�
 
 ### E007 未连接网络、E008 物理连通与真实布线好板
 
-**v1.0.0 随 wheel、sdist、Windows 便携包与源码归档提供完整 E007 与 E008（含通孔、椭圆、任意角度旋转焊盘、Inner1–32 内层铜线、`DOT ARC` 与带实心填充 `POURED` 的 `SOLID POUR` 支持）。** 两项规则默认关闭，推荐验收命令显式加载项目配置：
+**v1.1.0 随 wheel、sdist、Windows 便携包与源码归档提供完整 E007 与 E008（含通孔、椭圆、任意角度旋转焊盘、Inner1–32 内层铜线、`DOT ARC` 与带实心填充 `POURED` 的 `SOLID POUR` 支持）。** 两项规则默认关闭，推荐验收命令显式加载项目配置：
 
 - **E007 `net_connectivity`**：同一物理 PCB 内，一个多焊盘网络没有任何带网络的 `LINE`/`ARC`/`VIA`，报“尚未开始布线”。已经出现任一铜线后，该规则不再判断整网是否连通。
 - **E008 `physical_connectivity`**：对已有布线、且同网全部导电对象可完整建模的网络，按实际铜形接触建立同网图。焊盘分成多个连通分量就报 `open_circuit`，给出分量数、每个分量里的焊盘与铜对象、网络、原生 `file:line`。当前 `main` 分支支持 Top/Bottom/`Inner1–32` `LINE`、`DOT` `ARC`、带实心填充 `POURED` 的 `SOLID` `POUR`、圆形 `NORMAL` 全贯通 `VIA`、`RECT`/`ELLIPSE`/`OVAL` 无孔 SMD 焊盘（含任意角度旋转），以及电镀、圆形 `ROUND` 钻孔、`Multi(12)` 且外铜为 `RECT`/`ELLIPSE`/`OVAL` 的通孔焊盘；通孔按完整外铜参与同网接触，不单独扣除孔壁，与既有贯通 `VIA` 同口径；接触容差默认 `0.001 mm`。遇到 `CENT`/未知圆弧、未覆铜或非实心铺铜、多边形/未知异形、槽孔或非圆孔、层范围不明的有孔焊盘、圆角/偏移超容差、盲埋孔等，整网列入 `indeterminate_objects`，不计入已检查，也不输出断路 finding。零布线网络留给 E007；仅开 E008 时 coverage 注明该范围。
@@ -169,7 +169,7 @@ Studio 是本地只读工作台，CLI `eprj3-doctor studio <project>`；可在�
 
 ## 诚实边界与版本关系
 
-- **版本与成熟度：** 主产品 `v1.0.0` 为 GitHub 开源正式版（Windows 便携包 EXE 为 `NotSigned` 未代码签名）；扩展已发布 Release `lceda-v0.3.5`（支持离线报告画布定位；扩展 `v0.3.7` 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)）。项目独立维护，不是嘉立创官方联合产品。当前发行见 [v1.0.0 发行说明](../docs/release/V1.0.0_RELEASE_NOTES.md)；历史 [v0.4.2 发行说明](../docs/release/V0.4.2_RELEASE_NOTES.md)、[v0.4.1 发行说明](../docs/release/V0.4.1_RELEASE_NOTES.md)、[v0.4.0 发行说明](../docs/release/V0.4.0_RELEASE_NOTES.md)、[v0.3.2 发行说明](../docs/release/V0.3.2_RELEASE_NOTES.md)、[v0.3.1 发行说明](../docs/release/V0.3.1_RELEASE_NOTES.md)保持冻结。
+- **版本与成熟度：** 主产品 `v1.1.0` 为 GitHub 开源正式版（Windows 便携包 EXE 为 `NotSigned` 未代码签名）；扩展广场线上为 `v0.3.7`，`v1.1.0` Release 附带含本地直连桥（`eprj3-doctor bridge --demo`）的扩展 `v0.4.0`//jlc-ext.com/item/naixi000777/eprj3-doctor)）。项目独立维护，不是嘉立创官方联合产品。当前发行见 [v1.0.0 发行说明](../docs/release/V1.0.0_RELEASE_NOTES.md)；历史 [v0.4.2 发行说明](../docs/release/V0.4.2_RELEASE_NOTES.md)、[v0.4.1 发行说明](../docs/release/V0.4.1_RELEASE_NOTES.md)、[v0.4.0 发行说明](../docs/release/V0.4.0_RELEASE_NOTES.md)、[v0.3.2 发行说明](../docs/release/V0.3.2_RELEASE_NOTES.md)、[v0.3.1 发行说明](../docs/release/V0.3.1_RELEASE_NOTES.md)保持冻结。
 - **演示性质：** 仓库的声明式样例改版由脚本直接编辑隔离副本，不是 AI 生成，也不是官方 EDA 客户端交互。`eprj3-doctor demo` 使用确定性离线脚本；真实 AI 改版与官方 CLI 证据见对应报告。
 - **规则与验证范围：** `FULL` 只表示输入被完整识别。E006 只覆盖同导电层异网 LINE↔LINE 铜边间距；W004 孔环与官方 Via Size 并非同一谓词，其他多数规则没有同义官方 DRC 项，均不拿来算误报或漏报。官方公开对照没有同口径正例，精确率、召回率与相对误报率保持空分母，不宣称“零漏报”或“完全一致”。完整官方 DRC/DFM、电气正确性、仿真与制造签核由适用的官方工具和工艺流程负责。`apply-fix` 自动修复只覆盖文档列出的窄范围安全动作；真实 AI 闭环使用官方 API 修改。
 - **E008 的覆盖边界与修补：** E007 只识别完全没有布线对象的网络；E008 只判定同网导电对象均可完整建模的铜接触，不检查异网间距或短路。已发布的 v0.4.0 对第二块板目标 P2 通孔/椭圆等 44 个对象不可判定，原批 8 网、0 finding，GLM r04/r10 两次纯断路被放行；那份安装包与冻结回执保持历史原貌。随后修补扩展到圆形通孔及轴对齐椭圆/卵形焊盘，对同一 30 个落盘工程的只读回放报出 3 轮 9 条断路，网络与独立 oracle **9/9** 一致，守约解 0 误报，完整建模由 8 网增至 20 网并继续披露 25 个不可判定对象；v0.4.2 进一步支持任意角度旋转焊盘与 `Inner1–32` 内层铜线，`main` 分支补充了 `DOT ARC` 与 `SOLID POUR/POURED`。多边形、槽孔、`CENT` 圆弧、未覆铜铺铜等未建模对象仍不判定；有限覆盖不外推通用连通召回。
