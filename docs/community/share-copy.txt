@@ -1,17 +1,32 @@
-没新增 error，J1 却偏了 1.27 mm？AI 改完 PCB，规则检查没冒出新错误，不代表你要求保留的位置和封装还在。
+=== 1. 参赛群 / 立创论坛试用征集帖 ===
 
-EPRJ3 Doctor 是面向嘉立创 EDA 专业版 .eprj3 工程的独立开源确定性验收工具（主程序 v1.0.0；扩展 v0.3.7 已上架嘉立创 EDA 扩展广场）。它把“J1 位置不变、封装不变、不允许非预期删除器件”等设计意图写成可执行测试，再用冻结基线做改版回归；核心检查离线、零第三方依赖、无需模型 API Key，不替代官方完整 DRC/DFM。
+做了一个嘉立创 EDA 专业版的改版验收工具 EPRJ3 Doctor（刚发 v1.1.0，扩展已上架扩展广场），专门防“AI 说改完了、DRC 也没新增报错，但连接器已经偏了 1.27mm / 电源线宽被削细”这类改版翻车。
 
-在线免安装展台：https://naixi000777.github.io/eprj3-doctor/
-嘉立创 EDA 扩展广场（v0.3.7）：https://jlc-ext.com/item/naixi000777/eprj3-doctor
-GitHub 开源仓库：https://github.com/naixi000777/eprj3-doctor
-OSHWHub 参赛文章：https://oshwhub.com/article/article_dkmsyjuh
-82 秒 v1.0.0 评委速览：https://www.bilibili.com/video/BV1xNUXz8E4h/
-73 秒 v0.4.2 × 扩展 v0.3.5 实机闭环：https://www.bilibili.com/video/BV1A2UjzdE5v/
-完整项目使用指南：https://www.bilibili.com/video/BV1qMUvzeEma/
-88 秒实测证据短片：https://www.bilibili.com/video/BV1BMUvzeEus/
-赛事链接：https://oshwhub.com/activities/ai-hardware-tool-ecosystem
+不用配环境，两条路径都能直接试：
+1. 免安装在线展台（手机/电脑直接看）：https://naixi000777.github.io/eprj3-doctor/
+2. 嘉立创 EDA 扩展广场搜索「EPRJ3 Doctor」一键安装（v0.3.7 线上版；v1.1.0 Release 另附带支持 `eprj3-doctor bridge --demo` 本地直连的 v0.4.0 离线扩展包）。
 
-欢迎附带版本号、规则编号与脱敏输出，帮助持续改进兼容性。
+欢迎拿自己脱敏后的 `.eprj3` 工程副本扫一下，把误报/漏报或者兼容性问题直接提在 GitHub Issue，我每条都会跟进修：
+GitHub 仓库：https://github.com/naixi000777/eprj3-doctor
+82 秒评委速览视频：https://www.bilibili.com/video/BV1xNUXz8E4h/
 
 #嘉立创EDA AI生态热身赛
+
+=== 2. OSHWHub 文章评论区置顶补链（不触发二次审核） ===
+
+补充最新进度（2026-12-25）：
+1. 82 秒 v1.0.0 评委速览视频已上线 B 站（直击 J1 偏位 1.27mm 检出 + 三行命令复现 + 10 家模型矩阵）：https://www.bilibili.com/video/BV1xNUXz8E4h/
+2. 主程序已发布 v1.1.0（新增 `eprj3-doctor bridge --demo` 本地只读直连桥 + PyPI 自动发布流），配套扩展 v0.4.0 离线包可在 GitHub Releases 下载：https://github.com/naixi000777/eprj3-doctor/releases/tag/v1.1.0
+3. 扩展广场线上版（v0.3.7）：https://jlc-ext.com/item/naixi000777/eprj3-doctor
+4. 免安装在线交互展台（已适配手机端）：https://naixi000777.github.io/eprj3-doctor/
+
+=== 3. B 站 BV1xNUXz8E4h 置顶导航评论 ===
+
+本片对应开源项目 EPRJ3 Doctor（#嘉立创EDA AI生态热身赛 工具生态赛道）：
+- GitHub 仓库（含 v1.1.0 本地直连桥与全部可复现案例）：https://github.com/naixi000777/eprj3-doctor
+- 免安装在线交互展台：https://naixi000777.github.io/eprj3-doctor/
+- 嘉立创 EDA 扩展广场：https://jlc-ext.com/item/naixi000777/eprj3-doctor
+- OSHWHub 技术文章：https://oshwhub.com/article/article_dkmsyjuh
+- 完整项目使用指南：https://www.bilibili.com/video/BV1qMUvzeEma/
+- 88 秒实测证据短片：https://www.bilibili.com/video/BV1BMUvzeEus/
+欢迎在评论区或 GitHub Issue 反馈真实工程的兼容性与误报/漏报！

@@ -48,6 +48,7 @@ class ExtensionFixContractTest(unittest.TestCase):
         for required in (
             "src/index.ts",
             "src/panel-entry.ts",
+            "src/doctor/bridge.ts",
             "src/doctor/checks.ts",
             "src/doctor/collect.ts",
             "src/doctor/inspect.ts",
@@ -58,8 +59,8 @@ class ExtensionFixContractTest(unittest.TestCase):
         ):
             self.assertIn(required, key_files)
         self.assertIn("playwright-core", pkg["devDependencies"])
-        self.assertEqual(pkg["version"], "0.3.7")
-        self.assertEqual(json.loads(_read("extension.json"))["version"], "0.3.7")
+        self.assertEqual(pkg["version"], "0.4.0")
+        self.assertEqual(json.loads(_read("extension.json"))["version"], "0.4.0")
         lock = json.loads(_read("package-lock.json"))
         self.assertEqual(lock["version"], pkg["version"])
         self.assertEqual(lock["packages"][""]["version"], pkg["version"])

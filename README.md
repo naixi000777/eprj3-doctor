@@ -15,7 +15,7 @@
 **快捷入口：** [在线交互展台（免安装）](https://naixi000777.github.io/eprj3-doctor/) · [嘉立创EDA扩展广场 (v0.3.7)](https://jlc-ext.com/item/naixi000777/eprj3-doctor) · [评委 3 分钟指南](docs/JUDGES_GUIDE.md) · [目标验收表 (`ACCEPTANCE.md`)](ACCEPTANCE.md) · [完整技术说明](docs/README_DETAILS.md) · [MCP 接入](docs/MCP.md) · [10 家模型核心兼容](docs/MODEL_CORE_COMPATIBILITY.md) · [已知限制](docs/KNOWN_LIMITATIONS.md) · [OSHWHub 参赛文章](https://oshwhub.com/article/article_dkmsyjuh)
 
 ```sh
-python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v1.0.0/eprj3_doctor-1.0.0-py3-none-any.whl
+python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v1.1.0/eprj3_doctor-1.1.0-py3-none-any.whl
 eprj3-doctor demo
 ```
 

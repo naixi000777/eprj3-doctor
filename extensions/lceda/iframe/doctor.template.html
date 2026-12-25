@@ -97,10 +97,26 @@ footer:empty{display:none}
     <span class="spacer"></span>
     <button id="importBtn" title="导入 Python CLI 生成的 check/test/regression JSON 报告，在画布中逐项定位">导入离线报告 (JSON)</button>
     <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
+    <button id="bridgeToggleBtn" title="直连本机 127.0.0.1 的 eprj3-doctor bridge，一键同步 13 规则体检与声明式回归">直连本地引擎</button>
     <button id="themeBtn" title="切换主题">主题</button>
     <button id="clearBtn">清除标记</button>
     <button id="reloadBtn">刷新</button>
   </header>
+
+  <section id="bridgeBar" class="ext-panel" hidden>
+    <div class="ext-head">
+      <b>直连本地 EPRJ3 Doctor 引擎</b>
+      <span class="badge">仅限 127.0.0.1 / localhost</span>
+      <span class="spacer"></span>
+      <button id="bridgeCloseBtn">收起</button>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="bridgeInput" style="flex:1;min-width:220px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font:inherit" placeholder="粘贴连接串，例如 http://127.0.0.1:8765#令牌（仅限本机回环）" />
+      <button id="bridgeConnectBtn" class="active">连接并拉取</button>
+      <button id="bridgeRefreshBtn" disabled>重新同步</button>
+    </div>
+    <div class="note">终端运行 <code>eprj3-doctor bridge --demo</code> 或 <code>eprj3-doctor bridge &lt;工程目录&gt;</code> 后粘贴连接串。</div>
+  </section>
 
   <div id="locateMsg"></div>
   <section id="externalSection" class="ext-panel" hidden></section>

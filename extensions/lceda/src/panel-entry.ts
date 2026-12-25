@@ -5,9 +5,11 @@
  * P0-2：定位绑定工程+PCB+器件身份并回读核验；不可靠跨板禁用非当前板定位并提示。
  * P1：覆盖范围按实际模式生成。
  */
+import type { BridgeConnection, BridgeReportView } from './doctor/bridge';
 import type { ExternalReportView } from './doctor/external_report';
 import type { CheckMode, CheckReport, Finding } from './doctor/types';
 import extensionConfig from '../extension.json' with { type: 'json' };
+import { fetchBridgeReport, parseBridgeConnection } from './doctor/bridge';
 import { EXTENSION_RULE_IDS, PYTHON_RULE_IDS, PYTHON_RULES_COVERED, RULES_NOT_RUN } from './doctor/checks';
 import { parseExternalDoctorReport } from './doctor/external_report';
 import { takeReportHandoff } from './doctor/handoff';
@@ -23,6 +25,9 @@ let fatalMsg = '';
 let externalView: ExternalReportView | null = null;
 let externalError = '';
 let externalFileName = '';
+let bridgeConn: BridgeConnection | null = null;
+let bridgeView: BridgeReportView | null = null;
+let bridgeTab: 'design' | 'check' = 'design';
 const crossBoardBlocked = new Set<string>();
 
 function esc(s: unknown): string {
@@ -208,23 +213,27 @@ function extChipClass(status: string): string {
 
 function renderExternal(): void {
 	const box = el('externalSection');
-	if (!externalView && !externalError) {
+	const activeView = bridgeView
+		? (bridgeTab === 'check' ? (bridgeView.check ?? bridgeView.designTests ?? null) : (bridgeView.designTests ?? bridgeView.check ?? null))
+		: externalView;
+	if (!activeView && !externalError) {
 		box.hidden = true;
 		box.innerHTML = '';
 		return;
 	}
 	box.hidden = false;
 	if (externalError) {
-		box.innerHTML = `<div class="ext-head"><b>离线报告导入失败</b><span class="spacer"></span><button id="extCloseBtn">关闭</button></div><div class="ext-err">${esc(externalError)}</div>`;
+		box.innerHTML = `<div class="ext-head"><b>${bridgeConn ? '本地引擎直连失败' : '离线报告导入失败'}</b><span class="spacer"></span><button id="extCloseBtn">关闭</button></div><div class="ext-err">${esc(externalError)}</div>`;
 		el('extCloseBtn').addEventListener('click', () => {
 			externalView = null;
+			bridgeView = null;
 			externalError = '';
 			externalFileName = '';
 			renderExternal();
 		});
 		return;
 	}
-	const v = externalView as ExternalReportView;
+	const v = activeView as ExternalReportView;
 	const badgeClass = v.overallStatus === 'PASS' ? 'yes' : (v.overallStatus === 'FAIL' || v.overallStatus === 'ERROR' ? 'no' : 'warn');
 	const itemsHtml = v.items.length
 		? v.items.map((item) => {
@@ -242,13 +251,39 @@ function renderExternal(): void {
 					+ `${item.suggestion ? `<div class="ext-meta">建议：${esc(item.suggestion)}</div>` : ''}</div>`;
 			}).join('')
 		: '<div class="note">该报告未包含任何发现项或断言条目。</div>';
-	box.innerHTML = `<div class="ext-head"><b>${esc(v.kindLabel)}</b><span class="badge">${esc(externalFileName || '本地 JSON')}</span><span class="pass ${badgeClass}">${esc(v.overallStatus)}</span><span class="note">${esc(v.summaryText)}</span><span class="spacer"></span><button id="extCloseBtn">关闭导入视图</button></div>${itemsHtml}`;
+	const sourceBadge = bridgeView
+		? `<span class="badge">本地引擎直连 v${esc(bridgeView.toolVersion)}</span>`
+		: `<span class="badge">${esc(externalFileName || '本地 JSON')}</span>`;
+	const vfBadge = bridgeView?.verifiedFix
+		? `<span class="badge">${esc(bridgeView.verifiedFix.summary)}</span>`
+		: '';
+	const tabSwitch = (bridgeView?.designTests && bridgeView?.check)
+		? `<button id="extTabDesign" class="${bridgeTab === 'design' ? 'active' : ''}">声明式回归</button><button id="extTabCheck" class="${bridgeTab === 'check' ? 'active' : ''}">完整 13 规则体检</button>`
+		: '';
+	const syncBtn = bridgeConn ? '<button id="extSyncBtn">重新同步</button>' : '';
+	box.innerHTML = `<div class="ext-head"><b>${esc(v.kindLabel)}</b>${sourceBadge}<span class="pass ${badgeClass}">${esc(v.overallStatus)}</span>${vfBadge}<span class="note">${esc(v.summaryText)}</span><span class="spacer"></span>${tabSwitch}${syncBtn}<button id="extCloseBtn">关闭视图</button></div>${itemsHtml}`;
 	el('extCloseBtn').addEventListener('click', () => {
 		externalView = null;
+		bridgeView = null;
 		externalError = '';
 		externalFileName = '';
 		renderExternal();
 	});
+	if (bridgeView?.designTests && bridgeView?.check) {
+		el('extTabDesign').addEventListener('click', () => {
+			bridgeTab = 'design';
+			renderExternal();
+		});
+		el('extTabCheck').addEventListener('click', () => {
+			bridgeTab = 'check';
+			renderExternal();
+		});
+	}
+	if (bridgeConn) {
+		el('extSyncBtn').addEventListener('click', () => {
+			void syncFromBridge(true);
+		});
+	}
 	box.querySelectorAll('.ext-locate').forEach((node) => {
 		node.addEventListener('click', () => {
 			const des = node.getAttribute('data-ext-des') || undefined;
@@ -275,7 +310,51 @@ function renderExternal(): void {
 	});
 }
 
+async function syncFromBridge(refresh: boolean): Promise<void> {
+	if (!bridgeConn)
+		return;
+	const res = await fetchBridgeReport(bridgeConn, { refresh });
+	if (!res.ok) {
+		bridgeView = null;
+		externalView = null;
+		externalError = res.error;
+		renderExternal();
+		return;
+	}
+	externalError = '';
+	externalView = null;
+	bridgeView = res.view;
+	bridgeTab = res.view.designTests ? 'design' : 'check';
+	(el('bridgeRefreshBtn') as HTMLButtonElement).disabled = false;
+	renderExternal();
+}
+
 function bind(): void {
+	el('bridgeToggleBtn').addEventListener('click', () => {
+		const bar = el('bridgeBar');
+		bar.hidden = !bar.hidden;
+	});
+	el('bridgeCloseBtn').addEventListener('click', () => {
+		el('bridgeBar').hidden = true;
+	});
+	el('bridgeConnectBtn').addEventListener('click', () => {
+		const raw = (el('bridgeInput') as HTMLInputElement).value;
+		const parsed = parseBridgeConnection(raw);
+		if (!parsed.ok) {
+			bridgeConn = null;
+			bridgeView = null;
+			externalView = null;
+			externalError = parsed.error;
+			(el('bridgeRefreshBtn') as HTMLButtonElement).disabled = true;
+			renderExternal();
+			return;
+		}
+		bridgeConn = parsed.connection;
+		void syncFromBridge(false);
+	});
+	el('bridgeRefreshBtn').addEventListener('click', () => {
+		void syncFromBridge(true);
+	});
 	el('importBtn').addEventListener('click', () => {
 		(el('importFile') as HTMLInputElement).click();
 	});
@@ -287,6 +366,7 @@ function bind(): void {
 		externalFileName = file.name;
 		void file.text().then((raw) => {
 			const res = parseExternalDoctorReport(raw);
+			bridgeView = null;
 			if (!res.ok) {
 				externalView = null;
 				externalError = res.error;

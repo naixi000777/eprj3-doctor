@@ -3,6 +3,7 @@
 import { Buffer } from 'node:buffer';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
@@ -429,6 +430,177 @@ try {
 		const extErr = await page.textContent('#externalSection');
 		check('外部报告导入损坏 JSON：显式报错且无通过徽标/无脚本错误', extErr.includes('JSON 解析失败') && !extErr.includes('PASS') && pageErrors.length === 0, { extErr, pageErrors });
 		await context.close();
+	}
+
+	// 8) 本地直连桥端到端测试：真实 127.0.0.1 HTTP 服务 + 令牌鉴权 + 双视图切换 + refresh + 拒绝非回环
+	{
+		const bridgeToken = 'bridgetesttoken99';
+		let bridgeRequests = 0;
+		let refreshMode = false;
+		const server = http.createServer((req, res) => {
+			res.setHeader('Access-Control-Allow-Origin', '*');
+			res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+			res.setHeader('Access-Control-Allow-Headers', 'Authorization, X-EPRJ3-Bridge-Token, Content-Type');
+			res.setHeader('Access-Control-Allow-Private-Network', 'true');
+			if (req.method === 'OPTIONS') {
+				res.writeHead(204);
+				res.end();
+				return;
+			}
+			bridgeRequests += 1;
+			if (req.headers['x-eprj3-bridge-token'] !== bridgeToken) {
+				res.writeHead(401, { 'Content-Type': 'application/json' });
+				res.end(JSON.stringify({ error: 'unauthorized' }));
+				return;
+			}
+			const urlObj = new URL(req.url || '/', 'http://127.0.0.1');
+			const isRefresh = urlObj.searchParams.get('refresh') === '1';
+			if (isRefresh)
+				refreshMode = true;
+			const payload = {
+				schema_version: 'eprj3-doctor.ext-bridge/v1',
+				tool_version: '1.1.0',
+				generated_at: '2026-12-25T13:50:00Z',
+				refreshed: isRefresh,
+				project_name: 'bridge-demo',
+				mode: 'demo',
+				rules_total: 13,
+				assertions_total: 18,
+				verified_fix: {
+					verdict: refreshMode ? 'VERIFIED' : 'FAIL',
+					reason: refreshMode ? 'fixed_on_disk' : 'j1_moved',
+				},
+				design_test_report: {
+					schema_version: 'eprj3-doctor.design-test-result/v1',
+					overall_status: refreshMode ? 'PASS' : 'FAIL',
+					counts: refreshMode ? { pass: 1, fail: 0, total: 1 } : { pass: 0, fail: 1, total: 1 },
+					results: [
+						refreshMode
+							? { id: 'I01-J1-ANCHOR', name: 'J1 已恢复位置', assertion: 'position_unchanged', status: 'PASS', target: 'J1', location: { x_mm: 12.7, y_mm: 15.24 } }
+							: { id: 'I01-J1-ANCHOR', name: 'J1 位移超限', assertion: 'position_unchanged', status: 'FAIL', reason: 'position_out_of_tolerance', target: 'J1', location: { x_mm: 12.7, y_mm: 15.24 } },
+					],
+				},
+				check_report: {
+					summary: { passed: false, error: 1, warning: 0, info: 0 },
+					findings: [
+						{
+							rule_id: 'E008',
+							rule_name: '物理铜连通性',
+							severity: 'error',
+							message: 'GND 分为 2 个连通分量',
+							location: { net_name: 'GND', x_mm: 25.4, y_mm: 12.7 },
+						},
+					],
+				},
+			};
+			res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+			res.end(JSON.stringify(payload));
+		});
+		await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+		const addr = server.address();
+		const bridgePort = typeof addr === 'object' && addr ? addr.port : 0;
+
+		const context = await browser.newContext();
+		const page = await context.newPage();
+		const pageErrors = [];
+		page.on('pageerror', e => pageErrors.push(String(e)));
+		await page.addInitScript(() => {
+			const calls = [];
+			window.__bridgeCalls = calls;
+			window.__selectedIds = [];
+			const j1 = {
+				getState_PrimitiveId: () => 'j1id',
+				getState_Designator: () => 'J1',
+				getState_Name: () => 'CONN',
+				getState_Manufacturer: () => 'M',
+				getState_ManufacturerId: () => 'MPN1',
+				getState_Supplier: () => 'LCSC',
+				getState_SupplierId: () => 'C1234',
+				getState_Footprint: () => ({ uuid: 'fp1', name: 'HDR' }),
+				getState_X: () => 500,
+				getState_Y: () => 600,
+				getState_Layer: () => 1,
+				getState_AddIntoBom: () => true,
+				getState_Pads: () => [{}, {}],
+				getState_OtherProperty: () => ({ Value: '' }),
+			};
+			window.eda = {
+				dmt_Project: { getCurrentProjectInfo: async () => ({ uuid: 'proj1', friendlyName: '测试', name: 'p' }) },
+				dmt_Board: { getCurrentBoardInfo: async () => ({ name: 'Board1', pcb: { uuid: 'pcb1' }, schematic: { uuid: 'sch1' } }), getAllBoardsInfo: async () => [] },
+				dmt_SelectControl: { getCurrentDocumentInfo: async () => ({ documentType: 3, uuid: 'pcb1', tabId: 'tab-pcb1' }) },
+				dmt_EditorControl: {
+					openDocument: async () => 'tab-pcb1',
+					waitForDocumentReady: async () => true,
+					zoomTo: async (x, y) => {
+						calls.push({ op: 'zoomTo', x, y });
+						return {};
+					},
+					generateIndicatorMarkers: async (m) => {
+						calls.push({ op: 'marker', count: m.length });
+						return true;
+					},
+					removeIndicatorMarkers: async () => true,
+				},
+				pcb_PrimitiveComponent: { getAll: async () => [j1], get: async () => [j1] },
+				pcb_SelectControl: {
+					doSelectPrimitives: async (ids) => {
+						calls.push({ op: 'select', ids });
+						window.__selectedIds = ids;
+						return true;
+					},
+					getAllSelectedPrimitives_PrimitiveId: async () => window.__selectedIds,
+					clearSelected: async () => true,
+				},
+				sys_Storage: { getExtensionUserConfig: async () => undefined, setExtensionUserConfig: async () => true, deleteExtensionUserConfig: async () => true },
+				sys_Message: { showToastMessage: () => {} },
+				sys_Dialog: { showInformationMessage: () => {} },
+				sys_Log: { add: () => {} },
+			};
+		});
+		try {
+			await page.goto(pathToFileURL(panelArtifact).href, { waitUntil: 'load' });
+			await page.waitForSelector('#bridgeToggleBtn', { timeout: 10000 });
+			await page.click('#bridgeToggleBtn');
+			await page.fill('#bridgeInput', `http://127.0.0.1:${bridgePort}#${bridgeToken}`);
+			await page.click('#bridgeConnectBtn');
+			await page.waitForSelector('#externalSection:not([hidden]) .ext-locate', { timeout: 5000 });
+			const text8a = await page.textContent('#externalSection');
+			await page.click('#externalSection .ext-locate');
+			await page.waitForSelector('#locateMsg .oknote', { timeout: 5000 });
+			await page.click('#extTabCheck');
+			const text8aCheck = await page.textContent('#externalSection');
+			const calls8a = await page.evaluate(() => window.__bridgeCalls);
+			check('本地直连桥 8a：拉取双载荷、定位 J1 并切换 13 规则 E008 视图', text8a.includes('I01-J1-ANCHOR')
+			&& text8a.includes('本地引擎直连 v1.1.0')
+			&& text8aCheck.includes('E008')
+			&& calls8a.some(c => c.op === 'select' && c.ids[0] === 'j1id')
+			&& calls8a.some(c => c.op === 'zoomTo'), { text8a, text8aCheck, calls8a });
+
+			// 8b) 重新同步 -> ?refresh=1 并更新视图为 PASS
+			await page.click('#extSyncBtn');
+			await page.waitForFunction(() => (document.getElementById('externalSection')?.textContent || '').includes('J1 已恢复位置'), null, { timeout: 5000 });
+			const text8b = await page.textContent('#externalSection');
+			check('本地直连桥 8b：重新同步发送 refresh=1 并更新状态为 PASS', text8b.includes('PASS') && text8b.includes('J1 已恢复位置'), { text8b });
+
+			// 8c) 错误令牌 -> 401 中文错误且无 PASS
+			await page.fill('#bridgeInput', `http://127.0.0.1:${bridgePort}#wrongtoken99`);
+			await page.click('#bridgeConnectBtn');
+			await page.waitForSelector('#externalSection .ext-err', { timeout: 5000 });
+			const text8c = await page.textContent('#externalSection');
+			check('本地直连桥 8c：错误令牌 401 显式报错且无 PASS', text8c.includes('401') && !text8c.includes('PASS'), { text8c });
+
+			// 8d) 非回环地址在浏览器端直接拦截，服务端不收到请求
+			const reqCountBefore = bridgeRequests;
+			await page.fill('#bridgeInput', 'https://evil.example#token12345');
+			await page.click('#bridgeConnectBtn');
+			await page.waitForSelector('#externalSection .ext-err', { timeout: 5000 });
+			const text8d = await page.textContent('#externalSection');
+			check('本地直连桥 8d：拒绝非回环地址且无脚本错误', text8d.includes('127.0.0.1') && bridgeRequests === reqCountBefore && pageErrors.length === 0, { text8d, reqCountBefore, bridgeRequests, pageErrors });
+		}
+		finally {
+			await context.close();
+			server.close();
+		}
 	}
 }
 finally {

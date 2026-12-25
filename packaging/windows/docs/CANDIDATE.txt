@@ -1,11 +1,11 @@
-EPRJ3 Doctor Studio 1.0.0 — 未代码签名正式发行（unsigned release）
+EPRJ3 Doctor Studio 1.1.0 — 未代码签名正式发行（unsigned release）
 ================================================================
 
 版本与状态
 ----------
-- 产品版本：1.0.0（Python 包版本与两个主 EXE 的 FileVersion 1.0.0.0 /
-  ProductVersion 1.0.0 一致）。
-- 默认发行构建标识：release-1.0.0（BuildTag 由包 __version__ 推导）。
+- 产品版本：1.1.0（Python 包版本与两个主 EXE 的 FileVersion 1.1.0.0 /
+  ProductVersion 1.1.0 一致）。
+- 默认发行构建标识：release-1.1.0（BuildTag 由包 __version__ 推导）。
 - 状态：GitHub 正式发行包（未代码签名）所附说明，本文件随包分发。
   两个主 EXE 未代码签名（NotSigned），无受信 RFC3161 时间戳，不替代官方完整 DRC 或制造签核。
 
@@ -18,7 +18,7 @@ EPRJ3 Doctor Studio 1.0.0 — 未代码签名正式发行（unsigned release）
   破坏性回归 1 PASS / 4 FAIL、恢复后 PASS，并输出原始 CLI 日志与哈希清单。
 - 新增 E007 `net_connectivity`：多焊盘网络完全没有带网络 LINE/ARC/VIA 时报告尚未开始布线。
 - E008 `physical_connectivity`：对已有布线且同网全部导电对象可完整建模的网络按实际铜形
-  接触建立连通图，断路报告分量数、焊盘、铜对象和源位置。1.0.0 支持 Top/Bottom/Inner1–32
+  接触建立连通图，断路报告分量数、焊盘、铜对象和源位置。1.1.0 支持 Top/Bottom/Inner1–32
   铜层 LINE、DOT 圆弧 ARC、已覆铜 SOLID POUR/POURED、圆形 NORMAL 全贯通 VIA、电镀圆形
   ROUND 钻孔 Multi(12) 通孔焊盘，以及支持任意有限旋转角的 RECT/ELLIPSE/OVAL SMD 与通孔焊盘；
   圆形通孔以外铜实心轮廓参与各铜层同网接触。零布线、POLYGON/槽孔及
@@ -29,8 +29,8 @@ EPRJ3 Doctor Studio 1.0.0 — 未代码签名正式发行（unsigned release）
 
 来源与追溯
 ----------
-- 来源：eprj3-doctor v1.0.0 源码树（src、Windows 启动层、打包脚本与署名样例）。
-- 对应版本标识：`v1.0.0`（构建标识 `release-1.0.0`）；包内
+- 来源：eprj3-doctor v1.1.0 源码树（src、Windows 启动层、打包脚本与署名样例）。
+- 对应版本标识：`v1.1.0`（构建标识 `release-1.1.0`）；包内
   _internal/_build_info.json 记录构建时 head_commit、base_commit、
   build_tag、working_tree_dirty、dirty_files、input_fingerprint 与逐文件 SHA256 清单。
 - 若 working_tree_dirty=true、存在 dirty_files，或源码输入与 input_manifest
@@ -41,7 +41,7 @@ EPRJ3 Doctor Studio 1.0.0 — 未代码签名正式发行（unsigned release）
 随包复核范围与边界
 ------------------
 - Python 回归、证据校验与真实 Chrome 相关测试随仓库 CI 运行；Windows x64 onedir
-  使用锁定 CPython 3.11.9 与固定构建依赖，随包核对两个 EXE 的 1.0.0 版本资源、
+  使用锁定 CPython 3.11.9 与固定构建依赖，随包核对两个 EXE 的 1.1.0 版本资源、
   包内 SHA256SUMS.txt、_build_info.json 与 ZIP 内容。实际结果以对应提交的验证记录为准。
 - 有限规则检查是声明式测试 `no_new_findings` 等断言的执行层；检查范围以报告列出的
   规则、断言、对象和覆盖状态为准。E007 只识别零布线网络，E008 只覆盖成功建图的铜接触，
@@ -55,4 +55,4 @@ EPRJ3 Doctor Studio 1.0.0 — 未代码签名正式发行（unsigned release）
 核心说明
 --------
 - 核心引擎离线确定性检查，不依赖大模型；可选 AI 解读默认关闭。
-- 本说明与验证记录仅供复核 1.0.0 未代码签名正式发行包（Windows EXE NotSigned），不表示代码签名认证或独立第三方验收。
+- 本说明与验证记录仅供复核 1.1.0 未代码签名正式发行包（Windows EXE NotSigned），不表示代码签名认证或独立第三方验收。

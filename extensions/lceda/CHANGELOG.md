@@ -1,9 +1,11 @@
 # 更新日志
 
-> **扩展 `v0.3.7` 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)，当前配套主产品 `v1.0.0` 正式版（GitHub Release 归档为 `lceda-v0.3.5`，当时随历史版本 `v0.4.2` 配套）。** 各版均未做代码签名、其他 EDA 版本矩阵或独立第三方认证；自动测试基于受控适配器，实机验证限本机 Windows 嘉立创EDA专业版 V4.1.123（v0.3.4 未重做实机冒烟，沿用 v0.3.3 原包）。
+> **扩展 `v0.3.7` 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)；扩展 `v0.4.0` 随主产品 `v1.1.0` GitHub Release 提供。** 各版均未做代码签名、其他 EDA 版本矩阵或独立第三方认证；自动测试基于受控适配器，实机验证限本机 Windows 嘉立创EDA专业版 V4.1.123（v0.3.4 未重做实机冒烟，沿用 v0.3.3 原包）。
 
-## Unreleased (main)
-- **规则覆盖披露对齐（12 → 13，待下次扩展广场更新同步）**：`PYTHON_RULE_IDS` 与 `RULES_NOT_RUN` 补列 `E008`（`physical_connectivity`），同步更新 `docs/KNOWN_LIMITATIONS.md`、契约/浏览器回归测试并重编 `iframe/doctor.html`。
+## 0.4.0 (2026-12-25)
+- **本地引擎直连桥（「直连本地引擎」）**：新增 `src/doctor/bridge.ts` 与面板顶部「直连本地引擎」折叠条，支持粘贴 `eprj3-doctor bridge --demo` 或 `eprj3-doctor bridge <工程目录>` 输出的 `http://127.0.0.1:<port>#<token>` 连接串，一键拉取完整 13 规则体检、声明式回归（`design-test-result/v1`）与 `Verified Fix` 结论，支持双视图切换、重新同步（`?refresh=1`）与 PCB 画布一键定位。
+- **安全与降级边界**：前端严格限制仅允许 `127.0.0.1` / `localhost` 与 `http://` 协议；若未开启扩展「外部交互」权限或未启动本地桥，显式提示错误并引导使用免权限「导入离线报告 (JSON)」路径。
+- **规则覆盖披露对齐（12 → 13）**：`PYTHON_RULE_IDS` 与 `RULES_NOT_RUN` 补列 `E008`（`physical_connectivity`），同步更新 `docs/KNOWN_LIMITATIONS.md`、契约/浏览器回归测试（25/25）并重编 `iframe/doctor.html`。
 
 ## 0.3.7 (2026-12-21)
 - **Banner 背景适配**：修改 `scripts/make_assets.py` 中的 `make_banner()` 并重新生成 `images/banner.jpg`（`1280×540` 纯浅色 `#F4F8FC`），移除深色网格、logo 与文字，避免与扩展广场扩展名显示冲突。

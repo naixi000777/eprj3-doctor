@@ -1,6 +1,6 @@
-# EPRJ3 Doctor v1.0.0 — 评委快速阅读指南
+# EPRJ3 Doctor v1.1.0 — 评委快速阅读指南
 
-> **当前正式版：`v1.0.0`**（MIT 开源正式版，零第三方运行时依赖，Python 3.10+）｜配套原生扩展 **`v0.3.7`** 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)。
+> **当前正式版：`v1.1.0`**（MIT 开源正式版，零第三方运行时依赖，Python 3.10+）｜配套扩展 **`v0.4.0`** 随 `v1.1.0` Release 分发，[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)线上当前为 `v0.3.7`。
 
 **核心命题：AI 说“已完成”，体检也没新增告警，连接器 J1 却已经偏了 `1.27 mm`。**  
 EPRJ3 Doctor 聚焦“改版验收与基线回归”——把项目特有的设计意图写成可执行断言，以冻结语义基线逐条判定每次改版守住或破坏了什么，并结合 E007/E008 物理铜连通引擎与四态 Verified Fix 拦截“删器件/关规则/换配置”式假修复。
@@ -20,7 +20,7 @@ EPRJ3 Doctor 聚焦“改版验收与基线回归”——把项目特有的设�
 ## 2. 三分钟本地离线复现
 
 ```powershell
-python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v1.0.0/eprj3_doctor-1.0.0-py3-none-any.whl
+python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v1.1.0/eprj3_doctor-1.1.0-py3-none-any.whl
 eprj3-doctor demo
 ```
 
@@ -54,7 +54,7 @@ python -X utf8 scripts/verify.py --offline
 | **多模型核心兼容** | **10/10** 全球主流模型厂商同任务卡通过 | [MODEL_CORE_COMPATIBILITY.md](MODEL_CORE_COMPATIBILITY.md) |
 | **真实 AI 落盘压测** | 两块公开 MIT 板各 N=30（case2 拦住 5/5、误拦 0/20；case3 公开 v0.4.0 漏检并补齐 E008 回放 9/9） | [case2](../benchmarks/ai-redesign-case2/README.md) · [case3](../benchmarks/ai-redesign-case3/README.md) |
 | **官方 CLI 闭环** | 本机 `JLCEDA Pro 4.1.123` 跑通改板 → 门禁 → 修复重开 → 导出 Gerber/BOM/PnP | [OFFICIAL_CLI_LOOP.md](OFFICIAL_CLI_LOOP.md) |
-| **原生 EDA 扩展** | 扩展广场 **`v0.3.7`** 已上架，支持只读检查 + 导入离线 JSON 报告并在画布一键定位 | [extensions/lceda/README.md](../extensions/lceda/README.md) |
+| **原生 EDA 扩展** | 扩展广场 **`v0.3.7`** 已上架；`v1.1.0` Release 提供 **`v0.4.0`**，支持 `eprj3-doctor bridge --demo` 本地直连与离线 JSON 画布定位 | [extensions/lceda/README.md](../extensions/lceda/README.md) |
 | **立项目标总验收** | 9 条立项目标逐条对应可复现命令与证据 | [ACCEPTANCE.md](../ACCEPTANCE.md) |
 | **正式版发行说明** | `v1.0.0` 五件发行资产与哈希核验 | [V1.0.0_RELEASE_NOTES.md](release/V1.0.0_RELEASE_NOTES.md) · [RELEASE_STATUS.md](RELEASE_STATUS.md) |
 

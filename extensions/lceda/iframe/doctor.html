@@ -97,10 +97,26 @@ footer:empty{display:none}
     <span class="spacer"></span>
     <button id="importBtn" title="导入 Python CLI 生成的 check/test/regression JSON 报告，在画布中逐项定位">导入离线报告 (JSON)</button>
     <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
+    <button id="bridgeToggleBtn" title="直连本机 127.0.0.1 的 eprj3-doctor bridge，一键同步 13 规则体检与声明式回归">直连本地引擎</button>
     <button id="themeBtn" title="切换主题">主题</button>
     <button id="clearBtn">清除标记</button>
     <button id="reloadBtn">刷新</button>
   </header>
+
+  <section id="bridgeBar" class="ext-panel" hidden>
+    <div class="ext-head">
+      <b>直连本地 EPRJ3 Doctor 引擎</b>
+      <span class="badge">仅限 127.0.0.1 / localhost</span>
+      <span class="spacer"></span>
+      <button id="bridgeCloseBtn">收起</button>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="bridgeInput" style="flex:1;min-width:220px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font:inherit" placeholder="粘贴连接串，例如 http://127.0.0.1:8765#令牌（仅限本机回环）" />
+      <button id="bridgeConnectBtn" class="active">连接并拉取</button>
+      <button id="bridgeRefreshBtn" disabled>重新同步</button>
+    </div>
+    <div class="note">终端运行 <code>eprj3-doctor bridge --demo</code> 或 <code>eprj3-doctor bridge &lt;工程目录&gt;</code> 后粘贴连接串。</div>
+  </section>
 
   <div id="locateMsg"></div>
   <section id="externalSection" class="ext-panel" hidden></section>
@@ -137,7 +153,7 @@ footer:empty{display:none}
     uuid: "e62f251f370f48f4a53bb9bd72e0f0b8",
     displayName: "EPRJ3 Doctor \xB7 \u5DE5\u7A0B\u4F53\u68C0\u4E0E\u9A8C\u6536",
     description: "\u7B2C\u4E09\u65B9\u5F00\u6E90\u5DE5\u7A0B\u4F53\u68C0\u5DE5\u5177\uFF1A\u5728\u5609\u7ACB\u521BEDA\u4E13\u4E1A\u7248\u5185\u8BFB\u53D6\u5F53\u524D\u5DE5\u7A0B\u4E0E\u5668\u4EF6\uFF0C\u6267\u884C\u786E\u5B9A\u6027\u68C0\u67E5\uFF0C\u70B9\u51FB\u95EE\u9898\u5B9A\u4F4D\u5668\u4EF6\uFF0C\u5BA1\u67E5\u91C7\u8D2D\u7269\u6599\u8EAB\u4EFD\u4E00\u81F4\u6027\u3002\u4E0D\u4FEE\u6539\u5DE5\u7A0B\u3002",
-    version: "0.3.7",
+    version: "0.4.0",
     publisher: "naixi000777",
     engines: {
       eda: ">=3.2.0"
@@ -199,6 +215,299 @@ footer:empty{display:none}
       ]
     }
   };
+
+  // src/doctor/external_report.ts
+  function finiteNum(v) {
+    return typeof v === "number" && Number.isFinite(v) ? v : void 0;
+  }
+  function nonEmptyStr(v) {
+    if (typeof v !== "string")
+      return void 0;
+    const s = v.trim();
+    return s || void 0;
+  }
+  function compactValue(v) {
+    if (v === void 0 || v === null)
+      return void 0;
+    if (typeof v === "string")
+      return v;
+    if (typeof v === "number" || typeof v === "boolean")
+      return String(v);
+    try {
+      const s = JSON.stringify(v);
+      return s.length > 220 ? `${s.slice(0, 217)}...` : s;
+    } catch {
+      return void 0;
+    }
+  }
+  function parseDesignTestsReport(obj) {
+    const rawResults = obj.results;
+    const items = [];
+    let pass = 0;
+    let fail = 0;
+    let warn = 0;
+    let info = 0;
+    for (const raw of rawResults) {
+      if (!raw || typeof raw !== "object")
+        continue;
+      const r = raw;
+      const statusRaw = String(r.status ?? "INCONCLUSIVE").toUpperCase();
+      const status = ["PASS", "FAIL", "INCONCLUSIVE", "ERROR", "SKIP"].includes(statusRaw) ? statusRaw : "INCONCLUSIVE";
+      if (status === "PASS")
+        pass += 1;
+      else if (status === "FAIL" || status === "ERROR")
+        fail += 1;
+      else if (status === "INCONCLUSIVE")
+        warn += 1;
+      else
+        info += 1;
+      const targetObj = r.target && typeof r.target === "object" ? r.target : {};
+      const targetStr = nonEmptyStr(r.target);
+      const expectedObj = r.expected && typeof r.expected === "object" ? r.expected : {};
+      const location = r.location && typeof r.location === "object" ? r.location : {};
+      const actual = r.actual && typeof r.actual === "object" ? r.actual : {};
+      const assertName = nonEmptyStr(r.assertion) ?? nonEmptyStr(r.assert);
+      const nonDesignatorAsserts = /* @__PURE__ */ new Set(["board_outline_unchanged", "track_width_min", "via_count_change", "net_track_length_max", "pad_distance_max"]);
+      const targetAsDesignator = targetStr && targetStr !== "*" && !targetStr.includes(" ") && (!assertName || !nonDesignatorAsserts.has(assertName)) ? targetStr : void 0;
+      const designator = nonEmptyStr(targetObj.designator) ?? targetAsDesignator ?? nonEmptyStr(location.designator) ?? nonEmptyStr(actual.designator);
+      const netName = nonEmptyStr(targetObj.net) ?? nonEmptyStr(location.net_name) ?? nonEmptyStr(location.net) ?? nonEmptyStr(expectedObj.net) ?? nonEmptyStr(r.net);
+      const xMm = finiteNum(location.x_mm) ?? finiteNum(actual.x_mm);
+      const yMm = finiteNum(location.y_mm) ?? finiteNum(actual.y_mm);
+      const exp = compactValue(r.expected);
+      const act = compactValue(r.actual);
+      const reason = nonEmptyStr(r.reason);
+      const detailParts = [];
+      if (reason)
+        detailParts.push(`\u539F\u56E0: ${reason}`);
+      if (exp !== void 0)
+        detailParts.push(`\u671F\u671B: ${exp}`);
+      if (act !== void 0)
+        detailParts.push(`\u5B9E\u9645: ${act}`);
+      const id = nonEmptyStr(r.id) ?? `T${items.length + 1}`;
+      items.push({
+        id,
+        title: nonEmptyStr(r.name) ?? assertName ?? id,
+        status,
+        ruleOrAssert: assertName,
+        designator,
+        netName,
+        xMm,
+        yMm,
+        message: nonEmptyStr(r.message) ?? nonEmptyStr(r.name) ?? reason ?? `${assertName ?? "\u65AD\u8A00"}\uFF1A${status}`,
+        detail: detailParts.length ? detailParts.join(" \xB7 ") : void 0,
+        suggestion: nonEmptyStr(r.suggestion)
+      });
+    }
+    const rawOverall = String(obj.overall_status ?? "").toUpperCase();
+    const overallStatus = rawOverall === "PASS" ? "PASS" : rawOverall === "FAIL" ? "FAIL" : rawOverall === "ERROR" ? "ERROR" : rawOverall === "INCONCLUSIVE" ? "INCONCLUSIVE" : fail > 0 ? "FAIL" : warn > 0 ? "INCONCLUSIVE" : "PASS";
+    return {
+      kind: "design_tests",
+      kindLabel: "\u58F0\u660E\u5F0F\u9A8C\u6536 / \u56DE\u5F52\u62A5\u544A",
+      overallStatus,
+      summaryText: `\u5171 ${items.length} \u6761 \xB7 PASS ${pass} / FAIL ${fail} / INCONCL. ${warn}`,
+      counts: { pass, fail, warn, info, total: items.length },
+      items
+    };
+  }
+  function parseCheckReport(obj) {
+    const rawFindings = obj.findings;
+    const summary = obj.summary && typeof obj.summary === "object" ? obj.summary : {};
+    const items = [];
+    let fail = 0;
+    let warn = 0;
+    let info = 0;
+    for (const raw of rawFindings) {
+      if (!raw || typeof raw !== "object")
+        continue;
+      const f = raw;
+      const sevRaw = String(f.severity ?? "info").toLowerCase();
+      const status = sevRaw === "error" ? "FAIL" : sevRaw === "warning" ? "warning" : "info";
+      if (status === "FAIL")
+        fail += 1;
+      else if (status === "warning")
+        warn += 1;
+      else
+        info += 1;
+      const loc = f.location && typeof f.location === "object" ? f.location : {};
+      const extra = f.extra && typeof f.extra === "object" ? f.extra : {};
+      const ruleId = nonEmptyStr(f.rule_id) ?? "FINDING";
+      const designator = nonEmptyStr(loc.designator);
+      const netName = nonEmptyStr(loc.net_name);
+      const xMm = finiteNum(loc.x_mm);
+      const yMm = finiteNum(loc.y_mm);
+      let detail;
+      if (ruleId === "E008" && Array.isArray(extra.components)) {
+        const compSummaries = extra.components.map((c, idx) => {
+          if (!c || typeof c !== "object")
+            return `#${idx + 1}`;
+          const co = c;
+          const pads = Array.isArray(co.pads) ? co.pads.map((p) => {
+            if (!p || typeof p !== "object")
+              return "?";
+            const po = p;
+            const des = nonEmptyStr(po.designator) ?? "?";
+            const num = po.pad_num !== void 0 && po.pad_num !== null ? String(po.pad_num) : "?";
+            return `${des}:${num}`;
+          }) : [];
+          return pads.length ? `\u5206\u91CF${idx + 1}(${pads.join(", ")})` : `\u5206\u91CF${idx + 1}(\u5B64\u7ACB\u94DC)`;
+        });
+        detail = `\u65AD\u8DEF ${extra.components.length} \u4E2A\u8FDE\u901A\u5206\u91CF\uFF1A${compSummaries.join(" | ")}`;
+      } else if (nonEmptyStr(loc.file)) {
+        detail = `${loc.file}${loc.line !== void 0 ? `:${loc.line}` : ""}`;
+      }
+      items.push({
+        id: `${ruleId}-${items.length + 1}`,
+        title: nonEmptyStr(f.rule_name) ?? ruleId,
+        status,
+        ruleOrAssert: ruleId,
+        designator,
+        netName,
+        xMm,
+        yMm,
+        message: nonEmptyStr(f.message) ?? `${ruleId} finding`,
+        detail,
+        suggestion: nonEmptyStr(f.suggestion)
+      });
+    }
+    const passedFlag = summary.passed === true;
+    const overallStatus = fail > 0 ? "FAIL" : passedFlag ? "PASS" : warn > 0 ? "INCONCLUSIVE" : "PASS";
+    return {
+      kind: "check",
+      kindLabel: "\u79BB\u7EBF\u4F53\u68C0\u62A5\u544A (check)",
+      overallStatus,
+      summaryText: `\u5171 ${items.length} \u6761 \xB7 \u9519\u8BEF ${fail} / \u8B66\u544A ${warn} / \u63D0\u793A ${info}`,
+      counts: { pass: passedFlag && items.length === 0 ? 1 : 0, fail, warn, info, total: items.length },
+      items
+    };
+  }
+  function parseExternalDoctorReport(rawText) {
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (e) {
+      return { ok: false, error: `JSON \u89E3\u6790\u5931\u8D25\uFF1A${e instanceof Error ? e.message : String(e)}` };
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return { ok: false, error: "\u62A5\u544A\u6839\u8282\u70B9\u5FC5\u987B\u662F JSON \u5BF9\u8C61\u3002" };
+    const obj = parsed;
+    if (Array.isArray(obj.results) && ("overall_status" in obj || "counts" in obj))
+      return { ok: true, view: parseDesignTestsReport(obj) };
+    if (Array.isArray(obj.findings) && obj.summary && typeof obj.summary === "object")
+      return { ok: true, view: parseCheckReport(obj) };
+    return { ok: false, error: "\u672A\u8BC6\u522B\u7684\u62A5\u544A\u683C\u5F0F\uFF1A\u9700\u8981\u5305\u542B results + overall_status/counts\uFF08test/regression\uFF09\u6216 findings + summary\uFF08check\uFF09\u3002" };
+  }
+
+  // src/doctor/bridge.ts
+  var TOKEN_RE = /^[\w.-]{8,128}$/;
+  function parseBridgeConnection(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed)
+      return { ok: false, error: "\u8BF7\u5148\u7C98\u8D34\u672C\u5730\u76F4\u8FDE\u6865\u8FDE\u63A5\u4E32\uFF08\u4F8B\u5982 http://127.0.0.1:8765#\u4EE4\u724C\uFF09\u3002" };
+    let url;
+    try {
+      url = new URL(trimmed);
+    } catch {
+      return { ok: false, error: "\u8FDE\u63A5\u4E32\u683C\u5F0F\u65E0\u6548\uFF1A\u4EC5\u5141\u8BB8 http://127.0.0.1:\u7AEF\u53E3#\u4EE4\u724C \u6216 http://localhost:\u7AEF\u53E3#\u4EE4\u724C\u3002" };
+    }
+    if (url.protocol !== "http:")
+      return { ok: false, error: "\u5B89\u5168\u9650\u5236\uFF1A\u672C\u5730\u76F4\u8FDE\u6865\u4EC5\u5141\u8BB8 http:// \u534F\u8BAE\u4E0E\u672C\u673A\u56DE\u73AF\u5730\u5740\uFF08127.0.0.1 / localhost\uFF09\u3002" };
+    const host = url.hostname.toLowerCase();
+    if (host !== "127.0.0.1" && host !== "localhost")
+      return { ok: false, error: "\u5B89\u5168\u9650\u5236\uFF1A\u4EC5\u5141\u8BB8\u8FDE\u63A5 127.0.0.1 \u6216 localhost\uFF0C\u5DF2\u62D2\u7EDD\u5916\u90E8\u5730\u5740\u3002" };
+    if (url.username || url.password)
+      return { ok: false, error: "\u8FDE\u63A5\u4E32\u4E0D\u5141\u8BB8\u5305\u542B\u7528\u6237\u540D\u6216\u5BC6\u7801\u3002" };
+    if (url.pathname !== "/")
+      return { ok: false, error: "\u8FDE\u63A5\u4E32\u8DEF\u5F84\u5FC5\u987B\u4E3A\u6839\u8DEF\u5F84 /\u3002" };
+    const portNum = Number(url.port);
+    if (!url.port || !Number.isInteger(portNum) || portNum < 1 || portNum > 65535)
+      return { ok: false, error: "\u8FDE\u63A5\u4E32\u7F3A\u5C11\u6709\u6548\u7684\u672C\u5730\u7AEF\u53E3\u53F7\uFF081\u201365535\uFF09\u3002" };
+    const token = url.hash.startsWith("#") ? url.hash.slice(1).trim() : "";
+    if (!token || !TOKEN_RE.test(token))
+      return { ok: false, error: "\u8FDE\u63A5\u4E32\u7F3A\u5C11\u6709\u6548\u8BBF\u95EE\u4EE4\u724C\uFF08# \u540E\u9700\u4E3A 8\u2013128 \u4F4D\u5B57\u6BCD/\u6570\u5B57/._-\uFF09\u3002" };
+    return {
+      ok: true,
+      connection: {
+        baseUrl: `http://${host}:${portNum}`,
+        token
+      }
+    };
+  }
+  function parseBridgeReportPayload(rawText) {
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (e) {
+      return { ok: false, error: `\u672C\u5730\u76F4\u8FDE\u6865\u54CD\u5E94 JSON \u89E3\u6790\u5931\u8D25\uFF1A${e instanceof Error ? e.message : String(e)}` };
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return { ok: false, error: "\u672C\u5730\u76F4\u8FDE\u6865\u54CD\u5E94\u6839\u8282\u70B9\u5FC5\u987B\u662F JSON \u5BF9\u8C61\u3002" };
+    const obj = parsed;
+    if (obj.schema_version !== "eprj3-doctor.ext-bridge/v1")
+      return { ok: false, error: "\u672A\u8BC6\u522B\u7684\u672C\u5730\u76F4\u8FDE\u6865\u54CD\u5E94\u683C\u5F0F\uFF08\u7F3A\u5C11 schema_version=eprj3-doctor.ext-bridge/v1\uFF09\u3002" };
+    let designTests;
+    if (obj.design_test_report && typeof obj.design_test_report === "object") {
+      const res = parseExternalDoctorReport(JSON.stringify(obj.design_test_report));
+      if (!res.ok)
+        return { ok: false, error: `\u58F0\u660E\u5F0F\u62A5\u544A\u89E3\u6790\u5931\u8D25\uFF1A${res.error}` };
+      designTests = res.view;
+    }
+    let check;
+    if (obj.check_report && typeof obj.check_report === "object") {
+      const res = parseExternalDoctorReport(JSON.stringify(obj.check_report));
+      if (!res.ok)
+        return { ok: false, error: `13 \u89C4\u5219\u4F53\u68C0\u62A5\u544A\u89E3\u6790\u5931\u8D25\uFF1A${res.error}` };
+      check = res.view;
+    }
+    if (!designTests && !check)
+      return { ok: false, error: "\u672C\u5730\u76F4\u8FDE\u6865\u54CD\u5E94\u4E2D\u65E2\u65E0\u58F0\u660E\u5F0F\u62A5\u544A\u4E5F\u65E0\u4F53\u68C0\u62A5\u544A\u3002" };
+    let verifiedFix;
+    if (obj.verified_fix && typeof obj.verified_fix === "object") {
+      const vf = obj.verified_fix;
+      const verdict = typeof vf.verdict === "string" && vf.verdict.trim() ? vf.verdict.trim() : "UNKNOWN";
+      const reason = typeof vf.reason === "string" ? vf.reason.trim() : "";
+      verifiedFix = {
+        verdict,
+        summary: reason ? `Verified Fix: ${verdict}\uFF08${reason}\uFF09` : `Verified Fix: ${verdict}`
+      };
+    }
+    return {
+      ok: true,
+      view: {
+        toolVersion: typeof obj.tool_version === "string" ? obj.tool_version : "1.1.0",
+        projectName: typeof obj.project_name === "string" && obj.project_name ? obj.project_name : "(\u672A\u547D\u540D\u5DE5\u7A0B)",
+        mode: typeof obj.mode === "string" ? obj.mode : "single",
+        generatedAt: typeof obj.generated_at === "string" ? obj.generated_at : "",
+        refreshed: Boolean(obj.refreshed),
+        designTests,
+        check,
+        verifiedFix
+      }
+    };
+  }
+  async function fetchBridgeReport(conn, opts) {
+    const url = `${conn.baseUrl}/api/ext/report${opts?.refresh ? "?refresh=1" : ""}`;
+    const headers = { "X-EPRJ3-Bridge-Token": conn.token };
+    let resp;
+    try {
+      const edaObj = globalThis.eda;
+      if (edaObj?.sys_ClientUrl?.request)
+        resp = await edaObj.sys_ClientUrl.request(url, "GET", void 0, { headers });
+      else
+        resp = await fetch(url, { method: "GET", headers });
+    } catch (e) {
+      const detail = e instanceof Error ? e.message : String(e);
+      return {
+        ok: false,
+        error: `\u65E0\u6CD5\u8FDE\u63A5\u672C\u5730\u5F15\u64CE\uFF08${detail}\uFF09\uFF1A\u8BF7\u786E\u8BA4\u5DF2\u5728\u7EC8\u7AEF\u8FD0\u884C eprj3-doctor bridge\uFF0C\u5E76\u5728\u5609\u7ACB\u521B EDA \u6269\u5C55\u7BA1\u7406\u5668\u5F00\u542F\u672C\u6269\u5C55\u7684\u300C\u5916\u90E8\u4EA4\u4E92\u300D\u6743\u9650\uFF1B\u4E5F\u53EF\u4F7F\u7528\u300C\u5BFC\u5165\u79BB\u7EBF\u62A5\u544A (JSON)\u300D\u514D\u6743\u9650\u79BB\u7EBF\u67E5\u770B\u3002`
+      };
+    }
+    if (resp.status === 401 || resp.status === 403)
+      return { ok: false, error: `\u672C\u5730\u76F4\u8FDE\u6865\u9274\u6743\u5931\u8D25\uFF08HTTP ${resp.status}\uFF09\uFF1A\u8BF7\u68C0\u67E5\u8FDE\u63A5\u4E32\u4E2D\u7684\u8BBF\u95EE\u4EE4\u724C\u662F\u5426\u6B63\u786E\u3002` };
+    if (!resp.ok)
+      return { ok: false, error: `\u672C\u5730\u76F4\u8FDE\u6865\u8FD4\u56DE\u9519\u8BEF\u72B6\u6001\uFF08HTTP ${resp.status}\uFF09\u3002` };
+    const rawText = await resp.text();
+    return parseBridgeReportPayload(rawText);
+  }
 
   // src/doctor/electrical.ts
   var MULTIPLIERS = {
@@ -651,187 +960,6 @@ footer:empty{display:none}
     };
   }
 
-  // src/doctor/external_report.ts
-  function finiteNum(v) {
-    return typeof v === "number" && Number.isFinite(v) ? v : void 0;
-  }
-  function nonEmptyStr(v) {
-    if (typeof v !== "string")
-      return void 0;
-    const s = v.trim();
-    return s || void 0;
-  }
-  function compactValue(v) {
-    if (v === void 0 || v === null)
-      return void 0;
-    if (typeof v === "string")
-      return v;
-    if (typeof v === "number" || typeof v === "boolean")
-      return String(v);
-    try {
-      const s = JSON.stringify(v);
-      return s.length > 220 ? `${s.slice(0, 217)}...` : s;
-    } catch {
-      return void 0;
-    }
-  }
-  function parseDesignTestsReport(obj) {
-    const rawResults = obj.results;
-    const items = [];
-    let pass = 0;
-    let fail = 0;
-    let warn = 0;
-    let info = 0;
-    for (const raw of rawResults) {
-      if (!raw || typeof raw !== "object")
-        continue;
-      const r = raw;
-      const statusRaw = String(r.status ?? "INCONCLUSIVE").toUpperCase();
-      const status = ["PASS", "FAIL", "INCONCLUSIVE", "ERROR", "SKIP"].includes(statusRaw) ? statusRaw : "INCONCLUSIVE";
-      if (status === "PASS")
-        pass += 1;
-      else if (status === "FAIL" || status === "ERROR")
-        fail += 1;
-      else if (status === "INCONCLUSIVE")
-        warn += 1;
-      else
-        info += 1;
-      const targetObj = r.target && typeof r.target === "object" ? r.target : {};
-      const targetStr = nonEmptyStr(r.target);
-      const expectedObj = r.expected && typeof r.expected === "object" ? r.expected : {};
-      const location = r.location && typeof r.location === "object" ? r.location : {};
-      const actual = r.actual && typeof r.actual === "object" ? r.actual : {};
-      const assertName = nonEmptyStr(r.assertion) ?? nonEmptyStr(r.assert);
-      const nonDesignatorAsserts = /* @__PURE__ */ new Set(["board_outline_unchanged", "track_width_min", "via_count_change", "net_track_length_max", "pad_distance_max"]);
-      const targetAsDesignator = targetStr && targetStr !== "*" && !targetStr.includes(" ") && (!assertName || !nonDesignatorAsserts.has(assertName)) ? targetStr : void 0;
-      const designator = nonEmptyStr(targetObj.designator) ?? targetAsDesignator ?? nonEmptyStr(location.designator) ?? nonEmptyStr(actual.designator);
-      const netName = nonEmptyStr(targetObj.net) ?? nonEmptyStr(location.net_name) ?? nonEmptyStr(location.net) ?? nonEmptyStr(expectedObj.net) ?? nonEmptyStr(r.net);
-      const xMm = finiteNum(location.x_mm) ?? finiteNum(actual.x_mm);
-      const yMm = finiteNum(location.y_mm) ?? finiteNum(actual.y_mm);
-      const exp = compactValue(r.expected);
-      const act = compactValue(r.actual);
-      const reason = nonEmptyStr(r.reason);
-      const detailParts = [];
-      if (reason)
-        detailParts.push(`\u539F\u56E0: ${reason}`);
-      if (exp !== void 0)
-        detailParts.push(`\u671F\u671B: ${exp}`);
-      if (act !== void 0)
-        detailParts.push(`\u5B9E\u9645: ${act}`);
-      const id = nonEmptyStr(r.id) ?? `T${items.length + 1}`;
-      items.push({
-        id,
-        title: nonEmptyStr(r.name) ?? assertName ?? id,
-        status,
-        ruleOrAssert: assertName,
-        designator,
-        netName,
-        xMm,
-        yMm,
-        message: nonEmptyStr(r.message) ?? nonEmptyStr(r.name) ?? reason ?? `${assertName ?? "\u65AD\u8A00"}\uFF1A${status}`,
-        detail: detailParts.length ? detailParts.join(" \xB7 ") : void 0,
-        suggestion: nonEmptyStr(r.suggestion)
-      });
-    }
-    const rawOverall = String(obj.overall_status ?? "").toUpperCase();
-    const overallStatus = rawOverall === "PASS" ? "PASS" : rawOverall === "FAIL" ? "FAIL" : rawOverall === "ERROR" ? "ERROR" : rawOverall === "INCONCLUSIVE" ? "INCONCLUSIVE" : fail > 0 ? "FAIL" : warn > 0 ? "INCONCLUSIVE" : "PASS";
-    return {
-      kind: "design_tests",
-      kindLabel: "\u58F0\u660E\u5F0F\u9A8C\u6536 / \u56DE\u5F52\u62A5\u544A",
-      overallStatus,
-      summaryText: `\u5171 ${items.length} \u6761 \xB7 PASS ${pass} / FAIL ${fail} / INCONCL. ${warn}`,
-      counts: { pass, fail, warn, info, total: items.length },
-      items
-    };
-  }
-  function parseCheckReport(obj) {
-    const rawFindings = obj.findings;
-    const summary = obj.summary && typeof obj.summary === "object" ? obj.summary : {};
-    const items = [];
-    let fail = 0;
-    let warn = 0;
-    let info = 0;
-    for (const raw of rawFindings) {
-      if (!raw || typeof raw !== "object")
-        continue;
-      const f = raw;
-      const sevRaw = String(f.severity ?? "info").toLowerCase();
-      const status = sevRaw === "error" ? "FAIL" : sevRaw === "warning" ? "warning" : "info";
-      if (status === "FAIL")
-        fail += 1;
-      else if (status === "warning")
-        warn += 1;
-      else
-        info += 1;
-      const loc = f.location && typeof f.location === "object" ? f.location : {};
-      const extra = f.extra && typeof f.extra === "object" ? f.extra : {};
-      const ruleId = nonEmptyStr(f.rule_id) ?? "FINDING";
-      const designator = nonEmptyStr(loc.designator);
-      const netName = nonEmptyStr(loc.net_name);
-      const xMm = finiteNum(loc.x_mm);
-      const yMm = finiteNum(loc.y_mm);
-      let detail;
-      if (ruleId === "E008" && Array.isArray(extra.components)) {
-        const compSummaries = extra.components.map((c, idx) => {
-          if (!c || typeof c !== "object")
-            return `#${idx + 1}`;
-          const co = c;
-          const pads = Array.isArray(co.pads) ? co.pads.map((p) => {
-            if (!p || typeof p !== "object")
-              return "?";
-            const po = p;
-            const des = nonEmptyStr(po.designator) ?? "?";
-            const num = po.pad_num !== void 0 && po.pad_num !== null ? String(po.pad_num) : "?";
-            return `${des}:${num}`;
-          }) : [];
-          return pads.length ? `\u5206\u91CF${idx + 1}(${pads.join(", ")})` : `\u5206\u91CF${idx + 1}(\u5B64\u7ACB\u94DC)`;
-        });
-        detail = `\u65AD\u8DEF ${extra.components.length} \u4E2A\u8FDE\u901A\u5206\u91CF\uFF1A${compSummaries.join(" | ")}`;
-      } else if (nonEmptyStr(loc.file)) {
-        detail = `${loc.file}${loc.line !== void 0 ? `:${loc.line}` : ""}`;
-      }
-      items.push({
-        id: `${ruleId}-${items.length + 1}`,
-        title: nonEmptyStr(f.rule_name) ?? ruleId,
-        status,
-        ruleOrAssert: ruleId,
-        designator,
-        netName,
-        xMm,
-        yMm,
-        message: nonEmptyStr(f.message) ?? `${ruleId} finding`,
-        detail,
-        suggestion: nonEmptyStr(f.suggestion)
-      });
-    }
-    const passedFlag = summary.passed === true;
-    const overallStatus = fail > 0 ? "FAIL" : passedFlag ? "PASS" : warn > 0 ? "INCONCLUSIVE" : "PASS";
-    return {
-      kind: "check",
-      kindLabel: "\u79BB\u7EBF\u4F53\u68C0\u62A5\u544A (check)",
-      overallStatus,
-      summaryText: `\u5171 ${items.length} \u6761 \xB7 \u9519\u8BEF ${fail} / \u8B66\u544A ${warn} / \u63D0\u793A ${info}`,
-      counts: { pass: passedFlag && items.length === 0 ? 1 : 0, fail, warn, info, total: items.length },
-      items
-    };
-  }
-  function parseExternalDoctorReport(rawText) {
-    let parsed;
-    try {
-      parsed = JSON.parse(rawText);
-    } catch (e) {
-      return { ok: false, error: `JSON \u89E3\u6790\u5931\u8D25\uFF1A${e instanceof Error ? e.message : String(e)}` };
-    }
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
-      return { ok: false, error: "\u62A5\u544A\u6839\u8282\u70B9\u5FC5\u987B\u662F JSON \u5BF9\u8C61\u3002" };
-    const obj = parsed;
-    if (Array.isArray(obj.results) && ("overall_status" in obj || "counts" in obj))
-      return { ok: true, view: parseDesignTestsReport(obj) };
-    if (Array.isArray(obj.findings) && obj.summary && typeof obj.summary === "object")
-      return { ok: true, view: parseCheckReport(obj) };
-    return { ok: false, error: "\u672A\u8BC6\u522B\u7684\u62A5\u544A\u683C\u5F0F\uFF1A\u9700\u8981\u5305\u542B results + overall_status/counts\uFF08test/regression\uFF09\u6216 findings + summary\uFF08check\uFF09\u3002" };
-  }
-
   // src/doctor/handoff.ts
   var REPORT_HANDOFF_KEY = "eprj3Doctor.pendingReport";
   var REPORT_HANDOFF_SCHEMA = "eprj3-doctor.panel-handoff/v1";
@@ -1257,6 +1385,9 @@ footer:empty{display:none}
   var externalView = null;
   var externalError = "";
   var externalFileName = "";
+  var bridgeConn = null;
+  var bridgeView = null;
+  var bridgeTab = "design";
   var crossBoardBlocked = /* @__PURE__ */ new Set();
   function esc(s) {
     if (s === void 0 || s === null || s === "")
@@ -1412,23 +1543,25 @@ footer:empty{display:none}
   }
   function renderExternal() {
     const box = el("externalSection");
-    if (!externalView && !externalError) {
+    const activeView = bridgeView ? bridgeTab === "check" ? bridgeView.check ?? bridgeView.designTests ?? null : bridgeView.designTests ?? bridgeView.check ?? null : externalView;
+    if (!activeView && !externalError) {
       box.hidden = true;
       box.innerHTML = "";
       return;
     }
     box.hidden = false;
     if (externalError) {
-      box.innerHTML = `<div class="ext-head"><b>\u79BB\u7EBF\u62A5\u544A\u5BFC\u5165\u5931\u8D25</b><span class="spacer"></span><button id="extCloseBtn">\u5173\u95ED</button></div><div class="ext-err">${esc(externalError)}</div>`;
+      box.innerHTML = `<div class="ext-head"><b>${bridgeConn ? "\u672C\u5730\u5F15\u64CE\u76F4\u8FDE\u5931\u8D25" : "\u79BB\u7EBF\u62A5\u544A\u5BFC\u5165\u5931\u8D25"}</b><span class="spacer"></span><button id="extCloseBtn">\u5173\u95ED</button></div><div class="ext-err">${esc(externalError)}</div>`;
       el("extCloseBtn").addEventListener("click", () => {
         externalView = null;
+        bridgeView = null;
         externalError = "";
         externalFileName = "";
         renderExternal();
       });
       return;
     }
-    const v = externalView;
+    const v = activeView;
     const badgeClass = v.overallStatus === "PASS" ? "yes" : v.overallStatus === "FAIL" || v.overallStatus === "ERROR" ? "no" : "warn";
     const itemsHtml = v.items.length ? v.items.map((item) => {
       const canLocate = Boolean(item.designator || item.xMm !== void 0 && item.yMm !== void 0);
@@ -1440,13 +1573,33 @@ footer:empty{display:none}
       const chipStyle = item.status === "PASS" ? "background:rgba(22,163,74,.15);color:var(--ok)" : "";
       return `<div class="ext-item"><div class="ext-row"><span class="chip ${extChipClass(item.status)}" style="${chipStyle}">${esc(item.status)}</span><b>${esc(item.id)}</b>${targetTag}<span class="msg">${esc(item.message)}</span>${locBtn}</div>${item.detail ? `<div class="ext-meta">${esc(item.detail)}</div>` : ""}${item.suggestion ? `<div class="ext-meta">\u5EFA\u8BAE\uFF1A${esc(item.suggestion)}</div>` : ""}</div>`;
     }).join("") : '<div class="note">\u8BE5\u62A5\u544A\u672A\u5305\u542B\u4EFB\u4F55\u53D1\u73B0\u9879\u6216\u65AD\u8A00\u6761\u76EE\u3002</div>';
-    box.innerHTML = `<div class="ext-head"><b>${esc(v.kindLabel)}</b><span class="badge">${esc(externalFileName || "\u672C\u5730 JSON")}</span><span class="pass ${badgeClass}">${esc(v.overallStatus)}</span><span class="note">${esc(v.summaryText)}</span><span class="spacer"></span><button id="extCloseBtn">\u5173\u95ED\u5BFC\u5165\u89C6\u56FE</button></div>${itemsHtml}`;
+    const sourceBadge = bridgeView ? `<span class="badge">\u672C\u5730\u5F15\u64CE\u76F4\u8FDE v${esc(bridgeView.toolVersion)}</span>` : `<span class="badge">${esc(externalFileName || "\u672C\u5730 JSON")}</span>`;
+    const vfBadge = bridgeView?.verifiedFix ? `<span class="badge">${esc(bridgeView.verifiedFix.summary)}</span>` : "";
+    const tabSwitch = bridgeView?.designTests && bridgeView?.check ? `<button id="extTabDesign" class="${bridgeTab === "design" ? "active" : ""}">\u58F0\u660E\u5F0F\u56DE\u5F52</button><button id="extTabCheck" class="${bridgeTab === "check" ? "active" : ""}">\u5B8C\u6574 13 \u89C4\u5219\u4F53\u68C0</button>` : "";
+    const syncBtn = bridgeConn ? '<button id="extSyncBtn">\u91CD\u65B0\u540C\u6B65</button>' : "";
+    box.innerHTML = `<div class="ext-head"><b>${esc(v.kindLabel)}</b>${sourceBadge}<span class="pass ${badgeClass}">${esc(v.overallStatus)}</span>${vfBadge}<span class="note">${esc(v.summaryText)}</span><span class="spacer"></span>${tabSwitch}${syncBtn}<button id="extCloseBtn">\u5173\u95ED\u89C6\u56FE</button></div>${itemsHtml}`;
     el("extCloseBtn").addEventListener("click", () => {
       externalView = null;
+      bridgeView = null;
       externalError = "";
       externalFileName = "";
       renderExternal();
     });
+    if (bridgeView?.designTests && bridgeView?.check) {
+      el("extTabDesign").addEventListener("click", () => {
+        bridgeTab = "design";
+        renderExternal();
+      });
+      el("extTabCheck").addEventListener("click", () => {
+        bridgeTab = "check";
+        renderExternal();
+      });
+    }
+    if (bridgeConn) {
+      el("extSyncBtn").addEventListener("click", () => {
+        void syncFromBridge(true);
+      });
+    }
     box.querySelectorAll(".ext-locate").forEach((node) => {
       node.addEventListener("click", () => {
         const des = node.getAttribute("data-ext-des") || void 0;
@@ -1470,7 +1623,50 @@ footer:empty{display:none}
       });
     });
   }
+  async function syncFromBridge(refresh) {
+    if (!bridgeConn)
+      return;
+    const res = await fetchBridgeReport(bridgeConn, { refresh });
+    if (!res.ok) {
+      bridgeView = null;
+      externalView = null;
+      externalError = res.error;
+      renderExternal();
+      return;
+    }
+    externalError = "";
+    externalView = null;
+    bridgeView = res.view;
+    bridgeTab = res.view.designTests ? "design" : "check";
+    el("bridgeRefreshBtn").disabled = false;
+    renderExternal();
+  }
   function bind() {
+    el("bridgeToggleBtn").addEventListener("click", () => {
+      const bar = el("bridgeBar");
+      bar.hidden = !bar.hidden;
+    });
+    el("bridgeCloseBtn").addEventListener("click", () => {
+      el("bridgeBar").hidden = true;
+    });
+    el("bridgeConnectBtn").addEventListener("click", () => {
+      const raw = el("bridgeInput").value;
+      const parsed = parseBridgeConnection(raw);
+      if (!parsed.ok) {
+        bridgeConn = null;
+        bridgeView = null;
+        externalView = null;
+        externalError = parsed.error;
+        el("bridgeRefreshBtn").disabled = true;
+        renderExternal();
+        return;
+      }
+      bridgeConn = parsed.connection;
+      void syncFromBridge(false);
+    });
+    el("bridgeRefreshBtn").addEventListener("click", () => {
+      void syncFromBridge(true);
+    });
     el("importBtn").addEventListener("click", () => {
       el("importFile").click();
     });
@@ -1482,6 +1678,7 @@ footer:empty{display:none}
       externalFileName = file.name;
       void file.text().then((raw) => {
         const res = parseExternalDoctorReport(raw);
+        bridgeView = null;
         if (!res.ok) {
           externalView = null;
           externalError = res.error;

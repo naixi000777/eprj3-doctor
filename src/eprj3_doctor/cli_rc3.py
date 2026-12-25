@@ -79,6 +79,18 @@ def register_rc3_subcommands(subparsers) -> None:
     st.add_argument("-c", "--config")
     st.add_argument("--no-browser", action="store_true")
 
+    # bridge
+    br = subparsers.add_parser("bridge", help="启动扩展本地只读直连桥（仅 127.0.0.1）")
+    br.add_argument("target", nargs="?", help="工程目录或 .eprj3 索引（使用 --demo 时可省略）")
+    br.add_argument("--demo", action="store_true", help="直接启动随包声明式破坏改版演示桥")
+    br.add_argument("--compare", help="修改后工程（启用对比与 Verified Fix）")
+    br.add_argument("--spec", help="设计测试规格文件")
+    br.add_argument("--baseline", help="基线文件")
+    br.add_argument("--profile")
+    br.add_argument("-c", "--config")
+    br.add_argument("--port", type=int, default=8765)
+    br.add_argument("--token", help="可选自定义访问令牌（默认随机生成）")
+
 
 def _load_spec(path: str):
     """所有 RC3 规格文件统一走严格 JSON 加载（拒绝 NaN/Infinity 与坏 JSON）。"""
@@ -213,5 +225,22 @@ def dispatch_rc3(args) -> int | None:
                             baseline_path=args.baseline, port=args.port, profile=args.profile,
                             config_path=args.config, open_browser=not args.no_browser,
                             material_snapshot_path=args.material_snapshot)
+
+    if cmd == "bridge":
+        if not args.demo and not args.target:
+            sys.stderr.write("[用法错误] 请指定工程目录或使用 --demo\n")
+            return 2
+        from .bridge import serve_bridge
+        return serve_bridge(
+            args.target,
+            compare=args.compare,
+            spec_path=args.spec,
+            baseline_path=args.baseline,
+            port=args.port,
+            profile=args.profile,
+            config_path=args.config,
+            demo=args.demo,
+            token=args.token,
+        )
 
     return None
