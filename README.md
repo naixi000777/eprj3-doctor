@@ -1,6 +1,7 @@
 # EPRJ3 Doctor · 改版验收与基线回归
 
 [![CI](https://github.com/naixi000777/eprj3-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/naixi000777/eprj3-doctor/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/eprj3-doctor)](https://pypi.org/project/eprj3-doctor/)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 ![Zero Runtime Deps](https://img.shields.io/badge/deps-stdlib%20only-22c55e)
 ![License MIT](https://img.shields.io/badge/License-MIT-blue)
@@ -8,14 +9,14 @@
 [![在线交互展台](https://img.shields.io/badge/在线展台-GitHub%20Pages-0ea5e9)](https://naixi000777.github.io/eprj3-doctor/)
 [![嘉立创EDA扩展广场](https://img.shields.io/badge/扩展广场-v0.3.7%20已上架-16a34a)](https://jlc-ext.com/item/naixi000777/eprj3-doctor)
 
-> **唯一官方仓库与分发入口**：GitHub [naixi000777/eprj3-doctor](https://github.com/naixi000777/eprj3-doctor) · 嘉立创 EDA 扩展广场 [EPRJ3 Doctor v0.3.7](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（与其他同名项目无关）。
+> **唯一官方仓库与分发入口**：GitHub [naixi000777/eprj3-doctor](https://github.com/naixi000777/eprj3-doctor) · PyPI [eprj3-doctor](https://pypi.org/project/eprj3-doctor/) · 嘉立创 EDA 扩展广场 [EPRJ3 Doctor v0.3.7](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（与其他同名项目无关）。
 
 **AI 说“已完成”，体检也没新增告警，连接器却已经偏了 1.27 mm。** EPRJ3 Doctor 聚焦“改版验收与基线回归”：区别于通用规则打分的体检类工具，它将项目特有的设计意图写成可执行断言，以冻结语义基线逐条判断每次改版守住或破坏了什么。
 
 **快捷入口：** [在线交互展台（免安装）](https://naixi000777.github.io/eprj3-doctor/) · [嘉立创EDA扩展广场 (v0.3.7)](https://jlc-ext.com/item/naixi000777/eprj3-doctor) · [评委 3 分钟指南](docs/JUDGES_GUIDE.md) · [目标验收表 (`ACCEPTANCE.md`)](ACCEPTANCE.md) · [完整技术说明](docs/README_DETAILS.md) · [MCP 接入](docs/MCP.md) · [10 家模型核心兼容](docs/MODEL_CORE_COMPATIBILITY.md) · [已知限制](docs/KNOWN_LIMITATIONS.md) · [OSHWHub 参赛文章](https://oshwhub.com/article/article_dkmsyjuh)
 
 ```sh
-python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v1.1.0/eprj3_doctor-1.1.0-py3-none-any.whl
+pip install eprj3-doctor
 eprj3-doctor demo
 ```
 
@@ -41,7 +42,7 @@ eprj3-doctor demo
 | **官方 CLI 闭环 & 制造导出** | 本机 `JLCEDA Pro 4.1.123` 跑通：改板 → 检出 → 受控回归 → 修复重开读回 → 导出 Gerber/BOM/PnP（CRC/OOXML 验真） | [docs/OFFICIAL_CLI_LOOP.md](docs/OFFICIAL_CLI_LOOP.md) |
 | **60 次真实 AI 落盘改版压测** | 两块公开 MIT 板各 N=30：case2 悄悄改坏拦住 **5/5**、误拦 **0/20**；case3 如实公开 v0.4.0 两次 GLM 漏检，v0.4.1 修补 E008 后回放匹配 oracle **9/9** | [case2 报告](benchmarks/ai-redesign-case2/README.md) · [case3 报告](benchmarks/ai-redesign-case3/README.md) |
 | **多模型核心路径兼容性** | DeepSeek / 智谱 GLM / Kimi / MiniMax / OpenAI / Google / Anthropic / 阿里通义 Qwen / 蚂蚁百灵 Ling / 字节豆包 Doubao **10/10 核心通过**（直接绑定 `spec validate / test / regression`，不调用可选 `--ai-report`） | [docs/MODEL_CORE_COMPATIBILITY.md](docs/MODEL_CORE_COMPATIBILITY.md) |
-| **零安装展台 & EDA 原生扩展** | GitHub Pages 离线交互展台（复用 `canvas.js`）；`.eext` 已正式上架 **[嘉立创 EDA 扩展广场 `v0.3.7`](https://jlc-ext.com/item/naixi000777/eprj3-doctor)**，`v1.1.0` Release 同步提供含本地只读直连桥（`eprj3-doctor bridge --demo`）的扩展 **`v0.4.0`**，支持**直连本地 13 规则/声明式回归或导入离线 JSON 并在 PCB 画布一键定位** | [在线展台](https://naixi000777.github.io/eprj3-doctor/) · [扩展广场 v0.3.7](https://jlc-ext.com/item/naixi000777/eprj3-doctor) · [extensions/lceda](extensions/lceda/README.md) · [v0.3.5 实机证据](extensions/lceda/docs/evidence-v0.3.5/README.md) |
+| **零安装展台 & EDA 原生扩展** | GitHub Pages 离线交互展台（复用 `canvas.js`）；`.eext` 已正式上架 **[嘉立创 EDA 扩展广场 `v0.3.7`](https://jlc-ext.com/item/naixi000777/eprj3-doctor)**（`v0.4.0` 已上传审核中），`v1.1.0` Release 同步提供含本地只读直连桥（`eprj3-doctor bridge --demo`）的扩展 **`v0.4.0`**，支持**直连本地 13 规则/声明式回归或导入离线 JSON 并在 PCB 画布一键定位** | [在线展台](https://naixi000777.github.io/eprj3-doctor/) · [扩展广场 v0.3.7](https://jlc-ext.com/item/naixi000777/eprj3-doctor) · [extensions/lceda](extensions/lceda/README.md) · [v0.3.5 实机证据](extensions/lceda/docs/evidence-v0.3.5/README.md) |
 
 ## 可运行测试案例与预期结果
 
@@ -69,7 +70,7 @@ eprj3-doctor demo
 
 ## 适用范围与开源合规
 
-- **版本与规则边界**：主程序 `v1.1.0`（社区 MIT 开源正式版，Windows 便携包 EXE 未代码签名 / `NotSigned`）与扩展 `v0.4.0`（随 `v1.1.0` Release 分发，扩展广场线上当前为 `v0.3.7`）均为社区开源版本；核心引擎离线、只读、零第三方依赖，投板前需配合官方完整 DRC/DFM 与制造签核，详情见 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)。
+- **版本与规则边界**：主程序 `v1.1.0`（社区 MIT 开源正式版，已上线 PyPI `eprj3-doctor`，Windows 便携包 EXE 未代码签名 / `NotSigned`）与扩展 `v0.4.0`（随 `v1.1.0` Release 分发，扩展广场线上当前为 `v0.3.7`、`v0.4.0` 已上传审核中）均为社区开源版本；核心引擎离线、只读、零第三方依赖，投板前需配合官方完整 DRC/DFM 与制造签核，详情见 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)。
 - **当前树与新发行物来源门禁**：`scripts/verify_provenance.py --all-tree` 实测 `unresolved=0 / violations=0 / PASS`（12 个明确 MIT 样例根 + 5 个原创根；扩展包内嵌 Apache-2.0 全文）。
 - **早期历史归档说明**：`v0.2.0`/`v0.2.1`/`rc3` 等早期历史标签、附件与 Git 历史保持原貌未重写或撤回，不视作历史已清偿；完整来源台账见 [docs/legal/THIRD_PARTY_PROVENANCE.md](docs/legal/THIRD_PARTY_PROVENANCE.md)、[docs/legal/THIRD_PARTY_LICENSES.md](docs/legal/THIRD_PARTY_LICENSES.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - **社区试用与反馈**：欢迎拿脱敏 `.eprj3` 副本实测并提交 [声明式验收反馈](https://github.com/naixi000777/eprj3-doctor/issues/new?template=acceptance_feedback.yml) · [规则/断言差异](https://github.com/naixi000777/eprj3-doctor/issues/new?template=rule_feedback.yml) · [开源工程兼容申请](https://github.com/naixi000777/eprj3-doctor/issues/new?template=compat_test.yml)。详细历史说明与制作报告见 [docs/README_DETAILS.md](docs/README_DETAILS.md)。

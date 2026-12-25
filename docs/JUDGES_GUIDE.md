@@ -1,6 +1,6 @@
 # EPRJ3 Doctor v1.1.0 — 评委快速阅读指南
 
-> **当前正式版：`v1.1.0`**（MIT 开源正式版，零第三方运行时依赖，Python 3.10+）｜配套扩展 **`v0.4.0`** 随 `v1.1.0` Release 分发，[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)线上当前为 `v0.3.7`。
+> **当前正式版：`v1.1.0`**（MIT 开源正式版，零第三方运行时依赖，Python 3.10+，PyPI [eprj3-doctor 1.1.0](https://pypi.org/project/eprj3-doctor/)）｜配套扩展 **`v0.4.0`** 随 `v1.1.0` Release 分发并已上传[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)审核中（线上当前为 `v0.3.7`）。
 
 **核心命题：AI 说“已完成”，体检也没新增告警，连接器 J1 却已经偏了 `1.27 mm`。**  
 EPRJ3 Doctor 聚焦“改版验收与基线回归”——把项目特有的设计意图写成可执行断言，以冻结语义基线逐条判定每次改版守住或破坏了什么，并结合 E007/E008 物理铜连通引擎与四态 Verified Fix 拦截“删器件/关规则/换配置”式假修复。
@@ -9,6 +9,7 @@ EPRJ3 Doctor 聚焦“改版验收与基线回归”——把项目特有的设�
 
 ## 1. 一分钟免安装直达入口
 
+- **PyPI 正式包（一键安装）**：https://pypi.org/project/eprj3-doctor/
 - **在线交互展台（GitHub Pages，免安装，支持桌面与手机端）**：https://naixi000777.github.io/eprj3-doctor/
 - **嘉立创 EDA 扩展广场（v0.3.7 一键安装）**：https://jlc-ext.com/item/naixi000777/eprj3-doctor
 - **82 秒 v1.0.0 评委速览视频（B站）**：https://www.bilibili.com/video/BV1xNUXz8E4h/
@@ -20,7 +21,7 @@ EPRJ3 Doctor 聚焦“改版验收与基线回归”——把项目特有的设�
 ## 2. 三分钟本地离线复现
 
 ```powershell
-python -m pip install https://github.com/naixi000777/eprj3-doctor/releases/download/v1.1.0/eprj3_doctor-1.1.0-py3-none-any.whl
+pip install eprj3-doctor
 eprj3-doctor demo
 ```
 
