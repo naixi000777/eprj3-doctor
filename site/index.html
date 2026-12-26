@@ -7,9 +7,67 @@
 <link rel="stylesheet" href="./showcase.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-brand" viewBox="0 0 24 24">
+      <rect x="5.5" y="5.5" width="13" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M8.5 5.5V2.5M12 5.5V2.5M15.5 5.5V2.5M8.5 21.5v-3M12 21.5v-3M15.5 21.5v-3M5.5 8.5H2.5M5.5 12H2.5M5.5 15.5H2.5M21.5 8.5h-3M21.5 12h-3M21.5 15.5h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M7.6 12.6h2.2l1.2-3.6 2 6.4 1.2-2.8h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24">
+      <path d="M3.5 8.5v-5h5M15.5 3.5h5v5M20.5 15.5v5h-5M8.5 20.5h-5v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="8.5" y="8.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-zin" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M15 15l5.5 5.5M10.5 7.7v5.6M7.7 10.5h5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-zout" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M15 15l5.5 5.5M7.7 10.5h5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-overlay" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="12.5" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <rect x="8.5" y="8.5" width="12.5" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.2"/>
+    </symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24">
+      <path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h6.2a1.5 1.5 0 0 1 1.06.44l7.3 7.3a1.5 1.5 0 0 1 0 2.12l-4.2 4.2a1.5 1.5 0 0 1-2.12 0l-7.3-7.3A1.5 1.5 0 0 1 4 11.7V7.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="8.5" cy="9.5" r="1.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24">
+      <path d="M12 15.5V4m0 0l-4.5 4.5M12 4l4.5 4.5M4 17.5v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-sample" viewBox="0 0 24 24">
+      <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M14 3v5h5M9 13h6M9 17h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M8.5 8.5l7 7m0-7l-7 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24">
+      <path d="M12 3.2L21.8 20H2.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M12 9.5v4.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      <circle cx="12" cy="17.1" r="1.1" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M12 11v5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      <circle cx="12" cy="7.8" r="1.1" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
 <header id="topbar">
   <div class="brand">
-    <span class="logo-dot"></span>
+    <svg class="ic brand-ic" aria-hidden="true"><use href="#i-brand"/></svg>
     <span class="brand-name">EPRJ3 Doctor</span>
     <span class="brand-tag">在线交互展台</span>
     <span class="track-pill">工具生态赛道</span>
@@ -22,6 +80,7 @@
   </nav>
   <div class="top-links">
     <a href="https://github.com/naixi000777/eprj3-doctor" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://pypi.org/project/eprj3-doctor/" target="_blank" rel="noopener">PyPI</a>
     <a href="https://jlc-ext.com/item/naixi000777/eprj3-doctor" target="_blank" rel="noopener">扩展广场</a>
     <a href="https://www.bilibili.com/video/BV1xNUXz8E4h/" target="_blank" rel="noopener">B站视频</a>
     <a href="https://github.com/naixi000777/eprj3-doctor/blob/main/ACCEPTANCE.md" target="_blank" rel="noopener">验收表</a>
@@ -56,23 +115,27 @@
     </section>
 
     <section id="layers-section" class="panel">
-      <div class="panel-title">图层与叠加</div>
-      <div class="overlay-row">
-        <label class="toggle"><input type="checkbox" id="chk-overlay"> 差异叠加（虚线 = 基线）</label>
-        <label class="toggle"><input type="checkbox" id="chk-labels" checked> 位号</label>
-      </div>
+      <div class="panel-title">图层显隐</div>
       <div id="layer-list"></div>
     </section>
   </aside>
 
   <section id="canvas-stage">
     <div id="canvas-toolbar">
+      <span id="stage-verdict" class="badge info" hidden>就绪</span>
       <span id="stage-banner" class="banner-text">就绪</span>
       <span class="spacer"></span>
-      <button type="button" class="tool-btn" id="btn-fit">适配视图 (F)</button>
-      <button type="button" class="tool-btn" id="btn-zoom-in">放大</button>
-      <button type="button" class="tool-btn" id="btn-zoom-out">缩小</button>
-      <button type="button" class="tool-btn" id="btn-clear-focus">清除高亮</button>
+      <div class="tb-toggles">
+        <label class="tb-pill"><input type="checkbox" id="chk-overlay"><svg class="ic" aria-hidden="true"><use href="#i-overlay"/></svg><span>差异叠加</span></label>
+        <label class="tb-pill"><input type="checkbox" id="chk-labels" checked><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span>位号</span></label>
+      </div>
+      <div class="tb-sep" aria-hidden="true"></div>
+      <div class="tb-actions">
+        <button type="button" class="tool-btn" id="btn-fit" title="适配视图 (F)"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg><span>适配</span></button>
+        <button type="button" class="tool-btn tool-icon" id="btn-zoom-in" title="放大" aria-label="放大"><svg class="ic" aria-hidden="true"><use href="#i-zin"/></svg></button>
+        <button type="button" class="tool-btn tool-icon" id="btn-zoom-out" title="缩小" aria-label="缩小"><svg class="ic" aria-hidden="true"><use href="#i-zout"/></svg></button>
+        <button type="button" class="tool-btn" id="btn-clear-focus" title="清除高亮 (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-clear"/></svg><span>清除</span></button>
+      </div>
     </div>
     <div id="canvas-wrap">
       <canvas id="pcb-canvas" aria-label="交互式 PCB 渲染画布"></canvas>
@@ -81,12 +144,16 @@
 
     <div id="local-viewer" hidden>
       <div class="drop-card" id="drop-zone">
-        <h2>本地报告 JSON 查看器（100% 浏览器本地解析，不上传）</h2>
-        <p>拖入或选择由 <code>eprj3-doctor check/test/regression --format json</code> 生成的报告文件，立即查看统计与逐项明细。</p>
+        <svg class="ic drop-ic" aria-hidden="true"><use href="#i-upload"/></svg>
+        <h2>本地报告 JSON 查看器</h2>
+        <p class="drop-sub">100% 浏览器本地解析，不上传任何文件。兼容 <code>check</code>、<code>test/regression</code>、<code>verify-fix</code> 与 <code>ext-bridge/v1</code> JSON 报告。</p>
         <input type="file" id="local-file" accept=".json,application/json" hidden>
-        <button type="button" class="primary-btn" id="btn-pick-file">选择 JSON 报告文件</button>
+        <div class="drop-actions">
+          <button type="button" class="primary-btn" id="btn-pick-file"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><span>选择 JSON 报告文件</span></button>
+          <button type="button" class="tool-btn secondary-btn" id="btn-load-sample"><svg class="ic" aria-hidden="true"><use href="#i-sample"/></svg><span>加载内置破坏改版示例</span></button>
+        </div>
       </div>
-      <div id="local-error" class="err-banner" hidden></div>
+      <div id="local-error" class="err-banner" role="alert" hidden></div>
       <div id="local-result" hidden></div>
     </div>
   </section>

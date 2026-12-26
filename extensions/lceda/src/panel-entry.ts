@@ -108,7 +108,7 @@ function render(): void {
 	el('notes').innerHTML = banner + report.notes.map(n => `<div class="note">· ${esc(n)}</div>`).join('');
 	renderList();
 	el('footer').innerHTML
-		= `生成时间 ${esc(report.generatedAt)} · 物料快照哈希 2851957c…（RC3 冻结）<br>`
+		= `生成时间 ${esc(report.generatedAt)} · 物料快照 2851957c…（离线只读）<br>`
 			+ '第三方开源工具（MIT），不是嘉立创官方产品。只读检查，不修改工程；一致 ≠ 已核实电气参数。';
 }
 
@@ -235,6 +235,7 @@ function renderExternal(): void {
 	}
 	const v = activeView as ExternalReportView;
 	const badgeClass = v.overallStatus === 'PASS' ? 'yes' : (v.overallStatus === 'FAIL' || v.overallStatus === 'ERROR' ? 'no' : 'warn');
+	const chipStyle = (status: string): string => (status === 'PASS' ? 'background:var(--ok-bg);color:var(--ok);border-color:var(--ok)' : '');
 	const itemsHtml = v.items.length
 		? v.items.map((item) => {
 				const canLocate = Boolean(item.designator || (item.xMm !== undefined && item.yMm !== undefined));
@@ -245,8 +246,7 @@ function renderExternal(): void {
 					? `<button class="ext-locate" data-ext-des="${desAttr}" data-ext-x="${xAttr}" data-ext-y="${yAttr}">画布定位</button>`
 					: '';
 				const targetTag = item.designator ? `<span class="boardtag">[${esc(item.designator)}]</span>` : (item.netName ? `<span class="boardtag">[${esc(item.netName)}]</span>` : '');
-				const chipStyle = item.status === 'PASS' ? 'background:rgba(22,163,74,.15);color:var(--ok)' : '';
-				return `<div class="ext-item"><div class="ext-row"><span class="chip ${extChipClass(item.status)}" style="${chipStyle}">${esc(item.status)}</span><b>${esc(item.id)}</b>${targetTag}<span class="msg">${esc(item.message)}</span>${locBtn}</div>`
+				return `<div class="ext-item"><div class="ext-row"><span class="chip ${extChipClass(item.status)}" style="${chipStyle(item.status)}">${esc(item.status)}</span><b>${esc(item.id)}</b>${targetTag}<span class="msg">${esc(item.message)}</span>${locBtn}</div>`
 					+ `${item.detail ? `<div class="ext-meta">${esc(item.detail)}</div>` : ''}`
 					+ `${item.suggestion ? `<div class="ext-meta">建议：${esc(item.suggestion)}</div>` : ''}</div>`;
 			}).join('')
@@ -267,6 +267,7 @@ function renderExternal(): void {
 		bridgeView = null;
 		externalError = '';
 		externalFileName = '';
+		(el('bridgeRefreshBtn') as HTMLButtonElement).hidden = false;
 		renderExternal();
 	});
 	if (bridgeView?.designTests && bridgeView?.check) {
@@ -313,44 +314,78 @@ function renderExternal(): void {
 async function syncFromBridge(refresh: boolean): Promise<void> {
 	if (!bridgeConn)
 		return;
-	const res = await fetchBridgeReport(bridgeConn, { refresh });
-	if (!res.ok) {
+	const connectBtn = el('bridgeConnectBtn') as HTMLButtonElement;
+	const barRefreshBtn = el('bridgeRefreshBtn') as HTMLButtonElement;
+	const cardSyncBtn = document.getElementById('extSyncBtn') as HTMLButtonElement | null;
+	connectBtn.disabled = true;
+	connectBtn.textContent = refresh ? '同步中…' : '连接中…';
+	if (cardSyncBtn) {
+		cardSyncBtn.disabled = true;
+		cardSyncBtn.textContent = '同步中…';
+	}
+	try {
+		const res = await fetchBridgeReport(bridgeConn, { refresh });
+		if (!res.ok) {
+			bridgeView = null;
+			externalView = null;
+			externalError = res.error;
+			barRefreshBtn.hidden = false;
+			renderExternal();
+			return;
+		}
+		externalError = '';
+		externalView = null;
+		bridgeView = res.view;
+		bridgeTab = res.view.designTests ? 'design' : 'check';
+		barRefreshBtn.disabled = false;
+		barRefreshBtn.hidden = true;
+		renderExternal();
+	}
+	finally {
+		connectBtn.disabled = false;
+		connectBtn.textContent = '连接并拉取';
+		const nextSyncBtn = document.getElementById('extSyncBtn') as HTMLButtonElement | null;
+		if (nextSyncBtn) {
+			nextSyncBtn.disabled = false;
+			nextSyncBtn.textContent = '重新同步';
+		}
+	}
+}
+
+function connectBridge(): void {
+	const raw = (el('bridgeInput') as HTMLInputElement).value;
+	const parsed = parseBridgeConnection(raw);
+	if (!parsed.ok) {
+		bridgeConn = null;
 		bridgeView = null;
 		externalView = null;
-		externalError = res.error;
+		externalError = parsed.error;
+		const barRefreshBtn = el('bridgeRefreshBtn') as HTMLButtonElement;
+		barRefreshBtn.disabled = true;
+		barRefreshBtn.hidden = false;
 		renderExternal();
 		return;
 	}
-	externalError = '';
-	externalView = null;
-	bridgeView = res.view;
-	bridgeTab = res.view.designTests ? 'design' : 'check';
-	(el('bridgeRefreshBtn') as HTMLButtonElement).disabled = false;
-	renderExternal();
+	bridgeConn = parsed.connection;
+	void syncFromBridge(false);
 }
 
 function bind(): void {
 	el('bridgeToggleBtn').addEventListener('click', () => {
 		const bar = el('bridgeBar');
 		bar.hidden = !bar.hidden;
+		if (!bar.hidden)
+			(el('bridgeInput') as HTMLInputElement).focus();
 	});
 	el('bridgeCloseBtn').addEventListener('click', () => {
 		el('bridgeBar').hidden = true;
 	});
-	el('bridgeConnectBtn').addEventListener('click', () => {
-		const raw = (el('bridgeInput') as HTMLInputElement).value;
-		const parsed = parseBridgeConnection(raw);
-		if (!parsed.ok) {
-			bridgeConn = null;
-			bridgeView = null;
-			externalView = null;
-			externalError = parsed.error;
-			(el('bridgeRefreshBtn') as HTMLButtonElement).disabled = true;
-			renderExternal();
-			return;
+	el('bridgeConnectBtn').addEventListener('click', connectBridge);
+	el('bridgeInput').addEventListener('keydown', (e) => {
+		if (e.key === 'Enter') {
+			e.preventDefault();
+			connectBridge();
 		}
-		bridgeConn = parsed.connection;
-		void syncFromBridge(false);
 	});
 	el('bridgeRefreshBtn').addEventListener('click', () => {
 		void syncFromBridge(true);

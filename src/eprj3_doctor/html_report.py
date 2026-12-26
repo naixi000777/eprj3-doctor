@@ -82,62 +82,81 @@ _COMPLETENESS_TEXT: dict[str, str] = {
     "pcb_full_sch_guarded": "PCB 语义完整对比 + 原理图保守守护",
 }
 
+_BRAND_MARK = '<span class="brand-mark" aria-hidden="true"></span>'
+
 _CSS = """
-body{font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
-margin:0;background:#f6f8fa;color:#1f2328;line-height:1.55}
-.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:22px;margin:0 0 8px}
-h2{font-size:17px;margin:0 0 10px}
-h3{font-size:14px;margin:14px 0 6px}
-header{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:18px 20px}
-section{background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:16px 18px;margin:16px 0}
-section.alert{border-left:5px solid #cf222e}
-section.warn{border-left:5px solid #d4a72c}
-section.ok{border-left:5px solid #1a7f37}
-.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600;
-border:1px solid;white-space:nowrap}
-.v-pass{background:#dafbe1;color:#116329;border-color:#1a7f37}
-.v-pwr{background:#fff8c5;color:#7d4e00;border-color:#d4a72c}
-.v-fail{background:#ffebe9;color:#a40e26;border-color:#cf222e}
-.v-inconclusive{background:#eee9fe;color:#5a32a3;border-color:#8250df}
-.sev-error{background:#ffebe9;color:#a40e26;border-color:#cf222e}
-.sev-warning{background:#fff8c5;color:#7d4e00;border-color:#d4a72c}
-.sev-info{background:#ddf4ff;color:#0a3069;border-color:#54aeff}
-.sev-unknown{background:#eaeef2;color:#444d56;border-color:#57606a}
-.verdict-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
-.meta{color:#57606a;font-size:12px;margin:6px 0 0}
-.muted{color:#57606a}
-table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}
-th,td{border:1px solid #d0d7de;padding:6px 8px;text-align:left;vertical-align:top}
-th{background:#f6f8fa}
-code{background:#eff1f3;padding:1px 5px;border-radius:4px;font-size:12px;
-font-family:ui-monospace,Consolas,"Courier New",monospace}
-pre{white-space:pre-wrap;word-break:break-all;background:#f6f8fa;padding:10px;border-radius:6px;
-font-size:12px;font-family:ui-monospace,Consolas,"Courier New",monospace}
-.stat-grid{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
-.stat{border:1px solid #d0d7de;border-radius:8px;padding:8px 14px;min-width:96px}
-.stat .num{font-size:20px;font-weight:700}
-.stat .lbl{font-size:12px;color:#57606a}
-.stat.bad .num{color:#cf222e}
-.stat.good .num{color:#1a7f37}
-.stat.warn .num{color:#9a6700}
-.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:13px;margin:8px 0}
-.kv dt{color:#57606a}
-.kv dd{margin:0}
-.delta-up{color:#cf222e;font-weight:600}
-.delta-down{color:#1a7f37;font-weight:600}
-.delta-zero{color:#57606a}
-.svg-row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
-.svg-panel{border:1px solid #d0d7de;border-radius:8px;padding:10px}
-.svg-panel h3{margin:0 0 6px}
-.legend{font-size:12px;color:#57606a;margin:8px 0 0;padding-left:18px}
-.note{font-size:12px;color:#57606a;border-left:3px solid #d0d7de;padding-left:10px;margin:10px 0}
-.banner{border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;margin:0 0 12px;border:1px solid}
-.banner-noop{background:#eaeef2;color:#444d56;border-color:#57606a}
-.banner-fix{background:#dafbe1;color:#116329;border-color:#1a7f37}
+:root{
+  color-scheme:dark;
+  --bg-canvas:#0b0e13;--bg-base:#10141a;--bg-panel:#151a22;--bg-raised:#1b212c;
+  --border:#273040;--border-strong:#374357;--tx-0:#edf2f7;--tx-1:#b4c0d0;--tx-2:#96a4b8;
+  --teal:#2dd4bf;--teal-bg:rgba(45,212,191,.12);
+  --red:#ff786f;--red-bg:rgba(248,81,73,.13);
+  --amber:#f5b041;--amber-bg:rgba(245,176,65,.13);
+  --violet:#b69cff;--violet-bg:rgba(167,139,250,.14);
+  --blue:#79b8ff;--blue-bg:rgba(121,184,255,.13);
+  --sans:"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code","JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{font-family:var(--sans);margin:0;background:var(--bg-base);color:var(--tx-0);line-height:1.55;font-size:13.5px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 48px}
+.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.brand-mark{position:relative;width:20px;height:20px;border:1.8px solid var(--teal);border-radius:4px;background:var(--teal-bg);flex:none;box-shadow:0 0 0 3px rgba(45,212,191,.08)}
+.brand-mark::after{content:"";position:absolute;inset:5px;border-radius:1.5px;background:var(--teal)}
+h1{font-size:21px;margin:0;font-weight:650;letter-spacing:.1px}
+h2{font-size:16px;margin:0 0 10px;color:var(--tx-0)}
+h3{font-size:13.5px;margin:14px 0 6px;color:var(--tx-1)}
+header{background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:18px 20px}
+section{background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:16px 18px;margin:14px 0;overflow-x:auto}
+section.alert{border-left:4px solid var(--red)}
+section.warn{border-left:4px solid var(--amber)}
+section.ok{border-left:4px solid var(--teal)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;border:1px solid;white-space:nowrap;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.v-pass{background:var(--teal-bg);color:var(--teal);border-color:rgba(45,212,191,.42)}
+.v-pwr{background:var(--amber-bg);color:var(--amber);border-color:rgba(245,176,65,.42)}
+.v-fail{background:var(--red-bg);color:var(--red);border-color:rgba(248,81,73,.42)}
+.v-inconclusive{background:var(--violet-bg);color:var(--violet);border-color:rgba(167,139,250,.42)}
+.sev-error{background:var(--red-bg);color:var(--red);border-color:rgba(248,81,73,.42)}
+.sev-warning{background:var(--amber-bg);color:var(--amber);border-color:rgba(245,176,65,.42)}
+.sev-info{background:var(--blue-bg);color:var(--blue);border-color:rgba(121,184,255,.42)}
+.sev-unknown{background:var(--bg-raised);color:var(--tx-1);border-color:var(--border-strong)}
+.verdict-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.meta{color:var(--tx-2);font-size:12px;margin:6px 0 0}
+.muted{color:var(--tx-2)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
+th,td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--bg-raised);color:var(--tx-1);font-weight:650}
+code{background:var(--bg-raised);border:1px solid var(--border);color:var(--teal);padding:1px 5px;border-radius:4px;font-size:12px;font-family:var(--mono)}
+pre{white-space:pre-wrap;word-break:break-all;background:var(--bg-canvas);border:1px solid var(--border);color:var(--tx-1);padding:10px;border-radius:6px;font-size:12px;font-family:var(--mono)}
+.stat-grid{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.stat{background:var(--bg-base);border:1px solid var(--border);border-radius:6px;padding:9px 14px;min-width:96px}
+.stat .num{font-size:21px;font-weight:700;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--tx-0)}
+.stat .lbl{font-size:12px;color:var(--tx-2)}
+.stat.bad .num{color:var(--red)}
+.stat.good .num{color:var(--teal)}
+.stat.warn .num{color:var(--amber)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:12.5px;margin:8px 0}
+.kv dt{color:var(--tx-2)}
+.kv dd{margin:0;color:var(--tx-0)}
+.delta-up{color:var(--red);font-weight:650}
+.delta-down{color:var(--teal);font-weight:650}
+.delta-zero{color:var(--tx-2)}
+.svg-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.svg-panel{background:var(--bg-base);border:1px solid var(--border);border-radius:6px;padding:10px;max-width:100%;overflow-x:auto}
+.svg-panel h3{margin:0 0 8px;color:var(--tx-1)}
+.legend{font-size:12px;color:var(--tx-2);margin:8px 0 0;padding-left:18px}
+.note{font-size:12px;color:var(--tx-2);border-left:3px solid var(--border-strong);background:var(--bg-base);padding:8px 10px;margin:10px 0;border-radius:0 6px 6px 0}
+.banner{border-radius:6px;padding:10px 14px;font-size:13.5px;font-weight:650;margin:0 0 12px;border:1px solid}
+.banner-noop{background:var(--bg-raised);color:var(--tx-1);border-color:var(--border-strong)}
+.banner-fix{background:var(--teal-bg);color:var(--teal);border-color:rgba(45,212,191,.42)}
 details{margin-top:10px}
-summary{cursor:pointer;font-weight:600;font-size:13px}
-footer{color:#57606a;font-size:12px;margin-top:24px}
+summary{cursor:pointer;font-weight:600;font-size:12.5px;color:var(--tx-1)}
+footer{color:var(--tx-2);font-size:12px;margin-top:24px;border-top:1px solid var(--border);padding-top:12px}
+@media print{
+  :root{color-scheme:light;--bg-canvas:#f8fafc;--bg-base:#ffffff;--bg-panel:#ffffff;--bg-raised:#f1f5f9;--border:#cbd5e1;--border-strong:#94a3b8;--tx-0:#0f172a;--tx-1:#334155;--tx-2:#475569;--teal:#0f766e;--teal-bg:#e6f7f5;--red:#b91c1c;--red-bg:#fee2e2;--amber:#92400e;--amber-bg:#fef3c7;--violet:#5b21b6;--violet-bg:#ede9fe;--blue:#0369a1;--blue-bg:#e0f2fe}
+  body{background:#fff;color:#0f172a}
+  header,section,.stat,.svg-panel{break-inside:avoid}
+}
 """.strip()
 
 
@@ -593,7 +612,7 @@ def _svg_panel(
     def sy(y: float) -> float:
         return height - margin - (y - ymin) * scale  # Y 轴向上（与 EDA 坐标一致）
 
-    parts = [f'<svg viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img">']
+    parts = [f'<svg viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" style="background:#0b0e13;border:1px solid #273040;border-radius:4px">']
     for ob in outlines:
         try:
             x1 = sx(float(ob.get("min_x_mm") or 0))
@@ -604,7 +623,7 @@ def _svg_panel(
             continue
         parts.append(
             f'<rect x="{x1:.1f}" y="{y1:.1f}" width="{max(x2 - x1, 0.0):.1f}" '
-            f'height="{max(y2 - y1, 0.0):.1f}" fill="#fbfcfd" stroke="#57606a" stroke-width="1.5"/>'
+            f'height="{max(y2 - y1, 0.0):.1f}" fill="#121821" stroke="#f5b041" stroke-width="1.5"/>'
         )
     for comp in comps:
         if comp.get("x_mm") is None or comp.get("y_mm") is None:
@@ -615,12 +634,12 @@ def _svg_panel(
         except (TypeError, ValueError):
             continue
         cid = str(comp.get("id"))
-        color = "#cf222e" if cid in deleted_ids else ("#1a7f37" if cid in added_ids else "#57606a")
+        color = "#ff786f" if cid in deleted_ids else ("#2dd4bf" if cid in added_ids else "#96a4b8")
         parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3.5" fill="{color}"/>')
         des = comp.get("designator")
         if des:
             parts.append(
-                f'<text x="{cx + 5:.1f}" y="{cy - 4:.1f}" font-size="9" fill="#1f2328">{_e(des)}</text>'
+                f'<text x="{cx + 5:.1f}" y="{cy - 4:.1f}" font-size="9" fill="#edf2f7" font-family="monospace">{_e(des)}</text>'
             )
     parts.append("</svg>")
     return "".join(parts)
@@ -819,7 +838,7 @@ def render_diff_html(
     )
     header = (
         "<header>"
-        f"<h1>{_e(title)}</h1>"
+        f'<div class="brand-row">{_BRAND_MARK}<h1>{_e(title)}</h1></div>'
         f'<div class="verdict-line">{_verdict_badge(verdict)}'
         f'<span class="muted">主因：<code>{_e(reason)}</code> {_e(reason_text)}</span></div>'
         f"<p>{_e(explain)}</p>"
@@ -828,7 +847,7 @@ def render_diff_html(
         "</header>"
     )
     footer = (
-        '<footer>eprj3-doctor RC2 · Verified Fix 差异报告 · '
+        '<footer>eprj3-doctor · Verified Fix 差异报告 · '
         "判定以 verify_fix 为准；INCONCLUSIVE 不得当作 PASS。</footer>"
     )
     return head + header + "<main>" + "".join(sections) + "</main>" + footer + "\n</div>\n</body>\n</html>\n"

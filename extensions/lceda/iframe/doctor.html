@@ -6,116 +6,146 @@
 <title>EPRJ3 Doctor · 工程体检与验收</title>
 <style>
 :root{
-  --bg:#f5f7fa; --panel:#ffffff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb;
-  --accent:#2563eb; --error:#dc2626; --warn:#d97706; --info:#0891b2; --ok:#16a34a;
-  --chip-bg:#eef2ff; --hover:#f3f4f6; --code:#f8fafc;
+  --bg:#f4f7fa; --panel:#ffffff; --raised:#eef2f7; --text:#111827; --text-sub:#334155; --muted:#526071; --border:#d5dfea; --border-strong:#b8c7d9;
+  --accent:#0d9488; --accent-hover:#0f766e; --accent-fg:#ffffff; --accent-bg:rgba(13,148,136,.10);
+  --error:#dc2626; --error-bg:rgba(220,38,38,.10);
+  --warn:#b45309; --warn-bg:rgba(217,119,6,.12);
+  --info:#0e7490; --info-bg:rgba(14,116,144,.10);
+  --ok:#0f766e; --ok-bg:rgba(13,148,136,.12);
+  --chip-bg:#eef2f7; --hover:#e8edf4; --code:#f1f5f9;
+  --sans:"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code","JetBrains Mono",ui-monospace,Consolas,monospace;
 }
 [data-theme="dark"]{
-  --bg:#111827; --panel:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --border:#374151;
-  --accent:#60a5fa; --error:#f87171; --warn:#fbbf24; --info:#22d3ee; --ok:#4ade80;
-  --chip-bg:#374151; --hover:#374151; --code:#111827;
+  --bg:#10141a; --panel:#151a22; --raised:#1b212c; --text:#edf2f7; --text-sub:#b4c0d0; --muted:#96a4b8; --border:#273040; --border-strong:#374357;
+  --accent:#2dd4bf; --accent-hover:#1ca696; --accent-fg:#041a17; --accent-bg:rgba(45,212,191,.12);
+  --error:#ff786f; --error-bg:rgba(248,81,73,.14);
+  --warn:#f5b041; --warn-bg:rgba(245,176,65,.14);
+  --info:#79b8ff; --info-bg:rgba(121,184,255,.14);
+  --ok:#2dd4bf; --ok-bg:rgba(45,212,191,.12);
+  --chip-bg:#1b212c; --hover:#283142; --code:#0b0e13;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#111827; --panel:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --border:#374151;
-    --accent:#60a5fa; --error:#f87171; --warn:#fbbf24; --info:#22d3ee; --ok:#4ade80;
-    --chip-bg:#374151; --hover:#374151; --code:#111827;
+    --bg:#10141a; --panel:#151a22; --raised:#1b212c; --text:#edf2f7; --text-sub:#b4c0d0; --muted:#96a4b8; --border:#273040; --border-strong:#374357;
+    --accent:#2dd4bf; --accent-hover:#1ca696; --accent-fg:#041a17; --accent-bg:rgba(45,212,191,.12);
+    --error:#ff786f; --error-bg:rgba(248,81,73,.14);
+    --warn:#f5b041; --warn-bg:rgba(245,176,65,.14);
+    --info:#79b8ff; --info-bg:rgba(121,184,255,.14);
+    --ok:#2dd4bf; --ok-bg:rgba(45,212,191,.12);
+    --chip-bg:#1b212c; --hover:#283142; --code:#0b0e13;
   }
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5}
-.wrap{padding:14px 16px}
-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-header h1{font-size:16px;margin:0;font-weight:600}
-.badge{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--chip-bg);color:var(--muted)}
-.badge.third{border:1px solid var(--border)}
+[hidden]{display:none!important}
+:where(button,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--text);font-size:12.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{padding:12px 14px}
+header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.brand-ic{width:19px;height:19px;color:var(--accent);flex:none}
+header h1{font-size:14.5px;margin:0;font-weight:650;letter-spacing:.1px}
+.badge{font-size:11px;padding:1.5px 7px;border-radius:999px;background:var(--chip-bg);color:var(--muted);border:1px solid var(--border);font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge.third{border-color:var(--border-strong);color:var(--text-sub)}
 .spacer{flex:1}
-button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:6px;padding:4px 10px}
+button{font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--border-strong);background:var(--panel);color:var(--text);border-radius:5px;padding:4px 9px;white-space:nowrap;transition:background .12s ease,border-color .12s ease}
 button:hover{background:var(--hover)}
-button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+button.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:650}
+button.btn-accent{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:600}
+button.btn-accent:hover{background:var(--accent);color:var(--accent-fg)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.file-input-hidden{display:none}
+.summary{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:9px 12px;margin-bottom:9px}
 .summary:empty{display:none}
-.stat{display:flex;flex-direction:column;align-items:center;min-width:56px}
-.stat .n{font-size:18px;font-weight:700}
+.stat{display:flex;flex-direction:column;align-items:center;min-width:52px}
+.stat .n{font-size:18px;font-weight:700;font-family:var(--mono);font-variant-numeric:tabular-nums;line-height:1.2}
 .stat .l{font-size:11px;color:var(--muted)}
 .n.error{color:var(--error)} .n.warn{color:var(--warn)} .n.info{color:var(--info)}
-.meta{font-size:12px;color:var(--muted);flex:1;min-width:200px}
+.meta{font-size:12px;color:var(--muted);flex:1;min-width:190px;line-height:1.45}
 .meta b{color:var(--text)}
-.pass{padding:3px 10px;border-radius:12px;font-weight:600;font-size:12px}
-.pass.yes{background:rgba(22,163,74,.15);color:var(--ok)}
-.pass.no{background:rgba(220,38,38,.15);color:var(--error)}
-.pass.warn{background:rgba(217,119,6,.15);color:var(--warn)}
-button:disabled{opacity:.5;cursor:not-allowed}
-.boardtag{font-size:11px;color:var(--muted);white-space:nowrap}
+.pass{padding:2.5px 9px;border-radius:999px;font-weight:650;font-size:11.5px;border:1px solid transparent;white-space:nowrap}
+.pass.yes{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.pass.no{background:var(--error-bg);color:var(--error);border-color:var(--error)}
+.pass.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.boardtag{font-size:11px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
 .empty.err{color:var(--error)}
 .warnnote{color:var(--warn)}
 .errnote{color:var(--error)}
 .oknote{color:var(--ok)}
 #locateMsg:empty{display:none}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
-.toolbar input[type=search]{flex:1;min-width:160px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font:inherit}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.toolbar input[type=search],.bridge-input{flex:1;min-width:180px;padding:4.5px 9px;border:1px solid var(--border-strong);border-radius:5px;background:var(--code);color:var(--text);font:inherit;font-size:12px}
+.bridge-input{font-family:var(--mono);font-size:11.5px}
 .filters,.modes{display:flex;gap:4px;flex-wrap:wrap}
-details.coverage{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.modes button.active,.filters button.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+details.coverage{background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:7px 11px;margin-bottom:9px}
 details.coverage:empty{display:none}
-details.coverage summary{cursor:pointer;font-weight:600;font-size:12px}
-.coverage .cols{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-size:12px}
+details.coverage summary{cursor:pointer;font-weight:600;font-size:12px;color:var(--text-sub)}
+.coverage .cols{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:11.5px}
 .coverage ul{margin:4px 0;padding-left:18px;color:var(--muted)}
-.group{background:var(--panel);border:1px solid var(--border);border-radius:8px;margin-bottom:10px;overflow:hidden}
-.group>summary{cursor:pointer;padding:8px 12px;font-weight:600;display:flex;align-items:center;gap:8px;background:var(--chip-bg)}
-.group .count{font-size:11px;color:var(--muted);font-weight:400}
-.finding{border-top:1px solid var(--border);padding:8px 12px}
-.finding .row{display:flex;align-items:flex-start;gap:8px}
-.chip{font-size:11px;padding:1px 8px;border-radius:10px;font-weight:600;white-space:nowrap}
-.chip.error{background:rgba(220,38,38,.15);color:var(--error)}
-.chip.warning{background:rgba(217,119,6,.15);color:var(--warn)}
-.chip.info{background:rgba(8,145,178,.15);color:var(--info)}
-.des{font-weight:700;color:var(--accent);cursor:pointer;text-decoration:underline;white-space:nowrap}
-.msg{flex:1}
-.locate{white-space:nowrap}
-.detail{margin-top:6px;font-size:12px}
-.detail .sug{color:var(--muted);margin-top:4px}
-.detail pre{background:var(--code);border:1px solid var(--border);border-radius:6px;padding:6px 8px;overflow:auto;font-size:11px;margin:4px 0}
-.empty{padding:30px;text-align:center;color:var(--muted)}
-footer{margin-top:12px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px}
+.group{background:var(--panel);border:1px solid var(--border);border-radius:7px;margin-bottom:9px;overflow:hidden}
+.group>summary{cursor:pointer;padding:7px 11px;font-weight:600;display:flex;align-items:center;gap:8px;background:var(--chip-bg);font-size:12.5px}
+.group .count{font-size:11px;color:var(--muted);font-weight:500;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.finding{border-top:1px solid var(--border);padding:8px 11px}
+.finding .row{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap}
+.chip{font-size:11px;padding:1px 7px;border-radius:999px;font-weight:650;white-space:nowrap;border:1px solid transparent}
+.chip.error{background:var(--error-bg);color:var(--error);border-color:var(--error)}
+.chip.warning{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.chip.info{background:var(--info-bg);color:var(--info);border-color:var(--info)}
+.des{font-weight:700;color:var(--accent);cursor:pointer;text-decoration:underline;white-space:nowrap;font-family:var(--mono)}
+.msg{flex:1;min-width:140px}
+.locate,.ext-locate{white-space:nowrap;font-size:11.5px;padding:3px 8px}
+.detail{margin-top:5px;font-size:12px}
+.detail .sug{color:var(--muted);margin-top:3px}
+.detail pre{background:var(--code);border:1px solid var(--border);border-radius:5px;padding:6px 8px;overflow:auto;font-family:var(--mono);font-size:11px;margin:4px 0}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+footer{margin-top:10px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;line-height:1.5}
 footer:empty{display:none}
-.note{font-size:12px;color:var(--muted);margin:4px 0}
-.ext-panel{background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:10px 12px;margin-bottom:10px}
-.ext-panel .ext-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.ext-panel .ext-head b{font-size:13px}
-.ext-panel .ext-item{border-top:1px solid var(--border);padding:8px 0}
-.ext-panel .ext-row{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
-.ext-panel .ext-meta{font-size:11px;color:var(--muted);margin-top:3px;word-break:break-all}
+.note{font-size:11.5px;color:var(--muted);margin:3px 0}
+.ext-panel{background:var(--panel);border:1px solid var(--accent);border-radius:7px;padding:8px 11px;margin-bottom:9px}
+.ext-panel.bridge-bar{padding:7px 10px;border-color:var(--border-strong);background:var(--raised)}
+.bridge-bar .toolbar{margin-bottom:4px}
+.bridge-bar .note{margin:0;font-size:11px}
+.bridge-bar code{font-family:var(--mono);background:var(--code);padding:1px 4px;border-radius:3px;border:1px solid var(--border);color:var(--accent)}
+.ext-panel .ext-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.ext-panel .ext-head b{font-size:12.5px}
+.ext-panel .ext-item{border-top:1px solid var(--border);padding:7px 0}
+.ext-panel .ext-row{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap}
+.ext-panel .ext-meta{font-size:11px;color:var(--muted);margin-top:2px;word-break:break-all;font-family:var(--mono)}
 .ext-panel .ext-err{color:var(--error);font-weight:600}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition-duration:0.01ms!important;animation-duration:0.01ms!important}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
+    <svg class="brand-ic" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5.5" y="5.5" width="13" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M8.5 5.5V2.5M12 5.5V2.5M15.5 5.5V2.5M8.5 21.5v-3M12 21.5v-3M15.5 21.5v-3M5.5 8.5H2.5M5.5 12H2.5M5.5 15.5H2.5M21.5 8.5h-3M21.5 12h-3M21.5 15.5h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M7.6 12.6h2.2l1.2-3.6 2 6.4 1.2-2.8h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
     <h1>EPRJ3 Doctor · 工程体检与验收</h1>
     <span class="badge third">第三方开源 · 非官方</span>
     <span class="badge" id="ver"></span>
     <span class="spacer"></span>
-    <button id="importBtn" title="导入 Python CLI 生成的 check/test/regression JSON 报告，在画布中逐项定位">导入离线报告 (JSON)</button>
-    <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
-    <button id="bridgeToggleBtn" title="直连本机 127.0.0.1 的 eprj3-doctor bridge，一键同步 13 规则体检与声明式回归">直连本地引擎</button>
-    <button id="themeBtn" title="切换主题">主题</button>
+    <button id="importBtn" class="btn-accent" title="导入 Python CLI 生成的 check/test/regression JSON 报告，在画布中逐项定位">导入离线报告 (JSON)</button>
+    <input type="file" id="importFile" accept=".json,application/json" class="file-input-hidden" />
+    <button id="bridgeToggleBtn" class="btn-accent" title="直连本机 127.0.0.1 的 eprj3-doctor bridge，一键同步 13 规则体检与声明式回归">直连本地引擎</button>
+    <button id="themeBtn" title="切换明暗主题">主题</button>
     <button id="clearBtn">清除标记</button>
     <button id="reloadBtn">刷新</button>
   </header>
 
-  <section id="bridgeBar" class="ext-panel" hidden>
-    <div class="ext-head">
-      <b>直连本地 EPRJ3 Doctor 引擎</b>
-      <span class="badge">仅限 127.0.0.1 / localhost</span>
-      <span class="spacer"></span>
-      <button id="bridgeCloseBtn">收起</button>
-    </div>
+  <section id="bridgeBar" class="ext-panel bridge-bar" hidden>
     <div class="toolbar">
-      <input type="text" id="bridgeInput" style="flex:1;min-width:220px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font:inherit" placeholder="粘贴连接串，例如 http://127.0.0.1:8765#令牌（仅限本机回环）" />
+      <span class="badge">仅限 127.0.0.1</span>
+      <input type="text" id="bridgeInput" class="bridge-input" placeholder="粘贴连接串，如 http://127.0.0.1:8765#令牌（回车连接）" />
       <button id="bridgeConnectBtn" class="active">连接并拉取</button>
       <button id="bridgeRefreshBtn" disabled>重新同步</button>
+      <button id="bridgeCloseBtn">收起</button>
     </div>
-    <div class="note">终端运行 <code>eprj3-doctor bridge --demo</code> 或 <code>eprj3-doctor bridge &lt;工程目录&gt;</code> 后粘贴连接串。</div>
+    <div class="note">运行 <code>eprj3-doctor bridge --demo</code> 或 <code>eprj3-doctor bridge &lt;工程目录&gt;</code> 后粘贴连接串。</div>
   </section>
 
   <div id="locateMsg"></div>
@@ -1445,7 +1475,7 @@ footer:empty{display:none}
     const banner = rs.message ? `<div class="note warnnote">\u26A0 ${esc(rs.message)}</div>` : "";
     el("notes").innerHTML = banner + report.notes.map((n) => `<div class="note">\xB7 ${esc(n)}</div>`).join("");
     renderList();
-    el("footer").innerHTML = `\u751F\u6210\u65F6\u95F4 ${esc(report.generatedAt)} \xB7 \u7269\u6599\u5FEB\u7167\u54C8\u5E0C 2851957c\u2026\uFF08RC3 \u51BB\u7ED3\uFF09<br>\u7B2C\u4E09\u65B9\u5F00\u6E90\u5DE5\u5177\uFF08MIT\uFF09\uFF0C\u4E0D\u662F\u5609\u7ACB\u521B\u5B98\u65B9\u4EA7\u54C1\u3002\u53EA\u8BFB\u68C0\u67E5\uFF0C\u4E0D\u4FEE\u6539\u5DE5\u7A0B\uFF1B\u4E00\u81F4 \u2260 \u5DF2\u6838\u5B9E\u7535\u6C14\u53C2\u6570\u3002`;
+    el("footer").innerHTML = `\u751F\u6210\u65F6\u95F4 ${esc(report.generatedAt)} \xB7 \u7269\u6599\u5FEB\u7167 2851957c\u2026\uFF08\u79BB\u7EBF\u53EA\u8BFB\uFF09<br>\u7B2C\u4E09\u65B9\u5F00\u6E90\u5DE5\u5177\uFF08MIT\uFF09\uFF0C\u4E0D\u662F\u5609\u7ACB\u521B\u5B98\u65B9\u4EA7\u54C1\u3002\u53EA\u8BFB\u68C0\u67E5\uFF0C\u4E0D\u4FEE\u6539\u5DE5\u7A0B\uFF1B\u4E00\u81F4 \u2260 \u5DF2\u6838\u5B9E\u7535\u6C14\u53C2\u6570\u3002`;
   }
   function renderList() {
     var _a;
@@ -1563,6 +1593,7 @@ footer:empty{display:none}
     }
     const v = activeView;
     const badgeClass = v.overallStatus === "PASS" ? "yes" : v.overallStatus === "FAIL" || v.overallStatus === "ERROR" ? "no" : "warn";
+    const chipStyle = (status) => status === "PASS" ? "background:var(--ok-bg);color:var(--ok);border-color:var(--ok)" : "";
     const itemsHtml = v.items.length ? v.items.map((item) => {
       const canLocate = Boolean(item.designator || item.xMm !== void 0 && item.yMm !== void 0);
       const desAttr = item.designator ? esc(item.designator) : "";
@@ -1570,8 +1601,7 @@ footer:empty{display:none}
       const yAttr = item.yMm !== void 0 ? String(item.yMm) : "";
       const locBtn = canLocate ? `<button class="ext-locate" data-ext-des="${desAttr}" data-ext-x="${xAttr}" data-ext-y="${yAttr}">\u753B\u5E03\u5B9A\u4F4D</button>` : "";
       const targetTag = item.designator ? `<span class="boardtag">[${esc(item.designator)}]</span>` : item.netName ? `<span class="boardtag">[${esc(item.netName)}]</span>` : "";
-      const chipStyle = item.status === "PASS" ? "background:rgba(22,163,74,.15);color:var(--ok)" : "";
-      return `<div class="ext-item"><div class="ext-row"><span class="chip ${extChipClass(item.status)}" style="${chipStyle}">${esc(item.status)}</span><b>${esc(item.id)}</b>${targetTag}<span class="msg">${esc(item.message)}</span>${locBtn}</div>${item.detail ? `<div class="ext-meta">${esc(item.detail)}</div>` : ""}${item.suggestion ? `<div class="ext-meta">\u5EFA\u8BAE\uFF1A${esc(item.suggestion)}</div>` : ""}</div>`;
+      return `<div class="ext-item"><div class="ext-row"><span class="chip ${extChipClass(item.status)}" style="${chipStyle(item.status)}">${esc(item.status)}</span><b>${esc(item.id)}</b>${targetTag}<span class="msg">${esc(item.message)}</span>${locBtn}</div>${item.detail ? `<div class="ext-meta">${esc(item.detail)}</div>` : ""}${item.suggestion ? `<div class="ext-meta">\u5EFA\u8BAE\uFF1A${esc(item.suggestion)}</div>` : ""}</div>`;
     }).join("") : '<div class="note">\u8BE5\u62A5\u544A\u672A\u5305\u542B\u4EFB\u4F55\u53D1\u73B0\u9879\u6216\u65AD\u8A00\u6761\u76EE\u3002</div>';
     const sourceBadge = bridgeView ? `<span class="badge">\u672C\u5730\u5F15\u64CE\u76F4\u8FDE v${esc(bridgeView.toolVersion)}</span>` : `<span class="badge">${esc(externalFileName || "\u672C\u5730 JSON")}</span>`;
     const vfBadge = bridgeView?.verifiedFix ? `<span class="badge">${esc(bridgeView.verifiedFix.summary)}</span>` : "";
@@ -1583,6 +1613,7 @@ footer:empty{display:none}
       bridgeView = null;
       externalError = "";
       externalFileName = "";
+      el("bridgeRefreshBtn").hidden = false;
       renderExternal();
     });
     if (bridgeView?.designTests && bridgeView?.check) {
@@ -1626,43 +1657,75 @@ footer:empty{display:none}
   async function syncFromBridge(refresh) {
     if (!bridgeConn)
       return;
-    const res = await fetchBridgeReport(bridgeConn, { refresh });
-    if (!res.ok) {
+    const connectBtn = el("bridgeConnectBtn");
+    const barRefreshBtn = el("bridgeRefreshBtn");
+    const cardSyncBtn = document.getElementById("extSyncBtn");
+    connectBtn.disabled = true;
+    connectBtn.textContent = refresh ? "\u540C\u6B65\u4E2D\u2026" : "\u8FDE\u63A5\u4E2D\u2026";
+    if (cardSyncBtn) {
+      cardSyncBtn.disabled = true;
+      cardSyncBtn.textContent = "\u540C\u6B65\u4E2D\u2026";
+    }
+    try {
+      const res = await fetchBridgeReport(bridgeConn, { refresh });
+      if (!res.ok) {
+        bridgeView = null;
+        externalView = null;
+        externalError = res.error;
+        barRefreshBtn.hidden = false;
+        renderExternal();
+        return;
+      }
+      externalError = "";
+      externalView = null;
+      bridgeView = res.view;
+      bridgeTab = res.view.designTests ? "design" : "check";
+      barRefreshBtn.disabled = false;
+      barRefreshBtn.hidden = true;
+      renderExternal();
+    } finally {
+      connectBtn.disabled = false;
+      connectBtn.textContent = "\u8FDE\u63A5\u5E76\u62C9\u53D6";
+      const nextSyncBtn = document.getElementById("extSyncBtn");
+      if (nextSyncBtn) {
+        nextSyncBtn.disabled = false;
+        nextSyncBtn.textContent = "\u91CD\u65B0\u540C\u6B65";
+      }
+    }
+  }
+  function connectBridge() {
+    const raw = el("bridgeInput").value;
+    const parsed = parseBridgeConnection(raw);
+    if (!parsed.ok) {
+      bridgeConn = null;
       bridgeView = null;
       externalView = null;
-      externalError = res.error;
+      externalError = parsed.error;
+      const barRefreshBtn = el("bridgeRefreshBtn");
+      barRefreshBtn.disabled = true;
+      barRefreshBtn.hidden = false;
       renderExternal();
       return;
     }
-    externalError = "";
-    externalView = null;
-    bridgeView = res.view;
-    bridgeTab = res.view.designTests ? "design" : "check";
-    el("bridgeRefreshBtn").disabled = false;
-    renderExternal();
+    bridgeConn = parsed.connection;
+    void syncFromBridge(false);
   }
   function bind() {
     el("bridgeToggleBtn").addEventListener("click", () => {
       const bar = el("bridgeBar");
       bar.hidden = !bar.hidden;
+      if (!bar.hidden)
+        el("bridgeInput").focus();
     });
     el("bridgeCloseBtn").addEventListener("click", () => {
       el("bridgeBar").hidden = true;
     });
-    el("bridgeConnectBtn").addEventListener("click", () => {
-      const raw = el("bridgeInput").value;
-      const parsed = parseBridgeConnection(raw);
-      if (!parsed.ok) {
-        bridgeConn = null;
-        bridgeView = null;
-        externalView = null;
-        externalError = parsed.error;
-        el("bridgeRefreshBtn").disabled = true;
-        renderExternal();
-        return;
+    el("bridgeConnectBtn").addEventListener("click", connectBridge);
+    el("bridgeInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        connectBridge();
       }
-      bridgeConn = parsed.connection;
-      void syncFromBridge(false);
     });
     el("bridgeRefreshBtn").addEventListener("click", () => {
       void syncFromBridge(true);

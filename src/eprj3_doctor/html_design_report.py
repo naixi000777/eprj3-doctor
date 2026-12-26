@@ -18,11 +18,21 @@ from .html_report import _e
 
 _STATUS_META = {
     "PASS": ("通过", "#2dd4bf"),
-    "FAIL": ("失败", "#f85149"),
-    "INCONCLUSIVE": ("未知", "#d2a8ff"),
-    "ERROR": ("错误", "#f0883e"),
-    "SKIP": ("跳过", "#8b949e"),
+    "FAIL": ("失败", "#ff786f"),
+    "INCONCLUSIVE": ("未知", "#b69cff"),
+    "ERROR": ("错误", "#f5b041"),
+    "SKIP": ("跳过", "#96a4b8"),
 }
+
+_BRAND_SVG = (
+    '<svg class="brand-ic" viewBox="0 0 24 24" aria-hidden="true">'
+    '<rect x="5.5" y="5.5" width="13" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+    '<path d="M8.5 5.5V2.5M12 5.5V2.5M15.5 5.5V2.5M8.5 21.5v-3M12 21.5v-3M15.5 21.5v-3'
+    'M5.5 8.5H2.5M5.5 12H2.5M5.5 15.5H2.5M21.5 8.5h-3M21.5 12h-3M21.5 15.5h-3" '
+    'stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+    '<path d="M7.6 12.6h2.2l1.2-3.6 2 6.4 1.2-2.8h2" fill="none" stroke="currentColor" '
+    'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
 
 
 def _badge(status: str) -> str:
@@ -127,25 +137,25 @@ def _pcb_svg(ir: dict | None, bounds, *, highlight: set[str], ghost: dict | None
     def sy(y):
         return height - margin - (y - ymin) * scale
 
-    p = [f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" style="background:#0d1117;border:1px solid #21262d;border-radius:6px">']
+    p = [f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" style="background:#0b0e13;border:1px solid #273040;border-radius:6px">']
     # 板框（真实多边形优先，bbox 兜底）
     for ob in pcb.get("board_outlines", []) or []:
         geom = ob.get("geometry") or {}
         pts = geom.get("points_mm")
         if pts and geom.get("kind") in ("rect", "polyline"):
             poly = " ".join(f"{sx(a):.1f},{sy(b):.1f}" for a, b in pts)
-            p.append(f'<polygon points="{poly}" fill="#101820" stroke="#d29922" stroke-width="1.5"/>')
+            p.append(f'<polygon points="{poly}" fill="#121821" stroke="#f5b041" stroke-width="1.5"/>')
         else:
             x1, x2 = sx(ob.get("min_x_mm", 0)), sx(ob.get("max_x_mm", 0))
             y1, y2 = sy(ob.get("max_y_mm", 0)), sy(ob.get("min_y_mm", 0))
-            p.append(f'<rect x="{x1:.1f}" y="{y1:.1f}" width="{max(x2-x1,0):.1f}" height="{max(y2-y1,0):.1f}" fill="#101820" stroke="#d29922" stroke-width="1.5"/>')
+            p.append(f'<rect x="{x1:.1f}" y="{y1:.1f}" width="{max(x2-x1,0):.1f}" height="{max(y2-y1,0):.1f}" fill="#121821" stroke="#f5b041" stroke-width="1.5"/>')
     # LINE 走线
     for t in pcb.get("tracks", []) or []:
         if t.get("type") == "LINE" and t.get("start_x_mm") is not None:
             w = max(float(t.get("width_mm") or 0.2) * scale, 0.8)
-            p.append(f'<line x1="{sx(t["start_x_mm"]):.1f}" y1="{sy(t["start_y_mm"]):.1f}" x2="{sx(t["end_x_mm"]):.1f}" y2="{sy(t["end_y_mm"]):.1f}" stroke="#f85149" stroke-width="{w:.1f}" stroke-linecap="round" opacity="0.85"/>')
+            p.append(f'<line x1="{sx(t["start_x_mm"]):.1f}" y1="{sy(t["start_y_mm"]):.1f}" x2="{sx(t["end_x_mm"]):.1f}" y2="{sy(t["end_y_mm"]):.1f}" stroke="#ff786f" stroke-width="{w:.1f}" stroke-linecap="round" opacity="0.85"/>')
         elif t.get("type") == "VIA":
-            p.append(f'<circle cx="{sx(t["center_x_mm"]):.1f}" cy="{sy(t["center_y_mm"]):.1f}" r="{max(float(t.get("via_diameter_mm") or 0.6)*scale/2,1.5):.1f}" fill="none" stroke="#8b949e" stroke-width="1"/>')
+            p.append(f'<circle cx="{sx(t["center_x_mm"]):.1f}" cy="{sy(t["center_y_mm"]):.1f}" r="{max(float(t.get("via_diameter_mm") or 0.6)*scale/2,1.5):.1f}" fill="none" stroke="#96a4b8" stroke-width="1"/>')
     # 焊盘
     for pad in pcb.get("pads", []) or []:
         if pad.get("center_x_mm") is None:
@@ -153,25 +163,25 @@ def _pcb_svg(ir: dict | None, bounds, *, highlight: set[str], ghost: dict | None
         cx, cy = sx(pad["center_x_mm"]), sy(pad["center_y_mm"])
         w = max(float(pad.get("width_mm") or 1) * scale, 2)
         h = max(float(pad.get("height_mm") or 1) * scale, 2)
-        p.append(f'<rect x="{cx-w/2:.1f}" y="{cy-h/2:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#f85149" opacity="0.9"/>')
+        p.append(f'<rect x="{cx-w/2:.1f}" y="{cy-h/2:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#ff786f" opacity="0.9"/>')
     # 幽灵（基线原始位置）+ 位移箭头
     if ghost:
         gx, gy = sx(ghost["from"][0]), sy(ghost["from"][1])
         tx, ty = sx(ghost["to"][0]), sy(ghost["to"][1])
-        p.append(f'<rect x="{gx-12:.1f}" y="{gy-9:.1f}" width="24" height="18" fill="none" stroke="#d29922" stroke-width="1.2" stroke-dasharray="4 3"/>')
-        p.append(f'<line x1="{gx:.1f}" y1="{gy:.1f}" x2="{tx:.1f}" y2="{ty:.1f}" stroke="#f85149" stroke-width="1.6" marker-end="url(#arr)"/>')
-        p.append(f'<text x="{(gx+tx)/2:.1f}" y="{(gy+ty)/2-6:.1f}" font-size="10" fill="#f85149" text-anchor="middle">{ghost["mm"]:.3f}mm</text>')
+        p.append(f'<rect x="{gx-12:.1f}" y="{gy-9:.1f}" width="24" height="18" fill="none" stroke="#f5b041" stroke-width="1.2" stroke-dasharray="4 3"/>')
+        p.append(f'<line x1="{gx:.1f}" y1="{gy:.1f}" x2="{tx:.1f}" y2="{ty:.1f}" stroke="#ff786f" stroke-width="1.6" marker-end="url(#arr)"/>')
+        p.append(f'<text x="{(gx+tx)/2:.1f}" y="{(gy+ty)/2-6:.1f}" font-size="10" fill="#ff786f" text-anchor="middle">{ghost["mm"]:.3f}mm</text>')
     # 器件锚点 + 位号
     for c in pcb.get("components", []) or []:
         if c.get("x_mm") is None:
             continue
         cx, cy = sx(c["x_mm"]), sy(c["y_mm"])
         hl = str(c.get("id")) in highlight
-        color = "#f85149" if hl else "#58a6ff"
+        color = "#ff786f" if hl else "#79b8ff"
         p.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{4.5 if hl else 3}" fill="{color}"/>')
         if c.get("designator"):
-            p.append(f'<text x="{cx+5:.1f}" y="{cy-5:.1f}" font-size="10" fill="#e6edf3" font-family="monospace">{_e(c["designator"])}</text>')
-    p.append('<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#f85149"/></marker></defs>')
+            p.append(f'<text x="{cx+5:.1f}" y="{cy-5:.1f}" font-size="10" fill="#edf2f7" font-family="monospace">{_e(c["designator"])}</text>')
+    p.append('<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#ff786f"/></marker></defs>')
     p.append("</svg>")
     return "".join(p)
 
@@ -203,33 +213,52 @@ def _result_card(r: dict) -> str:
 
 
 _CSS = """
-:root{color-scheme:dark}
+:root{
+  color-scheme:dark;
+  --bg-canvas:#0b0e13;--bg-base:#10141a;--bg-panel:#151a22;--bg-raised:#1b212c;
+  --border:#273040;--border-strong:#374357;--tx-0:#edf2f7;--tx-1:#b4c0d0;--tx-2:#96a4b8;
+  --teal:#2dd4bf;--red:#ff786f;--amber:#f5b041;--violet:#b69cff;--blue:#79b8ff;
+  --sans:"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code","JetBrains Mono",ui-monospace,Consolas,monospace;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#0d1117;color:#e6edf3;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:28px 22px 60px}
-h1{font-size:22px;margin:0 0 4px}
-h2{font-size:16px;margin:30px 0 12px;border-bottom:1px solid #21262d;padding-bottom:6px}
-.sub{color:#8b949e;font-size:13px}
-.badge{display:inline-block;border:1px solid;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:600}
-.cards{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
-.stat{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:12px 18px;min-width:90px}
-.stat .n{font-size:24px;font-weight:700;font-family:monospace}
-.stat .l{color:#8b949e;font-size:12px}
-table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px}
-th,td{border:1px solid #21262d;padding:6px 10px;text-align:left;vertical-align:top}
-th{background:#161b22;color:#8b949e}
-td.mono,.mono{font-family:Consolas,monospace}
-.card{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:14px 16px;margin:12px 0}
+body{margin:0;background:var(--bg-base);color:var(--tx-0);font:13.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:26px 20px 56px}
+.report-head{background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:18px 20px;margin-bottom:18px}
+.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.brand-ic{width:24px;height:24px;color:var(--teal);flex:none}
+h1{font-size:21px;margin:0;font-weight:650;letter-spacing:.1px}
+h2{font-size:15.5px;margin:28px 0 10px;border-bottom:1px solid var(--border);padding-bottom:6px;color:var(--tx-0)}
+.sub{color:var(--tx-2);font-size:12.5px}
+.badge{display:inline-block;border:1px solid;border-radius:999px;padding:1.5px 10px;font-size:12px;font-weight:650;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cards{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stat{background:var(--bg-panel);border:1px solid var(--border);border-radius:6px;padding:12px 16px;min-width:92px}
+.stat .n{font-size:24px;font-weight:700;font-family:var(--mono);font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .l{color:var(--tx-2);font-size:12px;margin-top:2px}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:6px;background:var(--bg-panel);margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin:0}
+th,td{border-bottom:1px solid var(--border);border-right:1px solid #1e2532;padding:7px 10px;text-align:left;vertical-align:top}
+th:last-child,td:last-child{border-right:none}
+tr:last-child td{border-bottom:none}
+th{background:var(--bg-raised);color:var(--tx-1);font-weight:650}
+td.mono,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.card{background:var(--bg-panel);border:1px solid var(--border);border-radius:6px;padding:13px 16px;margin:10px 0}
 .card-head{margin-bottom:6px}
-.reason{color:#f0883e;font-family:monospace;font-size:13px;margin-bottom:8px}
-.loc{color:#8b949e;font-size:12px;font-family:monospace;margin-top:6px}
-.ev{margin:6px 0;padding-left:18px;font-family:monospace;font-size:12px;color:#58a6ff}
-.sugg{margin-top:8px;color:#2dd4bf;font-size:13px}
-.svg-row{display:flex;gap:16px;flex-wrap:wrap}
-.svg-panel{flex:1;min-width:320px}
-.svg-panel h3{font-size:13px;color:#8b949e;margin:0 0 6px}
-.note{color:#8b949e;font-size:12px;background:#161b22;border:1px solid #21262d;border-radius:6px;padding:10px 12px;margin-top:12px}
-footer{margin-top:40px;color:#8b949e;font-size:12px;border-top:1px solid #21262d;padding-top:16px}
+.reason{color:var(--amber);font-family:var(--mono);font-size:12.5px;margin-bottom:8px}
+.loc{color:var(--tx-2);font-size:12px;font-family:var(--mono);margin-top:6px}
+.ev{margin:6px 0;padding-left:18px;font-family:var(--mono);font-size:12px;color:var(--blue)}
+.sugg{margin-top:8px;color:var(--teal);font-size:12.5px}
+.svg-row{display:flex;gap:14px;flex-wrap:wrap}
+.svg-panel{flex:1;min-width:300px;background:var(--bg-panel);border:1px solid var(--border);border-radius:6px;padding:10px}
+.svg-panel h3{font-size:12.5px;color:var(--tx-1);margin:0 0 8px}
+.note{color:var(--tx-2);font-size:12px;background:var(--bg-panel);border:1px solid var(--border);border-left:3px solid var(--border-strong);border-radius:0 6px 6px 0;padding:9px 12px;margin-top:10px}
+footer{margin-top:34px;color:var(--tx-2);font-size:12px;border-top:1px solid var(--border);padding-top:14px}
+@media print{
+  :root{color-scheme:light;--bg-base:#ffffff;--bg-panel:#ffffff;--bg-raised:#f4f7fa;--border:#cbd5e1;--border-strong:#94a3b8;--tx-0:#0f172a;--tx-1:#334155;--tx-2:#475569;--teal:#0f766e;--red:#b91c1c;--amber:#92400e;--blue:#0369a1}
+  body{background:#fff;color:#0f172a}
+  .report-head,.card,.stat,.table-wrap,.svg-panel,.note{break-inside:avoid}
+  th,td{border-color:#cbd5e1}
+}
 """
 
 
@@ -250,8 +279,14 @@ def render_design_test_html(
     results = r.get("results", [])
 
     stats = "".join(
-        f'<div class="stat"><div class="n" style="color:{_STATUS_META.get(k,("","#8b949e"))[1]}">{counts.get(key,0)}</div><div class="l">{_e(k)}</div></div>'
-        for k, key in (("通过", "pass"), ("失败", "fail"), ("未知", "inconclusive"), ("错误", "error"), ("跳过", "skip"))
+        f'<div class="stat"><div class="n" style="color:{_STATUS_META.get(meta_key, ("", "#96a4b8"))[1]}">{counts.get(key,0)}</div><div class="l">{_e(label)}</div></div>'
+        for label, key, meta_key in (
+            ("通过", "pass", "PASS"),
+            ("失败", "fail", "FAIL"),
+            ("未知", "inconclusive", "INCONCLUSIVE"),
+            ("错误", "error", "ERROR"),
+            ("跳过", "skip", "SKIP"),
+        )
     )
 
     rows = "".join(
@@ -260,7 +295,7 @@ def render_design_test_html(
         f'<td>{_badge(t.get("status",""))}</td><td class="mono">{_e(t.get("reason",""))}{(" · " + _reason_zh(t.get("reason",""))) if _reason_zh(t.get("reason","")) else ""}</td></tr>'
         for t in results
     )
-    results_table = f'<table><tr><th>ID</th><th>名称</th><th>断言</th><th>目标</th><th>状态</th><th>原因</th></tr>{rows}</table>'
+    results_table = f'<div class="table-wrap"><table><tr><th>ID</th><th>名称</th><th>断言</th><th>目标</th><th>状态</th><th>原因</th></tr>{rows}</table></div>'
 
     detail_cards = "".join(_result_card(t) for t in results if t.get("status") in ("FAIL", "INCONCLUSIVE", "ERROR"))
 
@@ -299,9 +334,11 @@ def render_design_test_html(
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{_e(title)}</title><style>{_CSS}</style></head>
 <body><div class="wrap">
-<h1>{_e(title)}</h1>
+<div class="report-head">
+<div class="brand-row">{_BRAND_SVG}<h1>{_e(title)}</h1></div>
 <div class="sub">工程：{_e(project)} · 生成：{_e(generated)} · 工具 v{_e(__version__)} · 覆盖 {_e(r.get('coverage_status','—'))}</div>
-<div style="margin:14px 0">总体判定：{_badge(overall)} <span class="sub">退出码 {_e(r.get('exit_code','—'))}</span></div>
+<div style="margin-top:12px">总体判定：{_badge(overall)} <span class="sub">退出码 {_e(r.get('exit_code','—'))}</span></div>
+</div>
 <div class="cards">{stats}</div>
 {_baseline_binding_html(spec, r)}
 <h2>设计测试结果</h2>
@@ -341,13 +378,13 @@ def render_inspection_html(
 
     stats = "".join(
         f'<div class="stat"><div class="n" style="color:{color}">{summary.get(key, 0)}</div><div class="l">{label}</div></div>'
-        for label, key, color in (("错误", "error", "#f85149"), ("警告", "warning", "#d2a8ff"),
-                                  ("提示", "info", "#8b949e"), ("问题总数", "total_findings", "#e6edf3"))
+        for label, key, color in (("错误", "error", "#ff786f"), ("警告", "warning", "#f5b041"),
+                                  ("提示", "info", "#79b8ff"), ("问题总数", "total_findings", "#edf2f7"))
     )
 
     rules = coverage.get("rules", {})
-    _RSTAT = {"executed": ("已执行", "#8b949e"), "disabled": ("禁用", "#f0883e"),
-              "na": ("不适用", "#8b949e"), "skipped": ("跳过", "#8b949e")}
+    _RSTAT = {"executed": ("已执行", "#2dd4bf"), "disabled": ("禁用", "#f5b041"),
+              "na": ("不适用", "#96a4b8"), "skipped": ("跳过", "#96a4b8")}
     rule_rows = "".join(
         f'<tr><td class="mono">{_e(v.get("rule_id") or k)}</td><td>{_e(k)}</td>'
         f'<td><span class="badge" style="color:{_RSTAT.get(v.get("status"), (v.get("status"), "#8b949e"))[1]};'
@@ -378,12 +415,14 @@ def render_inspection_html(
 .muted{{color:#8b949e}}
 </style></head>
 <body><div class="wrap">
-<h1>{_e(title)}</h1>
+<div class="report-head">
+<div class="brand-row">{_BRAND_SVG}<h1>{_e(title)}</h1></div>
 <div class="sub">工程：{_e(project)} · 生成：{_e(generated)} · 工具 v{_e(__version__)} · 覆盖 {_e(cov_status)}</div>
-<div style="margin:14px 0">体检结论：{concl_badge} <span class="sub">error=0 判 PASS；结论来自真实 findings，非规则执行数</span></div>
+<div style="margin-top:12px">体检结论：{concl_badge} <span class="sub">error=0 判 PASS；结论来自真实 findings，非规则执行数</span></div>
+</div>
 <div class="cards">{stats}</div>
 <h2>问题明细（与同配置 CLI 一致）</h2>
-{_findings_table(findings, "当前工程无体检问题（error/warning/info 均为 0）")}
+<div class="table-wrap">{_findings_table(findings, "当前工程无体检问题（error/warning/info 均为 0）")}</div>
 <h2>解析覆盖与规则执行状态</h2>
 <div class="cards">
 <div class="stat"><div class="n">{_e(cov_status)}</div><div class="l">覆盖状态</div></div>
@@ -391,7 +430,7 @@ def render_inspection_html(
 <div class="stat"><div class="n">{executed}/{len(rules)}</div><div class="l">规则执行</div></div>
 </div>
 <p class="note">规则状态反映实际执行情况（禁用/不适用项不计为通过），体检结论以上方问题明细为准。</p>
-<table><tr><th>规则</th><th>名称</th><th>执行状态</th></tr>{rule_rows}</table>
+<div class="table-wrap"><table><tr><th>规则</th><th>名称</th><th>执行状态</th></tr>{rule_rows}</table></div>
 {svg_html}
 <h2>设计测试</h2>
 <div class="card"><div class="card-head"><span class="badge" style="color:#8b949e;border-color:#8b949e">未运行 · NOT RUN</span></div>

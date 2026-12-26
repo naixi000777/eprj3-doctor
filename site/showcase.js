@@ -99,6 +99,19 @@ function clearFocus() {
   draw();
 }
 
+function setStageVerdict(text, cls = 'info') {
+  const el = $('stage-verdict');
+  if (!el) return;
+  if (!text) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  el.className = `badge ${cls}`;
+  const icon = cls === 'ok' ? 'i-check' : cls === 'fail' ? 'i-x' : cls === 'warn' ? 'i-warn' : 'i-info';
+  el.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#${icon}"/></svg><span>${esc(text)}</span>`;
+}
+
 function focusByDesignatorOrNet(des, netName, sc) {
   state.opts.selectionIds.clear();
   state.opts.netName = null;
@@ -141,7 +154,7 @@ function buildOverlayForDiff(beforeSc, afterSc) {
     const dy = (ac.y_mm ?? 0) - (bc.y_mm ?? 0);
     if (Math.hypot(dx, dy) > 0.01) {
       ghosts.push({ bbox: bcBbox, label: bc.designator });
-      arrows.push({ from: [bc.x_mm, bc.y_mm], to: [ac.x_mm, ac.y_mm], color: '#ef4444' });
+      arrows.push({ from: [bc.x_mm, bc.y_mm], to: [ac.x_mm, ac.y_mm], color: '#ff786f' });
     }
   }
   return { ghosts, arrows };
@@ -149,13 +162,20 @@ function buildOverlayForDiff(beforeSc, afterSc) {
 
 function badgeCls(status) {
   const s = String(status || '').toUpperCase();
-  if (s === 'PASS' || s === 'OK') return 'ok';
+  if (s === 'PASS' || s === 'OK' || s === 'VERIFIED') return 'ok';
   if (s === 'FAIL' || s === 'ERROR') return 'fail';
-  if (s === 'WARNING' || s === 'INCONCLUSIVE') return 'warn';
+  if (s === 'INCONCLUSIVE') return 'violet';
+  if (s === 'WARNING' || s === 'PASS_WITH_REMAINING') return 'warn';
   return 'info';
 }
 
-function renderCase1(d) {
+function badgeHtml(status, label) {
+  const cls = badgeCls(status);
+  const icon = cls === 'ok' ? 'i-check' : cls === 'fail' ? 'i-x' : cls === 'warn' ? 'i-warn' : 'i-info';
+  return `<span class="badge ${cls}"><svg class="ic" aria-hidden="true"><use href="#${icon}"/></svg><span>${esc(label ?? status)}</span></span>`;
+}
+
+function renderCase1(d, opts = {}) {
   $('stage-section').hidden = false;
   $('archive-section').hidden = true;
   $('case-title').textContent = d.title;
@@ -163,13 +183,27 @@ function renderCase1(d) {
   $('source-note').textContent = d.source_note;
   $('items-title').textContent = '声明式断言结果（点击定位）';
 
+  if (opts.autoDamaged) {
+    const damagedIdx = d.stages.findIndex(s => s.id === 'damaged');
+    state.stageIdx = damagedIdx >= 0 ? damagedIdx : 0;
+    $('chk-overlay').checked = true;
+  }
+
   const stage = d.stages[state.stageIdx] || d.stages[0];
   state.beforeScene = buildScene(d.before_ir, null);
   state.afterScene = buildScene(stage.after_ir, null);
   syncLayers(state.afterScene);
   state.opts.overlays = buildOverlayForDiff(state.beforeScene, state.afterScene);
+
+  // 首屏展示破坏改版时保持全板视野并高亮 J1，让基线虚线框与红箭头立即可见
+  if (opts.autoDamaged && stage.id === 'damaged') {
+    const j1 = (state.afterScene.comps || []).find(c => c.designator === 'J1');
+    if (j1) state.opts.selectionIds.add('c:' + j1.id);
+  }
   fitToScene(state.afterScene);
 
+  const stageOk = stage.report.overall_status === 'PASS';
+  setStageVerdict(stage.badge, stageOk ? 'ok' : 'fail');
   $('stage-banner').textContent = `${stage.label} — ${stage.description}`;
 
   const sBox = $('stage-list');
@@ -179,7 +213,7 @@ function renderCase1(d) {
     btn.type = 'button';
     btn.className = `stage-btn${idx === state.stageIdx ? ' active' : ''}`;
     const ok = st.report.overall_status === 'PASS';
-    btn.innerHTML = `<span>${esc(st.label)}</span><span class="badge ${ok ? 'ok' : 'fail'}">${esc(st.badge)}</span>`;
+    btn.innerHTML = `<span>${esc(st.label)}</span>${badgeHtml(ok ? 'PASS' : 'FAIL', st.badge)}`;
     btn.addEventListener('click', () => {
       state.stageIdx = idx;
       clearFocus();
@@ -190,20 +224,22 @@ function renderCase1(d) {
 
   const c = stage.report.counts;
   $('metrics-box').innerHTML = `
-    <div class="metric ${c.pass === c.total ? 'ok' : ''}"><div class="val">${c.pass}/${c.total}</div><div class="lbl">PASS</div></div>
-    <div class="metric ${c.fail > 0 ? 'fail' : ''}"><div class="val">${c.fail}</div><div class="lbl">FAIL</div></div>
-    <div class="metric"><div class="val">${stage.report.exit_code}</div><div class="lbl">EXIT CODE</div></div>
+    <div class="metric ${c.pass === c.total ? 'ok' : ''}"><div class="val">${c.pass}/${c.total}</div><div class="lbl">通过</div></div>
+    <div class="metric ${c.fail > 0 ? 'fail' : ''}"><div class="val">${c.fail}</div><div class="lbl">失败</div></div>
+    <div class="metric"><div class="val">${stage.report.exit_code}</div><div class="lbl">退出码</div></div>
   `;
 
   const list = $('items-list');
   list.innerHTML = '';
-  stage.report.results.forEach((item, idx) => {
-    const card = document.createElement('div');
-    card.className = `item-card ${item.status}`;
+  stage.report.results.forEach(item => {
+    const card = document.createElement('button');
+    card.type = 'button';
     const des = item.target?.designator || item.location?.designator || '';
     const net = item.target?.net || item.location?.net_name || '';
+    const autoSelected = opts.autoDamaged && stage.id === 'damaged' && (item.id === 'I01-J1-ANCHOR' || des === 'J1');
+    card.className = `item-card ${item.status}${autoSelected ? ' selected' : ''}`;
     card.innerHTML = `
-      <div class="item-head"><span class="badge ${badgeCls(item.status)}">${esc(item.status)}</span><span class="item-id">${esc(item.id)}</span><span class="item-meta">${esc(des || net)}</span></div>
+      <div class="item-head">${badgeHtml(item.status)}<span class="item-id">${esc(item.id)}</span><span class="item-meta">${esc(des || net)}</span></div>
       <div class="item-msg">${esc(item.name || item.assert)}</div>
       <div class="item-meta">${esc(item.reason || item.message || '')}</div>
     `;
@@ -231,6 +267,8 @@ function renderCase2(d) {
   state.opts.overlays = {};
   fitToScene(state.afterScene);
 
+  const hasErr = stage.findings.length > 0;
+  setStageVerdict(stage.badge, hasErr ? 'fail' : 'ok');
   $('stage-banner').textContent = `${stage.label} — ${stage.description}`;
 
   const sBox = $('stage-list');
@@ -239,8 +277,8 @@ function renderCase2(d) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `stage-btn${idx === state.stageIdx ? ' active' : ''}`;
-    const hasErr = st.findings.length > 0;
-    btn.innerHTML = `<span>${esc(st.label)}</span><span class="badge ${hasErr ? 'fail' : 'ok'}">${esc(st.badge)}</span>`;
+    const err = st.findings.length > 0;
+    btn.innerHTML = `<span>${esc(st.label)}</span>${badgeHtml(err ? 'FAIL' : 'PASS', st.badge)}`;
     btn.addEventListener('click', () => {
       state.stageIdx = idx;
       clearFocus();
@@ -250,9 +288,9 @@ function renderCase2(d) {
   });
 
   $('metrics-box').innerHTML = `
-    <div class="metric ${stage.findings.length ? 'fail' : 'ok'}"><div class="val">${stage.findings.length}</div><div class="lbl">ERROR</div></div>
-    <div class="metric ok"><div class="val">${stage.e008_summary.objects_checked}</div><div class="lbl">E008 建模网</div></div>
-    <div class="metric warn"><div class="val">${stage.e008_summary.indeterminate_count}</div><div class="lbl">POUR 披露</div></div>
+    <div class="metric ${stage.findings.length ? 'fail' : 'ok'}"><div class="val">${stage.findings.length}</div><div class="lbl">错误</div></div>
+    <div class="metric ok"><div class="val">${stage.e008_summary.objects_checked}</div><div class="lbl">建模网</div></div>
+    <div class="metric warn"><div class="val">${stage.e008_summary.indeterminate_count}</div><div class="lbl">未建模</div></div>
   `;
 
   const list = $('items-list');
@@ -260,17 +298,18 @@ function renderCase2(d) {
   if (!stage.findings.length) {
     const okCard = document.createElement('div');
     okCard.className = 'item-card PASS';
-    okCard.innerHTML = `<div class="item-head"><span class="badge ok">PASS</span><span class="item-id">E007/E008</span></div><div class="item-msg">所有可完整建模的 6 个已布线网络均单分量连通。</div>`;
+    okCard.innerHTML = `<div class="item-head">${badgeHtml('PASS')}<span class="item-id">E007/E008</span></div><div class="item-msg">所有可完整建模的 6 个已布线网络均单分量连通。</div>`;
     list.appendChild(okCard);
   }
   stage.findings.forEach(f => {
-    const card = document.createElement('div');
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'item-card FAIL';
     const net = f.location?.net_name || f.extra?.net_name || '';
     const comps = f.extra?.components || [];
     const compDesc = comps.map((c, i) => `分量${i + 1}: ${(c.pads || []).map(p => `${p.designator}:${p.pad_num}`).join(', ') || '孤立铜'}`).join(' | ');
     card.innerHTML = `
-      <div class="item-head"><span class="badge fail">${esc(f.rule_id)}</span><span class="item-id">${esc(net)}</span></div>
+      <div class="item-head">${badgeHtml('FAIL', f.rule_id)}<span class="item-id">${esc(net)}</span></div>
       <div class="item-msg">${esc(f.message)}</div>
       <div class="item-meta">${esc(compDesc)}</div>
     `;
@@ -283,10 +322,10 @@ function renderCase2(d) {
   });
   (stage.e008_summary.indeterminate_objects || []).forEach(ind => {
     const card = document.createElement('div');
-    card.className = 'item-card INCONCLUSIVE';
+    card.className = 'item-card warning';
     card.innerHTML = `
-      <div class="item-head"><span class="badge warn">${esc(ind.object_type)}</span><span class="item-id">${esc(ind.net_name)}</span></div>
-      <div class="item-msg">未建模铜皮，保守披露不猜结论</div>
+      <div class="item-head">${badgeHtml('warning', ind.object_type)}<span class="item-id">${esc(ind.net_name)}</span></div>
+      <div class="item-msg">未建模铜皮，保守标注不输出推测结论</div>
     `;
     list.appendChild(card);
   });
@@ -305,7 +344,7 @@ function renderCase3(d) {
   $('case-title').textContent = d.title;
   $('case-subtitle').textContent = d.subtitle;
   $('source-note').textContent = d.source_note;
-  $('items-title').textContent = 'E008 已建模网络（绿色为新解锁旋转焊盘网）';
+  $('items-title').textContent = 'E008 已建模网络（青绿为新解锁旋转焊盘网）';
 
   state.beforeScene = buildScene(d.before_ir, null);
   state.afterScene = state.beforeScene;
@@ -314,11 +353,12 @@ function renderCase3(d) {
   fitToScene(state.afterScene);
 
   const e = d.e008;
+  setStageVerdict(`${e.evaluated_count} 网建模`, 'ok');
   $('stage-banner').textContent = `ESP32 天气站原板 · ${e.evaluated_count} 网完整建图（含 ${e.unlocked_rotated_nets.length} 个旋转焊盘新解锁网）· ${e.indeterminate_count} 个对象保守披露`;
 
   $('metrics-box').innerHTML = `
     <div class="metric ok"><div class="val">${e.evaluated_count}</div><div class="lbl">建模网络</div></div>
-    <div class="metric warn"><div class="val">${e.indeterminate_count}</div><div class="lbl">保守披露</div></div>
+    <div class="metric warn"><div class="val">${e.indeterminate_count}</div><div class="lbl">未建模</div></div>
     <div class="metric ok"><div class="val">${e.oracle_replay.oracle_match}</div><div class="lbl">回放命中</div></div>
   `;
 
@@ -345,15 +385,82 @@ function renderCase3(d) {
   const indHeader = document.createElement('div');
   indHeader.className = 'item-meta';
   indHeader.style.marginTop = '8px';
-  indHeader.textContent = `保守披露不可判定对象（${e.indeterminate_count}）：`;
+  indHeader.textContent = `保守标注不可判定对象（${e.indeterminate_count}）：`;
   list.appendChild(indHeader);
 
   e.indeterminate_objects.forEach(ind => {
     const card = document.createElement('div');
-    card.className = 'item-card INCONCLUSIVE';
-    card.innerHTML = `<div class="item-head"><span class="badge warn">${esc(ind.object_type)}</span><span class="item-id">${esc(ind.net_name)}</span></div><div class="item-meta">${esc(ind.reason)}</div>`;
+    card.className = 'item-card warning';
+    card.innerHTML = `<div class="item-head">${badgeHtml('warning', ind.object_type)}<span class="item-id">${esc(ind.net_name)}</span></div><div class="item-meta">${esc(ind.reason)}</div>`;
     list.appendChild(card);
   });
+}
+
+function renderResultsBlock(obj, heading = '声明式测试 / 回归报告') {
+  const c = obj.counts || {};
+  const header = `<div class="local-summary"><b>${esc(heading)}</b>${badgeHtml(obj.overall_status || 'DONE')}<span>共 ${obj.results.length} 条（通过 ${c.pass ?? '-'} / 失败 ${c.fail ?? '-'}）</span></div>`;
+  const cards = obj.results.map(r => {
+    const targetText = typeof r.target === 'string' ? r.target : (r.target?.designator || r.target?.net || r.assert || r.assertion || '');
+    const reasonText = r.reason ? `<div class="item-meta">${esc(r.reason)}</div>` : '';
+    return `<div class="item-card ${esc(r.status)}"><div class="item-head">${badgeHtml(r.status)}<span class="item-id">${esc(r.id)}</span><span class="item-meta">${esc(targetText)}</span></div><div class="item-msg">${esc(r.name || r.message || r.reason || '')}</div>${reasonText}</div>`;
+  }).join('');
+  return header + cards;
+}
+
+function renderCheckBlock(obj, heading = '离线体检报告') {
+  const s = obj.summary || {};
+  const header = `<div class="local-summary"><b>${esc(heading)}</b>${badgeHtml(s.passed ? 'PASS' : 'FAIL')}<span>共 ${obj.findings.length} 条（错误 ${s.error ?? 0} / 警告 ${s.warning ?? 0}）</span></div>`;
+  const cards = obj.findings.length
+    ? obj.findings.map(f => `<div class="item-card ${esc(f.severity)}"><div class="item-head">${badgeHtml(f.severity, f.rule_id)}<span class="item-meta">${esc(f.location?.designator || f.location?.net_name || '')}</span></div><div class="item-msg">${esc(f.message)}</div></div>`).join('')
+    : '<div class="item-card PASS"><div class="item-msg">0 finding，当前规则范围内未发现问题。</div></div>';
+  return header + cards;
+}
+
+function renderLocalReportObject(obj, labelText = '') {
+  const errBox = $('local-error');
+  const resBox = $('local-result');
+  errBox.hidden = true;
+  resBox.hidden = true;
+  resBox.innerHTML = '';
+
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+    throw new Error('根节点必须是 JSON 对象');
+  }
+
+  const labelPrefix = labelText ? `<div class="local-sec-title">${esc(labelText)}</div>` : '';
+  const parts = [];
+
+  if (obj.schema_version === 'eprj3-doctor.ext-bridge/v1') {
+    const vf = obj.verified_fix?.verdict ? ` · Verified Fix: ${obj.verified_fix.verdict}` : '';
+    parts.push(`<div class="local-summary"><b>本地引擎直连桥快照</b>${badgeHtml(obj.design_test_report?.overall_status || 'INFO', `v${obj.tool_version || '1.1.0'}`)}<span>工程：${esc(obj.project_name || '—')}${esc(vf)}</span></div>`);
+    if (obj.design_test_report && Array.isArray(obj.design_test_report.results)) {
+      parts.push(renderResultsBlock(obj.design_test_report, '声明式测试 / 回归报告'));
+    }
+    if (obj.check_report && Array.isArray(obj.check_report.findings)) {
+      parts.push(renderCheckBlock(obj.check_report, '离线体检报告'));
+    }
+    if (parts.length === 1) {
+      throw new Error('ext-bridge/v1 载荷中未包含 design_test_report 或 check_report');
+    }
+  } else if (Array.isArray(obj.results)) {
+    parts.push(renderResultsBlock(obj));
+  } else if (Array.isArray(obj.findings) && obj.summary) {
+    parts.push(renderCheckBlock(obj));
+  } else if (typeof obj.verdict === 'string') {
+    parts.push(`<div class="local-summary"><b>Verified Fix 验收报告</b>${badgeHtml(obj.verdict)}<span>原因：${esc(obj.verdict_reason || '—')}</span></div>`);
+    const newArr = Array.isArray(obj.new) ? obj.new : [];
+    const remArr = Array.isArray(obj.remaining) ? obj.remaining : [];
+    const resArr = Array.isArray(obj.resolved) ? obj.resolved : [];
+    parts.push(`<div class="item-card ${obj.verdict === 'PASS' ? 'PASS' : obj.verdict === 'FAIL' ? 'FAIL' : 'warning'}"><div class="item-msg">新增风险 ${newArr.length} 条 · 已消除 ${resArr.length} 条 · 遗留 ${remArr.length} 条 · 删除对象 ${(obj.deleted_objects || []).length} 项 · 非预期变化 ${(obj.unexpected_changes || []).length} 条</div></div>`);
+    newArr.forEach(f => {
+      parts.push(`<div class="item-card FAIL"><div class="item-head">${badgeHtml('FAIL', f.rule_id || 'NEW')}<span class="item-meta">${esc(f.location?.designator || f.location?.net_name || '')}</span></div><div class="item-msg">${esc(f.message || '')}</div></div>`);
+    });
+  } else {
+    throw new Error('未识别格式：需要包含 results（test/regression）、findings + summary（check）、verdict（verify-fix）或 ext-bridge/v1 载荷');
+  }
+
+  resBox.innerHTML = labelPrefix + parts.join('');
+  resBox.hidden = false;
 }
 
 function renderLocalReportFile(file) {
@@ -361,29 +468,11 @@ function renderLocalReportFile(file) {
   const resBox = $('local-result');
   errBox.hidden = true;
   resBox.hidden = true;
-  resBox.innerHTML = '';
   const reader = new FileReader();
   reader.onload = () => {
     try {
       const obj = JSON.parse(String(reader.result || ''));
-      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-        throw new Error('根节点必须是 JSON 对象');
-      }
-      if (Array.isArray(obj.results)) {
-        const c = obj.counts || {};
-        resBox.innerHTML = `<div class="panel"><b>声明式测试 / 回归报告</b> · <span class="badge ${badgeCls(obj.overall_status)}">${esc(obj.overall_status || 'DONE')}</span> · 共 ${obj.results.length} 条（PASS ${c.pass ?? '-'} / FAIL ${c.fail ?? '-'}）</div>`
-          + obj.results.map(r => `<div class="item-card ${esc(r.status)}"><div class="item-head"><span class="badge ${badgeCls(r.status)}">${esc(r.status)}</span><span class="item-id">${esc(r.id)}</span><span class="item-meta">${esc(r.assert || '')}</span></div><div class="item-msg">${esc(r.name || r.message || r.reason || '')}</div></div>`).join('');
-        resBox.hidden = false;
-      } else if (Array.isArray(obj.findings) && obj.summary) {
-        const s = obj.summary;
-        resBox.innerHTML = `<div class="panel"><b>离线体检报告</b> · <span class="badge ${s.passed ? 'ok' : 'fail'}">${s.passed ? 'PASS' : 'FAIL'}</span> · 共 ${obj.findings.length} 条（error ${s.error ?? 0} / warning ${s.warning ?? 0}）</div>`
-          + (obj.findings.length
-            ? obj.findings.map(f => `<div class="item-card ${esc(f.severity)}"><div class="item-head"><span class="badge ${badgeCls(f.severity)}">${esc(f.rule_id)}</span><span class="item-meta">${esc(f.location?.designator || f.location?.net_name || '')}</span></div><div class="item-msg">${esc(f.message)}</div></div>`).join('')
-            : '<div class="item-card PASS"><div class="item-msg">0 finding，当前规则范围内未发现问题。</div></div>');
-        resBox.hidden = false;
-      } else {
-        throw new Error('未识别格式：需要包含 results（test/regression）或 findings + summary（check）');
-      }
+      renderLocalReportObject(obj, `当前文件：${file.name}`);
     } catch (e) {
       errBox.textContent = `解析失败：${e instanceof Error ? e.message : String(e)}`;
       errBox.hidden = false;
@@ -402,21 +491,26 @@ async function switchCase(caseKey) {
   $('local-viewer').hidden = !isLocal;
   $('canvas-wrap').hidden = isLocal;
   $('canvas-toolbar').hidden = isLocal;
+  $('metrics-section').hidden = isLocal;
+  $('layers-section').hidden = isLocal;
+
   if (isLocal) {
     $('stage-section').hidden = true;
     $('archive-section').hidden = true;
+    setStageVerdict('', 'info');
     $('case-title').textContent = '本地报告 JSON 查看器';
-    $('case-subtitle').textContent = '无需安装 Python 或命令行，直接拖入你跑出来的 Doctor JSON 报告即可在浏览器中查看结果。';
-    $('metrics-box').innerHTML = '';
-    $('items-list').innerHTML = '<div class="item-meta">请从右侧选择或拖放 JSON 文件。</div>';
+    $('case-subtitle').textContent = '无需安装 Python 或命令行，直接拖入或选择 Doctor JSON 报告即可在浏览器中查看结果。';
+    $('items-title').textContent = '使用说明';
+    $('items-list').innerHTML = '<div class="item-meta">请在主区域选择或拖放 JSON 文件，或点击「加载内置破坏改版示例」立即体验。</div>';
     return;
   }
 
   try {
-    if (caseKey === 'case1') renderCase1(await loadCase('case1', './data/case1-declarative.json'));
+    if (caseKey === 'case1') renderCase1(await loadCase('case1', './data/case1-declarative.json'), { autoDamaged: true });
     else if (caseKey === 'case2') renderCase2(await loadCase('case2', './data/case2-emc-e008.json'));
     else if (caseKey === 'case3') renderCase3(await loadCase('case3', './data/case3-esp32-e008.json'));
   } catch (e) {
+    setStageVerdict('加载失败', 'fail');
     $('stage-banner').textContent = `加载出错：${e.message}`;
   }
 }
@@ -429,10 +523,17 @@ function init() {
     if (!hit) return '';
     if (hit.kind === 'component') {
       const c = hit.obj?.comp || hit.obj;
-      return `${c.designator || '?'}\n${c.footprint_title || ''}\n${c.value || ''}`.trim();
+      const rows = [];
+      if (c.footprint_title) rows.push(`<div class="t-row"><span>封装</span><b>${esc(c.footprint_title)}</b></div>`);
+      if (c.value) rows.push(`<div class="t-row"><span>值</span><b>${esc(c.value)}</b></div>`);
+      return `<div class="t-title">${esc(c.designator || '?')}</div>${rows.join('')}`;
     }
-    if (hit.kind === 'pad') return `焊盘 ${hit.obj.component_designator || ''}:${hit.obj.num ?? '?'}\n网络: ${hit.obj.net_name || '(无)'}`;
-    if (hit.kind === 'track') return `${hit.obj.type} 网络: ${hit.obj.net_name || '(无)'}\n层: ${hit.obj.layer_id}`;
+    if (hit.kind === 'pad') {
+      return `<div class="t-title">焊盘 ${esc(hit.obj.component_designator || '')}:${esc(hit.obj.num ?? '?')}</div><div class="t-row"><span>网络</span><b>${esc(hit.obj.net_name || '(无)')}</b></div>`;
+    }
+    if (hit.kind === 'track') {
+      return `<div class="t-title">${esc(hit.obj.type)}</div><div class="t-row"><span>网络</span><b>${esc(hit.obj.net_name || '(无)')}</b></div><div class="t-row"><span>层</span><b>${esc(hit.obj.layer_id)}</b></div>`;
+    }
     return '';
   };
 
@@ -480,6 +581,17 @@ function init() {
 
   // 本地报告查看器
   $('btn-pick-file').addEventListener('click', () => $('local-file').click());
+  $('btn-load-sample').addEventListener('click', async () => {
+    try {
+      const d = await loadCase('case1', './data/case1-declarative.json');
+      const damaged = d.stages.find(s => s.id === 'damaged') || d.stages[0];
+      renderLocalReportObject(damaged.report, '内置示例：声明式改版回归 · 破坏改版报告');
+    } catch (e) {
+      const errBox = $('local-error');
+      errBox.textContent = `加载示例失败：${e instanceof Error ? e.message : String(e)}`;
+      errBox.hidden = false;
+    }
+  });
   $('local-file').addEventListener('change', e => {
     const f = e.target.files?.[0];
     if (f) renderLocalReportFile(f);
