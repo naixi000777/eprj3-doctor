@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09090b">
 <title>EPRJ3 Doctor Studio — 硬件工程体检与改版验收工作台</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="/home/static/home.css">
@@ -10,10 +11,10 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6a1.5 1.5 0 0 1 1.15.54l1.4 1.66H19.5A1.5 1.5 0 0 1 21 8.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
-    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 4v11.5m0 0l-4.5-4.5M12 15.5l4.5-4.5M4 17.5v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4.3a1.5 1.5 0 0 1 1.15.54l1.3 1.56H19A1.5 1.5 0 0 1 20.5 9.1v8.4A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5V7z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 4.5v11m0 0l-4.2-4.2M12 15.5l4.2-4.2M4.5 17.5v1A2 2 0 0 0 6.5 20.5h11a2 2 0 0 0 2-2v-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M7 4.5L3.5 8 7 11.5M3.5 8h13M17 12.5l3.5 3.5-3.5 3.5M20.5 16h-13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5v14l11.5-7z" fill="currentColor"/></symbol>
   </defs>
 </svg>
 <div id="home">
@@ -22,105 +23,120 @@
       <img class="brand-logo" src="/home/static/logo.svg" alt="EPRJ3 Doctor Studio 图标">
       <div class="brand-text">
         <div class="brand-name">EPRJ3 Doctor Studio</div>
-        <div class="brand-sub">硬件工程体检与改版验收工作台</div>
+        <div class="brand-sub">硬件工程体检与改版验收</div>
       </div>
       <span class="ver-badge mono" id="ver-badge">v—</span>
     </div>
     <div class="top-actions">
       <span class="mode-badge" id="mode-badge" title="当前窗口宿主模式">—</span>
-      <button type="button" class="btn" id="btn-help" aria-haspopup="dialog">帮助</button>
-      <button type="button" class="btn" id="btn-about" aria-haspopup="dialog">关于</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-help" aria-haspopup="dialog">帮助</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-about" aria-haspopup="dialog">关于</button>
     </div>
   </header>
 
   <div id="error-banner" role="alert" hidden><span id="error-text"></span><button type="button" class="btn btn-sm" id="btn-retry-refresh">重试连接</button></div>
 
   <main id="content">
-    <!-- 核心操作 -->
+    <!-- 核心启动区：非对称双栏 -->
     <section class="sec">
-      <h2 class="sec-title">开始工作</h2>
-      <div class="core-grid">
-        <div class="card core-card">
-          <div class="card-head"><svg class="ic card-ic" aria-hidden="true"><use href="#i-folder"/></svg><h3>打开工程</h3></div>
-          <p class="card-desc">选择嘉立创 EDA 专业版 <span class="mono">.eprj3</span> 文件夹工程，原始工程只读。</p>
-          <div class="path-row">
-            <input type="text" id="open-path" class="path-input mono" placeholder="工程文件夹路径（支持中文与空格）" spellcheck="false" aria-label="工程文件夹路径">
-            <button class="btn btn-sm" id="btn-pick-project">浏览…</button>
+      <div class="launch-grid">
+        <div class="card hero-card">
+          <div class="card-head">
+            <svg class="ic card-ic" aria-hidden="true"><use href="#i-folder"/></svg>
+            <h3>打开工程</h3>
+            <span class="head-hint">只读解析 · 本地零上传</span>
           </div>
-          <button class="btn btn-primary btn-block" id="btn-open">打开工程</button>
-        </div>
 
-        <div class="card core-card">
-          <div class="card-head"><svg class="ic card-ic" aria-hidden="true"><use href="#i-drop"/></svg><h3>拖入工程文件夹</h3></div>
-          <p class="card-desc" id="drop-desc">把工程文件夹拖到下方区域，或拖到桌面 EXE 图标上。</p>
           <div id="dropzone" role="button" tabindex="0" aria-label="选择或拖入 .eprj3 工程文件夹" aria-describedby="drop-desc dz-sub">
             <div class="dz-inner">
               <div class="dz-ic" aria-hidden="true"><svg class="ic dz-svg"><use href="#i-drop"/></svg></div>
-              <div class="dz-text">拖放 .eprj3 工程文件夹到这里</div>
+              <div class="dz-text">拖入或点击选择 .eprj3 工程文件夹</div>
               <div class="dz-sub" id="dz-sub">点击此区域也可以选择文件夹</div>
+            </div>
+          </div>
+
+          <p class="card-desc" id="drop-desc">支持中文与空格路径；也可直接把工程文件夹拖到桌面 EXE 图标上启动。</p>
+
+          <div class="path-bar">
+            <input type="text" id="open-path" class="path-input mono" placeholder="工程文件夹路径（支持中文与空格）" spellcheck="false" aria-label="工程文件夹路径">
+            <button type="button" class="btn btn-sm" id="btn-pick-project">浏览…</button>
+            <button type="button" class="btn btn-sm" id="btn-open">打开工程</button>
+          </div>
+
+          <div class="cur-bar">
+            <div class="cur-proj" id="cur-proj">尚未打开工程</div>
+            <div class="cur-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-run" disabled><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>运行并进入工作台</button>
+              <button type="button" class="btn btn-sm" id="btn-enter" disabled>进入工作台</button>
             </div>
           </div>
         </div>
 
-        <div class="card core-card">
-          <div class="card-head"><svg class="ic card-ic" aria-hidden="true"><use href="#i-compare"/></svg><h3>比较两个版本</h3></div>
-          <p class="card-desc">修改前 / 修改后双画布同步对照，语义 Diff 与修复验收。</p>
-          <div class="path-row">
-            <input type="text" id="cmp-before" class="path-input mono" placeholder="修改前工程" spellcheck="false" aria-label="修改前工程文件夹路径">
-            <button class="btn btn-sm" id="btn-pick-before">浏览…</button>
+        <div class="card compare-card">
+          <div class="card-head">
+            <svg class="ic card-ic" aria-hidden="true"><use href="#i-compare"/></svg>
+            <h3>双版本改版对照</h3>
           </div>
-          <div class="path-row">
-            <input type="text" id="cmp-after" class="path-input mono" placeholder="修改后工程" spellcheck="false" aria-label="修改后工程文件夹路径">
-            <button class="btn btn-sm" id="btn-pick-after">浏览…</button>
-          </div>
-          <button class="btn btn-primary btn-block" id="btn-compare">加载双版本对照</button>
-        </div>
+          <p class="card-desc">选择修改前 / 修改后两个工程版本，双画布同步缩放平移，逐条核验语义 Diff 与假修复。</p>
 
-        <div class="card core-card">
-          <div class="card-head"><svg class="ic card-ic" aria-hidden="true"><use href="#i-play"/></svg><h3>运行设计测试</h3></div>
-          <p class="card-desc">对当前工程执行声明式硬件设计测试，确定性判定 PASS/FAIL。</p>
-          <div class="cur-proj" id="cur-proj">尚未打开工程</div>
-          <button class="btn btn-primary btn-block" id="btn-run" disabled>运行并进入工作台</button>
-          <button class="btn btn-block" id="btn-enter" disabled>进入工作台</button>
+          <div class="cmp-group">
+            <label class="field-lbl" for="cmp-before">修改前（基线）</label>
+            <div class="path-row">
+              <input type="text" id="cmp-before" class="path-input mono" placeholder="修改前工程" spellcheck="false" aria-label="修改前工程文件夹路径">
+              <button type="button" class="btn btn-sm" id="btn-pick-before">浏览…</button>
+            </div>
+          </div>
+
+          <div class="cmp-group">
+            <label class="field-lbl" for="cmp-after">修改后（待验）</label>
+            <div class="path-row">
+              <input type="text" id="cmp-after" class="path-input mono" placeholder="修改后工程" spellcheck="false" aria-label="修改后工程文件夹路径">
+              <button type="button" class="btn btn-sm" id="btn-pick-after">浏览…</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" id="btn-compare">加载双版本对照</button>
+
+          <div class="compare-foot">
+            核心离线包含 13 项规则（10 默认 + 3 可选）、18 种声明式断言与单文件 HTML 报告，无需 Python 或大模型密钥。
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 首次体验案例 -->
+    <!-- 内置真实案例架 -->
     <section class="sec">
-      <h2 class="sec-title">首次体验 · 三个真实案例 <span class="sec-note">无需自己的工程；受控构造副本，真实执行判定</span></h2>
+      <div class="sec-head">
+        <h2 class="sec-title">内置案例</h2>
+        <span class="sec-note">受控副本 · 真实执行确定性判定</span>
+      </div>
       <div class="demo-grid" id="demo-grid"></div>
     </section>
 
-    <!-- 辅助区域 -->
+    <!-- 工具坞：双栏细线表 -->
     <section class="sec">
-      <div class="aux-grid">
-        <div class="card">
-          <div class="card-head"><h3>最近使用的工程</h3><button class="btn btn-sm" id="btn-clear-recents">清除</button></div>
+      <div class="dock-grid">
+        <div class="card dock-card">
+          <div class="card-head">
+            <h3>最近使用的工程</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-recents">清除</button>
+          </div>
           <div id="recents-list" class="recents-list"><div class="empty">暂无记录</div></div>
+          <div class="dock-meta">
+            <span>本地服务仅监听 <span class="mono">127.0.0.1</span>，报告导出至用户目录，可选 AI 默认关闭。</span>
+            <button type="button" class="btn btn-sm" id="btn-reports-dir">打开报告目录</button>
+          </div>
         </div>
-        <div class="card">
-          <div class="card-head"><h3>工程存储与隐私</h3></div>
-          <ul class="info-list">
-            <li>工程仅在本地解析，<b>不上传</b>任何文件。</li>
-            <li>原始工程<b>只读</b>；演示副本写入独立工作目录。</li>
-            <li>本地服务仅监听 <span class="mono">127.0.0.1</span>，自动选择可用端口。</li>
-            <li>报告导出到本机用户目录，可在下方打开。</li>
-            <li>可选 AI 功能默认关闭，不配置密钥即可使用全部基础功能。</li>
-          </ul>
-          <button class="btn btn-sm" id="btn-reports-dir">打开报告目录</button>
-        </div>
-        <div class="card">
-          <div class="card-head"><h3>环境状态</h3><button class="btn btn-sm" id="btn-copy-diag">复制诊断信息</button></div>
+
+        <div class="card dock-card">
+          <div class="card-head">
+            <h3>环境状态</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-diag">复制诊断信息</button>
+          </div>
           <div id="env-list" class="env-list"><div class="empty">检测中…</div></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><h3>离线能力与可选增强</h3></div>
-          <ul class="info-list">
-            <li><b>核心离线</b>：工程体检 13 项规则（10 默认 + 3 可选） · 设计测试 18 断言 · 基线 / 语义 Diff / 修复验收 · PCB 画布 · HTML 报告。</li>
-            <li><b>无需</b>：Python / Git / Node.js / 大模型密钥 / 嘉立创 EDA 客户端。</li>
-            <li><b>可选增强</b>：AI 报告解读（需自行配置 OpenAI 兼容密钥）；MCP 13 工具供 AI Agent 宿主调用（命令行 <span class="mono">eprj3-doctor.exe mcp</span>）。</li>
-          </ul>
+          <div class="dock-meta">
+            <span>支持 MCP 13 工具接入（命令行 <span class="mono">eprj3-doctor.exe mcp</span>）。</span>
+          </div>
         </div>
       </div>
     </section>
@@ -131,7 +147,7 @@
     <div class="foot-links">
       <a href="https://github.com/naixi000777/eprj3-doctor" target="_blank" rel="noopener">GitHub 仓库</a>
       <a href="https://oshwhub.com/activities/ai-hardware-tool-ecosystem" target="_blank" rel="noopener">嘉立创 AI 生态热身赛</a>
-      <button class="btn btn-sm btn-exit" id="btn-exit">退出应用</button>
+      <button type="button" class="btn btn-sm btn-exit" id="btn-exit">退出应用</button>
     </div>
   </footer>
 </div>
@@ -141,7 +157,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-help-title" tabindex="-1">
     <div class="modal-head"><h3 id="modal-help-title">帮助 · 三步完成检查</h3><button type="button" class="btn btn-sm modal-close" data-close="modal-help" aria-label="关闭帮助">关闭</button></div>
     <ol class="help-steps">
-      <li><b>打开工程</b>：点击「浏览…」选择 <span class="mono">.eprj3</span> 文件夹，或直接把文件夹拖到窗口 / EXE 图标。没有工程？先玩下方三个内置案例。</li>
+      <li><b>打开工程</b>：点击「浏览…」选择 <span class="mono">.eprj3</span> 文件夹，或直接把文件夹拖到窗口 / EXE 图标。没有工程？先玩上方三个内置案例。</li>
       <li><b>查看问题</b>：进入工作台后，左侧「工程体检」看规则问题，「设计测试」运行声明式断言；点击失败项可在 PCB 画布上定位对象。</li>
       <li><b>导出报告</b>：工作台右上角「导出报告」生成单文件 HTML 验收报告，保存在本机报告目录。</li>
     </ol>

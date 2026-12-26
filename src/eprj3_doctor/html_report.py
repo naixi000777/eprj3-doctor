@@ -86,76 +86,100 @@ _BRAND_MARK = '<span class="brand-mark" aria-hidden="true"></span>'
 
 _CSS = """
 :root{
-  color-scheme:dark;
-  --bg-canvas:#0b0e13;--bg-base:#10141a;--bg-panel:#151a22;--bg-raised:#1b212c;
-  --border:#273040;--border-strong:#374357;--tx-0:#edf2f7;--tx-1:#b4c0d0;--tx-2:#96a4b8;
-  --teal:#2dd4bf;--teal-bg:rgba(45,212,191,.12);
-  --red:#ff786f;--red-bg:rgba(248,81,73,.13);
-  --amber:#f5b041;--amber-bg:rgba(245,176,65,.13);
-  --violet:#b69cff;--violet-bg:rgba(167,139,250,.14);
-  --blue:#79b8ff;--blue-bg:rgba(121,184,255,.13);
+  color-scheme:light;
+  --bg:#fafafa;--surface:#ffffff;--raised:#f4f4f5;--line:rgba(9,9,11,.08);--line-strong:rgba(9,9,11,.14);
+  --tx-0:#09090b;--tx-1:#27272a;--tx-2:#4b5563;
+  --shadow-card:0 0 0 1px rgba(9,9,11,.075),0 1px 2px rgba(9,9,11,.04);
+  --pass-fg:#047857;--pass-bg:#ecfdf5;--pass-ring:rgba(4,120,87,.24);
+  --fail-fg:#dc2626;--fail-bg:#fef2f2;--fail-ring:rgba(220,38,38,.25);
+  --warn-fg:#b45309;--warn-bg:#fffbeb;--warn-ring:rgba(180,83,9,.26);
+  --inc-fg:#6d28d9;--inc-bg:#f5f3ff;--inc-ring:rgba(109,40,217,.24);
+  --info-fg:#0369a1;--info-bg:#f0f9ff;--info-ring:rgba(3,105,161,.24);
   --sans:"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
   --mono:"Cascadia Mono","Cascadia Code","JetBrains Mono",ui-monospace,Consolas,monospace;
 }
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --bg:#09090b;--surface:#141417;--raised:#1b1b1f;--line:rgba(255,255,255,.07);--line-strong:rgba(255,255,255,.12);
+    --tx-0:#f4f4f5;--tx-1:#b4b4bd;--tx-2:#9a9aa6;
+    --shadow-card:0 0 0 1px rgba(255,255,255,.075),0 1px 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
+    --pass-fg:#4ade80;--pass-bg:#11221a;--pass-ring:rgba(74,222,128,.28);
+    --fail-fg:#ff8b8b;--fail-bg:#281416;--fail-ring:rgba(255,139,139,.30);
+    --warn-fg:#fbbf24;--warn-bg:#261d10;--warn-ring:rgba(251,191,36,.28);
+    --inc-fg:#c4b5fd;--inc-bg:#1e172c;--inc-ring:rgba(196,181,253,.30);
+    --info-fg:#7dd3fc;--info-bg:#121f2e;--info-ring:rgba(125,211,252,.28);
+  }
+}
 *{box-sizing:border-box}
-body{font-family:var(--sans);margin:0;background:var(--bg-base);color:var(--tx-0);line-height:1.55;font-size:13.5px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 48px}
-.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.brand-mark{position:relative;width:20px;height:20px;border:1.8px solid var(--teal);border-radius:4px;background:var(--teal-bg);flex:none;box-shadow:0 0 0 3px rgba(45,212,191,.08)}
-.brand-mark::after{content:"";position:absolute;inset:5px;border-radius:1.5px;background:var(--teal)}
-h1{font-size:21px;margin:0;font-weight:650;letter-spacing:.1px}
-h2{font-size:16px;margin:0 0 10px;color:var(--tx-0)}
-h3{font-size:13.5px;margin:14px 0 6px;color:var(--tx-1)}
-header{background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:18px 20px}
-section{background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:16px 18px;margin:14px 0;overflow-x:auto}
-section.alert{border-left:4px solid var(--red)}
-section.warn{border-left:4px solid var(--amber)}
-section.ok{border-left:4px solid var(--teal)}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:650;border:1px solid;white-space:nowrap;font-family:var(--mono);font-variant-numeric:tabular-nums}
-.v-pass{background:var(--teal-bg);color:var(--teal);border-color:rgba(45,212,191,.42)}
-.v-pwr{background:var(--amber-bg);color:var(--amber);border-color:rgba(245,176,65,.42)}
-.v-fail{background:var(--red-bg);color:var(--red);border-color:rgba(248,81,73,.42)}
-.v-inconclusive{background:var(--violet-bg);color:var(--violet);border-color:rgba(167,139,250,.42)}
-.sev-error{background:var(--red-bg);color:var(--red);border-color:rgba(248,81,73,.42)}
-.sev-warning{background:var(--amber-bg);color:var(--amber);border-color:rgba(245,176,65,.42)}
-.sev-info{background:var(--blue-bg);color:var(--blue);border-color:rgba(121,184,255,.42)}
-.sev-unknown{background:var(--bg-raised);color:var(--tx-1);border-color:var(--border-strong)}
-.verdict-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+body{font-family:var(--sans);margin:0;background:var(--bg);color:var(--tx-0);line-height:1.58;font-size:13.5px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 52px}
+.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.brand-mark{position:relative;width:18px;height:18px;flex:none;background:
+  linear-gradient(var(--tx-0),var(--tx-0)) 0 0/5px 2px no-repeat,
+  linear-gradient(var(--tx-0),var(--tx-0)) 0 0/2px 5px no-repeat,
+  linear-gradient(var(--tx-0),var(--tx-0)) 100% 0/5px 2px no-repeat,
+  linear-gradient(var(--tx-0),var(--tx-0)) 100% 0/2px 5px no-repeat,
+  linear-gradient(var(--tx-0),var(--tx-0)) 0 100%/5px 2px no-repeat,
+  linear-gradient(var(--tx-0),var(--tx-0)) 0 100%/2px 5px no-repeat,
+  linear-gradient(var(--tx-0),var(--tx-0)) 100% 100%/5px 2px no-repeat,
+  linear-gradient(var(--tx-0),var(--tx-0)) 100% 100%/2px 5px no-repeat}
+.brand-mark::after{content:"";position:absolute;inset:6.5px;border-radius:50%;background:var(--tx-0)}
+h1{font-size:21px;margin:0;font-weight:650;letter-spacing:-0.025em;color:var(--tx-0)}
+h2{font-size:15.5px;margin:0 0 10px;font-weight:600;letter-spacing:-0.015em;color:var(--tx-0)}
+h3{font-size:13px;margin:14px 0 6px;font-weight:600;color:var(--tx-1)}
+header{background:var(--surface);box-shadow:var(--shadow-card);border-radius:12px;padding:22px 24px}
+section{background:var(--surface);box-shadow:var(--shadow-card);border-radius:12px;padding:18px 20px;margin:14px 0;overflow-x:auto}
+section.alert{box-shadow:var(--shadow-card),inset 3px 0 0 var(--fail-fg)}
+section.warn{box-shadow:var(--shadow-card),inset 3px 0 0 var(--warn-fg)}
+section.ok{box-shadow:var(--shadow-card),inset 3px 0 0 var(--pass-fg)}
+.badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.v-pass{background:var(--pass-bg);color:var(--pass-fg);box-shadow:inset 0 0 0 1px var(--pass-ring)}
+.v-pwr{background:var(--warn-bg);color:var(--warn-fg);box-shadow:inset 0 0 0 1px var(--warn-ring)}
+.v-fail{background:var(--fail-bg);color:var(--fail-fg);box-shadow:inset 0 0 0 1px var(--fail-ring)}
+.v-inconclusive{background:var(--inc-bg);color:var(--inc-fg);box-shadow:inset 0 0 0 1px var(--inc-ring)}
+.sev-error{background:var(--fail-bg);color:var(--fail-fg);box-shadow:inset 0 0 0 1px var(--fail-ring)}
+.sev-warning{background:var(--warn-bg);color:var(--warn-fg);box-shadow:inset 0 0 0 1px var(--warn-ring)}
+.sev-info{background:var(--info-bg);color:var(--info-fg);box-shadow:inset 0 0 0 1px var(--info-ring)}
+.sev-unknown{background:var(--raised);color:var(--tx-1);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.verdict-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
 .meta{color:var(--tx-2);font-size:12px;margin:6px 0 0}
 .muted{color:var(--tx-2)}
 table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
-th,td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top}
-th{background:var(--bg-raised);color:var(--tx-1);font-weight:650}
-code{background:var(--bg-raised);border:1px solid var(--border);color:var(--teal);padding:1px 5px;border-radius:4px;font-size:12px;font-family:var(--mono)}
-pre{white-space:pre-wrap;word-break:break-all;background:var(--bg-canvas);border:1px solid var(--border);color:var(--tx-1);padding:10px;border-radius:6px;font-size:12px;font-family:var(--mono)}
-.stat-grid{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
-.stat{background:var(--bg-base);border:1px solid var(--border);border-radius:6px;padding:9px 14px;min-width:96px}
-.stat .num{font-size:21px;font-weight:700;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--tx-0)}
-.stat .lbl{font-size:12px;color:var(--tx-2)}
-.stat.bad .num{color:var(--red)}
-.stat.good .num{color:var(--teal)}
-.stat.warn .num{color:var(--amber)}
-.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:12.5px;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--raised);color:var(--tx-2);font-weight:600;font-size:11.5px}
+code{background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--tx-0);padding:1px 5px;border-radius:4px;font-size:11.5px;font-family:var(--mono)}
+pre{white-space:pre-wrap;word-break:break-all;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--tx-1);padding:12px;border-radius:8px;font-size:11.5px;font-family:var(--mono)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));background:var(--raised);border-radius:10px;margin:12px 0;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.stat{padding:11px 15px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:none}
+.stat .num{font-size:21px;font-weight:650;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--tx-0);letter-spacing:-0.02em}
+.stat .lbl{font-size:11.5px;color:var(--tx-2)}
+.stat.bad .num{color:var(--fail-fg)}
+.stat.good .num{color:var(--pass-fg)}
+.stat.warn .num{color:var(--warn-fg)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:5px 14px;font-size:12.5px;margin:8px 0}
 .kv dt{color:var(--tx-2)}
 .kv dd{margin:0;color:var(--tx-0)}
-.delta-up{color:var(--red);font-weight:650}
-.delta-down{color:var(--teal);font-weight:650}
+.delta-up{color:var(--fail-fg);font-weight:600}
+.delta-down{color:var(--pass-fg);font-weight:600}
 .delta-zero{color:var(--tx-2)}
 .svg-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
-.svg-panel{background:var(--bg-base);border:1px solid var(--border);border-radius:6px;padding:10px;max-width:100%;overflow-x:auto}
+.svg-panel{background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);border-radius:10px;padding:12px;max-width:100%;overflow-x:auto}
 .svg-panel h3{margin:0 0 8px;color:var(--tx-1)}
 .legend{font-size:12px;color:var(--tx-2);margin:8px 0 0;padding-left:18px}
-.note{font-size:12px;color:var(--tx-2);border-left:3px solid var(--border-strong);background:var(--bg-base);padding:8px 10px;margin:10px 0;border-radius:0 6px 6px 0}
-.banner{border-radius:6px;padding:10px 14px;font-size:13.5px;font-weight:650;margin:0 0 12px;border:1px solid}
-.banner-noop{background:var(--bg-raised);color:var(--tx-1);border-color:var(--border-strong)}
-.banner-fix{background:var(--teal-bg);color:var(--teal);border-color:rgba(45,212,191,.42)}
+.note{font-size:12px;box-shadow:inset 3px 0 0 var(--line-strong);background:var(--raised);color:var(--tx-2);padding:9px 12px;margin:10px 0;border-radius:0 8px 8px 0;max-width:75ch}
+.banner{border-radius:9px;padding:10px 14px;font-size:13px;font-weight:600;margin:0 0 12px}
+.banner-noop{background:var(--raised);color:var(--tx-1);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.banner-fix{background:var(--pass-bg);color:var(--pass-fg);box-shadow:inset 0 0 0 1px var(--pass-ring)}
 details{margin-top:10px}
 summary{cursor:pointer;font-weight:600;font-size:12.5px;color:var(--tx-1)}
-footer{color:var(--tx-2);font-size:12px;margin-top:24px;border-top:1px solid var(--border);padding-top:12px}
+footer{color:var(--tx-2);font-size:12px;margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
 @media print{
-  :root{color-scheme:light;--bg-canvas:#f8fafc;--bg-base:#ffffff;--bg-panel:#ffffff;--bg-raised:#f1f5f9;--border:#cbd5e1;--border-strong:#94a3b8;--tx-0:#0f172a;--tx-1:#334155;--tx-2:#475569;--teal:#0f766e;--teal-bg:#e6f7f5;--red:#b91c1c;--red-bg:#fee2e2;--amber:#92400e;--amber-bg:#fef3c7;--violet:#5b21b6;--violet-bg:#ede9fe;--blue:#0369a1;--blue-bg:#e0f2fe}
-  body{background:#fff;color:#0f172a}
-  header,section,.stat,.svg-panel{break-inside:avoid}
+  :root{color-scheme:light;--bg:#ffffff;--surface:#ffffff;--raised:#f4f4f5;--line:#e4e4e7;--line-strong:#a1a1aa;--tx-0:#09090b;--tx-1:#27272a;--tx-2:#52525b;--pass-fg:#047857;--pass-bg:#ecfdf5;--fail-fg:#dc2626;--fail-bg:#fef2f2;--warn-fg:#b45309;--warn-bg:#fffbeb;--inc-fg:#6d28d9;--inc-bg:#f5f3ff;--info-fg:#0369a1;--info-bg:#f0f9ff}
+  body{background:#fff;color:#09090b}
+  header,section,.stat-grid,.svg-panel{box-shadow:none;border:1px solid #d4d4d8;break-inside:avoid}
 }
 """.strip()
 
@@ -344,7 +368,7 @@ def _summary_stats(v: dict[str, Any]) -> str:
     stats = [
         ("修复前问题", progress.get("before_total"), ""),
         ("修复后问题", progress.get("after_total"), ""),
-        ("已消除", progress.get("resolved"), "good"),
+        ("已消除", progress.get("resolved"), "good" if progress.get("resolved") else ""),
         ("遗留", progress.get("remaining"), "warn" if progress.get("remaining") else ""),
         ("新增", progress.get("new"), "bad" if progress.get("new") else ""),
     ]
@@ -385,7 +409,7 @@ def _context_kv(v: dict[str, Any]) -> str:
         ("范围内归零（scoped_zeroed）", _bool_badge(v.get("scoped_zeroed"), "是", "否")),
         ("验证上下文一致", _bool_badge(v.get("verification_context_equal"), "一致", "不一致", "未提供上下文")),
         ("覆盖度回归", _bool_badge(v.get("coverage_regression"), "无回归", "存在回归", "未提供上下文")),
-        ("语义验证完整性（completeness）", _e(v.get("completeness") or "-")),
+        ("语义验证完整性（completeness）", _badge(str(v.get("completeness") or "-"), "sev-info")),
     ]
     return '<dl class="kv">' + "".join(f"<dt>{_e(k)}</dt><dd>{val}</dd>" for k, val in items) + "</dl>"
 
@@ -612,7 +636,7 @@ def _svg_panel(
     def sy(y: float) -> float:
         return height - margin - (y - ymin) * scale  # Y 轴向上（与 EDA 坐标一致）
 
-    parts = [f'<svg viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" style="background:#0b0e13;border:1px solid #273040;border-radius:4px">']
+    parts = [f'<svg viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" style="background:#0c0c0e;border-radius:8px;display:block">']
     for ob in outlines:
         try:
             x1 = sx(float(ob.get("min_x_mm") or 0))
@@ -623,7 +647,7 @@ def _svg_panel(
             continue
         parts.append(
             f'<rect x="{x1:.1f}" y="{y1:.1f}" width="{max(x2 - x1, 0.0):.1f}" '
-            f'height="{max(y2 - y1, 0.0):.1f}" fill="#121821" stroke="#f5b041" stroke-width="1.5"/>'
+            f'height="{max(y2 - y1, 0.0):.1f}" fill="#141418" stroke="#fbbf24" stroke-width="1.5"/>'
         )
     for comp in comps:
         if comp.get("x_mm") is None or comp.get("y_mm") is None:
@@ -634,12 +658,12 @@ def _svg_panel(
         except (TypeError, ValueError):
             continue
         cid = str(comp.get("id"))
-        color = "#ff786f" if cid in deleted_ids else ("#2dd4bf" if cid in added_ids else "#96a4b8")
+        color = "#ff8b8b" if cid in deleted_ids else ("#4ade80" if cid in added_ids else "#9a9aa6")
         parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3.5" fill="{color}"/>')
         des = comp.get("designator")
         if des:
             parts.append(
-                f'<text x="{cx + 5:.1f}" y="{cy - 4:.1f}" font-size="9" fill="#edf2f7" font-family="monospace">{_e(des)}</text>'
+                f'<text x="{cx + 5:.1f}" y="{cy - 4:.1f}" font-size="9" fill="#f4f4f5" font-family="monospace">{_e(des)}</text>'
             )
     parts.append("</svg>")
     return "".join(parts)
@@ -695,7 +719,7 @@ def render_diff_html(
     *,
     before_ir: dict[str, Any] | None = None,
     after_ir: dict[str, Any] | None = None,
-    title: str = "eprj3-doctor 工程差异报告",
+    title: str = "EPRJ3 Doctor 工程差异报告",
 ) -> str:
     """把 verify_fix 结果渲染为单文件中文 HTML 差异报告（纯标准库，离线可打开）。
 
@@ -729,9 +753,10 @@ def render_diff_html(
     sections.append(
         '<section id="summary"><h2>修复前后统计</h2>'
         + _fix_banner(v)
-        + '<p class="muted">三概念独立：<b>fix_performed</b>（修复发生：关规则/换Profile/删器件刷零=false；合法修复伴随无关风险仍=true）· '
-        '<b>target_satisfied</b>（目标满足：须目标真实+范围归零+上下文一致+非删器件，无法核验时=false）· '
-        '<b>verdict</b>（整体验收通过）。resolved 等原始差异事实始终保留。</p>'
+        + '<ul class="muted" style="margin:6px 0 12px;padding-left:18px;line-height:1.65;font-size:12.5px">'
+        '<li><b>fix_performed</b>：修复发生（关规则 / 换 Profile / 删器件刷零为 false；合法修复伴随无关风险仍为 true）</li>'
+        '<li><b>target_satisfied</b>：目标满足（须目标真实 + 范围归零 + 上下文一致 + 非删器件；无法核验时为 false）</li>'
+        '<li><b>verdict</b>：整体验收通过。resolved 等原始差异事实始终保留。</li></ul>'
         + _summary_stats(v)
         + "<h3>判定上下文</h3>"
         + _context_kv(v)

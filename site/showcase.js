@@ -20,7 +20,7 @@ const state = {
     selectionIds: new Set(),
     hoverId: null,
     overlays: {},
-    settings: { grid: true, rulers: true, labels: true, silk: true, dim: true, unit: 'mm', labelThreshold: 18, showLocks: false },
+    settings: { grid: true, rulers: true, labels: true, silk: false, dim: true, unit: 'mm', labelThreshold: 18, showLocks: false },
     lockedIds: new Map(),
   },
 };
@@ -29,7 +29,7 @@ let cv = null;
 let lastCanvasSize = { w: 0, h: 0 };
 let resizeRaf = 0;
 
-const fitMargin = () => (window.innerWidth <= 600 ? 34 : window.innerWidth <= 900 ? 36 : 44);
+const fitMargin = () => (window.innerWidth <= 600 ? 44 : window.innerWidth <= 900 ? 46 : 56);
 
 async function loadCase(key, file) {
   if (!state.data[key]) {
@@ -75,6 +75,8 @@ function syncLayers(sc) {
 
   const box = $('layer-list');
   box.innerHTML = '';
+  const lc = $('layer-count');
+  if (lc) lc.textContent = `${state.allLayers.length} 层`;
   for (const lid of state.allLayers) {
     const info = layerInfo(lid);
     const lbl = document.createElement('label');
@@ -153,8 +155,8 @@ function buildOverlayForDiff(beforeSc, afterSc) {
     const dx = (ac.x_mm ?? 0) - (bc.x_mm ?? 0);
     const dy = (ac.y_mm ?? 0) - (bc.y_mm ?? 0);
     if (Math.hypot(dx, dy) > 0.01) {
-      ghosts.push({ bbox: bcBbox, label: bc.designator });
-      arrows.push({ from: [bc.x_mm, bc.y_mm], to: [ac.x_mm, ac.y_mm], color: '#ff786f' });
+      ghosts.push({ bbox: bcBbox });
+      arrows.push({ from: [bc.x_mm, bc.y_mm], to: [ac.x_mm, ac.y_mm], color: '#ff8b8b' });
     }
   }
   return { ghosts, arrows };
@@ -204,7 +206,8 @@ function renderCase1(d, opts = {}) {
 
   const stageOk = stage.report.overall_status === 'PASS';
   setStageVerdict(stage.badge, stageOk ? 'ok' : 'fail');
-  $('stage-banner').textContent = `${stage.label} — ${stage.description}`;
+  $('stage-banner').textContent = stage.label;
+  $('stage-banner').title = `${stage.label} — ${stage.description}`;
 
   const sBox = $('stage-list');
   sBox.innerHTML = '';
@@ -269,7 +272,8 @@ function renderCase2(d) {
 
   const hasErr = stage.findings.length > 0;
   setStageVerdict(stage.badge, hasErr ? 'fail' : 'ok');
-  $('stage-banner').textContent = `${stage.label} — ${stage.description}`;
+  $('stage-banner').textContent = stage.label;
+  $('stage-banner').title = `${stage.label} — ${stage.description}`;
 
   const sBox = $('stage-list');
   sBox.innerHTML = '';
@@ -354,7 +358,8 @@ function renderCase3(d) {
 
   const e = d.e008;
   setStageVerdict(`${e.evaluated_count} 网建模`, 'ok');
-  $('stage-banner').textContent = `ESP32 天气站原板 · ${e.evaluated_count} 网完整建图（含 ${e.unlocked_rotated_nets.length} 个旋转焊盘新解锁网）· ${e.indeterminate_count} 个对象保守披露`;
+  $('stage-banner').textContent = `ESP32 原板 · ${e.evaluated_count} 网建图（${e.unlocked_rotated_nets.length} 旋转网）`;
+  $('stage-banner').title = `ESP32 天气站原板 · ${e.evaluated_count} 网完整建图（含 ${e.unlocked_rotated_nets.length} 个旋转焊盘新解锁网）· ${e.indeterminate_count} 个对象保守披露`;
 
   $('metrics-box').innerHTML = `
     <div class="metric ok"><div class="val">${e.evaluated_count}</div><div class="lbl">建模网络</div></div>

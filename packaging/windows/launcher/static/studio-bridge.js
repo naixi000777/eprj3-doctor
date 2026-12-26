@@ -27,16 +27,16 @@
   const mkBtn = (text, title, fn) => {
     const b = document.createElement('button');
     b.textContent = text; b.title = title;
-    b.style.cssText = 'background:#1c2027;color:#aab3c2;border:1px solid #363d4d;border-radius:4px;padding:4px 10px;font:12px "Segoe UI","Microsoft YaHei",sans-serif;cursor:pointer;';
-    b.addEventListener('mouseenter', () => { b.style.color = '#2dd4bf'; b.style.borderColor = '#1a8f80'; });
-    b.addEventListener('mouseleave', () => { b.style.color = '#aab3c2'; b.style.borderColor = '#363d4d'; });
+    b.style.cssText = 'background:#141417;color:#b4b4bd;border:0;box-shadow:0 0 0 1px rgba(255,255,255,0.11),0 8px 20px rgba(0,0,0,0.45);border-radius:7px;padding:5px 11px;font:12px "Segoe UI Variable Text","Segoe UI","Microsoft YaHei",sans-serif;cursor:pointer;transition:background 140ms cubic-bezier(0.23,1,0.32,1),color 140ms cubic-bezier(0.23,1,0.32,1);';
+    b.addEventListener('mouseenter', () => { b.style.color = '#f4f4f5'; b.style.background = '#242429'; });
+    b.addEventListener('mouseleave', () => { b.style.color = '#b4b4bd'; b.style.background = '#141417'; });
     b.addEventListener('click', fn);
     return b;
   };
   bar.appendChild(mkBtn('⌂ 首页', '返回 Windows 首页', () => { location.href = '/'; }));
   bar.appendChild(mkBtn('⏻ 退出', '退出应用并停止本地服务', async () => {
     try { await api('POST', '/launch/api/exit', {}); } catch (e) { /* 服务可能已停止 */ }
-    document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;background:#101317;color:#aab3c2;font:14px \'Segoe UI\',\'Microsoft YaHei\',sans-serif;">应用已退出，本地服务已停止。可以关闭此页面。</div>';
+    document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;background:#09090b;color:#b4b4bd;font:14px \'Segoe UI\',\'Microsoft YaHei\',sans-serif;">应用已退出，本地服务已停止。可以关闭此页面。</div>';
   }));
   document.body.appendChild(bar);
 
@@ -68,12 +68,12 @@
     if (s && s.loaded === false) {
       const tip = document.createElement('div');
       tip.setAttribute('role', 'status');
-      tip.style.cssText = 'position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:9999;background:#1c2027;border:1px solid #f5a623;color:#f5a623;padding:8px 16px;border-radius:6px;font:12.5px "Segoe UI","Microsoft YaHei",sans-serif;';
+      tip.style.cssText = 'position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:9999;background:#261d10;box-shadow:0 0 0 1px rgba(251,191,36,0.3),0 12px 28px rgba(0,0,0,0.55);color:#fbbf24;padding:8px 16px;border-radius:9px;font:12.5px "Segoe UI Variable Text","Segoe UI","Microsoft YaHei",sans-serif;';
       tip.append('尚未打开工程。');
       const link = document.createElement('a');
       link.href = '/';
       link.textContent = '返回首页选择工程';
-      link.style.color = '#2dd4bf';
+      link.style.color = '#f4f4f5';
       tip.appendChild(link);
       document.body.appendChild(tip);
     }
