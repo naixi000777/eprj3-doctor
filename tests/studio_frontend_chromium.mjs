@@ -327,6 +327,12 @@ async function main() {
     await focusAndPress('#btn-toggle-left', 'Enter');
     assert.equal(await ev(`document.getElementById('main').classList.contains('no-left')`), true);
     assert.equal(await ev(`document.getElementById('btn-toggle-left').getAttribute('aria-expanded')`), 'false');
+    const noLeftGeom = await ev(`({ centerW: Math.round(document.getElementById('center').getBoundingClientRect().width), rightW: Math.round(document.getElementById('rightbar').getBoundingClientRect().width) })`);
+    assert.ok(noLeftGeom.centerW > 800 && noLeftGeom.rightW <= 340, '折叠左侧栏后主画布不得被压缩: ' + JSON.stringify(noLeftGeom));
+    await focusAndPress('#btn-toggle-right', 'Enter');
+    const bothHiddenGeom = await ev(`Math.round(document.getElementById('center').getBoundingClientRect().width)`);
+    assert.ok(bothHiddenGeom > 1200, '同时折叠左右栏后主画布应占满视口: ' + bothHiddenGeom);
+    await focusAndPress('#btn-toggle-right', ' ');
     await focusAndPress('#btn-toggle-left', ' ');
     assert.equal(await ev(`document.getElementById('btn-toggle-left').getAttribute('aria-expanded')`), 'true');
     await focusAndPress('#btn-toggle-bottom', 'Enter');

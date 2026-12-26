@@ -229,7 +229,7 @@ _CSS = """
   --fail-fg:#dc2626;--fail-bg:#fef2f2;--fail-ring:rgba(220,38,38,.25);
   --warn-fg:#9a3412;--warn-bg:#fffbeb;--warn-ring:rgba(154,52,18,.26);
   --inc-fg:#6d28d9;--inc-bg:#f5f3ff;--inc-ring:rgba(109,40,217,.24);
-  --info-fg:#0369a1;--info-bg:#f0f9ff;--info-ring:rgba(3,105,161,.24);
+  --info-fg:#075985;--info-bg:#f0f9ff;--info-ring:rgba(7,89,133,.24);
   --skip-fg:#52525b;--skip-bg:#f4f4f5;--skip-ring:rgba(9,9,11,.12);
   --sans:"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
   --mono:"Cascadia Mono","Cascadia Code","JetBrains Mono",ui-monospace,Consolas,monospace;
@@ -314,7 +314,7 @@ footer{margin-top:36px;color:var(--tx-2);font-size:12px;border-top:1px solid var
   td.k{width:auto;white-space:normal}
 }
 @media print{
-  :root{color-scheme:light;--bg:#ffffff;--surface:#ffffff;--raised:#f4f4f5;--line:#e4e4e7;--line-strong:#a1a1aa;--tx-0:#09090b;--tx-1:#27272a;--tx-2:#52525b;--pass-fg:#047857;--pass-bg:#ecfdf5;--fail-fg:#dc2626;--fail-bg:#fef2f2;--warn-fg:#b45309;--warn-bg:#fffbeb;--inc-fg:#6d28d9;--inc-bg:#f5f3ff;--info-fg:#0369a1;--info-bg:#f0f9ff;--skip-fg:#52525b;--skip-bg:#f4f4f5}
+  :root{color-scheme:light;--bg:#ffffff;--surface:#ffffff;--raised:#f4f4f5;--line:#e4e4e7;--line-strong:#a1a1aa;--tx-0:#09090b;--tx-1:#27272a;--tx-2:#52525b;--pass-fg:#047857;--pass-bg:#ecfdf5;--fail-fg:#dc2626;--fail-bg:#fef2f2;--warn-fg:#b45309;--warn-bg:#fffbeb;--inc-fg:#6d28d9;--inc-bg:#f5f3ff;--info-fg:#075985;--info-bg:#f0f9ff;--skip-fg:#52525b;--skip-bg:#f4f4f5}
   body{background:#fff;color:#09090b}
   .report-head,.card,.cards,.table-wrap,.svg-panel,.note{box-shadow:none;border:1px solid #d4d4d8;break-inside:avoid}
 }

@@ -95,7 +95,6 @@ function clearFocus() {
   state.selectedItemIdx = null;
   state.opts.netName = null;
   state.opts.selectionIds.clear();
-  state.opts.overlays = {};
   document.querySelectorAll('.item-card.selected').forEach(el => el.classList.remove('selected'));
   document.querySelectorAll('.net-chip.active').forEach(el => el.classList.remove('active'));
   draw();
@@ -267,6 +266,7 @@ function renderCase2(d) {
   state.beforeScene = buildScene(d.before_ir, null);
   state.afterScene = buildScene(stage.after_ir, null);
   syncLayers(state.afterScene);
+  $('chk-overlay').checked = false;
   state.opts.overlays = {};
   fitToScene(state.afterScene);
 
@@ -353,6 +353,7 @@ function renderCase3(d) {
   state.beforeScene = buildScene(d.before_ir, null);
   state.afterScene = state.beforeScene;
   syncLayers(state.afterScene);
+  $('chk-overlay').checked = false;
   state.opts.overlays = {};
   fitToScene(state.afterScene);
 

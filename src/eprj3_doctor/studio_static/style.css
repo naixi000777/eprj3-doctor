@@ -195,10 +195,10 @@ button, a { touch-action: manipulation; }
 }
 
 /* ── 主区域三栏 ─────────────────────────────────────── */
-#main { display: grid; grid-template-columns: 274px 1fr 324px; min-height: 0; }
-#main.no-left { grid-template-columns: 0 1fr 324px; }
-#main.no-right { grid-template-columns: 274px 1fr 0; }
-#main.no-left.no-right { grid-template-columns: 0 1fr 0; }
+#main { display: grid; grid-template-columns: 274px minmax(0, 1fr) 324px; min-height: 0; }
+#main.no-left { grid-template-columns: minmax(0, 1fr) 324px; }
+#main.no-right { grid-template-columns: 274px minmax(0, 1fr); }
+#main.no-left.no-right { grid-template-columns: minmax(0, 1fr); }
 #leftbar, #rightbar { background: var(--bg1); overflow-y: auto; overflow-x: hidden; min-height: 0; }
 #leftbar { box-shadow: inset -1px 0 0 var(--line); }
 #rightbar { box-shadow: inset 1px 0 0 var(--line); }
