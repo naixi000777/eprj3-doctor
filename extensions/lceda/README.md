@@ -25,7 +25,7 @@
 ## 当前发布与版本记录
 
 - **扩展广场已正式上架（v0.3.7）**：前往 [嘉立创 EDA 扩展广场（EPRJ3 Doctor v0.3.7）](https://jlc-ext.com/item/naixi000777/eprj3-doctor) 或在专业版扩展管理器中直接搜索安装。
-- **源码与 Release**：`package.json`、`extension.json`、`package-lock.json` 根版本均为 **0.4.0**，**当前配套主产品 `v1.1.0` 正式版**（随 `v1.1.0` GitHub Release 提供 `eprj3-doctor_v0.4.0.eext` 离线包，兼容 `eprj3-doctor.design-test-result/v1` 与 `eprj3-doctor.ext-bridge/v1`）；历史 GitHub Release 归档为 `lceda-v0.3.5`（附件 `eprj3-doctor_v0.3.5.eext` `77,150 B` / SHA-256 `81aefb976608dc3311806ea305ace025146218db2080dd8e92f31768e4cb3804`）。v0.4.0 新增「直连本地引擎」面板（`eprj3-doctor bridge --demo` / `eprj3-doctor bridge <工程目录>`，仅限 `127.0.0.1`/`localhost` 只读令牌鉴权，支持一键同步 13 规则体检、声明式回归与双视图切换；仍保留免权限「导入离线报告 (JSON)」路径）。v0.3.5 新增「导入离线报告 (JSON)」+ 画布双路径定位桥接与 V4.1.123 缩放视野校准；v0.3.6 补充扩展广场演示动图与实机截图；v0.3.7 将 `images/banner.jpg` 调整为纯浅色背景以适配扩展广场标题显示（运行时功能与 v0.3.5 一致）。实机证据与附件哈希见[扩展 v0.3.5 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)。
+- **源码与 Release**：`package.json`、`extension.json`、`package-lock.json` 根版本均为 **0.4.1**，**当前配套主产品 `v1.1.1` 正式版**（随 `v1.1.1` GitHub Release 提供 `eprj3-doctor_v0.4.1.eext` 离线包，兼容 `eprj3-doctor.design-test-result/v1` 与 `eprj3-doctor.ext-bridge/v1`）；历史 GitHub Release 归档为 `lceda-v0.3.5`（附件 `eprj3-doctor_v0.3.5.eext` `77,150 B` / SHA-256 `81aefb976608dc3311806ea305ace025146218db2080dd8e92f31768e4cb3804`）。v0.4.1 升级 Monochrome Precision 双主题面板（浅色 Porcelain / 深色 Obsidian，840px 单行顶栏，浅色 `--info-fg` 对比度提至 WCAG AA `#075985`）；v0.4.0 新增「直连本地引擎」面板（`eprj3-doctor bridge --demo` / `eprj3-doctor bridge <工程目录>`，仅限 `127.0.0.1`/`localhost` 只读令牌鉴权，支持一键同步 13 规则体检、声明式回归与双视图切换；仍保留免权限「导入离线报告 (JSON)」路径）。v0.3.5 新增「导入离线报告 (JSON)」+ 画布双路径定位桥接与 V4.1.123 缩放视野校准；v0.3.6 补充扩展广场演示动图与实机截图；v0.3.7 将 `images/banner.jpg` 调整为纯浅色背景以适配扩展广场标题显示（运行时功能与 v0.3.5 一致）。实机证据与附件哈希见[扩展 v0.3.5 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)。
 - **历史 v0.3.4 附件**：随主产品 v0.4.0 重打包（保留 v0.3.3 运行时），证据见[扩展 v0.3.4 证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.4/README.md)。
 - **v0.3.3 历史附件**：发行入口 [`lceda-v0.3.3`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.3)（Release id `486935481`，annotated tag 对象 `8d21e9e9…` → 发布源 `a3ae0494…`）。附件 `eprj3-doctor_v0.3.3.eext`：70,781 B，SHA256 `f72d8b1b6d2b96fb3e552804cd94542dfc2e754633636464994db11263cc3316`，保持原字节。
 - **v0.3.2 历史附件**：`eprj3-doctor_v0.3.2.eext`（69,382 B，SHA256 `f0fa7dc0775ab53a831b8f67470f201efc756f76cc14710ccf0151837ebb1c38`）保持原字节，不含 v0.3.3 的 M9/C10 修复。
@@ -51,7 +51,7 @@
 
 - **从嘉立创 EDA 扩展广场一键安装（推荐）**：访问 [扩展广场详情页](https://jlc-ext.com/item/naixi000777/eprj3-doctor) 或在专业版扩展管理器中搜索安装 `v0.3.7`。
 - **从发布附件安装**：从 Release [`lceda-v0.3.5`](https://github.com/naixi000777/eprj3-doctor/releases/tag/lceda-v0.3.5) 下载 `eprj3-doctor_v0.3.5.eext`（77,150 B，SHA-256 见 [v0.3.5 实机证据](https://github.com/naixi000777/eprj3-doctor/blob/main/extensions/lceda/docs/evidence-v0.3.5/README.md)）。客户端路径：`高级(A) → 扩展管理器(E) → 导入`，选择下载的 `.eext`。
-- **从源码构建**：在 `extensions/lceda` 中执行 `npm ci`、`npm run build`，生成 `build/dist/eprj3-doctor_v0.3.7.eext`（要求 Node.js ≥ 20.17；重建 ZIP 时间戳会影响整体哈希，公开附件身份以 Release 实际下载物为准）。
+- **从源码构建**：在 `extensions/lceda` 中执行 `npm ci`、`npm run build`，生成 `build/dist/eprj3-doctor_v0.4.1.eext`（要求 Node.js ≥ 20.17；重建 ZIP 时间戳会影响整体哈希，公开附件身份以 Release 实际下载物为准）。
 - **自动测试：**
 
 ```powershell

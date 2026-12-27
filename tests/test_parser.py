@@ -112,8 +112,24 @@ class ValidateSourceIntegrationTest(unittest.TestCase):
             lenient=True,
             quiet=True,
         )
-        self.assertTrue(pcb_res.ok)
-        self.assertEqual(pcb_res.error_count, 0)
+        # 上游 easyeda-format-skill dd668f5 对该冻结 MIT 样本报 0 error；
+        # 86e4d56 起将 PRIMITIVE.color 收紧为非空 string，对样本中 5 条 color=null 记录报 SCHEMA_TYPE。
+        pcb_problems = pcb_res.problems
+        pcb_errors = [
+            p for p in (pcb_problems.values() if isinstance(pcb_problems, dict) else pcb_problems)
+            if isinstance(p, dict) and p.get("severity") == "error"
+        ]
+        self.assertEqual(pcb_res.error_count, len(pcb_errors))
+        if pcb_errors:
+            self.assertEqual(len(pcb_errors), 5, msg=f"非预期的 PCB 错误数量: {pcb_errors}")
+            for err in pcb_errors:
+                self.assertEqual(err.get("code"), "SCHEMA_TYPE", msg=str(err))
+                msg = str(err.get("message", ""))
+                self.assertIn("color", msg)
+                self.assertIn("null", msg)
+        else:
+            self.assertTrue(pcb_res.ok)
+            self.assertEqual(pcb_res.error_count, 0)
 
         sch_res = validate_source_file(
             MIT_EXAMPLE / "sch" / "Schematic1" / "P1.esch2",
