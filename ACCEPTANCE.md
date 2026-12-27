@@ -30,7 +30,7 @@
 
 ## 3. 当前核验结论与归档
 
-- **技术目标 G01–G09：全部完成并有上表证据与预期输出。** 三个核心数字：**5/5 → 1/4 → 5/5** 的声明式回归路径；**10/10 厂商**核心断言兼容；**v1.1.1** 开源正式版随包交付 Monochrome Precision 5 界面 UI、E008 旋转焊盘/Inner1–32 内层铜线/`DOT ARC`/`SOLID POUR/POURED`、`eprj3-doctor bridge` 本地直连桥与标准 Agent Skill，配套扩展 **`v0.4.1`** 随 Release 分发（扩展广场线上当前为 **`v0.3.7`**，`v0.4.0` 审核中）。仓库同步提供零安装在线交互展台（[site/index.html](site/index.html)，复现：`python scripts/build_pages_demo.py && python -m unittest tests.test_pages_demo -v`）。历史可选解释层与两轮 AI 压力测试分别统计报告。
+- **技术目标 G01–G09：全部完成并有上表证据与预期输出。** 三个核心数字：**5/5 → 1/4 → 5/5** 的声明式回归路径；**10/10 厂商**核心断言兼容；**v1.1.1** 开源正式版随包交付 Monochrome Precision 5 界面 UI、E008 旋转焊盘/Inner1–32 内层铜线/`DOT ARC`/`SOLID POUR/POURED`、`eprj3-doctor bridge` 本地直连桥与标准 Agent Skill，配套扩展 **`v0.4.1`** 随 Release 分发（扩展广场线上当前为 **`v0.3.7`**，`v0.4.1` 已上传审核中）。仓库同步提供零安装在线交互展台（[site/index.html](site/index.html)，复现：`python scripts/build_pages_demo.py && python -m unittest tests.test_pages_demo -v`）。历史可选解释层与两轮 AI 压力测试分别统计报告。
 - **一键总门禁：** `python -X utf8 scripts/verify.py --offline`，预期 `Offline verification: PASS`、`failed=0 / errors=0`；`python scripts/verify_provenance.py --all-tree`，预期 `RESULT: PASS violations=0`。实时测试总数与文件数以命令输出为准，环境跳过项不计为通过。
 - **旧版发布回填原账**（v0.3.1/v0.4.0 等历史数字、回执、附件的原始记录）完整归档于 [ACCEPTANCE_v0.4.1_release_ledger.md](docs/history/ACCEPTANCE_v0.4.1_release_ledger.md)；当前评审以本页 G01–G09 为准。
 - **适用范围**：当前主程序 `v1.1.1` 为社区开源正式版（Windows 两 EXE 为 `NotSigned` 未代码签名）。E008 覆盖声明支持的可完整建模铜形子集，模型兼容性为单次冻结任务实测；投板前仍需配合官方完整 DRC/DFM 与制造签核。

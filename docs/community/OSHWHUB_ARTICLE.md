@@ -30,7 +30,7 @@ EPRJ3 Doctor 干的就是这一件小事：把“J1 别动、GND 线宽别低于
 
 ## 两行命令就能跑，免安装也能直接看
 
-EPRJ3 Doctor 面向嘉立创 EDA 专业版 `.eprj3` 工程，纯 Python 标准库、离线只读、MIT 开源，现已发到 **`v1.1.1`**（已上 PyPI，Windows 便携包未代码签名），配套扩展 **`v0.3.7`** 已上架 [嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（`v1.1.1` Release 附带带本地直连桥与双主题新面板的 **`v0.4.1`** 离线包）。
+EPRJ3 Doctor 面向嘉立创 EDA 专业版 `.eprj3` 工程，纯 Python 标准库、离线只读、MIT 开源，现已发到 **`v1.1.1`**（已上 PyPI，Windows 便携包未代码签名），配套扩展 **`v0.3.7`** 已上架 [嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（`v1.1.1` Release 附带带本地直连桥与双主题新面板的 **`v0.4.1`** 离线包，已提交广场审核）。
 
 - **直接点开看效果**：打开 [在线交互展台（GitHub Pages，免安装）](https://naixi000777.github.io/eprj3-doctor/)，浏览器里切换三个真实案例，手机和电脑都适配了新版 Monochrome Precision 界面，点断言直接高亮画布对象。
 - **扩展广场一键装**：在 [嘉立创 EDA 扩展广场（EPRJ3 Doctor v0.3.7）](https://jlc-ext.com/item/naixi000777/eprj3-doctor) 或专业版扩展管理器里搜索安装。
