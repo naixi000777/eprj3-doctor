@@ -1,10 +1,10 @@
 === 1. 参赛群 / 立创论坛试用征集帖 ===
 
-最近做了一个嘉立创 EDA 专业版改版检查小工具 EPRJ3 Doctor，刚发 v1.1.1（`pip install eprj3-doctor` 就能跑）。专门对付“AI 说改好了、DRC 也没报错，结果 Type-C 口挪偏 1.27mm 或者电源线被削细”这种坑。
+最近做了一个嘉立创 EDA 专业版改版检查小工具 EPRJ3 Doctor，刚发 v1.2.0（`pip install eprj3-doctor` 就能跑）。专门对付“AI 说改好了、DRC 也没报错，结果 Type-C 口挪偏 1.27mm 或者电源线被削细”这种坑；新版 E008 已在 ESP32 真板上做到 29/29 全网建模零不可判定，还顺手压测了 5 块开源大板把解析误报从 34 清到了 0。
 
 懒得装环境也可以直接点：
 1. 在线展台（手机电脑都能看，刚换完新版界面）：https://naixi000777.github.io/eprj3-doctor/
-2. 嘉立创 EDA 扩展广场搜「EPRJ3 Doctor」（v0.4.1 已正式上架，内置 `eprj3-doctor bridge --demo` 本机直连和新双主题面板；v1.1.1 Release 同步提供离线包）。
+2. 嘉立创 EDA 扩展广场搜「EPRJ3 Doctor」（v0.4.1 已正式上架，内置 `eprj3-doctor bridge --demo` 本机直连和新双主题面板；v1.2.0 Release 同步提供离线包）。
 
 欢迎拿自己脱敏后的 `.eprj3` 工程副本扫一下，把误报/漏报或者兼容性问题直接提在 GitHub Issue，我每条都会跟进修：
 GitHub 仓库：https://github.com/naixi000777/eprj3-doctor
@@ -16,14 +16,14 @@ GitHub 仓库：https://github.com/naixi000777/eprj3-doctor
 
 补充最新进度（2026-12-25）：
 1. 82 秒 v1.0.0 评委速览视频已上线 B 站（直击 J1 偏位 1.27mm 检出 + 三行命令复现 + 10 家模型矩阵）：https://www.bilibili.com/video/BV1xNUXz8E4h/
-2. 主程序已发布 v1.1.1（PyPI `pip install eprj3-doctor` + Monochrome Precision 5 界面重构 + `eprj3-doctor bridge --demo` + Agent Skill），配套扩展 v0.4.1 离线包可在 GitHub Releases 下载：https://github.com/naixi000777/eprj3-doctor/releases/tag/v1.1.1
+2. 主程序已发布 v1.2.0（PyPI `pip install eprj3-doctor` + E008 `POLYGON`/`SLOT` 29/29 全网建模 + 5 块野生大板压测 + Monochrome Precision 5 界面重构 + `eprj3-doctor bridge --demo` + Agent Skill），配套扩展 v0.4.1 已上架扩展广场并在 GitHub Releases 提供离线包：https://github.com/naixi000777/eprj3-doctor/releases/tag/v1.2.0
 3. 扩展广场线上版（v0.4.1 已上架）：https://jlc-ext.com/item/naixi000777/eprj3-doctor
 4. 免安装在线交互展台（已适配手机端）：https://naixi000777.github.io/eprj3-doctor/
 
 === 3. B 站 BV1xNUXz8E4h 置顶导航评论 ===
 
 本片对应开源项目 EPRJ3 Doctor（#嘉立创EDA AI生态热身赛 工具生态赛道）：
-- GitHub 仓库（含 v1.1.1 本地直连桥、Agent Skill 与全部可复现案例）：https://github.com/naixi000777/eprj3-doctor
+- GitHub 仓库（含 v1.2.0 本地直连桥、野生大板实测报告、Agent Skill 与全部可复现案例）：https://github.com/naixi000777/eprj3-doctor
 - 免安装在线交互展台：https://naixi000777.github.io/eprj3-doctor/
 - 嘉立创 EDA 扩展广场：https://jlc-ext.com/item/naixi000777/eprj3-doctor
 - OSHWHub 技术文章：https://oshwhub.com/article/article_dkmsyjuh

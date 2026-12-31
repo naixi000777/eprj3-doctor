@@ -33,7 +33,7 @@
 ## 0b. E008 物理铜连通性（physical_connectivity，保守已布线子集）
 
 - **候选**：同一 PCB、同一去首尾空格网络，有至少两个电镀非 HOLE 铜焊盘，并已有该网的 `LINE`/`ARC`/`VIA`/已覆铜 `POUR`。零布线多焊盘网络留给 E007，两规则不重复报。
-- **支持几何**：Top(1)/Bottom(2) 上任意有限旋转角（逆时针世界系）、无孔、无圆角、无特殊结构且偏移不超过接触容差的 `RECT`、`ELLIPSE`、`OVAL` SMD 焊盘；电镀、`pad_type=NORMAL`、`layer_id=Multi(12)`、圆形 `ROUND` 钻孔且孔径宽高相等、外铜为任意有限旋转角 `RECT`/`ELLIPSE`/`OVAL` 的通孔焊盘，以完整外铜实心轮廓贯通 Top/Bottom 及 Inner1–32 参与同网接触（孔壁不单独扣除，与既有贯通 VIA 同口径），钻孔须完整落在铜形内部且父封装层已知；Top(1)/Bottom(2)/Inner1–32(15–46) 铜层的 `LINE`，正有限线宽；`via_type=NORMAL`、圆形、贯通、范围明确的过孔，以过孔外径实心圆盘参与接触；`main` 分支进一步支持两点圆弧 `DOT` `ARC` 与带实心填充 `POURED` 结果的 `SOLID` `POUR`（按奇偶规则与独立 `pourFill` 铜岛建图）。所有坐标、线宽、半径、距离统一为 mm；铜形边界距离 ≤ `contact_tolerance_mm`（默认 0.001 mm）视为接触。椭圆相关组合用精确解析支撑映射的二维凸接触判定，不用多边形折线近似椭圆。
+- **支持几何**：Top(1)/Bottom(2) 上任意有限旋转角（逆时针世界系）、无孔、无圆角、无特殊结构且偏移不超过接触容差的 `RECT`、`ELLIPSE`、`OVAL` SMD 焊盘及闭合原生 `POLYGON`（`polygon`/`circle`）焊盘；电镀、`pad_type=NORMAL`、`layer_id=Multi(12)`、圆形 `ROUND`（忽略残余无关孔角字段）或旋转 `SLOT` 槽孔通孔焊盘，以完整外铜实心轮廓贯通 Top/Bottom 及 Inner1–32 参与同网接触（孔壁不单独扣除，与既有贯通 VIA 同口径），孔形须完整落在外铜内部且父封装层已知；Top(1)/Bottom(2)/Inner1–32(15–46) 铜层的 `LINE`，正有限线宽；`via_type=NORMAL` 或 `SUTURE`（缝合孔）、圆形、贯通、范围明确的过孔，以过孔外径实心圆盘参与接触；两点圆弧 `DOT` `ARC` 与带实心填充 `POURED` 结果的 `SOLID` `POUR`（含同父实心覆铜内的热焊盘直线辐条，按奇偶规则与独立 `pourFill` 铜岛建图）。所有坐标、线宽、半径、距离统一为 mm；铜形边界距离 ≤ `contact_tolerance_mm`（默认 0.001 mm）视为接触。椭圆相关组合用精确解析支撑映射的二维凸接触判定，不用多边形折线近似椭圆。
 - **图与 finding**：节点为上述同网铜对象，边为层集合相交且实际铜形接触；并查集覆盖线/弧–线/弧、线/弧–孔、孔–孔、线/弧–焊盘、孔–焊盘、焊盘–焊盘及已覆铜 `POUR` 铜岛接触。通孔焊盘同时接到 Top/Bottom 与 Inner1–32 层；同网圆形通孔按外铜轮廓与这些层的线、过孔、其它焊盘求接触。所有焊盘未合为一个连通分量时逐网报一条 `error`（`rule_key=physical_connectivity`, `issue=open_circuit`）。`extra` 给出网络、分量数、各自焊盘 ID/位号/坐标/原生位置和代表铜对象（kind/id/file/line）、容差与 PCB 作用域；定位首个焊盘。即使全部焊盘相连，只要另有孤立同网铜岛也计为多个分量。
 - **保守不可判定**：候选网只要含有未完整建模的同网对象，整网不建图、不发 finding、不计入已检查。包括 `CENT`/未知 `ARC`；未覆铜 `POUR`（无 `POURED`）、非实心/描边网格覆铜、`POURED` 单位或边界不匹配；`POLY`/`FILL`/`REGION` 等其它带网铜记录；`POLYGON`/未知异形、缺失或非有限旋转角、槽孔或非圆孔、宽高不等的圆孔、层范围非 Multi(12) 或父层不明的有孔焊盘、圆角、偏移超容差、特殊焊盘；非圆形或盲埋/范围不明过孔；非铜层或缺层记录。解析器遍历顶层活跃记录，以 `LINE/ARC/VIA/PAD/PAD_NET/NET/COMPONENT/POUR/POURED` 为已处理白名单，其余任何带非空 `netName` 的记录进入 `unmodeled_copper`，未知新铜类型同样保守披露。
 - **覆盖**：仅完整候选时 `executed`、`objects_checked` 为完整建图的 `(PCB, 网络)` 数；只有不可判定候选时 `na`，仍列出 `indeterminate_objects`、`indeterminate_count` 与 `scope_complete=false`；完整和不可判定混合时 `executed`，只计完整候选并同时披露不可判定对象。默认关闭为 `disabled`。E007 关闭时，E008 的 `scope_note` 明示零布线网络不在其范围。
@@ -147,7 +147,7 @@
 8. **VIA 视为贯穿双层**：盲孔/埋孔层归属不在 IR 内。
 9. **阻焊/钢网/助焊层**、孔径公差、铜厚相关间距（2oz 等）不覆盖；如需按板厂工艺单调整用 `--config` 覆盖阈值。
 10. **本组规则不替代投板前完整 DRC**：投板前仍须以板厂/EDA 完整 DRC 为准。
-11. **E007 与 E008 分工**：E007 只报完全尚无识别布线对象的多焊盘网络；已布线的物理断路由 E008 在完整可建模子集内判定（含 `LINE`、`DOT` `ARC`、带实心填充 `POURED` 的 `SOLID` `POUR`、全贯通 `NORMAL` `VIA` 及支持焊盘）。`CENT`/未知圆弧、未覆铜 `POUR`、盲埋孔、`POLYGON`/槽孔焊盘等未完整建模的网络只披露不可判定，E008 不猜测其结果；两者都不做飞线修复建议。
+11. **E007 与 E008 分工**：E007 只报完全尚无识别布线对象的多焊盘网络；已布线的物理断路由 E008 在完整可建模子集内判定（含 `LINE`、`DOT` `ARC`、带实心填充 `POURED` 的 `SOLID` `POUR` 及热焊盘直线辐条、全贯通 `NORMAL`/`SUTURE` `VIA`、任意旋转 `RECT/ELLIPSE/OVAL`、闭合原生 `POLYGON` 及电镀 `Multi(12)` `ROUND/SLOT` 焊盘）。`CENT`/未知圆弧、未覆铜 `POUR`、盲埋孔、未闭合 `POLYGON`、背面贴片器件（`comp.layer_id==2`）与 `TEARDROP` 泪滴等未完整建模的网络只披露不可判定，E008 不猜测其结果；两者都不做飞线修复建议。
 
 ---
 

@@ -720,7 +720,7 @@ class E008ConservativeBoundaryTests(unittest.TestCase):
             (_pad("b", "SIG", 10.0, 0.0, layer=None), "unsupported_pad_layer"),
             (_pad("b", "SIG", 10.0, 0.0, hole_width_mm=0.5, hole_height_mm=0.5), "unsupported_pad_hole_or_slot"),
             (_pad("b", "SIG", 10.0, 0.0, hole_width_mm=0.5, hole_height_mm=0.2), "unsupported_pad_hole_or_slot"),
-            (_pad("b", "SIG", 10.0, 0.0, layer=12, hole_width_mm=0.5, hole_height_mm=0.5, hole_type="SLOT"), "unsupported_pad_hole_or_slot"),
+            (_pad("b", "SIG", 10.0, 0.0, layer=12, hole_width_mm=0.5, hole_height_mm=0.5, hole_type="SQUARE"), "unsupported_pad_hole_or_slot"),
             (_pad("b", "SIG", 10.0, 0.0, layer=12, hole_width_mm=0.5, hole_height_mm=0.4, hole_type="ROUND"), "unsupported_pad_hole_or_slot"),
             (_pad("b", "SIG", 10.0, 0.0, layer=12, w=1.0, h=1.0, hole_width_mm=1.0, hole_height_mm=1.0, hole_type="ROUND"), "invalid_pad_hole_geometry"),
             (_pad("b", "SIG", 10.0, 0.0, layer=1, hole_width_mm=0.5, hole_height_mm=0.5, hole_type="ROUND"), "unsupported_pad_layer"),
@@ -910,8 +910,8 @@ class E008Case3ThroughHoleProjectionTests(unittest.TestCase):
         analysis = evaluate_physical_connectivity(self.ir, CONTACT_TOLERANCE_MM)
         self.assertEqual(analysis["findings"], [])
         evaluated = {item["net_name"]: item for item in analysis["evaluated"]}
-        self.assertEqual(len(evaluated), 26)
-        self.assertEqual(len(analysis["indeterminate"]), 9)
+        self.assertEqual(len(evaluated), 29)
+        self.assertEqual(len(analysis["indeterminate"]), 0)
         self.assertEqual([x for x in analysis["indeterminate"] if x["object_type"] == "POUR"], [])
         for net in ("IO13", "IO14", "IO27", "IO33"):
             item = evaluated[net]

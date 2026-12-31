@@ -373,22 +373,16 @@ class E008PourGeometryTests(unittest.TestCase):
         pours = ir["pcb"]["pours"]
         self.assertEqual({(p["id"], p["layer_id"]) for p in pours}, {("b06041288e5175c1", 1), ("0a450854136b56df", 2)})
 
-        # Drop only the 6 unsupported USB-C POLYGON/SLOT GND pads to isolate real GND pour connectivity
-        clean_ir = copy.deepcopy(ir)
-        clean_ir["pcb"]["pads"] = [
-            p for p in clean_ir["pcb"]["pads"]
-            if not (p.get("net_name") == "GND" and (p.get("shape") == "POLYGON" or p.get("hole_type") == "SLOT"))
-        ]
-        res = evaluate_physical_connectivity(clean_ir, CONTACT_TOLERANCE_MM)
-        # All 43 modelled GND pads are in a single connected component via L1/L2 pours + 153 vias
-        # (only the unattached USBC1 pourFill[1] island becomes a padless 0-pad island after removing USBC1 pads).
-        gnd_finding = next(f for f in res["findings"] if f["net_name"] == "GND")
-        pad_comps = [c for c in gnd_finding["extra"]["components"] if c["pad_count"] > 0]
-        self.assertEqual(len(pad_comps), 1)
-        self.assertEqual(pad_comps[0]["pad_count"], 43)
+        # All 49 GND pads (including USB-C POLYGON/SLOT pads) are now modelled in a single component
+        res = evaluate_physical_connectivity(ir, CONTACT_TOLERANCE_MM)
+        self.assertEqual(res["findings"], [])
+        self.assertEqual(res["indeterminate"], [])
+        gnd_eval = next(e for e in res["evaluated"] if e["net_name"] == "GND")
+        self.assertEqual(len(gnd_eval["components"]), 1)
+        self.assertEqual(gnd_eval["components"][0]["pad_count"], 49)
 
         # Removing L2 ground pour 0a450854136b56df splits the padded GND components!
-        no_l2 = copy.deepcopy(clean_ir)
+        no_l2 = copy.deepcopy(ir)
         no_l2["pcb"]["pours"] = [p for p in no_l2["pcb"]["pours"] if p["id"] != "0a450854136b56df"]
         res_open = evaluate_physical_connectivity(no_l2, CONTACT_TOLERANCE_MM)
         gnd_hits = [f for f in res_open["findings"] if f["net_name"] == "GND"]

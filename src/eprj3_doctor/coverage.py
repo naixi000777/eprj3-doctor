@@ -149,10 +149,10 @@ _DFM_SCOPE_NOTES = {
     "clearance": "E006 仅覆盖同导电层异网 LINE↔LINE 铜边间距；pad–pad / pad–track / VIA / ARC / 铺铜 / 槽孔间距不在覆盖范围内，不替代完整官方 DRC。",
     "annular_ring": "W004 仅覆盖同心圆形孔子集孔环；偏心/槽孔/非圆/无铜孔不覆盖。",
     "physical_connectivity": "E008 仅对同一物理 PCB 内 ≥2 个电镀铜焊盘且已有带网络 LINE/ARC/VIA/已覆铜 POUR 的网络，在全部同网铜对象均可完整建模时按实际铜接触建图。"
-                             "支持子集：Top/Bottom 上任意有限旋转角的无孔 RECT/ELLIPSE/OVAL SMD 焊盘；电镀、NORMAL、Multi(12)、圆形 ROUND 钻孔且外铜为任意有限旋转角 RECT/ELLIPSE/OVAL 的通孔焊盘（按外铜实心形贯通 Top/Bottom 及 Inner1–32 参与同网接触，孔壁不单独扣除，与既有贯通 VIA 同口径）；Top(1)/Bottom(2)/Inner1–32(15–46) 铜层 LINE、两点圆弧 DOT ARC、实心 SOLID POUR（带实心填充 POURED 结果，按奇偶规则与独立 pourFill 铜岛建图）、圆形 NORMAL 全贯通 VIA；"
+                             "支持子集：Top/Bottom 上任意有限旋转角的无孔 RECT/ELLIPSE/OVAL SMD 焊盘及闭合原生 POLYGON（polygon/circle）焊盘；电镀、NORMAL、Multi(12)、圆形 ROUND 或槽孔 SLOT 通孔焊盘（外铜须完整包含孔形，按外铜实心形贯通 Top/Bottom 及 Inner1–32 参与同网接触，孔壁不单独扣除，与既有贯通 VIA 同口径）；Top(1)/Bottom(2)/Inner1–32(15–46) 铜层 LINE、两点圆弧 DOT ARC、实心 SOLID POUR（带实心填充 POURED 结果，含热焊盘直线辐条，按奇偶规则与独立 pourFill 铜岛建图）、圆形 NORMAL/SUTURE 全贯通 VIA；"
                              "坐标/线宽/半径/距离统一 mm，接触容差 contact_tolerance_mm（默认 0.001 mm）。"
                              "零布线多焊盘网络归 E007，不由 E008 重复报告。"
-                             "CENT/未知 ARC、未覆铜 POUR（无 POURED）、非实心/描边网格覆铜、POURED 单位或边界不匹配、POLY/FILL、POLYGON/未知形状/缺失或非有限旋转角/槽孔或非圆孔/层范围不明有孔焊盘、圆角/偏移超容差/特殊焊盘、"
+                             "CENT/未知 ARC、未覆铜 POUR（无 POURED）、非实心/描边网格覆铜、POURED 单位或边界不匹配、POLY/FILL、未闭合或残缺 POLYGON/未知形状/缺失或非有限旋转角/非圆非槽未知孔形/孔越界/层范围不明有孔焊盘、圆角/偏移超容差/特殊焊盘、"
                              "非圆形或盲埋/范围不明/缺类型过孔、缺层或非铜层 LINE 等一律不判定并披露 indeterminate_objects；"
                              "E008 executed/无 finding 不等于整板完整物理连通或投板 DRC 通过。",
 }

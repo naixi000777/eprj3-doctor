@@ -6,13 +6,16 @@ only Doctor's IR and builds a same-net contact graph in millimetres.
 Supported copper geometry (the only objects admitted to the graph):
 - copper pads: plated, normal RECT, ELLIPSE or OVAL pads at any finite rotation
   angle (CCW world convention matching project_parser) without holes on a known
-  outer layer, plus plated round-hole through-hole pads with a Multi(12) span
-  whose outer copper is RECT, ELLIPSE or OVAL at any finite rotation angle.
-  Round plated holes spanning all layers are modelled as solid outer copper for
-  same-net contact across Top/Bottom and Inner1..Inner32, like the existing
-  through-via;
-- pad copper must have no slot, rounded RECT corner, material offset beyond the
-  contact tolerance, or special-pad structure;
+  outer layer, closed native POLYGON pads (``geometry_type="polygon"`` with
+  ``closed=True`` and finite vertices, or ``geometry_type="circle"`` with finite
+  ``circle_mm``), plus plated ROUND or SLOT through-hole pads with a Multi(12)
+  span whose outer copper is RECT, ELLIPSE, OVAL or closed POLYGON and fully
+  contains the hole/slot geometry.  Plated holes spanning all layers are
+  modelled as solid outer copper for same-net contact across Top/Bottom and
+  Inner1..Inner32, like the existing through-via;
+- pad copper must have no rounded RECT corner, material offset beyond the
+  contact tolerance, or special-pad structure; unclosed/malformed POLYGON pads
+  and unknown hole shapes remain indeterminate;
 - LINE tracks on Top (1), Bottom (2), or Inner1..Inner32 (15..46) copper layers,
   positive finite width;
 - circular-arc DOT tracks (``arc_type="DOT"``) on Top/Bottom/Inner1..Inner32
@@ -40,6 +43,8 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from typing import Any
+
+from .units import POURED_UNIT_TO_MM
 
 CONTACT_TOLERANCE_MM = 0.001
 INNER_COPPER_LAYER_IDS = frozenset(range(15, 47))  # EasyEDA Pro Inner1..Inner32
@@ -828,6 +833,8 @@ def _node_bbox(node: dict[str, Any]) -> tuple[float, float, float, float]:
             max(node["ax"], node["bx"]) + hw,
             max(node["ay"], node["by"]) + hw,
         )
+    elif node.get("shape_kind") == "polygon":
+        bb = node["bbox"]
     else:  # pad
         cx, cy = node["cx"], node["cy"]
         if node.get("shape_kind") == "ellipse":
@@ -871,11 +878,19 @@ def _pour_touches_node(pour: dict[str, Any], other: dict[str, Any], tol: float) 
     if _boxes_disjoint(pour["bbox"], ob):
         return False
     okind = other["kind"]
+    other_is_region = okind == "pour" or other.get("shape_kind") == "polygon"
     other_r = _core_radius(other)
     margin = other_r + tol + _FLOAT_EPS
 
     # 1. Witness point of `other` inside `pour`
-    if okind in ("pad", "via"):
+    if other_is_region:
+        for r in other["rings"]:
+            if _point_in_pour(r["first_point"][0], r["first_point"][1], pour):
+                return True
+        for r in pour["rings"]:
+            if _point_in_pour(r["first_point"][0], r["first_point"][1], other):
+                return True
+    elif okind in ("pad", "via"):
         if _point_in_pour(other["cx"], other["cy"], pour):
             return True
     elif okind == "line":
@@ -884,13 +899,6 @@ def _pour_touches_node(pour: dict[str, Any], other: dict[str, Any], tol: float) 
     elif okind == "arc":
         if _point_in_pour(other["sx"], other["sy"], pour) or _point_in_pour(other["ex"], other["ey"], pour):
             return True
-    elif okind == "pour":
-        for r in other["rings"]:
-            if _point_in_pour(r["first_point"][0], r["first_point"][1], pour):
-                return True
-        for r in pour["rings"]:
-            if _point_in_pour(r["first_point"][0], r["first_point"][1], other):
-                return True
 
     # 2. Boundary of `pour` vs `other`
     for ring in pour["rings"]:
@@ -899,19 +907,7 @@ def _pour_touches_node(pour: dict[str, Any], other: dict[str, Any], tol: float) 
         for ax, ay, bx, by, sbbox in ring["segments"]:
             if _boxes_disjoint(sbbox, ob):
                 continue
-            if okind == "via":
-                if _point_segment_distance(other["cx"], other["cy"], ax, ay, bx, by) <= margin:
-                    return True
-            elif okind == "line":
-                if _segment_segment_distance(ax, ay, bx, by, other["ax"], other["ay"], other["bx"], other["by"]) <= margin:
-                    return True
-            elif okind == "arc":
-                if _segment_arc_distance(ax, ay, bx, by, other) <= margin:
-                    return True
-            elif okind == "pad":
-                if _segment_touches_pad(ax, ay, bx, by, other, tol):
-                    return True
-            elif okind == "pour":
+            if other_is_region:
                 sb_exp = _expand_bbox(sbbox, tol + _FLOAT_EPS)
                 for oring in other["rings"]:
                     if _boxes_disjoint(oring["bbox"], sb_exp):
@@ -924,23 +920,23 @@ def _pour_touches_node(pour: dict[str, Any], other: dict[str, Any], tol: float) 
                         if not _boxes_disjoint(oarc["bbox"], sb_exp):
                             if _segment_arc_distance(ax, ay, bx, by, oarc) <= margin:
                                 return True
+            elif okind == "via":
+                if _point_segment_distance(other["cx"], other["cy"], ax, ay, bx, by) <= margin:
+                    return True
+            elif okind == "line":
+                if _segment_segment_distance(ax, ay, bx, by, other["ax"], other["ay"], other["bx"], other["by"]) <= margin:
+                    return True
+            elif okind == "arc":
+                if _segment_arc_distance(ax, ay, bx, by, other) <= margin:
+                    return True
+            elif okind == "pad":
+                if _segment_touches_pad(ax, ay, bx, by, other, tol):
+                    return True
 
         for r_arc in ring["arcs"]:
             if _boxes_disjoint(r_arc["bbox"], ob):
                 continue
-            if okind == "via":
-                if _point_arc_distance(other["cx"], other["cy"], r_arc) <= margin:
-                    return True
-            elif okind == "line":
-                if _segment_arc_distance(other["ax"], other["ay"], other["bx"], other["by"], r_arc) <= margin:
-                    return True
-            elif okind == "arc":
-                if _arc_arc_distance(r_arc, other) <= margin:
-                    return True
-            elif okind == "pad":
-                if _arc_pad_distance(r_arc, other) <= margin:
-                    return True
-            elif okind == "pour":
+            if other_is_region:
                 ab_exp = _expand_bbox(r_arc["bbox"], tol + _FLOAT_EPS)
                 for oring in other["rings"]:
                     if _boxes_disjoint(oring["bbox"], ab_exp):
@@ -953,6 +949,18 @@ def _pour_touches_node(pour: dict[str, Any], other: dict[str, Any], tol: float) 
                         if not _boxes_disjoint(oarc["bbox"], ab_exp):
                             if _arc_arc_distance(r_arc, oarc) <= margin:
                                 return True
+            elif okind == "via":
+                if _point_arc_distance(other["cx"], other["cy"], r_arc) <= margin:
+                    return True
+            elif okind == "line":
+                if _segment_arc_distance(other["ax"], other["ay"], other["bx"], other["by"], r_arc) <= margin:
+                    return True
+            elif okind == "arc":
+                if _arc_arc_distance(r_arc, other) <= margin:
+                    return True
+            elif okind == "pad":
+                if _arc_pad_distance(r_arc, other) <= margin:
+                    return True
 
     # 3. Tiny pour island completely inside a pad or via
     if okind == "via":
@@ -960,7 +968,7 @@ def _pour_touches_node(pour: dict[str, Any], other: dict[str, Any], tol: float) 
             fx, fy = ring["first_point"]
             if math.hypot(fx - other["cx"], fy - other["cy"]) <= other["r"] + tol + _FLOAT_EPS:
                 return True
-    elif okind == "pad":
+    elif okind == "pad" and not other_is_region:
         for ring in pour["rings"]:
             fx, fy = ring["first_point"]
             if _point_touches_pad(fx, fy, other, tol):
@@ -996,20 +1004,140 @@ def _indeterminate(
     }
 
 
+def _build_polygon_pad_ring(raw_points: Any) -> dict[str, Any] | None:
+    """Build a closed straight-segment ring from IR polygon_points_mm."""
+    if not isinstance(raw_points, list) or len(raw_points) < 3:
+        return None
+    pts: list[tuple[float, float]] = []
+    for pt in raw_points:
+        if not isinstance(pt, (list, tuple)) or len(pt) != 2:
+            return None
+        px, py = _num(pt[0]), _num(pt[1])
+        if px is None or py is None:
+            return None
+        if not pts or math.hypot(px - pts[-1][0], py - pts[-1][1]) > 1e-12:
+            pts.append((px, py))
+    if len(pts) >= 2 and math.hypot(pts[-1][0] - pts[0][0], pts[-1][1] - pts[0][1]) <= 1e-9:
+        pts.pop()
+    if len(pts) < 3:
+        return None
+    segments: list[tuple[float, float, float, float, tuple[float, float, float, float]]] = []
+    n = len(pts)
+    for i in range(n):
+        ax, ay = pts[i]
+        bx, by = pts[(i + 1) % n]
+        if math.hypot(bx - ax, by - ay) > 1e-12:
+            segments.append((ax, ay, bx, by, (min(ax, bx), min(ay, by), max(ax, bx), max(ay, by))))
+    if len(segments) < 3:
+        return None
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    bbox = (min(xs), min(ys), max(xs), max(ys))
+    if bbox[2] - bbox[0] <= 1e-12 or bbox[3] - bbox[1] <= 1e-12:
+        return None
+    return {
+        "bbox": bbox,
+        "first_point": pts[0],
+        "segments": segments,
+        "arcs": [],
+        "y_monotone_arcs": [],
+    }
+
+
+def _slot_capsule_fits_outer(
+    hole_w: float,
+    hole_h: float,
+    rel_angle_deg: float,
+    outer_shape: str,
+    width: float | None,
+    height: float | None,
+    poly_ring: dict[str, Any] | None,
+    circle_mm: tuple[float, float, float] | None,
+    pad_cx: float,
+    pad_cy: float,
+    rot_rad: float,
+) -> bool:
+    """Verify a SLOT capsule lies strictly inside the pad outer copper."""
+    sr = min(hole_w, hole_h) / 2.0
+    sl = abs(hole_w - hole_h) / 2.0
+    if hole_w >= hole_h:
+        ux, uy = sl, 0.0
+    else:
+        ux, uy = 0.0, sl
+    rad = math.radians(rel_angle_deg)
+    cr, sn = math.cos(rad), math.sin(rad)
+    rx, ry = ux * cr - uy * sn, ux * sn + uy * cr
+    p1 = (rx, ry)
+    p2 = (-rx, -ry)
+
+    if outer_shape == "RECT":
+        assert width is not None and height is not None
+        hw, hh = width / 2.0, height / 2.0
+        return all(abs(px) + sr < hw - _FLOAT_EPS and abs(py) + sr < hh - _FLOAT_EPS for px, py in (p1, p2))
+    if outer_shape == "OVAL":
+        assert width is not None and height is not None
+        r_out = min(width, height) / 2.0
+        l_out = abs(width - height) / 2.0
+        if width >= height:
+            ax, ay, bx, by = -l_out, 0.0, l_out, 0.0
+        else:
+            ax, ay, bx, by = 0.0, -l_out, 0.0, l_out
+        return all(_point_segment_distance(px, py, ax, ay, bx, by) + sr < r_out - _FLOAT_EPS for px, py in (p1, p2))
+    if outer_shape == "ELLIPSE":
+        assert width is not None and height is not None
+        erx, ery = width / 2.0, height / 2.0
+        for px, py in (p1, p2):
+            for k in range(64):
+                theta = (2.0 * math.pi * k) / 64.0
+                sx = px + sr * math.cos(theta)
+                sy = py + sr * math.sin(theta)
+                if (sx / erx) ** 2 + (sy / ery) ** 2 >= 1.0 - _FLOAT_EPS:
+                    return False
+        return True
+    if outer_shape == "POLYGON":
+        cw, sw = math.cos(rot_rad), math.sin(rot_rad)
+        wp1 = (pad_cx + p1[0] * cw - p1[1] * sw, pad_cy + p1[0] * sw + p1[1] * cw)
+        wp2 = (pad_cx + p2[0] * cw - p2[1] * sw, pad_cy + p2[0] * sw + p2[1] * cw)
+        if circle_mm is not None:
+            ccx, ccy, cr_out = circle_mm
+            return all(math.hypot(wx - ccx, wy - ccy) + sr < cr_out - _FLOAT_EPS for wx, wy in (wp1, wp2))
+        if poly_ring is not None:
+            if not (_point_in_ring(wp1[0], wp1[1], poly_ring) and _point_in_ring(wp2[0], wp2[1], poly_ring)):
+                return False
+            for ax, ay, bx, by, _ in poly_ring["segments"]:
+                if _segment_segment_distance(wp1[0], wp1[1], wp2[0], wp2[1], ax, ay, bx, by) <= sr + _FLOAT_EPS:
+                    return False
+            return True
+    return False
+
+
+def _lookup_component(
+    pad: dict[str, Any], comp_by_id: dict[Any, dict[str, Any]]
+) -> dict[str, Any] | None:
+    cid = str(pad.get("component_id"))
+    scope_key = _scope_key_of(pad)
+    comp = comp_by_id.get((scope_key, cid))
+    if comp is not None:
+        return comp
+    if scope_key == ("__unscoped__", ""):
+        return comp_by_id.get(cid)
+    return None
+
+
 def _model_pad(
     pad: dict[str, Any],
-    comp_by_id: dict[str, dict[str, Any]],
+    comp_by_id: dict[Any, dict[str, Any]],
     tol: float,
 ) -> tuple[dict[str, Any] | None, str | None, str | None]:
     """Return (node, reason, detail); node is None when unsupported/ambiguous."""
     if not isinstance(pad, dict):
         return None, "invalid_pad_record", "焊盘记录不是对象，无法建模。"
     shape = pad.get("shape")
-    if shape not in ("RECT", "ELLIPSE", "OVAL"):
+    if shape not in ("RECT", "ELLIPSE", "OVAL", "POLYGON"):
         return (
             None,
             "unsupported_pad_shape",
-            f"焊盘形状 {shape!r} 不在支持的 RECT/ELLIPSE/OVAL 子集内（多边形或未知异形记为不可判定）。",
+            f"焊盘形状 {shape!r} 不在支持的 RECT/ELLIPSE/OVAL/POLYGON 子集内（未知异形记为不可判定）。",
         )
     if pad.get("pad_type") != "NORMAL":
         return (
@@ -1029,32 +1157,72 @@ def _model_pad(
             return None
         return parsed
 
+    poly_ring: dict[str, Any] | None = None
+    poly_circle: tuple[float, float, float] | None = None
+    if shape == "POLYGON":
+        gtype = pad.get("geometry_type")
+        if gtype == "circle":
+            cm = pad.get("circle_mm")
+            if not isinstance(cm, (list, tuple)) or len(cm) != 3:
+                return None, "unsupported_pad_shape", "POLYGON circle 焊盘缺少有效 circle_mm 几何。"
+            ccx, ccy, cr = _num(cm[0]), _num(cm[1]), _num(cm[2])
+            if ccx is None or ccy is None or cr is None or cr <= 0:
+                return None, "unsupported_pad_shape", "POLYGON circle 焊盘圆心或半径非法。"
+            poly_circle = (ccx, ccy, cr)
+        elif gtype == "polygon":
+            if pad.get("closed") is not True:
+                return None, "unsupported_pad_shape", "POLYGON 焊盘未闭合或缺少 closed=True 标记，保守不判定。"
+            poly_ring = _build_polygon_pad_ring(pad.get("polygon_points_mm"))
+            if poly_ring is None:
+                return None, "unsupported_pad_shape", "POLYGON 焊盘缺少有效 polygon_points_mm 闭合顶点序列。"
+        else:
+            return None, "unsupported_pad_shape", f"POLYGON 焊盘 geometry_type={gtype!r} 未支持，保守不判定。"
+
     hole_w = _num(pad.get("hole_width_mm", 0.0))
     hole_h = _num(pad.get("hole_height_mm", 0.0))
     if hole_w is None or hole_h is None or hole_w < 0 or hole_h < 0:
-        return None, "unsupported_pad_hole", "焊盘孔尺寸缺失或非法，无法确认无孔或圆形通孔几何。"
+        return None, "unsupported_pad_hole", "焊盘孔尺寸缺失或非法，无法确认无孔或通孔几何。"
     through_hole = hole_w > 0 or hole_h > 0
+    hole_type_upper = ""
+    hole_rel_angle = 0.0
     if through_hole:
         hole_type = pad.get("hole_type")
-        if not isinstance(hole_type, str) or hole_type.strip().upper() != "ROUND":
+        if not isinstance(hole_type, str) or hole_type.strip().upper() not in ("ROUND", "SLOT"):
             return (
                 None,
                 "unsupported_pad_hole_or_slot",
-                f"焊盘 hole_type={hole_type!r} 不是圆形 ROUND 通孔；槽孔及未知孔形不在 E008 子集内。",
+                f"焊盘 hole_type={hole_type!r} 不是支持的 ROUND/SLOT 通孔；未知孔形不在 E008 子集内。",
             )
-        if hole_w <= 0 or hole_h <= 0 or abs(hole_w - hole_h) > tol + _FLOAT_EPS:
-            return (
-                None,
-                "unsupported_pad_hole_or_slot",
-                "通孔宽高不是正有限且相等的圆孔，无法按圆形贯通孔建模。",
-            )
-        hole_corner = _optional_zero("hole_corner_radius_mm")
-        if hole_corner is None or abs(hole_corner) > tol + _FLOAT_EPS:
-            return (
-                None,
-                "unsupported_pad_hole_or_slot",
-                "通孔带非法或非零的孔角结构，圆形贯通模型未覆盖。",
-            )
+        hole_type_upper = hole_type.strip().upper()
+        if hole_type_upper == "ROUND":
+            if hole_w <= 0 or hole_h <= 0 or abs(hole_w - hole_h) > tol + _FLOAT_EPS:
+                return (
+                    None,
+                    "unsupported_pad_hole_or_slot",
+                    "通孔宽高不是正有限且相等的圆孔，无法按圆形贯通孔建模。",
+                )
+        else:
+            if hole_w <= 0 or hole_h <= 0:
+                return (
+                    None,
+                    "unsupported_pad_hole_or_slot",
+                    "槽孔宽高不是正有限数值，无法按 SLOT 贯通槽孔建模。",
+                )
+            rel_raw = pad.get("hole_relative_angle_deg", 0.0)
+            if rel_raw is None:
+                return None, "unsupported_pad_hole_or_slot", "槽孔 relativeAngle 缺失或未知。"
+            rel_parsed = _num(rel_raw)
+            if rel_parsed is None:
+                return None, "unsupported_pad_hole_or_slot", "槽孔 relativeAngle 非有限数值。"
+            hole_rel_angle = rel_parsed % 360.0
+        if hole_type_upper == "SLOT":
+            hole_corner = _optional_zero("hole_corner_radius_mm")
+            if hole_corner is None or abs(hole_corner) > tol + _FLOAT_EPS:
+                return (
+                    None,
+                    "unsupported_pad_hole_or_slot",
+                    "通孔带非法或非零的孔角结构，贯通孔模型未覆盖。",
+                )
     if hole_w < 0 or hole_h < 0:
         return None, "unsupported_pad_hole", "焊盘孔尺寸为负。"
     special = pad.get("special_pad_types")
@@ -1069,7 +1237,7 @@ def _model_pad(
     if corner_radius is None or offset_x is None or offset_y is None:
         return None, "unsupported_pad_variant", "焊盘圆角/偏移字段非法，无法确认完整铜形。"
     if corner_radius > _FLOAT_EPS:
-        return None, "unsupported_pad_variant", "带非零圆角的焊盘不在支持的 RECT/ELLIPSE/OVAL 铜形子集内。"
+        return None, "unsupported_pad_variant", "带非零圆角的焊盘不在支持的铜形子集内。"
     # 原生工程有 0.000025–0.000127 mm 量级的浮点 padOffset 噪声；不超过
     # 本规则声明的接触容差时，按居中铜形建模的误差已被容差吸收。
     if abs(offset_x) > tol + _FLOAT_EPS or abs(offset_y) > tol + _FLOAT_EPS:
@@ -1095,10 +1263,10 @@ def _model_pad(
             return (
                 None,
                 "unsupported_pad_layer",
-                f"圆形通孔焊盘 layer_id={layer_id!r} 不是 Multi(12)，贯通范围不明确。",
+                f"通孔焊盘 layer_id={layer_id!r} 不是 Multi(12)，贯通范围不明确。",
             )
         if source == "footprint_instance":
-            comp = comp_by_id.get(str(pad.get("component_id")))
+            comp = _lookup_component(pad, comp_by_id)
             comp_layer = _layer((comp or {}).get("layer_id"))
             if comp is None or comp_layer not in (1, 2):
                 return None, "unsupported_pad_layer", "封装实例的父器件缺失或层未知，无法确认通孔所在外层。"
@@ -1106,7 +1274,7 @@ def _model_pad(
             return None, "unsupported_pad_layer", f"焊盘来源 {source!r} 的通孔层映射未建模。"
         layers = ALL_COPPER_LAYER_IDS
     elif source == "footprint_instance":
-        comp = comp_by_id.get(str(pad.get("component_id")))
+        comp = _lookup_component(pad, comp_by_id)
         comp_layer = _layer((comp or {}).get("layer_id"))
         if comp is None or comp_layer != 1 or layer_id != 1:
             return (
@@ -1126,28 +1294,107 @@ def _model_pad(
     else:
         return None, "unsupported_pad_layer", f"焊盘来源 {source!r} 的层映射未建模。"
 
-    width = _num(pad.get("width_mm"))
-    height = _num(pad.get("height_mm"))
-    cx = _num(pad.get("center_x_mm"))
-    cy = _num(pad.get("center_y_mm"))
-    if (
-        width is None or height is None or width <= 0 or height <= 0
-        or cx is None or cy is None
-    ):
-        return None, "invalid_pad_geometry", "焊盘宽度/高度/中心坐标缺失、非有限或不大于零。"
-    if through_hole:
-        # A round plated hole inside the pad is omitted from same-net contact,
-        # matching the solid-disk through-via convention: a trace or another
-        # pad reaching a normal annulus crosses outer copper.  Outer geometry
-        # must nevertheless contain the complete drill circle.
-        radius = hole_w / 2.0
-        if shape == "RECT":
-            fits = radius < width / 2.0 - _FLOAT_EPS and radius < height / 2.0 - _FLOAT_EPS
+    width: float | None = None
+    height: float | None = None
+    if shape == "POLYGON":
+        if poly_circle is not None:
+            cx, cy = poly_circle[0], poly_circle[1]
         else:
-            fits = radius < min(width, height) / 2.0 - _FLOAT_EPS
-        if not fits:
-            return None, "invalid_pad_hole_geometry", "圆形钻孔未完整落在焊盘外铜形内部。"
+            assert poly_ring is not None
+            raw_cx = _num(pad.get("center_x_mm"))
+            raw_cy = _num(pad.get("center_y_mm"))
+            if raw_cx is not None and raw_cy is not None:
+                cx, cy = raw_cx, raw_cy
+            else:
+                bb = poly_ring["bbox"]
+                cx, cy = (bb[0] + bb[2]) / 2.0, (bb[1] + bb[3]) / 2.0
+    else:
+        width = _num(pad.get("width_mm"))
+        height = _num(pad.get("height_mm"))
+        cx = _num(pad.get("center_x_mm"))
+        cy = _num(pad.get("center_y_mm"))
+        if (
+            width is None or height is None or width <= 0 or height <= 0
+            or cx is None or cy is None
+        ):
+            return None, "invalid_pad_geometry", "焊盘宽度/高度/中心坐标缺失、非有限或不大于零。"
 
+    if through_hole:
+        # Plated holes inside the outer copper are omitted from same-net contact,
+        # matching the solid-disk through-via convention.  Outer geometry must
+        # nevertheless strictly contain the complete drill/slot shape.
+        if hole_type_upper == "ROUND":
+            radius = hole_w / 2.0
+            if shape == "RECT":
+                assert width is not None and height is not None
+                fits = radius < width / 2.0 - _FLOAT_EPS and radius < height / 2.0 - _FLOAT_EPS
+            elif shape == "POLYGON":
+                if poly_circle is not None:
+                    fits = radius < poly_circle[2] - _FLOAT_EPS
+                else:
+                    assert poly_ring is not None
+                    fits = _point_in_ring(cx, cy, poly_ring) and all(
+                        _point_segment_distance(cx, cy, ax, ay, bx, by) > radius + _FLOAT_EPS
+                        for ax, ay, bx, by, _ in poly_ring["segments"]
+                    )
+            else:
+                assert width is not None and height is not None
+                fits = radius < min(width, height) / 2.0 - _FLOAT_EPS
+            if not fits:
+                return None, "invalid_pad_hole_geometry", "圆形钻孔未完整落在焊盘外铜形内部。"
+        else:
+            if not _slot_capsule_fits_outer(
+                hole_w,
+                hole_h,
+                hole_rel_angle,
+                shape,
+                width,
+                height,
+                poly_ring,
+                poly_circle,
+                cx,
+                cy,
+                math.radians(rem),
+            ):
+                return None, "invalid_pad_hole_geometry", "槽孔未完整落在焊盘外铜形内部。"
+
+    if shape == "POLYGON":
+        if poly_circle is not None:
+            return (
+                {
+                    "kind": "pad",
+                    "id": str(pad.get("id")),
+                    "layers": layers,
+                    "cx": cx,
+                    "cy": cy,
+                    "rotated": False,
+                    "shape_kind": "ellipse",
+                    "rx": poly_circle[2],
+                    "ry": poly_circle[2],
+                    "obj": pad,
+                },
+                None,
+                None,
+            )
+        assert poly_ring is not None
+        return (
+            {
+                "kind": "pad",
+                "id": str(pad.get("id")),
+                "layers": layers,
+                "cx": cx,
+                "cy": cy,
+                "rotated": False,
+                "shape_kind": "polygon",
+                "rings": [poly_ring],
+                "bbox": poly_ring["bbox"],
+                "obj": pad,
+            },
+            None,
+            None,
+        )
+
+    assert width is not None and height is not None
     node: dict[str, Any] = {
         "kind": "pad",
         "id": str(pad.get("id")),
@@ -1236,11 +1483,11 @@ def _model_track(
         )
     if kind == "VIA":
         via_type = trk.get("via_type")
-        if not isinstance(via_type, str) or via_type.strip().upper() != "NORMAL":
+        if not isinstance(via_type, str) or via_type.strip().upper() not in ("NORMAL", "SUTURE"):
             return (
                 None,
                 "unsupported_via_type",
-                f"过孔 via_type={via_type!r} 不是可确认贯通范围的 NORMAL 通孔（盲/埋/未知范围均不判定）。",
+                f"过孔 via_type={via_type!r} 不是可确认贯通范围的 NORMAL/SUTURE 通孔（盲/埋/未知范围均不判定）。",
             )
         via_shape = trk.get("via_shape", trk.get("shape"))
         if via_shape is not None and (
@@ -1348,17 +1595,73 @@ def _model_pour(
 
     pour_id = str(pour.get("id"))
     nodes: list[dict[str, Any]] = []
+    solid_nodes: list[dict[str, Any]] = []
+    spoke_nodes: list[dict[str, Any]] = []
+    has_solid_fill = any(
+        isinstance(x, dict) and x.get("valid") is not False and x.get("fill") is True
+        for x in fills
+    )
     for idx, f_item in enumerate(fills):
         if not isinstance(f_item, dict) or f_item.get("valid") is False:
             return None, "invalid_poured_geometry", "POURED 包含畸形或含未支持指令的 pourFill 路径。"
-        if f_item.get("fill") is not True:
-            return None, "unsupported_poured_fill_variant", "POURED 包含非实心填充（fill!=True）的描边铜区。"
         sw = _num(f_item.get("stroke_width_raw", f_item.get("stroke_width_mm", 0.0)))
-        if sw is None or abs(sw) > 1e-12:
-            return None, "unsupported_poured_fill_variant", "POURED 包含非零 strokeWidth 描边铜区，保守不判定。"
+        if sw is None or sw < 0:
+            return None, "unsupported_poured_fill_variant", "POURED 包含非法 strokeWidth，保守不判定。"
         paths_mm = f_item.get("paths_mm")
         if not isinstance(paths_mm, list) or not paths_mm:
             return None, "invalid_poured_geometry", "POURED pourFill 缺少 paths_mm 子路径。"
+        if f_item.get("fill") is not True:
+            # 花焊盘热释放十字连线（thermal relief spoke）：仅当同父 SOLID POUR 已有实心覆铜
+            # 且 strokeWidth > 0、子路径全为直线段 L 时按同层铜线建模；纯描边/网格/圆弧仍保守不判定。
+            if not (has_solid_fill and sw > 1e-12):
+                return None, "unsupported_poured_fill_variant", "POURED 包含非实心填充（fill!=True）的描边铜区。"
+            half_w = (sw * POURED_UNIT_TO_MM) / 2.0
+            for sidx, sp in enumerate(paths_mm):
+                if not isinstance(sp, list) or len(sp) < 5 or isinstance(sp[0], str):
+                    return None, "unsupported_poured_fill_variant", "POURED 描边项不是可建模的热焊盘直线段。"
+                sx0, sy0 = _num(sp[0]), _num(sp[1])
+                if sx0 is None or sy0 is None:
+                    return None, "invalid_poured_geometry", "POURED 热焊盘线段起点非法。"
+                cur_x, cur_y = sx0, sy0
+                j = 2
+                seg_idx = 0
+                while j < len(sp):
+                    if sp[j] != "L":
+                        return None, "unsupported_poured_fill_variant", "POURED 描边项含非直线指令，保守不判定。"
+                    j += 1
+                    cnt = 0
+                    while j < len(sp) and not isinstance(sp[j], str):
+                        if j + 1 >= len(sp):
+                            return None, "invalid_poured_geometry", "POURED 热焊盘线段坐标截断。"
+                        nx, ny = _num(sp[j]), _num(sp[j + 1])
+                        if nx is None or ny is None:
+                            return None, "invalid_poured_geometry", "POURED 热焊盘线段终点非法。"
+                        if math.hypot(nx - cur_x, ny - cur_y) > 1e-12:
+                            spoke_nodes.append(
+                                {
+                                    "kind": "line",
+                                    "id": f"{pour_id}#spoke{idx}_{sidx}_{seg_idx}",
+                                    "layers": frozenset((layer_id,)),
+                                    "layer": layer_id,
+                                    "ax": cur_x,
+                                    "ay": cur_y,
+                                    "bx": nx,
+                                    "by": ny,
+                                    "half_width": half_w,
+                                    "obj": pour,
+                                }
+                            )
+                            seg_idx += 1
+                        cur_x, cur_y = nx, ny
+                        j += 2
+                        cnt += 1
+                    if cnt == 0:
+                        return None, "invalid_poured_geometry", "POURED 热焊盘线段缺少顶点。"
+                if seg_idx == 0:
+                    return None, "unsupported_poured_fill_variant", "POURED 描边项不包含有效直线段。"
+            continue
+        if abs(sw) > 1e-12:
+            return None, "unsupported_poured_fill_variant", "POURED 包含非零 strokeWidth 描边铜区，保守不判定。"
         rings: list[dict[str, Any]] = []
         for sp in paths_mm:
             ring = _parse_poured_subpath_to_ring(sp)
@@ -1372,7 +1675,7 @@ def _model_pour(
             max(r["bbox"][3] for r in rings),
         )
         node_id = f"{pour_id}#fill{idx}" if len(fills) > 1 else pour_id
-        nodes.append(
+        solid_nodes.append(
             {
                 "kind": "pour",
                 "id": node_id,
@@ -1385,6 +1688,8 @@ def _model_pour(
                 "obj": pour,
             }
         )
+    nodes.extend(solid_nodes)
+    nodes.extend(spoke_nodes)
 
     outline = pour.get("outline_bbox_mm")
     if isinstance(outline, list) and len(outline) == 4:
@@ -1392,7 +1697,7 @@ def _model_pour(
         if all(v is not None for v in nums):
             ox1, oy1, ox2, oy2 = nums  # type: ignore[misc]
             margin = max(_num(pour.get("width_mm")) or 0.0, 0.5) + _FLOAT_EPS
-            for n in nodes:
+            for n in solid_nodes:
                 fx1, fy1, fx2, fy2 = n["bbox"]
                 if fx1 < ox1 - margin or fx2 > ox2 + margin or fy1 < oy1 - margin or fy2 > oy2 + margin:
                     return (
@@ -1409,9 +1714,9 @@ def _nodes_touch(a: dict[str, Any], b: dict[str, Any], tol: float) -> bool:
     if _boxes_disjoint(_expand_bbox(_node_bbox(a), tol + _FLOAT_EPS), _node_bbox(b)):
         return False
     ka, kb = a["kind"], b["kind"]
-    if ka == "pour":
+    if ka == "pour" or a.get("shape_kind") == "polygon":
         return _pour_touches_node(a, b, tol)
-    if kb == "pour":
+    if kb == "pour" or b.get("shape_kind") == "polygon":
         return _pour_touches_node(b, a, tol)
     if ka == "arc" and kb == "arc":
         return _arc_arc_distance(a, b) <= a["half_width"] + b["half_width"] + tol + _FLOAT_EPS
@@ -1600,11 +1905,17 @@ def evaluate_physical_connectivity(
             pours_by_key[key].append(pour)
 
     unmodeled = _unmodeled_copper_by_key(pcb)
-    comp_by_id = {
-        str(comp.get("id")): comp
-        for comp in (pcb.get("components", []) or [])
-        if isinstance(comp, dict) and comp.get("id") is not None
-    }
+    comp_by_id: dict[Any, dict[str, Any]] = {}
+    for comp in pcb.get("components", []) or []:
+        if not isinstance(comp, dict) or comp.get("id") is None:
+            continue
+        cid = str(comp.get("id"))
+        skey = _scope_key_of(comp)
+        comp_by_id[(skey, cid)] = comp
+        if skey == ("__unscoped__", ""):
+            comp_by_id[cid] = comp
+        else:
+            comp_by_id.setdefault(cid, comp)
 
     evaluated: list[dict[str, Any]] = []
     findings: list[dict[str, Any]] = []

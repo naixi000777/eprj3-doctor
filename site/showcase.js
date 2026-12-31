@@ -364,7 +364,7 @@ function renderCase3(d) {
 
   $('metrics-box').innerHTML = `
     <div class="metric ok"><div class="val">${e.evaluated_count}</div><div class="lbl">建模网络</div></div>
-    <div class="metric warn"><div class="val">${e.indeterminate_count}</div><div class="lbl">未建模</div></div>
+    <div class="metric ${e.indeterminate_count === 0 ? 'ok' : 'warn'}"><div class="val">${e.indeterminate_count}</div><div class="lbl">未建模</div></div>
     <div class="metric ok"><div class="val">${e.oracle_replay.oracle_match}</div><div class="lbl">回放命中</div></div>
   `;
 
@@ -388,18 +388,26 @@ function renderCase3(d) {
   });
   list.appendChild(chipsWrap);
 
-  const indHeader = document.createElement('div');
-  indHeader.className = 'item-meta';
-  indHeader.style.marginTop = '8px';
-  indHeader.textContent = `保守标注不可判定对象（${e.indeterminate_count}）：`;
-  list.appendChild(indHeader);
+  if (e.indeterminate_count === 0) {
+    const okCard = document.createElement('div');
+    okCard.className = 'item-card pass';
+    okCard.style.marginTop = '8px';
+    okCard.innerHTML = `<div class="item-head">${badgeHtml('pass', 'FULL')}<span class="item-id">整板 ${e.evaluated_count} 个候选网已全部建模（0 不可判定）</span></div><div class="item-meta">含旋转焊盘、DOT 圆弧、L1/L2 实心覆铜与 USBC1/U3 POLYGON + SLOT 焊盘。</div>`;
+    list.appendChild(okCard);
+  } else {
+    const indHeader = document.createElement('div');
+    indHeader.className = 'item-meta';
+    indHeader.style.marginTop = '8px';
+    indHeader.textContent = `保守标注不可判定对象（${e.indeterminate_count}）：`;
+    list.appendChild(indHeader);
 
-  e.indeterminate_objects.forEach(ind => {
-    const card = document.createElement('div');
-    card.className = 'item-card warning';
-    card.innerHTML = `<div class="item-head">${badgeHtml('warning', ind.object_type)}<span class="item-id">${esc(ind.net_name)}</span></div><div class="item-meta">${esc(ind.reason)}</div>`;
-    list.appendChild(card);
-  });
+    e.indeterminate_objects.forEach(ind => {
+      const card = document.createElement('div');
+      card.className = 'item-card warning';
+      card.innerHTML = `<div class="item-head">${badgeHtml('warning', ind.object_type)}<span class="item-id">${esc(ind.net_name)}</span></div><div class="item-meta">${esc(ind.reason)}</div>`;
+      list.appendChild(card);
+    });
+  }
 }
 
 function renderResultsBlock(obj, heading = '声明式测试 / 回归报告') {

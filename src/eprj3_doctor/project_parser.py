@@ -1731,6 +1731,7 @@ def _build_pad_entry(
             "corner_radius_mm": pcb_to_mm(_f(default_pad.get("radius"), 0.0)),
             "hole_type": hole.get("holeType") if hole else None,
             "hole_corner_radius_mm": pcb_to_mm(_f(hole.get("cornerRadius"), 0.0)) if hole else 0.0,
+            "hole_relative_angle_deg": round(_f(pad_data.get("relativeAngle"), 0.0) % 360.0, 6),
             "special_pad_types": special_types,
         }
     )

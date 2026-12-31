@@ -31,7 +31,7 @@ class AcceptanceReviewTableTests(unittest.TestCase):
 
     def test_title_and_exact_review_column_order(self) -> None:
         self.assertEqual(self.lines[0], "# EPRJ3 Doctor · 改版验收与基线回归 — 目标验收表")
-        self.assertIn("当前受验版本：v1.1.1", self.text)
+        self.assertIn("当前受验版本：v1.2.0", self.text)
         self.assertIn("立项目标", self.text)
         header = "| # | 立项目标（完成情况） | 对应证据文件链接 | 复现命令（仓库根目录） | 预期输出 |"
         self.assertIn(header, self.lines)
@@ -54,12 +54,12 @@ class AcceptanceReviewTableTests(unittest.TestCase):
         requirements = {
             "G01": ("python scripts/demo_declarative.py", "PASS 5/5 exit0", "1 PASS / 4 FAIL"),
             "G02": ("dup-refdes", "typec-breath-led", "gate-main.json", "exit1", "exit0"),
-            "G03": ("tests.test_physical_connectivity", "Ran 35 tests", "3 轮 3 断路", "3 轮 9 断路", "oracle 9/9"),
+            "G03": ("tests.test_physical_connectivity", "test_physical_connectivity_polygon_slot", "29/29", "3 轮 3 断路", "3 轮 9 断路", "oracle 9/9"),
             "G04": ("tests.test_official_cli_loop_evidence", "Ran 6 tests", "20,559 B", "7,013 B", "7,805 B"),
             "G05": ("tests.test_ai_redesign_benchmark", "Ran 13 tests", "4/6", "8/10", "0/20"),
             "G06": ("run_compat.py evaluate", "core_pass=True", "core_compatibility_pass=10", "5/5 PASS"),
             "G07": ("eprj3-doctor mcp", "tests.test_mcp tests.test_mcp_design", "Ran 24 tests", "13 个工具"),
-            "G08": ("eprj3_doctor-1.1.1-py3-none-any.whl", "eprj3-doctor 1.1.1", "verify.py --offline", "failed=0"),
+            "G08": ("eprj3_doctor-1.2.0-py3-none-any.whl", "eprj3-doctor 1.2.0", "verify.py --offline", "failed=0"),
             "G09": ("verify_provenance.py --all-tree", "violations=0", "11 个旧派生目录、265 个文件", "未清偿"),
         }
         for gid, phrases in requirements.items():

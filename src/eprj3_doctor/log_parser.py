@@ -402,7 +402,7 @@ def _validate_payload_schema(record_type: str, data: Any) -> tuple[str | None, s
     elif record_type == "POLY":
         # 真实格式有四种合法分支：PCB/原理图 path 型、图元 points 型、面板 ploys 型。
         if any(key in data for key in ("path", "polyType", "layerId")):
-            v.check("path", "list", required=True)
+            v.check("path", "list", required=True, allow_none=True)
             v.check("polyType", "str", required=True)
             v.check("layerId", "int", required=True)
             v.check("width", "number", required=True)
@@ -509,8 +509,9 @@ def _validate_payload_schema(record_type: str, data: Any) -> tuple[str | None, s
 
     elif record_type == "DOCHEAD":
         v.check("docType", "str", required=True)
-        for key in ("uuid", "client", "version", "editVersion"):
+        for key in ("uuid", "client", "editVersion"):
             v.check(key, "str", allow_none=True)
+        v.check("version", ("str", "number"), allow_none=True, expected="str|number|null")
         v.check("user", "dict", allow_none=True)
 
     elif record_type == "DELETE_DOC":

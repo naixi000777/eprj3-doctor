@@ -1,6 +1,6 @@
-# EPRJ3 Doctor v1.1.1 — 评委快速阅读指南
+# EPRJ3 Doctor v1.2.0 — 评委快速阅读指南
 
-> **当前正式版：`v1.1.1`**（MIT 开源正式版，零第三方运行时依赖，Python 3.10+，PyPI [eprj3-doctor 1.1.1](https://pypi.org/project/eprj3-doctor/)）｜配套扩展 **`v0.4.1`** 已正式上架嘉立创 EDA 扩展广场并随 `v1.1.1` Release 分发。
+> **当前正式版：`v1.2.0`**（MIT 开源正式版，零第三方运行时依赖，Python 3.10+，PyPI [eprj3-doctor 1.2.0](https://pypi.org/project/eprj3-doctor/)）｜配套扩展 **`v0.4.1`** 已正式上架嘉立创 EDA 扩展广场并随 `v1.2.0` Release 分发。
 
 **核心命题：AI 说“已完成”，体检也没新增告警，连接器 J1 却已经偏了 `1.27 mm`。**  
 EPRJ3 Doctor 聚焦“改版验收与基线回归”——把项目特有的设计意图写成可执行断言，以冻结语义基线逐条判定每次改版守住或破坏了什么，并结合 E007/E008 物理铜连通引擎与四态 Verified Fix 拦截“删器件/关规则/换配置”式假修复。
@@ -45,7 +45,7 @@ python -X utf8 scripts/verify.py --offline
 
 ---
 
-## 3. `v1.1.1` 核心实测指标与证据索引
+## 3. `v1.2.0` 核心实测指标与证据索引
 
 | 维度 | 实测指标 | 权威文档 |
 |---|---|---|
@@ -56,9 +56,10 @@ python -X utf8 scripts/verify.py --offline
 | **真实 AI 落盘压测** | 两块公开 MIT 板各 N=30（case2 拦住 5/5、误拦 0/20；case3 公开 v0.4.0 漏检并补齐 E008 回放 9/9） | [case2](../benchmarks/ai-redesign-case2/README.md) · [case3](../benchmarks/ai-redesign-case3/README.md) |
 | **官方 CLI 闭环** | 本机 `JLCEDA Pro 4.1.123` 跑通改板 → 门禁 → 修复重开 → 导出 Gerber/BOM/PnP | [OFFICIAL_CLI_LOOP.md](OFFICIAL_CLI_LOOP.md) |
 | **Agent Skill 工作流** | 标准 `SKILL.md` 封装离线冻结基线、回归与防假修复契约，可直插主流 AI 宿主 | [skills/eprj3-doctor/SKILL.md](../skills/eprj3-doctor/SKILL.md) |
-| **原生 EDA 扩展** | 扩展广场 **`v0.4.1`** 已正式上架（Monochrome Precision 双主题面板，`v1.1.1` Release 同步提供离线包），支持 `eprj3-doctor bridge --demo` 本地直连与离线 JSON 画布定位 | [extensions/lceda/README.md](../extensions/lceda/README.md) |
+| **野生开源大板压测** | 5 块真实公开 `.eprj3` 大板只读压测，解析误报 `34 → 0`（`USB-Hub-2.0` 20/20、`A1466` 56/56 零不可判定） | [WILD_BOARD_COMPATIBILITY.md](WILD_BOARD_COMPATIBILITY.md) |
+| **原生 EDA 扩展** | 扩展广场 **`v0.4.1`** 已正式上架（Monochrome Precision 双主题面板，`v1.2.0` Release 同步提供离线包），支持 `eprj3-doctor bridge --demo` 本地直连与离线 JSON 画布定位 | [extensions/lceda/README.md](../extensions/lceda/README.md) |
 | **立项目标总验收** | 9 条立项目标逐条对应可复现命令与证据 | [ACCEPTANCE.md](../ACCEPTANCE.md) |
-| **正式版发行说明** | `v1.1.1` 六件发行资产与哈希核验 | [V1.1.1_RELEASE_NOTES.md](release/V1.1.1_RELEASE_NOTES.md) · [RELEASE_STATUS.md](RELEASE_STATUS.md) |
+| **正式版发行说明** | `v1.2.0` 六件发行资产与哈希核验 | [V1.2.0_RELEASE_NOTES.md](release/V1.2.0_RELEASE_NOTES.md) · [RELEASE_STATUS.md](RELEASE_STATUS.md) |
 
 ---
 
