@@ -1,6 +1,6 @@
 # 更新日志
 
-> **扩展 `v0.3.7` 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)；扩展 `v0.4.1` 随主产品 `v1.1.1` GitHub Release 提供。** 各版均未做代码签名、其他 EDA 版本矩阵或独立第三方认证；自动测试基于受控适配器，实机验证限本机 Windows 嘉立创EDA专业版 V4.1.123（v0.3.4 未重做实机冒烟，沿用 v0.3.3 原包）。
+> **扩展 `v0.4.1` 已正式上架[嘉立创 EDA 扩展广场](https://jlc-ext.com/item/naixi000777/eprj3-doctor)（并随主产品 `v1.1.1` GitHub Release 提供离线包）。** 各版均未做代码签名、其他 EDA 版本矩阵或独立第三方认证；自动测试基于受控适配器，实机验证限本机 Windows 嘉立创EDA专业版 V4.1.123（v0.3.4 未重做实机冒烟，沿用 v0.3.3 原包）。
 
 ## 0.4.1 (2026-12-27)
 - **Monochrome Precision 双主题面板重构**：更新 `iframe/doctor.template.html` 并重编 `iframe/doctor.html`，统一浅色 Porcelain / 深色 Obsidian 双主题语义色，收束为 840px 单行顶栏，对齐模式切换与筛选条激活态、单行覆盖率摘要与底部提示区。

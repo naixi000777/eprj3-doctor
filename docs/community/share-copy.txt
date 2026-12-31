@@ -4,7 +4,7 @@
 
 懒得装环境也可以直接点：
 1. 在线展台（手机电脑都能看，刚换完新版界面）：https://naixi000777.github.io/eprj3-doctor/
-2. 嘉立创 EDA 扩展广场搜「EPRJ3 Doctor」（v0.3.7 已上架；v1.1.1 Release 另附带支持 `eprj3-doctor bridge --demo` 本机直连和新双主题面板的 v0.4.1 离线包）。
+2. 嘉立创 EDA 扩展广场搜「EPRJ3 Doctor」（v0.4.1 已正式上架，内置 `eprj3-doctor bridge --demo` 本机直连和新双主题面板；v1.1.1 Release 同步提供离线包）。
 
 欢迎拿自己脱敏后的 `.eprj3` 工程副本扫一下，把误报/漏报或者兼容性问题直接提在 GitHub Issue，我每条都会跟进修：
 GitHub 仓库：https://github.com/naixi000777/eprj3-doctor
@@ -17,7 +17,7 @@ GitHub 仓库：https://github.com/naixi000777/eprj3-doctor
 补充最新进度（2026-12-25）：
 1. 82 秒 v1.0.0 评委速览视频已上线 B 站（直击 J1 偏位 1.27mm 检出 + 三行命令复现 + 10 家模型矩阵）：https://www.bilibili.com/video/BV1xNUXz8E4h/
 2. 主程序已发布 v1.1.1（PyPI `pip install eprj3-doctor` + Monochrome Precision 5 界面重构 + `eprj3-doctor bridge --demo` + Agent Skill），配套扩展 v0.4.1 离线包可在 GitHub Releases 下载：https://github.com/naixi000777/eprj3-doctor/releases/tag/v1.1.1
-3. 扩展广场线上版（v0.3.7）：https://jlc-ext.com/item/naixi000777/eprj3-doctor
+3. 扩展广场线上版（v0.4.1 已上架）：https://jlc-ext.com/item/naixi000777/eprj3-doctor
 4. 免安装在线交互展台（已适配手机端）：https://naixi000777.github.io/eprj3-doctor/
 
 === 3. B 站 BV1xNUXz8E4h 置顶导航评论 ===

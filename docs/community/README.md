@@ -13,7 +13,7 @@
 ## 开源硬件平台文章已公开发布（2026-12-21）
 
 - **公开文章地址**：[AI 改完板，除了 DRC，还该验收什么？](https://oshwhub.com/article/article_dkmsyjuh)（作者 `奈汐`，2026-12-21 10:27:11 过审公开，规范链接已去除分享追踪参数）。
-- **版本与链接说明**：2026-12-27 底稿已同步更新至 `v1.1.1` 正式版（`pip install eprj3-doctor` + Monochrome Precision 5 界面重构 + `bridge --demo` + 扩展 `v0.4.1` + Agent Skill，扩展广场线上当前 `v0.3.7`）。
+- **版本与链接说明**：2026-12-27 提交的 `v1.1.1` 更新版已过审上线（`pip install eprj3-doctor` + Monochrome Precision 5 界面重构 + `bridge --demo` + 扩展 `v0.4.1` + Agent Skill）；扩展广场现已正式上架 `v0.4.1`。
 
 ## 活动信息与素材说明
 
