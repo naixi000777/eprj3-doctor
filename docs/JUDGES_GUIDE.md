@@ -12,6 +12,7 @@ EPRJ3 Doctor 聚焦“改版验收与基线回归”——把项目特有的设�
 - **PyPI 正式包（一键安装）**：https://pypi.org/project/eprj3-doctor/
 - **在线交互展台（GitHub Pages，免安装，支持桌面与手机端）**：https://naixi000777.github.io/eprj3-doctor/
 - **嘉立创 EDA 扩展广场（v0.4.1 一键安装）**：https://jlc-ext.com/item/naixi000777/eprj3-doctor
+- **64 秒 v1.2.0 更新亮点视频（B站）**：https://www.bilibili.com/video/BV1xB2szjEbe/
 - **82 秒 v1.0.0 评委速览视频（B站）**：https://www.bilibili.com/video/BV1xNUXz8E4h/
 - **73 秒实机闭环视频（B站）**：https://www.bilibili.com/video/BV1A2UjzdE5v/
 - **OSHWHub 参赛文章**：https://oshwhub.com/article/article_dkmsyjuh

@@ -9,10 +9,12 @@ GUIDE_ID = "BV1qMUvzeEma"
 EVIDENCE_ID = "BV1BMUvzeEus"
 CLOSED_LOOP_ID = "BV1A2UjzdE5v"
 JUDGES_CUT_ID = "BV1xNUXz8E4h"
+V120_HIGHLIGHT_ID = "BV1xB2szjEbe"
 GUIDE_URL = f"https://www.bilibili.com/video/{GUIDE_ID}/"
 EVIDENCE_URL = f"https://www.bilibili.com/video/{EVIDENCE_ID}/"
 CLOSED_LOOP_URL = f"https://www.bilibili.com/video/{CLOSED_LOOP_ID}/"
 JUDGES_CUT_URL = f"https://www.bilibili.com/video/{JUDGES_CUT_ID}/"
+V120_HIGHLIGHT_URL = f"https://www.bilibili.com/video/{V120_HIGHLIGHT_ID}/"
 OSHWHUB_ARTICLE_URL = "https://oshwhub.com/article/article_dkmsyjuh"
 TOPIC = "嘉立创EDA AI生态热身赛"
 
@@ -32,11 +34,13 @@ class PublicVideoRecordTests(unittest.TestCase):
         self.assertIn(EVIDENCE_URL, video_block)
         self.assertIn(CLOSED_LOOP_URL, video_block)
         self.assertIn(JUDGES_CUT_URL, video_block)
+        self.assertIn(V120_HIGHLIGHT_URL, video_block)
         self.assertIn(GUIDE_ID, video_block)
         self.assertIn(EVIDENCE_ID, video_block)
         self.assertIn(CLOSED_LOOP_ID, video_block)
         self.assertIn(JUDGES_CUT_ID, video_block)
-        self.assertEqual(video_block.count("](https://www.bilibili.com/video/"), 4)
+        self.assertIn(V120_HIGHLIGHT_ID, video_block)
+        self.assertEqual(video_block.count("](https://www.bilibili.com/video/"), 5)
         # Official submission rule: the exact contest topic stays literally in root README.md.
         self.assertEqual(root.rstrip().splitlines()[-1], "#" + TOPIC)
         # Detailed project guide moved under docs and still records the submitted event topic.
@@ -47,7 +51,7 @@ class PublicVideoRecordTests(unittest.TestCase):
 
     def test_publication_ledger_binds_each_bv_to_its_repo_master(self) -> None:
         record = _read("docs/media/发布记录.md")
-        for phrase in (GUIDE_URL, EVIDENCE_URL, CLOSED_LOOP_URL, JUDGES_CUT_URL, GUIDE_ID, EVIDENCE_ID, CLOSED_LOOP_ID, JUDGES_CUT_ID, TOPIC, "HTTP 200"):
+        for phrase in (GUIDE_URL, EVIDENCE_URL, CLOSED_LOOP_URL, JUDGES_CUT_URL, V120_HIGHLIGHT_URL, GUIDE_ID, EVIDENCE_ID, CLOSED_LOOP_ID, JUDGES_CUT_ID, V120_HIGHLIGHT_ID, TOPIC, "HTTP 200"):
             self.assertIn(phrase, record)
         self.assertIn(f"[EPRJ3-Doctor-Usage-Guide.mp4](EPRJ3-Doctor-Usage-Guide.mp4)", record)
         self.assertIn(f"[EPRJ3-Doctor-Evidence-kimi-r05.mp4](EPRJ3-Doctor-Evidence-kimi-r05.mp4)", record)
